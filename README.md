@@ -7,7 +7,7 @@
   </picture>
 </h1>
 
-### 顶会论文主图与系统架构图的**本地可编辑**矢量引擎
+### 图，是可以写出来的——**本地可编辑**的通用矢量绘图引擎
 
 > *Semagram* = *sêma*（希腊语：意义、符号）+ *-gram*（图绘、书写）——**语义成图，落笔为码**。
 
@@ -27,16 +27,17 @@
 
 ## 📖 这是什么
 
-**画论文主图前，先看顶会论文怎么排版；但看完之后，你还得能改。**
+**一张图不该从拖拽开始，也不该以一张改不动的位图结束。**
 
-源码（`.sema` / `.scene.json`）进，可编辑 PPTX / SVG / PDF / PNG 出——同一份确定性 IR 多格式渲染，改一行重排一次，产物可 diff、可 review、可进 Git。
+Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.scene.json`（Scene JSON v1）写下对象、关系、约束与数据，引擎把它编译成同一份确定性 IR，再同源渲染为**原生可编辑**的 PPTX、SVG、PDF 与 PNG。改一行，重排一次；产物可 diff、可 review、可进版本库、可随时再生。
 
-Semagram 把科研主图的生产拆成两件事：**版式参考**与**可编辑产出**。前者用画廊解决，后者用引擎解决。
+它不挑题材——论文主图、系统架构、流程与状态机、知识图谱、实验统计、界面原型、教学示意，凡是能想清楚的图，都应该是画得出来、也改得动的图。随包 45 张顶会主图（NeurIPS / ICML / ICLR / ACL / AAAI / CVPR）是版式参考的起点，不是边界。
 
-- **参考层** —— 随包 45 张顶会主图（NeurIPS / ICML / ICLR / ACL / AAAI / CVPR），按 `framework` / `architecture` / `pipeline` / `conceptual` / `teaser` / `taxonomy` 六种图型组织，可离线浏览；`refpick.mjs` 按论文 brief 自动选同领域参考图；`ref_guide.mjs` 把参考图量成结构化设计指南（列数 / 面板框 / 色板 tone / 字号 / `specHints` / `borrow` / `avoid`）。
-- **产出层** —— 图形由 `.sema`（声明式 DSL）或 `.scene.json`（Scene JSON v1）描述，编译为 **原生 OOXML 可编辑 PPTX**（零位图降级、公式为原生 OMML 方程）、SVG、PDF、PNG。非复刻配图另有**机制级生成层**：`bin/mechanism.mjs` 把 mechanism spec 编译为机制微图（tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula）组成的 `.sema`，并由 `figure-audit.mjs` 的 `detail-audit` 硬门禁拒绝文本框堆砌。
+- **语义层** —— `.sema` 的声明式排版（`row` / `col` / `grid` / `stack` / `dag` 容器、相对锚点、`def` / `use` 宏、34 种正交图元、原生公式）与 `.scene.json` 的类型化场景图，两条路径共用同一种确定性中间表示；`bin/mechanism.mjs` 还能把 mechanism spec 直接编译为机制微图（tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula）。
+- **渲染层** —— 单一矢量引擎同源导出：原生 OOXML 可编辑 PPTX（零位图降级、公式为原生 OMML 方程、位图为独立 `ppt/media` 物件）、SVG、PDF、PNG；内置六套出版主题（original / neurips / cvpr / nature / science / dark）与 Arial / Times / 宋体字体规范。
+- **校验层** —— Lint、PPTX 包结构审计与像素 diff 三重证据，`detail-audit` 硬门禁拒绝文本框堆砌；`refpick.mjs` 按 brief 选同领域参考图，`ref_guide.mjs` 把参考图量成结构化设计指南（列数 / 面板框 / 色板 tone / 字号 / `specHints` / `borrow` / `avoid`）。
 
-画布拖拽工具的问题在于**资产不可复现**；代码绘图脚本的问题在于**布局靠手算**；多 Agent 生图的问题在于**输出不可编辑**。Semagram 的答案是**确定性中间表示 + 单一矢量引擎**：源码可 diff、可 review、可进 Git，编译结果在同一份 IR 上多格式渲染，验收靠 Lint、PPTX 包审计与像素 diff 三重证据。
+画布拖拽工具的问题在于**资产不可复现**；代码绘图脚本的问题在于**布局靠手算**；多 Agent 生图的问题在于**输出不可编辑**。Semagram 的答案是**确定性中间表示 + 单一矢量引擎**：源码可 diff、可 review、可进 Git，验收靠可复现的证据而非目测。
 
 > **当前状态：工程预览版（engineering preview），尚未达到正式发布条件。** 门禁为 fail-closed，详见[质量门禁与实测数据](#-质量门禁与实测数据)。本文所有数字均取自仓库内 `docs/validation/**/report.json`，不含估算值。
 
@@ -97,7 +98,7 @@ Semagram 把科研主图的生产拆成两件事：**版式参考**与**可编�
 
 | 章节 | 内容 |
 | :--- | :--- |
-| [🎨 先看效果 · 自绘示例](#-semagram-自绘示例) | 引擎自绘的顶会主图、机制重构与逐像素重建 |
+| [🎨 先看效果 · 自绘示例](#-semagram-自绘示例) | 引擎自绘的架构原理图、顶会主图、机制重构与逐像素重建 |
 | [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径 |
 | [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
 | [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |

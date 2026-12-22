@@ -1,7 +1,7 @@
 {
   "name": "semagram",
   "version": "0.0.1",
-  "description": "Semantic figures, drawn as code: editable scientific vector engine with native PPTX (OOXML/OMML), SVG and PDF export",
+  "description": "Diagrams written as code: a local-first, general-purpose vector drawing engine with native editable PPTX (OOXML/OMML), SVG and PDF export",
   "type": "module",
   "license": "MIT",
   "bin": {

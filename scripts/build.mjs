@@ -11,7 +11,7 @@ const shell = readFileSync(join(root, "src/templates/shell.html"), "utf8");
 const registry = JSON.parse(readFileSync(join(root, "registry/rsi_elements.json"), "utf8"));
 const engine = readFileSync(join(root, "src/core/engine.js"), "utf8")
   .replace("/* __SEMAGRAM_REGISTRY__ */ {}", () => JSON.stringify(registry).replace(/</g, "\\u003c"))
-  .replace("__SEMAGRAM_VERSION__", () => pkg.version);
+  .replaceAll("__SEMAGRAM_VERSION__", () => pkg.version);
 const marker = "/* __SEMAGRAM_ENGINE__ */";
 if (!shell.includes(marker)) {
   throw new Error("Missing build marker in src/templates/shell.html");
@@ -38,7 +38,7 @@ const benchmarks = allCases.map(c => {
   if(original&&!original.image_url.startsWith('https://static.topconf-paper-figure-gallery.cn/images/'))throw Error('Unexpected gallery URL');
   return {id:c.id,title:c.title,venue:c.venue,year:c.year,mode:c.mode,reference_url:original?.image_url??c.reference_url,size:original?.size,candidate};
 });
-const sceneOut = sceneShell.replace("/* __SCENE_CORE__ */", () => sceneCore+"\nconst compileDesign=(()=>{\n"+designCore+"\nreturn compileDesign;})();\n").replace("/* __PLAN_EXAMPLE__ */{}",()=>planExample).replace("/* __MATH_EXAMPLE__ */{}",()=>mathExample).replace("/* __SCENE_EXAMPLE__ */{}", () => sceneExample).replace("/* __SCENE_BENCHMARKS__ */[]", () => JSON.stringify(benchmarks).replace(/</g,"\\u003c"));
+const sceneOut = sceneShell.replace("/* __SCENE_CORE__ */", () => sceneCore+"\nconst compileDesign=(()=>{\n"+designCore+"\nreturn compileDesign;})();\n").replace("/* __PLAN_EXAMPLE__ */{}",()=>planExample).replace("/* __MATH_EXAMPLE__ */{}",()=>mathExample).replace("/* __SCENE_EXAMPLE__ */{}", () => sceneExample).replace("/* __SCENE_BENCHMARKS__ */[]", () => JSON.stringify(benchmarks).replace(/</g,"\\u003c")).replaceAll("__SEMAGRAM_VERSION__", () => pkg.version);
 new Script(sceneOut.match(/<script>([\s\S]*)<\/script>/)[1], {filename:"semagram_scene.inline.js"});
 writeFileSync(join(root, "semagram_scene.html"), sceneOut, "utf8");
 console.log("Built semagram_scene.html");

@@ -21,4 +21,4 @@ circle cx=76 cy=172 r=6.5 fill=#ffffff stroke=#7c3aed sw=2.4
 text x=250 y=120 size=62 weight=bold color=#18181b text="Semagram"
 path d="M 252 138 L 536 138" stroke=#e4e4e7 sw=1
 text x=252 y=162 size=15 font=sans color=#52525b text="语义成图，落笔为码"
-text x=252 y=186 size=10 font=sans color=#94a3b8 text="SEMANTIC FIGURES · DRAWN AS CODE"
+text x=252 y=186 size=10 font=sans color=#94a3b8 text="DIAGRAMS, DRAWN AS CODE"
