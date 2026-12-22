@@ -55,6 +55,9 @@ docs/validation/**/*.pdf
 docs/validation/**/*.pptx
 docs/validation/**/*.log
 docs/validation/**/*.scene.json
+# ...except this one: it is a test fixture (scripts/test_workflow.py),
+# not a rendered artifact.
+!docs/validation/zrllm_reference_reconstruction/reference.png
 
 # --- OS noise -------------------------------------------------------------
 .DS_Store
