@@ -18,10 +18,6 @@
 
 </div>
 
-<p align="center">
-  <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 创作到交付的四阶段流程（由 Semagram 引擎自绘）" width="100%" />
-</p>
-
 ---
 
 ## 📖 这是什么
@@ -45,9 +41,13 @@ Semagram 把科研主图的生产拆成两件事：**版式参考**与**可编�
 
 以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）——引擎用它验证自己的排版能力。
 
-| 架构原理图 | 流程横幅 | 生产链路形态对比 |
-| :---: | :---: | :---: |
-| <img src="docs/assets/semagram_architecture.svg" alt="Semagram 引擎架构" width="100%" /> | <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 流程横幅" width="100%" /> | <img src="docs/assets/semagram_cost_comparison.svg" alt="科研主图生产链路的形态对比" width="100%" /> |
+### 引擎架构原理图
+
+从 `.sema` / `.scene.json` 源码到可编辑 PPTX 的四层编译流水线——输入语义层、语义编码层、几何求解层、同源导出层，外加底部验证闭环带；细粒度到 token 向量、约束依赖图、Scene IR 张量与像素 diff 热力场。
+
+<p align="center">
+  <img src="docs/assets/semagram_architecture.svg" alt="Semagram 语义编译引擎架构原理图：四层编译流水线与验证闭环（由 Semagram 引擎自绘）" width="100%" />
+</p>
 
 ### 顶会主图三视角对照
 
@@ -219,11 +219,7 @@ node bin/semagram.mjs fig.sema -o fig.svg --theme neurips --lint
 
 ## 🏗️ 引擎架构
 
-<p align="center">
-  <img src="docs/assets/semagram_architecture.svg" alt="Semagram 双路径矢量引擎架构（由 Semagram 引擎自绘）" width="100%" />
-</p>
-
-四个阶段，一条回归闭环：
+引擎的细粒度原理图见前文 [引擎架构原理图](#引擎架构原理图)。四个阶段，一条回归闭环：
 
 1. **输入与创作层** — Scene JSON（主路径）、旧版 DSL（兼容路径）、外部资产导入（SVG / PDF / PPTX 的 DrawingML 对象）。导入的第三方资产保留源文件哈希与对象名，产出**可编辑 Scene** 而非位图底图。
 2. **双编译内核** — Scene 编译器（`src/core/scene.mjs`）负责类型化参数化组件、仿射变换、裁剪、渐变、图案填充、兄弟节点锚点约束与 Dijkstra 正交路由；旧版 DSL 引擎（`src/core/engine.js`）负责声明式自动排版与 34 种正交图元。两者输出统一的结构化诊断（`severity / code / id / message`）。
@@ -260,10 +256,6 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 随包 **45 张**来自 NeurIPS / ICML / ICLR / ACL / AAAI / CVPR 的论文主图缩略图（`docs/gallery/`），用于**版式、配色与信息层级的参考设计**。
 
 > **使用边界**：只做参考设计（reference-guided design）——借用参考图的版式骨架、信息层级、配色语义与图例写法，**不把参考图或其裁切件嵌入交付物**。原图版权归原作者与会议所有；如需公开复用，请自行核对原论文与第三方素材许可。完整原图（`benchmark/originals/`）仅供本地像素级复核。
-
-<p align="center">
-  <img src="docs/assets/semagram_cost_comparison.svg" alt="科研主图生产链路的形态对比：可复现性、交付物可编辑性、复核证据（由 Semagram 引擎自绘）" width="100%" />
-</p>
 
 ### 按会议浏览
 
