@@ -87,8 +87,28 @@ def _recon_ssim(im, idx, palette):
     return float(ssim(a, rec, channel_axis=2, data_range=1.0))
 
 
-def _choose_quantisation(im, colours, flat):
-    """Pick the better of plain median-cut and the anti-alias aware flat palette."""
+def _coverage_estimate(idx, palette, min_area, max_nodes):
+    """How much of the foreground can be covered by at most max_nodes atoms."""
+    counts = np.bincount(idx.ravel(), minlength=len(palette))
+    order = np.argsort(-counts)
+    bg = int(order[0]) if len(palette) and min(palette[int(order[0])]) >= 244 else None
+    total = int(counts.sum() - (counts[bg] if bg is not None else 0))
+    st = np.ones((3, 3), dtype=np.int8)
+    areas = []
+    for i in order:
+        if i == bg or counts[i] == 0:
+            continue
+        lab, n = nd.label(idx == i, structure=st)
+        if not n:
+            continue
+        sizes = np.bincount(lab.ravel())[1:]
+        areas.extend(int(s) for s in sizes if s >= min_area)
+    areas.sort(reverse=True)
+    return sum(areas[:max_nodes]) / total if total else 1.0
+
+
+def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600):
+    """Pick the palette with the higher expected fidelity (recon SSIM x coverable ratio)."""
     base = _quantise(im, colours)
     if not flat:
         return base
@@ -97,11 +117,11 @@ def _choose_quantisation(im, colours, flat):
     except Exception:
         return base
     try:
-        if _recon_ssim(im, fp[0], fp[1]) > _recon_ssim(im, base[0], base[1]):
-            return fp
+        sb = _recon_ssim(im, base[0], base[1]) * _coverage_estimate(base[0], base[1], min_area, max_nodes)
+        sf = _recon_ssim(im, fp[0], fp[1]) * _coverage_estimate(fp[0], fp[1], min_area, max_nodes)
+        return fp if sf > sb else base
     except Exception:
-        pass
-    return base
+        return base
 
 
 def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
@@ -112,7 +132,7 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
     if max(W, H) > max_side:
         s = max_side / max(W, H)
         im = im.resize((max(1, round(W * s)), max(1, round(H * s))), Image.Resampling.LANCZOS)
-    idx, palette = _choose_quantisation(im, colours, flat)
+    idx, palette = _choose_quantisation(im, colours, flat, min_area, max_nodes)
     counts = np.bincount(idx.ravel(), minlength=len(palette))
     order = np.argsort(-counts)
     background_index = int(order[0]) if len(palette) and min(palette[int(order[0])]) >= 244 else None

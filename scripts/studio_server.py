@@ -5,7 +5,7 @@ Not a remote/multi-user server. Use only on a trusted local machine.
 import argparse, base64, hashlib, json, os, pathlib, secrets, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
-ROOT=pathlib.Path(__file__).resolve().parents[1]; NODE=os.environ.get('SEMAGRAM_NODE_BINARY','node'); PY=sys.executable
+ROOT=pathlib.Path(__file__).resolve().parents[1]; VERSION=json.loads((ROOT/'package.json').read_text())['version']; NODE=os.environ.get('SEMAGRAM_NODE_BINARY','node'); PY=sys.executable
 MAX_BODY=40_000_000; MAX_RESULT=40_000_000; TOKEN=secrets.token_urlsafe(32); SLOTS=threading.BoundedSemaphore(2)
 
 def run(args,timeout=120):
@@ -98,7 +98,7 @@ def call_api(route,req):
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version='HTTP/1.0'
-    server_version='Semagram-Local/8.1'
+    server_version='Semagram-Local/'+VERSION
     def setup(self):super().setup();self.connection.settimeout(25)
     def allowed_host(self):return self.headers.get('Host') in {f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'}
     def send_data(self,status,body,ctype):
@@ -107,7 +107,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed_host():self.send_json(403,{'error':'Host rejected'});return
         route=urlsplit(self.path).path
-        if route=='/api/capabilities':self.send_json(200,{'version':'8.1.0','token':TOKEN,'localOnly':True,'originals':(ROOT/'benchmark/originals/manifest.json').exists(),'formats':['svg','pdf','png','pptx'],'imports':['svg','pdf','pptx'],'refine':True,'boolean':True,'autoPosition':True});return
+        if route=='/api/capabilities':self.send_json(200,{'version':VERSION,'token':TOKEN,'localOnly':True,'originals':(ROOT/'benchmark/originals/manifest.json').exists(),'formats':['svg','pdf','png','pptx'],'imports':['svg','pdf','pptx'],'refine':True,'boolean':True,'autoPosition':True});return
         files={'/':'semagram_scene.html','/semagram_scene.html':'semagram_scene.html','/semagram.html':'semagram.html','/benchmark/index.html':'benchmark/index.html'}
         if route not in files or not (ROOT/files[route]).exists():self.send_json(404,{'error':'Not found'});return
         self.send_data(200,(ROOT/files[route]).read_bytes(),'text/html; charset=utf-8')

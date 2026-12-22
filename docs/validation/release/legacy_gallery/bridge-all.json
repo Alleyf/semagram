@@ -1,7 +1,7 @@
 {
   "scope": "Legacy SVG to Scene to SVG, Inkscape 96 dpi, no alignment. Not independent paper reconstruction.",
-  "total": 148,
-  "passed": 148,
+  "total": 152,
+  "passed": 152,
   "cases": [
     {
       "sample": "adatkg_arch.low.svg",
@@ -110,114 +110,6 @@
       "edges": 0,
       "ssim": 0.9999999998121177,
       "mae": 8.049196864590158e-09
-    },
-    {
-      "sample": "aivec_architecture.low.svg",
-      "pass": true,
-      "nodes": 191,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_architecture.medium.svg",
-      "pass": true,
-      "nodes": 191,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_architecture.high.svg",
-      "pass": true,
-      "nodes": 191,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_architecture.ultra.svg",
-      "pass": true,
-      "nodes": 191,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_cost_comparison.low.svg",
-      "pass": true,
-      "nodes": 59,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_cost_comparison.medium.svg",
-      "pass": true,
-      "nodes": 59,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_cost_comparison.high.svg",
-      "pass": true,
-      "nodes": 59,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_cost_comparison.ultra.svg",
-      "pass": true,
-      "nodes": 59,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_hero_banner.low.svg",
-      "pass": true,
-      "nodes": 56,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_hero_banner.medium.svg",
-      "pass": true,
-      "nodes": 56,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_hero_banner.high.svg",
-      "pass": true,
-      "nodes": 56,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
-    },
-    {
-      "sample": "aivec_hero_banner.ultra.svg",
-      "pass": true,
-      "nodes": 56,
-      "images": 0,
-      "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
     },
     {
       "sample": "autolayout_demo.low.svg",
@@ -760,6 +652,42 @@
       "mae": 3.838868423144959e-08
     },
     {
+      "sample": "mer_tkgr_arch.low.svg",
+      "pass": true,
+      "nodes": 655,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999731443946,
+      "mae": 1.3288767775065935e-07
+    },
+    {
+      "sample": "mer_tkgr_arch.medium.svg",
+      "pass": true,
+      "nodes": 655,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999731443946,
+      "mae": 1.3288767775065935e-07
+    },
+    {
+      "sample": "mer_tkgr_arch.high.svg",
+      "pass": true,
+      "nodes": 655,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999731443946,
+      "mae": 1.3288767775065935e-07
+    },
+    {
+      "sample": "mer_tkgr_arch.ultra.svg",
+      "pass": true,
+      "nodes": 655,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999731443946,
+      "mae": 1.3288767775065935e-07
+    },
+    {
       "sample": "nature_plot.low.svg",
       "pass": true,
       "nodes": 95,
@@ -790,6 +718,114 @@
       "sample": "nature_plot.ultra.svg",
       "pass": true,
       "nodes": 95,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_architecture.low.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_architecture.medium.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_architecture.high.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_architecture.ultra.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_cost_comparison.low.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_cost_comparison.medium.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_cost_comparison.high.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_cost_comparison.ultra.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_hero_banner.low.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_hero_banner.medium.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_hero_banner.high.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semagram_hero_banner.ultra.svg",
+      "pass": true,
+      "nodes": 56,
       "images": 0,
       "edges": 0,
       "ssim": 1.0,

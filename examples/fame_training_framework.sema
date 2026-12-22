@@ -1,4 +1,4 @@
-# Semagram 8.1 — FAME training framework figure replica
+# Semagram — FAME training framework figure replica
 # Four panels: (a) training framework, (b) neighbor relation, (c) instance relation, (d) temporal relation
 # All coordinates were measured from the reference raster (1127x405, 1px grid).
 canvas w=1127 h=405 bg=#ffffff font=arial

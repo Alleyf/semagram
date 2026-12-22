@@ -1,25 +1,25 @@
 <div align="center">
 
-# ✦ Semagram 8.1
+# ✦ Semagram
 
 ### 顶会论文主图与系统架构图的**本地可编辑**矢量引擎
 
 > *Semagram* = *sêma*（希腊语：意义、符号）+ *-gram*（图绘、书写）——**语义成图，落笔为码**。
 
-[![Version](https://img.shields.io/badge/version-8.1.0-18181b?style=flat-square)](https://github.com/Alleyf/semagram)
+[![Version](https://img.shields.io/badge/version-0.0.1-18181b?style=flat-square)](https://github.com/Alleyf/semagram)
 [![License](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/npm_dependencies-zero-0284c7?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%E2%89%A518-339933?style=flat-square)](package.json)
 [![PPTX](https://img.shields.io/badge/PPTX-native_OOXML_vector-7c3aed?style=flat-square)](docs/DSL_SPEC.md)
 [![Local](https://img.shields.io/badge/100%25_local-first-0f766e?style=flat-square)](docs/PRODUCTION_READINESS.md)
-[![Gate](https://img.shields.io/badge/release_gate-fail--closed-d97706?style=flat-square)](docs/validation/v81_release/report.json)
+[![Gate](https://img.shields.io/badge/release_gate-fail--closed-d97706?style=flat-square)](docs/validation/release/report.json)
 
 **简体中文** · [DSL 规范](docs/DSL_SPEC.md) · [Scene 规范](docs/SCENE_SPEC.md) · [设计准则](docs/DESIGN_THEORY.md) · [发布门禁](docs/PRODUCTION_READINESS.md)
 
 </div>
 
 <p align="center">
-  <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 8.1 创作到交付的四阶段流程（由 Semagram 引擎自绘）" width="100%" />
+  <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 创作到交付的四阶段流程（由 Semagram 引擎自绘）" width="100%" />
 </p>
 
 ---
@@ -27,6 +27,8 @@
 ## 📖 这是什么
 
 **画论文主图前，先看顶会论文怎么排版；但看完之后，你还得能改。**
+
+源码（`.sema` / `.scene.json`）进，可编辑 PPTX / SVG / PDF / PNG 出——同一份确定性 IR 多格式渲染，改一行重排一次，产物可 diff、可 review、可进 Git。
 
 Semagram 把科研主图的生产拆成两件事：**版式参考**与**可编辑产出**。前者用画廊解决，后者用引擎解决。
 
@@ -39,15 +41,62 @@ Semagram 把科研主图的生产拆成两件事：**版式参考**与**可编�
 
 ---
 
+## 🎨 Semagram 自绘示例
+
+以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）——引擎用它验证自己的排版能力。
+
+| 架构原理图 | 流程横幅 | 生产链路形态对比 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/semagram_architecture.svg" alt="Semagram 引擎架构" width="100%" /> | <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 流程横幅" width="100%" /> | <img src="docs/assets/semagram_cost_comparison.svg" alt="科研主图生产链路的形态对比" width="100%" /> |
+
+### 顶会主图三视角对照
+
+每组提供「原图复刻 → 机制重构 → 顶会全景」三个视角，构图、视觉隐喻与信息密度各不相同。
+
+| 组别 | ① 原图复刻 | ② 机制重构放大版 | ③ 顶会全景出版版 |
+| :---: | :---: | :---: | :---: |
+| **TransFIR** | <img src="docs/assets/transfir_original.svg" alt="TransFIR 原图复刻" width="100%" /> | <img src="docs/assets/transfir_mech.svg" alt="TransFIR 机制重构版" width="100%" /> | <img src="docs/assets/transfir_ultra.svg" alt="TransFIR 顶会全景版" width="100%" /> |
+| **AdaTKG** | <img src="docs/assets/adatkg_original.svg" alt="AdaTKG 原图复刻" width="100%" /> | <img src="docs/assets/adatkg_mech.svg" alt="AdaTKG 机制重构版" width="100%" /> | <img src="docs/assets/adatkg_ultra.svg" alt="AdaTKG 顶会全景版" width="100%" /> |
+| **INSPIRE** | <img src="docs/assets/inspire_original.svg" alt="INSPIRE 原图复刻" width="100%" /> | <img src="docs/assets/inspire_mech.svg" alt="INSPIRE 机制重构版" width="100%" /> | <img src="docs/assets/inspire_ultra.svg" alt="INSPIRE 顶会全景版" width="100%" /> |
+| **zrLLM** | <img src="docs/assets/zrllm_original.svg" alt="zrLLM 原图复刻" width="100%" /> | <img src="docs/assets/zrllm_mech.svg" alt="zrLLM 机制重构版" width="100%" /> | <img src="docs/assets/zrllm_ultra.svg" alt="zrLLM 顶会全景版" width="100%" /> |
+
+### 其他示例
+
+| 主题 | 配图 | 展示能力 |
+| :--- | :---: | :--- |
+| MER-TKGR | <img src="docs/assets/mer_tkgr_showcase.svg" alt="MER-TKGR 架构示例" width="100%" /> | 多分区耦合架构、`slab` / `vec` / `math` 精细组合 |
+| DAG + 箱线图 | <img src="docs/assets/dag_boxplot_showcase.svg" alt="DAG 与箱线图组合" width="100%" /> | `dag` 自动分层布局 + `boxplot` 统计分布 |
+| 自动排版 | <img src="docs/assets/autolayout_showcase.svg" alt="自动排版与能力雷达" width="100%" /> | `row` / `col` 容器、`radar` 雷达图与工程图标 |
+| Nature 统计图 | <img src="docs/assets/nature_plot_showcase.svg" alt="Nature 风格统计组合图" width="100%" /> | `curve` / `bars` / `heatmap` 多子图编排 |
+| 宏与复用 | <img src="docs/assets/macro_tkg_showcase.svg" alt="时序图谱快照矩阵" width="100%" /> | `def` / `use` 宏定义与批量复用 |
+| Transformer | <img src="docs/assets/transformer_showcase.svg" alt="Multi-Head Transformer 架构" width="100%" /> | 通用深度学习模块与标签避障验证 |
+| 矢量 + AI 贴纸混排 | <img src="docs/assets/hybrid_ultra_showcase.svg" alt="矢量与 AI 贴纸混排示范" width="100%" /> | `asset` 内联 Base64、`box3d` 三维挤出、`f_soft` 学术投影滤镜 |
+
+### 按参考图逐像素重建
+
+| 示例 | 说明 |
+| :--- | :--- |
+| `examples/fame_training_framework.sema` | 四面板训练框架复刻（纯矢量 path 正交路由 + 公式下标 + 虚线分区），PPTX 267 个原生形状 |
+| `examples/tsne_case_reference_replica.sema` | 按论文截图复刻新兴实体案例图（密集散点 + A/B/C 标注 + 迁移模式虚线区） |
+| `examples/trustllm_exact_replica.sema` | TrustLLM 精确复刻（含位图贴纸的混合场景） |
+| `examples/zrllm_reference_reconstruction.scene.json` | zrLLM 纯矢量参考重建（198 个展开节点、0 张栅格图） |
+| `examples/wkm_agent_planning.sema` | 旧版 PDF → 参考设计新图（纯文本框，`detail-audit FAIL` 反例） |
+| `examples/wkm_mechanism.spec.json` → `wkm_mechanism.sema` | **PDF + 给定参考图** → 机制级配图（19 微图 / 10 类型：tokens·tensor·heatmap·bars·chain·layers·db·graph·merge·formula，1280×552） |
+| `examples/dual_memory_agent.spec.json` → `dual_memory_agent.sema` | **idea 无参考** → `refpick` 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） |
+
+
+
+---
+
 ## 📑 目录
 
 | 章节 | 内容 |
 | :--- | :--- |
+| [🎨 先看效果 · 自绘示例](#-semagram-自绘示例) | 引擎自绘的顶会主图、机制重构与逐像素重建 |
 | [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径 |
 | [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
 | [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |
 | [🔀 双路径能力对照](#-双路径能力对照) | Scene JSON v1 vs 旧版 DSL |
-| [🎨 Semagram 自绘示例](#-semagram-自绘示例) | 引擎自绘的架构图、横幅与形态对比 |
 | [🖼️ 顶会主图参考画廊](#️-顶会主图参考画廊) | 45 张按会议与图型组织的参考图 |
 | [📐 六种图型语法](#-六种图型语法) | 版式骨架与配色语义 |
 | [🧰 图元与能力清单](#-图元与能力清单) | 34 种 DSL 图元、11 种 Scene 节点、Lint 规则 |
@@ -171,7 +220,7 @@ node bin/semagram.mjs fig.sema -o fig.svg --theme neurips --lint
 ## 🏗️ 引擎架构
 
 <p align="center">
-  <img src="docs/assets/semagram_architecture.svg" alt="Semagram 8.1 双路径矢量引擎架构（由 Semagram 引擎自绘）" width="100%" />
+  <img src="docs/assets/semagram_architecture.svg" alt="Semagram 双路径矢量引擎架构（由 Semagram 引擎自绘）" width="100%" />
 </p>
 
 四个阶段，一条回归闭环：
@@ -203,51 +252,6 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 | 编辑器 | `semagram_scene.html` | `semagram.html` |
 
 > **迁移方向是单向的**：`npm run bridge -- examples/adatkg_arch.sema -o scene.json --detail medium` 可把受信任的本地 DSL 编译为 Scene（保留原 DSL 与节点标识），但没有语义级反编译。旧 DSL 仅对**受信任项目**使用。
-
----
-
-## 🎨 Semagram 自绘示例
-
-以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）——引擎用它验证自己的排版能力。
-
-| 架构原理图 | 流程横幅 | 生产链路形态对比 |
-| :---: | :---: | :---: |
-| <img src="docs/assets/semagram_architecture.svg" alt="Semagram 8.1 引擎架构" width="100%" /> | <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 8.1 流程横幅" width="100%" /> | <img src="docs/assets/semagram_cost_comparison.svg" alt="科研主图生产链路的形态对比" width="100%" /> |
-
-### 顶会主图三视角对照
-
-每组提供「原图复刻 → 机制重构 → 顶会全景」三个视角，构图、视觉隐喻与信息密度各不相同。
-
-| 组别 | ① 原图复刻 | ② 机制重构放大版 | ③ 顶会全景出版版 |
-| :---: | :---: | :---: | :---: |
-| **TransFIR** | <img src="docs/assets/transfir_original.svg" alt="TransFIR 原图复刻" width="100%" /> | <img src="docs/assets/transfir_mech.svg" alt="TransFIR 机制重构版" width="100%" /> | <img src="docs/assets/transfir_ultra.svg" alt="TransFIR 顶会全景版" width="100%" /> |
-| **AdaTKG** | <img src="docs/assets/adatkg_original.svg" alt="AdaTKG 原图复刻" width="100%" /> | <img src="docs/assets/adatkg_mech.svg" alt="AdaTKG 机制重构版" width="100%" /> | <img src="docs/assets/adatkg_ultra.svg" alt="AdaTKG 顶会全景版" width="100%" /> |
-| **INSPIRE** | <img src="docs/assets/inspire_original.svg" alt="INSPIRE 原图复刻" width="100%" /> | <img src="docs/assets/inspire_mech.svg" alt="INSPIRE 机制重构版" width="100%" /> | <img src="docs/assets/inspire_ultra.svg" alt="INSPIRE 顶会全景版" width="100%" /> |
-| **zrLLM** | <img src="docs/assets/zrllm_original.svg" alt="zrLLM 原图复刻" width="100%" /> | <img src="docs/assets/zrllm_mech.svg" alt="zrLLM 机制重构版" width="100%" /> | <img src="docs/assets/zrllm_ultra.svg" alt="zrLLM 顶会全景版" width="100%" /> |
-
-### 其他示例
-
-| 主题 | 配图 | 展示能力 |
-| :--- | :---: | :--- |
-| MER-TKGR | <img src="docs/assets/mer_tkgr_showcase.svg" alt="MER-TKGR 架构示例" width="100%" /> | 多分区耦合架构、`slab` / `vec` / `math` 精细组合 |
-| DAG + 箱线图 | <img src="docs/assets/dag_boxplot_showcase.svg" alt="DAG 与箱线图组合" width="100%" /> | `dag` 自动分层布局 + `boxplot` 统计分布 |
-| 自动排版 | <img src="docs/assets/autolayout_showcase.svg" alt="自动排版与能力雷达" width="100%" /> | `row` / `col` 容器、`radar` 雷达图与工程图标 |
-| Nature 统计图 | <img src="docs/assets/nature_plot_showcase.svg" alt="Nature 风格统计组合图" width="100%" /> | `curve` / `bars` / `heatmap` 多子图编排 |
-| 宏与复用 | <img src="docs/assets/macro_tkg_showcase.svg" alt="时序图谱快照矩阵" width="100%" /> | `def` / `use` 宏定义与批量复用 |
-| Transformer | <img src="docs/assets/transformer_showcase.svg" alt="Multi-Head Transformer 架构" width="100%" /> | 通用深度学习模块与标签避障验证 |
-| 矢量 + AI 贴纸混排 | <img src="docs/assets/hybrid_ultra_showcase.svg" alt="矢量与 AI 贴纸混排示范" width="100%" /> | `asset` 内联 Base64、`box3d` 三维挤出、`f_soft` 学术投影滤镜 |
-
-### 按参考图逐像素重建
-
-| 示例 | 说明 |
-| :--- | :--- |
-| `examples/fame_training_framework.sema` | 四面板训练框架复刻（纯矢量 path 正交路由 + 公式下标 + 虚线分区），PPTX 267 个原生形状 |
-| `examples/tsne_case_reference_replica.sema` | 按论文截图复刻新兴实体案例图（密集散点 + A/B/C 标注 + 迁移模式虚线区） |
-| `examples/trustllm_exact_replica.sema` | TrustLLM 精确复刻（含位图贴纸的混合场景） |
-| `examples/zrllm_reference_reconstruction.scene.json` | zrLLM 纯矢量参考重建（198 个展开节点、0 张栅格图） |
-| `examples/wkm_agent_planning.sema` | 旧版 PDF → 参考设计新图（纯文本框，`detail-audit FAIL` 反例） |
-| `examples/wkm_mechanism.spec.json` → `wkm_mechanism.sema` | **PDF + 给定参考图** → 机制级配图（19 微图 / 10 类型：tokens·tensor·heatmap·bars·chain·layers·db·graph·merge·formula，1280×552） |
-| `examples/dual_memory_agent.spec.json` → `dual_memory_agent.sema` | **idea 无参考** → `refpick` 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） |
 
 ---
 
@@ -460,7 +464,7 @@ node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --desi
 npm run pack:skill
 ```
 
-生成自包含 Skill 包 `dist/semagram-figure/`（约 25.2 MB，182 文件）与 `dist/semagram-figure-skill-8.1.0.zip`（约 17.4 MB），内含 `SKILL.md`、`references/`、`scripts/` 与 `runtime/`（引擎 `bin/` 含 `mechanism.mjs`、`src/`、`scripts/`、`examples/` 含 `*.spec.json`、`registry/` JSON 目录与示例引用的素材、两个单文件工作台）。接收方解压后把 `semagram-figure/` 复制到 `~/.workbuddy/skills/semagram-figure/`（**真实目录，非链接**）即可使用；`_lib.mjs` 会优先解析 `<skill>/runtime/`，脱离源仓库仍可运行 `doctor / compile / probe / inspect / review / pptx-audit / verify / paper_brief / refpick / ref_guide / figure-audit / mechanism` 与 CLI、工作台。外部运行时（Node、Chrome/Edge、ffmpeg、Python 依赖、Inkscape/LibreOffice、PowerPoint）不可随包分发，`doctor.mjs` 逐项自检并给出降级提示。
+生成自包含 Skill 包 `dist/semagram-figure/`（约 25.2 MB，182 文件）与 `dist/semagram-figure-skill-0.0.1.zip`（约 17.4 MB），内含 `SKILL.md`、`references/`、`scripts/` 与 `runtime/`（引擎 `bin/` 含 `mechanism.mjs`、`src/`、`scripts/`、`examples/` 含 `*.spec.json`、`registry/` JSON 目录与示例引用的素材、两个单文件工作台）。接收方解压后把 `semagram-figure/` 复制到 `~/.workbuddy/skills/semagram-figure/`（**真实目录，非链接**）即可使用；`_lib.mjs` 会优先解析 `<skill>/runtime/`，脱离源仓库仍可运行 `doctor / compile / probe / inspect / review / pptx-audit / verify / paper_brief / refpick / ref_guide / figure-audit / mechanism` 与 CLI、工作台。外部运行时（Node、Chrome/Edge、ffmpeg、Python 依赖、Inkscape/LibreOffice、PowerPoint）不可随包分发，`doctor.mjs` 逐项自检并给出降级提示。
 
 ---
 
@@ -511,7 +515,7 @@ semagram/
 │   ├── DESIGN_THEORY.md     # 顶会 / 顶刊排版与色盲友好配色准则
 │   ├── AI_DESIGN_WORKFLOW.md# AI 辅助设计工作流与提示词
 │   ├── PRODUCTION_READINESS.md  # 生产就绪审计与发布门禁清单
-│   └── V8_RELEASE_READINESS.md  # 交付与验收记录
+│   └── RELEASE_READINESS.md  # 交付与验收记录
 ├── benchmark/               # 公开图集基准：manifest、参考锁定、候选、评审模板
 ├── registry/                # RSI 原子目录与元素库
 ├── .workbuddy/skills/semagram-figure/  # 项目级 Skill（量图 / 检视 / 复核 / 审计 / 参考设计）
@@ -525,7 +529,7 @@ semagram/
 
 ## 🧪 质量门禁与实测数据
 
-发布门禁 `npm run release:gate` 是 **fail-closed** 的：任一工程命令失败、像素门禁未过、或人工复核未完成，`release_pass` 恒为 `false`，退出码为 2。完整结果在 [`docs/validation/v81_release/report.json`](docs/validation/v81_release/report.json)。
+发布门禁 `npm run release:gate` 是 **fail-closed** 的：任一工程命令失败、像素门禁未过、或人工复核未完成，`release_pass` 恒为 `false`，退出码为 2。完整结果在 [`docs/validation/release/report.json`](docs/validation/release/report.json)。
 
 ### 门禁构成
 
@@ -541,7 +545,7 @@ semagram/
 
 | 报告 | 范围 | 结果 |
 | :--- | :--- | :--- |
-| [`docs/validation/v81_release/report.json`](docs/validation/v81_release/report.json) | 全量发布门禁 | 12/12 工程命令通过（含真实浏览器联调）；`release_pass: false`，剩余 11 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
+| [`docs/validation/release/report.json`](docs/validation/release/report.json) | 全量发布门禁 | 12/12 工程命令通过（含真实浏览器联调）；`release_pass: false`，剩余 11 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
 | [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 45 份原图已锁定（HD 30 份，6 类 × 5）；已评测 19 例，像素通过 8 例（P01、HD02、HD05、HD12、HD13、HD16、HD17、HD28）；HD 组评测 11 例、通过 7 例；配套 PPTX 通过 8 例；F02 / C03 / T01 原文件缺失 |
 | [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；9 例过像素门禁待人工复核，7 例未过，1 例（纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
 | [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
@@ -564,9 +568,10 @@ semagram/
 
 ### 栅格分层原子化：vectorize
 
-`npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`：把位图按颜色分层量化，逐连通域做亚像素轮廓追踪 + 多边形简化，每个连通域输出一个独立 `path` 节点（evenodd 填充，支持孔洞）。
-`npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：把 PPTX 里的嵌入图片按同一管线拆成原子路径组，而不是保留整张图片节点。
-`npm run test:vectorize`：合成图形回归（SSIM ≥ 0.93，且必须拆成多个独立 path）。
+`npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`。管线：合成白底 → **抗锯齿感知调色板**（可选平坦色板：只取拥有平坦像素的颜色，自动与中位切分比较「重建相似度×可覆盖比例」择优）→ 逐颜色连通域 → **形状识别**（实心矩形→`rect`、椭圆→`ellipse`，其余走亚像素轮廓追踪 + RDP 简化 → `path`）→ **按面积降序 z-order 叠放**。
+输出元数据含 `stats`：`atoms / coverage / small_atom_ratio / max_atom_share / shapes / capped / gate`。`gate=false` 表示被节点预算截断或覆盖不足。
+`npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：嵌入图片逐张矢量化，`stats.gate` 通过才替换为原子组，未通过自动回退保留原图片节点。
+`npm run test:vectorize`：合成图形回归（rect/ellipse 识别、SSIM ≥0.93、覆盖率 1.0、确定性）。
 
 ## ⚠️ 已知边界
 
@@ -590,10 +595,20 @@ semagram/
 ```bibtex
 @software{semagram,
   title   = {Semagram: Local-First Editable Vector Engine for Scientific and Engineering Diagrams},
-  version = {8.1.0},
+  version = {0.0.1},
   license = {MIT}
 }
 ```
+
+---
+
+## 🙏 致谢
+
+Semagram 的参考图集与版式研究，离不开公开的顶会论文与开源社区。
+
+- 参考图集 `docs/gallery/`（45 张 NeurIPS / ICML / ICLR / ACL / AAAI / CVPR 主图）与「视觉模式」的组织方式，借鉴并致敬 [topconf-paper-figure-gallery](https://github.com/qwdwqfwq/topconf-paper-figure-gallery) —— 一个持续收集顶会论文主图的开源项目；参考图仅用于版式、配色与信息层级的参考设计，版权归原作者与会议所有。
+- 复刻案例中的 TransFIR、AdaTKG、INSPIRE、zrLLM、MER-TKGR 等图均来自公开论文，复刻仅为演示引擎的语义表达能力，不声明对原图的任何权利。
+- 全部运行时依赖为零；本仓库的字体、排版与导出规范参考了出版业与 OOXML 公开标准。
 
 ## 📄 许可与版权
 

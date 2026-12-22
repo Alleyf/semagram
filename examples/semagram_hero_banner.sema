@@ -1,6 +1,6 @@
 canvas w=1160 h=300 bg=#ffffff
 zone x=16 y=16 w=1128 h=268 rx=14 fill=#fafafa stroke=#e4e4e7
-text x=44 y=58 size=28 weight=bold color=#18181b text="Semagram 8.1"
+text x=44 y=58 size=28 weight=bold color=#18181b text="Semagram"
 text x=44 y=86 size=13 color=#52525b text="面向顶会论文与系统工程架构的本地可编辑矢量绘图引擎"
 text x=44 y=108 size=12.5 color=#71717a text="零依赖 Node 核心 · Scene JSON 与声明式 DSL 双路径 · 同源导出原生可编辑 PPTX"
 

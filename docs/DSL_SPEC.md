@@ -1,4 +1,4 @@
-# Semagram DSL v7.3 语法速查（LLM 友好版）
+# Semagram DSL 语法速查（LLM 友好版）
 
 ## 画布、图层与主题
 - `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体）

@@ -74,10 +74,13 @@ def convert(file,page=1,vectorize_images=False):
                 if min(a,b,c,d)<0 or a+c>=1 or b+d>=1:raise ValueError('Invalid picture crop')
                 im=im.crop((round(a*im.width),round(b*im.height),round((1-c)*im.width),round((1-d)*im.height)))
                 if vectorize_images:
-                    res=vectorize_image(im);kids=[]
-                    for k,n in enumerate(res['nodes']):
-                        n['id']=f'{uid}_p{k}';kids.append(n);counts['path']=counts.get('path',0)+1
-                    if kids:return dict(type='group',transform=[w/im.width,0,0,h/im.height,0,0],children=kids)
+                    res=vectorize_image(im,colours=16,tolerance=0.4,min_area=1)
+                    if res['stats']['gate'] and res['nodes']:
+                        kids=[]
+                        for k,n in enumerate(res['nodes']):
+                            n['id']=f'{uid}_p{k}';kids.append(n);counts[n['type']]=counts.get(n['type'],0)+1
+                        return dict(type='group',transform=[w/im.width,0,0,h/im.height,0,0],children=kids)
+                    # quality gate failed: keep the original raster picture node instead of losing fidelity
                 buf=io.BytesIO();im.save(buf,'PNG');uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
                 return dict(type='image',href=uri,width=im.width,height=im.height,transform=[w/im.width,0,0,h/im.height,0,0])
         def visit(el,depth=0):

@@ -1,4 +1,4 @@
-# Semagram 8.1 — Reference-guided design test A
+# Semagram — Reference-guided design test A
 # Input : .venv/F01.pdf (Agent Planning with World Knowledge Model, NeurIPS 2024)
 # Ref   : benchmark/originals/F01.jpg (given reference; 814x336)
 # Brief : output/paper_figure_test/brief_F01.json

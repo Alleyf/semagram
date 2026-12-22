@@ -1554,14 +1554,16 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "rect": {
           const x = num(a.x), y = num(a.y), w = num(a.w), h = num(a.h);
-          s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}/>`;
+          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}/>`;
+          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : rbox;
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
             if (rot !== 0) {
+              const rsz = num(a.label_size, a.sub ? 13.5 : 13), rcol = resolveColor(a.label_color, theme, "#111827");
               if (a.sub) {
-                s += `<text transform="translate(${cx - 4}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="13.5" font-weight="700" fill="#111827">${esc(a.label)}</text><text transform="translate(${cx + 13}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="12" fill="#111827">${esc(a.sub)}</text>`;
+                s += `<text transform="translate(${cx - 4}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="${rsz}" font-weight="700" fill="${rcol}">${esc(a.label)}</text><text transform="translate(${cx + 13}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.label_size, 12) - 1.5}" fill="${rcol}">${esc(a.sub)}</text>`;
               } else {
-                s += `<text transform="translate(${cx + 4}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="13" font-weight="700" fill="#111827">${esc(a.label)}</text>`;
+                s += `<text transform="translate(${cx + 4}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="${rsz}" font-weight="700" fill="${rcol}">${esc(a.label)}</text>`;
               }
             } else {
               const ff = textFont(a);
@@ -1579,7 +1581,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "poly": {
-          s = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"/>`;
+          const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"/>`;
+          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${pbox}</g>` : pbox;
           break;
         }
         case "star": {
@@ -1602,7 +1605,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           else if (dir === "up") { const hy = y + h * 0.38, mx = x + w / 2, sw = w * 0.26; pts = `${mx-sw},${y+h} ${mx-sw},${hy} ${x},${hy} ${mx},${y} ${x+w},${hy} ${mx+sw},${hy} ${mx+sw},${y+h}`; }
           else if (dir === "down") { const hy = y + h * 0.62, mx = x + w / 2, sw = w * 0.26; pts = `${mx-sw},${y} ${mx-sw},${hy} ${x},${hy} ${mx},${y+h} ${x+w},${hy} ${mx+sw},${hy} ${mx+sw},${y}`; }
           else { const hx = x + w * 0.38, my = y + h / 2, sh = h * 0.26; pts = `${x+w},${my-sh} ${hx},${my-sh} ${hx},${y} ${x},${my} ${hx},${y+h} ${hx},${my+sh} ${x+w},${my+sh}`; }
-          s = `<polygon points="${pts}" fill="url(#${gid})"${a.stroke ? ` stroke="${resolveColor(a.stroke, theme)}" stroke-width="0.8"` : ""} stroke-linejoin="round"/>`;
+          s = `<polygon points="${pts}" fill="url(#${gid})"${a.stroke ? ` stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 1.1)}"` : ""} stroke-linejoin="round"/>`;
           break;
         }
         case "vec": {

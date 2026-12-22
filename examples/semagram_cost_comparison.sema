@@ -75,7 +75,7 @@ text x=810 y=346 size=12 color=#92400e text="Semagram 当前未达到正式发�
 
 # Compact footer legend
 circle cx=44 cy=388 r=4.5 fill=#16a34a stroke=#15803d sw=0.8
-text x=54 y=392 size=12 color=#334155 text="Semagram 8.1"
+text x=54 y=392 size=12 color=#334155 text="Semagram"
 circle cx=190 cy=388 r=4.5 fill=#94a3b8 stroke=#64748b sw=0.8
 text x=200 y=392 size=12 color=#64748b text="其他常规工作流"
 

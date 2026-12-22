@@ -24,6 +24,12 @@ def main():
         assert all(n['type'] in ('path', 'rect', 'ellipse') for n in data['nodes']), 'unexpected node types'
         assert any(n['type'] in ('rect', 'ellipse') for n in data['nodes']), 'expected shape recognition for rectangles/ellipses'
         assert len(data['nodes']) >= 3, 'shapes were not decomposed into separate atoms'
+        stats = data['metadata']['stats']
+        assert stats['gate'] is True and stats['shapes'] >= 2, stats
+        assert stats['coverage'] >= 0.99 and stats['small_atom_ratio'] == 0, stats
+        scene2 = d / 'scene2.json'
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(src), '-o', str(scene2), '--colors', '6'], check=True, capture_output=True)
+        assert scene.read_bytes() == scene2.read_bytes(), 'non-deterministic vectorisation'
         svg = d / 'out.svg'
         subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(scene), '-o', str(svg)], check=True, capture_output=True)
         png = d / 'out.png'

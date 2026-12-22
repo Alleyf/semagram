@@ -31,7 +31,7 @@ def check(source):
     return row
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--detail',choices=('low','medium','high','ultra','all'),default='all');p.add_argument('--gallery',type=pathlib.Path,default=ROOT/'docs/validation/v81_release/legacy_gallery');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--detail',choices=('low','medium','high','ultra','all'),default='all');p.add_argument('--gallery',type=pathlib.Path,default=ROOT/'docs/validation/release/legacy_gallery');a=p.parse_args()
     levels=['low','medium','high','ultra'] if a.detail=='all' else [a.detail]
     paths=[a.gallery/(s.stem+'.'+level+'.svg') for s in sorted((ROOT/'examples').glob('*.sema')) for level in levels]
     with concurrent.futures.ThreadPoolExecutor(3) as pool:rows=list(pool.map(check,paths))

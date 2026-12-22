@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed release qualification. A successful engineering smoke test is not a production release."""
 import argparse,datetime,hashlib,json,pathlib,subprocess,sys,shutil
-ROOT=pathlib.Path(__file__).resolve().parents[1];D=ROOT/'docs/validation/v81_release';M=ROOT/'benchmark/manifest.json'
+ROOT=pathlib.Path(__file__).resolve().parents[1];D=ROOT/'docs/validation/release';M=ROOT/'benchmark/manifest.json';VERSION=json.loads((ROOT/'package.json').read_text())['version']
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def read(p):return json.loads(p.read_text())
 def run(name,args,timeout):
@@ -55,7 +55,7 @@ def main():
  for k,label in capability_requirements.items():
   r=q.get('capabilities',{}).get(k,{}) if valid else {}
   if not(r.get('passed') is True and isinstance(r.get('reviewer'),str) and r['reviewer'].strip() and isinstance(r.get('evidence'),str) and r['evidence'].strip()):blockers.append(label+' not qualified')
- result={'version':'8.1.0','timestamp_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source_sha256':fingerprint,'manifest_sha256':sha(M),'engineering_checks':checks,'engineering_commands_passed':sum(c['pass'] for c in checks),'engineering_commands_total':len(checks),'live_browser_status':live,'public':{'selected':len(m['cases']),'references_locked':b.get('references_locked',0),'candidates_compiled':b.get('compiled',0),'pixel_evaluated':b.get('pixel_evaluated',0),'pixel_pass':b.get('pixel_pass',0),'human_reviewed':reviewed,'case_blockers':review_errors},'qualification_capabilities':capability_requirements,'blockers':blockers,'release_pass':not blockers}
+ result={'version':VERSION,'timestamp_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source_sha256':fingerprint,'manifest_sha256':sha(M),'engineering_checks':checks,'engineering_commands_passed':sum(c['pass'] for c in checks),'engineering_commands_total':len(checks),'live_browser_status':live,'public':{'selected':len(m['cases']),'references_locked':b.get('references_locked',0),'candidates_compiled':b.get('compiled',0),'pixel_evaluated':b.get('pixel_evaluated',0),'pixel_pass':b.get('pixel_pass',0),'human_reviewed':reviewed,'case_blockers':review_errors},'qualification_capabilities':capability_requirements,'blockers':blockers,'release_pass':not blockers}
  result['originals']={k:v for k,v in high.items() if k!='cases'}
  (D/'report.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n');print(json.dumps(result,indent=2,ensure_ascii=False));return 0 if result['release_pass'] else 2
 if __name__=='__main__':raise SystemExit(main())
