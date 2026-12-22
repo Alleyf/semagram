@@ -1,0 +1,24 @@
+# Semagram brand lockup (dark scheme) — drawn by the Semagram engine itself.
+# Mark: an editable Bezier "S" inside the gram (canvas); three semantic tokens
+# sit exactly on the vector path, two violet anchors with dashed control handles
+# expose the deterministic IR behind the stroke.
+canvas w=760 h=240 bg=none
+
+# ===== mark =====
+rect x=36 y=32 w=176 h=176 rx=30 fill=#111827 stroke=#f8fafc sw=3
+path d="M 168 82 C 148 62 104 60 84 78 C 66 96 92 112 118 120 C 144 128 168 142 156 162 C 146 178 116 180 76 172" stroke=#f8fafc sw=9
+path d="M 168 82 L 148 62" stroke=#a78bfa sw=1.3 dash="3,2"
+path d="M 76 172 L 116 180" stroke=#a78bfa sw=1.3 dash="3,2"
+circle cx=148 cy=62 r=3.6 fill=#111827 stroke=#a78bfa sw=1.4
+circle cx=116 cy=180 r=3.6 fill=#111827 stroke=#a78bfa sw=1.4
+dot cx=84 cy=78 r=5.5 fill=#2dd4bf stroke=#111827 sw=2
+dot cx=118 cy=120 r=5.5 fill=#2dd4bf stroke=#111827 sw=2
+dot cx=156 cy=162 r=5.5 fill=#2dd4bf stroke=#111827 sw=2
+circle cx=168 cy=82 r=6.5 fill=#111827 stroke=#a78bfa sw=2.4
+circle cx=76 cy=172 r=6.5 fill=#111827 stroke=#a78bfa sw=2.4
+
+# ===== wordmark =====
+text x=250 y=120 size=62 weight=bold color=#f8fafc text="Semagram"
+path d="M 252 138 L 536 138" stroke=#334155 sw=1
+text x=252 y=162 size=15 font=sans color=#cbd5e1 text="语义成图，落笔为码"
+text x=252 y=186 size=10 font=sans color=#94a3b8 text="SEMANTIC FIGURES · DRAWN AS CODE"

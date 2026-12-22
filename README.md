@@ -1,6 +1,11 @@
 <div align="center">
 
-# ✦ Semagram
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/semagram_logo_dark.svg" />
+    <img src="docs/assets/semagram_logo.svg" alt="Semagram · 语义成图，落笔为码" width="520" />
+  </picture>
+</h1>
 
 ### 顶会论文主图与系统架构图的**本地可编辑**矢量引擎
 
@@ -39,7 +44,7 @@ Semagram 把科研主图的生产拆成两件事：**版式参考**与**可编�
 
 ## 🎨 Semagram 自绘示例
 
-以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）——引擎用它验证自己的排版能力。
+以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）——引擎用它验证自己的排版能力；页首标识亦不例外：一条带语义标记与控制柄的贝塞尔 `S`，源码 `examples/semagram_logo.sema`，`python scripts/gen_logo.py` 可再生浅色 / 深色两套矢量锁版。
 
 ### 引擎架构原理图
 
