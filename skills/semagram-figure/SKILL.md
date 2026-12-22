@@ -7,6 +7,14 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 
 混合式产品：**引擎内核（`bin/*.mjs`）负责确定性编译与导出 → 本 Skill 负责让 AI 按流程写、审、改 → 工作台负责让人看、拖、导**。脚本覆盖「量图 → 编写/编译 → 渲染 → 复核 → PPTX 审计 → 工作台手修」全流程。
 
+## 复杂图必经流程与 RSI（递归自改进）
+
+1. 冻结任务。复刻保存独立参考、原始尺寸、文字与公式清单、关键端点、遮挡顺序。量图后锁定验收线。原创先从科学命题推导视觉编码，画两种拓扑不同的草图，例如时间对齐的快照与事件轨迹，按能否读回机制、跨线数、双栏缩印可读性择优。图库只借用局部技法，不能强套三段式或为过审计堆图元。不同图型不适用的审计项记录原因，另行复核。
+2. 分层依据是预期修改动作。需要改值、改关系或单独高亮的文字、公式、节点、边、矩阵单元及图例用原生图元，重复结构用参数化组。只整体换位或替换的徽标、复杂插画优先独立矢量资产，照片、纹理、实测像素场保留独立原图。图像上的框、引线、标尺和标签单独绘制。每张贴图核对来源、裁边与替换范围，禁止整图垫底。检验改一个值、移动一组、替换一张图能否互不干扰。
+3. 分治先冻结画布、字体、线宽、全局坐标、模块边界、端口、ID 前缀与层序。独立模块各写一个片段，一个合成者按背景、局部图元、跨区连线、标注顺序合并，检查接缝、遮挡、端口与图例。共享布局与全图验收串行。并行候选必须经过同一全图验证。
+4. 复杂图迭代运行 `node scripts/rsi.mjs baseline.sema candidate.sema --ref original.png --outdir runs`（原创以 `--design` 代替 `--ref ...`）。每轮保留独立结果，查看 decision.json，按热点或审计意见提出一个可验证修改，保留旧稿。只有未退化且改善的候选才进入人工复核。无改善回退，遵守下文轮次上限。原创需人工判定创新性，不能用像素或告警数选冠军。
+5. 定稿单独跑 `verify.mjs ... --strict --open --release`，按模式加 `--ref` 或 `--design`。只认 deliveryReady 为机器通过，还须人工核对科学含义、编辑边界、缩印和实际导出效果。记录失败原因→修改→前后指标→反例。跨项目规则须在独立留出图上复测并人工确认后才写入技能，禁止自动放宽阈值或修改自身代码。
+
 ## 路径选择
 
 | 场景 | 路径 | 命令入口 |
@@ -19,7 +27,7 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 | 从文字计划生成初稿 | Design plan | `bin/design.mjs plan.json -o scene.json` |
 | 增量修改已有 Scene | Patch | `bin/patch.mjs base.json patch.json -o candidate.json` |
 
-先读 `references/dsl-cheatsheet.md` 或 `references/scene-spec-digest.md`；**动笔前先过 `references/design-taste.md`（版式与品味规则：三条横带、输入并入段内、历史图用倾斜堆叠快照、反面清单）**；复刻清单见 `references/replication-workflow.md`，PDF/idea 参考设计见 `references/paper-to-figure-workflow.md`，机制 spec 语法与微图块见 `references/mechanism-spec.md`，顶会参考图库与图型语法见 `references/venue-atlas.md`，格式与依赖见 `references/export-matrix.md`。
+先读 `references/dsl-cheatsheet.md` 或 `references/scene-spec-digest.md`；**动笔前先过 `references/design-taste.md`（House Style 令牌：墨色描边/粉彩填充/≤4 色系/字号层级/名词短语，阈值见 `references/style-benchmark.md` 实测）**；复刻清单见 `references/replication-workflow.md`，PDF/idea 参考设计见 `references/paper-to-figure-workflow.md`，机制 spec 语法与微图块见 `references/mechanism-spec.md`，顶会参考图库与图型语法见 `references/venue-atlas.md`，格式与依赖见 `references/export-matrix.md`。
 
 ## 效率与上下文纪律（先读；直接决定 token 成本、速度与质量）
 
@@ -41,7 +49,7 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 4. **非复刻图必须过细节审计（`detail-audit`）**：`verify --design` 自动调用 `figure-audit.mjs`，要求机制微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`；`--strict` 下不通过即 FAIL（`--no-detail` 可临时关闭，但不得用于交付）。**禁止用 `card`/带文字 `rect` 堆砌原理说明**：原理必须落到 `tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula` 等机制微图；`card` 只做阶段说明。手写 `.sema` 也受同一审计约束。
 5. **字体规范**：英文默认 `Arial`（Nature/Science 等综合顶刊、多数 CS 视觉会议）；投 IEEE 或部分 CS 会议用 `Times New Roman`（`--font times` 或 `canvas ... font=times`）；中文统一 `宋体`（PPTX `<a:ea typeface="宋体"/>`）。不得出现 Calibri/Georgia 等未声明字体。
 6. **公式必须是公式**：DSL 与 Scene 的 `math` 在 PPTX 中均导出为原生 OMML（`a14:m` / `m:oMathPara`，Cambria Math），可继续编辑；**禁止用 `text` 拼公式**。Scene 的 `outline` 只用于 SVG 精确渲染，PPTX 由 `export_pptx.py` 识别 `data-math` 生成 OMML。机制 spec 的 `formula` 块与 `math` 同源；多字符下标写 `_{...}`。
-7. **版式品味审计（`style-audit`，咨询性）**：`verify --design` 自动跑 `style-audit.mjs`，把 `references/design-taste.md` 的硬条目变成提示：`bands>3`（把输入/历史另起一行）、大色块圆角面板、历史/序列输入未用倾斜堆叠快照、有节点配色却无图例。它不阻塞交付，但每条告警都要有明确理由或改掉；`--no-style` 可临时关闭。
+7. **版式品味审计（`style-audit`，咨询性）**：`verify --design` 自动跑 `style-audit.mjs`，把 `references/design-taste.md` + `references/style-benchmark.md` 的硬条目变成提示：全宽带/大色块面板/历史未用斜卡/无图例、解释句、粗箭头数、虚线容器数、中位字号、灰字占比、结构描边墨色占比、填充色数与色系数。它不阻塞交付，但每条告警都要有明确理由或改掉；`--no-style` 可临时关闭。
 8. **人工修改回工作台**：不在对话里反复贴 JSON。`npm run studio` 打开工作台：左侧场景 JSON 默认折叠；滚轮缩放画布、拖动空白处平移；参考图/原图在网格画布上与绘制图左右 / 上下 / 叠加对照，可拖动平移并用底部胶囊缩放 / 旋转；选中图层显示蓝色选框、半透明填充、ID 标签与四角手柄。对比菜单选「差异分析」：**热图 / 错位（红=缺失、蓝=多出、黑=重合）/ 分屏 / 闪烁**四种视图，实时显示 `meanAbs / inkIoU / 差异墨迹 / 热点格`，点击热点自动放大并选中最近图层；差异按参考图当前平移/缩放/旋转对齐计算。
 
 ## 标准流程

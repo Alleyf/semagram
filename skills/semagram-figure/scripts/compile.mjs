@@ -8,11 +8,26 @@ import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
 import { findRoot, run, chromePath, parseArgs, readPngSize, ensureDir } from "./_lib.mjs";
 
+// Inline local raster/vector assets (asset/photo atoms) as base64 data URIs so the
+// exported SVG/PPTX is self-contained (same behaviour as bin/semagram.mjs CLI).
+export function inlineAssets(dsl, dslDir, root) {
+  const mimeMap = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml" };
+  return dsl.replace(/\bsrc="([^"]+)"/g, (m, ref) => {
+    if (!ref || ref.startsWith("data:") || ref.startsWith("http://") || ref.startsWith("https://")) return m;
+    const cand = [path.resolve(dslDir, ref), path.resolve(root || "", ref)].find(p => p && fs.existsSync(p));
+    if (!cand) return m;
+    const mime = mimeMap[path.extname(cand).toLowerCase()];
+    if (!mime) return m;
+    const b64 = fs.readFileSync(cand).toString("base64");
+    return `src="data:${mime};base64,${b64}"`;
+  });
+}
+
 export async function compileFigure(opts) {
   const root = findRoot();
   const input = path.resolve(opts.input || opts._[0] || "");
   if (!input || !fs.existsSync(input)) throw new Error("Input file not found: " + (opts.input || opts._[0] || "(missing)"));
-  const outSvg = path.resolve(opts.o || opts.output || input.replace(/\.(semagram|json)$/i, "") + ".svg");
+  const outSvg = path.resolve(opts.o || opts.output || input.replace(/\.(sema|semagram|json)$/i, "") + ".svg");
   const outPng = opts.png ? path.resolve(opts.png) : null;
   const outPptx = opts.pptx ? path.resolve(opts.pptx) : null;
   const theme = opts.theme || "original";
@@ -26,7 +41,7 @@ export async function compileFigure(opts) {
     report.format = "semagram";
     const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
     const Semagram = loadEngine();
-    const dsl = fs.readFileSync(input, "utf8");
+    const dsl = inlineAssets(fs.readFileSync(input, "utf8"), path.dirname(input), root);
     const themeObj = Semagram.themes[theme] || Semagram.themes.original;
     const res = Semagram.compile(dsl, themeObj);
     report.errors = res.errors || [];

@@ -1356,7 +1356,24 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (expr[i] === "{" || expr[i] === "}") {
         const bw = measureW(expr[i], size, MATH_FONT, fwStr);
         svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${size}" fill="${ink}">${esc(expr[i])}</text>`;
-        cx += bw; i++; continue;
+        cx += bw; i++;
+        // A braced group may carry its own super/subscript: {X}^{L}_{l=1}
+        let grpW = 0;
+        while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
+          const isSup = expr[i] === "^";
+          i++;
+          let arg = "", endIdx = i;
+          if (expr[i] === "{") {
+            const b = readBraced(expr, i);
+            if (b) { arg = b.val; endIdx = b.end; }
+          } else if (i < expr.length) {
+            arg = expr[i]; endIdx = i + 1;
+          }
+          const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr);
+          svg += sL.svg; grpW = Math.max(grpW, sL.w + 1.5); i = endIdx;
+        }
+        cx += grpW;
+        continue;
       }
       // Read base symbol run up to whitespace, brace, backslash, ^, or _
       let j = i;
@@ -2609,6 +2626,22 @@ end`,
     }
     return (c ^ 0xffffffff) >>> 0;
   }
+  // Base64 -> bytes without relying on atob (works in browser and Node shim alike)
+  function b64ToBytes(b64) {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const clean = String(b64 || "").replace(/[^A-Za-z0-9+/=]/g, "");
+    const idx = ch => (ch === "=" ? 64 : chars.indexOf(ch));
+    const out = new Uint8Array(Math.floor(clean.length * 3 / 4) + 3);
+    let p = 0, i = 0;
+    while (i < clean.length) {
+      const e1 = idx(clean[i++]), e2 = idx(clean[i++]), e3 = idx(clean[i++]), e4 = idx(clean[i++]);
+      if (e1 < 0 || e2 < 0) break;
+      out[p++] = (e1 << 2) | (e2 >> 4);
+      if (e3 !== 64 && e3 >= 0) out[p++] = ((e2 & 15) << 4) | (e3 >> 2);
+      if (e4 !== 64 && e4 >= 0) out[p++] = ((e3 & 3) << 6) | e4;
+    }
+    return out.subarray(0, p);
+  }
   function buildNativePptx(dsl, theme) {
     const doc = parseDSL(dsl);
     solveConstraints(doc);
@@ -2671,6 +2704,24 @@ end`,
       }).join("") + (closePath ? `<a:close/>` : ``);
       shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(minX)}" y="${emu(minY)}"/><a:ext cx="${Math.max(1000, emu(pw))}" cy="${Math.max(1000, emu(ph))}"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="10000" b="10000"/><a:pathLst><a:path w="10000" h="10000">${pathCmds}</a:path></a:pathLst></a:custGeom>${fillXml}${lnXml}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`);
     };
+    // Raster asset (photo / sticker) embedded into the OOXML package as ppt/media/*
+    const mediaParts = [];
+    const mediaRels = [];
+    const addPic = (name, x, y, w, h, uri) => {
+      const m = /^data:image\/(png|jpe?g|gif|webp);base64,([\s\S]+)$/i.exec(String(uri || ""));
+      if (!m) return false;
+      const ext = m[1].toLowerCase() === "jpg" ? "jpeg" : m[1].toLowerCase();
+      const bytes = b64ToBytes(m[2]);
+      if (!bytes.length) return false;
+      const idx = mediaParts.length + 1;
+      const file = `image${idx}.${ext}`;
+      mediaParts.push({ name: `ppt/media/${file}`, data: bytes });
+      const rid = `rIdImg${idx}`;
+      mediaRels.push({ id: rid, target: `../media/${file}` });
+      const id = spId++;
+      shapes.push(`<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvPicPr><a:picLocks noChangeAspect="0"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`);
+      return true;
+    };
     const addLine = (name, x1, y1, x2, y2, stroke, sw, arrowEnd, dash) => {
       const id = spId++;
       const lx = Math.min(x1, x2), ly = Math.min(y1, y2);
@@ -2686,6 +2737,12 @@ end`,
       if (it.type === "rect" || it.type === "zone" || it.type === "banner") {
         const dash = a.dash || (it.type === "zone" ? "6,4" : "");
         addBox(it.id || it.type, num(a.x), num(a.y), num(a.w, 80), num(a.h, 40), a.fill || "#ffffff", a.stroke || "#111827", a.sw, num(a.rx, 0) > 2 ? "roundRect" : "rect", a.label, a.label_color || "#111827", a.label_size || 12, parseWeight(a.weight, "700") >= "600", dash);
+      } else if (it.type === "asset" || it.type === "photo") {
+        const ax = num(a.x), ay = num(a.y), aw = num(a.w, 120), ah = num(a.h, 90);
+        const uri = String(a.src || "");
+        if (!addPic(it.id || it.type, ax, ay, aw, ah, uri)) {
+          addBox(it.id || it.type, ax, ay, aw, ah, "#e2e8f0", "#94a3b8", 1, "rect", "", "#111827", 9, false, "4,3");
+        }
       } else if (it.type === "circle" || it.type === "dot") {
         const r = num(a.r, 12);
         addBox(it.id || it.type, num(a.cx) - r, num(a.cy) - r, r * 2, r * 2, a.fill || "#93c5fd", a.stroke || "#111827", a.sw, "ellipse", a.label, a.label_color || "#111827", a.label_size || 12, true);
@@ -2862,12 +2919,12 @@ end`,
     const viewPropsXml = hdr + `<p:viewPr ${nsA} lastView="sldThumbnailView"><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:slideViewPr><p:cSldViewPr snapToGrid="0" snapToObjects="1"><p:cViewPr varScale="1"><p:scale><a:sx n="100" d="100"/><a:sy n="100" d="100"/></p:scale><p:origin x="0" y="0"/></p:cViewPr><p:guideLst/></p:cSldViewPr></p:slideViewPr><p:notesTextViewPr><p:cViewPr><p:scale><a:sx n="100" d="100"/><a:sy n="100" d="100"/></p:scale><p:origin x="0" y="0"/></p:cViewPr></p:notesTextViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`;
     const tableStylesXml = hdr + `<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`;
     const files = [
-      { name: "[Content_Types].xml", data: hdr + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/></Types>` },
+      { name: "[Content_Types].xml", data: hdr + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Default Extension="webp" ContentType="image/webp"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/></Types>` },
       { name: "_rels/.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>` },
       { name: "ppt/presentation.xml", data: hdr + `<p:presentation ${nsA}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst><p:sldSz cx="${cxEmu}" cy="${cyEmu}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:defPPr><a:defRPr lang="en-US"/></a:defPPr><a:lvl1pPr marL="0" algn="l" defTabSz="457200" rtl="0" eaLnBrk="1" latinLnBrk="0" hangingPunct="1"><a:defRPr sz="1800" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/><a:cs typeface="${latinFont}"/></a:defRPr></a:lvl1pPr></p:defaultTextStyle></p:presentation>` },
       { name: "ppt/_rels/presentation.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps" Target="presProps.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/viewProps" Target="viewProps.xml"/><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/><Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/tableStyles" Target="tableStyles.xml"/></Relationships>` },
       { name: "ppt/slides/slide1.xml", data: slideXml },
-      { name: "ppt/slides/_rels/slide1.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>` },
+      { name: "ppt/slides/_rels/slide1.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>${mediaRels.map(r => `<Relationship Id="${r.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${r.target}"/>`).join("")}</Relationships>` },
       { name: "ppt/slideMasters/slideMaster1.xml", data: masterXml },
       { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>` },
       { name: "ppt/slideLayouts/slideLayout1.xml", data: layoutXml },
@@ -2875,7 +2932,8 @@ end`,
       { name: "ppt/theme/theme1.xml", data: themeXml },
       { name: "ppt/presProps.xml", data: presPropsXml },
       { name: "ppt/viewProps.xml", data: viewPropsXml },
-      { name: "ppt/tableStyles.xml", data: tableStylesXml }
+      { name: "ppt/tableStyles.xml", data: tableStylesXml },
+      ...mediaParts
     ];
     return { bytes: makeZip(files), shapeCount: shapes.length, fonts: { latin: latinFont, eastAsia: eaFont } };
   }

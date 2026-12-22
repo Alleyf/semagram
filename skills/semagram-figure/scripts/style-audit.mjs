@@ -1,29 +1,39 @@
 #!/usr/bin/env node
 // Advisory style audit: encodes the accumulated "taste" rules distilled from
-// repeated review rounds on top-conference overview figures.
-// It never fails a build; it prints hints that point at layout anti-patterns.
+// top-conference reference benchmarks (see references/style-benchmark.md and
+// references/design-taste.md). It never fails a build; it prints hints that
+// point at layout / colour / typography anti-patterns that make a generated
+// figure read as "AI-made" instead of hand-drawn for a venue.
 //
-// Usage: node style-audit.mjs fig.sema [--json]
+// Usage: node style-audit.mjs fig.sema [compiled.svg] [--json]
 import fs from "node:fs";
 
+const hex2rgb = (h) => {
+  const n = parseInt(String(h).replace("#", ""), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const lumOf = ([r, g, b]) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+const chromaOf = ([r, g, b]) => (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
 const NEAR_WHITE = (hex) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
   if (!m) return false;
-  const n = parseInt(m[1], 16);
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  return r >= 235 && g >= 235 && b >= 235;
+  return lumOf(hex2rgb(m[1])) > 0.955 && chromaOf(hex2rgb(m[1])) < 0.06;
 };
+const HUE_FAMILY = (h) => (h < 20 || h >= 330 ? "red" : h < 45 ? "orange" : h < 70 ? "yellow" : h < 165 ? "green" : h < 200 ? "cyan" : h < 260 ? "blue" : "purple");
 
-export function auditStyle(file) {
+export function auditStyle(file, svgPath) {
   const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith("#"));
   const first = lines.find((l) => l.trim().startsWith("canvas")) || "";
   const cw = Number((/w=([\d.]+)/.exec(first) || [])[1] || 1000);
   const ch = Number((/h=([\d.]+)/.exec(first) || [])[1] || 600);
   const warnings = [];
+  const m = {};
 
+  // ---------- DSL-level checks ----------
   // 1) full-width bands: more than three usually means an input/history strip was split off
   const zones = lines.filter((l) => /^zone\b/.test(l.trim()));
   const bands = zones.filter((l) => Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0) >= cw * 0.85);
+  m.bands = bands.length;
   if (bands.length > 3) {
     warnings.push(`bands=${bands.length}: 超过 3 条全宽带；输入/历史应并入相关段（TransFIR 把历史图放在中段左侧），不要单独占一行`);
   }
@@ -32,39 +42,113 @@ export function auditStyle(file) {
   let panels = 0;
   for (const l of lines) {
     if (!/^rect\b/.test(l.trim())) continue;
-    const x = Number((/\bx=([\d.]+)/.exec(l) || [])[1] || 0);
-    const y = Number((/\by=([\d.]+)/.exec(l) || [])[1] || 0);
     const w = Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0);
     const h = Number((/\bh=([\d.]+)/.exec(l) || [])[1] || 0);
     const fill = (/fill=(#[0-9a-fA-F]{3,6})/.exec(l) || [])[1];
     const rx = Number((/\brx=([\d.]+)/.exec(l) || [])[1] || 0);
     if (!fill || NEAR_WHITE(fill)) continue;
-    if (w * h > cw * ch * 0.03 && rx >= 6) { panels++; }
-    void x; void y;
+    if (w * h > cw * ch * 0.03 && rx >= 6) panels++;
   }
+  m.panels = panels;
   if (panels > 0) warnings.push(`panels=${panels}: 大面积圆角色块面板易显模板味；改用细线容器 + 小色块/网格`);
 
   // 3) history / sequence input drawn as a flat strip instead of stacked slanted snapshots
   const mentionsHistory = lines.some((l) => /(^|\s)(text|math)\b/.test(l) && /history|historical|snapshot/i.test(l));
   const skewCards = lines.filter((l) => /^poly\b/.test(l.trim()) && (l.match(/-?[\d.]+,-?[\d.]+/g) || []).length === 4).length;
+  m.skewCards = skewCards;
   if (mentionsHistory && skewCards < 3) {
-    warnings.push(`history=${skewCards} skew cards: 历史/序列输入建议画成 3–4 张倾斜堆叠快照（poly 四角 + 白 halo），放在相关段左侧`);
+    warnings.push(`history=${skewCards} skew cards: 历史/序列输入建议画成 3–4 张倾斜堆叠快照（poly 四角 + 白 halo/阴影），放在相关段左侧`);
   }
 
   // 4) legend hygiene: coloured node dots without any legend words
   const dots = lines.filter((l) => /^(dot|circle)\b/.test(l.trim())).length;
   const hasLegend = lines.some((l) => /^text\b/.test(l.trim()) && /subject|candidate|query|known|emerging|legend/i.test(l));
+  m.dots = dots;
   if (dots >= 6 && !hasLegend) warnings.push(`dots=${dots} 但未见 legend 文案：给节点颜色配一行图例（subject / candidate / query）`);
 
-  const detail = warnings.length ? warnings.join(" | ") : "ok (bands, panels, history snapshots, legend)";
-  return { warnings, detail, bands: bands.length, skewCards, dots };
+  // 5) prose captions: top-venue figures label with noun phrases, not sentences
+  let prose = [];
+  for (const l of lines) {
+    if (!/^text\b/.test(l.trim()) || /weight=(700|bold)/.test(l)) continue;
+    const t = (/text="([^"]*)"/.exec(l) || [])[1] || "";
+    if (t.length > 24 && t.includes(" ") && !t.startsWith("({")) prose.push(t);
+  }
+  m.prose = prose.length;
+  if (prose.length > 2) warnings.push(`prose=${prose.length}: 解释句偏多（顶会图只用名词短语标签，机制交给图形与公式）；例如 "${prose[0].slice(0, 32)}…"`);
+
+  // 6) thick gradient arrows: keep them for stage transitions only
+  const blockArrows = lines.filter((l) => /^block_arrow\b/.test(l.trim())).length;
+  m.blockArrows = blockArrows;
+  if (blockArrows > 4) warnings.push(`block_arrow=${blockArrows}: 粗渐变箭头超过 4 个会显模板味；段间保留 1–2 个，数据流用细箭头`);
+
+  // 7) dashed containers
+  const dashed = lines.filter((l) => /^(zone|rect)\b/.test(l.trim()) && /dash=/.test(l)).length;
+  m.dashed = dashed;
+  if (dashed > 6) warnings.push(`dashed=${dashed}: 虚线容器过多；只让真正的分组（段/分支）用虚线，其余用实线或留白分组`);
+
+  // ---------- SVG-level checks (colour / ink / typography) ----------
+  if (svgPath && fs.existsSync(svgPath)) {
+    const svg = fs.readFileSync(svgPath, "utf8");
+    const W = Number((/width="([\d.]+)"/.exec(svg) || [])[1] || cw);
+    const texts = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((x) => ({ a: x[1], t: x[2] }));
+    const sizes = texts.map((x) => Number((/font-size="([\d.]+)"/.exec(x.a) || [])[1] || 12)).sort((a, b) => a - b);
+    const med = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 12;
+    m.medianTextPctW = Number((100 * med / W).toFixed(2));
+    const gray = texts.filter((x) => {
+      const f = (/fill="(#[0-9a-fA-F]{6})"/.exec(x.a) || [])[1];
+      if (!f) return false;
+      const c = hex2rgb(f);
+      return lumOf(c) > 0.32 && chromaOf(c) < 0.16;
+    });
+    m.grayTextPct = Math.round(100 * gray.length / Math.max(1, texts.length));
+    if (m.medianTextPctW < 1.15) warnings.push(`type=1: 中位字号仅 ${m.medianTextPctW}% 画布宽（顶会原图约 1.8–2.4%）；减少同屏元素或放大字号，别用 12px 塞满`);
+    if (m.grayTextPct > 18) warnings.push(`grayText=${m.grayTextPct}%: 正文偏灰；正文用墨色 #111827/#1f2937，灰色只给次要注释`);
+
+    const els = [...svg.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
+    let ink = 0, tot = 0;
+    const fills = new Set();
+    const famCount = {};
+    for (const a of els) {
+      const sf = (/stroke="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
+      if (sf && sf.toLowerCase() !== "#ffffff") {
+        tot++;
+        const c = hex2rgb(sf);
+        if (lumOf(c) < 0.38 && chromaOf(c) < 0.18) ink++;
+      }
+      const fl = (/fill="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
+      if (fl && fl.toLowerCase() !== "#ffffff") {
+        const c = hex2rgb(fl);
+        if (lumOf(c) < 0.955) {
+          fills.add(fl.toLowerCase());
+          const [r, g, b] = c.map((v) => v / 255);
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+          if (d >= 0.08) {
+            let h = mx === r ? (((g - b) / d) % 6) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+            h = (h * 60 + 360) % 360;
+            const fam = HUE_FAMILY(h);
+            famCount[fam] = (famCount[fam] || 0) + 1;
+          }
+        }
+      }
+    }
+    const inkPct = Math.round(100 * ink / Math.max(1, tot));
+    m.inkStrokePct = inkPct;
+    m.fills = fills.size;
+    m.hueFamilies = Object.values(famCount).filter((v) => v >= 3).length;
+    if (inkPct < 40) warnings.push(`inkOutline=${inkPct}%: 结构件描边以彩色为主（顶会图多为墨色描边 + 彩色填充）；把圆角模块/容器描边改为 #1e293b sw≥1.4`);
+    if (m.fills > 60) warnings.push(`fills=${m.fills}: 填充色过多（>60 种）；矩阵/条可共用同一渐变阶，其余合并到 ≤4 色系`);
+    if (m.hueFamilies > 4) warnings.push(`hues=${m.hueFamilies}: 色系超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
+  }
+
+  const detail = warnings.length ? warnings.join(" | ") : "ok (bands, panels, history, legend, ink, type, palette)";
+  return { warnings, detail, ...m };
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/")}` || process.argv[1].endsWith("style-audit.mjs")) {
+if (process.argv[1] && process.argv[1].endsWith("style-audit.mjs")) {
   const args = process.argv.slice(2);
-  const file = args.find((a) => !a.startsWith("--"));
-  if (!file) { console.error("usage: node style-audit.mjs fig.sema [--json]"); process.exit(1); }
-  const res = auditStyle(file);
+  const pos = args.filter((a) => !a.startsWith("--"));
+  if (!pos.length) { console.error("usage: node style-audit.mjs fig.sema [compiled.svg] [--json]"); process.exit(1); }
+  const res = auditStyle(pos[0], pos[1]);
   if (args.includes("--json")) console.log(JSON.stringify(res, null, 2));
   else {
     console.log(res.warnings.length ? "STYLE (advisory):" : "STYLE ok");

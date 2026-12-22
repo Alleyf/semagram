@@ -22,7 +22,7 @@ export async function verifyAll(opts) {
   if (opts.fast && opts.open) throw new Error("--fast skips PPTX/PowerPoint and cannot be combined with --open; use full verify for delivery");
   const fast = !!opts.fast;
   const absInput = path.resolve(input);
-  const base = path.basename(absInput).replace(/\.(semagram|json)$/i, "");
+  const base = path.basename(absInput).replace(/\.(sema|semagram|json)$/i, "");
   const outdir = path.resolve(opts.outdir || path.join(path.dirname(absInput), "semagram_out"));
   ensureDir(outdir);
   const svg = path.join(outdir, base + ".svg");
@@ -70,7 +70,7 @@ export async function verifyAll(opts) {
     if (!opts["no-style"]) {
       try {
         const { auditStyle } = await import("./style-audit.mjs");
-        const st = auditStyle(absInput);
+        const st = auditStyle(absInput, svg);
         steps.push({ name: "style-audit", ok: null, detail: `advisory; ${st.detail}` });
         report.styleAudit = st;
       } catch (e) {
@@ -86,7 +86,18 @@ export async function verifyAll(opts) {
   const detailOk = !report.detailAudit || report.detailAudit.pass || report.detailAudit.skipped || !opts.strict;
   report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk;
   report.strict = !!opts.strict;
-  report.deliveryReady = !fast && !opts["no-pptx"] && report.ok;
+  const r = report.review;
+  const replica = !!r && !opts.design;
+  const blockers = [];
+  if (!report.ok || !opts.strict || fast) blockers.push('full strict verification required');
+  if (!report.pptxAudit?.valid) blockers.push('PPTX audit required');
+  if (process.platform === 'win32' && !report.pptxAudit?.powerpointOpen?.opened) blockers.push('PowerPoint open test required');
+  if (!replica && !opts.design) blockers.push('specify --ref or --design');
+  if (replica && (r.candidateScaled || !r.mapped && r.hotspots.length || !r.pass || r.thresholds.maxMean > 14 || r.thresholds.minIoU < 0.45)) blockers.push('native size, mapped hotspots and default or stricter thresholds required');
+  if (opts.design && (!report.detailAudit?.pass || report.detailAudit.skipped || !report.styleAudit)) blockers.push('complete design audits required');
+  report.deliveryBlockers = blockers;
+  report.deliveryReady = blockers.length === 0;
+  report.manualReview = ['scientific meaning', 'editable layers and asset boundaries', 'final-size legibility'];
   fs.writeFileSync(path.join(outdir, "report.json"), JSON.stringify(report));
   return report;
 }
@@ -103,7 +114,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       if (rep.review?.hotspots?.length) console.log("  hotspots: " + rep.review.hotspots.slice(0, 6).map(hotspotText).join(" "));
       console.log(`  report: ${path.join(rep.outdir, "report.json")}`);
     }
-    process.exitCode = rep.ok ? 0 : 1;
+    if (!opts.json && rep.deliveryBlockers?.length) console.log('  NOT delivery-ready: ' + rep.deliveryBlockers.join(' | '));
+    process.exitCode = (opts.release ? rep.deliveryReady : rep.ok) ? 0 : 1;
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

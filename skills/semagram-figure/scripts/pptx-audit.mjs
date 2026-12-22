@@ -90,7 +90,7 @@ export function auditPptx(opts) {
   const valid = problems.length === 0;
   return {
     file, size: fs.statSync(file).size, parts: files.size, missing,
-    shapes: ids.length, equations, duplicateShapeIds: dupIds,
+    shapes: ids.length, pictures: (slide.match(/<p:pic\b/g) || []).length, equations, duplicateShapeIds: dupIds,
     fonts: { latin, eastAsia, themeLatin, themeEa, expected: expected || null },
     textRuns, textRunsMissingFont,
     powerpointOpen: pptOpen, problems, valid,

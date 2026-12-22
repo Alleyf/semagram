@@ -47,6 +47,8 @@ export async function reviewImages(opts) {
   let sumAbs = 0, inkRef = 0, inkCand = 0, inkInter = 0, diffInk = 0;
   const diffBuf = Buffer.alloc(W * H * 4);
   const cells = new Map();
+  // Fixed spatial partitions expose local regressions hidden by whole-image means.
+  const tiles = Array.from({length: 12}, () => ({sum: 0, n: 0, mismatch: 0}));
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4;
@@ -57,6 +59,10 @@ export async function reviewImages(opts) {
       const la = 0.299 * ar + 0.587 * ag + 0.114 * ab;
       const lb = 0.299 * br + 0.587 * bg + 0.114 * bb;
       const ia = la < 215, ib = lb < 215;
+      const tile = tiles[Math.floor(y * 3 / H) * 4 + Math.floor(x * 4 / W)];
+      tile.sum += d;
+      tile.n++;
+      if (ia !== ib) tile.mismatch++;
       if (ia) inkRef++;
       if (ib) inkCand++;
       if (ia && ib) inkInter++;
@@ -102,6 +108,7 @@ export async function reviewImages(opts) {
     meanAbs: Number(meanAbs.toFixed(2)),
     inkIoU: Number(inkIoU.toFixed(3)),
     inkRef, inkCand, diffInkPixels: diffInk,
+    tiles: tiles.map(t => ({mean: t.sum / Math.max(1,t.n), mismatch: t.mismatch})),
     hotspots, mapped,
     thresholds: { maxMean, minIoU },
     pass,

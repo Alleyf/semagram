@@ -165,4 +165,20 @@ if (has("ffmpeg")) {
   } else console.log("skip verify fast-mode test (Chrome not found)");
 } else console.log("skip verify fast-mode test (ffmpeg not found)");
 
+import { compare } from "../skills/semagram-figure/scripts/rsi.mjs";
+{
+  const a = {compile:{ok:true},pptxAudit:{valid:true,equations:2,pictures:1},review:{ref:'independent',meanAbs:16,inkIoU:.6,diffInkPixels:50,tiles:Array.from({length:12},()=>({mean:16,mismatch:4}))}};
+  const b = structuredClone(a);
+  assert.equal(compare(a,b),'keep-baseline');
+  b.review.meanAbs=13;
+  assert.equal(compare(a,b),'iterate-below-threshold');
+  b.review.pass=true;
+  assert.equal(compare(a,b),'review-improvement');
+  b.review.tiles[3].mismatch++;
+  assert.equal(compare(a,b),'reject-local');
+  b.review.inkIoU=.5;
+  assert.equal(compare(a,b),'reject-global');
+  b.pptxAudit.pictures++;
+  assert.equal(compare(a,b),'inspect-editability');
+}
 console.log("tooling tests OK");
