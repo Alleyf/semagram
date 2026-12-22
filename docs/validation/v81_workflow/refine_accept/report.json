@@ -1,0 +1,476 @@
+{
+  "reference_sha256": "d312edcea19585af7c19ecc4aeb5f56441d1e2e77c5ae6e3a1cb8e2b7f561b59",
+  "base_sha256": "40b4f711c967f6f59780cb9398f4f55dd356680bdc92b9ce39cdc7f34c861a5e",
+  "acceptance": true,
+  "review_status": "human review pending",
+  "policy": "SSIM improves >=0.001; MAE does not increase; foreground IoU does not decrease; no new compiler diagnostics; preserve design topology; vector-only unless explicitly overridden",
+  "patch": {
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_30",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_36",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_42",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_43",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_49",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_60",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_61",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_62",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_76",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_77",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_83",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_86",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_92",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_93",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_96",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_101",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_107",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_117",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_118",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_121",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_122",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_126",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_127",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_133",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_134",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_142",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_143",
+        "message": "Estimated double-column font below 5pt"
+      }
+    ],
+    "baselineDiagnostics": [
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_23",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_24",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_25",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_30",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_31",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_36",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_39",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_42",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_43",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_46",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_49",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_50",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_53",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_56",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_57",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_60",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_61",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_62",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_63",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_76",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_77",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_78",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_83",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_86",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_89",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_92",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_93",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_96",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_101",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_104",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_107",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_108",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_111",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_114",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_117",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_118",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_121",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_122",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_123",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_126",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_127",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_133",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_134",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_142",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_143",
+        "message": "Estimated double-column font below 5pt"
+      },
+      {
+        "severity": "warning",
+        "code": "FONT_SMALL",
+        "id": "label_144",
+        "message": "Estimated double-column font below 5pt"
+      }
+    ],
+    "contract": null,
+    "counts": {
+      "nodes": 198,
+      "images": 0,
+      "edges": 0
+    },
+    "operations": 32,
+    "baseSha256": "40b4f711c967f6f59780cb9398f4f55dd356680bdc92b9ce39cdc7f34c861a5e",
+    "candidateSha256": "9c16ef1af698f742a74792a71c47f5e909f37ad2e331b3c40b616f8131a33c4f"
+  },
+  "before": {
+    "ssim": 0.7659943103790283,
+    "mae": 0.04659459367394447,
+    "foreground_iou": 0.828729895853016
+  },
+  "after": {
+    "ssim": 0.7698187828063965,
+    "mae": 0.045889437198638916,
+    "foreground_iou": 0.8328459168638657
+  },
+  "delta": {
+    "ssim": 0.003824472427368164,
+    "mae": -0.0007051564753055573,
+    "foreground_iou": 0.004116021010849624
+  },
+  "candidate_sha256": "9c16ef1af698f742a74792a71c47f5e909f37ad2e331b3c40b616f8131a33c4f"
+}

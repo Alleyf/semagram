@@ -1,0 +1,25 @@
+# AdaTKG — View ②: Mechanism Deep-Dive (EMA Memory & Adaptive Zero-Mask Gate)
+canvas w=1160 h=380 bg=#ffffff
+
+text x=580 y=28 size=16 weight=bold font=sans align=middle color=#0f172a text="AdaTKG (arXiv:2605.07121) — Mechanism Redesign: Memory Loop & Zero-Mask Gate"
+text x=580 y=46 size=10 font=sans align=middle color=#64748b text="Expands per-entity EMA dynamics, stop_grad detachment, and cold-start parity gate with TransFIR"
+
+# 4 semantic-zoom modules connected cleanly
+module id=ad_b x=24 y=72 w=254 h=190 kind=bert fill=#eff6ff stroke=#2563eb label="Frozen VQ Backbone"
+module id=ad_vq x=306 y=72 w=222 h=190 kind=vq fill=#f0f9ff stroke=#0284c7 label="VQ Codebook C"
+module id=ad_ema x=556 y=72 w=282 h=190 kind=ema fill=#fffbeb stroke=#d97706 label="Per-Entity EMA Memory"
+module id=ad_g x=866 y=72 w=270 h=190 kind=gate fill=#f0fdf4 stroke=#16a34a label="Adaptive Gate Fusion" formula="g_e = σ(W_g [h_e ∥ m_e]) · 1[m_e ≠ 0]"
+
+edge ad_b -> ad_vq color=#2563eb sw=1.5
+edge ad_vq -> ad_ema color=#0284c7 sw=1.5
+edge ad_ema -> ad_g color=#d97706 sw=1.5
+edge ad_b -> ad_g curve=-76 color=#1d4ed8 sw=1.3 label="h_e"
+
+# Bottom quantitative gain comparison strip
+zone x=24 y=282 w=1112 h=76 rx=10 fill=#f8fafc stroke=#cbd5e1 dash=0
+text x=46 y=306 size=11 weight=bold font=sans color=#0f172a text="Emerging MRR vs. TransFIR"
+rect x=46 y=320 w=224 h=26 rx=6 fill=#dbeafe stroke=#2563eb sw=1 label="ICEWS14: .1763 → .2011 (+14.1%)" label_size=9.5 font=sans weight=bold label_color=#1e3a8a
+rect x=292 y=320 w=224 h=26 rx=6 fill=#dcfce7 stroke=#16a34a sw=1 label="ICEWS18: .1114 → .1379 (+23.8%)" label_size=9.5 font=sans weight=bold label_color=#14532d
+rect x=538 y=320 w=246 h=26 rx=6 fill=#fef3c7 stroke=#d97706 sw=1 label="ICEWS05-15: .2177 → .2270 (+4.3%)" label_size=9.5 font=sans weight=bold label_color=#92400e
+rect x=806 y=320 w=210 h=26 rx=6 fill=#f3e8ff stroke=#7c3aed sw=1 label="GDELT: .1013 → .1051 (+3.8%)" label_size=9.5 font=sans weight=bold label_color=#5b21b6
+icon name=clock x=1066 y=308 size=26 color=#d97706

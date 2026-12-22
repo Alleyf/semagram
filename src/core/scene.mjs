@@ -1,0 +1,222 @@
+// Semagram scene compiler: portable JSON scene, no DOM or external dependencies.
+const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udfff]/gu, '\ufffd').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const finite = (v,d=0) => v === undefined ? d : typeof v==='number' && Number.isFinite(v) ? v : (()=>{throw Error('Expected finite number: '+v)})();
+const positive=(v,d)=>{if(v===undefined&&d===undefined)throw Error('Expected positive dimension');const n=finite(v,d);if(!Number.isFinite(n)||n<=0)throw Error('Expected positive dimension');return n;};
+const bounded=(v,d,min,max)=>{const n=finite(v,d);if(n<min||n>max)throw Error(`Value ${n} outside [${min},${max}]`);return n;};
+const paint=v=>{if(!/^(?:#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|url\(#[\w-]+\))$/i.test(v))throw Error('Invalid paint: '+v);return v;};
+const fmt=n=>Number(n.toFixed(4));
+// Limits applyMatrix before expansion and again during compilation. No external resource URLs.
+const LIMITS=Object.freeze({inputChars:16_000_000,values:250_000,depth:64,stringChars:8_000_000,pathChars:200_000,points:20_000,routeWork:20_000_000,outputChars:32_000_000});
+export function validateSceneInput(scene){
+ const work=[[scene,0]], active=new WeakSet();let values=0,chars=0;
+ while(work.length){const [v,d]=work.pop();if(++values>LIMITS.values||d>LIMITS.depth)throw Error('Scene input complexity limit exceeded');
+  if(typeof v==='string'){chars+=v.length;if(v.length>LIMITS.stringChars||chars>LIMITS.inputChars)throw Error('Scene input size limit exceeded');}
+  else if(v&&typeof v==='object'){if(active.has(v))throw Error('Scene input must be an acyclic JSON tree');active.add(v);if(!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('Scene input must be plain JSON');for(const [k,x] of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Reserved input key: '+k);chars+=k.length;work.push([x,d+1]);}}
+  else if(v!==null&&!['number','boolean','undefined'].includes(typeof v))throw Error('Scene input must be JSON');else if(typeof v==='number'&&!Number.isFinite(v))throw Error('Non-finite input');
+ }
+ if(chars>LIMITS.inputChars)throw Error('Scene input size limit exceeded');
+}
+const identity=[1,0,0,1,0,0];
+const multiply=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+const applyMatrix=(m,x,y)=>pt(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]);
+function affine(v){if(v===undefined)return identity;if(!Array.isArray(v)||v.length!==6)throw Error('Transform must be a six-number affine matrix');const m=v.map(x=>bounded(x,0,-1e6,1e6));if(Math.abs(m[0]*m[3]-m[1]*m[2])<1e-10)throw Error('Singular transform');return m;}
+function worldBox(m,x,y,w,h){const p=[applyMatrix(m,x,y),applyMatrix(m,x+w,y),applyMatrix(m,x,y+h),applyMatrix(m,x+w,y+h)];const xs=p.map(q=>q.x),ys=p.map(q=>q.y);return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};}
+function pathData(d){
+ if(typeof d!=='string'||d.length>LIMITS.pathChars)throw Error('Invalid SVG path length');
+ const ts=d.match(/[AaCcHhLlMmQqSsTtVvZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g)||[];
+ if(/,\s*,|^\s*,|,\s*$|[AaCcHhLlMmQqSsTtVvZz]\s*,|,\s*[AaCcHhLlMmQqSsTtVvZz]/.test(d)||!ts.length||! /^[Mm]$/.test(ts[0])||d.replace(/[AaCcHhLlMmQqSsTtVvZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[\s,]/g,''))throw Error('Invalid SVG path');
+ const arity={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};let i=0,cmd;
+ while(i<ts.length){if(/^[A-Za-z]$/.test(ts[i])){cmd=ts[i++].toUpperCase();if(cmd==='Z'){cmd=null;continue;}}if(!cmd)throw Error('Missing SVG path command');const k=arity[cmd];if(i+k>ts.length||ts.slice(i,i+k).some(t=>!Number.isFinite(Number(t))||Math.abs(Number(t))>1e8))throw Error('Invalid SVG path parameters');if(cmd==='A'&&(!['0','1'].includes(ts[i+3])||!['0','1'].includes(ts[i+4])||Number(ts[i])<0||Number(ts[i+1])<0))throw Error('Invalid SVG arc');i+=k;if(cmd==='M')cmd='L';}
+ return d;
+}
+// Declarative sibling constraints. All anchors are local to the current container;
+// relative placement is independent of document order. No eval or string substitution.
+function resolvePositions(children){
+ const byId=new Map(),done=new Map(),active=new Set();
+ for(const n of children){if(n.id){if(byId.has(n.id))throw Error('Duplicate ID among siblings: '+n.id);byId.set(n.id,n);}}
+ const get=(node)=>{
+  if(done.has(node))return done.get(node);if(active.has(node))throw Error('Cyclic position constraint: '+(node.id||node.type));if(active.size>512)throw Error('Position dependency depth exceeded');active.add(node);
+  const out={...node};
+  for(const axis of ['x','y']){const spec=node.position?.[axis];if(spec===undefined)continue;if(!spec||typeof spec!=='object'||Array.isArray(spec))throw Error('Invalid position constraint');
+   const target=byId.get(spec.of);if(!target)throw Error('Unknown position target: '+spec.of);const other=get(target);
+   if(!Number.isFinite(other.width)||!Number.isFinite(other.height)||!Number.isFinite(node.width)||!Number.isFinite(node.height))throw Error('Position constraints require explicit node dimensions');
+   const box=worldBox(affine(other.transform),0,0,other.width,other.height),self=worldBox(affine(node.transform),0,0,node.width,node.height);
+   const dim=axis==='x'?'w':'h',anchors=axis==='x'?{left:0,center:.5,right:1}:{top:0,center:.5,bottom:1};const a=spec.anchor??'center',b=spec.self??(axis==='x'?'left':'top');
+   if(!Object.hasOwn(anchors,a)||!Object.hasOwn(anchors,b))throw Error('Invalid position anchor: '+a+'/'+b);
+   out[axis]=finite(other[axis])+box[axis]+box[dim]*anchors[a]+finite(spec.gap)-self[axis]-self[dim]*anchors[b];
+  }
+  done.set(node,out);active.delete(node);return out;
+ };
+ return children.map(get);
+}
+// Typed component parameters. A placeholder is exactly {"$param":"name"}; values
+// are JSON data, never executable expressions or interpolated XML.
+function instantiate(component,params={}){
+ const defaults=component.parameters||{};if(!params||Array.isArray(params)||typeof params!=='object')throw Error('Component params must be an object');
+ for(const key of Object.keys(params))if(!Object.hasOwn(defaults,key))throw Error('Unknown component parameter: '+key);
+ const bindings={...defaults,...params};let count=0;
+ const walk=(v,depth=0)=>{if(++count>250000||depth>64)throw Error('Component expansion limit exceeded');if(v&&typeof v==='object'){
+  if(!Array.isArray(v)&&Object.hasOwn(v,'$param')){if(Object.keys(v).length!==1||!Object.hasOwn(bindings,v.$param))throw Error('Invalid component parameter reference: '+v.$param);const value=bindings[v.$param];if(Object.hasOwn(defaults,v.$param)&&defaults[v.$param]!==null&&typeof defaults[v.$param]!==typeof value)throw Error('Component parameter type mismatch: '+v.$param);return value;}
+  if(Array.isArray(v))return v.map(x=>walk(x,depth+1));return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,depth+1)]));}return v;};
+ return walk(component.children||[]);
+}
+const types=new Set(['group','rect','ellipse','line','path','polygon','polyline','text','instance','image','math']);
+const idOK=id=>typeof id==='string'&&id.length<=160&&/^[A-Za-z_][\w.-]*$/.test(id);
+const pt=(x,y)=>({x,y});
+const inside=(p,b)=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
+function segmentClear(a,b,obs){return !obs.some(o=>a.x===b.x ? a.x>o.x&&a.x<o.x+o.w&&Math.max(a.y,b.y)>o.y&&Math.min(a.y,b.y)<o.y+o.h : a.y===b.y ? a.y>o.y&&a.y<o.y+o.h&&Math.max(a.x,b.x)>o.x&&Math.min(a.x,b.x)<o.x+o.w : true);}
+// Rectilinear visibility grid; shortest length with a bend penalty. Never silently cross an obstacle.
+export function routeOrthogonal(start,end,obstacles,{bendPenalty=16,maxGrid=40000,bounds}={}){
+ if(obstacles.some(o=>inside(start,o)||inside(end,o)))throw Error('No obstacle-free route: endpoint inside obstacle');
+ const xs=[...new Set([start.x,end.x,...obstacles.flatMap(b=>[b.x,b.x+b.w])])].sort((a,b)=>a-b), ys=[...new Set([start.y,end.y,...obstacles.flatMap(b=>[b.y,b.y+b.h])])].sort((a,b)=>a-b);
+ if(xs.length*ys.length>maxGrid)throw Error('Routing grid exceeds limit');
+ const nx=xs.length, ny=ys.length, ix=x=>xs.indexOf(x), iy=y=>ys.indexOf(y), key=(x,y,d)=>((y*nx+x)*3+d), unpack=k=>{const d=k%3,i=(k-d)/3;return [i%nx,Math.floor(i/nx),d]};
+ const startKey=key(ix(start.x),iy(start.y),0), goalX=ix(end.x),goalY=iy(end.y), dist=new Map([[startKey,0]]), prev=new Map(), heap=[];
+ function push(k,c){let i=heap.length;heap.push([k,c]);while(i){let p=(i-1)>>1;if(heap[p][1]<=c)break;heap[i]=heap[p];i=p;}heap[i]=[k,c];}
+ function pop(){const top=heap[0],tail=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let j=i*2+1;if(j+1<heap.length&&heap[j+1][1]<heap[j][1])j++;if(heap[j][1]>=tail[1])break;heap[i]=heap[j];i=j;}heap[i]=tail;}return top;}
+ push(startKey,0);let goal;
+ while(heap.length){const [k,c]=pop();if(c!==dist.get(k))continue;const [x,y,d]=unpack(k);if(x===goalX&&y===goalY){goal=k;break;}for(const [dx,dy,nd] of [[1,0,1],[-1,0,1],[0,1,2],[0,-1,2]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=nx||yy>=ny)continue;const a=pt(xs[x],ys[y]),b=pt(xs[xx],ys[yy]);if(bounds&&(b.x<bounds.x||b.x>bounds.x+bounds.w||b.y<bounds.y||b.y>bounds.y+bounds.h))continue;if(!segmentClear(a,b,obstacles))continue;const kk=key(xx,yy,nd),cc=c+Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+(d&&d!==nd?bendPenalty:0);if(cc<(dist.get(kk)??Infinity)){dist.set(kk,cc);prev.set(kk,k);push(kk,cc);}}}
+ if(goal===undefined)throw Error('No obstacle-free route');let out=[];for(let k=goal;k!==undefined;k=prev.get(k)){const [x,y]=unpack(k);out.push(pt(xs[x],ys[y]));}out.reverse();return out.filter((p,i)=>i===0||i===out.length-1||!((out[i-1].x===p.x&&p.x===out[i+1].x)||(out[i-1].y===p.y&&p.y===out[i+1].y)));
+}
+export function compileScene(scene,{vectorOnly=false}={}){
+ validateSceneInput(scene);if(!scene||scene.version!==1)throw Error('Scene version must be 1');const W=positive(scene.canvas?.width,1000),H=positive(scene.canvas?.height,600);if(W>20000||H>20000)throw Error('Canvas limit exceeded');
+ const diagnostics=[], nodes=new Map(), defs=[], components=scene.components||{}, counts={nodes:0,images:0,edges:0}, fragments=[], ids=new Set(['scene_edges']);let routeWork=0, outputChars=0;const paintRefs=new Set();
+ function claim(id){if(!idOK(id)||ids.has(id)||id.startsWith('edge_arrow_')||id.startsWith('scene_internal_'))throw Error('Duplicate ID or invalid/reserved ID: '+id);ids.add(id);}
+ const report=(severity,code,id,message)=>diagnostics.push({severity,code,id,message});
+ function render(n,parentMatrix=identity,prefix='',stack=[],parentStyle={}){
+  if(++counts.nodes>10000)throw Error('Scene node limit exceeded');if(stack.length>32)throw Error('Nesting limit exceeded');if(!types.has(n.type))throw Error('Unknown node type: '+n.type);
+  const id=n.id?prefix+n.id:null;if(n.id&&!idOK(n.id))throw Error('Invalid node ID');if(id)claim(id);
+  const x=bounded(n.x,0,-1e6,1e6),y=bounded(n.y,0,-1e6,1e6),w=positive(n.width,1),h=positive(n.height,1),style={...parentStyle,...n.style};
+  if(w>1e6||h>1e6)throw Error('Node dimension limit exceeded');
+  const transform=affine(n.transform),matrix=multiply(parentMatrix,multiply([1,0,0,1,x,y],transform));if(matrix.some(v=>!Number.isFinite(v)||Math.abs(v)>1e9))throw Error('World transform limit exceeded');
+  const b={...worldBox(matrix,0,0,w,h),matrix,localW:w,localH:h,obstacle:n.obstacle===true,ports:n.ports||{}};if(id)nodes.set(id,b);
+  if(n.width!==undefined&&n.height!==undefined&&(b.x<0||b.y<0||b.x+b.w>W||b.y+b.h>H))report('warning','BOUNDS',id,'Declared bounds exceed canvas');
+  const cap=style.lineCap??'round',join=style.lineJoin??'round';if(!['round','butt','square'].includes(cap)||!['round','miter','bevel'].includes(join))throw Error('Invalid stroke cap/join');
+  const s=` fill="${esc(paint(style.fill??'none'))}" stroke="${esc(paint(style.stroke??'none'))}" stroke-width="${bounded(style.strokeWidth,1,0,1000)}" opacity="${bounded(style.opacity,1,0,1)}" fill-opacity="${bounded(style.fillOpacity,1,0,1)}" stroke-opacity="${bounded(style.strokeOpacity,1,0,1)}" stroke-linejoin="${join}" stroke-linecap="${cap}" stroke-miterlimit="${bounded(style.miterLimit,4,1,1000)}" stroke-dashoffset="${finite(style.dashOffset)}"${style.dash?` stroke-dasharray="${esc(style.dash.map(v=>positive(v)).join(' '))}"`:''}`;
+  let body='';const local=`translate(${fmt(x)} ${fmt(y)})${n.transform?' matrix('+transform.join(' ')+')':''}`;
+  for(const value of [style.fill,style.stroke])if(typeof value==='string'&&value.startsWith('url(#'))paintRefs.add(value.slice(5,-1));
+  let clip='';if(n.clip){const c=n.clip,clipId='scene_internal_clip_'+counts.nodes;let shape;if(c.type==='rect')shape=`<rect x="${finite(c.x)}" y="${finite(c.y)}" width="${positive(c.width,w)}" height="${positive(c.height,h)}" rx="${bounded(c.radius,0,0,20000)}"/>`;else if(c.type==='path')shape=`<path d="${esc(pathData(c.d))}"/>`;else throw Error('Unknown clip type');defs.push(`<clipPath id="${clipId}" clipPathUnits="userSpaceOnUse">${shape}</clipPath>`);clip=` clip-path="url(#${clipId})"`;}
+  if(n.effect!==undefined){
+   const blur={f_blur11:5.5,f_blur12:6.5,f_blur14:8.5};
+   if(!Object.hasOwn(blur,n.effect)&&n.effect!=='f_soft')throw Error('Unknown effect');
+   if(vectorOnly)throw Error('Filter may rasterize during export in vector-only mode');
+   const fx='scene_internal_fx_'+counts.nodes;
+   defs.push(n.effect==='f_soft'?`<filter id="${fx}" x="-12%" y="-12%" width="124%" height="130%"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/></filter>`:`<filter id="${fx}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${blur[n.effect]}"/></filter>`);
+   clip+=` filter="url(#${fx})"`;
+  }
+  let groupOpacity='';
+  if(n.type==='group'||n.type==='instance'){
+   const name=n.component;let children=n.children||[];if(n.type==='instance'){if(!Object.hasOwn(components,name))throw Error('Unknown component: '+name);if(stack.includes(name))throw Error('Recursive component: '+name);children=instantiate(components[name],n.params||{});}
+   const layout=n.layout;let cursor=0;
+   if(!Array.isArray(children))throw Error('Children must be an array');
+   const placed=[];
+   if(layout){
+    if(children.some(c=>c.position))throw Error('Explicit position constraints conflict with automatic layout');
+    const gap=bounded(layout.gap,12,0,20000), pad=bounded(layout.padding,0,0,20000), dir=layout.direction;
+    if(!['row','column','grid','stack'].includes(dir))throw Error('Unknown layout direction');
+    const widths=children.map(c=>positive(c.width)), heights=children.map(c=>positive(c.height));
+    const cols=dir==='grid'?bounded(layout.columns,2,1,100):1;if(!Number.isInteger(cols))throw Error('Grid columns must be integer');
+    const cw=[], rh=[];if(dir==='grid')children.forEach((c,i)=>{cw[i%cols]=Math.max(cw[i%cols]||0,widths[i]);rh[Math.floor(i/cols)]=Math.max(rh[Math.floor(i/cols)]||0,heights[i]);});
+    const maxW=Math.max(0,...widths),maxH=Math.max(0,...heights),align=layout.align||'start';if(!['start','center','end'].includes(align))throw Error('Unknown layout alignment');
+    const offset=(a,b)=>align==='center'?(a-b)/2:align==='end'?a-b:0;
+    children.forEach((c,i)=>{let cx=pad,cy=pad;if(dir==='row'){cx+=cursor;cy+=offset(maxH,heights[i]);cursor+=widths[i]+gap;}else if(dir==='column'){cy+=cursor;cx+=offset(maxW,widths[i]);cursor+=heights[i]+gap;}else if(dir==='stack'){cx+=i*finite(layout.dx,8);cy+=i*finite(layout.dy,8);}else{cx+=cw.slice(0,i%cols).reduce((a,b)=>a+b+gap,0)+offset(cw[i%cols],widths[i]);cy+=rh.slice(0,Math.floor(i/cols)).reduce((a,b)=>a+b+gap,0)+offset(rh[Math.floor(i/cols)],heights[i]);}placed.push({...c,x:cx,y:cy});});
+   }else placed.push(...resolvePositions(children));
+   const childStyle={...style};delete childStyle.opacity;groupOpacity=` opacity="${bounded(style.opacity,1,0,1)}"`;
+   for(const c of placed)body+=render(c,matrix,id?id+'.':prefix,[...stack,name??'group'],childStyle);
+  }else if(n.type==='rect')body=`<rect width="${w}" height="${h}" rx="${bounded(n.radius,0,0,20000)}"${s}/>`;
+  else if(n.type==='ellipse')body=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2}" ry="${h/2}"${s}/>`;
+  else if(n.type==='line')body=`<line x1="0" y1="0" x2="${finite(n.x2)}" y2="${finite(n.y2)}"${s}/>`;
+  else if(n.type==='path'){let d;if(Array.isArray(n.d)){if(!n.d.length||n.d.length>8||n.d.some(p=>typeof p!=='string'||!p.startsWith('M')))throw Error('Invalid compound path');d=n.d.map(p=>pathData(p)).join(' ');}else d=pathData(n.d);body=`<path d="${esc(d)}"${s} fill-rule="${n.fillRule==='evenodd'?'evenodd':'nonzero'}"/>`;}
+  else if(n.type==='polygon'||n.type==='polyline'){if(!Array.isArray(n.points)||n.points.length<(n.type==='polygon'?3:2)||n.points.length>LIMITS.points||n.points.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid points');body=`<${n.type} points="${n.points.map(p=>`${finite(p[0])},${finite(p[1])}`).join(' ')}"${s}/>`;}
+  else if(n.type==='text'){const size=positive(style.fontSize,14),align=style.align||'start',leading=positive(style.lineHeight,size*1.25);if(!['start','middle','end'].includes(align))throw Error('Invalid text alignment');const value=String(n.text??''),lines=value.split('\n');let tspans;if(n.runs!==undefined){
+   if(!Array.isArray(n.runs)||n.glyphPositions||n.runs.length>2000||n.runs.map(r=>r.text).join('')!==value)throw Error('Invalid or stale text runs');
+   tspans=n.runs.map(r=>{if(typeof r.text!=='string')throw Error('Invalid run');const pos=r.x===undefined?'':` x="${finite(r.x)}" y="${finite(r.y)}"`;const ink=r.fill===undefined?'':` fill="${esc(paint(r.fill))}"`;return `<tspan${pos}${ink}${r.italic?' font-style="italic"':''}>${esc(r.text)}</tspan>`;}).join('');
+  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(style.fontFamily||'Arial, SimSun, 宋体, sans-serif')}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
+  else if(n.type==='math'){const o=n.outline,size=positive(n.fontSize,16);if(!o||o.expression!==n.expression||o.fontSize!==size)throw Error('Missing or stale formula outline: run scripts/prepare_math.py');if(typeof n.expression!=='string'||n.expression.length>512)throw Error('Invalid formula expression');const align=style.align||'start';if(!['start','middle','end'].includes(align))throw Error('Invalid formula alignment');const advance=positive(o.advance),ascent=bounded(o.ascent,0,0,10000),descent=bounded(o.descent,0,0,10000);const dx=align==='middle'?-advance/2:align==='end'?-advance:0;body=`<g role="img" aria-label="${esc(n.expression)}" data-math="1" data-size="${size}" data-align="${align}" transform="translate(${dx} 0)"><title>${esc(n.expression)}</title><path d="${esc(pathData(o.d))}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}"/></g>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');const mb=worldBox(matrix,dx,-ascent,advance,ascent+descent);if(mb.x<0||mb.y<0||mb.x+mb.w>W||mb.y+mb.h>H)report('warning','MATH_BOUNDS',id,'Formula exceeds canvas');}
+  else if(n.type==='image'){counts.images++;if(vectorOnly)throw Error('Image forbidden in vector-only mode');if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(n.href||''))throw Error('Only embedded raster images are allowed');const data=n.href.split(',')[1];if(data.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw Error('Malformed image base64');const sig=atob(data.slice(0,16));const valid=n.href.startsWith('data:image/png')?sig.startsWith('\x89PNG\r\n\x1a\n'):n.href.startsWith('data:image/jpeg')?sig.startsWith('\xff\xd8\xff'):sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP';if(!valid)throw Error('Image content does not match MIME type');body=`<image width="${w}" height="${h}" href="${esc(n.href)}" preserveAspectRatio="xMidYMid meet" opacity="${bounded(style.opacity,1,0,1)}"/>`;}
+  outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
+  return `<g${id?` id="${esc(id)}"`:''} transform="${local}"${clip}${groupOpacity}>${body}</g>`;
+ }
+ const gradientIds=new Set();
+ const solid=v=>{if(typeof v!=='string'||/^url/i.test(v))throw Error('Expected solid paint');return esc(paint(v));};
+ if(scene.patterns!==undefined&&(!Array.isArray(scene.patterns)||scene.patterns.length>128))throw Error('Pattern limit');
+ for(const p of scene.patterns||[]){
+  claim(p.id);gradientIds.add(p.id);
+  const step=bounded(p.spacing,8,1,512),ink=solid(p.color??'#334155'),weight=bounded(p.weight,1,.1,step/2),angle=bounded(p.angle,0,-360,360);
+  const ground=p.background?`<rect width="${step}" height="${step}" fill="${solid(p.background)}"/>`:'';
+  let mark;
+  if(p.type==='dots')mark=`<circle cx="${step/2}" cy="${step/2}" r="${weight}" fill="${ink}"/>`;
+  else if(['hatch','grid'].includes(p.type))mark=`<path d="M0 ${step/2}H${step}${p.type==='grid'?` M${step/2} 0V${step}`:''}" stroke="${ink}" stroke-width="${weight}" fill="none"/>`;
+  else throw Error('Unknown pattern type');
+  defs.push(`<pattern id="${esc(p.id)}" patternUnits="userSpaceOnUse" width="${step}" height="${step}" patternTransform="rotate(${angle})">${ground}${mark}</pattern>`);
+ }
+ for(const g of scene.gradients||[]){claim(g.id);gradientIds.add(g.id);if(!Array.isArray(g.stops)||g.stops.length<2||g.stops.length>256)throw Error('Invalid gradient stops');let previous=-1;const stops=g.stops.map(s=>{const offset=bounded(s.offset,0,0,1);if(offset<previous)throw Error('Gradient stops must be ordered');previous=offset;const color=paint(s.color);if(color.startsWith('url('))throw Error('Gradient stop must be a color');return `<stop offset="${offset}" stop-color="${esc(color)}" stop-opacity="${bounded(s.opacity,1,0,1)}"/>`;}).join('');
+  if(g.type==='radial')defs.push(`<radialGradient id="${esc(g.id)}" cx="${finite(g.cx,.5)}" cy="${finite(g.cy,.5)}" r="${positive(g.r,.5)}" fx="${finite(g.fx,g.cx??.5)}" fy="${finite(g.fy,g.cy??.5)}">${stops}</radialGradient>`);
+  else if(g.type===undefined||g.type==='linear')defs.push(`<linearGradient id="${esc(g.id)}" x1="${finite(g.x1,0)}" y1="${finite(g.y1,0)}" x2="${finite(g.x2,1)}" y2="${finite(g.y2,0)}">${stops}</linearGradient>`);else throw Error('Unknown gradient type');
+ }
+ if(!Array.isArray(scene.nodes)||!Array.isArray(scene.edges||[]))throw Error('Nodes and edges must be arrays');
+ const roots=resolvePositions(scene.nodes);
+ // Explicit, bounded top-level constraint set. Leave intentionally layered artwork alone.
+ if(scene.avoidOverlap!==undefined){
+  const cfg=scene.avoidOverlap,keys=cfg?.nodes;
+  if(!Array.isArray(keys)||keys.length<2||keys.length>128||new Set(keys).size!==keys.length)throw Error('Invalid collision constraint');
+  const gap=bounded(cfg.gap,6,0,512),placed=[];
+  const members=keys.map(id=>{
+   const n=roots.find(x=>x.id===id);
+   if(!n||!id||n.position||n.transform||n.layout||n.glyphPositions||n.runs)throw Error('Unsupported collision participant: '+id);
+   if(roots.some(x=>[x.position?.x?.of,x.position?.y?.of].includes(id)))throw Error('Collision participant has position dependents');
+   let w=n.width,h=n.height,dx=0,dy=0;
+   if(n.type==='text'){
+    const st=n.style||{},size=positive(st.fontSize,14),lines=String(n.text??'').split('\n');
+    w=Math.max(1,...lines.map(line=>Array.from(line).reduce((sum,c)=>sum+size*(/^[a-z0-9 ]$/.test(c)?.68:1.08)+Math.max(0,finite(st.letterSpacing)),0)));
+    h=1.3*size+(lines.length-1)*positive(st.lineHeight,size*1.25);dy=-size;dx=st.align==='middle'?-w/2:st.align==='end'?-w:0;
+   }else if(!['rect','group','ellipse','image'].includes(n.type)||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)throw Error('Collision constraint requires explicit bounds');
+   return {n,w,h,dx,dy,x:finite(n.x)+dx,y:finite(n.y)+dy};
+  });
+  for(const box of members){
+   const {n,w,h,dx,dy,x,y}=box;
+   const left=Math.max(0,Math.min(W-w,x));let top=Math.max(0,y);
+   for(const other of placed.slice().sort((a,b)=>a.y-b.y)){
+    if(left<other.x+other.w+gap&&left+w+gap>other.x&&top<other.y+other.h+gap&&top+h+gap>other.y)top=other.y+other.h+gap;
+   }
+   if(top+h>H||w>W)throw Error('Collision constraints exceed canvas: '+n.id);
+   n.x=left-dx;n.y=top-dy;placed.push({x:left,y:top,w,h});
+  }
+ }
+ for(const n of roots)fragments.push(render(n));
+ const edges=[];
+ function port(ref){const box=nodes.get(ref.node);if(!box)throw Error('Unknown endpoint '+ref.node);const defaults={left:[0,.5],right:[1,.5],top:[.5,0],bottom:[.5,1],center:[.5,.5]};const name=ref.port||'center', p=Object.hasOwn(box.ports,name)?box.ports[name]:Object.hasOwn(defaults,name)?defaults[name]:null;if(!Array.isArray(p)||p.length!==2)throw Error('Unknown or invalid port '+name);const px=bounded(p[0],0,0,1),py=bounded(p[1],0,0,1);const normal=px===0?[-1,0]:px===1?[1,0]:py===0?[0,-1]:py===1?[0,1]:[0,0];const m=box.matrix,det=m[0]*m[3]-m[1]*m[2];const nx=(m[3]*normal[0]-m[1]*normal[1])/det,ny=(-m[2]*normal[0]+m[0]*normal[1])/det;const direction=nx===0&&ny===0?[0,0]:Math.abs(nx)>=Math.abs(ny)?[Math.sign(nx),0]:[0,Math.sign(ny)];return {point:applyMatrix(m,px*box.localW,py*box.localH),direction,box};}
+ for(const e of scene.edges||[]){
+  counts.edges++;if(e.id)claim(e.id);if(counts.edges>5000)throw Error('Edge limit exceeded');
+  const from=port(e.from),to=port(e.to),a=from.point,b=to.point,color=paint(e.style?.stroke||'#475569'),sw=positive(e.style?.strokeWidth,1.5),pad=bounded(e.clearance,8,0,1000);
+  const excluded=id=>id===e.from.node||id===e.to.node||e.from.node.startsWith(id+'.')||e.to.node.startsWith(id+'.');
+  const inflate=v=>({x:v.x-pad,y:v.y-pad,w:v.w+2*pad,h:v.h+2*pad});
+  const obs=[...nodes].filter(([id,v])=>v.obstacle&&!excluded(id)).map(([,v])=>inflate(v));
+  let points;
+  try{
+   if(e.route!==undefined&&!['straight','orthogonal'].includes(e.route))throw Error('Unknown edge routing mode');
+   if(e.points){if(!Array.isArray(e.points)||e.points.length>LIMITS.points||e.points.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid edge points');points=[a,...e.points.map(p=>pt(finite(p[0]),finite(p[1]))),b];}
+   else if(e.route==='straight')points=[a,b];
+   else{
+    // Exit/enter an explicit boundary port normally instead of following the node border.
+    const stub=(p,d,box)=>pt(d[0]<0?box.x-pad:d[0]>0?box.x+box.w+pad:p.x,d[1]<0?box.y-pad:d[1]>0?box.y+box.h+pad:p.y),as=stub(a,from.direction,from.box),bs=stub(b,to.direction,to.box);
+    if(!segmentClear(a,as,obs)||!segmentClear(bs,b,obs))throw Error('Port stub crosses obstacle');
+    const all=[...obs];if(from.direction.some(Boolean))all.push(inflate(from.box));if(to.direction.some(Boolean)&&from.box!==to.box)all.push(inflate(to.box));
+    routeWork+=(2+2*all.length)**2*Math.max(1,all.length);if(routeWork>LIMITS.routeWork)throw Error('Cumulative routing complexity limit exceeded');
+    points=[a,...routeOrthogonal(as,bs,all,{bounds:{x:0,y:0,w:W,h:H}}),b];
+    points=points.filter((p,i)=>i===0||p.x!==points[i-1].x||p.y!==points[i-1].y);
+   }
+  }catch(err){report('error','ROUTE',e.id,err.message);continue;}
+  if(points.some(p=>p.x<0||p.x>W||p.y<0||p.y>H))report('warning','EDGE_BOUNDS',e.id,'Connector extends beyond canvas');
+  if(e.style?.stroke?.startsWith('url(#'))paintRefs.add(e.style.stroke.slice(5,-1));
+  const marker=`edge_arrow_${counts.edges}`;
+  defs.push(`<marker id="${marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${esc(color)}"/></marker>`);
+  edges.push(`<polyline${e.id?` id="${esc(e.id)}"`:''} points="${points.map(p=>`${fmt(p.x)},${fmt(p.y)}`).join(' ')}" fill="none" stroke="${esc(color)}" stroke-width="${sw}" stroke-linejoin="round"${e.style?.dash?` stroke-dasharray="${e.style.dash.map(v=>positive(v)).join(' ')}"`:''}${e.arrow===false?'':` marker-end="url(#${marker})"`}${e.arrow==='both'?` marker-start="url(#${marker})"`:''}/>`);
+  if(e.label){let best=0,p=points[0];for(let i=1;i<points.length;i++){const len=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);if(len>best){best=len;p=pt((points[i].x+points[i-1].x)/2,(points[i].y+points[i-1].y)/2);}}edges.push(`<text x="${p.x}" y="${p.y-6}" text-anchor="middle" font-size="12" fill="${esc(color)}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${esc(e.label)}</text>`);}
+  outputChars+=edges.at(-1).length+points.length*40+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
+ }
+
+ for(const ref of paintRefs)if(!gradientIds.has(ref))throw Error('Unknown paint reference: '+ref);
+ if(typeof scene.canvas?.background==='string'&&scene.canvas.background.startsWith('url(#')&&!gradientIds.has(scene.canvas.background.slice(5,-1)))throw Error('Unknown canvas paint reference');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>LIMITS.outputChars)throw Error('Scene output size limit exceeded');return {svg,diagnostics,counts};
+}

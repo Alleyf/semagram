@@ -1,0 +1,160 @@
+{
+  "version": "8.1.0",
+  "timestamp_utc": "2026-12-22T11:10:55.249216+00:00",
+  "source_sha256": "60cf91747e46cb46d5c509b4919d640e607faba924b18b715ed0c081eade42d6",
+  "manifest_sha256": "757390a3bca5a210f6103e944dc15018cf1e6106a5e250d19ff8ca7cea9bbd29",
+  "engineering_checks": [
+    {
+      "name": "unit",
+      "exit_code": 0,
+      "pass": true,
+      "log": "unit.log"
+    },
+    {
+      "name": "legacy_gallery",
+      "exit_code": 0,
+      "pass": true,
+      "log": "legacy_gallery.log"
+    },
+    {
+      "name": "browser_standalone",
+      "exit_code": 0,
+      "pass": true,
+      "log": "browser_standalone.log"
+    },
+    {
+      "name": "format_parity",
+      "exit_code": 0,
+      "pass": true,
+      "log": "format_parity.log"
+    },
+    {
+      "name": "pdf_import",
+      "exit_code": 0,
+      "pass": true,
+      "log": "pdf_import.log"
+    },
+    {
+      "name": "workflow",
+      "exit_code": 0,
+      "pass": true,
+      "log": "workflow.log"
+    },
+    {
+      "name": "public_benchmark",
+      "exit_code": 0,
+      "pass": true,
+      "log": "public_benchmark.log"
+    },
+    {
+      "name": "drawingml_import",
+      "exit_code": 0,
+      "pass": true,
+      "log": "drawingml_import.log"
+    },
+    {
+      "name": "missing_marks",
+      "exit_code": 0,
+      "pass": true,
+      "log": "missing_marks.log"
+    },
+    {
+      "name": "legacy_scene_parity",
+      "exit_code": 0,
+      "pass": true,
+      "log": "legacy_scene_parity.log"
+    },
+    {
+      "name": "originals",
+      "exit_code": 0,
+      "pass": true,
+      "log": "originals.log"
+    },
+    {
+      "name": "live_originals",
+      "exit_code": 0,
+      "pass": true,
+      "log": "live_originals.log"
+    }
+  ],
+  "engineering_commands_passed": 12,
+  "engineering_commands_total": 12,
+  "live_browser_status": "passed",
+  "public": {
+    "selected": 18,
+    "references_locked": 18,
+    "candidates_compiled": 7,
+    "pixel_evaluated": 7,
+    "pixel_pass": 0,
+    "human_reviewed": 0,
+    "case_blockers": {
+      "A01": "Independent reference pixel gate not passed",
+      "A02": "Independent reference pixel gate not passed",
+      "A03": "Independent reference pixel gate not passed",
+      "F01": "Independent reference pixel gate not passed",
+      "F02": "Independent reference pixel gate not passed",
+      "F03": "Independent reference pixel gate not passed",
+      "P01": "Independent reference pixel gate not passed",
+      "P02": "Independent reference pixel gate not passed",
+      "P03": "Independent reference pixel gate not passed",
+      "C01": "Independent reference pixel gate not passed",
+      "C02": "Independent reference pixel gate not passed",
+      "C03": "Independent reference pixel gate not passed",
+      "T01": "Independent reference pixel gate not passed",
+      "T02": "Independent reference pixel gate not passed",
+      "T03": "Independent reference pixel gate not passed",
+      "S01": "Independent reference pixel gate not passed",
+      "S02": "Independent reference pixel gate not passed",
+      "S03": "Independent reference pixel gate not passed"
+    }
+  },
+  "qualification_capabilities": {
+    "full_resolution_public_reference_set": "Full-resolution original-paper reference qualification",
+    "unified_legacy_scene_roundtrip": "Legacy DSL and Scene IR migration qualification",
+    "native_pptx_complex_features": "Complex native PPTX feature coverage and Microsoft PowerPoint verification",
+    "free_design_holdout": "Independent paper/Idea-only design quality and semantic fidelity",
+    "raster_reference_structure_recovery": "Raster reference reconstruction capability",
+    "cross_platform_local_app": "Cross-platform local app reliability and security review"
+  },
+  "blockers": [
+    "All evaluated HD originals must pass the pixel gate; selected: 45, evaluated: 11, passed: 9",
+    "Original files missing for F02, C03, T01",
+    "Original-resolution scientific and visual reviews pending",
+    "Public pixel gate passed: 0/18",
+    "Independent human reviews completed: 0/18",
+    "Full-resolution original-paper reference qualification not qualified",
+    "Legacy DSL and Scene IR migration qualification not qualified",
+    "Complex native PPTX feature coverage and Microsoft PowerPoint verification not qualified",
+    "Independent paper/Idea-only design quality and semantic fidelity not qualified",
+    "Raster reference reconstruction capability not qualified",
+    "Cross-platform local app reliability and security review not qualified"
+  ],
+  "release_pass": false,
+  "originals": {
+    "reviewed": 0,
+    "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
+    "manifest_sha256": "f451c10390cdceaa96655caea902acbb0dbe6cb20785c8db3da8bddd16e02a60",
+    "selected": 45,
+    "locked": 45,
+    "hd_count": 30,
+    "hd_distribution": {
+      "architecture": 5,
+      "framework": 5,
+      "pipeline": 5,
+      "conceptual": 5,
+      "teaser": 5,
+      "taxonomy": 5
+    },
+    "missing_legacy": [
+      "F02",
+      "C03",
+      "T01"
+    ],
+    "evaluated": 19,
+    "pixel_pass": 10,
+    "release_pass": false,
+    "hd_evaluated": 11,
+    "hd_pixel_pass": 9,
+    "paired_pptx_pass": 10
+  }
+}

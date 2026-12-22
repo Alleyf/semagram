@@ -1,0 +1,16 @@
+canvas w=960 h=340 bg=#ffffff
+text x=40 y=34 size=15 weight=bold color=#18181b text="DAG Layered Auto-Layout + Statistical Boxplot (v7.5)"
+dag x=40 y=66 gapx=64 gapy=26
+  node raw w=116 h=42 fill=#f8fafc stroke=#64748b label="Temporal KG"
+  node sem w=116 h=42 fill=#eff6ff stroke=#2563eb label="Semantic"
+  node mem w=116 h=42 fill=#fef3c7 stroke=#d97706 label="Memory Bank"
+  node fus w=116 h=42 fill=#f0fdf4 stroke=#16a34a label="Gated Fusion"
+  node ret w=116 h=42 fill=#faf5ff stroke=#7c3aed label="Asym. Retrieval"
+  link raw -> sem
+  link raw -> mem
+  link sem -> fus
+  link mem -> fus
+  link fus -> ret
+end
+zone x=648 y=58 w=276 h=232 rx=10 fill=#fafafa stroke=#cbd5e1 dash=6,4 label="Score Distribution"
+boxplot id=bp_mrr x=668 y=96 w=236 h=172 data="0.52,0.58,0.63,0.69,0.74;0.60,0.66,0.71,0.76,0.82;0.72,0.77,0.83,0.88,0.94" labels="Baseline,Gated,Ours" colors="#94a3b8,#0284c7,#16a34a"

@@ -1,0 +1,1339 @@
+{
+  "scope": "Legacy SVG to Scene to SVG, Inkscape 96 dpi, no alignment. Not independent paper reconstruction.",
+  "total": 148,
+  "passed": 148,
+  "cases": [
+    {
+      "sample": "adatkg_arch.low.svg",
+      "pass": true,
+      "nodes": 168,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999890705368,
+      "mae": 3.523421909790159e-08
+    },
+    {
+      "sample": "adatkg_arch.medium.svg",
+      "pass": true,
+      "nodes": 168,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999890705368,
+      "mae": 3.523421909790159e-08
+    },
+    {
+      "sample": "adatkg_arch.high.svg",
+      "pass": true,
+      "nodes": 168,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999890705368,
+      "mae": 3.523421909790159e-08
+    },
+    {
+      "sample": "adatkg_arch.ultra.svg",
+      "pass": true,
+      "nodes": 168,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999890705368,
+      "mae": 3.523421909790159e-08
+    },
+    {
+      "sample": "adatkg_mech.low.svg",
+      "pass": true,
+      "nodes": 70,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "adatkg_mech.medium.svg",
+      "pass": true,
+      "nodes": 99,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999845645698,
+      "mae": 1.0675776707103068e-07
+    },
+    {
+      "sample": "adatkg_mech.high.svg",
+      "pass": true,
+      "nodes": 129,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999873220166,
+      "mae": 1.2751621625284315e-07
+    },
+    {
+      "sample": "adatkg_mech.ultra.svg",
+      "pass": true,
+      "nodes": 160,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999102710254,
+      "mae": 3.291697794338688e-07
+    },
+    {
+      "sample": "adatkg_ultra.low.svg",
+      "pass": true,
+      "nodes": 154,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998121177,
+      "mae": 8.049196864590158e-09
+    },
+    {
+      "sample": "adatkg_ultra.medium.svg",
+      "pass": true,
+      "nodes": 154,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998121177,
+      "mae": 8.049196864590158e-09
+    },
+    {
+      "sample": "adatkg_ultra.high.svg",
+      "pass": true,
+      "nodes": 154,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998121177,
+      "mae": 8.049196864590158e-09
+    },
+    {
+      "sample": "adatkg_ultra.ultra.svg",
+      "pass": true,
+      "nodes": 154,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998121177,
+      "mae": 8.049196864590158e-09
+    },
+    {
+      "sample": "aivec_architecture.low.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_architecture.medium.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_architecture.high.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_architecture.ultra.svg",
+      "pass": true,
+      "nodes": 191,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_cost_comparison.low.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_cost_comparison.medium.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_cost_comparison.high.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_cost_comparison.ultra.svg",
+      "pass": true,
+      "nodes": 59,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_hero_banner.low.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_hero_banner.medium.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_hero_banner.high.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_hero_banner.ultra.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "autolayout_demo.low.svg",
+      "pass": true,
+      "nodes": 75,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "autolayout_demo.medium.svg",
+      "pass": true,
+      "nodes": 75,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "autolayout_demo.high.svg",
+      "pass": true,
+      "nodes": 75,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "autolayout_demo.ultra.svg",
+      "pass": true,
+      "nodes": 75,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "dag_boxplot_demo.low.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "dag_boxplot_demo.medium.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "dag_boxplot_demo.high.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "dag_boxplot_demo.ultra.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "detail_levels_demo.low.svg",
+      "pass": true,
+      "nodes": 63,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "detail_levels_demo.medium.svg",
+      "pass": true,
+      "nodes": 89,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "detail_levels_demo.high.svg",
+      "pass": true,
+      "nodes": 172,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998084442,
+      "mae": 8.645433702270111e-09
+    },
+    {
+      "sample": "detail_levels_demo.ultra.svg",
+      "pass": true,
+      "nodes": 181,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998084442,
+      "mae": 8.645433702270111e-09
+    },
+    {
+      "sample": "dual_memory_agent.low.svg",
+      "pass": true,
+      "nodes": 379,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999997429255519,
+      "mae": 8.434701044279791e-07
+    },
+    {
+      "sample": "dual_memory_agent.medium.svg",
+      "pass": true,
+      "nodes": 379,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999997429255519,
+      "mae": 8.434701044279791e-07
+    },
+    {
+      "sample": "dual_memory_agent.high.svg",
+      "pass": true,
+      "nodes": 379,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999997429255519,
+      "mae": 8.434701044279791e-07
+    },
+    {
+      "sample": "dual_memory_agent.ultra.svg",
+      "pass": true,
+      "nodes": 379,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999997429255519,
+      "mae": 8.434701044279791e-07
+    },
+    {
+      "sample": "fame_training_framework.low.svg",
+      "pass": true,
+      "nodes": 373,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "fame_training_framework.medium.svg",
+      "pass": true,
+      "nodes": 373,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "fame_training_framework.high.svg",
+      "pass": true,
+      "nodes": 373,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "fame_training_framework.ultra.svg",
+      "pass": true,
+      "nodes": 373,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "five_types_showcase.low.svg",
+      "pass": true,
+      "nodes": 320,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999982136454,
+      "mae": 4.334182790444174e-08
+    },
+    {
+      "sample": "five_types_showcase.medium.svg",
+      "pass": true,
+      "nodes": 320,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999982136454,
+      "mae": 4.334182790444174e-08
+    },
+    {
+      "sample": "five_types_showcase.high.svg",
+      "pass": true,
+      "nodes": 320,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999982136454,
+      "mae": 4.334182790444174e-08
+    },
+    {
+      "sample": "five_types_showcase.ultra.svg",
+      "pass": true,
+      "nodes": 320,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999982136454,
+      "mae": 4.334182790444174e-08
+    },
+    {
+      "sample": "gallery_blip2.low.svg",
+      "pass": true,
+      "nodes": 105,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_blip2.medium.svg",
+      "pass": true,
+      "nodes": 123,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999712101747,
+      "mae": 3.1961502600097447e-07
+    },
+    {
+      "sample": "gallery_blip2.high.svg",
+      "pass": true,
+      "nodes": 147,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999984196531,
+      "mae": 7.182360040047797e-09
+    },
+    {
+      "sample": "gallery_blip2.ultra.svg",
+      "pass": true,
+      "nodes": 175,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999865600082,
+      "mae": 1.651942795888317e-07
+    },
+    {
+      "sample": "gallery_dpo.low.svg",
+      "pass": true,
+      "nodes": 69,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_dpo.medium.svg",
+      "pass": true,
+      "nodes": 69,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_dpo.high.svg",
+      "pass": true,
+      "nodes": 69,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_dpo.ultra.svg",
+      "pass": true,
+      "nodes": 69,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_hugginggpt.low.svg",
+      "pass": true,
+      "nodes": 61,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_hugginggpt.medium.svg",
+      "pass": true,
+      "nodes": 61,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_hugginggpt.high.svg",
+      "pass": true,
+      "nodes": 61,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "gallery_hugginggpt.ultra.svg",
+      "pass": true,
+      "nodes": 61,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "hybrid_ultra_showcase.low.svg",
+      "pass": true,
+      "nodes": 164,
+      "images": 2,
+      "edges": 0,
+      "ssim": 0.9999999940045877,
+      "mae": 3.9441065524670194e-08
+    },
+    {
+      "sample": "hybrid_ultra_showcase.medium.svg",
+      "pass": true,
+      "nodes": 180,
+      "images": 2,
+      "edges": 0,
+      "ssim": 0.9999999926830911,
+      "mae": 6.573510802354576e-08
+    },
+    {
+      "sample": "hybrid_ultra_showcase.high.svg",
+      "pass": true,
+      "nodes": 190,
+      "images": 2,
+      "edges": 0,
+      "ssim": 0.9999999905695852,
+      "mae": 9.39072961614329e-08
+    },
+    {
+      "sample": "hybrid_ultra_showcase.ultra.svg",
+      "pass": true,
+      "nodes": 198,
+      "images": 2,
+      "edges": 0,
+      "ssim": 0.9999999881694087,
+      "mae": 1.2395761928019056e-07
+    },
+    {
+      "sample": "inspire_arch.low.svg",
+      "pass": true,
+      "nodes": 121,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_arch.medium.svg",
+      "pass": true,
+      "nodes": 121,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_arch.high.svg",
+      "pass": true,
+      "nodes": 121,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_arch.ultra.svg",
+      "pass": true,
+      "nodes": 121,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_mech.low.svg",
+      "pass": true,
+      "nodes": 94,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_mech.medium.svg",
+      "pass": true,
+      "nodes": 94,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_mech.high.svg",
+      "pass": true,
+      "nodes": 94,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_mech.ultra.svg",
+      "pass": true,
+      "nodes": 94,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_ultra.low.svg",
+      "pass": true,
+      "nodes": 78,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999991179811,
+      "mae": 3.487985367200963e-08
+    },
+    {
+      "sample": "inspire_ultra.medium.svg",
+      "pass": true,
+      "nodes": 94,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999963040885,
+      "mae": 9.12242299477839e-08
+    },
+    {
+      "sample": "inspire_ultra.high.svg",
+      "pass": true,
+      "nodes": 104,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999937516444,
+      "mae": 1.1000568633789953e-07
+    },
+    {
+      "sample": "inspire_ultra.ultra.svg",
+      "pass": true,
+      "nodes": 112,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999862427996,
+      "mae": 1.556177977590778e-07
+    },
+    {
+      "sample": "macro_tkg.low.svg",
+      "pass": true,
+      "nodes": 50,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "macro_tkg.medium.svg",
+      "pass": true,
+      "nodes": 50,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "macro_tkg.high.svg",
+      "pass": true,
+      "nodes": 50,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "macro_tkg.ultra.svg",
+      "pass": true,
+      "nodes": 50,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "mer_tkgr.low.svg",
+      "pass": true,
+      "nodes": 384,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999948714282,
+      "mae": 3.838868423144959e-08
+    },
+    {
+      "sample": "mer_tkgr.medium.svg",
+      "pass": true,
+      "nodes": 384,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999948714282,
+      "mae": 3.838868423144959e-08
+    },
+    {
+      "sample": "mer_tkgr.high.svg",
+      "pass": true,
+      "nodes": 384,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999948714282,
+      "mae": 3.838868423144959e-08
+    },
+    {
+      "sample": "mer_tkgr.ultra.svg",
+      "pass": true,
+      "nodes": 384,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999948714282,
+      "mae": 3.838868423144959e-08
+    },
+    {
+      "sample": "nature_plot.low.svg",
+      "pass": true,
+      "nodes": 95,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "nature_plot.medium.svg",
+      "pass": true,
+      "nodes": 95,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "nature_plot.high.svg",
+      "pass": true,
+      "nodes": 95,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "nature_plot.ultra.svg",
+      "pass": true,
+      "nodes": 95,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semantic_zoom_demo.low.svg",
+      "pass": true,
+      "nodes": 54,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semantic_zoom_demo.medium.svg",
+      "pass": true,
+      "nodes": 83,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.999999999564032,
+      "mae": 1.3002548371332523e-08
+    },
+    {
+      "sample": "semantic_zoom_demo.high.svg",
+      "pass": true,
+      "nodes": 115,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999909581586,
+      "mae": 1.1268875255154853e-07
+    },
+    {
+      "sample": "semantic_zoom_demo.ultra.svg",
+      "pass": true,
+      "nodes": 146,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999654214321,
+      "mae": 2.7738769858842716e-07
+    },
+    {
+      "sample": "transfir_mech.low.svg",
+      "pass": true,
+      "nodes": 175,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999920840589,
+      "mae": 1.5124017238576926e-07
+    },
+    {
+      "sample": "transfir_mech.medium.svg",
+      "pass": true,
+      "nodes": 188,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999647197463,
+      "mae": 3.0841133025205636e-07
+    },
+    {
+      "sample": "transfir_mech.high.svg",
+      "pass": true,
+      "nodes": 212,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999872427109,
+      "mae": 2.1055004140180245e-07
+    },
+    {
+      "sample": "transfir_mech.ultra.svg",
+      "pass": true,
+      "nodes": 233,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999757254044,
+      "mae": 4.003416336217924e-07
+    },
+    {
+      "sample": "transfir_ultra.low.svg",
+      "pass": true,
+      "nodes": 164,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transfir_ultra.medium.svg",
+      "pass": true,
+      "nodes": 164,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transfir_ultra.high.svg",
+      "pass": true,
+      "nodes": 164,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transfir_ultra.ultra.svg",
+      "pass": true,
+      "nodes": 164,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transfir_v5.low.svg",
+      "pass": true,
+      "nodes": 476,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998544903,
+      "mae": 1.811716332511537e-09
+    },
+    {
+      "sample": "transfir_v5.medium.svg",
+      "pass": true,
+      "nodes": 476,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998544903,
+      "mae": 1.811716332511537e-09
+    },
+    {
+      "sample": "transfir_v5.high.svg",
+      "pass": true,
+      "nodes": 476,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998544903,
+      "mae": 1.811716332511537e-09
+    },
+    {
+      "sample": "transfir_v5.ultra.svg",
+      "pass": true,
+      "nodes": 476,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999998544903,
+      "mae": 1.811716332511537e-09
+    },
+    {
+      "sample": "transformer_ultra.low.svg",
+      "pass": true,
+      "nodes": 245,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_ultra.medium.svg",
+      "pass": true,
+      "nodes": 245,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_ultra.high.svg",
+      "pass": true,
+      "nodes": 245,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_ultra.ultra.svg",
+      "pass": true,
+      "nodes": 245,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_v5.low.svg",
+      "pass": true,
+      "nodes": 70,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_v5.medium.svg",
+      "pass": true,
+      "nodes": 70,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_v5.high.svg",
+      "pass": true,
+      "nodes": 70,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_v5.ultra.svg",
+      "pass": true,
+      "nodes": 70,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica.low.svg",
+      "pass": true,
+      "nodes": 206,
+      "images": 6,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica.medium.svg",
+      "pass": true,
+      "nodes": 206,
+      "images": 6,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica.high.svg",
+      "pass": true,
+      "nodes": 206,
+      "images": 6,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica.ultra.svg",
+      "pass": true,
+      "nodes": 206,
+      "images": 6,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica_opt.low.svg",
+      "pass": true,
+      "nodes": 208,
+      "images": 8,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica_opt.medium.svg",
+      "pass": true,
+      "nodes": 208,
+      "images": 8,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica_opt.high.svg",
+      "pass": true,
+      "nodes": 208,
+      "images": 8,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica_opt.ultra.svg",
+      "pass": true,
+      "nodes": 208,
+      "images": 8,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case.low.svg",
+      "pass": true,
+      "nodes": 5809,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case.medium.svg",
+      "pass": true,
+      "nodes": 5809,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case.high.svg",
+      "pass": true,
+      "nodes": 5809,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case.ultra.svg",
+      "pass": true,
+      "nodes": 5809,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case_reference_replica.low.svg",
+      "pass": true,
+      "nodes": 8210,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case_reference_replica.medium.svg",
+      "pass": true,
+      "nodes": 8210,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case_reference_replica.high.svg",
+      "pass": true,
+      "nodes": 8210,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case_reference_replica.ultra.svg",
+      "pass": true,
+      "nodes": 8210,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "wkm_agent_planning.low.svg",
+      "pass": true,
+      "nodes": 220,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "wkm_agent_planning.medium.svg",
+      "pass": true,
+      "nodes": 220,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "wkm_agent_planning.high.svg",
+      "pass": true,
+      "nodes": 220,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "wkm_agent_planning.ultra.svg",
+      "pass": true,
+      "nodes": 220,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "wkm_mechanism.low.svg",
+      "pass": true,
+      "nodes": 375,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999989571564246,
+      "mae": 1.5873649772402132e-06
+    },
+    {
+      "sample": "wkm_mechanism.medium.svg",
+      "pass": true,
+      "nodes": 375,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999989571564246,
+      "mae": 1.5873649772402132e-06
+    },
+    {
+      "sample": "wkm_mechanism.high.svg",
+      "pass": true,
+      "nodes": 375,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999989571564246,
+      "mae": 1.5873649772402132e-06
+    },
+    {
+      "sample": "wkm_mechanism.ultra.svg",
+      "pass": true,
+      "nodes": 375,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999989571564246,
+      "mae": 1.5873649772402132e-06
+    },
+    {
+      "sample": "zrllm_arch.low.svg",
+      "pass": true,
+      "nodes": 163,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999933409086,
+      "mae": 4.69789611656779e-08
+    },
+    {
+      "sample": "zrllm_arch.medium.svg",
+      "pass": true,
+      "nodes": 163,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999933409086,
+      "mae": 4.69789611656779e-08
+    },
+    {
+      "sample": "zrllm_arch.high.svg",
+      "pass": true,
+      "nodes": 163,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999933409086,
+      "mae": 4.69789611656779e-08
+    },
+    {
+      "sample": "zrllm_arch.ultra.svg",
+      "pass": true,
+      "nodes": 163,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999933409086,
+      "mae": 4.69789611656779e-08
+    },
+    {
+      "sample": "zrllm_mech.low.svg",
+      "pass": true,
+      "nodes": 91,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "zrllm_mech.medium.svg",
+      "pass": true,
+      "nodes": 91,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "zrllm_mech.high.svg",
+      "pass": true,
+      "nodes": 91,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "zrllm_mech.ultra.svg",
+      "pass": true,
+      "nodes": 91,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "zrllm_ultra.low.svg",
+      "pass": true,
+      "nodes": 136,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9998987796919079,
+      "mae": 2.0082745322724804e-05
+    },
+    {
+      "sample": "zrllm_ultra.medium.svg",
+      "pass": true,
+      "nodes": 136,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9998987796919079,
+      "mae": 2.0082745322724804e-05
+    },
+    {
+      "sample": "zrllm_ultra.high.svg",
+      "pass": true,
+      "nodes": 136,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9998987796919079,
+      "mae": 2.0082745322724804e-05
+    },
+    {
+      "sample": "zrllm_ultra.ultra.svg",
+      "pass": true,
+      "nodes": 136,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9998987796919079,
+      "mae": 2.0082745322724804e-05
+    }
+  ]
+}

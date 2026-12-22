@@ -1,0 +1,65 @@
+# Semagram - what stays out of the public repo, and why it is safe to omit.
+# Rule: an ignored path is regenerable build output, local state, or
+# third-party reference material that is not redistributed. Anything the
+# engine, the tests, CI, or the workbenches need at runtime is tracked.
+# The built single-file workbenches (semagram.html, semagram_scene.html)
+# are tracked on purpose: clone-and-open, zero install.
+
+# --- local environments -------------------------------------------------
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+
+# --- regenerable build / run output -------------------------------------
+# dist: npm run pack:skill output. output: figure exports,
+# regenerate with bin/semagram.mjs.
+dist/
+output/
+*.log
+
+# --- local tooling state --------------------------------------------------
+# Skill source of truth is skills/semagram-figure/ (tracked). The copy under
+# .workbuddy/ is the locally installed instance, not source.
+.workbuddy/
+.slidep/
+*.miora
+
+# --- release bundles: publish via GitHub Releases, not git --------------
+*.zip
+/*.pptx
+
+# --- benchmark ------------------------------------------------------------
+# Metadata (manifest.json, reference-lock.json, reviews.template.json) and
+# candidate scenes (candidates/*.scene.json) are source and stay tracked:
+# scripts/build.mjs, tests and CI read them. Third-party reference
+# originals are NOT redistributed; engine and workbench degrade gracefully
+# without them (build.mjs manifest fallback, studio_server capabilities).
+benchmark/originals/*
+!benchmark/originals/manifest.json
+benchmark/references/*
+benchmark/tmp*/
+benchmark/**/*.jpg
+benchmark/**/*.webp
+benchmark/**/*.miora
+
+# --- validation evidence --------------------------------------------------
+# Machine-readable reports stay tracked (README links them); rendered
+# artifacts are regenerable via scripts/test_*.py and stay out.
+docs/validation/**/*.png
+docs/validation/**/*.svg
+docs/validation/**/*.pdf
+docs/validation/**/*.pptx
+docs/validation/**/*.log
+docs/validation/**/*.scene.json
+
+# --- OS noise -------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# --- unreferenced showcase renders (regenerable from examples/) ---------
+# 13 MB exact-replica render; no doc links it. Rebuild:/n#   node bin/semagram.mjs examples/trustllm_exact_replica.sema -o docs/assets/trustllm_exact_replica.svg
+docs/assets/trustllm_exact_replica.svg

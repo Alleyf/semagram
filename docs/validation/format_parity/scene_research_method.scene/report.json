@@ -1,0 +1,19 @@
+{
+  "scene": "scene_research_method.scene.json",
+  "size": [
+    920,
+    500
+  ],
+  "ssim": 0.9986420630698761,
+  "mae": 0.0020823927252060248,
+  "pdf_image_objects": 0,
+  "pdf_drawing_objects": 55,
+  "pdf_extractable_text_chars": 441,
+  "compiled_counts": {
+    "nodes": 78,
+    "images": 0,
+    "edges": 5
+  },
+  "pass": true,
+  "criteria": "same-scene PNG vs PDF at 96 DPI; SSIM >= .95, MAE <= .015, no raster image objects, vector paths and extractable text. Not reference replica fidelity."
+}

@@ -1,0 +1,63 @@
+# TransFIR — View ③: Publication Ultra (Teaser + Micro-Architecture + Timeline)
+canvas w=1160 h=420 bg=#ffffff
+
+text x=580 y=26 size=16 weight=bold font=sans align=middle color=#0f172a text="TransFIR (ICLR 2026) — Publication Panorama: Problem, Inductive VQ & Results"
+text x=580 y=44 size=9.8 font=sans align=middle color=#64748b text="Combines inductive emerging-entity teaser, stacked attention heads, codebook math & benchmark timeline"
+
+# Top Band: Problem Teaser (Left) + Dual-Head Stack (Center) + Codebook & Loss (Right)
+zone x=24 y=62 w=330 h=248 rx=12 fill=#fff7ed stroke=#ea580c dash=5,4 label="Problem: Emerging Entity Cold-Start" label_color=#9a3412 label_size=10.5
+icon name=user x=306 y=86 size=24 color=#9a3412
+bubble x=40 y=84 w=258 h=34 rx=8 fill=#ffffff stroke=#ea580c sw=1.8 tail=br tail_at=0.82 tail_size=8 label="Predict link for UNSEEN entity e*" label_size=9.8 font=sans
+icon name=robot x=38 y=132 size=24 color=#334155
+bubble x=72 y=130 w=234 h=38 rx=8 fill=#ffffff stroke=#dc2626 sw=1.8 tail=bl tail_at=0.14 tail_size=7 align=start label="{#dc2626:Fail:} Static ID table has no
+embedding for new entity e*." label_size=9 font=sans
+icon name=cross x=316 y=138 size=18 color=#dc2626
+icon name=robot x=38 y=184 size=24 color=#334155
+bubble x=72 y=182 w=234 h=42 rx=8 fill=#ffffff stroke=#16a34a sw=1.8 tail=bl tail_at=0.14 tail_size=7 align=start label="{#16a34a:TransFIR:} Quantize local context
+into shared discrete codebook C." label_size=9 font=sans
+icon name=tick x=316 y=194 size=18 color=#16a34a
+vec x=52 y=248 n=7 cw=36 ch=14 colors="#fed7aa,#fdba74,#fb923c,#ea580c,#fdba74,#fed7aa,#ffedd5" stroke=#9a3412
+text x=178 y=282 size=9 font=serif align=middle color=#9a3412 text="Transferable discrete token sequence [c₁, c₄, c₂, ...]"
+
+# Center: Stacked Transformer Head Cards (like image_5fa27b.jpg)
+zone x=374 y=62 w=446 h=248 rx=12 fill=#f8fafc stroke=#334155 dash=0 label="In-Context Transformer (Layered Heads ×H)" label_color=#0f172a label_size=10.5
+rect x=438 y=94 w=264 h=172 rx=12 fill=#fed7aa stroke=#1f2937 sw=1.1
+rect x=428 y=104 w=264 h=172 rx=12 fill=#dcfce7 stroke=#1f2937 sw=1.1
+rect x=418 y=114 w=264 h=172 rx=12 fill=#dbeafe stroke=#1f2937 sw=1.2
+rect x=408 y=124 w=264 h=172 rx=12 fill=#ffffff stroke=#1f2937 sw=1.3
+text x=446 y=110 size=9 font=sans weight=bold color=#1e3a8a text="Head 1"
+text x=654 y=90 size=9 font=sans weight=bold color=#9a3412 text="Head H"
+rect x=424 y=144 w=60 h=28 rx=5 fill=#e5e7eb stroke=#1f2937 sw=1.1 label="Linear
+(Wq)" label_size=8.6 font=sans weight=bold
+rect x=424 y=184 w=60 h=28 rx=5 fill=#e5e7eb stroke=#1f2937 sw=1.1 label="Linear
+(Wk)" label_size=8.6 font=sans weight=bold
+rect x=424 y=224 w=60 h=28 rx=5 fill=#e5e7eb stroke=#1f2937 sw=1.1 label="Linear
+(Wv)" label_size=8.6 font=sans weight=bold
+rect x=506 y=140 w=146 h=118 rx=9 fill=#e0e7ff stroke=#1f2937 sw=1.2
+rect x=520 y=222 w=62 h=22 rx=4 fill=#e9d5ff stroke=#1f2937 sw=1 label="MatMul" label_size=8.4 font=sans weight=bold
+rect x=520 y=190 w=62 h=22 rx=4 fill=#fef08a stroke=#1f2937 sw=1 label="Scale" label_size=8.4 font=sans weight=bold
+rect x=520 y=156 w=62 h=22 rx=4 fill=#bbf7d0 stroke=#1f2937 sw=1 label="Softmax" label_size=8.4 font=sans weight=bold
+rsi_atom name=attn_heatmap x=590 y=160 w=54 h=54 color=#2563eb
+path d="M 484 158 L 506 158" stroke=#1f2937 sw=1.1 arrow=end
+path d="M 484 198 L 506 198" stroke=#1f2937 sw=1.1 arrow=end
+path d="M 484 238 L 520 233" stroke=#1f2937 sw=1.1 arrow=end
+path d="M 551 222 L 551 212" stroke=#1f2937 sw=1.1 arrow=end
+path d="M 551 190 L 551 178" stroke=#1f2937 sw=1.1 arrow=end
+rect x=726 y=184 w=74 h=40 rx=6 fill=#fef9c3 stroke=#1f2937 sw=1.2 label="Concat +
+Linear Wo" label_size=8.8 font=sans weight=bold
+path d="M 672 204 Q 704 204 726 204" stroke=#1f2937 sw=1.2 arrow=end
+path d="M 684 176 Q 706 176 726 204" stroke=#1f2937 sw=1.0
+text x=540 y=282 size=8.4 font=serif align=middle color=#334155 text="Attn(Q,K,V) = Softmax(QKᵀ / √dₖ) V"
+
+# Right: VQ Loss & Metrics
+zone x=840 y=62 w=296 h=248 rx=12 fill=#f0fdf4 stroke=#16a34a dash=0 label="Codebook Quantization & Benchmark" label_color=#14532d label_size=10.5
+rsi_atom name=layer_norm x=862 y=96 w=56 h=24 color=#15803d
+rsi_atom name=loss_badge x=936 y=96 w=64 h=24 color=#dc2626
+rsi_atom name=kv_cache x=1024 y=92 w=68 h=34 color=#0284c7
+math x=862 y=148 size=9.6 color=#14532d expr="L = L_LP + ‖sg[z]−c‖² + β‖z−sg[c]‖²"
+bars x=868 y=176 w=240 h=84 values="0.176,0.111,0.218,0.101" colors="#2563eb,#0284c7,#16a34a,#7c3aed"
+text x=988 y=276 size=8.8 font=sans align=middle color=#14532d weight=bold text="Emerging MRR: ICE14 · ICE18 · 05-15 · GDELT"
+text x=988 y=296 size=8.4 font=sans align=middle color=#475569 text="Zero entity-memory drift baseline"
+
+# Bottom Timeline Bar
+timeline x=48 y=336 w=1064 bar_h=12 size=9.2 desc_size=8.6 font=sans segments="1. Context Sampling|Query Neighborhood t_q|#fb923c;2. VQ Tokenization|Discrete Codebook π(e)|#60a5fa;3. IC Transformer|Layered Self-Attention|#a78bfa;4. Link Scoring|Inductive MRR Eval|#4ade80"

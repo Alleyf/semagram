@@ -1,0 +1,735 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 920,
+    "height": 500,
+    "background": "#ffffff"
+  },
+  "gradients": [
+    {
+      "id": "memoryFill",
+      "stops": [
+        {
+          "offset": 0,
+          "color": "#e0f2fe"
+        },
+        {
+          "offset": 1,
+          "color": "#dbeafe"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "token": {
+      "children": [
+        {
+          "type": "rect",
+          "width": 25,
+          "height": 30,
+          "radius": 3,
+          "style": {
+            "fill": "#dbeafe",
+            "stroke": "#6482a6"
+          }
+        },
+        {
+          "type": "line",
+          "x": 5,
+          "y": 9,
+          "x2": 15,
+          "y2": 0,
+          "style": {
+            "stroke": "#6482a6"
+          }
+        },
+        {
+          "type": "line",
+          "x": 5,
+          "y": 15,
+          "x2": 12,
+          "y2": 0,
+          "style": {
+            "stroke": "#6482a6"
+          }
+        }
+      ]
+    },
+    "tensor": {
+      "children": [
+        {
+          "type": "polygon",
+          "points": [
+            [
+              0,
+              9
+            ],
+            [
+              12,
+              0
+            ],
+            [
+              86,
+              0
+            ],
+            [
+              74,
+              9
+            ]
+          ],
+          "style": {
+            "fill": "#e0f2fe",
+            "stroke": "#527fa2"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 9,
+          "width": 74,
+          "height": 46,
+          "style": {
+            "fill": "#dbeafe",
+            "stroke": "#527fa2"
+          }
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [
+              74,
+              9
+            ],
+            [
+              86,
+              0
+            ],
+            [
+              86,
+              46
+            ],
+            [
+              74,
+              55
+            ]
+          ],
+          "style": {
+            "fill": "#a9c7e4",
+            "stroke": "#527fa2"
+          }
+        },
+        {
+          "type": "line",
+          "x": 18,
+          "y": 9,
+          "x2": 0,
+          "y2": 46,
+          "style": {
+            "stroke": "#92b1d0"
+          }
+        },
+        {
+          "type": "line",
+          "x": 37,
+          "y": 9,
+          "x2": 0,
+          "y2": 46,
+          "style": {
+            "stroke": "#92b1d0"
+          }
+        },
+        {
+          "type": "line",
+          "x": 56,
+          "y": 9,
+          "x2": 0,
+          "y2": 46,
+          "style": {
+            "stroke": "#92b1d0"
+          }
+        },
+        {
+          "type": "line",
+          "x": 0,
+          "y": 24,
+          "x2": 74,
+          "y2": 0,
+          "style": {
+            "stroke": "#92b1d0"
+          }
+        },
+        {
+          "type": "line",
+          "x": 0,
+          "y": 40,
+          "x2": 74,
+          "y2": 0,
+          "style": {
+            "stroke": "#92b1d0"
+          }
+        }
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "type": "text",
+      "x": 30,
+      "y": 35,
+      "text": "Temporal evidence transfer",
+      "style": {
+        "fontSize": 23,
+        "fontWeight": "bold",
+        "fill": "#182c43"
+      }
+    },
+    {
+      "type": "text",
+      "x": 31,
+      "y": 58,
+      "text": "Illustrative architecture • not an experimentally validated method",
+      "style": {
+        "fontSize": 12,
+        "fill": "#64748b"
+      }
+    },
+    {
+      "type": "group",
+      "id": "input",
+      "x": 30,
+      "y": 88,
+      "width": 192,
+      "height": 342,
+      "children": [
+        {
+          "type": "rect",
+          "width": 192,
+          "height": 342,
+          "radius": 12,
+          "style": {
+            "fill": "#f8fafc",
+            "stroke": "#cbd5e1"
+          }
+        },
+        {
+          "type": "text",
+          "x": 15,
+          "y": 29,
+          "text": "01  Observation",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": "bold",
+            "fill": "#334155"
+          }
+        },
+        {
+          "type": "group",
+          "id": "events",
+          "x": 24,
+          "y": 59,
+          "width": 140,
+          "height": 62,
+          "obstacle": true,
+          "children": [
+            {
+              "type": "rect",
+              "width": 140,
+              "height": 62,
+              "radius": 7,
+              "style": {
+                "fill": "#ffffff",
+                "stroke": "#94a3b8"
+              }
+            },
+            {
+              "type": "group",
+              "x": 15,
+              "y": 14,
+              "layout": {
+                "direction": "row",
+                "gap": 7
+              },
+              "children": [
+                {
+                  "type": "instance",
+                  "component": "token",
+                  "width": 25,
+                  "height": 30
+                },
+                {
+                  "type": "instance",
+                  "component": "token",
+                  "width": 25,
+                  "height": 30
+                },
+                {
+                  "type": "instance",
+                  "component": "token",
+                  "width": 25,
+                  "height": 30
+                },
+                {
+                  "type": "instance",
+                  "component": "token",
+                  "width": 25,
+                  "height": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 96,
+          "y": 140,
+          "text": "Historical events",
+          "style": {
+            "align": "middle",
+            "fontSize": 12
+          }
+        },
+        {
+          "type": "group",
+          "id": "query",
+          "x": 24,
+          "y": 195,
+          "width": 140,
+          "height": 64,
+          "obstacle": true,
+          "children": [
+            {
+              "type": "rect",
+              "width": 140,
+              "height": 64,
+              "radius": 8,
+              "style": {
+                "fill": "#fff7ed",
+                "stroke": "#d8a16d"
+              }
+            },
+            {
+              "type": "text",
+              "x": 70,
+              "y": 28,
+              "text": "(h, r, ?, t)",
+              "style": {
+                "align": "middle",
+                "fontSize": 15,
+                "fontWeight": "bold",
+                "fill": "#9a5a2b"
+              }
+            },
+            {
+              "type": "text",
+              "x": 70,
+              "y": 47,
+              "text": "Unseen query",
+              "style": {
+                "align": "middle",
+                "fontSize": 11,
+                "fill": "#9a5a2b"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "model",
+      "x": 278,
+      "y": 88,
+      "width": 365,
+      "height": 342,
+      "children": [
+        {
+          "type": "rect",
+          "width": 365,
+          "height": 342,
+          "radius": 12,
+          "style": {
+            "fill": "#f2f7fb",
+            "stroke": "#b6cce0"
+          }
+        },
+        {
+          "type": "text",
+          "x": 15,
+          "y": 29,
+          "text": "02  Evidence representation",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": "bold",
+            "fill": "#334155"
+          }
+        },
+        {
+          "type": "group",
+          "id": "history",
+          "x": 22,
+          "y": 54,
+          "width": 143,
+          "height": 96,
+          "obstacle": true,
+          "children": [
+            {
+              "type": "rect",
+              "width": 143,
+              "height": 96,
+              "radius": 8,
+              "style": {
+                "fill": "url(#memoryFill)",
+                "stroke": "#6482a6"
+              }
+            },
+            {
+              "type": "instance",
+              "component": "tensor",
+              "x": 29,
+              "y": 9,
+              "width": 86,
+              "height": 55
+            },
+            {
+              "type": "text",
+              "x": 72,
+              "y": 83,
+              "text": "History encoding",
+              "style": {
+                "align": "middle",
+                "fontSize": 12,
+                "fill": "#345675"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "semantic",
+          "x": 22,
+          "y": 191,
+          "width": 143,
+          "height": 76,
+          "obstacle": true,
+          "children": [
+            {
+              "type": "rect",
+              "width": 143,
+              "height": 76,
+              "radius": 8,
+              "style": {
+                "fill": "#fff7ed",
+                "stroke": "#d8a16d"
+              }
+            },
+            {
+              "type": "group",
+              "x": 23,
+              "y": 10,
+              "layout": {
+                "direction": "row",
+                "gap": 6
+              },
+              "children": [
+                {
+                  "type": "instance",
+                  "component": "token",
+                  "width": 25,
+                  "height": 30
+                },
+                {
+                  "type": "instance",
+                  "component": "token",
+                  "width": 25,
+                  "height": 30
+                },
+                {
+                  "type": "instance",
+                  "component": "token",
+                  "width": 25,
+                  "height": 30
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "x": 72,
+              "y": 61,
+              "text": "Query encoding",
+              "style": {
+                "align": "middle",
+                "fontSize": 12,
+                "fill": "#9a5a2b"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "fusion",
+          "x": 221,
+          "y": 122,
+          "width": 120,
+          "height": 92,
+          "obstacle": true,
+          "children": [
+            {
+              "type": "rect",
+              "width": 120,
+              "height": 92,
+              "radius": 9,
+              "style": {
+                "fill": "#ede9fe",
+                "stroke": "#9682c3"
+              }
+            },
+            {
+              "type": "ellipse",
+              "x": 45,
+              "y": 10,
+              "width": 30,
+              "height": 30,
+              "style": {
+                "fill": "#ffffff",
+                "stroke": "#9682c3"
+              }
+            },
+            {
+              "type": "line",
+              "x": 51,
+              "y": 25,
+              "x2": 18,
+              "y2": 0,
+              "style": {
+                "stroke": "#6750a4",
+                "strokeWidth": 1.7
+              }
+            },
+            {
+              "type": "line",
+              "x": 60,
+              "y": 16,
+              "x2": 0,
+              "y2": 18,
+              "style": {
+                "stroke": "#6750a4",
+                "strokeWidth": 1.7
+              }
+            },
+            {
+              "type": "text",
+              "x": 60,
+              "y": 63,
+              "text": "Evidence\nfusion",
+              "style": {
+                "align": "middle",
+                "fontSize": 12,
+                "fontWeight": "bold",
+                "fill": "#6750a4"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 22,
+          "y": 315,
+          "text": "Shared parameters · query-conditioned evidence",
+          "style": {
+            "fontSize": 12,
+            "fill": "#52677a"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "output",
+      "x": 696,
+      "y": 88,
+      "width": 194,
+      "height": 342,
+      "children": [
+        {
+          "type": "rect",
+          "width": 194,
+          "height": 342,
+          "radius": 12,
+          "style": {
+            "fill": "#f2faf6",
+            "stroke": "#b7d6c5"
+          }
+        },
+        {
+          "type": "text",
+          "x": 15,
+          "y": 29,
+          "text": "03  Prediction",
+          "style": {
+            "fontSize": 15,
+            "fontWeight": "bold",
+            "fill": "#334155"
+          }
+        },
+        {
+          "type": "group",
+          "id": "ranking",
+          "x": 20,
+          "y": 122,
+          "width": 154,
+          "height": 92,
+          "obstacle": true,
+          "children": [
+            {
+              "type": "rect",
+              "width": 154,
+              "height": 92,
+              "radius": 8,
+              "style": {
+                "fill": "#ffffff",
+                "stroke": "#89b8a1"
+              }
+            },
+            {
+              "type": "rect",
+              "x": 15,
+              "y": 14,
+              "width": 116,
+              "height": 12,
+              "radius": 3,
+              "style": {
+                "fill": "#559878"
+              }
+            },
+            {
+              "type": "rect",
+              "x": 15,
+              "y": 34,
+              "width": 78,
+              "height": 12,
+              "radius": 3,
+              "style": {
+                "fill": "#91c4a9"
+              }
+            },
+            {
+              "type": "rect",
+              "x": 15,
+              "y": 54,
+              "width": 45,
+              "height": 12,
+              "radius": 3,
+              "style": {
+                "fill": "#c0ded0"
+              }
+            },
+            {
+              "type": "text",
+              "x": 77,
+              "y": 82,
+              "text": "Candidate ranking",
+              "style": {
+                "align": "middle",
+                "fontSize": 11,
+                "fill": "#367052"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 97,
+          "y": 248,
+          "text": "Scores shown as\nschematic values",
+          "style": {
+            "align": "middle",
+            "fontSize": 12,
+            "fill": "#52677a"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "x": 30,
+      "y": 467,
+      "text": "Pure vector composition • nested groups • reusable atoms • named ports • obstacle-aware connectors",
+      "style": {
+        "fontSize": 12,
+        "fill": "#64748b"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": {
+        "node": "input.events",
+        "port": "right"
+      },
+      "to": {
+        "node": "model.history",
+        "port": "left"
+      },
+      "style": {
+        "stroke": "#6482a6"
+      }
+    },
+    {
+      "id": "e2",
+      "from": {
+        "node": "input.query",
+        "port": "right"
+      },
+      "to": {
+        "node": "model.semantic",
+        "port": "left"
+      },
+      "style": {
+        "stroke": "#d8a16d"
+      }
+    },
+    {
+      "id": "e3",
+      "from": {
+        "node": "model.history",
+        "port": "right"
+      },
+      "to": {
+        "node": "model.fusion",
+        "port": "left"
+      },
+      "style": {
+        "stroke": "#6482a6"
+      }
+    },
+    {
+      "id": "e4",
+      "from": {
+        "node": "model.semantic",
+        "port": "right"
+      },
+      "to": {
+        "node": "model.fusion",
+        "port": "bottom"
+      },
+      "style": {
+        "stroke": "#d8a16d"
+      }
+    },
+    {
+      "id": "e5",
+      "from": {
+        "node": "model.fusion",
+        "port": "right"
+      },
+      "to": {
+        "node": "output.ranking",
+        "port": "left"
+      },
+      "style": {
+        "stroke": "#9682c3"
+      }
+    }
+  ]
+}

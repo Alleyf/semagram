@@ -1,0 +1,60 @@
+# 参考图复刻工作流（测量 → 编写 → 复核）
+
+## 1. 量图（用 probe，不写临时脚本）
+
+```bash
+node .workbuddy/skills/semagram-figure/scripts/probe.mjs ref.png [--json] [--focus x,y,w,h]
+```
+
+一次调用输出（约 2 KB）：尺寸与底色、调色板（含每色包围盒）、连通域 `blocks`（`frame` 外框 / `block` 实心块 / `line` 分隔线）、`textLines`（文字行 bbox、`h` 墨高、`sizeHint` 字号提示）。要点：
+
+- **外框/面板**：取 `frame` 或调色板中浅色填充的 `bbox`；抗锯齿会加宽 1–2 px。
+- **色块**：`palette` 的 `bbox` 或 `block`；堆叠色块用 `stack ... dir=up-right front=first`。
+- **文字**：`textLines` 的 `h` 用来校准 `size`（拉丁文墨高约为 0.72–0.95 em；含括号/上下标时偏大，以渲染复核为准）。
+- **曲线**：`wave ... frame=0 pad= cycles= amp_px=`，周期/振幅按 `probe` 的 bbox 与像素扫描确定。
+- 需要逐行像素时再用 `probe --density` 或 `ffmpeg -f rawvideo -pix_fmt rgba`，不要每次重写脚本。
+
+## 2. 映射到源码
+
+- 画布尺寸 = 参考图尺寸；`canvas w=.. h=.. font=arial`（或 `times`）。
+- 外框、色块用显式 `rect`；不要依赖自动布局改变像素位置。
+- 公式全部用 `math`（`expr="R_{N1}"`），不要用 `text` 拼。
+- 文本用 `font=sans`（Arial）并设 `align=middle`；字号按 `textLines.h` 校准。
+- 修改已有源码前先 `inspect.mjs <src> [--grep 词|--near x,y|--id 子串]` 定位图元与行号，不要整份读取（Scene 的 `outline` 会占 15–30 KB/公式）。
+
+## 3. 编译与复核
+
+```bash
+S=.workbuddy/skills/semagram-figure/scripts
+node $S/verify.mjs examples/<name>.sema --ref ref.png --outdir out/check --fast --strict
+```
+
+- `--fast` 跳过 PPTX 导出/审计与 PowerPoint，约 0.7 s/轮；输出带 `[FAST: PPTX audit skipped — not delivery-ready]`，最终交付必须去掉 `--fast` 加 `--open`（两者互斥）。
+- 输出 `hotspots: (x,y):diffPx→节点ID或DSL行号`，直接按映射回源码修改。
+- `diff.png` 仅在热点坐标无法解释时查看；`meanAbs` 受字体/抗锯齿影响，`inkIoU` 对几何错位更敏感。
+- 阈值默认 `maxMean=14`、`minIoU=0.45`（`--max-mean`/`--min-iou` 可调），只用于门禁。
+- **停止规则**：过阈值且 top-3 热点已修或可解释即停；最多 2 轮返修，残差如实写入交付说明。
+
+## 4. PPTX 复核
+
+```bash
+node .workbuddy/skills/semagram-figure/scripts/pptx-audit.mjs out/<name>.pptx --font arial --open
+```
+
+检查：
+
+- `valid: true`，`missing` 为空，`equations` 等于 `math` 节点数。
+- `fonts.latin` 仅含 `Arial`（或 `Times New Roman`）与 `Cambria Math`；`fonts.eastAsia` 含 `宋体`。
+- `powerpointOpen.opened: true`。
+- 人工用 PowerPoint 打开看：文字不折行、公式为可编辑公式、色块/波形与 SVG 一致。
+
+## 5. 常见偏差与修法
+
+| 偏差 | 原因 | 修法 |
+|---|---|---|
+| 文字整体偏大/偏小 | 参考图字号与 SVG 字号换算 | 按 bbox 高度校准 `size` |
+| 文字基线偏上/偏下 | `text` 的 y 是基线 | 调 `y` 或 math 的 `y` |
+| 色块堆叠方向反 | `stack` 默认向右下、后画在上 | `dir=up-right front=first` 或改坐标 |
+| 波形周期/振幅不对 | 默认 `cycles=3`、`amp=0.42` | 设 `cycles`、`amp_px`、`pad`、`t0/t1` |
+| 公式变成普通文本 | 用了 `text` | 改 `math` |
+| PPTX 打开失败 | 包缺 master/layout/theme | 用 8.1+ 引擎重新 `npm run build` 并导出，跑 `pptx-audit.mjs` |

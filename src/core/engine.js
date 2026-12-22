@@ -1,0 +1,3023 @@
+(() => {
+  // ===== Themes / Publication Palettes =====
+  const THEMES = {
+    original: { bg: "#ffffff", ink: "#111827", muted: "#475569", known: "#4a86c5", emerging: "#fce588", query: "#9d83be", clsGreen: "#4f7c3c", repBrown: "#7c3008", genBlue: "#2f578e", accent: "#7c3aed" },
+    neurips:  { bg: "#ffffff", ink: "#1e293b", muted: "#64748b", known: "#6366f1", emerging: "#fbbf24", query: "#a855f7", clsGreen: "#0d9488", repBrown: "#ea580c", genBlue: "#2563eb", accent: "#6366f1" },
+    cvpr:     { bg: "#ffffff", ink: "#0f172a", muted: "#475569", known: "#2563eb", emerging: "#f59e0b", query: "#ec4899", clsGreen: "#16a34a", repBrown: "#dc2626", genBlue: "#4f46e5", accent: "#e11d48" },
+    nature:   { bg: "#fcfcfb", ink: "#1f2937", muted: "#6b7280", known: "#3c5488", emerging: "#f39b7f", query: "#8491b4", clsGreen: "#00a087", repBrown: "#e64b35", genBlue: "#4dbbd5", accent: "#00a087" },
+    science:  { bg: "#ffffff", ink: "#111827", muted: "#4b5563", known: "#3b4992", emerging: "#ee0000", query: "#631879", clsGreen: "#008b45", repBrown: "#a20056", genBlue: "#008280", accent: "#3b4992" },
+    dark:     { bg: "#0f172a", ink: "#f1f5f9", muted: "#94a3b8", known: "#38bdf8", emerging: "#facc15", query: "#c084fc", clsGreen: "#34d399", repBrown: "#fb923c", genBlue: "#60a5fa", accent: "#34d399" }
+  };
+
+  // ===== Plugin Registry =====
+  const _customPrimitives = Object.create(null);
+  const _datasets = Object.create(null);
+  window._semagramMedia = {};
+
+  // ===== Real Canvas2D Text Measurement Cache =====
+  const mCanvas = document.createElement("canvas");
+  const mCtx = mCanvas.getContext("2d");
+  const mCache = new Map();
+  const FONT_SERIF = "'Times New Roman', 'SimSun', '宋体', serif";
+  const FONT_SANS = "Arial, 'Helvetica Neue', 'SimSun', '宋体', sans-serif";
+  const MATH_FONT = FONT_SERIF;
+  function measureW(text, size = 12, font = MATH_FONT, weight = "400", style = "normal") {
+    if (!text) return 0;
+    const key = `${style}|${weight}|${size}|${font}|${text}`;
+    if (mCache.has(key)) return mCache.get(key);
+    mCtx.font = `${style} ${weight} ${size}px ${font}`;
+    const w = mCtx.measureText(text).width;
+    mCache.set(key, w);
+    return w;
+  }
+  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const num = (v, d = 0) => (v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
+  function parseWeight(v, d = "400") {
+    if (v === undefined || v === "") return d;
+    const k = String(v).toLowerCase();
+    if (k === "bold") return "700";
+    if (k === "semibold") return "600";
+    if (k === "medium") return "500";
+    if (k === "normal" || k === "regular") return "400";
+    return /^(?:[1-9]00|normal|bold|bolder|lighter)$/.test(k) ? k : d;
+  }
+
+  function resolveColor(v, theme, fallback) {
+    if (!v) return fallback || theme.ink;
+    if (Object.hasOwn(theme, v)) return esc(theme[v]);
+    const extra = { blue: "#3b82c4", cyan: "#0ea5e9", red: "#dc2626", violet: "#7c3aed", emerald: "#16a34a", amber: "#d97706", slate: "#475569", ink: theme.ink, bg: theme.bg, muted: theme.muted };
+    return esc(Object.hasOwn(extra, v) ? extra[v] : v);
+  }
+
+  // ===== Shared `wave` geometry (SVG renderer + native PPTX export) =====
+  // Backward-compatible attributes: x y w h rx fill stroke sw color wave_sw label
+  // Generic attributes added for arbitrary waveforms:
+  //   frame=0        -> omit the bounding box (draw a bare curve inside an existing frame)
+  //   pad=<px>       -> horizontal inset of the curve inside the box (default 8)
+  //   cycles=<n>     -> number of full periods across the inner width (default 3, fractional allowed)
+  //   amp=<ratio>    -> amplitude as a fraction of (h-14) (default 0.42)
+  //   amp_px=<px>    -> absolute amplitude in px (overrides amp)
+  //   phase=<cycles> -> phase shift in cycles (0.25 = quarter period)
+  //   t0, t1         -> normalized [0..1] window of the waveform that is drawn and stretched to the inner width
+  //   steps=<n>      -> sampling resolution (default auto: >=48, scaled by drawn periods)
+  //   lw=<px>        -> alias of wave_sw (curve stroke width)
+  function waveGeom(a, x, y, w, h) {
+    const pad = Math.max(0, num(a.pad, 8));
+    const x0 = x + pad, x1 = Math.max(x0, x + w - pad);
+    const cy = y + h / 2;
+    const amp = (a.amp_px !== undefined && a.amp_px !== "") ? num(a.amp_px, 0) : Math.max(0, (h - 14) * num(a.amp, 0.42));
+    const cycles = num(a.cycles, 3);
+    const phase = num(a.phase, 0);
+    let t0 = num(a.t0, 0), t1 = num(a.t1, 1);
+    if (!(t1 > t0)) { t0 = 0; t1 = 1; }
+    const periods = Math.abs(cycles * (t1 - t0));
+    const steps = Math.max(2, Math.round(num(a.steps, Math.max(48, Math.ceil(periods * 32)))));
+    return { pad, x0, x1, cy, amp, cycles, phase, t0, t1, steps };
+  }
+  function wavePoints(a, x, y, w, h) {
+    const g = waveGeom(a, x, y, w, h), pts = [];
+    for (let i = 0; i <= g.steps; i++) {
+      const u = i / g.steps, t = g.t0 + u * (g.t1 - g.t0);
+      pts.push([g.x0 + u * (g.x1 - g.x0), g.cy - Math.sin((t * g.cycles + g.phase) * 2 * Math.PI) * g.amp]);
+    }
+    return pts;
+  }
+  function waveFramed(a) {
+    const f = a.frame === undefined ? "" : String(a.frame).toLowerCase();
+    return !(f === "0" || f === "false" || f === "none" || f === "no");
+  }
+
+  // ===== Crisp Inline Vector Icons =====
+  const ICONS = {
+    lock:     (c) => `<rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="${c}" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="${c}" stroke-width="2"/>`,
+    flame:    (c) => `<path d="M12 2c2 4 6 6 6 11a6 6 0 1 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3 1-5 1-8z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
+    cpu:      (c) => `<rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="${c}" stroke-width="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="${c}" stroke-width="1.8"/>`,
+    database: (c) => `<ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="${c}" stroke-width="2"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" fill="none" stroke="${c}" stroke-width="2"/>`,
+    brain:    (c) => `<circle cx="9" cy="10" r="4" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="15" cy="10" r="4" fill="none" stroke="${c}" stroke-width="1.8"/><path d="M9 14v4M15 14v4M12 6v12" stroke="${c}" stroke-width="1.6"/>`,
+    check:    (c) => `<circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="2"/><path d="M8 12l3 3 5-6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+    warn:       (c) => `<path d="M12 3l9 17H3z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="14" stroke="${c}" stroke-width="2"/><circle cx="12" cy="17" r="1" fill="${c}"/>`,
+    robot:      (c) => `<line x1="12" y1="3" x2="12" y2="7" stroke="${c}" stroke-width="1.8"/><circle cx="12" cy="2.6" r="1.4" fill="#f59e0b" stroke="${c}" stroke-width="0.9"/><rect x="4" y="7" width="16" height="12" rx="3.2" fill="#e0f2fe" stroke="${c}" stroke-width="1.8"/><circle cx="9" cy="12" r="1.6" fill="#dc2626"/><circle cx="15" cy="12" r="1.6" fill="#dc2626"/><line x1="8.5" y1="16" x2="15.5" y2="16" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><rect x="1.5" y="10.5" width="2.5" height="5" rx="1" fill="${c}"/><rect x="20" y="10.5" width="2.5" height="5" rx="1" fill="${c}"/>`,
+    user:       (c) => `<rect x="2" y="2" width="20" height="20" rx="3" fill="#fef3c7" stroke="none"/><circle cx="12" cy="9.2" r="4" fill="#e0b892" stroke="${c}" stroke-width="1.2"/><path d="M5.5 20.5c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2" fill="#d4a373" stroke="${c}" stroke-width="1.2"/>`,
+    cross:      (c) => `<path d="M5 5l14 14M19 5L5 19" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`,
+    tick:       (c) => `<path d="M4 13l5 5L20 6" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    gear:       (c) => `<circle cx="12" cy="12" r="4" fill="#e2e8f0" stroke="${c}" stroke-width="1.8"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="3.1 2.55"/>`,
+    graph:      (c) => `<circle cx="6" cy="12" r="2.8" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="1.7"/><circle cx="18" cy="6.5" r="2.8" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="1.7"/><circle cx="18" cy="17.5" r="2.8" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="1.7"/><line x1="8.6" y1="10.8" x2="15.4" y2="7.7" stroke="${c}" stroke-width="1.7"/><line x1="8.6" y1="13.2" x2="15.4" y2="16.3" stroke="${c}" stroke-width="1.7"/>`,
+    doc_search: (c) => `<rect x="3" y="3" width="12" height="17" rx="1.8" fill="#ffffff" stroke="${c}" stroke-width="1.7"/><line x1="6" y1="7.5" x2="12" y2="7.5" stroke="${c}" stroke-width="1.4"/><line x1="6" y1="11" x2="12" y2="11" stroke="${c}" stroke-width="1.4"/><line x1="6" y1="14.5" x2="9.5" y2="14.5" stroke="${c}" stroke-width="1.4"/><circle cx="16.5" cy="14" r="3.8" fill="#f8fafc" stroke="${c}" stroke-width="1.7"/><line x1="19.3" y1="16.8" x2="22" y2="19.5" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+    plus_badge: (c) => `<circle cx="12" cy="12" r="9.5" fill="${c}" stroke="none"/><path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`,
+    gavel:      (c) => `<rect x="4" y="6" width="9" height="5" rx="1.2" transform="rotate(-35 8.5 8.5)" fill="#d97706" stroke="${c}" stroke-width="1.3"/><line x1="9" y1="10" x2="17" y2="18" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="18.5" width="9" height="2.6" rx="1" fill="#b45309" stroke="${c}" stroke-width="1"/>`,
+    scale:      (c) => `<line x1="12" y1="4" x2="12" y2="20" stroke="${c}" stroke-width="1.8"/><line x1="5" y1="7.5" x2="19" y2="7.5" stroke="${c}" stroke-width="1.8"/><path d="M5 7.5L2.5 14h5L5 7.5zM19 7.5L16.5 14h5L19 7.5z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/><line x1="8" y1="20" x2="16" y2="20" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+    shield:     (c) => `<path d="M12 3l8 3.2v5.4c0 4.8-3.4 8.6-8 9.9-4.6-1.3-8-5.1-8-9.9V6.2L12 3z" fill="#fde68a" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="2.6" fill="#f59e0b"/>`,
+    scroll:     (c) => `<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fef3c7" stroke="${c}" stroke-width="1.3"/><line x1="7.5" y1="9" x2="15.5" y2="9" stroke="${c}" stroke-width="1.2"/><line x1="7.5" y1="12.5" x2="15.5" y2="12.5" stroke="${c}" stroke-width="1.2"/><line x1="7.5" y1="16" x2="12.5" y2="16" stroke="${c}" stroke-width="1.2"/>`,
+    bulb:       (c) => `<path d="M9 17h6M10 20h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z" fill="#fde047" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/>`,
+    scissors:   (c) => `<circle cx="7" cy="17.5" r="3" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="17" cy="17.5" r="3" fill="none" stroke="${c}" stroke-width="1.6"/><line x1="9" y1="15.5" x2="17" y2="4.5" stroke="#475569" stroke-width="1.7" stroke-linecap="round"/><line x1="15" y1="15.5" x2="7" y2="4.5" stroke="#475569" stroke-width="1.7" stroke-linecap="round"/>`,
+    checklist:  (c) => `<rect x="4" y="3" width="16" height="18" rx="2" fill="#f8fafc" stroke="${c}" stroke-width="1.4"/><path d="M7.5 8l1.3 1.3L11 7M7.5 12.5l1.3 1.3 2.2-2.3" fill="none" stroke="#16a34a" stroke-width="1.4" stroke-linecap="round"/><line x1="13" y1="8.2" x2="17" y2="8.2" stroke="${c}" stroke-width="1.3"/><line x1="13" y1="12.7" x2="17" y2="12.7" stroke="${c}" stroke-width="1.3"/><line x1="7.5" y1="17" x2="17" y2="17" stroke="${c}" stroke-width="1.2"/>`,
+    q_bubble:   (c) => `<path d="M4 5.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.5V16.5H6a2 2 0 0 1-2-2v-9z" fill="#fef3c7" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><text x="12" y="13.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="${c}">Q</text>`,
+    sync:       (c) => `<path d="M5 10a7 7 0 0 1 12-3l2-2v5h-5l2-2a5 5 0 0 0-8.6 2.2" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 14a7 7 0 0 1-12 3l-2 2v-5h5l-2 2a5 5 0 0 0 8.6-2.2" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    hazard:     (c) => `<path d="M12 3.5l9.2 16.5H2.8L12 3.5z" fill="#fde68a" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><line x1="12" y1="9.5" x2="12" y2="14" stroke="#92400e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="#92400e"/>`
+  };
+
+  // ===== Presets (v5.0) =====
+  const PRESETS = {
+    autolayout_demo: `# Semagram v7.0 — 自动排版 (row/col) + Radar 雷达图 + 工程图标演示
+canvas w=960 h=340 bg=#ffffff
+
+text x=480 y=32 size=16 weight=bold font=sans align=middle color=#0f172a text="Auto-Layout Pipeline & Quantitative Radar (v7.0)"
+
+# Left-to-Right pipeline using declarative row container (ZERO manual x/y per node!)
+row x=48 y=68 gap=28 align=center
+  rect id=al_in w=126 h=54 rx=8 fill=#eff6ff stroke=#2f62b5 sw=1.4 label="Raw Events" label_size=12.5 label_color=#1e3a8a font=sans weight=bold
+  rect id=al_enc w=136 h=54 rx=8 fill=#dcfce7 stroke=#4f8130 sw=1.4 label="Semantic + Mem" label_size=12.5 label_color=#14532d font=sans weight=bold
+  rect id=al_ret w=136 h=54 rx=8 fill=#ffedd5 stroke=#b45309 sw=1.4 label="Dual Retrieval" label_size=12.5 label_color=#78350f font=sans weight=bold
+  rect id=al_out w=116 h=54 rx=8 fill=#1e293b stroke=#0f172a sw=1.4 label="Rankings" label_size=12.5 label_color=#ffffff font=sans weight=bold
+end
+edge al_in -> al_enc color=#2f62b5 sw=1.6
+edge al_enc -> al_ret color=#4f8130 sw=1.6
+edge al_ret -> al_out color=#b45309 sw=1.6
+
+# Engineering Stack using declarative col container
+text x=132 y=168 size=12.5 weight=bold font=sans align=middle color=#334155 text="System Modules (col)"
+col x=66 y=184 gap=12
+  rect id=sys_db w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label="Event Store" label_size=11.8 font=sans weight=bold
+  rect id=sys_gpu w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label="GPU Worker" label_size=11.8 font=sans weight=bold
+  rect id=sys_clk w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label="Time Mask" label_size=11.8 font=sans weight=bold
+end
+
+# Icons strip
+icon name=db cx=240 cy=201 r=14 color=#2f62b5
+icon name=gpu cx=240 cy=247 r=14 color=#4f8130
+icon name=clock cx=240 cy=293 r=14 color=#b45309
+icon name=lock cx=292 cy=247 r=14 color=#b91c1c
+
+# Publication Radar Chart (figures4papers style)
+text x=730 y=156 size=12.8 weight=bold font=sans align=middle color=#0f172a text="MER-TKGR vs. Backbone"
+radar cx=730 cy=244 r=64 axes="MRR,H@1,H@3,H@10,Unk" series="0.86,0.78,0.88,0.92,0.84|#2f62b5;0.60,0.52,0.62,0.70,0.58|#94a3b8"
+
+rect x=350 y=200 w=210 h=96 rx=10 fill=#f8fafc stroke=#cbd5e1 sw=1.1
+text x=455 y=228 size=12 weight=bold font=sans align=middle color=#0f172a text="v7.0 New Capabilities"
+text x=455 y=252 size=11.8 font=sans align=middle color=#334155 text="row / col Auto-Layout"
+text x=455 y=274 size=11.8 font=sans align=middle color=#334155 text="Native Editable PPTX"`,
+
+    mer_tkgr: `# Semagram v6.2 — MER-TKGR Overview (ICLR 2026) · 矢量比例修复 + 全公式渲染版
+canvas w=1180 h=606 bg=#ffffff
+
+# ==================== ROW 1: SEMANTIC ANCHORING (SAGE GREEN) ====================
+zone id=z_sa x=52 y=12 w=1108 h=188 rx=14 stroke=#4f8130 fill=#fafdf7 dash="7,4" sw=1.5 layer=back
+banner id=bn_sa target=z_sa side=left w=30 label="Semantic Anchoring" fill=#4f8130
+
+# 1A. All Entities Bubble
+circle id=sa_ents cx=144 cy=104 r=62 fill=#f8fafc stroke=#1e293b sw=1.35
+dot cx=126 cy=68 r=7.5 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=162 cy=74 r=7.5 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=108 cy=96 r=7.5 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=142 cy=96 r=7.5 fill=#f5d76e stroke=#0f172a sw=1.05
+dot cx=178 cy=98 r=7.5 fill=#f5d76e stroke=#0f172a sw=1.05
+dot cx=112 cy=128 r=7.5 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=146 cy=122 r=7.5 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=176 cy=130 r=7.5 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=136 cy=148 r=7.5 fill=#f5d76e stroke=#0f172a sw=1.05
+text x=144 y=187 size=12.2 weight=bold font=sans align=middle color=#1e293b text="All Entities"
+
+block_arrow x=218 y=86 w=40 h=34 dir=right c0=#e2f0d9 c1=#8fbc7c
+
+# 1B. Multi-layer Frozen Text Encoder
+rect x=272 y=46 w=14 h=114 rx=5 fill=#e0effa stroke=#1e3a8a sw=1.1
+rect x=290 y=46 w=14 h=114 rx=5 fill=#cce5f6 stroke=#1e3a8a sw=1.1
+rect id=sa_enc x=308 y=46 w=34 h=114 rx=7 fill=#b8dbf2 stroke=#1e293b sw=1.3 label="Frozen" sub="BERT" rot=-90
+text x=307 y=34 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Text Encoder"
+
+block_arrow x=354 y=86 w=38 h=34 dir=right c0=#e2f0d9 c1=#8fbc7c
+
+# 1C. Spacious 2.5D Token Embeddings Stack
+text x=446 y=34 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Token Embeddings"
+slab id=sa_tok x=406 y=46 w=78 h=116 n=6 cap=18 tilt=0.22 colors="#edf4fb,#d6e7f7,#b2d2ef,#82b4e2,#4c90cc,#2b73b5" stroke=#1e293b sw=0.85 labels="t1,t2,t3,t4,t5,tn" label_pos=cap label_size=8.2
+
+# Mean Pooling ellipse
+ellipse cx=566 cy=104 rx=48 ry=42 fill=#e0e7ff opacity=0.65 stroke=#6366f1 sw=1.0 dash="4,3"
+dot cx=548 cy=92 r=7.5 fill=#818cf8 stroke=#1e1b4b sw=1.0
+dot cx=578 cy=90 r=7.5 fill=#60a5fa stroke=#1e3a8a sw=1.0
+dot cx=564 cy=120 r=7.5 fill=#a78bfa stroke=#1e1b4b sw=1.0
+text x=566 y=46 size=12 weight=bold font=sans align=middle color=#312e81 text="Mean Pooling"
+
+path d="M 488 104 L 516 104" stroke=#334155 sw=1.4 arrow=end
+path d="M 616 104 L 664 104" stroke=#334155 sw=1.45 arrow=end
+math x=638 y=94 size=13 weight=bold align=middle color=#1e3a8a expr="z_e"
+
+# 1D. Residual Calibration (NOW TRUE VERTICAL 18x90 VECTORS!)
+text x=862 y=34 size=12.5 weight=bold font=sans align=middle color=#1e293b text="Residual Calibration"
+vec id=sa_vraw x=668 y=58 n=5 cw=18 ch=18 dir=v colors="#e0f2fe,#bae6fd,#7dd3fc,#38bdf8,#0284c7" stroke=#1e293b sw=0.95
+rect id=sa_matp x=724 y=69 w=56 h=68 rx=7 fill=#eef2ff stroke=#3730a3 sw=1.3 label="P" label_size=18 label_color=#1e1b4b font=serif weight=bold
+path d="M 686 103 L 722 103" stroke=#3730a3 sw=1.35 arrow=end
+# Clean residual skip path ABOVE the vertical vector!
+path d="M 677 58 L 677 45 L 826 45 L 826 84" stroke=#0284c7 sw=1.35 arrow=end
+
+circle id=sa_add cx=826 cy=103 r=17 fill=#ffffff stroke=#0f172a sw=1.6 label="+" label_size=19 label_color=#0f172a font=sans weight=bold
+path d="M 780 103 L 807 103" stroke=#3730a3 sw=1.35 arrow=end
+
+rect id=sa_l2 x=872 y=81 w=78 h=44 rx=8 fill=#eff6ff stroke=#2f62b5 sw=1.3 label="L2-Norm" label_size=12.2 label_color=#1e3a8a font=sans weight=bold
+path d="M 843 103 L 870 103" stroke=#0f172a sw=1.4 arrow=end
+path d="M 950 103 L 980 103" stroke=#2f62b5 sw=1.4 arrow=end
+
+vec id=sa_vout x=984 y=58 n=5 cw=18 ch=18 dir=v colors="#dbeafe,#93c5fd,#60a5fa,#3b82b6,#1d4ed8" stroke=#1e293b sw=0.95
+star cx=1068 cy=103 r=16 fill=#fef3c7 stroke=#b45309 sw=1.4
+path d="M 1002 103 L 1049 103" stroke=#2f62b5 sw=1.4 arrow=end
+math x=1068 y=138 size=13.5 weight=bold align=middle color=#1e3a8a expr="\\hat{z}_e^{sem}"
+math x=862 y=172 size=13 weight=bold align=middle color=#1e293b expr="\\hat{z}_e = ||z_e + P z_e||_2"
+
+# ==================== ROW 2: TKG STREAM (LEFT) + MEMORY EVOLUTION (SIENNA) ====================
+# 2A. 2.5D Tilted TKG Snapshots (rendered math labels G_0, G_1, G_q!)
+poly pts="54,246 136,224 136,350 54,372" fill=#ffffff stroke=#1e293b sw=1.3
+dot cx=76 cy=276 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=112 cy=262 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=92 cy=314 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+path d="M 82 273 L 106 265" stroke=#2b7bb9 sw=1.2 arrow=end
+path d="M 79 282 L 89 308" stroke=#475569 sw=1.1 arrow=end
+math x=95 y=354 size=13.5 weight=bold align=middle expr="G_0"
+
+poly pts="146,246 228,224 228,350 146,372" fill=#ffffff stroke=#1e293b sw=1.3
+dot cx=168 cy=272 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=204 cy=290 r=6 fill=#9f7ec0 stroke=#0f172a sw=1.0
+dot cx=176 cy=322 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+path d="M 174 276 L 198 288" stroke=#7c3aed sw=1.2 arrow=end
+path d="M 199 295 L 182 317" stroke=#2b7bb9 sw=1.1 arrow=end
+math x=187 y=354 size=13.5 weight=bold align=middle expr="G_1"
+
+poly pts="238,246 322,224 322,350 238,372" fill=#ffffff stroke=#1e293b sw=1.3
+dot cx=262 cy=268 r=6.5 fill=#f5d76e stroke=#0f172a sw=1.1
+dot cx=298 cy=276 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=266 cy=320 r=6 fill=#9f7ec0 stroke=#0f172a sw=1.0
+dot cx=304 cy=318 r=6.5 fill=#f5d76e stroke=#0f172a sw=1.1
+path d="M 268 270 L 291 275" stroke=#d9534f sw=1.2 dash="3,2" arrow=end
+path d="M 272 320 L 297 318" stroke=#7c3aed sw=1.2 dash="3,2" arrow=end
+math x=280 y=354 size=13.5 weight=bold align=middle expr="G_q"
+
+block_arrow x=166 y=200 w=34 h=28 dir=up c0=#e2f0d9 c1=#8fbc7c
+block_arrow x=332 y=278 w=42 h=36 dir=right c0=#f8d7da c1=#d97777
+text x=188 y=388 size=12 weight=bold font=sans align=middle color=#334155 text="Temporal Event Stream"
+
+zone id=z_me x=384 y=214 w=776 h=176 rx=14 stroke=#8c3d15 fill=#fffcf7 dash="7,4" sw=1.5 layer=back
+banner id=bn_me target=z_me side=left w=30 label="Memory Evolution" fill=#8c3d15
+
+# 2B. Event Chain -> TRUE vertical 3-slot vec [c_e, r_e, τ] -> MLP_enc
+text x=486 y=236 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Event Encoding"
+dot cx=438 cy=292 r=8 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=474 cy=292 r=8 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=510 cy=292 r=8 fill=#f5d76e stroke=#0f172a sw=1.05
+path d="M 446 292 L 465 292" stroke=#4f8130 sw=1.4 arrow=end
+path d="M 482 292 L 501 292" stroke=#d9534f sw=1.4 arrow=end
+math x=474 y=326 size=12.5 weight=bold align=middle color=#475569 expr="c_e, r_e, \\tau"
+
+vec id=me_invec x=530 y=258 n=3 cw=20 ch=23 dir=v colors="#c7d2fe,#fde68a,#bbf7d0" stroke=#1e293b sw=0.95
+rect id=me_mlp x=570 y=258 w=42 h=69 rx=8 fill=#ffedd5 stroke=#8c3d15 sw=1.3 label="MLP" rot=-90
+path d="M 550 292 L 568 292" stroke=#8c3d15 sw=1.4 arrow=end
+
+# 2C. Spacious 2.5D Power-Law Buffer
+text x=686 y=236 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Power-Law Buffer (K=16)"
+slab id=me_buf x=636 y=252 w=94 h=96 n=6 cap=18 tilt=0.22 colors="#f8fafc,#e5e7eb,#fde68a,#fbbf24,#f59e0b,#b45309" stroke=#451a03 sw=0.85 labels="t1,t2,...,tk,...,tK" label_pos=cap label_size=8.0
+path d="M 612 292 L 634 292" stroke=#8c3d15 sw=1.4 arrow=end
+
+# 2D. Clean Power-Law Recency Kernel Curve with Axes
+rect id=me_kbox x=760 y=250 w=140 h=98 rx=8 fill=#ffffff stroke=#8c3d15 sw=1.2
+text x=830 y=268 size=11.8 weight=bold font=sans align=middle color=#78350f text="Recency Kernel"
+path d="M 778 278 L 778 324 L 884 324" stroke=#94a3b8 sw=1.0
+curve x=780 y=278 w=102 h=44 c=#b45309 fill=#fef3c7 pts="0,0.92 0.14,0.60 0.30,0.38 0.52,0.22 0.78,0.14 1.0,0.09"
+text x=830 y=340 size=11.8 font=sans align=middle color=#475569 text="recent ↔ long"
+path d="M 732 298 L 758 298" stroke=#8c3d15 sw=1.4 arrow=end
+
+# 2E. Per-Dimension Gate Fusion Visual (TRUE vertical output vec INSIDE z_me border!)
+text x=1030 y=236 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Dimension Gate"
+vec id=me_vz x=930 y=254 n=5 cw=17 ch=14 dir=h colors="#dbeafe,#93c5fd,#60a5fa,#3b82b6,#1d4ed8" stroke=#1e293b sw=0.9
+vec id=me_vg x=930 y=290 n=5 cw=17 ch=14 dir=h colors="#f3e8ff,#d8b4fe,#c084fc,#9333ea,#6b21a8" stroke=#1e293b sw=0.9
+vec id=me_vm x=930 y=326 n=5 cw=17 ch=14 dir=h colors="#dcfce7,#86efac,#4ade80,#22c55e,#15803d" stroke=#1e293b sw=0.9
+
+circle id=me_mul cx=1052 cy=297 r=15 fill=#ffffff stroke=#8c3d15 sw=1.5 label="⊙" label_size=18 label_color=#78350f font=sans weight=bold
+path d="M 900 297 L 926 297" stroke=#7c3aed sw=1.3 arrow=end
+path d="M 1015 261 L 1052 261 L 1052 280" stroke=#1d4ed8 sw=1.2 arrow=end
+path d="M 1015 297 L 1035 297" stroke=#7c3aed sw=1.2 arrow=end
+path d="M 1015 333 L 1052 333 L 1052 314" stroke=#15803d sw=1.2 arrow=end
+
+vec id=me_vout x=1096 y=254 n=5 cw=18 ch=17 dir=v colors="#ffedd5,#fed7aa,#fdba74,#f97316,#c2410c" stroke=#1e293b sw=0.95
+path d="M 1067 297 L 1094 297" stroke=#8c3d15 sw=1.4 arrow=end
+math x=1105 y=358 size=13 weight=bold align=middle color=#78350f expr="z_g(t)"
+
+# ==================== ROW 3: DUAL-END ASYMMETRIC RETRIEVAL (STEEL BLUE) ====================
+zone id=z_dr x=52 y=406 w=1108 h=184 rx=14 stroke=#2c5aa0 fill=#f7faff dash="7,4" sw=1.5 layer=back
+banner id=bn_dr target=z_dr side=left w=30 label="Dual-End Retrieval" fill=#2c5aa0
+
+# 3A. Subject vs. Candidate Visibility Mask (real math labels!)
+text x=210 y=428 size=12.5 weight=bold font=sans align=middle color=#1e293b text="Asymmetric Time Mask"
+
+dot cx=114 cy=466 r=9.5 fill=#3b82b6 stroke=#0f172a sw=1.15
+vec id=dr_svec x=138 y=456 n=5 cw=28 ch=20 dir=h colors="#bfdbfe,#93c5fd,#60a5fa,#3b82b6,#1d4ed8" stroke=#1e293b sw=0.95
+math x=210 y=494 size=12.2 weight=bold align=middle color=#1e3a8a expr="Subject: t_j \\le t"
+
+dot cx=114 cy=532 r=9.5 fill=#f5d76e stroke=#0f172a sw=1.15
+vec id=dr_cvec x=138 y=522 n=5 cw=28 ch=20 dir=h colors="#fef3c7,#fde68a,#fcd34d,#f59e0b,#e2e8f0" stroke=#1e293b sw=0.95
+path d="M 250 522 L 278 542" stroke=#b91c1c sw=1.8
+path d="M 278 522 L 250 542" stroke=#b91c1c sw=1.8
+math x=210 y=562 size=12.2 weight=bold align=middle color=#991b1b expr="Candidate: t_j = t"
+
+brace x=292 y=450 h=102 side=right stroke=#2c5aa0 sw=1.6
+
+# 3B. Cold Boundary Case (TRUE vertical hollow detach vec + U·V hourglass!)
+zone id=z_cold x=330 y=422 w=372 h=150 rx=10 stroke=#b91c1c fill=#fff6f6 dash="5,3" sw=1.35 layer=mid
+math x=516 y=442 size=12.5 weight=bold align=middle color=#991b1b expr="Cold: \\tau_o(t) \\ge t"
+
+vec id=dr_cempty x=348 y=466 n=4 cw=18 ch=15 dir=v colors="#f8fafc,#f1f5f9,#f8fafc,#f1f5f9" stroke=#b91c1c sw=1.0
+text x=357 y=542 size=11.8 font=serif align=middle color=#991b1b text="detach"
+# Stop-gradient double bar
+path d="M 384 484 L 384 508" stroke=#b91c1c sw=1.6
+path d="M 389 484 L 389 508" stroke=#b91c1c sw=1.6
+
+poly pts="406,460 446,480 446,512 406,532" fill=#fee2e2 stroke=#b91c1c sw=1.3
+math x=426 y=501 size=14 weight=bold align=middle color=#7f1d1d expr="V"
+
+rect id=dr_bn x=460 y=481 w=36 h=30 rx=5 fill=#b91c1c stroke=#7f1d1d sw=1.2 label="r=8" label_size=11.8 label_color=#ffffff font=sans weight=bold
+
+poly pts="510,480 550,460 550,532 510,512" fill=#fee2e2 stroke=#b91c1c sw=1.3
+math x=530 y=501 size=14 weight=bold align=middle color=#7f1d1d expr="U"
+
+circle id=dr_add cx=594 cy=496 r=16 fill=#ffffff stroke=#b91c1c sw=1.6 label="+" label_size=19 label_color=#991b1b font=sans weight=bold
+
+path d="M 366 496 L 404 496" stroke=#b91c1c sw=1.25 arrow=end
+path d="M 446 496 L 458 496" stroke=#b91c1c sw=1.25 arrow=end
+path d="M 496 496 L 508 496" stroke=#b91c1c sw=1.25 arrow=end
+path d="M 550 496 L 576 496" stroke=#b91c1c sw=1.25 arrow=end
+# Clean residual skip ABOVE the vertical detach bar
+path d="M 357 464 L 357 450 L 594 450 L 594 478" stroke=#b91c1c sw=1.2 dash="4,2" arrow=end
+
+rect x=622 y=477 w=68 h=38 rx=6 fill=#ffffff stroke=#b91c1c sw=1.1
+math x=656 y=501 size=12.5 weight=bold align=middle color=#991b1b expr="\\lambda = 2.0"
+path d="M 610 496 L 620 496" stroke=#b91c1c sw=1.2 arrow=end
+text x=516 y=560 size=11.8 font=sans align=middle color=#7f1d1d text="Warm columns untouched"
+
+# 3C. Embedding Space Transfer + Shared Decoder Ranking
+text x=834 y=428 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Embedding Space"
+rect x=724 y=438 w=220 h=126 rx=14 fill=#f8fafc stroke=#64748b sw=1.1 dash="5,3"
+ellipse cx=784 cy=502 rx=48 ry=40 fill=#93c5fd opacity=0.45 stroke=#64748b sw=0.9 dash="3,2"
+dot cx=768 cy=488 r=8 fill=#3b82b6 stroke=#0f172a sw=1.1
+dot cx=796 cy=518 r=8 fill=#3b82b6 stroke=#0f172a sw=1.1
+ellipse cx=896 cy=502 rx=34 ry=34 fill=#fde68a opacity=0.55 stroke=#64748b sw=0.9 dash="3,2"
+dot cx=896 cy=502 r=8.5 fill=#f5d76e stroke=#0f172a sw=1.15
+path d="M 776 489 Q 838 474 886 499" stroke=#7c3aed sw=1.6 dash="5,3" arrow=end
+path d="M 804 518 Q 846 520 886 506" stroke=#7c3aed sw=1.6 dash="5,3" arrow=end
+star cx=840 cy=460 r=10 fill=#e2e8f0 stroke=#475569 sw=1.15
+path d="M 850 462 Q 880 472 892 492" stroke=#7c3aed sw=1.4 dash="4,2" arrow=end
+
+text x=1064 y=428 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Shared Decoder"
+dot id=rk_q cx=986 cy=502 r=9 fill=#9f7ec0 stroke=#0f172a sw=1.15
+rect x=1034 y=448 w=42 h=108 rx=12 fill=#f8fafc stroke=#1e293b sw=1.3
+dot cx=1055 cy=468 r=8 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=1055 cy=500 r=8 fill=#60a5fa stroke=#0f172a sw=1.05
+dot cx=1055 cy=534 r=8 fill=#f5d76e stroke=#0f172a sw=1.05
+path d="M 995 500 L 1031 468" stroke=#1e293b sw=1.3 arrow=end
+path d="M 995 502 L 1031 500" stroke=#1e293b sw=1.3 arrow=end
+path d="M 995 504 L 1031 534" stroke=#1e293b sw=1.3 arrow=end
+path d="M 1076 500 L 1110 500" stroke=#1e293b sw=1.4 dash="3,2" arrow=end
+math x=1132 y=506 size=14 weight=bold align=middle expr="L_{lp}"
+
+text x=1056 y=578 size=11.8 font=sans align=middle color=#1e3a8a weight=bold text="+38.0% / +42.4% / +30.4% Emg MRR"`,
+
+    tsne_case: `# Semagram v6.0 — 泛化测验：LogCL vs Ours (scatter + 多行/下划线文本 + ortho 路由 + 迁移模式)
+canvas w=1186 h=394 bg=#ffffff
+
+# --- LEFT: Two Dense Embedding Scatter Plots ---
+text x=166 y=36 size=17 weight=normal align=middle text="LogCL"
+scatter id=sc_log x=28 y=48 w=276 h=272 kind=separated c1=#2b7bb9 c2=#df5b5b alpha=0.68 r=1.18 n1=2600 n2=900 seed=7 stroke=#111827 sw=1.4
+rect x=104 y=296 w=124 h=18 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.85 label="Collapse Ratio: 0.0055" label_size=9.5 weight=normal font=sans
+
+text x=456 y=36 size=17 weight=normal align=middle text="Ours"
+scatter id=sc_ours x=318 y=48 w=276 h=272 kind=clustered c1=#2876b5 c2=#d95656 alpha=0.74 r=1.18 n=2200 seed=19 stroke=#111827 sw=1.4
+rect x=394 y=296 w=124 h=18 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.85 label="Collapse Ratio: 0.8677" label_size=9.5 weight=normal font=sans
+
+# Red callout boxes A, B, C aligned strictly on Islands A, B, C inside Ours
+rect id=box_a x=488 y=104 w=40 h=40 rx=0 fill=none stroke=#b91c1c sw=1.7
+text x=494 y=96 size=14 weight=bold font=sans align=middle text="A"
+rect id=box_b x=545 y=127 w=38 h=38 rx=0 fill=none stroke=#b91c1c sw=1.7
+text x=564 y=119 size=14 weight=bold font=sans align=middle text="B"
+rect id=box_c x=515 y=189 w=42 h=40 rx=0 fill=none stroke=#b91c1c sw=1.7
+text x=520 y=252 size=14 weight=bold font=sans align=middle text="C"
+
+# Bottom scatter legend
+rect x=122 y=336 w=370 h=32 rx=4 fill=#ffffff stroke=#64748b sw=0.9
+dot cx=144 cy=352 r=5.5 fill=#2471a8 stroke=#111827 sw=1.1
+text x=158 y=357 size=14.5 text="Known Entities"
+dot cx=312 cy=352 r=5.5 fill=#d9534f stroke=#111827 sw=1.1
+text x=326 y=357 size=14.5 text="Emerging Entities"
+
+# --- CENTER: Three Cluster Breakdown Cards ---
+text x=735 y=34 size=15 weight=bold font=sans align=middle text="A. Country"
+rect id=card_a x=612 y=46 w=246 h=66 rx=4 fill=#ffffff stroke=#475569 sw=1.05
+text x=622 y=66 size=12.5 weight=bold font=sans color=#1964a6 text="1. France"
+text x=622 y=85 size=12.5 weight=bold font=sans color=#1964a6 text="2. Canada"
+text x=622 y=104 size=12.5 weight=bold font=sans color=#1964a6 text="3. The United States"
+
+text x=735 y=142 size=15 weight=bold font=sans align=middle text="B. Civic & Parties"
+rect id=card_b x=612 y=154 w=246 h=68 rx=4 fill=#ffffff stroke=#475569 sw=1.05
+text x=622 y=174 size=12.5 weight=bold font=sans color=#1964a6 underline=1 text="1. Prime Minister (Romania)"
+text x=622 y=193 size=12.5 weight=bold font=sans color=#1964a6 text="2. Officials (Mexico)"
+text x=622 y=212 size=12.5 weight=bold font=sans color=#d64c4c underline=1 text="3. Presidential Candidate (Mexico)"
+
+text x=735 y=252 size=15 weight=bold font=sans align=middle text="C. Citizen"
+rect id=card_c x=612 y=264 w=246 h=66 rx=4 fill=#ffffff stroke=#475569 sw=1.05
+text x=622 y=284 size=12.5 weight=bold font=sans color=#1964a6 text="1. Citizen (Nigeria)"
+text x=622 y=303 size=12.5 weight=bold font=sans color=#d64c4c text="2. Student (Thailand)"
+text x=622 y=322 size=12.5 weight=bold font=sans color=#1964a6 text="3. Children (Canada)"
+
+# Crisp red orthogonal arrows A, B, C -> cards (zero overlap with labels A/B/C)
+path d="M 508 104 L 508 74 L 610 74" stroke=#b91c1c sw=1.75 arrow=end
+path d="M 564 165 L 564 188 L 610 188" stroke=#b91c1c sw=1.75 arrow=end
+path d="M 536 229 L 536 298 L 610 298" stroke=#b91c1c sw=1.75 arrow=end
+
+# --- RIGHT: Transferable Patterns Box + Query Prediction (wide 92px arrow gap) ---
+zone id=z_tp x=890 y=44 w=276 h=176 rx=14 stroke=#111827 fill=#ffffff dash="6,4" sw=1.6 layer=back
+text x=1028 y=70 size=17 weight=bold align=middle text="Transferable Patterns"
+
+rect id=tp1l x=899 y=84 w=94 h=44 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="B1 Prime Minister\\n(Romania)" label_size=10 label_color=#1964a6 font=sans weight=bold
+rect id=tp1r x=1085 y=84 w=72 h=44 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="Gov\\n(Romania)" label_size=10 label_color=#1964a6 font=sans weight=bold
+edge tp1l -> tp1r color=#2357a8 sw=1.35
+math x=1039 y=97 size=13.5 weight=bold align=middle expr="t_{q-2}"
+text x=1039 y=124 size=11.8 lh=1.12 font=sans align=middle text="Make\\nstatement"
+
+rect id=tp2l x=899 y=154 w=94 h=44 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="B2 Officials\\n(Mexico)" label_size=10 label_color=#1964a6 font=sans weight=bold
+rect id=tp2r x=1085 y=154 w=72 h=44 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="Gov\\n(Mexico)" label_size=10 label_color=#1964a6 font=sans weight=bold
+edge tp2l -> tp2r color=#2357a8 sw=1.35
+math x=1039 y=167 size=12 weight=bold align=middle expr="t_{q-4}, t_{q-5}"
+text x=1039 y=194 size=11.8 lh=1.12 font=sans align=middle text="Make\\nstatement"
+
+# Support downward gradient block arrow
+text x=986 y=246 size=14 align=middle text="support"
+block_arrow x=1020 y=228 w=38 h=38 dir=down c0=#e6eefc c1=#8fb0ea
+
+# Bottom Prediction Row
+rect id=tp3l x=899 y=274 w=94 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="B3 Presidential\\nCandidate\\n(Mexico)" label_size=9.5 label_color=#d64c4c font=sans weight=bold
+rect id=tp3r x=1085 y=274 w=72 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="?" label_size=18 label_color=#1964a6 font=sans weight=bold
+edge tp3l -> tp3r color=#2357a8 sw=1.35
+math x=1039 y=288 size=13.5 weight=bold align=middle expr="t_{q}"
+text x=1039 y=315 size=11.8 lh=1.12 font=sans align=middle text="Make\\nstatement"
+
+text x=1028 y=354 size=15.5 align=middle text="Predict Result: {#1964a6:Gov(Mexico)}"
+
+# Orthogonal transfer links starting cleanly from Card B RIGHT edge (x=858) -> zero overlap with text
+path d="M 858 172 L 876 172 L 876 106 L 897 106" stroke=#1d5fa7 sw=1.65 arrow=end
+path d="M 858 210 L 876 210 L 876 297 L 897 297" stroke=#b91c1c sw=1.7 arrow=end`,
+
+    transfir_v5: `# Semagram v5.0 — TransFIR Official Figure 3 (ICLR 2026)
+# 演示: 相对锚点 (x=id.r+N) + banner 等高约束 + 边标签/halo + 命名 SVG 图层 + 真高斯模糊
+canvas w=1160 h=622 bg=bg
+
+# --- ROW 1: CLASSIFICATION ---
+zone id=z_cls x=54 y=12 w=1092 h=202 rx=14 stroke=clsGreen fill=bg dash="7,4" sw=1.5 layer=back
+banner id=bn_cls target=z_cls side=left w=34 label="Classification" fill=clsGreen
+
+text x=212 y=33 size=14.5 weight=700 align=middle text="Textual Encoding"
+icon name=lock x=154 y=39 size=14 color=#0ea5e9
+text x=216 y=51 size=14 weight=700 align=middle text="({#0ea5e9:Frozen})"
+text x=608 y=33 size=14.5 weight=700 align=middle text="Codebook Quantize"
+icon name=flame x=544 y=39 size=14 color=#dc2626
+text x=612 y=51 size=14 weight=700 align=middle text="({#dc2626:Trainable})"
+text x=995 y=33 size=14.5 weight=700 align=middle text="Cluster Classification"
+
+circle id=all_ent cx=212 cy=125 r=67 fill=bg stroke=ink sw=1.9
+dot cx=180 cy=90 r=8.2 fill=known
+dot cx=214 cy=78 r=8.2 fill=known
+dot cx=246 cy=92 r=8.2 fill=known
+dot cx=164 cy=124 r=8.2 fill=known
+dot cx=182 cy=114 r=8.2 fill=query
+dot cx=208 cy=110 r=8.2 fill=emerging
+dot cx=232 cy=108 r=8.2 fill=query
+dot cx=256 cy=124 r=8.2 fill=known
+dot cx=180 cy=148 r=8.2 fill=emerging
+dot cx=204 cy=136 r=8.2 fill=query
+dot cx=222 cy=156 r=8.2 fill=known
+dot cx=244 cy=164 r=8.2 fill=known
+dot cx=198 cy=174 r=8.2 fill=known
+text x=all_ent.cx y=207 size=13 align=middle text="All Entities"
+
+block_arrow id=ba1 x=all_ent.r+11 y=104 w=60 h=42 dir=right c0=#e8f2e1 c1=#b0d29c stroke=#6b8e57
+rect id=bert x=ba1.r+12 y=76 w=68 h=98 rx=10 fill=#deedf6 stroke=ink sw=1.4 rot=-90 label="BERT" sub="(Pretrained)"
+block_arrow id=ba2 x=bert.r+12 y=104 w=58 h=42 dir=right c0=#e8f2e1 c1=#b0d29c stroke=#6b8e57
+
+slab id=slab_emb x=ba2.r+8 y=58 w=62 h=136 n=8 cap=13 tilt=0.22 colors="#7baec0,#d9edf3,#3c879c,#a7d5e2,#7baec0,#a7d5e2,#2b7c93,#e2f2f7"
+
+math x=658 y=74 size=13.5 weight=bold align=middle expr="argmin||h_{e} - c_{k}||"
+path d="M 588 86 L 732 86" stroke=ink sw=1.6 arrow=end
+block_arrow x=647 y=90 w=22 h=26 dir=up c0=#c9e1bc c1=#7ead62 stroke=#38761d
+rect id=cb_box x=594 y=118 w=134 h=70 rx=7 fill=#ffffff stroke=#6aa84f sw=1.15
+vec id=cb_left x=601 y=136 w=60 h=46 n=5 dir=h colors="#f7fbf5,#e3efdc,#cae2be,#a7ce93,#82b866" top_labels="1,2,3,4,5" top_weight=bold
+text x=676 y=162 size=15 weight=bold align=middle color=#7ead62 text="···"
+vec id=cb_right x=693 y=136 w=26 h=46 n=2 dir=h colors="#6ca652,#3d7723" top_labels=",K" top_weight=bold
+
+slab id=slab_idx x=cb_box.r+12 y=58 w=62 h=136 n=8 cap=13 tilt=0.22 label_pos=cap label_rot=-90 label_size=8.5 weight=bold colors="#ede4cc,#c4d3b8,#cfd2e6,#d1dec5,#f0e8d0,#9ea3a8,#c3e0eb,#dce8d6" labels="7,4,1,4,7,10,5,3"
+text x=852 y=96 size=12.5 weight=bold align=middle text="Mapping"
+block_arrow id=ba3 x=slab_idx.r+10 y=104 w=54 h=42 dir=right c0=#ebe6f5 c1=#bfb1dc stroke=#7c6aa5
+
+circle cx=995 cy=96 r=53 fill=#a5c1de alpha=0.68 stroke=ink sw=1.4
+circle cx=950 cy=155 r=53 fill=#c3dfae alpha=0.68 stroke=ink sw=1.4
+circle cx=1038 cy=155 r=53 fill=#f0dbba alpha=0.68 stroke=ink sw=1.4
+text x=995 y=63 size=12.5 align=middle text="Cluster 1"
+text x=942 y=126 size=12.5 align=middle text="Cluster $i$"
+text x=1046 y=126 size=12.5 align=middle text="Cluster $K$"
+
+dot id=v1a cx=972 cy=99 r=7 fill=known
+dot id=v1b cx=995 cy=79 r=7 fill=query
+dot id=v1c cx=1018 cy=95 r=7 fill=emerging
+dot id=v1d cx=992 cy=117 r=7 fill=known
+edge v1a -> v1b color=ink sw=1.2 arrow=none
+edge v1b -> v1c color=ink sw=1.2 arrow=none
+edge v1a -> v1d color=ink sw=1.2 arrow=none
+edge v1d -> v1c color=ink sw=1.2 arrow=none
+dot id=via cx=928 cy=159 r=7 fill=known
+dot id=vib cx=951 cy=141 r=7 fill=known
+dot id=vic cx=968 cy=165 r=7 fill=known
+edge via -> vib color=ink sw=1.2 arrow=none
+edge vib -> vic color=ink sw=1.2 arrow=none
+edge via -> vic color=ink sw=1.2 arrow=none
+dot id=vka cx=1018 cy=161 r=7 fill=query
+dot id=vkb cx=1038 cy=141 r=7 fill=emerging
+dot id=vkc cx=1058 cy=158 r=7 fill=emerging
+edge vka -> vkb color=ink sw=1.2 arrow=none
+edge vkb -> vkc color=ink sw=1.2 arrow=none
+edge vka -> vkc color=ink sw=1.2 arrow=none
+
+# --- ROW 2: TKG + REPRESENTATION ---
+block_arrow x=189 y=z_cls.b w=46 h=38 dir=up c0=#e5f0dd c1=#9dc486 stroke=#5c8544
+text x=26 y=322 size=17 weight=700 align=middle rot=90 text="TKG"
+
+poly pts="64,282 146,258 146,358 64,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=g0a cx=82 cy=312 r=7.5 fill=known
+dot id=g0b cx=116 cy=300 r=7.5 fill=known
+dot id=g0c cx=88 cy=352 r=7.5 fill=known
+dot id=g0d cx=126 cy=344 r=7.5 fill=known
+edge g0a -> g0b color=#3b82c4 sw=1.4
+edge g0a -> g0c color=#7c3aed sw=1.4
+edge g0c -> g0d color=#f59e0b sw=1.4
+math x=86 y=396 size=14.5 expr="G_{0}"
+
+poly pts="160,282 242,258 242,358 160,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=g1a cx=192 cy=304 r=7.5 fill=known
+dot id=g1b cx=218 cy=336 r=7.5 fill=known
+dot id=g1c cx=184 cy=352 r=7.5 fill=known
+edge g1a -> g1b color=#3b82c4 sw=1.4
+edge g1a -> g1c color=#7c3aed sw=1.4
+math x=184 y=396 size=14.5 expr="G_{1}"
+
+poly pts="256,282 338,258 338,358 256,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=gia cx=284 cy=302 r=7.5 fill=known
+dot id=gib cx=316 cy=314 r=7.5 fill=known
+dot id=gic cx=278 cy=348 r=7.5 fill=known
+dot id=gid cx=312 cy=346 r=7.5 fill=known
+edge gia -> gib color=#7c3aed sw=1.4
+edge gic -> gid color=#dc2626 sw=1.4
+math x=276 y=396 size=14.5 expr="G_{i}"
+text x=316 y=395 size=17 weight=700 text="···"
+
+poly pts="352,282 434,258 434,358 352,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=gqa cx=378 cy=294 r=7.5 fill=emerging label="?"
+dot id=gqb cx=404 cy=322 r=7.5 fill=query
+dot id=gqc cx=420 cy=304 r=7.5 fill=known label="?"
+dot id=gqd cx=376 cy=352 r=7.5 fill=query
+dot id=gqe cx=418 cy=356 r=7.5 fill=known label="?"
+edge gqa -> gqb color=#7c3aed sw=1.4 dash="3,2"
+edge gqd -> gqe color=#0ea5e9 sw=1.4 dash="3,2"
+math x=374 y=396 size=14.5 expr="G_{q}"
+
+block_arrow x=80 y=310 w=338 h=26 dir=right c0=#cbd5e1 c1=#64748b alpha=0.35
+dot cx=76 cy=413 r=6 fill=known
+text x=88 y=417 size=12 text="Known"
+dot cx=172 cy=413 r=6 fill=emerging
+text x=184 y=417 size=12 text="Emerging"
+dot cx=278 cy=413 r=6 fill=query
+text x=290 y=417 size=12 text="Query"
+
+block_arrow x=444 y=300 w=48 h=46 dir=right c0=#f3d6d0 c1=#a34832 stroke=repBrown
+
+zone id=z_rep x=546 y=240 w=600 h=172 rx=14 stroke=repBrown fill=bg dash="7,4" sw=1.5 layer=back
+banner id=bn_rep target=z_rep side=left w=34 label="Representation" fill=repBrown
+
+text x=688 y=264 size=14.5 weight=700 align=middle text="Chain Construction"
+text x=948 y=264 size=14.5 weight=700 align=middle text="Encoding"
+ellipse cx=610 cy=334 rx=48 ry=52 fill=query alpha=0.45 blur=14 stroke=#94a3b8 sw=0.8 layer=back
+dot cx=594 cy=312 r=8 fill=query
+dot cx=624 cy=348 r=8 fill=query
+path d="M 664 334 L 704 334" stroke=ink sw=1.8 arrow=end
+
+text x=762 y=296 size=12 align=middle text="$t_1$"
+text x=804 y=296 size=12 align=middle text="$t_2$"
+dot id=ic1a cx=724 cy=310 r=7 fill=query
+dot id=ic1b cx=762 cy=310 r=7 fill=known
+dot id=ic1c cx=802 cy=310 r=7 fill=known
+edge ic1a -> ic1b color=#3b82c4 sw=1.8
+edge ic1b -> ic1c color=#7c3aed sw=1.8
+path d="M 836 310 L 810 310" stroke=#16a34a sw=1.8 arrow=end
+text x=766 y=336 size=15 weight=700 align=middle text="···"
+dot id=ic2a cx=724 cy=356 r=7 fill=query
+dot id=ic2b cx=762 cy=356 r=7 fill=known
+dot id=ic2c cx=802 cy=356 r=7 fill=known
+edge ic2a -> ic2b color=#f59e0b sw=1.8
+edge ic2b -> ic2c color=#7c3aed sw=1.8
+path d="M 836 356 L 810 356" stroke=#16a34a sw=1.8 arrow=end
+text x=766 y=384 size=12.5 align=middle text="Interaction Chain"
+path d="M 846 334 L 876 334" stroke=ink sw=1.8 arrow=end
+
+vec id=srot x=884 y=282 w=24 h=104 n=4 dir=v colors="#a78bfa,#93c5fd,#60a5fa,#cbd5e1" labels="s,r,o,t"
+path d="M 910 282 L 966 282" stroke=ink sw=1.2 dash="4,3"
+path d="M 910 386 L 966 308" stroke=ink sw=1.2 dash="4,3"
+math x=938 y=322 size=13 align=middle expr="f(·)"
+vec id=xvec x=968 y=282 w=32 h=104 n=4 dir=v colors="#fbcfe8,#f9a8d4,#f472b6,#f43f5e" labels="x₁,x₂,···,xₙ"
+
+path d="M 1004 334 L 1032 334" stroke=ink sw=1.8 arrow=end
+rect id=tfmer x=1036 y=282 w=44 h=104 rx=9 fill=#f3e8f8 stroke=ink sw=1.4 rot=-90 label="Transformer"
+path d="M 1084 334 L 1110 334" stroke=ink sw=1.8 arrow=end
+math x=1124 y=282 size=13.5 weight=bold align=middle expr="h^{IC}_{e_{q}}"
+vec x=1115 y=296 w=18 h=92 n=5 dir=v colors="#5b21b6,#7c3aed,#8b5cf6,#a78bfa,#ddd6fe"
+
+# --- ROW 3: GENERALIZATION ---
+zone id=z_gen x=54 y=424 w=1092 h=184 rx=14 stroke=genBlue fill=bg dash="7,4" sw=1.5 layer=back
+banner id=bn_gen target=z_gen side=left w=34 label="Generalization" fill=genBlue
+
+text x=196 y=446 size=14.5 weight=700 align=middle text="Cluster Pooling"
+text x=642 y=446 size=14.5 weight=700 align=middle text="Pattern Transfer"
+text x=1024 y=446 size=14.5 weight=700 align=middle text="Ranking"
+
+circle cx=148 cy=516 r=54 fill=#f0dbba alpha=0.82 stroke=ink sw=1.3
+circle cx=139 cy=518 r=54 fill=#c3dfae alpha=0.84 stroke=ink sw=1.3
+circle cx=130 cy=522 r=54 fill=#a5c1de stroke=ink sw=1.4
+text x=130 y=488 size=12.5 align=middle text="Cluster 1"
+dot id=cp1 cx=108 cy=518 r=7.5 fill=known
+dot id=cp2 cx=126 cy=504 r=7.5 fill=query
+dot id=cp3 cx=148 cy=512 r=7.5 fill=query
+dot id=cp4 cx=104 cy=544 r=7.5 fill=known
+dot id=cp5 cx=132 cy=546 r=7.5 fill=known
+dot id=cp6 cx=156 cy=548 r=7.5 fill=emerging
+edge cp1 -> cp2 color=ink sw=1.2 arrow=none
+edge cp2 -> cp3 color=ink sw=1.2 arrow=none
+edge cp1 -> cp4 color=ink sw=1.2 arrow=none
+edge cp4 -> cp5 color=ink sw=1.2 arrow=none
+edge cp5 -> cp6 color=ink sw=1.2 arrow=none
+edge cp3 -> cp6 color=ink sw=1.2 arrow=none
+
+ellipse cx=244 cy=494 rx=34 ry=30 fill=query alpha=0.48 blur=11 stroke=#94a3b8 sw=0.6
+dot cx=234 cy=482 r=7.5 fill=query
+dot cx=256 cy=506 r=7.5 fill=query
+text x=316 y=482 size=12.5 align=middle text="pooling"
+path d="M 284 494 L 348 494" stroke=ink sw=1.6 arrow=end
+star cx=372 y=494 r=15 fill=#e2e8f0 stroke=#64748b sw=1.3
+
+math x=212 y=552 size=12.5 weight=bold expr="c^{dyn}_{i} = \\frac{1}{|Q_{i}|} \\sum_{e∈Q_{i}} h^{IC}_{e_{q}},"
+math x=220 y=590 size=12 weight=bold expr="Q_{i} = {e_{q} ∈ ℰ | π(e_{q}) = i}."
+
+dot cx=438 cy=476 r=8.5 fill=emerging
+vec x=456 y=468 w=105 h=17 n=5 dir=h colors="#f8fafc,#dbeafe,#93c5fd,#60a5fa,#3b82c4"
+star cx=438 cy=526 r=10 fill=#ede9fe stroke=#6d28d9 sw=1.2
+vec x=456 y=518 w=105 h=17 n=5 dir=h colors="#f3e8ff,#d8b4fe,#a78bfa,#7c3aed,#6d28d9"
+dot cx=438 cy=576 r=8.5 fill=known
+vec x=456 y=568 w=105 h=17 n=5 dir=h colors="#f8fafc,#e0e7ff,#c7d2fe,#93c5fd,#60a5fa"
+
+path d="M 508 514 L 508 489" stroke=#dc2626 sw=2.1 arrow=end
+text x=484 y=509 size=20 weight=bold align=middle text="⊕"
+text x=536 y=506 size=12 align=middle text="Fusion"
+path d="M 508 538 L 508 564" stroke=#dc2626 sw=2.1 arrow=end
+text x=484 y=559 size=20 weight=bold align=middle text="⊕"
+text x=536 y=556 size=12 align=middle text="Fusion"
+brace x=572 y=468 h=116 dir=right stroke=ink sw=1.6
+
+zone x=614 y=466 w=240 h=118 rx=24 stroke=#64748b fill=#f8fafc dash="5,4" sw=1.2 layer=back
+ellipse cx=682 cy=526 rx=54 ry=46 fill=known alpha=0.45 blur=14 stroke=#94a3b8 sw=0.8 dash="3,2"
+ellipse cx=806 cy=526 rx=34 ry=30 fill=#f59e0b alpha=0.46 blur=12 stroke=#94a3b8 sw=0.8 dash="3,2"
+dot id=eb1 cx=672 cy=506 r=8.5 fill=known
+dot id=eb2 cx=686 cy=548 r=8.5 fill=known
+dot id=ey1 cx=806 cy=524 r=8.5 fill=emerging
+star id=est cx=754 cy=482 r=11 fill=#e2e8f0 stroke=#64748b sw=1.2
+edge eb1 -> est color=#64748b sw=1.1 dash="3,2" curve=-10 arrow=none
+edge est -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-14
+edge eb1 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-6
+edge eb2 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=12
+text x=754 y=566 size=12 align=middle color=query text="Transfer to"
+text x=734 y=600 size=13 align=middle text="Embedding Space"
+
+dot id=rq cx=924 cy=524 r=8.5 fill=query
+text x=956 y=476 size=12 align=middle text="scoring"
+rect x=1004 y=462 w=34 h=118 rx=11 fill=#eef2f6 stroke=ink sw=1.45
+dot id=rc1 cx=1021 cy=482 r=8 fill=known
+dot id=rc2 cx=1021 cy=510 r=8 fill=known
+text x=1021 y=540 size=16 weight=700 align=middle text="⋮"
+dot id=rc3 cx=1021 cy=562 r=8 fill=emerging
+edge rq -> rc1 color=ink sw=1.3
+edge rq -> rc2 color=ink sw=1.3
+edge rq -> rc3 color=ink sw=1.3
+path d="M 1042 524 L 1084 524" stroke=ink sw=1.6 dash="5,4" arrow=end
+math x=1112 y=528 size=17 weight=bold expr="ℒ_{lp}"
+math x=930 y=578 size=12.5 align=middle expr="(e_{q}, r_{q}, ?, t_{q})"
+text x=1021 y=600 size=13 align=middle text="Candidates"`,
+
+    macro_tkg: `# Semagram v5.0 — def/use 组件宏复用示范（定义一次，无限实例）
+canvas w=900 h=320 bg=bg
+
+def slice tag=G0 ox=0 col=known
+  poly pts="\${ox},92 \${ox+140},52 \${ox+140},202 \${ox},242" fill=bg stroke=ink sw=1.5 alpha=0.92
+  dot id=n1 cx=\${ox+42} cy=128 r=9 fill=\${col}
+  dot id=n2 cx=\${ox+96} cy=114 r=9 fill=query
+  dot id=n3 cx=\${ox+56} cy=196 r=9 fill=emerging
+  edge n1 -> n2 color=\${col} sw=1.6
+  edge n2 -> n3 color=accent sw=1.6
+  text x=\${ox+68} y=266 size=14 weight=700 align=middle text="\${tag}"
+
+zone id=z_m x=34 y=24 w=832 h=272 rx=14 stroke=genBlue fill=bg dash="7,4" sw=1.5 layer=back
+banner target=z_m side=left w=30 label="Macro Slices" fill=genBlue
+
+text x=450 y=50 size=15 weight=700 align=middle text="def / use 宏复用：定义一次，3 行展开 3 组子图（带独立命名空间）"
+use slice id=s1 tag="t = 0" ox=96 col=known
+use slice id=s2 tag="t = 1" ox=360 col=clsGreen
+use slice id=s3 tag="t = q" ox=624 col=repBrown
+
+block_arrow x=258 y=132 w=78 h=34 dir=right c0=#dbeafe c1=#60a5fa stroke=genBlue
+block_arrow x=522 y=132 w=78 h=34 dir=right c0=#dcfce7 c1=#4ade80 stroke=clsGreen
+text x=450 y=296 size=11.5 align=middle color=muted text="试试点击「代码 DSL」修改 def slice 模板，3 个切片将同步更新"`,
+
+    nature_plot: `# Semagram v5.0 — Nature 风格科研数据图原语（curve / bars / heatmap / icon）
+canvas w=980 h=380 bg=bg
+
+zone id=z_fig x=48 y=24 w=904 h=332 rx=14 stroke=clsGreen fill=bg sw=1.3 layer=back
+banner target=z_fig side=left w=30 label="Results" fill=clsGreen
+
+text x=204 y=56 size=14 weight=700 align=middle text="a. Training Loss (95% CI)"
+icon name=check x=98 y=43 size=15 color=clsGreen
+curve x=78 y=74 w=256 h=208 values="0.92,0.71,0.54,0.41,0.33,0.28,0.24" ci="0.06,0.08,0.07,0.05,0.04,0.03,0.03" labels="0,2,4,6,8,10,12" color=clsGreen ylabel="Loss" xlabel="Epoch"
+
+text x=498 y=56 size=14 weight=700 align=middle text="b. Benchmark MRR"
+bars x=374 y=74 w=248 h=208 values="42,58,64,79" err="3,4,2.5,2" labels="Base,GNN,Dyn,Ours" colors="#94a3b8,#60a5fa,#a78bfa,#00a087"
+
+text x=788 y=56 size=14 weight=700 align=middle text="c. Attention Heatmap"
+heatmap x=676 y=82 w=224 h=192 cols=6 rows=5 palette=viridis labels="h1,h2,h3,h4,h5,h6"
+
+text x=498 y=322 size=12 align=middle color=muted text="零外部图表库 · 100% 纯矢量 SVG 输出 · 一键切换 Nature / Science / NeurIPS / Dark 主题"`,
+
+    transformer_v5: `# Semagram v5.0 — 泛化验证：Transformer Block（锚点 + 边标签 + halo + 图标）
+canvas w=900 h=340 bg=bg
+
+zone id=z_enc x=58 y=28 w=808 h=284 rx=14 stroke=genBlue fill=bg dash="7,4" sw=1.5 layer=back
+banner target=z_enc side=left w=34 label="Transformer ×L" fill=genBlue
+
+text x=164 y=60 size=14 weight=700 align=middle text="Input Tokens"
+text x=382 y=60 size=14 weight=700 align=middle text="Multi-Head Attention"
+text x=654 y=60 size=14 weight=700 align=middle text="Feed-Forward & Norm"
+
+vec id=toks x=114 y=126 w=100 h=24 n=4 dir=h colors="#e0e7ff,#c7d2fe,#a5b4fc,#818cf8" labels="t₁,t₂,t₃,t₄"
+text x=toks.cx y=176 size=12 align=middle text="({#2563eb:Positional Embed})"
+block_arrow id=a1 x=toks.r+16 y=118 w=50 h=38 dir=right c0=#e0e7ff c1=#818cf8 stroke=#4338ca
+
+rect id=mha x=a1.r+16 y=96 w=170 h=84 rx=10 fill=#dbeafe stroke=ink sw=1.5 label="Scaled Dot-Product" sub="Q, K, V Projections"
+icon name=cpu x=mha.r-26 y=mha.t+8 size=16 color=genBlue
+math x=mha.cx y=214 size=13 align=middle expr="Attn(Q,K,V) = softmax(\\frac{QK^{T}}{√d_{k}}) V"
+
+block_arrow id=a2 x=mha.r+16 y=118 w=50 h=38 dir=right c0=#d1fae5 c1=#6ee7b7 stroke=#059669
+rect id=ffn x=a2.r+16 y=96 w=142 h=84 rx=10 fill=#dcfce7 stroke=ink sw=1.5 label="SwiGLU FFN" sub="LayerNorm + Dropout"
+
+edge toks -> ffn color=#dc2626 sw=1.8 dash="5,3" curve=-78 halo=1 label="Residual Skip (+)"
+path d="M 698 138 L 742 138" stroke=ink sw=1.7 arrow=end
+vec id=hid x=748 y=96 w=32 h=88 n=4 dir=v colors="#6d28d9,#8b5cf6,#a78bfa,#ddd6fe" labels="h₁,h₂,h₃,h₄"
+text x=hid.cx y=230 size=12.5 align=middle text="Hidden States"
+ellipse cx=hid.cx cy=hid.cy rx=36 ry=58 fill=accent alpha=0.18 blur=12 layer=back
+text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节点可直改坐标"`
+  };
+
+  // ===== Attribute Parser & Macro Expander =====
+  function parseAttrs(str) {
+    const out = Object.create(null);
+    const re = /([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*("([^"]*)"|'([^']*)'|(\S+))/g;
+    let m;
+    while ((m = re.exec(str))) out[m[1]] = m[3] !== undefined ? m[3] : (m[4] !== undefined ? m[4] : m[5]);
+    return out;
+  }
+
+  function expandLayoutContainers(lines) {
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const ln = lines[i].trim();
+      const m = ln.match(/^(row|col|grid|stack|dag)\b(.*)$/);
+      if (!m) { out.push(lines[i]); i++; continue; }
+      const kind = m[1], a = parseAttrs(m[2] || "");
+      const gap = num(a.gap, 16);
+      const gapX = num(a.gapx, gap), gapY = num(a.gapy, gap);
+      const cols = Math.max(1, Math.round(num(a.cols, 2)));
+      const dx = num(a.dx, 10), dy = num(a.dy, 10);
+      // stack direction helpers: dir=down-right|down-left|up-right|up-left fixes the sign of (dx, dy);
+      // front=first draws the first child on top (later children recede behind), front=last is the classic order.
+      let sdx = dx, sdy = dy;
+      const sdir = String(a.dir || "").toLowerCase();
+      if (sdir) {
+        if (sdir.includes("left")) sdx = -Math.abs(dx); else if (sdir.includes("right")) sdx = Math.abs(dx);
+        if (sdir.includes("up")) sdy = -Math.abs(dy); else if (sdir.includes("down")) sdy = Math.abs(dy);
+      }
+      const frontFirst = kind === "stack" && /^(first|front|top|0)$/.test(String(a.front || "").toLowerCase());
+      const startX = num(a.x, 40) + num(a.pad, 0);
+      const startY = num(a.y, 40) + num(a.pad, 0);
+      let curX = startX, curY = startY;
+      const body = [];
+      i++;
+      while (i < lines.length && lines[i].trim() !== "end") {
+        if (lines[i].trim() && !lines[i].trim().startsWith("#")) body.push(lines[i].trim());
+        i++;
+      }
+      if (i < lines.length && lines[i].trim() === "end") i++;
+      if (kind === "dag") {
+        // Topological longest-path layered DAG auto-layout (cycle-safe)
+        const nodes = [];
+        const nodeMap = new Map();
+        const links = [];
+        body.forEach(bl => {
+          const nm = bl.match(/^node\s+([a-zA-Z0-9_]+)\b(.*)$/);
+          if (nm) {
+            const na = parseAttrs(nm[2] || "");
+            const nw = num(na.w, 120), nh = num(na.h, 42);
+            const obj = { id: nm[1], rest: nm[2] || "", attrs: na, w: nw, h: nh, layer: 0 };
+            nodes.push(obj);
+            nodeMap.set(obj.id, obj);
+            return;
+          }
+          const lm = bl.match(/^link\s+([a-zA-Z0-9_]+)\s*->\s*([a-zA-Z0-9_]+)\b(.*)$/);
+          if (lm) links.push({ from: lm[1], to: lm[2], rest: lm[3] || "" });
+        });
+        // Relax layers up to |V| passes (cycle-safe)
+        for (let pass = 0; pass < nodes.length + 1; pass++) {
+          let changed = false;
+          links.forEach(lk => {
+            const u = nodeMap.get(lk.from), v = nodeMap.get(lk.to);
+            if (u && v && v.layer < u.layer + 1 && u.layer + 1 <= nodes.length) {
+              v.layer = u.layer + 1;
+              changed = true;
+            }
+          });
+          if (!changed) break;
+        }
+        const layers = [];
+        nodes.forEach(nd => {
+          if (!layers[nd.layer]) layers[nd.layer] = [];
+          layers[nd.layer].push(nd);
+        });
+        const maxLayerH = Math.max(0, ...layers.map(ly => ly.reduce((s, n) => s + n.h, 0) + Math.max(0, ly.length - 1) * gapY));
+        let lx = startX;
+        layers.forEach(ly => {
+          if (!ly || !ly.length) return;
+          const colW = Math.max(...ly.map(n => n.w));
+          const colH = ly.reduce((s, n) => s + n.h, 0) + Math.max(0, ly.length - 1) * gapY;
+          let lyY = startY + (maxLayerH - colH) / 2;
+          ly.forEach(n => {
+            const fill = n.attrs.fill ? "" : " fill=#f8fafc";
+            const stroke = n.attrs.stroke ? "" : " stroke=#475569";
+            const rx = n.attrs.rx ? "" : " rx=8";
+            out.push(`rect id=${n.id}${n.rest}${fill}${stroke}${rx} x=${(lx + (colW - n.w) / 2).toFixed(1)} y=${lyY.toFixed(1)}`);
+            lyY += n.h + gapY;
+          });
+          lx += colW + gapX;
+        });
+        links.forEach(lk => {
+          const tail = lk.rest && lk.rest.trim() ? ` ${lk.rest.trim()}` : "";
+          out.push(`edge ${lk.from} -> ${lk.to}${tail}`);
+        });
+        continue;
+      }
+      let maxH = 0, maxW = 0;
+      const placed = body.map(bl => {
+        const sp = bl.match(/^([a-z_]+)\b(.*)$/);
+        if (!sp) return { line: bl, w: 0, h: 0 };
+        const ba = parseAttrs(sp[2] || "");
+        const bw = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.w, 100);
+        const bh = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.h, 44);
+        maxW = Math.max(maxW, bw); maxH = Math.max(maxH, bh);
+        return { cmd: sp[1], rest: sp[2] || "", attrs: ba, w: bw, h: bh };
+      });
+      // For grid, compute max cell width/height per column/row for crisp alignment
+      const colWidths = [], rowHeights = [];
+      if (kind === "grid") {
+        let idx = 0;
+        placed.forEach(it => {
+          if (!it.cmd) return;
+          const r = Math.floor(idx / cols), c = idx % cols;
+          colWidths[c] = Math.max(colWidths[c] || 0, it.w);
+          rowHeights[r] = Math.max(rowHeights[r] || 0, it.h);
+          idx++;
+        });
+      }
+      let gIdx = 0;
+      const stackOut = [];
+      placed.forEach((it, rawIdx) => {
+        if (!it.cmd) { out.push(it.line); return; }
+        let px = curX, py = curY;
+        if (kind === "row") {
+          py = a.align === "center" ? curY + (maxH - it.h) / 2 : curY;
+          curX += it.w + gap;
+        } else if (kind === "col") {
+          px = a.align === "center" ? curX + (maxW - it.w) / 2 : curX;
+          curY += it.h + gap;
+        } else if (kind === "grid") {
+          const r = Math.floor(gIdx / cols), c = gIdx % cols;
+          px = startX;
+          for (let cc = 0; cc < c; cc++) px += (colWidths[cc] || 0) + gapX;
+          py = startY;
+          for (let rr = 0; rr < r; rr++) py += (rowHeights[rr] || 0) + gapY;
+          gIdx++;
+        } else if (kind === "stack") {
+          px = startX + rawIdx * sdx;
+          py = startY + rawIdx * sdy;
+        }
+        let line;
+        if (it.cmd === "circle") {
+          line = `${it.cmd}${it.rest} cx=${(px + it.w / 2).toFixed(1)} cy=${(py + it.h / 2).toFixed(1)}`;
+        } else {
+          line = `${it.cmd}${it.rest} x=${px.toFixed(1)} y=${py.toFixed(1)}`;
+        }
+        if (kind === "stack") stackOut.push(line); else out.push(line);
+      });
+      if (kind === "stack") {
+        if (frontFirst) stackOut.reverse();
+        out.push(...stackOut);
+      }
+    }
+    return out;
+  }
+  function expandMacros(code) {
+    const lines = code.split(/\r?\n/);
+    const macros = Object.create(null);
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i], tr = raw.trim();
+      if (tr.startsWith("def ")) {
+        const parts = tr.slice(4).trim().split(/\s+/);
+        const name = parts[0];
+        const defaults = parseAttrs(parts.slice(1).join(" "));
+        const body = [];
+        while (i + 1 < lines.length && (/^\s+/.test(lines[i + 1]) || !lines[i + 1].trim())) {
+          i++;
+          if (lines[i].trim()) body.push(lines[i].trim());
+        }
+        macros[name] = { defaults, body };
+        continue;
+      }
+      if (tr.startsWith("use ")) {
+        const parts = tr.slice(4).trim().split(/\s+/);
+        const name = parts[0];
+        const args = parseAttrs(parts.slice(1).join(" "));
+        const mac = macros[name];
+        if (!mac) { out.push(raw); continue; }
+        const pfx = args.id ? args.id + "_" : name + "_" + i + "_";
+        const merged = { ...mac.defaults, ...args };
+        // Collect local IDs defined inside macro body for clean namespacing
+        const localIds = new Set();
+        mac.body.forEach(bl => {
+          const idm = bl.match(/\bid=([A-Za-z0-9_]+)/);
+          if (idm) localIds.add(idm[1]);
+        });
+        mac.body.forEach(bl => {
+          let s = bl.replace(/\$\{([^}]+)\}/g, (_, expr) => {
+            const ex = expr.trim();
+            if (ex in merged) return merged[ex];
+            const pm = ex.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*([+\-])\s*(\d+(?:\.\d+)?)$/);
+            if (pm && pm[1] in merged) {
+              const b = Number(merged[pm[1]]), d = Number(pm[3]);
+              return String(pm[2] === "+" ? b + d : b - d);
+            }
+            return ex;
+          });
+          localIds.forEach(lid => {
+            s = s.replace(new RegExp(`\\bid=${lid}\\b`, "g"), `id=${pfx}${lid}`);
+            s = s.replace(new RegExp(`\\b${lid}\\b(?=\\s*->)`, "g"), `${pfx}${lid}`);
+            s = s.replace(new RegExp(`(->\\s*)${lid}\\b`, "g"), `$1${pfx}${lid}`);
+          });
+          out.push(s);
+        });
+        continue;
+      }
+      out.push(raw);
+    }
+    return out.join("\n");
+  }
+
+  // Preserve literal line breaks inside quoted DSL attributes before macro/layout expansion.
+  function normalizeMultiline(code) {
+    let out = "", quote = "", waitingValue = false, comment = false, lineStart = true;
+    for (let i = 0; i < code.length; i++) {
+      const c = code[i];
+      if (comment) { out += c; if (c === "\n") { comment = false; lineStart = true; } continue; }
+      if (quote) {
+        if (c === quote && code[i-1] !== "\\") quote = "";
+        if (c === "\r" && code[i+1] === "\n") continue;
+        out += c === "\n" ? "\\n" : c;
+        continue;
+      }
+      if (lineStart && c === "#") { comment = true; out += c; continue; }
+      if (c === "\n") { waitingValue = false; lineStart = true; out += c; continue; }
+      if (!/\s/.test(c)) lineStart = false;
+      if (waitingValue && (c === '"' || c === "'")) { quote = c; waitingValue = false; }
+      else if (c === "=") waitingValue = true;
+      else if (!/\s/.test(c)) waitingValue = false;
+      out += c;
+    }
+    return { code: out, unterminated: Boolean(quote) };
+  }
+  function parseDSL(code) {
+    const normalized = normalizeMultiline(code);
+    const expanded = expandLayoutContainers(expandMacros(normalized.code).split(/\r?\n/)).join("\n");
+    const canvas = { w: 1160, h: 622, bg: "bg" };
+    const items = [], edges = [], errors = normalized.unterminated ? ["Unterminated quoted DSL attribute"] : [];
+    const byId = new Map();
+
+    expanded.split(/\r?\n/).forEach((raw, idx) => {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) return;
+      if (line.startsWith("canvas ")) {
+        const a = parseAttrs(line.slice(7));
+        canvas.w = num(a.w, canvas.w); canvas.h = num(a.h, canvas.h); canvas.bg = a.bg || canvas.bg; canvas.font = a.font || canvas.font || "";
+        return;
+      }
+      if (line.startsWith("edge ")) {
+        const m = line.match(/^edge\s+(\S+)\s*->\s*(\S+)(.*)$/);
+        if (!m) { errors.push(`L${idx + 1}: 无法解析 edge`); return; }
+        edges.push({ from: m[1], to: m[2], attrs: parseAttrs(m[3] || "") });
+        return;
+      }
+      const sp = line.indexOf(" ");
+      if (sp === -1) { errors.push(`L${idx + 1}: 缺少属性 (${line})`); return; }
+      const type = line.slice(0, sp);
+      const attrs = parseAttrs(line.slice(sp + 1));
+      const item = { type, attrs, id: attrs.id || null, line: idx + 1 };
+      items.push(item);
+      if (item.id) byId.set(item.id, item);
+    });
+    return { canvas, items, edges, byId, errors };
+  }
+
+  // ===== Relative Anchor & Constraint Solver (3-pass safe arithmetic, zero eval) =====
+  function getBox(it) {
+    const a = it.attrs;
+    if (it.type === "circle" || it.type === "dot" || it.type === "star" || (it.type === "op" && !a.rx && !a.ry)) {
+      const r = num(a.r, it.type === "op" ? 13 : 7), cx = num(a.cx), cy = num(a.cy);
+      return { l: cx - r, r: cx + r, t: cy - r, b: cy + r, cx, cy, w: r * 2, h: r * 2 };
+    }
+    if (it.type === "ellipse" || it.type === "op") {
+      const rx = num(a.rx, num(a.r, 20)), ry = num(a.ry, num(a.r, 14)), cx = num(a.cx), cy = num(a.cy);
+      return { l: cx - rx, r: cx + rx, t: cy - ry, b: cy + ry, cx, cy, w: rx * 2, h: ry * 2 };
+    }
+    if (it.type === "hop_graph") {
+      const cx = num(a.cx, 120), cy = num(a.cy, 120), rings = Math.max(1, Math.round(num(a.rings, 2))), rStep = num(a.r_step, 42), r = rings * rStep + 14;
+      return { l: cx - r, r: cx + r, t: cy - r, b: cy + r, cx, cy, w: r * 2, h: r * 2 };
+    }
+    const x = num(a.x), y = num(a.y), w = num(a.w, 40), h = num(a.h, 40);
+    return { l: x, r: x + w, t: y, b: y + h, cx: x + w / 2, cy: y + h / 2, w, h };
+  }
+
+  function resolveValue(val, byId) {
+    if (typeof val !== "string") return val;
+    const m = val.match(/^([A-Za-z_][A-Za-z0-9_]*)\.(l|r|t|b|cx|cy|w|h)(?:\s*([+\-])\s*(\d+(?:\.\d+)?))?$/);
+    if (!m) return val;
+    const ref = byId.get(m[1]);
+    if (!ref) return val;
+    const box = getBox(ref);
+    let out = box[m[2]];
+    if (m[3]) out += (m[3] === "+" ? 1 : -1) * Number(m[4]);
+    return String(Number(out.toFixed(1)));
+  }
+
+  function solveConstraints(doc) {
+    const { items, byId } = doc;
+    const done = new Set(), visiting = new Set();
+    function visit(it) {
+      if (done.has(it)) return;
+      if (visiting.has(it)) { doc.errors.push(`L${it.line}: cyclic anchor dependency`); return; }
+      visiting.add(it);
+      const a = it.attrs;
+      for (const k of ["x", "y", "cx", "cy", "w", "h"]) {
+        if (typeof a[k] !== "string") continue;
+        const m = a[k].match(/^([A-Za-z_][A-Za-z0-9_]*)\.(l|r|t|b|cx|cy|w|h)(?:\s*[+\-]\s*\d+(?:\.\d+)?)?$/);
+        if (!m) continue;
+        const ref = byId.get(m[1]);
+        if (!ref) { doc.errors.push(`L${it.line}: unknown anchor ${m[1]}`); continue; }
+        visit(ref); a[k] = resolveValue(a[k], byId);
+      }
+      if (it.type === "banner" && a.target) {
+        const t = byId.get(a.target);
+        if (t) { visit(t); const bw = num(a.w, 34); a.y = t.attrs.y; a.h = t.attrs.h;
+          a.x = a.side === "right" ? String(num(t.attrs.x) + num(t.attrs.w) + 6) : String(num(t.attrs.x) - bw - 6);
+        } else doc.errors.push(`L${it.line}: unknown banner target ${a.target}`);
+      }
+      visiting.delete(it); done.add(it);
+    }
+    items.forEach(visit);
+  }
+
+  // ===== Real Shape Boundary Intersection =====
+  function getCenter(it) { const b = getBox(it); return { x: b.cx, y: b.cy }; }
+  function clipToBoundary(it, target) {
+    const c = getCenter(it);
+    const dx = target.x - c.x, dy = target.y - c.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const a = it.attrs;
+    if (it.type === "circle" || it.type === "dot" || it.type === "star" || (it.type === "op" && !a.rx && !a.ry)) {
+      const r = num(a.r, it.type === "op" ? 13 : 7) + num(a.sw, 1.3) * 0.5;
+      return { x: c.x + (dx / len) * r, y: c.y + (dy / len) * r };
+    }
+    if (it.type === "ellipse" || it.type === "op") {
+      const rx = num(a.rx, num(a.r, 20)), ry = num(a.ry, num(a.r, 14));
+      const t = 1 / Math.hypot(dx / rx, dy / ry);
+      return { x: c.x + dx * t, y: c.y + dy * t };
+    }
+    const hw = num(a.w, 40) / 2, hh = num(a.h, 40) / 2;
+    const tx = Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : Infinity;
+    const ty = Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : Infinity;
+    const t = Math.min(tx, ty);
+    return { x: c.x + dx * t, y: c.y + dy * t };
+  }
+
+  // ===== Rich Text & Structured SVG Math Layout =====
+  function renderRichSpans(str) {
+    let out = "", i = 0;
+    while (i < str.length) {
+      if (str[i] === "{") {
+        const end = str.indexOf("}", i);
+        if (end !== -1) {
+          const inner = str.slice(i + 1, end), cp = inner.indexOf(":");
+          if (cp !== -1) { out += `<tspan fill="${esc(inner.slice(0, cp))}">${esc(inner.slice(cp + 1))}</tspan>`; i = end + 1; continue; }
+        }
+      }
+      if (str[i] === "$") {
+        const end = str.indexOf("$", i + 1);
+        if (end !== -1) { out += `<tspan font-style="italic">${esc(str.slice(i + 1, end))}</tspan>`; i = end + 1; continue; }
+      }
+      out += esc(str[i]); i++;
+    }
+    return out;
+  }
+
+  function readBraced(str, start) {
+    if (str[start] !== "{") return null;
+    let depth = 0;
+    for (let i = start; i < str.length; i++) {
+      if (str[i] === "{") depth++;
+      else if (str[i] === "}") { depth--; if (depth === 0) return { val: str.slice(start + 1, i), end: i + 1 }; }
+    }
+    return null;
+  }
+
+  function normalizeMathSymbols(expr) {
+    return String(expr || "")
+      .replaceAll("\\|", "‖")
+      .replaceAll("\\left", "").replaceAll("\\right", "")
+      .replaceAll("\\qquad", "  ").replaceAll("\\quad", " ")
+      .replaceAll("\\langle", "⟨").replaceAll("\\rangle", "⟩")
+      .replaceAll("\\cdots", "⋯").replaceAll("\\ldots", "…").replaceAll("\\dots", "…")
+      .replaceAll("\\alpha", "α").replaceAll("\\beta", "β").replaceAll("\\gamma", "γ")
+      .replaceAll("\\delta", "δ").replaceAll("\\epsilon", "ε").replaceAll("\\theta", "θ")
+      .replaceAll("\\lambda", "λ").replaceAll("\\mu", "μ").replaceAll("\\pi", "π")
+      .replaceAll("\\rho", "ρ").replaceAll("\\sigma", "σ").replaceAll("\\tau", "τ")
+      .replaceAll("\\phi", "φ").replaceAll("\\psi", "ψ").replaceAll("\\omega", "ω")
+      .replaceAll("\\Delta", "Δ").replaceAll("\\Sigma", "Σ").replaceAll("\\Omega", "Ω").replaceAll("\\Phi", "Φ")
+      .replaceAll("\\subseteq", "⊆").replaceAll("\\approx", "≈").replaceAll("\\neq", "≠")
+      .replaceAll("\\times", "×").replaceAll("\\infty", "∞").replaceAll("\\nabla", "∇").replaceAll("\\partial", "∂")
+      .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
+      .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
+      .replaceAll("\\cup", "∪").replaceAll("\\cap", "∩")
+      .replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
+      .replace(/\\in(?![a-zA-Z])/g, "∈").replace(/\\to(?![a-zA-Z])/g, "→");
+  }
+  // ===== Native PowerPoint equation (OMML) for the LaTeX subset used by `math` =====
+  // Produces Office Math Markup so PowerPoint keeps formulas as real editable equations
+  // (Insert > Equation) instead of plain text runs. Supports groups, sub/superscripts,
+  // \frac, \sqrt, \hat, \sum/\prod, \text, and the symbols handled by normalizeMathSymbols.
+  function ommlEsc(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function ommlRun(text, o) {
+    if (!text) return "";
+    const italic = o.italic !== undefined ? o.italic : /^[A-Za-zα-ω]$/.test(text);
+    const sty = o.bold ? (italic ? "bi" : "b") : (italic ? "i" : "p");
+    const script = o.script ? `<m:scr m:val="${o.script}"/>` : "";
+    return `<m:r><m:rPr>${script}<m:sty m:val="${sty}"/></m:rPr><a:rPr lang="en-US" sz="${Math.round(o.sz * 75)}" b="${o.bold ? 1 : 0}" i="${italic ? 1 : 0}"><a:solidFill><a:srgbClr val="${o.color}"/></a:solidFill><a:latin typeface="Cambria Math"/><a:ea typeface="宋体"/><a:cs typeface="Cambria Math"/></a:rPr><m:t xml:space="preserve">${ommlEsc(text)}</m:t></m:r>`;
+  }
+  function latexToOmml(expr, o = {}) {
+    const opt = { sz: o.sz || 13, color: o.color || "111827", bold: !!o.bold };
+    const FUNCS = /^(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|softmax|sigmoid|exp|log|ln|max|min|argmin|argmax|mean|det|dim|sup|inf|lim|Re|Im)$/;
+    const parse = (str) => {
+      let i = 0;
+      const readArg = () => {
+        while (str[i] === " ") i++;
+        if (str[i] === "{") {
+          let depth = 0, st = i + 1;
+          for (let j = i; j < str.length; j++) {
+            if (str[j] === "{") depth++;
+            else if (str[j] === "}") { depth--; if (depth === 0) { const val = str.slice(st, j); i = j + 1; return val; } }
+          }
+          const val = str.slice(st); i = str.length; return val;
+        }
+        const c = str[i] || ""; i++; return c;
+      };
+      const wrap = (base, sub, sup) => {
+        if (sub !== null && sup !== null) return `<m:sSubSup><m:e>${base}</m:e><m:sub>${sub}</m:sub><m:sup>${sup}</m:sup></m:sSubSup>`;
+        if (sub !== null) return `<m:sSub><m:e>${base}</m:e><m:sub>${sub}</m:sub></m:sSub>`;
+        if (sup !== null) return `<m:sSup><m:e>${base}</m:e><m:sup>${sup}</m:sup></m:sSup>`;
+        return base;
+      };
+      const readScripts = () => {
+        let sub = null, sup = null;
+        while (str[i] === "_" || str[i] === "^") {
+          const k = str[i++], arg = readArg();
+          if (k === "_") sub = parse(arg); else sup = parse(arg);
+          while (str[i] === " ") i++;
+        }
+        return [sub, sup];
+      };
+      let out = "";
+      while (i < str.length) {
+        const ch = str[i];
+        if (ch === " " || ch === "}" || ch === "&") { i++; continue; }
+        let atom = "";
+        if (ch === "{") {
+          const inner = readArg();
+          atom = `<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val="}"/></m:dPr><m:e>${parse(inner)}</m:e></m:d>`;
+        } else if (ch === "\\") {
+          const m = /^\\([A-Za-z]+)/.exec(str.slice(i));
+          const cmd = m ? m[1] : "";
+          if (cmd === "frac") {
+            i += 5; const num = readArg(), den = readArg();
+            atom = `<m:f><m:num>${parse(num)}</m:num><m:den>${parse(den)}</m:den></m:f>`;
+          } else if (cmd === "sqrt") {
+            i += 5; const inner = readArg();
+            atom = `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${parse(inner)}</m:e></m:rad>`;
+          } else if (cmd === "hat" || cmd === "bar" || cmd === "tilde" || cmd === "vec") {
+            i += cmd.length + 1; const inner = readArg();
+            const chr = { hat: "\u0302", bar: "\u0304", tilde: "\u0303", vec: "\u20d7" }[cmd];
+            atom = `<m:acc><m:accPr><m:chr m:val="${chr}"/></m:accPr><m:e>${parse(inner)}</m:e></m:acc>`;
+          } else if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname" || cmd === "mathbf") {
+            i += cmd.length + 1; const inner = readArg();
+            atom = ommlRun(inner, { ...opt, italic: false, bold: opt.bold || cmd === "mathbf" });
+          } else if (cmd === "mathcal" || cmd === "mathscr" || cmd === "mathbb") {
+            i += cmd.length + 1; const inner = readArg();
+            atom = /^[A-Za-z]+$/.test(inner) ? ommlRun(inner, { ...opt, italic: false, script: cmd === "mathbb" ? "double-struck" : "script" }) : parse(inner);
+          } else if (cmd === "sum" || cmd === "prod") {
+            i += cmd.length + 1;
+            const [sub, sup] = readScripts();
+            const body = parse(str.slice(i)); i = str.length;
+            atom = `<m:nary><m:naryPr><m:chr m:val="${cmd === "sum" ? "∑" : "∏"}"/><m:limLoc m:val="${sub || sup ? "undOvr" : "subSup"}"/><m:subHide m:val="${sub ? 0 : 1}"/><m:supHide m:val="${sup ? 0 : 1}"/></m:naryPr><m:sub>${sub || ""}</m:sub><m:sup>${sup || ""}</m:sup><m:e>${body}</m:e></m:nary>`;
+            out += atom;
+            continue;
+          } else if (m) {
+            i += m[0].length;
+            atom = ommlRun(cmd, { ...opt, italic: false });
+          } else {
+            const nxt = str[i + 1] || "";
+            i += 2;
+            if (/[,;:!> ]/.test(nxt)) { out += ommlRun(" ", { ...opt, italic: false }); continue; }
+            atom = ommlRun(nxt, opt);
+          }
+        } else if (ch === "^" || ch === "_") {
+          // leading script with no base: attach to an empty run
+          const [sub, sup] = readScripts();
+          out += wrap("", sub, sup);
+          continue;
+        } else {
+          let j = i;
+          while (j < str.length && !/[\s\\{}^_&]/.test(str[j])) j++;
+          if (j === i) j++;
+          const chunk = str.slice(i, j); i = j;
+          const upright = FUNCS.test(chunk) || !/^[A-Za-zα-ω]+$/.test(chunk);
+          atom = ommlRun(chunk, { ...opt, italic: !upright });
+        }
+        const [sub, sup] = readScripts();
+        out += wrap(atom, sub, sup);
+      }
+      return out;
+    };
+    return parse(normalizeMathSymbols(expr || ""));
+  }
+
+  function layoutMathToken(expr, size, x, y, ink, weight = "400") {
+    expr = normalizeMathSymbols(expr);
+    const fwStr = parseWeight(weight, "400");
+    const isBold = Number(fwStr) >= 600;
+    let cx = x, i = 0, svg = "";
+    while (i < expr.length) {
+      if (/\s/.test(expr[i])) { cx += size * 0.28; i++; continue; }
+      if (expr.startsWith("\\hat{", i)) {
+        const hB = readBraced(expr, i + 4);
+        if (hB) {
+          const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr);
+          svg += `<g transform="translate(${cx.toFixed(1)}, ${y.toFixed(1)})">${inner.svg}</g>`;
+          svg += `<text x="${(cx + inner.w * 0.5).toFixed(1)}" y="${(y - size * 0.58).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 0.72).toFixed(1)}" fill="${ink}">ˆ</text>`;
+          cx += inner.w; i = hB.end;
+          let exW = 0;
+          while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
+            const isSup = expr[i] === "^"; i++;
+            let arg = "";
+            if (expr[i] === "{") { const b = readBraced(expr, i); arg = b ? b.val : ""; i = b ? b.end : i + 1; }
+            else { arg = expr[i] || ""; i++; }
+            const subL = layoutMathToken(arg, size * 0.64, 0, 0, ink, fwStr);
+            svg += `<g transform="translate(${cx.toFixed(1)}, ${(y + (isSup ? -size * 0.42 : size * 0.24)).toFixed(1)})">${subL.svg}</g>`;
+            exW = Math.max(exW, subL.w);
+          }
+          cx += exW; continue;
+        }
+      }
+      if (expr.startsWith("\\sqrt{", i)) {
+        const sB = readBraced(expr, i + 5);
+        if (sB) {
+          const inL = layoutMathToken(sB.val, size * 0.92, 0, 0, ink, fwStr);
+          const rw = inL.w + 4;
+          svg += `<path d="M ${(cx).toFixed(1)} ${(y - size * 0.25).toFixed(1)} L ${(cx + 3).toFixed(1)} ${(y + size * 0.12).toFixed(1)} L ${(cx + 7).toFixed(1)} ${(y - size * 0.85).toFixed(1)} L ${(cx + 9 + rw).toFixed(1)} ${(y - size * 0.85).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
+          svg += `<g transform="translate(${(cx + 10).toFixed(1)}, ${y.toFixed(1)})">${inL.svg}</g>`;
+          cx += rw + 12; i = sB.end; continue;
+        }
+      }
+      if (expr.startsWith("\\frac{", i)) {
+        const nB = readBraced(expr, i + 5);
+        const dB = nB ? readBraced(expr, nB.end) : null;
+        if (nB && dB) {
+          const subSz = size * 0.78;
+          const nL = layoutMathToken(nB.val, subSz, 0, 0, ink, fwStr);
+          const dL = layoutMathToken(dB.val, subSz, 0, 0, ink, fwStr);
+          const fw = Math.max(nL.w, dL.w) + 6;
+          svg += `<g transform="translate(${(cx + (fw - nL.w) / 2).toFixed(1)}, ${(y - size * 0.72).toFixed(1)})">${nL.svg}</g>`;
+          svg += `<line x1="${cx.toFixed(1)}" y1="${(y - size * 0.32).toFixed(1)}" x2="${(cx + fw).toFixed(1)}" y2="${(y - size * 0.32).toFixed(1)}" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
+          svg += `<g transform="translate(${(cx + (fw - dL.w) / 2).toFixed(1)}, ${(y + size * 0.44).toFixed(1)})">${dL.svg}</g>`;
+          cx += fw + 3; i = dB.end; continue;
+        }
+      }
+      if (expr.startsWith("\\sum_{", i)) {
+        const sB = readBraced(expr, i + 5);
+        if (sB) {
+          const subSz = size * 0.62;
+          const sumW = measureW("∑", size * 1.48, MATH_FONT, fwStr);
+          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr);
+          const bw = Math.max(sumW, subL.w);
+          svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
+          svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
+          cx += bw + 4; i = sB.end; continue;
+        }
+      }
+      if (expr[i] === "{" || expr[i] === "}") {
+        const bw = measureW(expr[i], size, MATH_FONT, fwStr);
+        svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${size}" fill="${ink}">${esc(expr[i])}</text>`;
+        cx += bw; i++; continue;
+      }
+      // Read base symbol run up to whitespace, brace, backslash, ^, or _
+      let j = i;
+      while (j < expr.length && !/[\s\\{}^_]/.test(expr[j])) j++;
+      if (j === i) { j++; }
+      const base = expr.slice(i, j);
+      const isVar = /^[A-Za-z]$/.test(base) || (/^[A-Za-z]+$/.test(base) && base.length <= 2);
+      const fStyle = isVar ? "italic" : "normal";
+      const bw = measureW(base, size, MATH_FONT, fwStr, fStyle);
+      svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-style="${fStyle}" font-size="${size}" fill="${ink}">${esc(base)}</text>`;
+      cx += bw; i = j;
+      let extraW = 0;
+      while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
+        const isSup = expr[i] === "^";
+        i++;
+        let arg = "", endIdx = i;
+        if (expr[i] === "{") {
+          const b = readBraced(expr, i);
+          if (b) { arg = b.val; endIdx = b.end; }
+        } else if (i < expr.length) {
+          arg = expr[i]; endIdx = i + 1;
+        }
+        const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr);
+        svg += sL.svg; extraW = Math.max(extraW, sL.w + 1.5); i = endIdx;
+      }
+      cx += extraW;
+    }
+    return { svg, w: cx - x };
+  }
+
+  // ===== Geometry & Print Readability Linter =====
+  function runLint(doc) {
+    const warns = [];
+    const { canvas, items, edges, byId } = doc;
+    // Out-of-canvas check
+    items.forEach(it => {
+      if (it.type === "text" || it.type === "math") {
+        const px = num(it.attrs.x), py = num(it.attrs.y);
+        if (px < 0 || px > canvas.w || py < 0 || py > canvas.h) warns.push(`越界: ${it.type} (${px},${py})`);
+        // Print readability check at single-column 240pt scale (~0.21..0.3 scale for wide figs)
+        const sz = num(it.attrs.size, 12.5);
+        const ptDouble = sz * (504 / canvas.w);
+        if (ptDouble < 5.0) warns.push(`字号偏小: "${(it.attrs.text || it.attrs.expr || "").slice(0,12)}" 双栏仅 ${ptDouble.toFixed(1)}pt`);
+      }
+    });
+    // Duplicate ID check & missing dataset reference check
+    const seenIds = new Set();
+    items.forEach(it => {
+      if (it.id) {
+        if (seenIds.has(it.id)) warns.push(`重复 ID: ${it.id}`);
+        seenIds.add(it.id);
+      }
+      if (it.type === "scatter" && it.attrs.data && !String(it.attrs.data).trim().startsWith("[") && !_datasets[it.attrs.data]) {
+        warns.push(`未找到数据集: ${it.attrs.data}`);
+      }
+    });
+    // Missing edge references
+    edges.forEach(e => {
+      if (!byId.has(e.from) || !byId.has(e.to)) warns.push(`悬空连线: ${e.from} -> ${e.to}`);
+    });
+    // Check dot-to-dot collisions
+    const dots = items.filter(i => i.type === "dot");
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const d = Math.hypot(num(dots[i].attrs.cx) - num(dots[j].attrs.cx), num(dots[i].attrs.cy) - num(dots[j].attrs.cy));
+        if (d < num(dots[i].attrs.r, 7) + num(dots[j].attrs.r, 7) - 1) {
+          warns.push(`节点重叠: (${dots[i].attrs.cx},${dots[i].attrs.cy}) 与 (${dots[j].attrs.cx},${dots[j].attrs.cy})`);
+        }
+      }
+    }
+    // Label-to-label bounding-box collision detection (text & math)
+    const boxes = [];
+    items.forEach(it => {
+      if (it.type !== "text" && it.type !== "math") return;
+      const a = it.attrs, sz = num(a.size, 12.5);
+      const raw = String(it.type === "math" ? a.expr : a.text || "").split(/\\n|\n/)[0];
+      const vis = it.type === "math" ? raw.replace(/\\[a-zA-Z]+|[{}^_]/g, "") : raw;
+      const tw = Math.max(12, vis.length * sz * (it.type === "math" ? 0.38 : 0.50));
+      const ax = a.align === "middle" ? num(a.x) - tw / 2 : a.align === "end" ? num(a.x) - tw : num(a.x);
+      const ay = num(a.y) - sz * 0.8;
+      boxes.push({ lbl: raw.slice(0, 14), x1: ax, y1: ay, x2: ax + tw, y2: ay + sz * 0.95 });
+    });
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const A = boxes[i], B = boxes[j];
+        const ox = Math.min(A.x2, B.x2) - Math.max(A.x1, B.x1);
+        const oy = Math.min(A.y2, B.y2) - Math.max(A.y1, B.y1);
+        if (ox > 8 && oy > 5) warns.push(`文字可能重叠: "${A.lbl}" 与 "${B.lbl}"`);
+      }
+    }
+    return warns;
+  }
+
+  // ===== Colormap Helper for Heatmaps =====
+  function cmap(t, name = "viridis") {
+    t = Math.max(0, Math.min(1, t));
+    if (name === "viridis") {
+      const r = Math.round(68 + 185 * Math.pow(t, 1.3));
+      const g = Math.round(1 + 210 * t);
+      const b = Math.round(84 + 120 * Math.sin(t * Math.PI * 0.85));
+      return `rgb(${r},${g},${b})`;
+    }
+    const r = Math.round(255 * Math.min(1, t * 1.4));
+    const g = Math.round(255 * Math.pow(t, 1.6));
+    const b = Math.round(255 * (1 - t * 0.8));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  // ===== SVG Compiler (Named Groups + Layers + Themes) =====
+  const DETAIL_RANK = { low: 1, medium: 2, high: 3, ultra: 4 };
+  function passesDetail(attrs, activeRank) {
+    if (!attrs || !attrs.detail) return true;
+    const req = DETAIL_RANK[String(attrs.detail).toLowerCase()] || 1;
+    return req <= activeRank;
+  }
+
+  function canvasValid(c) { return Number.isFinite(c.w) && Number.isFinite(c.h) && c.w > 0 && c.h > 0 && c.w <= 20000 && c.h <= 20000; }
+  function compile(code, opts = {}) {
+    const themeName = (typeof opts.theme === "string" ? opts.theme : null) || "original";
+    const theme = opts.ink && opts.bg ? opts : (THEMES[themeName] || THEMES.original);
+    const showGrid = Boolean(opts.grid);
+    const doc = parseDSL(code);
+    const detailName = String(opts.detail || doc.canvas.detail || "medium").toLowerCase();
+    const activeDetailRank = DETAIL_RANK[detailName] || 2;
+    solveConstraints(doc);
+    const preflightWarnings = runLint(doc);
+    if (!(canvasValid(doc.canvas))) doc.errors.push("Invalid canvas dimensions (must be positive and <= 20000)");
+    doc.items = doc.items.filter(it => passesDetail(it.attrs, activeDetailRank));
+    const visibleIds = new Set(doc.items.filter(it => it.id).map(it => it.id));
+    doc.edges = doc.edges.filter(e => passesDetail(e.attrs, activeDetailRank) && visibleIds.has(e.from) && visibleIds.has(e.to));
+    doc.byId = new Map(doc.items.filter(it => it.id).map(it => [it.id, it]));
+    const { canvas, items, edges, byId, errors } = doc;
+    const bg = resolveColor(canvas.bg, theme, theme.bg);
+    const canvasFont = String(canvas.font || "").toLowerCase();
+    const textFont = (a) => {
+      if (canvasFont === "times" || canvasFont === "serif") return FONT_SERIF;
+      if (a.font === "sans" || a.font === "arial" || canvasFont === "arial" || canvasFont === "sans") return FONT_SANS;
+      return MATH_FONT;
+    };
+    const lintWarnings = [...new Set([...preflightWarnings, ...runLint(doc)])];
+    const missingAtoms = new Set();
+
+    let defs = `
+      <filter id="f_blur11" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5.5"/></filter>
+      <filter id="f_blur12" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6.5"/></filter>
+      <filter id="f_blur14" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8.5"/></filter>
+      <filter id="f_soft" x="-12%" y="-12%" width="124%" height="130%"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/></filter>`;
+    const arrowColors = new Set([theme.ink, "#b45309", "#475569", "#d97706", "#1e293b", "#111827", "#dc2626", "#7c3aed", "#3b82c4", "#f59e0b", "#16a34a", "#0ea5e9", "#64748b"]);
+    edges.forEach(e => arrowColors.add(resolveColor(e.attrs.color, theme, theme.ink)));
+    items.filter(i => i.type === "path").forEach(i => arrowColors.add(resolveColor(i.attrs.stroke, theme, theme.ink)));
+    for (const c of arrowColors) {
+      defs += `<marker id="arr_${c.replace(/[^a-zA-Z0-9]/g, "")}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="${c}"/></marker>`;
+    }
+
+    const layers = { back: [], mid: [], front: [] };
+    let gradIdx = 0;
+
+    items.forEach((it) => {
+      const a = it.attrs;
+      const ly = a.layer === "back" ? "back" : a.layer === "front" ? "front" : "mid";
+      const wrapId = it.id ? ` id="node_${esc(it.id)}" data-id="${esc(it.id)}"` : "";
+      let s = "";
+
+      if (_customPrimitives[it.type]) {
+        s = _customPrimitives[it.type](a, theme, { esc, num, resolveColor });
+      } else switch (it.type) {
+        case "zone": {
+          const dash = a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "";
+          s = `<rect x="${num(a.x)}" y="${num(a.y)}" width="${num(a.w)}" height="${num(a.h)}" rx="${num(a.rx, 12)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.muted)}" stroke-width="${num(a.sw, 1.4)}"${dash}/>`;
+          break;
+        }
+        case "banner": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 34), h = num(a.h, 180);
+          s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${resolveColor(a.fill, theme, theme.clsGreen)}"/><text transform="translate(${x + w / 2 + 5}, ${y + h / 2}) rotate(-90)" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.size, 15.5)}" font-weight="700" fill="#ffffff" letter-spacing="0.4">${esc(a.label || "")}</text>`;
+          break;
+        }
+        case "circle": {
+          const op = a.alpha ? ` fill-opacity="${num(a.alpha)}"` : "";
+          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"/>`;
+          break;
+        }
+        case "dot": {
+          const cx = num(a.cx), cy = num(a.cy), r = num(a.r, 7);
+          s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${resolveColor(a.fill, theme, theme.known)}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.35)}"/>`;
+          if (a.label) s += `<text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-family="${MATH_FONT}" font-size="10" font-weight="700" fill="#111827">${esc(a.label)}</text>`;
+          break;
+        }
+        case "ellipse": {
+          const gid = `rg_${gradIdx++}`, fc = resolveColor(a.fill, theme, theme.query), al = num(a.alpha, 0.45);
+          defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${fc}" stop-opacity="${al}"/><stop offset="100%" stop-color="${fc}" stop-opacity="0.03"/></radialGradient>`;
+          const filt = a.blur ? ` filter="url(#f_blur${Math.min(14, Math.max(11, Math.round(num(a.blur))))})"` : "";
+          s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="url(#${gid})"${filt}/>`;
+          if (a.stroke) s += `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}/>`;
+          break;
+        }
+        case "rect": {
+          const x = num(a.x), y = num(a.y), w = num(a.w), h = num(a.h);
+          s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}/>`;
+          if (a.label) {
+            const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
+            if (rot !== 0) {
+              if (a.sub) {
+                s += `<text transform="translate(${cx - 4}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="13.5" font-weight="700" fill="#111827">${esc(a.label)}</text><text transform="translate(${cx + 13}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="12" fill="#111827">${esc(a.sub)}</text>`;
+              } else {
+                s += `<text transform="translate(${cx + 4}, ${cy}) rotate(${rot})" text-anchor="middle" font-family="${MATH_FONT}" font-size="13" font-weight="700" fill="#111827">${esc(a.label)}</text>`;
+              }
+            } else {
+              const ff = textFont(a);
+              const lsz = num(a.label_size, 12.5), lcol = resolveColor(a.label_color, theme, "#111827"), lwt = parseWeight(a.weight, "700");
+              const lparts = String(a.label).split(/\\n|\n/);
+              if (lparts.length > 1) {
+                const lh = lsz * 1.24, y0 = cy - ((lparts.length - 1) * lh) / 2 + lsz * 0.34;
+                s += `<text text-anchor="middle" font-family="${ff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">` + lparts.map((pt, idx) => `<tspan x="${cx}" y="${(y0 + idx * lh).toFixed(1)}">${esc(pt)}</tspan>`).join("") + `</text>`;
+              } else {
+                s += `<text x="${cx}" y="${cy + (a.sub ? -3 : lsz * 0.35)}" text-anchor="middle" font-family="${ff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(a.label)}</text>`;
+              }
+              if (a.sub) s += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-family="${ff}" font-size="10.5" fill="#475569">${esc(a.sub)}</text>`;
+            }
+          }
+          break;
+        }
+        case "poly": {
+          s = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"/>`;
+          break;
+        }
+        case "star": {
+          const sx = num(a.cx), sy = num(a.cy), r = num(a.r, 12), r2 = r * 0.42, pts = [];
+          for (let k = 0; k < 10; k++) { const ang = (-90 + k * 36) * Math.PI / 180, rr = k % 2 === 0 ? r : r2; pts.push(`${(sx + Math.cos(ang) * rr).toFixed(1)},${(sy + Math.sin(ang) * rr).toFixed(1)}`); }
+          s = `<polygon points="${pts.join(" ")}" fill="${resolveColor(a.fill, theme, "#e2e8f0")}" stroke="${resolveColor(a.stroke, theme, "#64748b")}" stroke-width="${num(a.sw, 1.2)}" stroke-linejoin="round"/>`;
+          break;
+        }
+        case "brace": {
+          const x = num(a.x), y = num(a.y), h = num(a.h, 100), w = 24 * (a.dir === "left" ? -1 : 1), my = y + h / 2;
+          s = `<path d="M ${x} ${y} Q ${x + w * 0.65} ${y} ${x + w * 0.65} ${y + h * 0.25} Q ${x + w * 0.65} ${my} ${x + w} ${my} Q ${x + w * 0.65} ${my} ${x + w * 0.65} ${y + h * 0.75} Q ${x + w * 0.65} ${y + h} ${x} ${y + h}" fill="none" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}" stroke-linecap="round"/>`;
+          break;
+        }
+        case "block_arrow": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 50), h = num(a.h, 34), dir = a.dir || "right";
+          const gid = `ba_${gradIdx++}`, c0 = resolveColor(a.c0, theme, "#d9ead3"), c1 = resolveColor(a.c1, theme, "#93c47d"), al = a.alpha !== undefined ? num(a.alpha) : 1;
+          defs += `<linearGradient id="${gid}" x1="${dir==="left"?"100%":"0%"}" y1="${dir==="up"?"100%":"0%"}" x2="${dir==="right"?"100%":"0%"}" y2="${dir==="down"?"100%":"0%"}"><stop offset="0%" stop-color="${c0}" stop-opacity="${al}"/><stop offset="100%" stop-color="${c1}" stop-opacity="${al}"/></linearGradient>`;
+          let pts = "";
+          if (dir === "right") { const hx = x + w * 0.62, my = y + h / 2, sh = h * 0.26; pts = `${x},${my-sh} ${hx},${my-sh} ${hx},${y} ${x+w},${my} ${hx},${y+h} ${hx},${my+sh} ${x},${my+sh}`; }
+          else if (dir === "up") { const hy = y + h * 0.38, mx = x + w / 2, sw = w * 0.26; pts = `${mx-sw},${y+h} ${mx-sw},${hy} ${x},${hy} ${mx},${y} ${x+w},${hy} ${mx+sw},${hy} ${mx+sw},${y+h}`; }
+          else if (dir === "down") { const hy = y + h * 0.62, mx = x + w / 2, sw = w * 0.26; pts = `${mx-sw},${y} ${mx-sw},${hy} ${x},${hy} ${mx},${y+h} ${x+w},${hy} ${mx+sw},${hy} ${mx+sw},${y}`; }
+          else { const hx = x + w * 0.38, my = y + h / 2, sh = h * 0.26; pts = `${x+w},${my-sh} ${hx},${my-sh} ${hx},${y} ${x},${my} ${hx},${y+h} ${hx},${my+sh} ${x+w},${my+sh}`; }
+          s = `<polygon points="${pts}" fill="url(#${gid})"${a.stroke ? ` stroke="${resolveColor(a.stroke, theme)}" stroke-width="0.8"` : ""} stroke-linejoin="round"/>`;
+          break;
+        }
+        case "vec": {
+          const x = num(a.x), y = num(a.y), n = Math.max(1, num(a.n, 5)), isH = (a.dir || "h") === "h";
+          const hasCW = a.cw !== undefined, hasCH = a.ch !== undefined;
+          const cw = isH ? (hasCW ? num(a.cw) : num(a.w, 80) / n) : (hasCW ? num(a.cw) : num(a.w, 22));
+          const ch = isH ? (hasCH ? num(a.ch) : num(a.h, 20)) : (hasCH ? num(a.ch) : num(a.h, 90) / n);
+          const cols = (a.colors || "#dbeafe,#93c5fd,#60a5fa").split(","), labs = a.labels ? a.labels.split(",") : [], tlabs = a.top_labels ? a.top_labels.split(",") : [];
+          for (let i = 0; i < n; i++) {
+            const rx = isH ? x + i * cw : x, ry = isH ? y : y + i * ch;
+            s += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.95"/>`;
+            const vw = parseWeight(a.weight, "600"), lsz = num(a.label_size, 11.5);
+            if (labs[i]) s += `<text x="${(rx + cw / 2).toFixed(1)}" y="${(ry + ch / 2 + lsz * 0.34).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${lsz}" font-weight="${vw}" font-style="italic" fill="#111827">${esc(labs[i])}</text>`;
+            if (tlabs[i]) s += `<text x="${(rx + cw / 2).toFixed(1)}" y="${(ry - 4).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.top_size, 10.5)}" font-weight="${parseWeight(a.top_weight, vw)}" fill="${theme.ink}">${esc(tlabs[i])}</text>`;
+          }
+          break;
+        }
+        case "slab": {
+          // Generic 2.5D elongated horizontal bar stack: wide slanted side face + top ridge + vertical end-cap
+          const x = num(a.x), y = num(a.y), w = num(a.w, 66), h = num(a.h, 128), n = Math.max(1, num(a.n, 8));
+          const cols = (a.colors || "#93c5fd,#e0f2fe").split(","), labs = a.labels ? a.labels.split(",") : [];
+          const cap = Math.max(10, Math.min(w * 0.45, num(a.cap, 14)));
+          const tilt = Math.max(0, Math.min(0.55, num(a.tilt, 0.24)));
+          const dy = Math.round(h * tilt), bodyH = Math.max(24, h - dy), sh = bodyH / n;
+          const dx = w - cap;
+          const lPos = a.label_pos || "cap", lRot = num(a.label_rot, lPos === "cap" ? -90 : 0);
+          const lSz = num(a.label_size, lPos === "cap" ? 8.5 : 9.5), lWt = parseWeight(a.weight, "700");
+          const capX = x + dx;
+          // Closed watertight top face: shares exact edges with side face top and end-cap top
+          const topC = cols[0];
+          s += `<polygon points="${x.toFixed(1)},${y.toFixed(1)} ${(x + cap).toFixed(1)},${y.toFixed(1)} ${(capX + cap).toFixed(1)},${(y + dy).toFixed(1)} ${capX.toFixed(1)},${(y + dy).toFixed(1)}" fill="${topC}" fill-opacity="0.86" stroke="${theme.ink}" stroke-width="0.8" stroke-linejoin="round"/>`;
+          for (let i = 0; i < n; i++) {
+            const oy = y + i * sh, c = cols[i % cols.length];
+            // Wide slanted side bar (long horizontal bar in perspective)
+            s += `<polygon points="${x.toFixed(1)},${oy.toFixed(1)} ${capX.toFixed(1)},${(oy + dy).toFixed(1)} ${capX.toFixed(1)},${(oy + dy + sh).toFixed(1)} ${x.toFixed(1)},${(oy + sh).toFixed(1)}" fill="${c}" stroke="${theme.ink}" stroke-width="0.75" stroke-linejoin="round"/>`;
+            // Vertical right end-cap face
+            const cy0 = oy + dy;
+            s += `<rect x="${capX.toFixed(1)}" y="${cy0.toFixed(1)}" width="${cap.toFixed(1)}" height="${sh.toFixed(1)}" fill="${c}" fill-opacity="0.95" stroke="${theme.ink}" stroke-width="0.75"/>`;
+            if (labs[i]) {
+              const lx = lPos === "cap" ? capX + cap / 2 : x + dx / 2;
+              const ly = lPos === "cap" ? cy0 + sh / 2 : oy + dy / 2 + sh / 2;
+              const tr = lRot !== 0 ? ` transform="translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${lRot})"` : "";
+              s += `<text${tr} x="${lRot !== 0 ? 0 : lx.toFixed(1)}" y="${lRot !== 0 ? 3 : (ly + lSz * 0.34).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${lSz}" font-weight="${lWt}" fill="#111827">${esc(labs[i])}</text>`;
+            }
+          }
+          break;
+        }
+        case "icon": {
+          // `kind` is the documented attribute name; `name` is accepted as an alias.
+          const nm = a.kind || a.name || "cpu", fn = ICONS[nm] || ICONS.cpu, sz = num(a.size, num(a.r, 12) * 1.8), col = resolveColor(a.color, theme, theme.ink), ic = col;
+          const cx = num(a.cx, num(a.x, 0)), cy = num(a.cy, num(a.y, 0)), r = num(a.r, sz * 0.5);
+          if (["db","gpu","server","lock","clock"].includes(nm)) s = ""; else s = `<g transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${fn(ic)}</g>`;
+          
+          if (nm === "db") {
+            s += `<ellipse cx="${cx}" cy="${cy - r * 0.45}" rx="${r * 0.72}" ry="${r * 0.28}" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="1.4"/>` +
+                 `<path d="M ${cx - r * 0.72} ${cy - r * 0.45} L ${cx - r * 0.72} ${cy + r * 0.45} A ${r * 0.72} ${r * 0.28} 0 0 0 ${cx + r * 0.72} ${cy + r * 0.45} L ${cx + r * 0.72} ${cy - r * 0.45}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>`;
+          } else if (nm === "gpu" || nm === "server") {
+            s += `<rect x="${cx - r * 0.8}" y="${cy - r * 0.55}" width="${r * 1.6}" height="${r * 1.1}" rx="3" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-width="1.4"/>` +
+                 `<line x1="${cx - r * 0.55}" y1="${cy - r * 0.15}" x2="${cx + r * 0.55}" y2="${cy - r * 0.15}" stroke="${col}" stroke-width="1.2"/>` +
+                 `<circle cx="${cx + r * 0.42}" cy="${cy + r * 0.22}" r="${r * 0.14}" fill="${col}"/>`;
+          } else if (nm === "lock") {
+            s += `<path d="M ${cx - r * 0.35} ${cy - r * 0.1} L ${cx - r * 0.35} ${cy - r * 0.45} A ${r * 0.35} ${r * 0.35} 0 0 1 ${cx + r * 0.35} ${cy - r * 0.45} L ${cx + r * 0.35} ${cy - r * 0.1}" fill="none" stroke="${col}" stroke-width="1.4"/>` +
+                 `<rect x="${cx - r * 0.55}" y="${cy - r * 0.1}" width="${r * 1.1}" height="${r * 0.8}" rx="2.5" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.4"/>`;
+          } else if (nm === "clock") {
+            s += `<circle cx="${cx}" cy="${cy}" r="${r * 0.78}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>` +
+                 `<path d="M ${cx} ${cy - r * 0.45} L ${cx} ${cy} L ${cx + r * 0.35} ${cy + r * 0.2}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`;
+          } break;
+        }
+        case "box3d": {
+          // Extruded 3D pastel milestone slab (paper teaser / hero pipeline bar style)
+          const x = num(a.x), y = num(a.y), w = num(a.w, 160), h = num(a.h, 46), depth = num(a.depth, 10);
+          const fl = resolveColor(a.fill, theme, "#dbeafe"), st = resolveColor(a.stroke, theme, "#1f2937");
+          const topC = resolveColor(a.top, theme, fl), sideC = resolveColor(a.side, theme, fl);
+          const sw = num(a.sw, 1.3), filt = a.shadow !== "0" ? ' filter="url(#f_soft)"' : "";
+          const topPoly = `${x},${y} ${x+depth},${y-depth} ${x+w+depth},${y-depth} ${x+w},${y}`;
+          const sidePoly = `${x+w},${y} ${x+w+depth},${y-depth} ${x+w+depth},${y+h-depth} ${x+w},${y+h}`;
+          s = `<g${filt}>` +
+              `<polygon points="${topPoly}" fill="${topC}" fill-opacity="0.72" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+              `<polygon points="${sidePoly}" fill="${sideC}" fill-opacity="0.88" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+              `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fl}" stroke="${st}" stroke-width="${sw}"/>`;
+          if (a.label) {
+            const sz = num(a.label_size, 11.5), lc = resolveColor(a.label_color, theme, "#0f172a");
+            const ff = textFont(a);
+            const parts = String(a.label).split(/\\n|\n/);
+            const lh = sz * 1.22, y0 = y + h / 2 - ((parts.length - 1) * lh) / 2 + sz * 0.34;
+            s += `<text text-anchor="middle" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "700")}" fill="${lc}">` +
+                 parts.map((pt, i) => `<tspan x="${(x + w / 2).toFixed(1)}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("") + `</text>`;
+          }
+          // Optional directional chevron pointer up/down into zones
+          if (a.ptr === "up") {
+            const px = x + w / 2, py = y - depth;
+            s += `<polygon points="${px-12},${py} ${px+12},${py} ${px},${py-12}" fill="${topC}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+          } else if (a.ptr === "down") {
+            const px = x + w / 2, py = y + h;
+            s += `<polygon points="${px-12},${py} ${px+12},${py} ${px},${py+12}" fill="${fl}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+          }
+          s += `</g>`;
+          break;
+        }
+        case "asset": {
+          // Hybrid vector + raster sticker/illustration asset (auto-inlined by CLI as base64 data URI)
+          const x = num(a.x), y = num(a.y), w = num(a.w, 120), h = num(a.h, 120);
+          const fit = a.fit === "cover" ? "xMidYMid slice" : "xMidYMid meet";
+          const src = String(a.src || "");
+          const uri = (window._semagramMedia && window._semagramMedia[src]) || (src.startsWith("data:") ? src : src);
+          const filt = a.shadow === "1" ? ' filter="url(#f_soft)"' : "";
+          if (uri && (uri.startsWith("data:") || uri.endsWith(".png") || uri.endsWith(".jpg") || uri.endsWith(".jpeg") || uri.endsWith(".webp") || uri.endsWith(".svg"))) {
+            const cid = a.clip === "round" || a.clip === "circle" ? `cp_${Math.round(x)}_${Math.round(y)}_${Math.round(w)}` : "";
+            const clipDef = a.clip === "circle"
+              ? `<clipPath id="${cid}"><ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/2}" ry="${h/2}"/></clipPath>`
+              : a.clip === "round"
+              ? `<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 10)}"/></clipPath>`
+              : "";
+            const cp = cid ? ` clip-path="url(#${cid})"` : "";
+            s = `${clipDef}<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${cp}${filt}/>`;
+          } else {
+            missingAtoms.add(`asset:${a.name || src || "missing"}`);
+            s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fef3c7" stroke="#d97706" stroke-dasharray="4,3"/>` +
+                `<text x="${x+w/2}" y="${y+h/2+3}" text-anchor="middle" font-size="9.5" fill="#92400e">AI Asset: ${esc(a.name || src || "missing")}</text>`;
+          }
+          break;
+        }
+        case "photo": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 120), h = num(a.h, 90);
+          const uri = window._semagramMedia[a.src] || (a.src && a.src.startsWith("data:") ? a.src : "");
+          if (uri) s = `<image href="${uri}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
+          else s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#e2e8f0" stroke="${theme.muted}" stroke-dasharray="4,3"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="11" fill="${theme.muted}">点击顶栏「插图」</text>`;
+          break;
+        }
+        case "radar": {
+          // Publication-quality multi-series radar chart (figures4papers style)
+          const cx = num(a.cx, num(a.x, 120) + 90), cy = num(a.cy, num(a.y, 120) + 90);
+          const rad = num(a.r, 68);
+          const axes = (a.axes || "A,B,C,D,E").split(",").map(s => s.trim());
+          const k = Math.max(3, axes.length);
+          const levels = Math.max(2, num(a.levels, 4));
+          const angleAt = i => -Math.PI / 2 + (2 * Math.PI * i) / k;
+          // Concentric polygon grid
+          for (let lv = 1; lv <= levels; lv++) {
+            const rr = (rad * lv) / levels;
+            const pts = Array.from({ length: k }, (_, i) => {
+              const ang = angleAt(i);
+              return `${(cx + Math.cos(ang) * rr).toFixed(1)},${(cy + Math.sin(ang) * rr).toFixed(1)}`;
+            }).join(" ");
+            s += `<polygon points="${pts}" fill="${lv === levels ? "#f8fafc" : "none"}" stroke="#cbd5e1" stroke-width="${lv === levels ? 1.1 : 0.8}"/>`;
+          }
+          // Spokes + axis labels
+          axes.forEach((lbl, i) => {
+            const ang = angleAt(i);
+            const ex = cx + Math.cos(ang) * rad, ey = cy + Math.sin(ang) * rad;
+            const lx = cx + Math.cos(ang) * (rad + 14), ly = cy + Math.sin(ang) * (rad + 14) + 4;
+            const ta = Math.abs(Math.cos(ang)) < 0.2 ? "middle" : (Math.cos(ang) > 0 ? "start" : "end");
+            s += `<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#cbd5e1" stroke-width="0.8"/>`;
+            s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${ta}" font-family="${FONT_SANS}" font-size="${num(a.label_size, 11.5)}" font-weight="600" fill="${theme.ink}">${esc(lbl)}</text>`;
+          });
+          // Series polygons: "v1,v2,...|#color;v1,v2,...|#color"
+          const seriesRaw = (a.series || "0.8,0.7,0.9,0.85,0.75|#2f62b5;0.5,0.55,0.6,0.52,0.48|#94a3b8").split(";");
+          seriesRaw.forEach(sr => {
+            const [valsStr, colRaw] = sr.split("|");
+            const vals = (valsStr || "").split(",").map(v => Math.max(0, Math.min(1, Number(v) || 0)));
+            const col = resolveColor(colRaw, theme, "#2f62b5");
+            const pts = Array.from({ length: k }, (_, i) => {
+              const ang = angleAt(i), v = vals[i] ?? 0;
+              return `${(cx + Math.cos(ang) * rad * v).toFixed(1)},${(cy + Math.sin(ang) * rad * v).toFixed(1)}`;
+            }).join(" ");
+            s += `<polygon points="${pts}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
+            vals.forEach((v, i) => {
+              if (i >= k) return;
+              const ang = angleAt(i);
+              s += `<circle cx="${(cx + Math.cos(ang) * rad * v).toFixed(1)}" cy="${(cy + Math.sin(ang) * rad * v).toFixed(1)}" r="3.2" fill="${col}" stroke="#ffffff" stroke-width="0.9"/>`;
+            });
+          });
+          break;
+        }
+        case "boxplot": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 130);
+          const rawGroups = String(a.data || "0.62,0.68,0.72,0.78,0.84;0.70,0.75,0.81,0.86,0.92").split(";").map(g => g.split(",").map(Number).filter(Number.isFinite).sort((p, q) => p - q)).filter(g => g.length >= 3);
+          if (rawGroups.length) {
+            const labs = a.labels ? a.labels.split(",") : rawGroups.map((_, i) => `G${i + 1}`);
+            const cols = a.colors ? a.colors.split(",") : ["#64748b", theme.known, theme.clsGreen, theme.query];
+            const allV = rawGroups.flat();
+            const vMin = Math.min(...allV), vMax = Math.max(...allV);
+            const padV = Math.max(1e-4, (vMax - vMin) * 0.14);
+            const yLo = vMin - padV, yHi = vMax + padV, span = yHi - yLo;
+            const ox = x + 32, oy = y + h - 22, pw = w - 42, ph = h - 32;
+            const mapY = (val) => oy - ((val - yLo) / span) * ph;
+            const quantile = (arr, q) => {
+              const pos = (arr.length - 1) * q, base = Math.floor(pos), rest = pos - base;
+              return arr[base + 1] !== undefined ? arr[base] + rest * (arr[base + 1] - arr[base]) : arr[base];
+            };
+            s += `<line x1="${ox}" y1="${y + 8}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.15"/>`;
+            s += `<line x1="${ox}" y1="${oy}" x2="${ox + pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.15"/>`;
+            // Subtle Y-axis min/max ticks
+            s += `<text x="${ox - 5}" y="${(mapY(yHi - padV) + 3).toFixed(1)}" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="${theme.muted}">${(yHi - padV).toFixed(2)}</text>`;
+            s += `<text x="${ox - 5}" y="${(mapY(yLo + padV) + 3).toFixed(1)}" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="${theme.muted}">${(yLo + padV).toFixed(2)}</text>`;
+            const slot = pw / rawGroups.length;
+            const boxW = Math.min(36, slot * 0.52);
+            rawGroups.forEach((arr, idx) => {
+              const cx = ox + slot * (idx + 0.5);
+              const q1 = quantile(arr, 0.25), med = quantile(arr, 0.5), q3 = quantile(arr, 0.75);
+              const mn = arr[0], mx = arr[arr.length - 1];
+              const col = resolveColor(cols[idx % cols.length].trim(), theme, "#2563eb");
+              // Whisker line + caps
+              s += `<line x1="${cx.toFixed(1)}" y1="${mapY(mx).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${mapY(mn).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+              s += `<line x1="${(cx - boxW * 0.3).toFixed(1)}" y1="${mapY(mx).toFixed(1)}" x2="${(cx + boxW * 0.3).toFixed(1)}" y2="${mapY(mx).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+              s += `<line x1="${(cx - boxW * 0.3).toFixed(1)}" y1="${mapY(mn).toFixed(1)}" x2="${(cx + boxW * 0.3).toFixed(1)}" y2="${mapY(mn).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+              // IQR box
+              const yTop = mapY(q3), yBot = mapY(q1);
+              s += `<rect x="${(cx - boxW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${boxW.toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" rx="2.5" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.35"/>`;
+              // Median line
+              const yMed = mapY(med);
+              s += `<line x1="${(cx - boxW / 2).toFixed(1)}" y1="${yMed.toFixed(1)}" x2="${(cx + boxW / 2).toFixed(1)}" y2="${yMed.toFixed(1)}" stroke="${col}" stroke-width="2.2"/>`;
+              // Label
+              s += `<text x="${cx.toFixed(1)}" y="${(oy + 14).toFixed(1)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="10.5" fill="${theme.ink}">${esc((labs[idx] || "").trim())}</text>`;
+            });
+          }
+          break;
+        }
+        case "bars": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 180);
+          const vals = (a.values || "40,65,80").split(",").map(Number);
+          const errs = a.err ? a.err.split(",").map(Number) : [];
+          const labs = a.labels ? a.labels.split(",") : [];
+          const cols = a.colors ? a.colors.split(",") : ["#94a3b8", theme.known, theme.query, theme.clsGreen];
+          const maxV = Math.max(...vals.map((v, i) => v + (errs[i] || 0))) * 1.12 || 1;
+          const ox = x + 28, oy = y + h - 22, pw = w - 36, ph = h - 32;
+          s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+          s += `<line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+          const step = pw / vals.length, bw = step * 0.62;
+          vals.forEach((v, i) => {
+            const bh = (v / maxV) * ph, bx = ox + i * step + (step - bw) / 2, by = oy - bh;
+            s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.6"/>`;
+            if (errs[i]) {
+              const eh = (errs[i] / maxV) * ph, mx = bx + bw / 2;
+              s += `<line x1="${mx}" y1="${by-eh}" x2="${mx}" y2="${by+eh}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${mx-4}" y1="${by-eh}" x2="${mx+4}" y2="${by-eh}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+            }
+            s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5 - (errs[i] ? (errs[i]/maxV)*ph : 0)).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${theme.ink}">${v}</text>`;
+            if (labs[i]) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="10" fill="${theme.muted}">${esc(labs[i])}</text>`;
+          });
+          break;
+        }
+        case "curve": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 240), h = num(a.h, 180);
+          const vals = (a.values || "0.9,0.6,0.4,0.3").split(",").map(Number);
+          const ci = a.ci ? a.ci.split(",").map(Number) : [];
+          const labs = a.labels ? a.labels.split(",") : [];
+          const c = resolveColor(a.color, theme, theme.clsGreen);
+          const ox = x + 32, oy = y + h - 22, pw = w - 42, ph = h - 32;
+          const maxV = Math.max(...vals.map((v, i) => v + (ci[i] || 0))) * 1.1 || 1;
+          s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+          const pts = vals.map((v, i) => [ox + (i / Math.max(1, vals.length - 1)) * pw, oy - (v / maxV) * ph]);
+          if (ci.length === vals.length) {
+            const up = vals.map((v, i) => `${pts[i][0].toFixed(1)},${(oy - ((v + ci[i]) / maxV) * ph).toFixed(1)}`);
+            const dn = vals.map((v, i) => `${pts[i][0].toFixed(1)},${(oy - (Math.max(0, v - ci[i]) / maxV) * ph).toFixed(1)}`).reverse();
+            s += `<polygon points="${up.concat(dn).join(" ")}" fill="${c}" fill-opacity="0.22"/>`;
+          }
+          s += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+          pts.forEach((p, i) => {
+            s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
+            if (labs[i]) s += `<text x="${p[0].toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="9.5" fill="${theme.muted}">${esc(labs[i])}</text>`;
+          });
+          if (a.xlabel) s += `<text x="${ox + pw / 2}" y="${oy + 26}" text-anchor="middle" font-size="10" fill="${theme.muted}">${esc(a.xlabel)}</text>`;
+          if (a.ylabel) s += `<text transform="translate(${x + 10}, ${y + ph / 2 + 6}) rotate(-90)" text-anchor="middle" font-size="10" fill="${theme.muted}">${esc(a.ylabel)}</text>`;
+          break;
+        }
+        case "heatmap": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
+          const cols = Math.max(2, num(a.cols, 6)), rows = Math.max(2, num(a.rows, 5));
+          const cw = w / cols, ch = (h - 18) / rows;
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
+            s += `<rect x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - 1).toFixed(1)}" height="${(ch - 1).toFixed(1)}" fill="${cmap(v, a.palette || "viridis")}" rx="2"/>`;
+          }
+          if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
+            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="9.5" fill="${theme.muted}">${esc(lb)}</text>`;
+          });
+          break;
+        }
+        case "path": {
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = `arr_${st.replace(/[^a-zA-Z0-9]/g, "")}`;
+          const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
+          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${mk} stroke-linecap="round"/>`;
+          break;
+        }
+        case "scatter": {
+          // Generic seeded 2-class dense scatter plot (t-SNE / UMAP / embedding clouds)
+          const x = num(a.x), y = num(a.y), w = num(a.w, 240), h = num(a.h, 240);
+          const kind = a.kind || "clustered", seed0 = num(a.seed, 42);
+          const c1 = resolveColor(a.c1, theme, "#2e86c1"), c2 = resolveColor(a.c2, theme, "#e16666");
+          const al = num(a.alpha, 0.62), dr = num(a.r, 1.15);
+          let seed = seed0 >>> 0;
+          const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+          const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1e-6, rand()))) * Math.cos(2 * Math.PI * rand());
+          const pushDot = (cx, cy, col, op) => {
+            if (cx > x + 4 && cx < x + w - 4 && cy > y + 4 && cy < y + h - 4)
+              dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${dr}" fill="${col}" fill-opacity="${op.toFixed(2)}"/>`;
+          };
+          let dots = "";
+          let boundRows = null;
+          if (a.data) {
+            if (_datasets[a.data]) boundRows = _datasets[a.data];
+            else if (String(a.data).trim().startsWith("[")) {
+              try { boundRows = JSON.parse(a.data); } catch (_) { boundRows = null; }
+            }
+          }
+          if (boundRows && boundRows.length) {
+            const pad = num(a.pad, 10);
+            const xs = boundRows.map(r => Number(r[0])).filter(Number.isFinite);
+            const ys = boundRows.map(r => Number(r[1])).filter(Number.isFinite);
+            const minX = Math.min(...xs), maxX = Math.max(...xs), spanX = Math.max(1e-9, maxX - minX);
+            const minY = Math.min(...ys), maxY = Math.max(...ys), spanY = Math.max(1e-9, maxY - minY);
+            boundRows.forEach(r => {
+              const rx = Number(r[0]), ry = Number(r[1]), cls = Number(r[2] || 0);
+              if (!Number.isFinite(rx) || !Number.isFinite(ry)) return;
+              const cx = x + pad + ((rx - minX) / spanX) * (w - pad * 2);
+              const cy = y + h - pad - ((ry - minY) / spanY) * (h - pad * 2);
+              pushDot(cx, cy, cls === 1 ? c2 : c1, al);
+            });
+          } else if (kind === "separated") {
+            // Class 2 (emerging red) curved upper-left organic kidney lobe
+            const redLobes = [
+              [0.24, 0.34, 0.055, 0.058, 0.16],
+              [0.29, 0.23, 0.072, 0.068, 0.22],
+              [0.40, 0.16, 0.095, 0.062, 0.28],
+              [0.52, 0.21, 0.078, 0.066, 0.22],
+              [0.45, 0.27, 0.070, 0.048, 0.12]
+            ];
+            const n2 = num(a.n2, 900);
+            for (let i = 0; i < n2; i++) {
+              let rv = rand(), acc = 0, lb = redLobes[redLobes.length - 1];
+              for (const l of redLobes) { acc += l[4]; if (rv <= acc) { lb = l; break; } }
+              const rad = Math.pow(rand(), 0.62), ang = rand() * Math.PI * 2;
+              const cx = x + w * (lb[0] + Math.cos(ang) * rad * lb[2]) + gauss() * w * 0.014;
+              const cy = y + h * (lb[1] + Math.sin(ang) * rad * lb[3]) + gauss() * h * 0.014;
+              const op = Math.min(0.95, al * (1.18 - 0.38 * rad + 0.14 * rand()));
+              pushDot(cx, cy, c2, op);
+            }
+            // Class 1 (known blue) wide dense lower oval cloud with organic density pockets
+            const n1 = num(a.n1, 2600);
+            for (let i = 0; i < n1; i++) {
+              const rad = Math.pow(rand(), 0.56), ang = rand() * Math.PI * 2;
+              const wave = 1 + 0.05 * Math.sin(ang * 3 + 0.6) + 0.04 * Math.cos(ang * 5);
+              const cx = x + w * 0.49 + Math.cos(ang) * rad * wave * w * 0.415 + gauss() * w * 0.018;
+              const cy = y + h * 0.625 + Math.sin(ang) * rad * wave * h * 0.245 + gauss() * h * 0.016;
+              const op = Math.min(0.95, al * (1.22 - 0.48 * rad + 0.15 * rand()));
+              pushDot(cx, cy, c1, op);
+            }
+            // Subtle realistic stray emerging dot inside blue core
+            for (let i = 0; i < 6; i++) {
+              pushDot(x + w * 0.36 + gauss() * 2.2, y + h * 0.58 + gauss() * 2.2, c2, al * 0.9);
+            }
+          } else {
+            // Clustered mixed red/blue islands (~19 irregular compact clusters with crisp whitespace)
+            const islands = [
+              // [fx, fy, rx, ry, countWeight, redRatio]
+              [0.34, 0.11, 0.032, 0.052, 0.045, 0.44],
+              [0.54, 0.18, 0.062, 0.058, 0.095, 0.40],
+              [0.21, 0.28, 0.048, 0.038, 0.055, 0.42],
+              [0.40, 0.36, 0.034, 0.042, 0.048, 0.46],
+              [0.55, 0.36, 0.034, 0.038, 0.045, 0.45],
+              [0.69, 0.28, 0.046, 0.044, 0.065, 0.42], // Island A
+              [0.89, 0.36, 0.038, 0.038, 0.050, 0.45], // Island B
+              [0.16, 0.52, 0.088, 0.070, 0.145, 0.42],
+              [0.40, 0.51, 0.052, 0.050, 0.078, 0.44],
+              [0.57, 0.49, 0.036, 0.046, 0.055, 0.41],
+              [0.68, 0.56, 0.026, 0.034, 0.030, 0.40],
+              [0.79, 0.59, 0.048, 0.046, 0.068, 0.43], // Island C
+              [0.34, 0.69, 0.038, 0.040, 0.050, 0.42],
+              [0.52, 0.69, 0.052, 0.050, 0.075, 0.43],
+              [0.27, 0.81, 0.042, 0.030, 0.042, 0.42],
+              [0.45, 0.82, 0.034, 0.034, 0.040, 0.42],
+              [0.68, 0.85, 0.044, 0.042, 0.055, 0.41]
+            ];
+            const totalN = num(a.n, 2200);
+            const sumW = islands.reduce((acc, it) => acc + it[4], 0);
+            islands.forEach(([fx, fy, rx, ry, wt, rRatio]) => {
+              const cnt = Math.max(20, Math.round((wt / sumW) * totalN));
+              const subAng = rand() * Math.PI * 2;
+              const sub1x = fx + Math.cos(subAng) * rx * 0.34, sub1y = fy + Math.sin(subAng) * ry * 0.34;
+              const sub2x = fx - Math.cos(subAng) * rx * 0.34, sub2y = fy - Math.sin(subAng) * ry * 0.34;
+              for (let i = 0; i < cnt; i++) {
+                const useS = rand() < 0.35;
+                const bx = useS ? (rand() < 0.5 ? sub1x : sub2x) : fx;
+                const by = useS ? (rand() < 0.5 ? sub1y : sub2y) : fy;
+                const rad = Math.pow(rand(), 0.62), ang = rand() * Math.PI * 2;
+                const cx = x + w * (bx + Math.cos(ang) * rad * rx * 0.82) + gauss() * w * 0.006;
+                const cy = y + h * (by + Math.sin(ang) * rad * ry * 0.82) + gauss() * h * 0.006;
+                const op = Math.min(0.95, al * (1.20 - 0.36 * rad + 0.16 * rand()));
+                pushDot(cx, cy, rand() < rRatio ? c2 : c1, op);
+              }
+            });
+          }
+          s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff" stroke="${resolveColor(a.stroke, theme, "#111827")}" stroke-width="${num(a.sw, 1.3)}"/>${dots}`;
+          break;
+        }
+        case "text": {
+          const x = num(a.x), y = num(a.y), rot = num(a.rot, 0), sz = num(a.size, 12.5);
+          const anchor = a.align === "middle" ? "middle" : a.align === "end" ? "end" : "start";
+          const ff = textFont(a);
+          const tr = rot !== 0 ? ` transform="translate(${x}, ${y}) rotate(${rot})"` : "";
+          const td = a.underline ? ` text-decoration="underline"` : "";
+          const rawTxt = String(a.text || "");
+          const parts = rawTxt.split(/\\n|\n/);
+          if (parts.length > 1) {
+            const lh = sz * num(a.lh, 1.15);
+            const y0 = (rot !== 0 ? 0 : y) - ((parts.length - 1) * lh) / 2;
+            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}>` +
+              parts.map((pt, i) => `<tspan x="${rot !== 0 ? 0 : x}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("") + `</text>`;
+          } else {
+            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}>${renderRichSpans(rawTxt)}</text>`;
+          }
+          break;
+        }
+        case "bubble": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 260), h = num(a.h, 54), rx = Math.min(num(a.rx, 10), h / 2, w / 2);
+          const fl = resolveColor(a.fill, theme, "#ffffff"), st = resolveColor(a.stroke, theme, "#0284c7"), sw = num(a.sw, 2.2);
+          const tail = a.tail || "bl", tSz = num(a.tail_size, 11), tAt = Math.max(0.1, Math.min(0.9, num(a.tail_at, tail === "br" || tail === "tr" ? 0.8 : 0.18)));
+          const dash = a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "";
+          let tPath = "";
+          if (tail === "bl") {
+            const tx = x + w * tAt;
+            tPath = `M ${(tx - 6).toFixed(1)} ${(y + h - 1).toFixed(1)} L ${(tx - tSz * 0.45).toFixed(1)} ${(y + h + tSz).toFixed(1)} L ${(tx + 12).toFixed(1)} ${(y + h - 1).toFixed(1)}`;
+          } else if (tail === "br") {
+            const tx = x + w * tAt;
+            tPath = `M ${(tx - 12).toFixed(1)} ${(y + h - 1).toFixed(1)} L ${(tx + tSz * 0.45).toFixed(1)} ${(y + h + tSz).toFixed(1)} L ${(tx + 6).toFixed(1)} ${(y + h - 1).toFixed(1)}`;
+          } else if (tail === "tl") {
+            const tx = x + w * tAt;
+            tPath = `M ${(tx - 6).toFixed(1)} ${(y + 1).toFixed(1)} L ${(tx - tSz * 0.45).toFixed(1)} ${(y - tSz).toFixed(1)} L ${(tx + 12).toFixed(1)} ${(y + 1).toFixed(1)}`;
+          } else if (tail === "tr") {
+            const tx = x + w * tAt;
+            tPath = `M ${(tx - 12).toFixed(1)} ${(y + 1).toFixed(1)} L ${(tx + tSz * 0.45).toFixed(1)} ${(y - tSz).toFixed(1)} L ${(tx + 6).toFixed(1)} ${(y + 1).toFixed(1)}`;
+          } else if (tail === "l") {
+            const ty = y + h * num(a.tail_at, 0.5);
+            tPath = `M ${(x + 1).toFixed(1)} ${(ty - 7).toFixed(1)} L ${(x - tSz).toFixed(1)} ${ty.toFixed(1)} L ${(x + 1).toFixed(1)} ${(ty + 7).toFixed(1)}`;
+          } else if (tail === "r") {
+            const ty = y + h * num(a.tail_at, 0.5);
+            tPath = `M ${(x + w - 1).toFixed(1)} ${(ty - 7).toFixed(1)} L ${(x + w + tSz).toFixed(1)} ${ty.toFixed(1)} L ${(x + w - 1).toFixed(1)} ${(ty + 7).toFixed(1)}`;
+          }
+          s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${sw}"${dash}/>`;
+          if (tPath && tail !== "none") {
+            s += `<path d="${tPath} Z" fill="${fl}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"${dash}/>`;
+            // Seamless inner cover over tail seam
+            if (tail === "bl" || tail === "br") {
+              const tx = x + w * tAt, x0 = tail === "bl" ? tx - 5 : tx - 11;
+              s += `<line x1="${x0.toFixed(1)}" y1="${(y + h - 0.5).toFixed(1)}" x2="${(x0 + 16).toFixed(1)}" y2="${(y + h - 0.5).toFixed(1)}" stroke="${fl}" stroke-width="${(sw + 1.4).toFixed(1)}"/>`;
+            } else if (tail === "tl" || tail === "tr") {
+              const tx = x + w * tAt, x0 = tail === "tl" ? tx - 5 : tx - 11;
+              s += `<line x1="${x0.toFixed(1)}" y1="${(y + 0.5).toFixed(1)}" x2="${(x0 + 16).toFixed(1)}" y2="${(y + 0.5).toFixed(1)}" stroke="${fl}" stroke-width="${(sw + 1.4).toFixed(1)}"/>`;
+            }
+          }
+          if (a.label || a.text) {
+            const sz = num(a.label_size, num(a.size, 12.5)), lc = resolveColor(a.label_color, theme, theme.ink);
+            const ff = textFont(a);
+            const align = a.align === "start" ? "start" : "middle";
+            const tx = align === "start" ? x + num(a.pad, 14) : x + w / 2;
+            const parts = String(a.label || a.text).split(/\\n|\n/);
+            const lh = sz * num(a.lh, 1.3);
+            const y0 = y + h / 2 - ((parts.length - 1) * lh) / 2 + sz * 0.34;
+            s += `<text text-anchor="${align}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${lc}">` +
+                 parts.map((pt, i) => `<tspan x="${tx.toFixed(1)}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("") + `</text>`;
+          }
+          break;
+        }
+        case "timeline": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 420), barH = num(a.bar_h, 14), axCol = resolveColor(a.color, theme, theme.ink);
+          const rawSegs = String(a.segments || "2022-5|Apply|#fb923c;2024-1|Approve|#fde68a;2024-3|Deposit|#86efac").split(";").map(g => g.trim()).filter(Boolean);
+          const n = Math.max(1, rawSegs.length), segW = w / n;
+          const barY = y, axY = y + barH + 22;
+          const ff = textFont(a);
+          s = "";
+          rawSegs.forEach((seg, i) => {
+            const parts = seg.split("|");
+            const date = (parts[0] || "").trim(), desc = (parts[1] || "").trim(), col = (parts[2] || "#93c5fd").trim();
+            const sx = x + i * segW, mx = sx + segW / 2;
+            s += `<rect x="${sx.toFixed(1)}" y="${barY}" width="${segW.toFixed(1)}" height="${barH}" fill="${col}"/>`;
+            s += `<line x1="${mx.toFixed(1)}" y1="${barY - 3}" x2="${mx.toFixed(1)}" y2="${barY + barH + 4}" stroke="${axCol}" stroke-width="1" stroke-dasharray="2.5,2.5"/>`;
+            if (i > 0) s += `<line x1="${sx.toFixed(1)}" y1="${axY - 4}" x2="${sx.toFixed(1)}" y2="${axY + 14}" stroke="${axCol}" stroke-width="1" stroke-dasharray="3,2.5"/>`;
+            if (date) s += `<text x="${mx.toFixed(1)}" y="${(axY - 5).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="${num(a.size, 10.5)}" font-weight="600" fill="${axCol}">${esc(date)}</text>`;
+            if (desc) s += `<text x="${mx.toFixed(1)}" y="${(axY + 14).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="${num(a.desc_size, 9.5)}" fill="${theme.muted}">${esc(desc)}</text>`;
+          });
+          s += `<line x1="${x}" y1="${axY}" x2="${(x + w + 8).toFixed(1)}" y2="${axY}" stroke="${axCol}" stroke-width="1.5"/>`;
+          s += `<polygon points="${(x + w + 12).toFixed(1)},${axY} ${(x + w + 4).toFixed(1)},${axY - 4.2} ${(x + w + 4).toFixed(1)},${axY + 4.2}" fill="${axCol}"/>`;
+          break;
+        }
+        case "op": {
+          const cx = num(a.cx), cy = num(a.cy), fl = resolveColor(a.fill, theme, "#ffffff"), st = resolveColor(a.stroke, theme, theme.ink), sw = num(a.sw, 1.5);
+          const sym = String(a.sym || a.label || "+");
+          const sz = num(a.size, 13.5), sc = resolveColor(a.color, theme, st);
+          if (a.rx || a.ry) {
+            const rx = num(a.rx, 20), ry = num(a.ry, 13);
+            s = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fl}" stroke="${st}" stroke-width="${sw}"/>`;
+          } else {
+            const r = num(a.r, 13);
+            s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fl}" stroke="${st}" stroke-width="${sw}"/>`;
+          }
+          s += `<text x="${cx}" y="${(cy + sz * 0.36).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${sz}" font-weight="600" fill="${sc}">${esc(sym)}</text>`;
+          break;
+        }
+        case "wave": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 64), h = num(a.h, 36), rx = num(a.rx, 8);
+          const fl = resolveColor(a.fill, theme, "#f8fafc"), st = resolveColor(a.stroke, theme, "#64748b"), wc = resolveColor(a.color, theme, "#16a34a");
+          const pts = wavePoints(a, x, y, w, h);
+          const d = pts.map((p, i) => (i === 0 ? "M " : " L ") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+          const waveSw = num(a.wave_sw, num(a.lw, 2));
+          s = (waveFramed(a) ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${num(a.sw, 1.3)}"/>` : "") +
+              `<path d="${d}" fill="none" stroke="${wc}" stroke-width="${waveSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          if (a.label) s += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h + 13).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.label_size, 10)}" fill="${theme.ink}">${esc(a.label)}</text>`;
+          break;
+        }
+        case "hop_graph": {
+          const cx = num(a.cx, 120), cy = num(a.cy, 120), rings = Math.max(1, Math.round(num(a.rings, 2))), rStep = num(a.r_step, 40);
+          const cCols = String(a.colors || "#fda4af,#fdba74,#fde047,#e2e8f0").split(",").map(c => c.trim());
+          const st = resolveColor(a.stroke, theme, "#1e293b"), nr = num(a.node_r, 8.5);
+          s = "";
+          for (let ri = rings; ri >= 1; ri--) {
+            s += `<circle cx="${cx}" cy="${cy}" r="${ri * rStep}" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,2.5"/>`;
+          }
+          const pts = [{ x: cx, y: cy, ring: 0, label: a.center_label || "" }];
+          const counts = String(a.counts || "5,8").split(",").map(Number);
+          for (let ri = 1; ri <= rings; ri++) {
+            const cnt = Math.max(3, counts[ri - 1] || ri * 4), rr = ri * rStep;
+            for (let k = 0; k < cnt; k++) {
+              const ang = -Math.PI / 2 + (k * 2 * Math.PI) / cnt + (ri % 2) * 0.25;
+              pts.push({ x: cx + Math.cos(ang) * rr, y: cy + Math.sin(ang) * rr, ring: ri, label: "" });
+            }
+          }
+          const eLabels = a.edge_labels ? String(a.edge_labels).split(",").map(l => l.trim()) : [];
+          let eIdx = 0;
+          // Connect center to ring 1, ring 1 to adjacent & ring 2
+          const r1 = pts.filter(p => p.ring === 1), r2 = pts.filter(p => p.ring === 2);
+          const drawEdge = (p1, p2) => {
+            const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+            const x1 = p1.x + (dx / len) * nr, y1 = p1.y + (dy / len) * nr;
+            const x2 = p2.x - (dx / len) * (nr + 2), y2 = p2.y - (dy / len) * (nr + 2);
+            s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${st}" stroke-width="1.05" marker-end="url(#arr_${st.replace(/[^a-zA-Z0-9]/g, "")})"/>`;
+            if (eLabels.length) {
+              const lb = eLabels[eIdx % eLabels.length];
+              if (lb) s += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${((y1 + y2) / 2 - 2.5).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="8.2" font-weight="600" fill="#1e293b">${esc(lb)}</text>`;
+            }
+            eIdx++;
+          };
+          r1.forEach(p => drawEdge(pts[0], p));
+          for (let k = 0; k < r1.length; k++) if (k % 2 === 0) drawEdge(r1[k], r1[(k + 1) % r1.length]);
+          r2.forEach((p, k) => {
+            drawEdge(r1[k % r1.length], p);
+            if (k % 2 === 1) drawEdge(p, r2[(k + 1) % r2.length]);
+          });
+          pts.forEach(p => {
+            const fl = cCols[Math.min(p.ring, cCols.length - 1)] || "#fde047";
+            s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${nr}" fill="${fl}" stroke="${st}" stroke-width="1.2"/>`;
+            if (p.label) s += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3.2).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="9.5" font-weight="700" fill="#1d4ed8">${esc(p.label)}</text>`;
+          });
+          if (a.ring_labels) {
+            String(a.ring_labels).split(",").forEach((rl, i) => {
+              const rr = (i + 1) * rStep;
+              s += `<text x="${(cx + rr * 0.42).toFixed(1)}" y="${(cy + rr * 0.78).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="8.8" font-weight="600" fill="${i === 0 ? "#c2410c" : "#a16207"}">${esc(rl.trim())}</text>`;
+            });
+          }
+          break;
+        }
+        case "vec_col": {
+          const x = num(a.x), y = num(a.y), n = Math.max(2, Math.round(num(a.n, 5))), r = num(a.r, 5.5), gap = num(a.gap, 14);
+          const fl = resolveColor(a.fill, theme, "#4ade80"), st = resolveColor(a.stroke, theme, "#1e293b");
+          const h = (n - 1) * gap + r * 2 + 8, w = r * 2 + 8;
+          s = `<rect x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w}" height="${h}" rx="${(w / 2).toFixed(1)}" fill="#f8fafc" stroke="${st}" stroke-width="1.2"/>`;
+          for (let i = 0; i < n; i++) {
+            s += `<circle cx="${x}" cy="${(y + r + 4 + i * gap).toFixed(1)}" r="${r}" fill="${fl}" stroke="${st}" stroke-width="0.9"/>`;
+          }
+          if (a.label) s += `<text x="${x}" y="${(y + h + 14).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.label_size, 11)}" font-weight="700" fill="${resolveColor(a.label_color, theme, st)}">${esc(a.label)}</text>`;
+          break;
+        }
+        case "module": {
+          const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 120), rx = num(a.rx, 8);
+          const kind = String(a.kind || "transformer").toLowerCase();
+          const st = resolveColor(a.stroke, theme, "#2563eb");
+          const fl = resolveColor(a.fill, theme, "#f8fafc");
+          const ac = resolveColor(a.accent, theme, st);
+          const title = a.label || ({ bert: "BERT Encoder", transformer: "Transformer Block", vq: "VQ Codebook", ema: "EMA Memory", gate: "Adaptive Gate", convtranse: "ConvTransE", gru: "GRU Cell" }[kind] || "Module");
+          const lvl = activeDetailRank; // 1=low, 2=medium, 3=high, 4=ultra
+          const ff = textFont(a);
+          const mid = `arr_${st.replace(/[^a-zA-Z0-9]/g, "")}`;
+          const pad = 10, hdrH = 22;
+          const bx = x + pad, by = y + hdrH + 4, bw = w - pad * 2, bh = h - hdrH - 12;
+          const box = (rx0, ry0, rw, rh, t, bgC = "#ffffff", stC = st, fs = 8.4, fw = "600", tc = "#0f172a", rad = 4, dash = "") => {
+            const ds = dash ? ` stroke-dasharray="${dash}"` : "";
+            return `<rect x="${rx0.toFixed(1)}" y="${ry0.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" rx="${rad}" fill="${bgC}" stroke="${stC}" stroke-width="1"${ds}/>` +
+                   (t ? `<text x="${(rx0 + rw / 2).toFixed(1)}" y="${(ry0 + rh / 2 + fs * 0.34).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="${fs}" font-weight="${fw}" fill="${tc}">${esc(t)}</text>` : "");
+          };
+          const arr = (x1, y1, x2, y2, col = st, dash = "", sw = 1.0) => {
+            const ds = dash ? ` stroke-dasharray="${dash}"` : "";
+            const am = `arr_${col.replace(/[^a-zA-Z0-9]/g, "")}`;
+            return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}"${ds} marker-end="url(#${am})"/>`;
+          };
+          const badge = lvl === 1 ? "L1" : lvl === 2 ? "L2" : lvl === 3 ? "L3" : "L4";
+
+          // Outer high-craft card
+          s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="1.45"/>`;
+          // Clean tinted header strip (keeps all 4 levels looking cohesive and publication-grade)
+          s += `<rect x="${x}" y="${y}" width="${w}" height="${hdrH}" rx="${rx}" fill="${st}" fill-opacity="0.11"/>`;
+          s += `<rect x="${x}" y="${y + hdrH - 6}" width="${w}" height="6" fill="${st}" fill-opacity="0.11"/>`;
+          s += `<line x1="${x}" y1="${y + hdrH}" x2="${x + w}" y2="${y + hdrH}" stroke="${st}" stroke-opacity="0.28" stroke-width="0.9"/>`;
+          s += `<text x="${x + 10}" y="${y + 15}" font-family="${ff}" font-size="10.2" font-weight="700" fill="${st}">${esc(title)}</text>`;
+          s += `<rect x="${x + w - 26}" y="${y + 4.5}" width="19" height="13" rx="3" fill="${st}" fill-opacity="0.16"/>`;
+          s += `<text x="${x + w - 16.5}" y="${y + 13.8}" text-anchor="middle" font-family="${ff}" font-size="7.6" font-weight="700" fill="${st}">${badge}</text>`;
+
+          if (lvl === 1) {
+            // LOW: Clean black-box architectural summary (purposeful, crisp, uncluttered)
+            const sub = a.sub || ({ bert: "Frozen Text Encoder", transformer: "Sequence Self-Attention", vq: "Discrete Codebook Lookup", ema: "Exponential Moving Memory", gate: "Dynamic Fusion Gate", convtranse: "Convolutional Link Decoder", gru: "Gated Recurrent Unit" }[kind] || "Core Module");
+            const pillW = Math.min(w - 28, Math.max(88, w * 0.62)), pillX = x + (w - pillW) / 2, pillY = y + hdrH + (h - hdrH) / 2 - 14;
+            s += `<rect x="${pillX.toFixed(1)}" y="${pillY.toFixed(1)}" width="${pillW.toFixed(1)}" height="28" rx="6" fill="#ffffff" stroke="${st}" stroke-opacity="0.45" stroke-width="1"/>`;
+            s += `<text x="${(x + w / 2).toFixed(1)}" y="${(pillY + 17.5).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="9.6" font-weight="600" fill="#1e293b">${esc(sub)}</text>`;
+          } else if (kind === "bert" || kind === "transformer") {
+            if (lvl === 2) {
+              // MEDIUM: 3-stage pipeline
+              const sw = (bw - 24) / 3, sy = by + bh * 0.24, sh = Math.min(44, bh * 0.52);
+              s += box(bx, sy, sw, sh, "Token + Pos", "#eff6ff", st, 8.2);
+              s += arr(bx + sw, sy + sh / 2, bx + sw + 12, sy + sh / 2);
+              s += box(bx + sw + 12, sy, sw, sh, "Self-Attn ×L", "#dbeafe", st, 8.2, "700");
+              s += arr(bx + sw * 2 + 12, sy + sh / 2, bx + sw * 2 + 24, sy + sh / 2);
+              s += box(bx + sw * 2 + 24, sy, sw, sh, "FFN + Pool", "#eff6ff", st, 8.2);
+              s += `<text x="${x + w / 2}" y="${(sy + sh + 16).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="8.2" fill="#475569">x → [CLS] / h_e</text>`;
+            } else if (lvl === 3) {
+              // HIGH: Stacked Encoder Layer architecture (Emb -> MHA + Add&Norm -> FFN + Add&Norm -> Pool)
+              const gap = 8, cw = bw - 8, ox = bx + 4;
+              const rh = Math.min(20, (bh - gap * 4) / 4.2);
+              const y0 = by + 2;
+              s += box(ox, y0, cw, rh, "Token + Segment + Pos Emb", "#eff6ff", st, 7.6);
+              s += arr(ox + cw / 2, y0 + rh, ox + cw / 2, y0 + rh + gap);
+              const y1 = y0 + rh + gap;
+              // Layer container frame
+              s += `<rect x="${ox - 2}" y="${y1 - 3}" width="${cw + 4}" height="${rh * 2 + gap + 12}" rx="5" fill="#ffffff" stroke="${st}" stroke-width="0.9" stroke-dasharray="4,2.5"/>`;
+              s += `<text x="${ox + cw - 2}" y="${y1 + rh * 2 + gap + 7}" text-anchor="end" font-family="${ff}" font-size="6.8" font-weight="700" fill="${st}">×L Layers</text>`;
+              s += box(ox + 4, y1 + 1, cw - 8, rh, "Multi-Head Self-Attn (Q,K,V)", "#dbeafe", st, 7.5, "700");
+              s += arr(ox + cw / 2, y1 + rh + 1, ox + cw / 2, y1 + rh + gap);
+              s += box(ox + 4, y1 + rh + gap, cw - 8, rh - 1, "Add & LayerNorm → FFN", "#eff6ff", st, 7.4);
+              const y3 = y1 + rh * 2 + gap + 14;
+              if (y3 + rh <= y + h - 4) {
+                s += arr(ox + cw / 2, y1 + rh * 2 + gap + 9, ox + cw / 2, y3);
+                // Vector strip output
+                const cells = 8, cw2 = Math.min(12, (cw - 38) / cells);
+                s += `<text x="${ox + 18}" y="${y3 + rh * 0.66}" text-anchor="middle" font-family="${MATH_FONT}" font-size="8" font-weight="700" fill="${st}">h_e</text>`;
+                for (let k = 0; k < cells; k++) s += `<rect x="${ox + 34 + k * cw2}" y="${y3 + 2}" width="${cw2 - 1}" height="${Math.max(8, rh - 4)}" fill="#60a5fa" fill-opacity="${(0.32 + 0.08 * (k % 5)).toFixed(2)}" stroke="${st}" stroke-width="0.6"/>`;
+              }
+            } else {
+              // ULTRA: Full Transformer micro-circuit (WordPiece, W_Q/W_K/W_V, Softmax(QK^T/√d_k)V, residual skips, LN, GELU, dims)
+              const ox = bx, iw = bw;
+              const yTop = by;
+              // Row 1: WordPiece + E_tok + E_pos
+              const rw = (iw - 14) / 3;
+              s += box(ox, yTop, rw, 15, "WordPiece", "#f8fafc", "#64748b", 6.6);
+              s += box(ox + rw + 7, yTop, rw, 15, "E_tok + E_pos", "#eff6ff", st, 6.6, "700");
+              s += box(ox + (rw + 7) * 2, yTop, rw, 15, "LayerNorm", "#f1f5f9", "#475569", 6.5);
+              s += arr(ox + rw, yTop + 7.5, ox + rw + 7, yTop + 7.5, "#64748b", "", 0.8);
+              s += arr(ox + rw * 2 + 7, yTop + 7.5, ox + rw * 2 + 14, yTop + 7.5, "#64748b", "", 0.8);
+              // Dashed Encoder Layer frame
+              const fy = yTop + 21, fh = Math.max(58, bh - 37);
+              s += `<rect x="${ox}" y="${fy}" width="${iw}" height="${fh}" rx="5" fill="#ffffff" stroke="${st}" stroke-width="0.95" stroke-dasharray="4,2"/>`;
+              // Q, K, V projections
+              const qy = fy + 6, qw = (iw - 28) / 3;
+              s += box(ox + 6, qy, qw, 14, "W_Q · X", "#dbeafe", st, 6.6, "700");
+              s += box(ox + 14 + qw, qy, qw, 14, "W_K · X", "#dbeafe", st, 6.6, "700");
+              s += box(ox + 22 + qw * 2, qy, qw, 14, "W_V · X", "#dbeafe", st, 6.6, "700");
+              // Scaled Dot-Product Attention
+              const ay = qy + 20;
+              s += box(ox + 6, ay, iw - 12, 16, "Softmax(QKᵀ / √dₖ) · V  +  Residual", "#bfdbfe", st, 6.5, "700");
+              s += arr(ox + 6 + qw / 2, qy + 14, ox + 6 + qw / 2, ay, st, "", 0.8);
+              s += arr(ox + 14 + qw * 1.5, qy + 14, ox + 14 + qw * 1.5, ay, st, "", 0.8);
+              s += arr(ox + 22 + qw * 2.5, qy + 14, ox + 22 + qw * 2.5, ay, st, "", 0.8);
+              // FFN micro-strip: LN -> Linear -> GELU -> Linear -> Add&Norm
+              const ly = ay + 22, lw = (iw - 24) / 3;
+              s += box(ox + 6, ly, lw, 14, "Add & LN", "#f1f5f9", "#475569", 6.4);
+              s += box(ox + 12 + lw, ly, lw, 14, "Linear→GELU", "#fef3c7", "#b45309", 6.3, "700");
+              s += box(ox + 18 + lw * 2, ly, lw, 14, "Linear→LN", "#eff6ff", st, 6.3);
+              s += arr(ox + 6 + lw, ly + 7, ox + 12 + lw, ly + 7, "#475569", "", 0.8);
+              s += arr(ox + 12 + lw * 2, ly + 7, ox + 18 + lw * 2, ly + 7, "#b45309", "", 0.8);
+              // Residual bypass curve
+              s += `<path d="M ${ox + 3} ${qy + 7} L ${ox - 4} ${qy + 7} L ${ox - 4} ${ly + 7} L ${ox + 6} ${ly + 7}" fill="none" stroke="#dc2626" stroke-width="0.9" stroke-dasharray="2.5,1.5"/>`;
+              // Bottom spec line
+              s += `<text x="${x + w / 2}" y="${y + h - 5.5}" text-anchor="middle" font-family="${MATH_FONT}" font-size="7.1" fill="#334155">L=12 · H=12 · d=768 · d_ff=3072 · [frozen stop_grad]</text>`;
+            }
+          } else if (kind === "vq") {
+            if (lvl === 2) {
+              const sw = (bw - 20) / 2, sy = by + bh * 0.24, sh = Math.min(44, bh * 0.52);
+              s += box(bx, sy, sw, sh, "Query h_e", "#eff6ff", st, 8.2);
+              s += arr(bx + sw, sy + sh / 2, bx + sw + 20, sy + sh / 2);
+              s += box(bx + sw + 20, sy, sw, sh, "Codebook C", "#dbeafe", st, 8.2, "700");
+            } else if (lvl === 3) {
+              const cw = 20, n = Math.max(4, Math.min(8, Math.floor((bw - 40) / (cw + 4)))), startX = bx + (bw - n * (cw + 4)) / 2;
+              s += `<text x="${x + w / 2}" y="${by + 11}" text-anchor="middle" font-family="${ff}" font-size="7.6" font-weight="600" fill="#334155">Nearest-Neighbor Lookup  arg min ‖z - c_k‖₂</text>`;
+              for (let k = 0; k < n; k++) {
+                const hi = k === 2;
+                s += `<rect x="${startX + k * (cw + 4)}" y="${by + 18}" width="${cw}" height="${Math.max(18, bh * 0.42)}" rx="3" fill="${hi ? st : "#dbeafe"}" fill-opacity="${hi ? "0.9" : "0.7"}" stroke="${st}" stroke-width="${hi ? "1.6" : "0.9"}"/>`;
+                s += `<text x="${startX + k * (cw + 4) + cw / 2}" y="${by + 18 + Math.max(18, bh * 0.42) / 2 + 3}" text-anchor="middle" font-family="${MATH_FONT}" font-size="7.2" font-weight="700" fill="${hi ? "#ffffff" : "#1e3a8a"}">c${k}</text>`;
+              }
+              s += `<text x="${x + w / 2}" y="${y + h - 8}" text-anchor="middle" font-family="${MATH_FONT}" font-size="8" fill="${st}">ω_e · c_{π(e),t}</text>`;
+            } else {
+              const cw = 18, n = Math.max(5, Math.min(9, Math.floor((bw - 16) / (cw + 3)))), startX = bx + (bw - n * (cw + 3)) / 2;
+              s += box(bx, by, bw * 0.46, 16, "z_e = Enc(x)", "#eff6ff", st, 6.8);
+              s += box(bx + bw * 0.54, by, bw * 0.46, 16, "π(e)=argmin‖z−c_k‖²", "#dbeafe", st, 6.5, "700");
+              s += arr(bx + bw * 0.46, by + 8, bx + bw * 0.54, by + 8, st, "", 0.8);
+              const cy0 = by + 23, ch = Math.max(22, bh - 44);
+              for (let k = 0; k < n; k++) {
+                const hi = k === 3;
+                s += `<rect x="${startX + k * (cw + 3)}" y="${cy0}" width="${cw}" height="${ch}" rx="3" fill="${hi ? "#1d4ed8" : "#bfdbfe"}" fill-opacity="${hi ? "0.95" : "0.65"}" stroke="${st}" stroke-width="${hi ? "1.5" : "0.8"}"/>`;
+                s += `<text x="${startX + k * (cw + 3) + cw / 2}" y="${cy0 + ch / 2 + 2.8}" text-anchor="middle" font-family="${MATH_FONT}" font-size="6.8" font-weight="700" fill="${hi ? "#ffffff" : "#1e3a8a"}">c${k}</text>`;
+              }
+              s += `<text x="${x + w / 2}" y="${y + h - 5.5}" text-anchor="middle" font-family="${MATH_FONT}" font-size="6.9" fill="#334155">L_VQ = ‖sg[z]−c‖² + β‖z−sg[c]‖² · K=512</text>`;
+            }
+          } else if (kind === "ema") {
+            if (lvl === 2) {
+              const sw = (bw - 24) / 3, sy = by + bh * 0.24, sh = Math.min(40, bh * 0.52);
+              s += box(bx, sy, sw, sh, "m^(τ-1)", "#fef3c7", st, 8);
+              s += arr(bx + sw, sy + sh / 2, bx + sw + 12, sy + sh / 2, st);
+              s += box(bx + sw + 12, sy, sw, sh, "EMA α", "#fde68a", st, 8, "700");
+              s += arr(bx + sw * 2 + 12, sy + sh / 2, bx + sw * 2 + 24, sy + sh / 2, st);
+              s += box(bx + sw * 2 + 24, sy, sw, sh, "m^(τ)", "#fcd34d", st, 8, "700");
+            } else if (lvl === 3) {
+              const sw = (bw - 22) / 3, rh = 20, y0 = by + 6;
+              s += box(bx, y0, sw, rh, "m_e^(τ-1)", "#fef3c7", st, 7.6);
+              s += box(bx + sw + 11, y0, sw, rh, "× α", "#ffffff", st, 7.8, "700");
+              s += box(bx + sw * 2 + 22, y0, sw, rh, "× (1−α) x_e", "#fde68a", st, 7.2, "700");
+              s += arr(bx + sw, y0 + rh / 2, bx + sw + 11, y0 + rh / 2, st, "", 0.9);
+              s += `<circle cx="${x + w / 2}" cy="${y0 + rh + 20}" r="10" fill="#ffffff" stroke="${st}" stroke-width="1.2"/>`;
+              s += `<text x="${x + w / 2}" y="${y0 + rh + 23.5}" text-anchor="middle" font-family="${MATH_FONT}" font-size="11" font-weight="700" fill="${st}">+</text>`;
+              s += arr(bx + sw * 1.5 + 11, y0 + rh, x + w / 2, y0 + rh + 10, st, "", 0.9);
+              s += arr(bx + sw * 2.5 + 22, y0 + rh, x + w / 2 + 8, y0 + rh + 14, st, "", 0.9);
+              s += `<text x="${x + w / 2}" y="${y + h - 8}" text-anchor="middle" font-family="${MATH_FONT}" font-size="8" fill="#92400e">m_e^(τ) = α m_e^(τ-1) + (1−α) x_e^(τ)</text>`;
+            } else {
+              s += box(bx, by + 2, bw * 0.34, 18, "m_e^(τ-1)", "#fef3c7", st, 7.2);
+              s += box(bx + bw * 0.66, by + 2, bw * 0.34, 18, "x_e^(τ) event", "#fde68a", st, 6.9);
+              s += box(bx + bw * 0.28, by + 28, bw * 0.44, 18, "α = σ(ρ) · shared scalar", "#ffffff", st, 6.7, "700");
+              s += arr(bx + bw * 0.17, by + 20, bx + bw * 0.38, by + 28, st, "", 0.85);
+              s += arr(bx + bw * 0.83, by + 20, bx + bw * 0.62, by + 28, st, "", 0.85);
+              s += box(bx, by + 54, bw * 0.58, 18, "m_e^(τ) = α·m + (1−α)·x", "#fcd34d", st, 6.9, "700");
+              s += box(bx + bw * 0.64, by + 54, bw * 0.36, 18, "stop_grad", "#fef2f2", "#dc2626", 6.8, "700", "#dc2626", 4, "3,2");
+              s += arr(x + w / 2, by + 46, bx + bw * 0.34, by + 54, st, "", 0.85);
+              s += arr(bx + bw * 0.58, by + 63, bx + bw * 0.64, by + 63, "#dc2626", "3,2", 0.85);
+              s += `<text x="${x + w / 2}" y="${y + h - 5.5}" text-anchor="middle" font-family="${ff}" font-size="6.9" fill="#92400e">Epoch reset m_e^(0)=0 · Chronological replay</text>`;
+            }
+          } else {
+            // Generic semantic zoom (gate / gru / convtranse / custom)
+            const stages = lvl === 2 ? ["Input", "Transform", "Output"] : lvl === 3 ? ["Concat", "Linear W", "σ / Act", "Fuse"] : ["x, h", "W_g[x∥h]", "σ Gate", "⊙ Mix", "Norm"];
+            const gap = 6, sw = (bw - gap * (stages.length - 1)) / stages.length;
+            const sy = by + (lvl === 4 ? 10 : bh * 0.24), sh = Math.min(34, bh * 0.44);
+            stages.forEach((stLab, idx) => {
+              const rx0 = bx + idx * (sw + gap);
+              s += box(rx0, sy, sw, sh, stLab, idx % 2 === 1 ? "#dbeafe" : "#ffffff", st, lvl === 4 ? 6.6 : 7.8, idx % 2 === 1 ? "700" : "600");
+              if (idx < stages.length - 1) s += arr(rx0 + sw, sy + sh / 2, rx0 + sw + gap, sy + sh / 2, st, "", 0.9);
+            });
+            if (lvl >= 3) s += `<text x="${x + w / 2}" y="${y + h - 7}" text-anchor="middle" font-family="${MATH_FONT}" font-size="7.6" fill="#475569">${esc(a.formula || "z = σ(W_g [h ∥ m]) ⊙ m + (1 − g) ⊙ h")}</text>`;
+          }
+          break;
+        }
+        case "rsi_atom": {
+          const nm = String(a.name || "");
+          const fn = _customPrimitives[nm];
+          if (fn) { s = fn(a, theme); }
+          else { missingAtoms.add(nm || "unknown_atom"); s = `<rect x="${num(a.x)}" y="${num(a.y)}" width="${num(a.w, 60)}" height="${num(a.h, 36)}" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4,2"/><text x="${num(a.x)+num(a.w,60)/2}" y="${num(a.y)+num(a.h,36)/2+3}" text-anchor="middle" font-size="8.5" fill="#dc2626">RSI:${esc(nm)}</text>`; }
+          break;
+        }
+        case "math": {
+          const sz = num(a.size, 13), wt = parseWeight(a.weight, "400");
+          const mCol = resolveColor(a.color, theme, theme.ink);
+          const res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt);
+          const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);
+          s = `<g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g>`;
+          break;
+        }
+        default: errors.push(`L${it.line}: unknown primitive ${it.type}`);
+      }
+      if (s) layers[ly].push(it.id ? `<g${wrapId}>${s}</g>` : s);
+    });
+
+    // Edges with boundary intersection, optional white halo, and pill-backed labels
+    const edgeSvgs = [];
+    edges.forEach((e) => {
+      const f = byId.get(e.from), t = byId.get(e.to);
+      if (!f || !t) return;
+      const p1 = clipToBoundary(f, getCenter(t)), p2 = clipToBoundary(t, getCenter(f));
+      const st = resolveColor(e.attrs.color, theme, theme.ink), mid = `arr_${st.replace(/[^a-zA-Z0-9]/g, "")}`;
+      const sw = num(e.attrs.sw, 1.35), dash = e.attrs.dash ? ` stroke-dasharray="${esc(e.attrs.dash)}"` : "";
+      const mk = e.attrs.arrow === "none" ? "" : ` marker-end="url(#${mid})"`;
+      const curve = num(e.attrs.curve, 0);
+      let d = "", lx = (p1.x + p2.x) / 2, ly = (p1.y + p2.y) / 2;
+      if (e.attrs.route === "ortho") {
+        const ex = p1.x + (p2.x - p1.x) * num(e.attrs.elbow, 0.5);
+        d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${ex.toFixed(1)} ${p1.y.toFixed(1)} L ${ex.toFixed(1)} ${p2.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        lx = ex; ly = (p1.y + p2.y) / 2;
+      } else if (e.attrs.route === "top" || e.attrs.route === "bottom") {
+        const pad = num(e.attrs.pad, 20), dir = e.attrs.route === "top" ? -1 : 1;
+        const c1 = getBox(f), c2 = getBox(t);
+        const by = e.attrs.route === "top" ? Math.min(c1.t, c2.t) - pad : Math.max(c1.b, c2.b) + pad;
+        const sy = e.attrs.route === "top" ? c1.t : c1.b, ey = e.attrs.route === "top" ? c2.t : c2.b;
+        const r0 = Math.min(8, Math.abs(by - sy) / 2, Math.abs(c2.cx - c1.cx) / 2);
+        const sx = c2.cx >= c1.cx ? 1 : -1;
+        d = `M ${c1.cx.toFixed(1)} ${sy.toFixed(1)} L ${c1.cx.toFixed(1)} ${(by - dir * r0).toFixed(1)} Q ${c1.cx.toFixed(1)} ${by.toFixed(1)} ${(c1.cx + sx * r0).toFixed(1)} ${by.toFixed(1)} L ${(c2.cx - sx * r0).toFixed(1)} ${by.toFixed(1)} Q ${c2.cx.toFixed(1)} ${by.toFixed(1)} ${c2.cx.toFixed(1)} ${(by - dir * r0).toFixed(1)} L ${c2.cx.toFixed(1)} ${ey.toFixed(1)}`;
+        lx = (c1.cx + c2.cx) / 2; ly = by;
+      } else if (Math.abs(curve) > 0.1) {
+        const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+        const cx = lx - (dy / len) * curve, cy = ly + (dx / len) * curve;
+        d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        lx = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x; ly = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
+      } else {
+        d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      if (e.attrs.halo) edgeSvgs.push(`<path d="${d}" fill="none" stroke="${bg}" stroke-width="${sw + 3.6}" stroke-linecap="round"/>`);
+      edgeSvgs.push(`<path d="${d}" fill="none" stroke="${st}" stroke-width="${sw}"${dash}${mk} stroke-linecap="round"/>`);
+      if (e.attrs.label) {
+        const lw = measureW(e.attrs.label, 10.5, MATH_FONT) + 10;
+        edgeSvgs.push(`<rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - 9).toFixed(1)}" width="${lw.toFixed(1)}" height="16" rx="4" fill="${bg}" fill-opacity="0.92" stroke="${st}" stroke-width="0.6"/><text x="${lx.toFixed(1)}" y="${(ly + 2.5).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="10.5" fill="${st}">${esc(e.attrs.label)}</text>`);
+      }
+    });
+
+    let gridSvg = "";
+    if (showGrid && canvasValid(canvas)) {
+      for (let gx = 0; gx <= canvas.w; gx += 40) gridSvg += `<line x1="${gx}" y1="0" x2="${gx}" y2="${canvas.h}" stroke="#0ea5e9" stroke-opacity="0.18" stroke-width="0.6"/>`;
+      for (let gy = 0; gy <= canvas.h; gy += 40) gridSvg += `<line x1="0" y1="${gy}" x2="${canvas.w}" y2="${gy}" stroke="#0ea5e9" stroke-opacity="0.18" stroke-width="0.6"/>`;
+      [14, 54, canvas.w - 14].forEach(lx => { gridSvg += `<line x1="${lx}" y1="0" x2="${lx}" y2="${canvas.h}" stroke="#dc2626" stroke-opacity="0.35" stroke-dasharray="4,3" stroke-width="1"/>`; });
+    }
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.w}" height="${canvas.h}" viewBox="0 0 ${canvas.w} ${canvas.h}" preserveAspectRatio="xMidYMid meet">
+      <defs>${defs}</defs>
+      <rect width="${canvas.w}" height="${canvas.h}" fill="${esc(bg)}"/>
+      ${gridSvg}
+      <g id="layer_back">${layers.back.join("")}</g>
+      <g id="layer_mid">${layers.mid.join("")}</g>
+      <g id="layer_edges">${edgeSvgs.join("")}</g>
+      <g id="layer_front">${layers.front.join("")}</g>
+    </svg>`;
+    for (const atom of missingAtoms) lintWarnings.push(`Missing asset/atom: ${atom}`);
+    return { svg, canvas, doc, count: items.length + edges.length, errors, lintWarnings, missingAtoms: [...missingAtoms] };
+  }
+
+  // ===== Studio UI, Undo/Redo & Direct Node Dragging =====
+  const dslEl = document.getElementById("dslInput");
+  const irEl = document.getElementById("irView");
+  const vpEl = document.getElementById("viewport");
+  const wrapEl = document.getElementById("canvasWrap");
+  const statEl = document.getElementById("statLabel");
+  const lintBtn = document.getElementById("btnLint");
+  const lintPanel = document.getElementById("lintPanel");
+  const zoomEl = document.getElementById("zoomLabel");
+  const presetEl = document.getElementById("presetSelect");
+  const themeEl = document.getElementById("themeSelect");
+  const detailEl = document.getElementById("detailSelect");
+
+  let showGrid = false, zoom = 1, panX = 0, panY = 0, lastRes = null;
+  const hist = [], redoStack = [];
+  const pushHist = (val) => { if (hist[hist.length - 1] !== val) { hist.push(val); if (hist.length > 60) hist.shift(); redoStack.length = 0; } };
+
+  function applyTransform() { vpEl.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`; zoomEl.textContent = `${Math.round(zoom * 100)}%`; }
+  function fitView() { zoom = 1; panX = 0; panY = 0; applyTransform(); }
+
+  function render(saveHistory = false) {
+    if (saveHistory) pushHist(dslEl.value);
+    const res = compile(dslEl.value, { theme: themeEl.value, detail: (detailEl && detailEl.value) || "medium", grid: showGrid });
+    lastRes = res;
+    vpEl.innerHTML = res.svg;
+    statEl.textContent = `${res.count} atoms · ${res.canvas.w}×${res.canvas.h}`;
+    irEl.textContent = JSON.stringify({ canvas: res.canvas, items: res.doc.items.length, edges: res.doc.edges.length, sample: res.doc.items.slice(0, 12) }, null, 2);
+    const issues = [...res.errors, ...res.lintWarnings];
+    if (issues.length === 0) {
+      lintBtn.textContent = "0 告警"; lintBtn.className = "lint-ok";
+      lintPanel.innerHTML = "当前基础检查未发现问题（不代表视觉质量已验证）。";
+    } else {
+      lintBtn.textContent = `${issues.length} 告警`; lintBtn.className = "lint-warn";
+      lintPanel.innerHTML = issues.map(w => `• ${esc(w)}`).join("<br>");
+    }
+  }
+
+  // Event bindings
+  presetEl.addEventListener("change", () => { dslEl.value = PRESETS[presetEl.value] || PRESETS.transfir_v5; render(true); fitView(); });
+  themeEl.addEventListener("change", () => render(false));
+  if (detailEl) detailEl.addEventListener("change", () => render(false));
+  dslEl.addEventListener("input", () => render(true));
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+  const btnViewCanvas = document.getElementById("btnViewCanvas");
+  const btnCodeEl = document.getElementById("btnCode");
+  const editorPanelEl = document.getElementById("editorPanel");
+  function setEditorOpen(open) {
+    editorPanelEl.classList.toggle("open", open);
+    btnCodeEl.classList.toggle("active", open);
+    if (btnViewCanvas) btnViewCanvas.classList.toggle("active", !open);
+  }
+  btnCodeEl.addEventListener("click", () => setEditorOpen(true));
+  if (btnViewCanvas) btnViewCanvas.addEventListener("click", () => setEditorOpen(false));
+  const btnZoomIn = document.getElementById("btnZoomIn");
+  const btnZoomOut = document.getElementById("btnZoomOut");
+  if (btnZoomIn) btnZoomIn.addEventListener("click", () => { zoom = Math.min(3.5, zoom * 1.15); applyTransform(); });
+  if (btnZoomOut) btnZoomOut.addEventListener("click", () => { zoom = Math.max(0.25, zoom * 0.87); applyTransform(); });
+  // Dropdown menus (Insert & Export)
+  const menuPairs = [
+    ["btnInsertMenu", "insertMenu"],
+    ["btnExportMenu", "exportMenu"]
+  ].map(([bId, mId]) => [document.getElementById(bId), document.getElementById(mId)]);
+  function closeAllMenus() {
+    menuPairs.forEach(([b, m]) => { if (m) m.classList.remove("open"); if (b) b.setAttribute("aria-expanded", "false"); });
+  }
+  menuPairs.forEach(([b, m]) => {
+    if (!b || !m) return;
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const wasOpen = m.classList.contains("open");
+      closeAllMenus();
+      if (!wasOpen) { m.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
+    });
+    m.addEventListener("click", () => closeAllMenus());
+  });
+  document.addEventListener("click", closeAllMenus);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeAllMenus(); });
+  const QUICK_SNIPPETS = {
+    rect: (id, x, y) => `rect id=${id} x=${x} y=${y} w=128 h=46 rx=8 fill=#eff6ff stroke=#3b82f6 label="Module"`,
+    zone: (id, x, y) => `zone id=${id} x=${x} y=${y} w=240 h=120 rx=10 fill=#f8fafc stroke=#94a3b8 dash=6,4 label="Stage"`,
+    slab: (id, x, y) => `slab id=${id} x=${x} y=${y} w=28 h=84 tilt=0.22 fill=#bfdbfe top=#dbeafe side=#93c5fd stroke=#1e3a8a`,
+    vec:  (id, x, y) => `vec id=${id} x=${x} y=${y} n=5 dir=h cw=18 ch=18`,
+    math: (id, x, y) => `math id=${id} x=${x} y=${y} size=13 expr="\\hat{z}_e = \\frac{h_e}{\\|h_e\\|_2}"`,
+    row:  (id, x, y) => `row x=${x} y=${y} gap=14 align=center
+  rect id=${id}_a w=96 h=40 rx=6 fill=#eff6ff stroke=#3b82f6 label="Input"
+  rect id=${id}_b w=96 h=40 rx=6 fill=#f0fdf4 stroke=#16a34a label="Output"
+end`,
+    bars: (id, x, y) => `bars id=${id} x=${x} y=${y} w=150 h=96 values=32,58,76,92 colors=#94a3b8,#60a5fa,#34d399,#2563eb`,
+    radar:(id, x, y) => `radar id=${id} cx=${x + 60} cy=${y + 56} r=50 labels="MRR,H@1,H@3,H@10,Spd" values=0.88,0.79,0.85,0.92,0.81`,
+    dag:  (id, x, y) => `dag x=${x} y=${y} gapx=56 gapy=20\n  node ${id}_a w=92 h=36 label="Input"\n  node ${id}_b w=92 h=36 fill=#f0fdf4 stroke=#16a34a label="Branch 1"\n  node ${id}_c w=92 h=36 fill=#fef3c7 stroke=#d97706 label="Branch 2"\n  node ${id}_d w=92 h=36 fill=#eff6ff stroke=#2563eb label="Fusion"\n  link ${id}_a -> ${id}_b\n  link ${id}_a -> ${id}_c\n  link ${id}_b -> ${id}_d\n  link ${id}_c -> ${id}_d\nend`,
+    boxplot:(id, x, y)=> `boxplot id=${id} x=${x} y=${y} w=200 h=124 data="0.58,0.63,0.68,0.73,0.79;0.71,0.76,0.82,0.87,0.93" labels="Base,Ours" colors="#94a3b8,#2563eb"`,
+    db:   (id, x, y) => `icon id=${id} kind=db x=${x} y=${y} size=32 color=#0284c7`,
+    gpu:  (id, x, y) => `icon id=${id} kind=gpu x=${x} y=${y} size=32 color=#7c3aed`,
+    server:(id, x, y)=> `icon id=${id} kind=server x=${x} y=${y} size=32 color=#334155`,
+    lock: (id, x, y) => `icon id=${id} kind=lock x=${x} y=${y} size=32 color=#059669`
+  };
+  let quickSeq = 1;
+  document.querySelectorAll("[data-insert]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-insert");
+      const fn = QUICK_SNIPPETS[key];
+      if (!fn) return;
+      const cw = lastRes ? lastRes.canvas.w : 900, ch = lastRes ? lastRes.canvas.h : 500;
+      const ox = Math.max(40, Math.min(cw - 180, Math.round(cw * 0.42 + ((quickSeq * 23) % 70) - 35)));
+      const oy = Math.max(40, Math.min(ch - 120, Math.round(ch * 0.42 + ((quickSeq * 17) % 50) - 25)));
+      const snippet = fn(`n_${key}_${quickSeq++}`, ox, oy);
+      dslEl.value = dslEl.value.trimEnd() + "\n" + snippet + "\n";
+      render(true);
+      setEditorOpen(true);
+      showToast(`已插入 · ${btn.textContent.trim()}`);
+    });
+  });
+  document.getElementById("tabDsl").addEventListener("click", (e) => { e.currentTarget.classList.add("active"); document.getElementById("tabIr").classList.remove("active"); dslEl.style.display = "block"; irEl.style.display = "none"; });
+  document.getElementById("tabIr").addEventListener("click", (e) => { e.currentTarget.classList.add("active"); document.getElementById("tabDsl").classList.remove("active"); dslEl.style.display = "none"; irEl.style.display = "block"; });
+  document.getElementById("btnGrid").addEventListener("click", (e) => { showGrid = !showGrid; e.currentTarget.classList.toggle("active", showGrid); render(false); });
+  lintBtn.addEventListener("click", () => { setEditorOpen(true); lintPanel.classList.toggle("open"); });
+  document.getElementById("btnFit").addEventListener("click", fitView);
+
+  const undo = () => { if (hist.length > 1) { redoStack.push(hist.pop()); dslEl.value = hist[hist.length - 1]; render(false); } };
+  const redo = () => { if (redoStack.length) { const v = redoStack.pop(); hist.push(v); dslEl.value = v; render(false); } };
+  document.getElementById("btnUndo").addEventListener("click", undo);
+  document.getElementById("btnRedo").addEventListener("click", redo);
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  });
+
+  // Local photo upload embedding
+  document.getElementById("btnPhoto").addEventListener("click", () => document.getElementById("photoInput").click());
+  document.getElementById("photoInput").addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const key = "img_" + Date.now();
+      window._semagramMedia[key] = reader.result;
+      dslEl.value += `\nphoto id=${key} src=${key} x=80 y=80 w=140 h=100`;
+      render(true);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Exports
+  const dl = (href, name) => { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); };
+  document.getElementById("btnSvg").addEventListener("click", () => { dl(URL.createObjectURL(new Blob([lastRes.svg], { type: "image/svg+xml;charset=utf-8" })), "semagram_figure.svg"); showToast("已导出 SVG 矢量图"); });
+  document.getElementById("btnJson").addEventListener("click", () => { dl(URL.createObjectURL(new Blob([JSON.stringify(lastRes.doc, (k, v) => v instanceof Map ? Object.fromEntries(v) : v, 2)], { type: "application/json" })), "semagram_ir.json"); showToast("已导出 JSON IR"); });
+  // Vector PDF export via dedicated print window with exact SVG artboard page size
+  document.getElementById("btnPdf").addEventListener("click", () => {
+    const w = lastRes.canvas.w, h = lastRes.canvas.h;
+    const win = window.open("", "_blank");
+    if (!win) { zoomEl.textContent = "请允许弹窗以保存矢量 PDF"; return; }
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Semagram Vector PDF</title><style>@page{size:${w}px ${h}px;margin:0}html,body{margin:0;padding:0;width:${w}px;height:${h}px;background:#fff;overflow:hidden}svg{display:block;width:${w}px;height:${h}px}</style></head><body>${lastRes.svg}<script>window.onload=()=>{window.focus();window.print();};<\/script></body></html>`);
+    win.document.close();
+  });
+
+  // Zero-dependency pure-JS PPTX exporter (ZIP STORE method + CRC32)
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      c ^= bytes[i];
+      for (let j = 0; j < 8; j++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function buildNativePptx(dsl, theme) {
+    const doc = parseDSL(dsl);
+    solveConstraints(doc);
+    const themeKey = typeof theme === "string" ? theme : theme?.theme;
+    const fontOpt = (typeof theme === "object" && theme && theme.font) || doc.canvas.font || "arial";
+    theme = (typeof theme === "object" && theme && !theme.theme && theme.ink) ? theme : (THEMES[themeKey] || THEMES.original);
+    const latinFont = /^(times|serif|tnr|times new roman)$/i.test(String(fontOpt)) ? "Times New Roman" : "Arial";
+    const eaFont = "宋体";
+    const w = doc.canvas.w, h = doc.canvas.h;
+    const emu = v => Math.round(v * 9525);
+    const hex6 = c => {
+      const r = resolveColor(c, theme, "#111827");
+      const m = String(r).match(/^#([0-9a-fA-F]{6})$/);
+      return m ? m[1].toUpperCase() : "111827";
+    };
+    const xesc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    let spId = 2;
+    const shapes = [];
+    const lnDashXml = (dash) => {
+      if (!dash) return "";
+      const s = String(dash);
+      if (s === "none" || s === "0") return "";
+      return `<a:prstDash val="dash"/>`;
+    };
+    const addBox = (name, x, y, bw, bh, fill, stroke, sw, prst, label, labelColor, lsz, bold, dash) => {
+      const id = spId++;
+      const fillXml = (!fill || fill === "none") ? `<a:noFill/>` : `<a:solidFill><a:srgbClr val="${hex6(fill)}"/></a:solidFill>`;
+      const lnXml = (!stroke || stroke === "none") ? `<a:ln><a:noFill/></a:ln>` : `<a:ln w="${Math.round(num(sw, 1.2) * 12700)}"><a:solidFill><a:srgbClr val="${hex6(stroke)}"/></a:solidFill>${lnDashXml(dash)}</a:ln>`;
+      const lines = label ? String(label).split(/\\n|\n/) : [];
+      const txXml = lines.length ? `<p:txBody><a:bodyPr anchor="ctr" wrap="none" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>` +
+        lines.map(l => `<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="${Math.round(num(lsz, 12) * 75)}" b="${bold ? 1 : 0}"><a:solidFill><a:srgbClr val="${hex6(labelColor || "#111827")}"/></a:solidFill><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/><a:cs typeface="${latinFont}"/></a:rPr><a:t>${xesc(l)}</a:t></a:r></a:p>`).join("") +
+        `</p:txBody>` : `<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody>`;
+      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${Math.max(1000, emu(bw))}" cy="${Math.max(1000, emu(bh))}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fillXml}${lnXml}</p:spPr>${txXml}</p:sp>`);
+    };
+    // Native equation: a text box whose paragraph carries an OMML (a14:m / m:oMathPara) object,
+    // so PowerPoint treats it as a real editable formula rather than plain text.
+    const addMath = (name, expr, x, y, sz, color, bold, align) => {
+      const id = spId++;
+      const visLen = String(expr).replace(/\\[a-zA-Z]+|[{}^_\s]/g, "").length || 4;
+      const tw = Math.max(24, visLen * sz * 0.58);
+      const center = align === "middle" || align === "center";
+      const bx = center ? x - tw : (align === "end" ? x - tw * 2 : x);
+      const bw = center ? tw * 2 : tw * 1.2;
+      const jc = center ? "centerGroup" : (align === "end" ? "right" : "left");
+      const omath = latexToOmml(expr, { sz, color: hex6(color), bold: !!bold });
+      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(bx)}" y="${emu(y - sz * 1.25)}"/><a:ext cx="${Math.max(1000, emu(bw))}" cy="${emu(sz * 2.5)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="${center ? "ctr" : align === "end" ? "r" : "l"}"/><a14:m><m:oMathPara><m:oMathParaPr><m:jc m:val="${jc}"/></m:oMathParaPr><m:oMath>${omath}</m:oMath></m:oMathPara></a14:m><a:endParaRPr lang="en-US" sz="${Math.round(sz * 75)}"/></a:p></p:txBody></p:sp>`);
+    };
+    const addPoly = (name, pts, fill, stroke, sw, closePath = true) => {
+      if (!pts || pts.length < 2) return;
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const minX = Math.min(...xs), minY = Math.min(...ys);
+      const pw = Math.max(1, Math.max(...xs) - minX), ph = Math.max(1, Math.max(...ys) - minY);
+      const id = spId++;
+      const fillXml = (!closePath || !fill || fill === "none") ? `<a:noFill/>` : `<a:solidFill><a:srgbClr val="${hex6(fill)}"/></a:solidFill>`;
+      const lnXml = (!stroke || stroke === "none") ? `<a:ln><a:noFill/></a:ln>` : `<a:ln w="${Math.round(num(sw, 1.2) * 12700)}"><a:solidFill><a:srgbClr val="${hex6(stroke)}"/></a:solidFill></a:ln>`;
+      const pathCmds = pts.map((p, idx) => {
+        const px = Math.round(((p[0] - minX) / pw) * 10000);
+        const py = Math.round(((p[1] - minY) / ph) * 10000);
+        return idx === 0 ? `<a:moveTo><a:pt x="${px}" y="${py}"/></a:moveTo>` : `<a:lnTo><a:pt x="${px}" y="${py}"/></a:lnTo>`;
+      }).join("") + (closePath ? `<a:close/>` : ``);
+      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(minX)}" y="${emu(minY)}"/><a:ext cx="${Math.max(1000, emu(pw))}" cy="${Math.max(1000, emu(ph))}"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="10000" b="10000"/><a:pathLst><a:path w="10000" h="10000">${pathCmds}</a:path></a:pathLst></a:custGeom>${fillXml}${lnXml}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`);
+    };
+    const addLine = (name, x1, y1, x2, y2, stroke, sw, arrowEnd, dash) => {
+      const id = spId++;
+      const lx = Math.min(x1, x2), ly = Math.min(y1, y2);
+      const lw = Math.max(1000, emu(Math.abs(x2 - x1))), lh = Math.max(1000, emu(Math.abs(y2 - y1)));
+      const flipH = x2 < x1 ? ' flipH="1"' : '';
+      const flipV = y2 < y1 ? ' flipV="1"' : '';
+      const tailXml = arrowEnd ? '<a:tailEnd type="triangle" w="med" len="med"/>' : '';
+      shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${flipH}${flipV}><a:off x="${emu(lx)}" y="${emu(ly)}"/><a:ext cx="${lw}" cy="${lh}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${Math.round(num(sw, 1.3) * 12700)}"><a:solidFill><a:srgbClr val="${hex6(stroke)}"/></a:solidFill>${lnDashXml(dash)}${tailXml}</a:ln></p:spPr></p:cxnSp>`);
+    };
+
+    doc.items.forEach(it => {
+      const a = it.attrs;
+      if (it.type === "rect" || it.type === "zone" || it.type === "banner") {
+        const dash = a.dash || (it.type === "zone" ? "6,4" : "");
+        addBox(it.id || it.type, num(a.x), num(a.y), num(a.w, 80), num(a.h, 40), a.fill || "#ffffff", a.stroke || "#111827", a.sw, num(a.rx, 0) > 2 ? "roundRect" : "rect", a.label, a.label_color || "#111827", a.label_size || 12, parseWeight(a.weight, "700") >= "600", dash);
+      } else if (it.type === "circle" || it.type === "dot") {
+        const r = num(a.r, 12);
+        addBox(it.id || it.type, num(a.cx) - r, num(a.cy) - r, r * 2, r * 2, a.fill || "#93c5fd", a.stroke || "#111827", a.sw, "ellipse", a.label, a.label_color || "#111827", a.label_size || 12, true);
+      } else if (it.type === "ellipse") {
+        const rx = num(a.rx, 30), ry = num(a.ry, 20);
+        addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, a.fill || "#e0e7ff", a.stroke || "#6366f1", a.sw, "ellipse", "", "#111827", 11, false);
+      } else if (it.type === "math") {
+        const sz = num(a.size, 12.5);
+        addMath(it.id || "math", a.expr || "", num(a.x), num(a.y), sz, a.color || theme.ink, parseWeight(a.weight, "400") >= "600", a.align);
+      } else if (it.type === "text") {
+        const txt = String(a.text || "");
+        const sz = num(a.size, 12.5), tw = Math.max(40, txt.length * sz * 0.62);
+        const ax = a.align === "middle" ? num(a.x) - tw / 2 : a.align === "end" ? num(a.x) - tw : num(a.x);
+        addBox(it.id || it.type, ax, num(a.y) - sz * 0.9, tw, sz * 1.6, "none", "none", 0, "rect", txt, a.color || theme.ink, sz, parseWeight(a.weight, "400") >= "600");
+      } else if (it.type === "slab") {
+        const x = num(a.x), y = num(a.y), sw = num(a.w, 28), sh = num(a.h, 88);
+        const tilt = Math.max(0, Math.min(0.55, num(a.tilt, 0.22)));
+        const dx = num(a.dx, 14), dy = sh * tilt;
+        const cTop = a.top || "#dbeafe", cSide = a.side || "#93c5fd", cFront = a.fill || "#bfdbfe", st = a.stroke || "#1e3a8a";
+        addPoly(`${it.id || "slab"}_top`, [[x, y], [x + dx, y - dy * 0.35], [x + dx + sw, y - dy * 0.35], [x + sw, y]], cTop, st, a.sw || 0.9, true);
+        addPoly(`${it.id || "slab"}_side`, [[x + sw, y], [x + dx + sw, y - dy * 0.35], [x + dx + sw, y + sh - dy * 0.35], [x + sw, y + sh]], cSide, st, a.sw || 0.9, true);
+        addBox(`${it.id || "slab"}_front`, x, y, sw, sh, cFront, st, a.sw || 1.0, "rect", a.label || "", "#111827", 9, false);
+      } else if (it.type === "vec") {
+        const x = num(a.x), y = num(a.y), n = Math.max(1, Math.round(num(a.n, 4)));
+        const dir = a.dir === "v" ? "v" : "h";
+        const cw = num(a.cw, dir === "v" ? 18 : 20), ch = num(a.ch, dir === "v" ? 18 : 20);
+        const cols = String(a.colors || a.palette || "#dbeafe,#93c5fd,#60a5fa,#3b82f6").split(",");
+        for (let k = 0; k < n; k++) {
+          const cx = dir === "v" ? x : x + k * cw;
+          const cy = dir === "v" ? y + k * ch : y;
+          addBox(`${it.id || "vec"}_${k}`, cx, cy, cw, ch, cols[k % cols.length].trim(), a.stroke || "#1e293b", a.sw || 0.85, "rect", "", "#111827", 8, false);
+        }
+      } else if (it.type === "poly" && a.pts) {
+        const pts = String(a.pts).trim().split(/\s+/).map(pair => pair.split(",").map(Number)).filter(p => p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+        addPoly(it.id || "poly", pts, a.fill || "#e0e7ff", a.stroke || "#111827", a.sw || 1.1, true);
+      } else if (it.type === "star") {
+        const cx = num(a.cx), cy = num(a.cy), rOut = num(a.r, 12), rIn = rOut * 0.44, nPts = Math.max(4, Math.round(num(a.points, 5)));
+        const pts = [];
+        for (let k = 0; k < nPts * 2; k++) {
+          const ang = -Math.PI / 2 + (k * Math.PI) / nPts;
+          const rr = k % 2 === 0 ? rOut : rIn;
+          pts.push([cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr]);
+        }
+        addPoly(it.id || "star", pts, a.fill || "#fef08a", a.stroke || "#92400e", a.sw || 1.1, true);
+      } else if (it.type === "bars") {
+        const x = num(a.x), y = num(a.y), bw = num(a.w, 160), bh = num(a.h, 100);
+        const vals = String(a.values || "40,70,55,90").split(",").map(Number).filter(Number.isFinite);
+        const maxV = Math.max(1e-6, ...vals);
+        const cols = String(a.colors || a.fill || "#3b82f6").split(",");
+        addLine(`${it.id || "bars"}_ax`, x, y + bh, x + bw, y + bh, "#64748b", 1.0, false);
+        addLine(`${it.id || "bars"}_ay`, x, y, x, y + bh, "#64748b", 1.0, false);
+        const slot = bw / Math.max(1, vals.length), barW = slot * 0.62;
+        vals.forEach((v, k) => {
+          const vh = (v / maxV) * (bh - 6);
+          addBox(`${it.id || "bar"}_${k}`, x + k * slot + (slot - barW) / 2, y + bh - vh, barW, vh, cols[k % cols.length].trim(), "#334155", 0.5, "rect", "", "#111827", 8, false);
+        });
+      } else if (it.type === "curve") {
+        const x = num(a.x), y = num(a.y), cw = num(a.w, 160), ch = num(a.h, 100);
+        const vals = String(a.values || "10,30,25,65,80").split(",").map(Number).filter(Number.isFinite);
+        if (vals.length >= 2) {
+          const maxV = Math.max(...vals), minV = Math.min(...vals), span = Math.max(1e-6, maxV - minV);
+          const pts = vals.map((v, k) => [x + (k / (vals.length - 1)) * cw, y + ch - ((v - minV) / span) * (ch - 8) - 4]);
+          addLine(`${it.id || "curve"}_ax`, x, y + ch, x + cw, y + ch, "#64748b", 0.9, false);
+          addPoly(`${it.id || "curve"}_ln`, pts, "none", a.stroke || a.color || "#2563eb", a.sw || 1.8, false);
+        }
+      } else if (it.type === "boxplot") {
+        const x = num(a.x), y = num(a.y), bw = num(a.w, 220), bh = num(a.h, 130);
+        const rawGroups = String(a.data || "0.62,0.68,0.72,0.78,0.84;0.70,0.75,0.81,0.86,0.92").split(";").map(g => g.split(",").map(Number).filter(Number.isFinite).sort((p, q) => p - q)).filter(g => g.length >= 3);
+        if (rawGroups.length) {
+          const cols = String(a.colors || "#64748b,#2563eb").split(",");
+          const allV = rawGroups.flat(), vMin = Math.min(...allV), vMax = Math.max(...allV);
+          const padV = Math.max(1e-4, (vMax - vMin) * 0.14), yLo = vMin - padV, yHi = vMax + padV, span = yHi - yLo;
+          const ox = x + 32, oy = y + bh - 22, pw = bw - 42, ph = bh - 32;
+          const mapY = (val) => oy - ((val - yLo) / span) * ph;
+          const quantile = (arr, q) => {
+            const pos = (arr.length - 1) * q, base = Math.floor(pos), rest = pos - base;
+            return arr[base + 1] !== undefined ? arr[base] + rest * (arr[base + 1] - arr[base]) : arr[base];
+          };
+          addLine(`${it.id || "bp"}_ay`, ox, y + 8, ox, oy, "#334155", 1.1, false);
+          addLine(`${it.id || "bp"}_ax`, ox, oy, ox + pw, oy, "#334155", 1.1, false);
+          const slot = pw / rawGroups.length, boxW = Math.min(36, slot * 0.52);
+          rawGroups.forEach((arr, idx) => {
+            const cx = ox + slot * (idx + 0.5);
+            const q1 = quantile(arr, 0.25), med = quantile(arr, 0.5), q3 = quantile(arr, 0.75);
+            const col = cols[idx % cols.length].trim();
+            addLine(`${it.id || "bp"}_w_${idx}`, cx, mapY(arr[arr.length - 1]), cx, mapY(arr[0]), col, 1.1, false);
+            addBox(`${it.id || "bp"}_box_${idx}`, cx - boxW / 2, mapY(q3), boxW, Math.max(2, mapY(q1) - mapY(q3)), "#eff6ff", col, 1.2, "rect", "", "#111827", 8, false);
+            addLine(`${it.id || "bp"}_med_${idx}`, cx - boxW / 2, mapY(med), cx + boxW / 2, mapY(med), col, 2.0, false);
+          });
+        }
+      } else if (it.type === "bubble") {
+        addBox(it.id || "bubble", num(a.x), num(a.y), num(a.w, 260), num(a.h, 54), a.fill || "#ffffff", a.stroke || "#0284c7", a.sw || 2.0, "roundRect", a.label || a.text || "", a.label_color || "#111827", a.label_size || a.size || 12, false, a.dash || "");
+      } else if (it.type === "timeline") {
+        const x = num(a.x), y = num(a.y), tw = num(a.w, 420), barH = num(a.bar_h, 14);
+        const rawSegs = String(a.segments || "2022-5|Apply|#fb923c;2024-1|Approve|#fde68a;2024-3|Deposit|#86efac").split(";").map(g => g.trim()).filter(Boolean);
+        const segW = tw / Math.max(1, rawSegs.length);
+        rawSegs.forEach((seg, idx) => {
+          const parts = seg.split("|");
+          addBox(`${it.id || "tl"}_${idx}`, x + idx * segW, y, segW, barH, (parts[2] || "#93c5fd").trim(), "none", 0, "rect", "", "#111827", 8, false);
+          if (parts[0]) addBox(`${it.id || "tl"}_d_${idx}`, x + idx * segW, y + barH + 4, segW, 14, "none", "none", 0, "rect", parts[0].trim(), "#111827", 9.5, true);
+        });
+        addLine(`${it.id || "tl"}_ax`, x, y + barH + 22, x + tw + 10, y + barH + 22, a.color || "#111827", 1.4, true);
+      } else if (it.type === "op") {
+        const rx = num(a.rx, num(a.r, 13)), ry = num(a.ry, num(a.r, 13));
+        addBox(it.id || "op", num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, a.fill || "#ffffff", a.stroke || "#111827", a.sw || 1.4, "ellipse", a.sym || a.label || "+", a.color || "#111827", a.size || 13, true);
+      } else if (it.type === "wave") {
+        const x = num(a.x), y = num(a.y), ww = num(a.w, 64), wh = num(a.h, 36);
+        if (waveFramed(a)) addBox(it.id || "wave", x, y, ww, wh, a.fill || "#f8fafc", a.stroke || "#64748b", num(a.sw, 1.3), num(a.rx, 8) > 2 ? "roundRect" : "rect", "", "#111827", 9, false);
+        addPoly(`${it.id || "wave"}_sin`, wavePoints(a, x, y, ww, wh), "none", a.color || "#16a34a", num(a.wave_sw, num(a.lw, 2.0)), false);
+        if (a.label) addBox(`${it.id || "wave"}_label`, x, y + wh + 2, ww, 14, "none", "none", 0, "rect", a.label, a.label_color || theme.ink, num(a.label_size, 10), false);
+      } else if (it.type === "vec_col") {
+        const x = num(a.x), y = num(a.y), n = Math.max(2, Math.round(num(a.n, 5))), r = num(a.r, 5.5), gap = num(a.gap, 14);
+        const h = (n - 1) * gap + r * 2 + 8, w = r * 2 + 8;
+        addBox(it.id || "vcol", x - w / 2, y, w, h, "#f8fafc", a.stroke || "#1e293b", 1.1, "roundRect", "", "#111827", 8, false);
+        for (let k = 0; k < n; k++) addBox(`${it.id || "vcol"}_${k}`, x - r, y + 4 + k * gap, r * 2, r * 2, a.fill || "#4ade80", a.stroke || "#1e293b", 0.8, "ellipse", "", "#111827", 7, false);
+      } else if (it.type === "hop_graph") {
+        const cx = num(a.cx, 120), cy = num(a.cy, 120), rings = Math.max(1, Math.round(num(a.rings, 2))), rStep = num(a.r_step, 40), nr = num(a.node_r, 8.5);
+        for (let ri = rings; ri >= 1; ri--) addBox(`${it.id || "hg"}_r${ri}`, cx - ri * rStep, cy - ri * rStep, ri * rStep * 2, ri * rStep * 2, "none", "#94a3b8", 0.8, "ellipse", "", "#111827", 8, false, "3,2.5");
+        addBox(`${it.id || "hg"}_c`, cx - nr, cy - nr, nr * 2, nr * 2, "#fda4af", "#1e293b", 1.1, "ellipse", a.center_label || "", "#1d4ed8", 9, true);
+      } else if (it.type === "module") {
+        addBox(it.id || "module", num(a.x), num(a.y), num(a.w, 220), num(a.h, 120), a.fill || "#f8fafc", a.stroke || "#2563eb", 1.4, "roundRect", a.label || a.kind || "Module", a.stroke || "#2563eb", 11, true);
+      } else if (it.type === "box3d") {
+        addBox(it.id || "box3d", num(a.x), num(a.y), num(a.w, 160), num(a.h, 46), a.fill || "#dbeafe", a.stroke || "#1f2937", 1.3, "rect", a.label || "", a.label_color || "#0f172a", a.label_size || 11.5, true);
+      } else if (it.type === "radar") {
+        const cx = num(a.cx), cy = num(a.cy), r = num(a.r, 56);
+        const labels = String(a.labels || "A,B,C,D,E").split(",");
+        const vals = String(a.values || "0.8,0.6,0.9,0.7,0.85").split(",").map(Number).filter(Number.isFinite);
+        const n = Math.max(3, labels.length);
+        const ringPts = [];
+        for (let k = 0; k < n; k++) {
+          const ang = -Math.PI / 2 + (k * 2 * Math.PI) / n;
+          ringPts.push([cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]);
+          addLine(`${it.id || "radar"}_sp_${k}`, cx, cy, ringPts[k][0], ringPts[k][1], "#cbd5e1", 0.7, false);
+        }
+        addPoly(`${it.id || "radar"}_grid`, ringPts, "none", "#94a3b8", 0.9, true);
+        if (vals.length) {
+          const dataPts = [];
+          for (let k = 0; k < n; k++) {
+            const ang = -Math.PI / 2 + (k * 2 * Math.PI) / n;
+            const rr = r * Math.max(0, Math.min(1, vals[k % vals.length] || 0));
+            dataPts.push([cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr]);
+          }
+          addPoly(`${it.id || "radar"}_data`, dataPts, a.fill || "#dbeafe", a.stroke || "#2563eb", 1.5, true);
+        }
+      }
+    });
+    const centerOf = (it) => {
+      if (!it) return null;
+      const a = it.attrs;
+      if (it.type === "circle" || it.type === "dot" || it.type === "ellipse" || it.type === "star" || it.type === "radar" || it.type === "op" || it.type === "hop_graph") return { x: num(a.cx), y: num(a.cy) };
+      return { x: num(a.x) + num(a.w, 80) / 2, y: num(a.y) + num(a.h, 40) / 2 };
+    };
+    (doc.edges || []).forEach((e, idx) => {
+      const p1 = centerOf(doc.byId.get(e.from)), p2 = centerOf(doc.byId.get(e.to));
+      if (p1 && p2) addLine(`edge_${e.from}_${e.to}_${idx}`, p1.x, p1.y, p2.x, p2.y, e.attrs.color || "#334155", e.attrs.sw || 1.3, e.attrs.arrow !== "none", e.attrs.dash);
+    });
+    doc.items.forEach((it, idx) => {
+      if (it.type !== "path" || !it.attrs.d) return;
+      const nums = [...String(it.attrs.d).matchAll(/[ML]\s*(-?[\d.]+)[,\s]+(-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
+      for (let k = 0; k < nums.length - 1; k++) {
+        addLine(`path_${idx}_${k}`, nums[k][0], nums[k][1], nums[k+1][0], nums[k+1][1], it.attrs.stroke || "#334155", it.attrs.sw || 1.25, (it.attrs.arrow === "end" && k === nums.length - 2), it.attrs.dash);
+      }
+    });
+    const cxEmu = emu(w), cyEmu = emu(h);
+    const hdr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`;
+    const nsA = `xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"`;
+    const slideXml = hdr + `<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${shapes.join("")}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+    // A valid OOXML presentation must reference a slide master, a layout and a theme;
+    // without them PowerPoint/WPS rejects the package ("文档打开失败" / error 13010).
+    const themeXml = hdr + `<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Semagram"><a:themeElements><a:clrScheme name="Semagram"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F497D"/></a:dk2><a:lt2><a:srgbClr val="EEECE1"/></a:lt2><a:accent1><a:srgbClr val="4F81BD"/></a:accent1><a:accent2><a:srgbClr val="C0504D"/></a:accent2><a:accent3><a:srgbClr val="9BBB59"/></a:accent3><a:accent4><a:srgbClr val="8064A2"/></a:accent4><a:accent5><a:srgbClr val="4BACC6"/></a:accent5><a:accent6><a:srgbClr val="F79646"/></a:accent6><a:hlink><a:srgbClr val="0000FF"/></a:hlink><a:folHlink><a:srgbClr val="800080"/></a:folHlink></a:clrScheme><a:fontScheme name="Semagram"><a:majorFont><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/><a:cs typeface="${latinFont}"/><a:font script="Hans" typeface="${eaFont}"/></a:majorFont><a:minorFont><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/><a:cs typeface="${latinFont}"/><a:font script="Hans" typeface="${eaFont}"/></a:minorFont></a:fontScheme><a:fmtScheme name="Semagram"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
+    const masterXml = hdr + `<p:sldMaster ${nsA}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr algn="l"><a:defRPr sz="4400"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr algn="l"><a:defRPr sz="1800"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/></a:defRPr></a:lvl1pPr></p:bodyStyle><p:otherStyle><a:lvl1pPr algn="l"><a:defRPr sz="1800"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/></a:defRPr></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>`;
+    const layoutXml = hdr + `<p:sldLayout ${nsA} type="blank" preserve="1"><p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+    const presPropsXml = hdr + `<p:presentationPr ${nsA}/>`;
+    const viewPropsXml = hdr + `<p:viewPr ${nsA} lastView="sldThumbnailView"><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:slideViewPr><p:cSldViewPr snapToGrid="0" snapToObjects="1"><p:cViewPr varScale="1"><p:scale><a:sx n="100" d="100"/><a:sy n="100" d="100"/></p:scale><p:origin x="0" y="0"/></p:cViewPr><p:guideLst/></p:cSldViewPr></p:slideViewPr><p:notesTextViewPr><p:cViewPr><p:scale><a:sx n="100" d="100"/><a:sy n="100" d="100"/></p:scale><p:origin x="0" y="0"/></p:cViewPr></p:notesTextViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`;
+    const tableStylesXml = hdr + `<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`;
+    const files = [
+      { name: "[Content_Types].xml", data: hdr + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/></Types>` },
+      { name: "_rels/.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>` },
+      { name: "ppt/presentation.xml", data: hdr + `<p:presentation ${nsA}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst><p:sldSz cx="${cxEmu}" cy="${cyEmu}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:defPPr><a:defRPr lang="en-US"/></a:defPPr><a:lvl1pPr marL="0" algn="l" defTabSz="457200" rtl="0" eaLnBrk="1" latinLnBrk="0" hangingPunct="1"><a:defRPr sz="1800" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/><a:cs typeface="${latinFont}"/></a:defRPr></a:lvl1pPr></p:defaultTextStyle></p:presentation>` },
+      { name: "ppt/_rels/presentation.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps" Target="presProps.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/viewProps" Target="viewProps.xml"/><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/><Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/tableStyles" Target="tableStyles.xml"/></Relationships>` },
+      { name: "ppt/slides/slide1.xml", data: slideXml },
+      { name: "ppt/slides/_rels/slide1.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>` },
+      { name: "ppt/slideMasters/slideMaster1.xml", data: masterXml },
+      { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>` },
+      { name: "ppt/slideLayouts/slideLayout1.xml", data: layoutXml },
+      { name: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", data: hdr + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>` },
+      { name: "ppt/theme/theme1.xml", data: themeXml },
+      { name: "ppt/presProps.xml", data: presPropsXml },
+      { name: "ppt/viewProps.xml", data: viewPropsXml },
+      { name: "ppt/tableStyles.xml", data: tableStylesXml }
+    ];
+    return { bytes: makeZip(files), shapeCount: shapes.length, fonts: { latin: latinFont, eastAsia: eaFont } };
+  }
+  function makeZip(files) {
+    const enc = new TextEncoder(), locals = [], centrals = [];
+    let offset = 0;
+    const u16 = (v) => [v & 255, (v >>> 8) & 255];
+    const u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    for (const f of files) {
+      const name = enc.encode(f.name);
+      const data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+      const crc = crc32(data), len = data.length;
+      const lh = new Uint8Array([0x50,0x4b,0x03,0x04,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(len),...u32(len),...u16(name.length),0,0]);
+      locals.push(lh, name, data);
+      const ch = new Uint8Array([0x50,0x4b,0x01,0x02,20,0,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(len),...u32(len),...u16(name.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(offset)]);
+      centrals.push(ch, name);
+      offset += lh.length + name.length + len;
+    }
+    const cdSize = centrals.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array([0x50,0x4b,0x05,0x06,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cdSize),...u32(offset),0,0]);
+    return new Blob([...locals, ...centrals, eocd], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+  }
+  document.getElementById("btnPptx").addEventListener("click", () => {
+    if (!lastRes) return;
+    try {
+      const out = buildNativePptx(dslEl.value, { theme: themeEl.value });
+      dl(URL.createObjectURL(out.bytes), "semagram_editable.pptx");
+      showToast(`已导出原生矢量 PPTX（${out.shapeCount} 个可编辑对象）`);
+    } catch (err) {
+      showToast("PPTX 导出失败：" + err.message);
+    }
+  });
+
+  document.getElementById("btnPng").addEventListener("click", () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = lastRes.canvas.w * 2; c.height = lastRes.canvas.h * 2;
+      const ctx = c.getContext("2d"); ctx.scale(2, 2); ctx.drawImage(img, 0, 0); dl(c.toDataURL("image/png"), "semagram_figure@2x.png"); showToast("已导出 2× PNG 高清图");
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lastRes.svg);
+  });
+
+  // Direct Canvas Node Dragging (writes x/y or cx/cy straight back into DSL!) + Pan/Zoom
+  let panDrag = false, nodeDrag = null, sx = 0, sy = 0;
+  wrapEl.addEventListener("wheel", (e) => { e.preventDefault(); zoom = Math.max(0.25, Math.min(3.5, zoom * (e.deltaY < 0 ? 1.1 : 0.91))); applyTransform(); }, { passive: false });
+  wrapEl.addEventListener("pointerdown", (e) => {
+    const g = e.target.closest("[data-id]");
+    if (g && lastRes) {
+      const id = g.getAttribute("data-id"), item = lastRes.doc.byId.get(id);
+      if (item && item.type !== "banner" && item.type !== "zone") {
+        const svgEl = vpEl.querySelector("svg"), rect = svgEl.getBoundingClientRect();
+        nodeDrag = { id, item, scaleX: lastRes.canvas.w / rect.width, scaleY: lastRes.canvas.h / rect.height, ox: e.clientX, oy: e.clientY, startX: num(item.attrs.x !== undefined ? item.attrs.x : item.attrs.cx), startY: num(item.attrs.y !== undefined ? item.attrs.y : item.attrs.cy), isCenter: item.attrs.cx !== undefined };
+        return;
+      }
+    }
+    panDrag = true; sx = e.clientX - panX; sy = e.clientY - panY; wrapEl.classList.add("dragging");
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (nodeDrag) {
+      const nx = Math.round(nodeDrag.startX + (e.clientX - nodeDrag.ox) * nodeDrag.scaleX);
+      const ny = Math.round(nodeDrag.startY + (e.clientY - nodeDrag.oy) * nodeDrag.scaleY);
+      const kx = nodeDrag.isCenter ? "cx" : "x", ky = nodeDrag.isCenter ? "cy" : "y";
+      const lines = dslEl.value.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        if (new RegExp(`\\bid=${nodeDrag.id}\\b`).test(lines[i])) {
+          lines[i] = lines[i].replace(new RegExp(`\\b${kx}=\\S+`), `${kx}=${nx}`).replace(new RegExp(`\\b${ky}=\\S+`), `${ky}=${ny}`);
+          break;
+        }
+      }
+      dslEl.value = lines.join("\n"); render(false); return;
+    }
+    if (!panDrag) return;
+    panX = e.clientX - sx; panY = e.clientY - sy; applyTransform();
+  });
+  window.addEventListener("pointerup", () => { if (nodeDrag) { pushHist(dslEl.value); nodeDrag = null; } panDrag = false; wrapEl.classList.remove("dragging"); });
+
+  // Headless Plugin API
+  function parseCSVRows(text) {
+    return text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"))
+      .map(l => l.split(/[,\t]+/).map(v => v.trim()))
+      .filter(cols => cols.length >= 2 && Number.isFinite(Number(cols[0])) && Number.isFinite(Number(cols[1])))
+      .map(cols => [Number(cols[0]), Number(cols[1]), cols.length >= 3 ? Number(cols[2]) || 0 : 0]);
+  }
+  const btnDataEl = document.getElementById("btnData");
+  const dataFileEl = document.getElementById("dataFile");
+  if (btnDataEl && dataFileEl) {
+    btnDataEl.addEventListener("click", () => dataFileEl.click());
+    dataFileEl.addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const key = f.name.replace(/\.(csv|json)$/i, "").replace(/[^a-zA-Z0-9_]/g, "_") || "dataset";
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const raw = String(reader.result || "");
+          const rows = f.name.toLowerCase().endsWith(".json") ? JSON.parse(raw) : parseCSVRows(raw);
+          if (Array.isArray(rows) && rows.length) {
+            _datasets[key] = rows;
+            const z = document.getElementById("zoomLabel");
+            showToast(`已导入数据 ${key}（${rows.length} 点）`);
+            render(true);
+          }
+        } catch (err) {
+          const z = document.getElementById("zoomLabel");
+          if (z) z.textContent = `数据解析失败: ${err.message}`;
+        }
+      };
+      reader.readAsText(f);
+      dataFileEl.value = "";
+    });
+  }
+
+  // Registry is bundled by build.mjs and shared by browser and CLI.
+  const bundledRegistry = /* __SEMAGRAM_REGISTRY__ */ {};
+  for (const [name, spec] of Object.entries(bundledRegistry.installed || {})) {
+    _customPrimitives[name] = (attrs) => {
+      const x = num(attrs.x), y = num(attrs.y), w = num(attrs.w, spec.default?.w || 60), h = num(attrs.h, spec.default?.h || 40);
+      const dw = spec.default?.w || 60, dh = spec.default?.h || 40;
+      const color = esc(attrs.color || spec.default?.color || "#2563eb");
+      const svg = String(spec.svg_template || "")
+        .replace(/\{x\+([\d.]+)\}/g, (_, d) => String(Number(d)))
+        .replace(/\{y\+([\d.]+)\}/g, (_, d) => String(Number(d)))
+        .replace(/\{x\}/g, "0").replace(/\{y\}/g, "0")
+        .replace(/\{w\}/g, String(dw)).replace(/\{h\}/g, String(dh)).replace(/\{color\}/g, color);
+      return `<g transform="translate(${x} ${y}) scale(${w/dw} ${h/dh})">${svg}</g>`;
+    };
+  }
+  window.Semagram = {
+    version: "__SEMAGRAM_VERSION__",
+    exportNativePptx: typeof buildNativePptx === "function" ? buildNativePptx : null,
+    mathToOmml: latexToOmml,
+    parse: parseDSL,
+    compile,
+    lint: (code) => { const d = parseDSL(code); solveConstraints(d); return [...d.errors, ...runLint(d)]; },
+    registerPrimitive: (name, fn) => { _customPrimitives[name] = fn; },
+    registerTheme: (name, palette) => { THEMES[name] = { ...THEMES.original, ...palette }; },
+    registerData: (name, rows) => { _datasets[name] = rows; },
+    datasets: _datasets,
+    detailLevels: ['low', 'medium', 'high', 'ultra'],
+    rsi: { primitives: _customPrimitives, register: (name, fn) => { _customPrimitives[name] = fn; } },
+    presets: PRESETS,
+    themes: THEMES
+  };
+
+  dslEl.value = PRESETS.mer_tkgr;
+  render(true);
+  fitView();
+})();

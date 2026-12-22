@@ -1,0 +1,38 @@
+# Semagram v7.0 — 自动排版 (row/col) + Radar 雷达图 + 工程图标演示
+canvas w=960 h=340 bg=#ffffff
+
+text x=480 y=32 size=16 weight=bold font=sans align=middle color=#0f172a text="Auto-Layout Pipeline & Quantitative Radar (v7.0)"
+
+# Left-to-Right pipeline using declarative row container (ZERO manual x/y per node!)
+row x=48 y=68 gap=28 align=center
+  rect id=al_in w=126 h=54 rx=8 fill=#eff6ff stroke=#2f62b5 sw=1.4 label="Raw Events" label_size=12.5 label_color=#1e3a8a font=sans weight=bold
+  rect id=al_enc w=136 h=54 rx=8 fill=#dcfce7 stroke=#4f8130 sw=1.4 label="Semantic + Mem" label_size=12.5 label_color=#14532d font=sans weight=bold
+  rect id=al_ret w=136 h=54 rx=8 fill=#ffedd5 stroke=#b45309 sw=1.4 label="Dual Retrieval" label_size=12.5 label_color=#78350f font=sans weight=bold
+  rect id=al_out w=116 h=54 rx=8 fill=#1e293b stroke=#0f172a sw=1.4 label="Rankings" label_size=12.5 label_color=#ffffff font=sans weight=bold
+end
+edge al_in -> al_enc color=#2f62b5 sw=1.6
+edge al_enc -> al_ret color=#4f8130 sw=1.6
+edge al_ret -> al_out color=#b45309 sw=1.6
+
+# Engineering Stack using declarative col container
+text x=132 y=168 size=12.5 weight=bold font=sans align=middle color=#334155 text="System Modules (col)"
+col x=66 y=184 gap=12
+  rect id=sys_db w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label="Event Store" label_size=11.8 font=sans weight=bold
+  rect id=sys_gpu w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label="GPU Worker" label_size=11.8 font=sans weight=bold
+  rect id=sys_clk w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label="Time Mask" label_size=11.8 font=sans weight=bold
+end
+
+# Icons strip
+icon name=db cx=240 cy=201 r=14 color=#2f62b5
+icon name=gpu cx=240 cy=247 r=14 color=#4f8130
+icon name=clock cx=240 cy=293 r=14 color=#b45309
+icon name=lock cx=292 cy=247 r=14 color=#b91c1c
+
+# Publication Radar Chart (figures4papers style)
+text x=730 y=156 size=12.8 weight=bold font=sans align=middle color=#0f172a text="MER-TKGR vs. Backbone"
+radar cx=730 cy=244 r=64 axes="MRR,H@1,H@3,H@10,Unk" series="0.86,0.78,0.88,0.92,0.84|#2f62b5;0.60,0.52,0.62,0.70,0.58|#94a3b8"
+
+rect x=350 y=200 w=210 h=96 rx=10 fill=#f8fafc stroke=#cbd5e1 sw=1.1
+text x=455 y=228 size=12 weight=bold font=sans align=middle color=#0f172a text="v7.0 New Capabilities"
+text x=455 y=252 size=11.8 font=sans align=middle color=#334155 text="row / col Auto-Layout"
+text x=455 y=274 size=11.8 font=sans align=middle color=#334155 text="Native Editable PPTX"

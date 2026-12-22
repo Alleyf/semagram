@@ -1,0 +1,243 @@
+{
+  "scope": "Legacy SVG to Scene to SVG, Inkscape 96 dpi, no alignment. Not independent paper reconstruction.",
+  "total": 32,
+  "passed": 19,
+  "cases": [
+    {
+      "sample": "adatkg_arch.medium.svg",
+      "pass": true,
+      "nodes": 168,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999900305996,
+      "mae": 1.0863884369882726e-07
+    },
+    {
+      "sample": "adatkg_mech.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "adatkg_ultra.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "aivec_architecture.medium.svg",
+      "pass": true,
+      "nodes": 343,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_cost_comparison.medium.svg",
+      "pass": true,
+      "nodes": 75,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "aivec_hero_banner.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "autolayout_demo.medium.svg",
+      "pass": true,
+      "nodes": 75,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "dag_boxplot_demo.medium.svg",
+      "pass": true,
+      "nodes": 56,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "detail_levels_demo.medium.svg",
+      "pass": true,
+      "nodes": 89,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "five_types_showcase.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "gallery_blip2.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "gallery_dpo.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "gallery_hugginggpt.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "hybrid_ultra_showcase.medium.svg",
+      "pass": true,
+      "nodes": 180,
+      "images": 2,
+      "edges": 0,
+      "ssim": 0.9999999940045878,
+      "mae": 3.9441065524670194e-08
+    },
+    {
+      "sample": "inspire_arch.medium.svg",
+      "pass": true,
+      "nodes": 122,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "inspire_mech.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "inspire_ultra.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "macro_tkg.medium.svg",
+      "pass": true,
+      "nodes": 50,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "mer_tkgr.medium.svg",
+      "pass": true,
+      "nodes": 384,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999989842167,
+      "mae": 2.193639225822608e-08
+    },
+    {
+      "sample": "nature_plot.medium.svg",
+      "pass": true,
+      "nodes": 95,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "semantic_zoom_demo.medium.svg",
+      "pass": true,
+      "nodes": 83,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999964970598,
+      "mae": 9.101784570475502e-08
+    },
+    {
+      "sample": "transfir_mech.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "transfir_ultra.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "transfir_v5.medium.svg",
+      "pass": true,
+      "nodes": 476,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "transformer_ultra.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    },
+    {
+      "sample": "transformer_v5.medium.svg",
+      "pass": true,
+      "nodes": 70,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica.medium.svg",
+      "pass": true,
+      "nodes": 206,
+      "images": 6,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "trustllm_exact_replica_opt.medium.svg",
+      "pass": true,
+      "nodes": 208,
+      "images": 8,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "tsne_case.medium.svg",
+      "pass": true,
+      "nodes": 5809,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "zrllm_arch.medium.svg",
+      "pass": true,
+      "nodes": 164,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9999999411121582,
+      "mae": 8.221317671086581e-08
+    },
+    {
+      "sample": "zrllm_mech.medium.svg",
+      "pass": true,
+      "nodes": 91,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "zrllm_ultra.medium.svg",
+      "pass": false,
+      "error": "Expected positive dimension\n"
+    }
+  ]
+}

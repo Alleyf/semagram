@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Frozen public gallery benchmark: download/lock separately; evaluate missing cases honestly.
+Requires Node 18+, Inkscape (for browser-like SVG rasterization), Pillow, numpy, scikit-image.
+"""
+import argparse, hashlib, json, pathlib, subprocess, tempfile, urllib.request, urllib.parse, io, sys, re
+import numpy as np
+from PIL import Image, ImageOps, ImageChops
+from skimage.metrics import structural_similarity
+from xml.etree import ElementTree as ET
+ROOT=pathlib.Path(__file__).resolve().parents[1]; BASE=ROOT/'benchmark'; MANIFEST=BASE/'manifest.json'; LIMIT=15_000_000; IMAGE_PIXELS=20_000_000
+Image.MAX_IMAGE_PIXELS=IMAGE_PIXELS
+NS={'s':'http://www.w3.org/2000/svg'}
+def load():
+    m=json.loads(MANIFEST.read_text());ids=[x['id'] for x in m['cases']];assert len(ids)==len(set(ids));return m
+
+def local(p):
+    q=(BASE/p).resolve();q.relative_to(BASE.resolve());return q
+
+def sha(b):return hashlib.sha256(b).hexdigest()
+
+def check_image(b):
+    if len(b)>LIMIT:raise ValueError('reference byte limit')
+    with Image.open(io.BytesIO(b)) as im:
+        if im.width*im.height>IMAGE_PIXELS:raise ValueError('reference pixel limit')
+        if im.format not in {'WEBP','PNG','JPEG'}:raise ValueError('unsupported reference image')
+        im.verify()
+    with Image.open(io.BytesIO(b)) as im:return im.size,im.format
+
+def read_locks():
+    path=BASE/'reference-lock.json';return json.loads(path.read_text()) if path.exists() else {}
+
+def save_locks(locks):
+    p=BASE/'reference-lock.json';tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(locks,indent=2,sort_keys=True)+'\n');tmp.replace(p)
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        u=urllib.parse.urlparse(newurl)
+        if u.scheme!='https' or u.hostname!='r2.scifig.org':raise ValueError('unapproved redirect')
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+def fetch(c,locks):
+    p=local(c['reference_file']);p.parent.mkdir(exist_ok=True,parents=True)
+    u=urllib.parse.urlparse(c['reference_url']);
+    if u.scheme!='https' or u.hostname!='r2.scifig.org' or not u.path.startswith('/gallery/thumb/'):raise ValueError('unexpected reference source')
+    if p.exists():
+        data=p.read_bytes();sz,fmt=check_image(data)
+        if c['id'] not in locks:raise ValueError('unlocked existing reference; use --lock-local deliberately')
+        if locks[c['id']]['sha256']!=sha(data):raise ValueError('reference hash mismatch')
+        return 'already locked'
+    opener=urllib.request.build_opener(SafeRedirect());req=urllib.request.Request(c['reference_url'],headers={'User-Agent':'Semagram research benchmark/1.0'})
+    with opener.open(req,timeout=12) as res:data=res.read(LIMIT+1)
+    sz,fmt=check_image(data); digest=sha(data)
+    if c['id'] in locks and locks[c['id']]['sha256']!=digest:raise ValueError('remote reference changed; new revision required')
+    tmp=p.with_suffix('.tmp');tmp.write_bytes(data);tmp.replace(p)
+    locks[c['id']]={'sha256':digest,'size':list(sz),'format':fmt,'url':c['reference_url'],'provenance':'downloaded from gallery thumbnail URL'};save_locks(locks);return 'downloaded and locked'
+
+def lock_local(c,locks):
+    p=local(c['reference_file']);data=p.read_bytes();size,fmt=check_image(data);digest=sha(data)
+    if c['id'] in locks and locks[c['id']]['sha256']!=digest:raise ValueError('existing hash mismatch; create new benchmark revision')
+    locks[c['id']]={'sha256':digest,'size':list(size),'format':fmt,'url':c['reference_url'],'provenance':'operator-supplied local reference; source correspondence not automatically verified'};save_locks(locks)
+
+def white(im):
+    im=im.convert('RGBA');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);return bg.convert('RGB')
+
+def compile_candidate(c,out):
+    scene=local(c['candidate_file']);svg=out/'candidate.svg';png=out/'candidate_native.png';
+    args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if c['mode']=='vector' else [])
+    proc=subprocess.run(args,capture_output=True,text=True,timeout=60)
+    if proc.returncode:raise ValueError(proc.stderr[-4000:])
+    report=json.loads(proc.stderr);tree=ET.parse(svg);root=tree.getroot();
+    report['svg_counts']={tag:len(root.findall('.//s:'+tag,NS)) for tag in ['text','path','rect','ellipse','polygon','polyline','line','image','g']}
+    # Raster size cap applies to reference and candidate; use an explicit bounded render width.
+    dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,int(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)
+    if height<1 or width*height>IMAGE_PIXELS:raise ValueError('candidate render exceeds size limit')
+    size_arg=[f'--export-width={width}']+([f'--export-height={height}'] if c.get('render_height') else [])
+    # Inkscape on Windows occasionally crashes with an access violation; retry a failed rasterisation.
+    last=''
+    for _attempt in range(3):
+        try:
+            p=subprocess.run(['inkscape',str(svg),'--export-area-page']+size_arg+[f'--export-filename={png}'],capture_output=True,text=True,timeout=90)
+            if p.returncode==0 and png.exists():return png,report
+            last=p.stderr[-1000:]
+        except subprocess.TimeoutExpired:last='inkscape timeout'
+    raise ValueError('render failed after 3 attempts: '+last)
+
+def evaluate(c,m,locks,root):
+    row={'id':c['id'],'category':c['category'],'split':c['split'],'mode':c['mode'],'status':'not_run','pixel_gate':None,'human_review':'pending'};ref=local(c['reference_file']);candidate=local(c['candidate_file']);out=root/c['id'];out.mkdir(parents=True,exist_ok=True)
+    row['reference_present']=ref.is_file();row['candidate_present']=candidate.is_file();row['reference_locked']=False
+    if candidate.exists():
+        try:png,report=compile_candidate(c,out);row['compile']=report;row['compile_ok']=True
+        except Exception as e:row.update(status='compile_or_render_failed',compile_ok=False,error=str(e))
+    if not ref.exists():row['status']='missing_reference';return row
+    try:
+        data=ref.read_bytes();check_image(data);lock=locks.get(c['id']);
+        if not lock:row['status']='unlocked_reference';return row
+        if sha(data)!=lock['sha256']:row['status']='reference_hash_mismatch';return row
+        row['reference_locked']=True
+        if row.get('compile_ok') is False:return row
+        if not candidate.exists():row['status']='missing_candidate';return row
+        refim=white(Image.open(io.BytesIO(data)));native=white(Image.open(png));fit=ImageOps.pad(native,refim.size,method=Image.Resampling.LANCZOS,color='white',centering=(.5,.5))
+        x=np.asarray(refim,dtype=np.float32)/255;y=np.asarray(fit,dtype=np.float32)/255
+        a=np.min(x,axis=2)<.92;b=np.min(y,axis=2)<.92;union=np.logical_or(a,b).sum()
+        metrics={'ssim':float(structural_similarity(x,y,channel_axis=2,data_range=1.0)),'mae':float(np.abs(x-y).mean()),'foreground_iou':float(np.logical_and(a,b).sum()/union) if union else 1.0};row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
+        refim.save(out/'reference.png');fit.save(out/'candidate_fit.png');Image.blend(refim,fit,.5).save(out/'overlay.png');ImageChops.difference(refim,fit).save(out/'difference.png')
+        t=m['thresholds'][c['mode']];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if c['mode']=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (c['mode']!='vector' or sc['image']==0));row['structure_gate']=structure
+        row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
+        row['status']='pixel_gate_pass_review_pending' if row['pixel_gate'] else 'pixel_gate_failed'
+        return row
+    except Exception as e:row.update(status='evaluation_failed',error=str(e));return row
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--fetch',action='store_true',help='download reference thumbnails for local research');p.add_argument('--lock-local',action='store_true',help='explicitly trust manually supplied reference bytes');p.add_argument('--ids',nargs='*');p.add_argument('--split',choices=['dev','validation','reserved']);p.add_argument('--out',default=str(ROOT/'docs/validation/public_benchmark'));p.add_argument('--require-all',action='store_true',help='fail unless all selected cases have reference+candidate and pass pixel gate (human review still pending)');a=p.parse_args();m=load();cases=[c for c in m['cases'] if (not a.ids or c['id'] in a.ids) and (not a.split or c['split']==a.split)];
+    if not cases:raise SystemExit('no matching cases')
+    locks=read_locks();out=pathlib.Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True);fetch_errors={}
+    if a.fetch or a.lock_local:
+        for c in cases:
+            try:print(c['id'],fetch(c,locks) if a.fetch else lock_local(c,locks),flush=True)
+            except Exception as e:fetch_errors[c['id']]=str(e);print(c['id'],'reference unavailable:',e,file=sys.stderr,flush=True)
+    results=[evaluate(c,m,locks,out) for c in cases];summary={'manifest_version':m['version'],'manifest_sha256':sha(MANIFEST.read_bytes()),'selected':len(cases),'references_present':sum(r['reference_present'] for r in results),'references_locked':sum(r['reference_locked'] for r in results),'candidates_present':sum(r['candidate_present'] for r in results),'compiled':sum(r.get('compile_ok',False) for r in results),'pixel_evaluated':sum(r['pixel_gate'] is not None for r in results),'pixel_pass':sum(r['pixel_gate'] is True for r in results),'human_reviews_completed':0,'release_pass':False,'fetch_errors':fetch_errors,'limitations':'Thumbnail-only pixel score, not full-resolution or semantic equivalence. No auto-alignment. Mixed-media gate requires independent human anti-raster-shortcut review. Reserved split was visually inspected during selection. Missing reference/candidate never counts as pass.','cases':results}
+    (out/'report.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False)+'\n');print(json.dumps({k:v for k,v in summary.items() if k!='cases'},indent=2,ensure_ascii=False));return int(a.require_all and (len(results)==0 or any(r['pixel_gate'] is not True for r in results)))
+if __name__=='__main__':raise SystemExit(main())

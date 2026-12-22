@@ -1,0 +1,27 @@
+# Semagram v5.0 — 泛化验证：Transformer Block（锚点 + 边标签 + halo + 图标）
+canvas w=900 h=340 bg=bg
+
+zone id=z_enc x=58 y=28 w=808 h=284 rx=14 stroke=genBlue fill=bg dash="7,4" sw=1.5 layer=back
+banner target=z_enc side=left w=34 label="Transformer ×L" fill=genBlue
+
+text x=164 y=60 size=14 weight=700 align=middle text="Input Tokens"
+text x=382 y=60 size=14 weight=700 align=middle text="Multi-Head Attention"
+text x=654 y=60 size=14 weight=700 align=middle text="Feed-Forward & Norm"
+
+vec id=toks x=114 y=126 w=100 h=24 n=4 dir=h colors="#e0e7ff,#c7d2fe,#a5b4fc,#818cf8" labels="t₁,t₂,t₃,t₄"
+text x=toks.cx y=176 size=12 align=middle text="({#2563eb:Positional Embed})"
+block_arrow id=a1 x=toks.r+16 y=118 w=50 h=38 dir=right c0=#e0e7ff c1=#818cf8 stroke=#4338ca
+
+rect id=mha x=a1.r+16 y=96 w=170 h=84 rx=10 fill=#dbeafe stroke=ink sw=1.5 label="Scaled Dot-Product" sub="Q, K, V Projections"
+icon name=cpu x=mha.r-26 y=mha.t+8 size=16 color=genBlue
+math x=mha.cx y=214 size=13 align=middle expr="Attn(Q,K,V) = softmax(\frac{QK^{T}}{√d_{k}}) V"
+
+block_arrow id=a2 x=mha.r+16 y=118 w=50 h=38 dir=right c0=#d1fae5 c1=#6ee7b7 stroke=#059669
+rect id=ffn x=a2.r+16 y=96 w=142 h=84 rx=10 fill=#dcfce7 stroke=ink sw=1.5 label="SwiGLU FFN" sub="LayerNorm + Dropout"
+
+edge toks -> ffn color=#dc2626 sw=1.8 dash="5,3" curve=-78 halo=1 label="Residual Skip (+)"
+path d="M 698 138 L 742 138" stroke=ink sw=1.7 arrow=end
+vec id=hid x=748 y=96 w=32 h=88 n=4 dir=v colors="#6d28d9,#8b5cf6,#a78bfa,#ddd6fe" labels="h₁,h₂,h₃,h₄"
+text x=hid.cx y=230 size=12.5 align=middle text="Hidden States"
+ellipse cx=hid.cx cy=hid.cy rx=36 ry=58 fill=accent alpha=0.18 blur=12 layer=back
+text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节点可直改坐标"

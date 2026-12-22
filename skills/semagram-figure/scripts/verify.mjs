@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+// End-to-end pipeline: compile -> PNG render -> PPTX audit -> reference review -> report.json
+// --fast skips PPTX export/audit for iteration loops; the report is marked mode=fast and is NOT delivery-ready
+// (use full verify with --open before delivery). --fast cannot be combined with --open.
+// Review hotspots are mapped to source elements by default (--no-map to disable).
+// --design: reference-guided design (new content/layout adapted from a reference) — pixel review is advisory,
+//           reported but not gated by replication thresholds; mechanism-detail audit gates text-box-heavy
+//           generated figures under --strict (disable with --no-detail). Omit --design for pixel replication.
+// Usage: node verify.mjs <input.sema|input.scene.json> [--ref ref.png] [--outdir out]
+//        [--font arial|times] [--theme original|...] [--open] [--strict] [--no-pptx] [--fast] [--no-map] [--design] [--json]
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs, ensureDir } from "./_lib.mjs";
+import { compileFigure } from "./compile.mjs";
+import { auditPptx } from "./pptx-audit.mjs";
+import { reviewImages, hotspotText } from "./review.mjs";
+
+export async function verifyAll(opts) {
+  const input = opts.input || opts._[0];
+  if (!input) throw new Error("Input file required");
+  if (opts.fast && opts.open) throw new Error("--fast skips PPTX/PowerPoint and cannot be combined with --open; use full verify for delivery");
+  const fast = !!opts.fast;
+  const absInput = path.resolve(input);
+  const base = path.basename(absInput).replace(/\.(semagram|json)$/i, "");
+  const outdir = path.resolve(opts.outdir || path.join(path.dirname(absInput), "semagram_out"));
+  ensureDir(outdir);
+  const svg = path.join(outdir, base + ".svg");
+  const png = path.join(outdir, base + ".png");
+  const pptx = opts["no-pptx"] || opts.fast ? null : path.join(outdir, base + ".pptx");
+  const steps = [];
+  const report = { input: absInput, outdir, font: opts.font || "arial", theme: opts.theme || "original", mode: fast ? "fast" : "full", steps };
+
+  const comp = await compileFigure({ input: absInput, o: svg, png, pptx, font: opts.font || "arial", theme: opts.theme || "original", check: !!opts.check });
+  steps.push({ name: "compile", ok: comp.ok, detail: comp.ok ? `${comp.format}; ${comp.pngSize?.w || "?"}x${comp.pngSize?.h || "?"}` : comp.errors.join("; ") });
+  report.compile = comp;
+  if (!comp.ok) {
+    report.ok = false;
+    fs.writeFileSync(path.join(outdir, "report.json"), JSON.stringify(report));
+    return report;
+  }
+
+  if (pptx && fs.existsSync(pptx)) {
+    const audit = auditPptx({ file: pptx, font: opts.font || "arial", open: !!opts.open });
+    steps.push({ name: "pptx-audit", ok: audit.valid, detail: `shapes=${audit.shapes} equations=${audit.equations} fonts=${audit.fonts.latin.join("/")}${audit.powerpointOpen?.opened ? "; PowerPoint opened" : ""}${audit.problems.length ? "; " + audit.problems.join("; ") : ""}` });
+    report.pptxAudit = audit;
+  } else {
+    steps.push({ name: "pptx-audit", ok: null, detail: fast ? "skipped (--fast; not delivery-ready)" : "skipped (--no-pptx)" });
+  }
+
+  if (opts.ref) {
+    const ref = path.resolve(opts.ref);
+    const review = await reviewImages({ ref, cand: png, out: path.join(outdir, "diff.png"), grid: opts.grid || 16, "max-mean": opts["max-mean"], "min-iou": opts["min-iou"], map: opts["no-map"] ? null : (opts.map || opts.source || absInput) });
+    const design = !!opts.design;
+    steps.push({ name: design ? "review(design)" : "review", ok: design ? null : review.pass, detail: `meanAbs=${review.meanAbs} inkIoU=${review.inkIoU} diffInk=${review.diffInkPixels}${design ? " (advisory; reference-guided design)" : review.pass ? "" : " (below threshold)"}` });
+    report.review = review;
+    if (design) report.reviewMode = "design";
+  } else {
+    steps.push({ name: "review", ok: null, detail: "skipped (no --ref)" });
+  }
+
+  if (opts.design) {
+    if (opts["no-detail"]) steps.push({ name: "detail-audit", ok: null, detail: "skipped (--no-detail)" });
+    else {
+      const { auditFigure } = await import("./figure-audit.mjs");
+      const audit = await auditFigure(absInput, opts);
+      steps.push({ name: "detail-audit", ok: audit.skipped ? null : audit.pass, detail: audit.detail });
+      report.detailAudit = audit;
+    }
+    if (!opts["no-style"]) {
+      try {
+        const { auditStyle } = await import("./style-audit.mjs");
+        const st = auditStyle(absInput);
+        steps.push({ name: "style-audit", ok: null, detail: `advisory; ${st.detail}` });
+        report.styleAudit = st;
+      } catch (e) {
+        steps.push({ name: "style-audit", ok: null, detail: `skipped (${e.message})` });
+      }
+    }
+  }
+
+  const compileOk = report.compile.ok;
+  const pptxOk = !report.pptxAudit || report.pptxAudit.valid;
+  const reviewOk = !report.review || report.review.pass || !opts.strict || report.reviewMode === "design";
+  const lintOk = !(opts.check && report.compile.lint?.length);
+  const detailOk = !report.detailAudit || report.detailAudit.pass || report.detailAudit.skipped || !opts.strict;
+  report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk;
+  report.strict = !!opts.strict;
+  report.deliveryReady = !fast && !opts["no-pptx"] && report.ok;
+  fs.writeFileSync(path.join(outdir, "report.json"), JSON.stringify(report));
+  return report;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const opts = parseArgs(process.argv.slice(2));
+  try {
+    const rep = await verifyAll(opts);
+    if (opts.json) console.log(JSON.stringify(rep));
+    else {
+      const tag = rep.mode === "fast" ? " [FAST: PPTX audit skipped — not delivery-ready]" : rep.mode === "full" && rep.steps.some(s => s.name === "pptx-audit" && s.ok === null) ? " [PPTX skipped]" : "";
+      console.log(`VERIFY ${rep.ok ? "PASS" : "FAIL"}${tag}  ${rep.input}`);
+      for (const s of rep.steps) console.log(`  [${s.ok === null ? "skip" : s.ok ? " ok " : "FAIL"}] ${s.name}: ${s.detail}`);
+      if (rep.review?.hotspots?.length) console.log("  hotspots: " + rep.review.hotspots.slice(0, 6).map(hotspotText).join(" "));
+      console.log(`  report: ${path.join(rep.outdir, "report.json")}`);
+    }
+    process.exitCode = rep.ok ? 0 : 1;
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  }
+}

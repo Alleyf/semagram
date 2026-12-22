@@ -1,0 +1,38 @@
+[
+  {
+    "sample": "tsne_case_reference_replica.low.svg",
+    "pass": true,
+    "nodes": 8210,
+    "images": 0,
+    "edges": 0,
+    "ssim": 1.0,
+    "mae": 0.0
+  },
+  {
+    "sample": "tsne_case_reference_replica.medium.svg",
+    "pass": true,
+    "nodes": 8210,
+    "images": 0,
+    "edges": 0,
+    "ssim": 1.0,
+    "mae": 0.0
+  },
+  {
+    "sample": "tsne_case_reference_replica.high.svg",
+    "pass": true,
+    "nodes": 8210,
+    "images": 0,
+    "edges": 0,
+    "ssim": 1.0,
+    "mae": 0.0
+  },
+  {
+    "sample": "tsne_case_reference_replica.ultra.svg",
+    "pass": true,
+    "nodes": 8210,
+    "images": 0,
+    "edges": 0,
+    "ssim": 1.0,
+    "mae": 0.0
+  }
+]

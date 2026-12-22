@@ -1,0 +1,613 @@
+<div align="center">
+
+# ✦ Semagram 8.1
+
+### 顶会论文主图与系统架构图的**本地可编辑**矢量引擎
+
+> *Semagram* = *sêma*（希腊语：意义、符号）+ *-gram*（图绘、书写）——**语义成图，落笔为码**。
+
+[![Version](https://img.shields.io/badge/version-8.1.0-18181b?style=flat-square)](https://github.com/Alleyf/semagram)
+[![License](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](LICENSE)
+[![Dependencies](https://img.shields.io/badge/npm_dependencies-zero-0284c7?style=flat-square)](package.json)
+[![Node](https://img.shields.io/badge/node-%E2%89%A518-339933?style=flat-square)](package.json)
+[![PPTX](https://img.shields.io/badge/PPTX-native_OOXML_vector-7c3aed?style=flat-square)](docs/DSL_SPEC.md)
+[![Local](https://img.shields.io/badge/100%25_local-first-0f766e?style=flat-square)](docs/PRODUCTION_READINESS.md)
+[![Gate](https://img.shields.io/badge/release_gate-fail--closed-d97706?style=flat-square)](docs/validation/v81_release/report.json)
+
+**简体中文** · [DSL 规范](docs/DSL_SPEC.md) · [Scene 规范](docs/SCENE_SPEC.md) · [设计准则](docs/DESIGN_THEORY.md) · [发布门禁](docs/PRODUCTION_READINESS.md)
+
+</div>
+
+<p align="center">
+  <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 8.1 创作到交付的四阶段流程（由 Semagram 引擎自绘）" width="100%" />
+</p>
+
+---
+
+## 📖 这是什么
+
+**画论文主图前，先看顶会论文怎么排版；但看完之后，你还得能改。**
+
+Semagram 把科研主图的生产拆成两件事：**版式参考**与**可编辑产出**。前者用画廊解决，后者用引擎解决。
+
+- **参考层** —— 随包 45 张顶会主图（NeurIPS / ICML / ICLR / ACL / AAAI / CVPR），按 `framework` / `architecture` / `pipeline` / `conceptual` / `teaser` / `taxonomy` 六种图型组织，可离线浏览；`refpick.mjs` 按论文 brief 自动选同领域参考图；`ref_guide.mjs` 把参考图量成结构化设计指南（列数 / 面板框 / 色板 tone / 字号 / `specHints` / `borrow` / `avoid`）。
+- **产出层** —— 图形由 `.sema`（声明式 DSL）或 `.scene.json`（Scene JSON v1）描述，编译为 **原生 OOXML 可编辑 PPTX**（零位图降级、公式为原生 OMML 方程）、SVG、PDF、PNG。非复刻配图另有**机制级生成层**：`bin/mechanism.mjs` 把 mechanism spec 编译为机制微图（tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula）组成的 `.sema`，并由 `figure-audit.mjs` 的 `detail-audit` 硬门禁拒绝文本框堆砌。
+
+画布拖拽工具的问题在于**资产不可复现**；代码绘图脚本的问题在于**布局靠手算**；多 Agent 生图的问题在于**输出不可编辑**。Semagram 的答案是**确定性中间表示 + 单一矢量引擎**：源码可 diff、可 review、可进 Git，编译结果在同一份 IR 上多格式渲染，验收靠 Lint、PPTX 包审计与像素 diff 三重证据。
+
+> **当前状态：工程预览版（engineering preview），尚未达到正式发布条件。** 门禁为 fail-closed，详见[质量门禁与实测数据](#-质量门禁与实测数据)。本文所有数字均取自仓库内 `docs/validation/**/report.json`，不含估算值。
+
+---
+
+## 📑 目录
+
+| 章节 | 内容 |
+| :--- | :--- |
+| [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径 |
+| [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
+| [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |
+| [🔀 双路径能力对照](#-双路径能力对照) | Scene JSON v1 vs 旧版 DSL |
+| [🎨 Semagram 自绘示例](#-semagram-自绘示例) | 引擎自绘的架构图、横幅与形态对比 |
+| [🖼️ 顶会主图参考画廊](#️-顶会主图参考画廊) | 45 张按会议与图型组织的参考图 |
+| [📐 六种图型语法](#-六种图型语法) | 版式骨架与配色语义 |
+| [🧰 图元与能力清单](#-图元与能力清单) | 34 种 DSL 图元、11 种 Scene 节点、Lint 规则 |
+| [🤖 AI 入口：semagram-figure Skill](#-ai-入口semagram-figure-skill) | 量图 / 检视 / 复核 / 审计 / 参考设计 |
+| [🔧 能力矩阵](#-能力矩阵) | 功能 × 路径支持情况 |
+| [📦 仓库结构](#-仓库结构) | 目录与文件职责 |
+| [🧪 质量门禁与实测数据](#-质量门禁与实测数据) | fail-closed 门禁与各报告实测值 |
+| [⚠️ 已知边界](#️-已知边界) | 当前**不成立**的能力 |
+| [📌 引用](#-引用) | BibTeX |
+
+---
+
+## 🚀 60 秒上手
+
+### 环境
+
+| 组件 | 版本 | 必需性 |
+| :--- | :--- | :--- |
+| Node.js | ≥ 18 | **必需**（核心与 CLI） |
+| Python | ≥ 3.10 | 完整验证必需（`.venv`） |
+| Inkscape | ≥ 1.2 | PDF / PNG 导出与像素校验 |
+| LibreOffice | 任意 | PPTX → PDF 跨格式校验 |
+| Chrome / Chromium | 任意 | 浏览器工作台联调 |
+
+```bash
+# Windows
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-validation.txt
+```
+
+Inkscape 可装在系统，或把便携版放到 `.venv/inkscape/bin`。可用 `PYTHON_PATH` / `INKSCAPE_PATH` / `LIBREOFFICE_PATH` / `CHROMIUM_PATH` 指定可执行文件；部分校验脚本直接调用 `inkscape`，需在 `PATH` 中。
+
+### 构建与自检
+
+```bash
+npm run build        # 由 src/ 打包为两个单文件工作台
+npm test             # 编译器 + Scene + 生产迭代 + 工作流 + 工具链回归
+npm run studio       # 启动本地工作台 http://127.0.0.1:8765/
+```
+
+`npm run build` 产出两个可离线双击打开的单文件：
+
+- `semagram.html`（约 251 KB）— 旧版 DSL 工作台
+- `semagram_scene.html`（约 12.2 MB，内嵌基准候选资产）— Scene Studio
+
+### 三条出图路径
+
+```bash
+# 1. Scene JSON → 原生可编辑 PPTX
+node bin/scene.mjs examples/scene_research_method.scene.json -o figure.pptx
+
+# 2. DSL → SVG，并执行出版级 Lint（--check 让告警致命，适合 CI）
+node bin/semagram.mjs examples/mer_tkgr.sema -o figure.svg --theme neurips --lint --check
+
+# 3. 外部数据绑定
+node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
+```
+
+### 全部命令
+
+| 命令 | 作用 |
+| :--- | :--- |
+| `npm run build` | 打包单文件工作台 |
+| `npm test` | 全量回归（含 `tests/tooling_tests.mjs` 工具链自检） |
+| `npm run test:tooling` | 仅跑 Skill 工具链测试 |
+| `npm run test:workflow` | 本地 HTTP、浏览器、矢量导入与导出集成测试 |
+| `npm run test:drawingml` | DrawingML 导入器 17 例图集验证 |
+| `npm run test:scene-omml` | Scene 公式原生 OMML 导出验证 |
+| `npm run verify:pptx` | 原生 OOXML PPTX 结构与零位图校验 |
+| `npm run verify:formats` | 同源跨格式一致性校验 |
+| `npm run audit:gallery` | 全示例 × 4 粒度画廊审计 |
+| `npm run gallery:originals` | 下载并锁定公开图集原图 |
+| `npm run benchmark:originals` | 按原图宽度渲染并生成像素门禁报告 |
+| `npm run benchmark` | 旧版公开基准（仅供历史对照） |
+| `npm run bridge` | DSL → Scene 单向迁移；亦支持 PDF 区域恢复 |
+| `npm run import:pptx` | PPTX → Scene（DrawingML 对象级） |
+| `npm run boolean` | 布尔路径预编译（union / intersection / difference / reverse_difference / xor） |
+| `npm run studio` | 本地工作台服务（默认 8765，仅监听 127.0.0.1） |
+| `npm run pack:skill` | 打包自包含 Skill 到 `dist/` |
+| `npm run release:gate` | **Fail-closed 发布门禁**；退出码 2 表示仍有阻塞 |
+
+---
+
+## 🧭 三种用法
+
+Semagram 是**混合形态**，不是纯 Skill，也不是 SaaS。三层职责清晰、互不越界：
+
+| 层 | 位置 | 面向 | 职责 |
+| :--- | :--- | :--- | :--- |
+| **引擎内核 / CLI** | `src/core/`、`bin/*.mjs`、`scripts/` | 机器与批处理 | 源码 → SVG / PNG / PDF / PPTX / JSON IR。零 npm 依赖，可进 CI |
+| **Skill（AI 入口）** | `.workbuddy/skills/semagram-figure/` | AI 助手 | 把「复刻参考图 / 画论文图」变成可执行流程：量图 → 检视源码 → 编译 → 渲染 → 参考图 diff → PPTX 审计 → 交付报告 |
+| **工作台（人工入口）** | `semagram_scene.html`、`semagram.html`、`npm run studio` | 人 | 载入参考图、点图层高亮、拖拽微调、缩放旋转对照、差异分析、导出 |
+
+### ① 对话驱动（推荐给 AI 协作）
+
+在项目内直接说「按这张参考图做一张框架图，投 NeurIPS，导出 PPTX」并附参考图。AI 加载 `semagram-figure` Skill 后：
+
+```text
+probe.mjs 量参考图  →  inspect.mjs 定位现有源码  →  写 .scene.json / .sema
+   →  verify.mjs --ref --fast --strict 快循环（跳过 PPTX，约 0.7 s/轮）
+   →  按 hotspots: (x,y)→节点ID/行号 定点修（最多 2 轮）
+   →  verify.mjs --ref --font arial --open --strict 交付源码 / SVG / PPTX / 报告
+   →  人在工作台点图层核对与微调
+```
+
+### ② 命令行批处理
+
+```bash
+node bin/scene.mjs fig.scene.json -o fig.pptx
+node bin/semagram.mjs fig.sema -o fig.svg --theme neurips --lint
+```
+
+### ③ 工作台手修
+
+`npm run studio` 后打开 `http://127.0.0.1:8765/`：载入参考图或原图 → 在网格画布上与绘制图左右 / 上下 / 叠加对照 → 滚轮以指针为中心缩放、拖动平移 → 右侧图层树点选图层（画布显示蓝色选框与 ID）→ 拖拽或改属性 → 导出。
+
+工作台按 Tone UI 原则组织：顶栏只保留撤销 / 重做、编译状态与「文件 / 工具 / 导出」三个菜单；左侧「场景 JSON」默认折叠；参考图与原图直接放在网格画布上并排对照；**差异分析**提供热图 / 错位（红=缺失、蓝=多出、黑=重合）/ 分屏 / 闪烁四种视图，实时显示 `meanAbs / inkIoU / 差异墨迹 / 热点格`，点击热点自动放大并选中最近图层。连接本地服务后额外开放 PDF / PPTX 导出、SVG / PDF / PPTX 导入、公式与布尔编译、视觉修正。
+
+---
+
+## 🏗️ 引擎架构
+
+<p align="center">
+  <img src="docs/assets/semagram_architecture.svg" alt="Semagram 8.1 双路径矢量引擎架构（由 Semagram 引擎自绘）" width="100%" />
+</p>
+
+四个阶段，一条回归闭环：
+
+1. **输入与创作层** — Scene JSON（主路径）、旧版 DSL（兼容路径）、外部资产导入（SVG / PDF / PPTX 的 DrawingML 对象）。导入的第三方资产保留源文件哈希与对象名，产出**可编辑 Scene** 而非位图底图。
+2. **双编译内核** — Scene 编译器（`src/core/scene.mjs`）负责类型化参数化组件、仿射变换、裁剪、渐变、图案填充、兄弟节点锚点约束与 Dijkstra 正交路由；旧版 DSL 引擎（`src/core/engine.js`）负责声明式自动排版与 34 种正交图元。两者输出统一的结构化诊断（`severity / code / id / message`）。
+3. **同源渲染与导出** — SVG 矢量渲染器、原生 OOXML PPTX 导出器（含完整 `slideMaster / slideLayout / theme` 包结构）、PDF / PNG 经 Inkscape 同源导出，并做跨格式像素一致性校验。
+4. **工作台 · 本地服务 · 发布门禁** — Scene Studio 人工复核界面、本地 HTTP 服务（仅监听 `127.0.0.1`，同源令牌 + CSP + 并发信号量）、`semagram-figure` Skill（AI 执行流程）、`release:gate` 发布门禁。
+
+绿色虚线是**回归闭环**：任何一步失败即阻断，不放水。
+
+---
+
+## 🔀 双路径能力对照
+
+Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与验收规范。
+
+| 维度 | Scene JSON v1（主） | 旧版 `.sema` DSL（兼容） |
+| :--- | :--- | :--- |
+| 定位 | 类型化场景描述，参数化组件与约束 | 声明式排版 DSL，宏与相对锚点 |
+| 布局 | `row` / `column` / `grid` / `stack` 容器 + 兄弟节点锚点约束 | `row` / `col` / `grid` / `stack` / `dag` 容器 + `id.r+12` 式锚点 |
+| 变换 | 仿射矩阵（嵌套合成、端口世界坐标计算） | 旋转、相对偏移、层叠方向 |
+| 填充 | 线性 / 径向渐变、图案（hatch / grid / dots） | 纯色、渐变、透明度 |
+| 连接 | 端口 + 障碍物感知 Dijkstra 正交路由 | `edge` 边界裁剪 + `halo` |
+| 图元 | 11 种节点类型（`rect` / `ellipse` / `line` / `polygon` / `polyline` / `path` / `text` / `group` / `instance` / `image` / `math`） | 34 种正交图元 + `def` / `use` 宏 |
+| 公式 | `math` 节点，SVG 用 outline，PPTX 原生 OMML | `math` 图元，SVG 矢量排版，PPTX 原生 OMML |
+| 导入 | SVG / PDF / PPTX（DrawingML 对象级） | — |
+| 增量修改 | `bin/patch.mjs` 事务补丁（SHA256 前置校验） | 直接改源码 |
+| 编辑器 | `semagram_scene.html` | `semagram.html` |
+
+> **迁移方向是单向的**：`npm run bridge -- examples/adatkg_arch.sema -o scene.json --detail medium` 可把受信任的本地 DSL 编译为 Scene（保留原 DSL 与节点标识），但没有语义级反编译。旧 DSL 仅对**受信任项目**使用。
+
+---
+
+## 🎨 Semagram 自绘示例
+
+以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）——引擎用它验证自己的排版能力。
+
+| 架构原理图 | 流程横幅 | 生产链路形态对比 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/semagram_architecture.svg" alt="Semagram 8.1 引擎架构" width="100%" /> | <img src="docs/assets/semagram_hero_banner.svg" alt="Semagram 8.1 流程横幅" width="100%" /> | <img src="docs/assets/semagram_cost_comparison.svg" alt="科研主图生产链路的形态对比" width="100%" /> |
+
+### 顶会主图三视角对照
+
+每组提供「原图复刻 → 机制重构 → 顶会全景」三个视角，构图、视觉隐喻与信息密度各不相同。
+
+| 组别 | ① 原图复刻 | ② 机制重构放大版 | ③ 顶会全景出版版 |
+| :---: | :---: | :---: | :---: |
+| **TransFIR** | <img src="docs/assets/transfir_original.svg" alt="TransFIR 原图复刻" width="100%" /> | <img src="docs/assets/transfir_mech.svg" alt="TransFIR 机制重构版" width="100%" /> | <img src="docs/assets/transfir_ultra.svg" alt="TransFIR 顶会全景版" width="100%" /> |
+| **AdaTKG** | <img src="docs/assets/adatkg_original.svg" alt="AdaTKG 原图复刻" width="100%" /> | <img src="docs/assets/adatkg_mech.svg" alt="AdaTKG 机制重构版" width="100%" /> | <img src="docs/assets/adatkg_ultra.svg" alt="AdaTKG 顶会全景版" width="100%" /> |
+| **INSPIRE** | <img src="docs/assets/inspire_original.svg" alt="INSPIRE 原图复刻" width="100%" /> | <img src="docs/assets/inspire_mech.svg" alt="INSPIRE 机制重构版" width="100%" /> | <img src="docs/assets/inspire_ultra.svg" alt="INSPIRE 顶会全景版" width="100%" /> |
+| **zrLLM** | <img src="docs/assets/zrllm_original.svg" alt="zrLLM 原图复刻" width="100%" /> | <img src="docs/assets/zrllm_mech.svg" alt="zrLLM 机制重构版" width="100%" /> | <img src="docs/assets/zrllm_ultra.svg" alt="zrLLM 顶会全景版" width="100%" /> |
+
+### 其他示例
+
+| 主题 | 配图 | 展示能力 |
+| :--- | :---: | :--- |
+| MER-TKGR | <img src="docs/assets/mer_tkgr_showcase.svg" alt="MER-TKGR 架构示例" width="100%" /> | 多分区耦合架构、`slab` / `vec` / `math` 精细组合 |
+| DAG + 箱线图 | <img src="docs/assets/dag_boxplot_showcase.svg" alt="DAG 与箱线图组合" width="100%" /> | `dag` 自动分层布局 + `boxplot` 统计分布 |
+| 自动排版 | <img src="docs/assets/autolayout_showcase.svg" alt="自动排版与能力雷达" width="100%" /> | `row` / `col` 容器、`radar` 雷达图与工程图标 |
+| Nature 统计图 | <img src="docs/assets/nature_plot_showcase.svg" alt="Nature 风格统计组合图" width="100%" /> | `curve` / `bars` / `heatmap` 多子图编排 |
+| 宏与复用 | <img src="docs/assets/macro_tkg_showcase.svg" alt="时序图谱快照矩阵" width="100%" /> | `def` / `use` 宏定义与批量复用 |
+| Transformer | <img src="docs/assets/transformer_showcase.svg" alt="Multi-Head Transformer 架构" width="100%" /> | 通用深度学习模块与标签避障验证 |
+| 矢量 + AI 贴纸混排 | <img src="docs/assets/hybrid_ultra_showcase.svg" alt="矢量与 AI 贴纸混排示范" width="100%" /> | `asset` 内联 Base64、`box3d` 三维挤出、`f_soft` 学术投影滤镜 |
+
+### 按参考图逐像素重建
+
+| 示例 | 说明 |
+| :--- | :--- |
+| `examples/fame_training_framework.sema` | 四面板训练框架复刻（纯矢量 path 正交路由 + 公式下标 + 虚线分区），PPTX 267 个原生形状 |
+| `examples/tsne_case_reference_replica.sema` | 按论文截图复刻新兴实体案例图（密集散点 + A/B/C 标注 + 迁移模式虚线区） |
+| `examples/trustllm_exact_replica.sema` | TrustLLM 精确复刻（含位图贴纸的混合场景） |
+| `examples/zrllm_reference_reconstruction.scene.json` | zrLLM 纯矢量参考重建（198 个展开节点、0 张栅格图） |
+| `examples/wkm_agent_planning.sema` | 旧版 PDF → 参考设计新图（纯文本框，`detail-audit FAIL` 反例） |
+| `examples/wkm_mechanism.spec.json` → `wkm_mechanism.sema` | **PDF + 给定参考图** → 机制级配图（19 微图 / 10 类型：tokens·tensor·heatmap·bars·chain·layers·db·graph·merge·formula，1280×552） |
+| `examples/dual_memory_agent.spec.json` → `dual_memory_agent.sema` | **idea 无参考** → `refpick` 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） |
+
+---
+
+## 🖼️ 顶会主图参考画廊
+
+随包 **45 张**来自 NeurIPS / ICML / ICLR / ACL / AAAI / CVPR 的论文主图缩略图（`docs/gallery/`），用于**版式、配色与信息层级的参考设计**。
+
+> **使用边界**：只做参考设计（reference-guided design）——借用参考图的版式骨架、信息层级、配色语义与图例写法，**不把参考图或其裁切件嵌入交付物**。原图版权归原作者与会议所有；如需公开复用，请自行核对原论文与第三方素材许可。完整原图（`benchmark/originals/`）仅供本地像素级复核。
+
+<p align="center">
+  <img src="docs/assets/semagram_cost_comparison.svg" alt="科研主图生产链路的形态对比：可复现性、交付物可编辑性、复核证据（由 Semagram 引擎自绘）" width="100%" />
+</p>
+
+### 按会议浏览
+
+<details>
+<summary><b>ICLR</b> · 11 张（2023–2027）</summary>
+
+| 参考图 | 论文与年份 | 图型 |
+| :---: | :--- | :---: |
+| <img src="docs/gallery/HD21.webp" width="320" alt="DreamFusion: Text-to-3D using 2D Diffusion" /> | 2023 · [DreamFusion: Text-to-3D using 2D Diffusion](https://openreview.net/forum?id=FjNys5c7VyY) | teaser |
+| <img src="docs/gallery/F03.webp" width="320" alt="MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models" /> | 2025 · [MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models](https://openreview.net/forum?id=s5epFPdIW6) | framework |
+| <img src="docs/gallery/HD25.webp" width="320" alt="GenEx: Generating an Explorable World" /> | 2025 · [GenEx: Generating an Explorable World](https://openreview.net/forum?id=8NlUL0Cv1L) | teaser |
+| <img src="docs/gallery/HD07.webp" width="320" alt="Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing" /> | 2027 · [Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing](https://openreview.net/forum?id=C6kMhoBEeW) | framework |
+| <img src="docs/gallery/HD08.webp" width="320" alt="ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates" /> | 2027 · [ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates](https://arxiv.org/abs/2612.29148) | framework |
+| <img src="docs/gallery/HD13.webp" width="320" alt="SkillFM: Generating Skills for LLM Agents via Latent Flow Matching" /> | 2027 · [SkillFM: Generating Skills for LLM Agents via Latent Flow Matching](https://openreview.net/forum?id=spFrOKHwhv) | pipeline |
+| <img src="docs/gallery/HD17.webp" width="320" alt="DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction" /> | 2027 · [DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction](https://openreview.net/forum?id=Y50NtC74B8) | conceptual |
+| <img src="docs/gallery/HD20.webp" width="320" alt="Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics" /> | 2027 · [Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics](https://openreview.net/forum?id=LxJOQDuVgh) | conceptual |
+| <img src="docs/gallery/HD27.webp" width="320" alt="BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering" /> | 2027 · [BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering](https://openreview.net/forum?id=8UJQWVJK2w) | taxonomy |
+| <img src="docs/gallery/HD29.webp" width="320" alt="UniG2U-Bench: Do Unified Models Advance Multimodal Understanding?" /> | 2027 · [UniG2U-Bench: Do Unified Models Advance Multimodal Understanding?](https://openreview.net/forum?id=JtHSh9TrHJ) | taxonomy |
+| <img src="docs/gallery/HD30.webp" width="320" alt="RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy" /> | 2027 · [RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy](https://openreview.net/forum?id=eOJ0a5YRoZ) | taxonomy |
+
+</details>
+
+<details>
+<summary><b>ICML</b> · 6 张（2024–2026）</summary>
+
+| 参考图 | 论文与年份 | 图型 |
+| :---: | :--- | :---: |
+| <img src="docs/gallery/C02.webp" width="320" alt="DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation" /> | 2024 · [DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation](https://proceedings.mlr.press/v235/zang24a.html) | conceptual |
+| <img src="docs/gallery/HD05.webp" width="320" alt="NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models" /> | 2024 · [NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models](https://proceedings.mlr.press/v235/ju24b.html) | architecture |
+| <img src="docs/gallery/S01.webp" width="320" alt="Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing" /> | 2025 · [Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing](https://proceedings.mlr.press/v267/zhang25aq.html) | teaser |
+| <img src="docs/gallery/S03.webp" width="320" alt="M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation" /> | 2025 · [M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation](https://proceedings.mlr.press/v267/zhang25bb.html) | teaser |
+| <img src="docs/gallery/HD16.webp" width="320" alt="Uncovering the Latent Potential of Deep Intermediate Representations" /> | 2026 · [Uncovering the Latent Potential of Deep Intermediate Representations](https://openreview.net/forum?id=6up1qGJwYZ) | conceptual |
+| <img src="docs/gallery/HD24.webp" width="320" alt="Efficient Numeracy in Language Models through Single-Token Number Encodings" /> | 2026 · [Efficient Numeracy in Language Models through Single-Token Number Encodings](https://openreview.net/forum?id=Bh4Ubk80M8) | teaser |
+
+</details>
+
+<details>
+<summary><b>NeurIPS</b> · 16 张（2024–2026）</summary>
+
+| 参考图 | 论文与年份 | 图型 |
+| :---: | :--- | :---: |
+| <img src="docs/gallery/A02.webp" width="320" alt="How to Continually Adapt Text-to-Image Diffusion Models for Flexible Customization?" /> | 2024 · [How to Continually Adapt Text-to-Image Diffusion Models for Flexible Customization?](https://proceedings.neurips.cc/paper_files/paper/2024/hash/eadb6e5ed8a02ada4affb07dfd62ab5e-Abstract-Conference.html) | architecture |
+| <img src="docs/gallery/F01.webp" width="320" alt="Agent Planning with World Knowledge Model" /> | 2024 · [Agent Planning with World Knowledge Model](https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html) | framework |
+| <img src="docs/gallery/P01.webp" width="320" alt="DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model" /> | 2024 · [DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model](https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html) | pipeline |
+| <img src="docs/gallery/S02.webp" width="320" alt="Task Me Anything" /> | 2024 · [Task Me Anything](https://proceedings.neurips.cc/paper_files/paper/2024/hash/237ffa9a473eff1c66d085dba7f813ba-Abstract-Datasets_and_Benchmarks_Track.html) | teaser |
+| <img src="docs/gallery/T02.webp" width="320" alt="A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences" /> | 2024 · [A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences](https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html) | taxonomy |
+| <img src="docs/gallery/HD26.webp" width="320" alt="PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts" /> | 2025 · [PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts](https://arxiv.org/abs/2504.18428) | taxonomy |
+| <img src="docs/gallery/P03.webp" width="320" alt="Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling" /> | 2025 · [Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling](https://arxiv.org/abs/2510.23605) | pipeline |
+| <img src="docs/gallery/HD01.webp" width="320" alt="CanViT: Toward Active-Vision Foundation Models" /> | 2026 · [CanViT: Toward Active-Vision Foundation Models](https://neurips.cc/virtual/2026/poster/151128) | architecture |
+| <img src="docs/gallery/HD02.webp" width="320" alt="Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing" /> | 2026 · [Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing](https://neurips.cc/virtual/2026/poster/152870) | architecture |
+| <img src="docs/gallery/HD03.webp" width="320" alt="Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation" /> | 2026 · [Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation](https://neurips.cc/virtual/2026/poster/155906) | architecture |
+| <img src="docs/gallery/HD09.webp" width="320" alt="When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion" /> | 2026 · [When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion](https://neurips.cc/virtual/2026/poster/152371) | framework |
+| <img src="docs/gallery/HD11.webp" width="320" alt="OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents" /> | 2026 · [OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents](https://neurips.cc/virtual/2026/poster/152165) | pipeline |
+| <img src="docs/gallery/HD12.webp" width="320" alt="Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation" /> | 2026 · [Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation](https://neurips.cc/virtual/2026/poster/151199) | pipeline |
+| <img src="docs/gallery/HD14.webp" width="320" alt="Register Anything Model for Generalizable and Robust Point Cloud Registration" /> | 2026 · [Register Anything Model for Generalizable and Robust Point Cloud Registration](https://neurips.cc/virtual/2026/poster/149369) | pipeline |
+| <img src="docs/gallery/HD18.webp" width="320" alt="Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation" /> | 2026 · [Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation](https://neurips.cc/virtual/2026/poster/139488) | conceptual |
+| <img src="docs/gallery/HD19.webp" width="320" alt="VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models" /> | 2026 · [VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models](https://neurips.cc/virtual/2026/poster/139765) | conceptual |
+
+</details>
+
+<details>
+<summary><b>CVPR</b> · 1 张（2025–2025）</summary>
+
+| 参考图 | 论文与年份 | 图型 |
+| :---: | :--- | :---: |
+| <img src="docs/gallery/HD23.webp" width="320" alt="Compass Control: Multi Object Orientation Control for Text-to-Image Generation" /> | 2025 · [Compass Control: Multi Object Orientation Control for Text-to-Image Generation](https://openaccess.thecvf.com/content/CVPR2025/html/Parihar_Compass_Control_Multi_Object_Orientation_Control_for_Text-to-Image_Generation_CVPR_2025_paper.html) | teaser |
+
+</details>
+
+<details>
+<summary><b>ACL</b> · 6 张（2023–2026）</summary>
+
+| 参考图 | 论文与年份 | 图型 |
+| :---: | :--- | :---: |
+| <img src="docs/gallery/A01.webp" width="320" alt="C on FEDE : Contrastive Feature Decomposition for Multimodal Sentiment Analysis" /> | 2023 · [C on FEDE : Contrastive Feature Decomposition for Multimodal Sentiment Analysis](https://aclanthology.org/2023.acl-long.421/) | conceptual |
+| <img src="docs/gallery/A03.webp" width="320" alt="Prosody- TTS : Improving Prosody with Masked Autoencoder and Conditional Diffusion Model For Expressive Text-to-Speech" /> | 2023 · [Prosody- TTS : Improving Prosody with Masked Autoencoder and Conditional Diffusion Model For Expressive Text-to-Speech](https://aclanthology.org/2023.findings-acl.508/) | architecture |
+| <img src="docs/gallery/HD15.webp" width="320" alt="Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning" /> | 2024 · [Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning](https://aclanthology.org/2024.findings-acl.41/) | pipeline |
+| <img src="docs/gallery/T03.webp" width="320" alt="CRAB : Cross-environment Agent Benchmark for Multimodal Language Model Agents" /> | 2025 · [CRAB : Cross-environment Agent Benchmark for Multimodal Language Model Agents](https://aclanthology.org/2025.findings-acl.1113/) | taxonomy |
+| <img src="docs/gallery/C01.webp" width="320" alt="ARM 2: Adaptive Reasoning Model with Vision Understanding and Executable Code" /> | 2026 · [ARM 2: Adaptive Reasoning Model with Vision Understanding and Executable Code](https://aclanthology.org/2026.findings-acl.1365/) | conceptual |
+| <img src="docs/gallery/P02.webp" width="320" alt="Assessing Y -Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation" /> | 2026 · [Assessing Y -Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation](https://aclanthology.org/2026.findings-acl.1765/) | teaser |
+
+</details>
+
+<details>
+<summary><b>AAAI</b> · 5 张（2026–2027）</summary>
+
+| 参考图 | 论文与年份 | 图型 |
+| :---: | :--- | :---: |
+| <img src="docs/gallery/HD22.webp" width="320" alt="Rethinking Direct Preference Optimization in Diffusion Models" /> | 2026 · [Rethinking Direct Preference Optimization in Diffusion Models](https://ojs.aaai.org/index.php/AAAI/article/view/37480) | teaser |
+| <img src="docs/gallery/HD04.webp" width="320" alt="FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models" /> | 2027 · [FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models](https://arxiv.org/abs/2506.09638) | architecture |
+| <img src="docs/gallery/HD06.webp" width="320" alt="StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning" /> | 2027 · [StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning](https://arxiv.org/abs/2612.18304) | framework |
+| <img src="docs/gallery/HD10.webp" width="320" alt="From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation" /> | 2027 · [From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation](https://arxiv.org/abs/2612.14750) | framework |
+| <img src="docs/gallery/HD28.webp" width="320" alt="Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation" /> | 2027 · [Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation](https://arxiv.org/abs/2612.00801) | taxonomy |
+
+</details>
+
+
+---
+
+## 📐 六种图型语法
+
+标签描述图的**视觉功能**，不是论文领域。随包的 `references/venue-atlas.md` 给出每种图型的版式骨架与配色经验。
+
+| 图型 | 适用内容 | 版式骨架 | 本库代表 |
+| :--- | :--- | :--- | :--- |
+| `framework` | 方法总览、系统框架 | 左右分栏或分区卡片：输入 → 核心方法 → 输出；配图例、训练 / 推理分支与颜色编码 | F01, F03, HD06, HD08, HD09, HD10 |
+| `architecture` | 模型 / 网络结构 | 编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构 | A02, A03, HD01–HD05 |
+| `pipeline` | 多阶段流程 | 3–5 个编号阶段横向或网格排布，阶段间箭头连接，每阶段含小示意与要点 | P01, P03, HD11–HD15 |
+| `conceptual` | 动机、直觉、对比 | 左右对比（baseline vs ours）或「问题-方法-效果」三段，强调直觉 | A01, C01, C02, HD16–HD20 |
+| `teaser` | 论文首页 teaser | 挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置 | P02, S01–S03, HD21–HD25 |
+| `taxonomy` | 综述、基准、分类 | 树状 / 矩阵分组，层级清晰、节点等宽、连接线规整 | T02, T03, HD26–HD30 |
+
+**配色经验**：主色 2–3 个（如蓝=视觉/输入、橙/黄=方法模块、绿=正确/成功、红=失败/错误、紫=记忆/反馈），同一语义全图一致；面板底色低饱和（如 `#fffed8` / `#d5ecfe`），描边深色细线，正文 Arial / 宋体。
+
+---
+
+## 🧰 图元与能力清单
+
+### DSL 图元（34 种）
+
+| 类别 | 图元 |
+| :--- | :--- |
+| 容器 | `zone`（虚线分区）、`banner`（自动等高） |
+| 几何 | `rect`、`circle`、`dot`、`ellipse`、`poly`、`star`、`brace` |
+| 流程结构 | `edge`（自动边界裁剪 + `halo`）、`path`、`block_arrow`、`vec`（向量条）、`slab`（2.5D 张量板） |
+| 科学数据 | `scatter`（支持真实 CSV / JSON 绑定）、`bars`（含误差棒）、`curve`（含误差带）、`heatmap`、`radar`、`boxplot` |
+| 波形 | `wave`（`frame` / `pad` / `amp_px` / `phase` / `t0` / `t1` / `steps`，SVG 与 PPTX 共用几何） |
+| 流程图元 | `module`、`hop_graph`、`vec_col`、`timeline`、`bubble`、`op` |
+| 三维与素材 | `box3d`（三维挤出）、`asset`、`photo` |
+| 文字公式 | `text`（多行、下划线、彩色片段、`font=sans\|serif`）、`math`（离线 LaTeX 解析） |
+| 工程图标 | `icon kind=db\|gpu\|server\|lock\|clock\|database\|cpu\|gear\|shield\|scale\|graph\|brain\|…`（共 29 种矢量图标） |
+| 自进化原子 | `rsi_atom`（从 `registry/rsi_catalog.json` 提取校验后持久化） |
+| 复用宏 | `def name [默认值]` + 缩进体 / `use name [覆盖值]`（宏体按缩进界定，`use` 可覆盖默认属性） |
+
+### Scene 节点
+
+`rect` · `ellipse` · `line` · `polygon` · `polyline` · `path` · `text` · `group` · `instance` · `image` · `math`，外加顶层 `boolean` 节点。
+
+节点支持仿射 `transform`、`clip`（矩形 / 路径）、线性与径向 `gradients`、图案 `patterns`（hatch / grid / dots）、类型化参数化 `components`、兄弟节点 `position` 锚点约束、`glyphPositions` 逐字形坐标，以及 `avoidOverlap` 顺序消解重叠。
+
+### 出版级主题
+
+`original`（Paper）、`neurips`、`cvpr`、`nature`、`science`、`dark` 六套配色，均为色盲友好取向。字号与配色细则见 [`docs/DESIGN_THEORY.md`](docs/DESIGN_THEORY.md)。
+
+### 自动质检 Lint
+
+| 检查项 | 触发条件 |
+| :--- | :--- |
+| `越界` | 文本或公式坐标落在画布外 |
+| `字号偏小` | `size × (504 / canvas.w) < 5.0 pt`（按双栏 504 pt 折算） |
+| `重复 ID` | 同一 ID 出现多次 |
+| `未找到数据集` | `scatter data=` 引用了未注册的数据集 |
+| `悬空连线` | `edge` 引用了不存在的端点 |
+| `节点重叠` | 圆点类图元包围盒相交 |
+| `标签重叠` | 文本 / 公式的估计 AABB 相交 |
+
+---
+
+## 🤖 AI 入口：semagram-figure Skill
+
+项目级 Skill 位于 `.workbuddy/skills/semagram-figure/`，提供从量图到交付的完整脚本链（零 npm 依赖，Node ≥ 18）：
+
+```bash
+S=.workbuddy/skills/semagram-figure/scripts
+
+node $S/doctor.mjs        # 逐项自检运行时并给出降级提示
+node $S/probe.mjs ref.png # 量图：尺寸 / 底色 / 调色板 bbox / 连通域 / 文字行 bbox（约 2 KB，0.2 s）
+node $S/paper_brief.mjs --pdf paper.pdf --out out/brief.json   # PDF / idea → 紧凑 brief（标题/摘要/方法/图型/机制：sections·equations·captions·results）
+node $S/refpick.mjs --brief out/brief.json --k 3               # 未给定参考图时自动选同领域顶会参考图
+node $S/ref_guide.mjs --ref ref.png --brief out/brief.json --out out/ref_guide.json  # 参考图 → 设计指南（列数/面板/tones/specHints/borrow/avoid）
+node bin/mechanism.mjs fig.spec.json -o fig.sema --json       # 机制 spec → 机制微图 .sema（分发包：runtime/bin/mechanism.mjs）
+node $S/figure-audit.mjs fig.sema                             # 细节审计：微图数 / 类型数 / micro 占比
+node $S/inspect.mjs fig.sema [--type text,math] [--grep 词] [--id 子串] [--near x,y] [--limit 80]
+node $S/compile.mjs fig.sema -o out/f.svg --png out/f.png --pptx out/f.pptx --font arial
+node $S/review.mjs --ref ref.png --cand out/f.png --map fig.sema --out out/diff.png
+node $S/pptx-audit.mjs out/f.pptx --font arial --open   # 结构 / 字体 / OMML + PowerPoint 实测打开
+node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --fast --strict   # 复刻迭代
+node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --fast --design --strict  # 参考设计迭代（含 detail-audit）
+node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --open --strict  # 复刻交付
+node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --design --open --strict  # 参考设计交付
+```
+
+**PDF / Idea → 机制级参考设计**（已实测，详见 `references/paper-to-figure-workflow.md` 与 `references/mechanism-spec.md`）：给定参考图时 `ref_guide.mjs` 提取版式与色板语义后按参考设计；未给定参考图时由 `refpick.mjs` 从随包 45 张顶会图库（`references/venue-catalog.json` + `references/atlas/`）中按主题与图型打分选参考。非复刻图**必须走机制 spec**（`bin/mechanism.mjs`），用机制微图表达原理而不是堆文本框；`--design` 下像素复核为咨询项（参考图不嵌入交付物），并自动执行 `detail-audit`（微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`，`--strict` 下不通过即 FAIL）。复刻仍用不加 `--design` 的硬门禁。
+
+**硬门禁**（不满足不得交付）：
+
+1. 编译零 error，lint 告警逐条确认；
+2. `pptx-audit` 返回 `valid: true`，Windows 上最终加 `--open` 用 PowerPoint COM 实测打开；
+3. 有参考图必须产出 `diff.png` / `meanAbs` / `inkIoU` / `hotspots`，热点必须回到源码修，不得靠阈值放水（复刻为硬门禁；参考设计加 `--design` 后为咨询项）；
+4. 非复刻图必须过 `detail-audit`（微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`），禁止 `card` / 文字块堆砌原理说明；
+5. 字体只允许 Arial / Times New Roman + 宋体；
+6. 公式必须是公式（原生 OMML），**禁止用 `text` 拼公式**；
+7. 人工修改回工作台，不在对话里反复贴 JSON。
+
+### 分发
+
+```bash
+npm run pack:skill
+```
+
+生成自包含 Skill 包 `dist/semagram-figure/`（约 25.2 MB，182 文件）与 `dist/semagram-figure-skill-8.1.0.zip`（约 17.4 MB），内含 `SKILL.md`、`references/`、`scripts/` 与 `runtime/`（引擎 `bin/` 含 `mechanism.mjs`、`src/`、`scripts/`、`examples/` 含 `*.spec.json`、`registry/` JSON 目录与示例引用的素材、两个单文件工作台）。接收方解压后把 `semagram-figure/` 复制到 `~/.workbuddy/skills/semagram-figure/`（**真实目录，非链接**）即可使用；`_lib.mjs` 会优先解析 `<skill>/runtime/`，脱离源仓库仍可运行 `doctor / compile / probe / inspect / review / pptx-audit / verify / paper_brief / refpick / ref_guide / figure-audit / mechanism` 与 CLI、工作台。外部运行时（Node、Chrome/Edge、ffmpeg、Python 依赖、Inkscape/LibreOffice、PowerPoint）不可随包分发，`doctor.mjs` 逐项自检并给出降级提示。
+
+---
+
+## 🔧 能力矩阵
+
+| 能力 | DSL | Scene | 本地服务 | Skill |
+| :--- | :---: | :---: | :---: | :---: |
+| SVG / PDF / PNG 导出 | ✅ | ✅ | ✅ | ✅ |
+| 原生可编辑 PPTX（零位图） | ✅ | ✅ | ✅ | ✅ |
+| 公式原生 OMML | ✅ | ✅ | ✅ | ✅ |
+| 出版级 Lint | ✅ | ✅ | — | ✅ |
+| 仿射变换 / 裁剪 / 渐变 | 部分 | ✅ | ✅ | ✅ |
+| 参数化组件与锚点约束 | — | ✅ | ✅ | ✅ |
+| 正交路由（障碍物感知） | 简易 | ✅ | ✅ | ✅ |
+| SVG / PDF / PPTX 导入 | — | ✅ | ✅ | ✅ |
+| 布尔路径预编译 | — | ✅ | ✅ | ✅ |
+| 参考图像素 diff / 热点映射 | — | ✅ | ✅ | ✅ |
+| PPTX 结构审计 + PowerPoint 实测 | ✅ | ✅ | — | ✅ |
+| 人工拖拽 / 差异分析 | 工作台 | 工作台 | 工作台 | — |
+| 像素门禁与人工复核记录 | — | ✅ | — | ✅ |
+
+---
+
+## 📦 仓库结构
+
+```text
+semagram/
+├── semagram.html        # 构建产物：DSL 单文件离线工作台（零 CDN）
+├── semagram_scene.html        # 构建产物：Scene Studio 单文件工作台
+├── src/
+│   ├── core/
+│   │   ├── engine.js        # 旧 DSL 编译器：自动排版、数学解析、SVG/PPTX 渲染、Lint、API
+│   │   ├── scene.mjs        # Scene 编译器：组件、约束、正交路由、结构化诊断
+│   │   ├── mechanism.mjs    # 机制 spec v1 → 机制微图 .sema（tokens/tensor/heatmap/bars/curve/graph/chain/merge/layers/vec/db/formula）
+│   │   ├── design.mjs       # 结构化设计计划 → Scene
+│   │   └── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
+│   └── templates/           # 两个工作台的界面壳
+├── bin/                     # 五个 CLI 入口：semagram / scene / design / patch / mechanism
+├── scripts/                 # 26 个 Python 校验与导入脚本 + 5 个 Node 脚本
+├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
+├── tests/                   # 5 个回归测试文件（含 fixtures）
+├── docs/
+│   ├── assets/              # README 与文档配图（SVG，引擎自绘）
+│   ├── gallery/             # 45 张顶会主图参考缩略图 + index.json
+│   ├── validation/          # 各阶段实测报告（report.json / 日志 / 对比图）
+│   ├── DSL_SPEC.md          # DSL 语法速查
+│   ├── SCENE_SPEC.md        # Scene JSON v1 规范
+│   ├── DESIGN_THEORY.md     # 顶会 / 顶刊排版与色盲友好配色准则
+│   ├── AI_DESIGN_WORKFLOW.md# AI 辅助设计工作流与提示词
+│   ├── PRODUCTION_READINESS.md  # 生产就绪审计与发布门禁清单
+│   └── V8_RELEASE_READINESS.md  # 交付与验收记录
+├── benchmark/               # 公开图集基准：manifest、参考锁定、候选、评审模板
+├── registry/                # RSI 原子目录与元素库
+├── .workbuddy/skills/semagram-figure/  # 项目级 Skill（量图 / 检视 / 复核 / 审计 / 参考设计）
+├── dist/                    # npm run pack:skill 产出的自包含 Skill 包
+├── .github/workflows/ci.yml # GitHub Actions CI
+├── package.json
+└── LICENSE                  # MIT
+```
+
+---
+
+## 🧪 质量门禁与实测数据
+
+发布门禁 `npm run release:gate` 是 **fail-closed** 的：任一工程命令失败、像素门禁未过、或人工复核未完成，`release_pass` 恒为 `false`，退出码为 2。完整结果在 [`docs/validation/v81_release/report.json`](docs/validation/v81_release/report.json)。
+
+### 门禁构成
+
+12 项工程命令（`unit`、`legacy_gallery`、`browser_standalone`、`format_parity`、`pdf_import`、`workflow`、`public_benchmark`、`drawingml_import`、`missing_marks`、`legacy_scene_parity`、`originals`、`live_originals`）全绿只是**必要条件**，此外还需满足：
+
+- HD 组原图全部通过像素门禁；
+- 公开基准 18 例全部通过像素门禁 **且** 全部完成独立人工复核（复核结果需绑定参考图与候选图的精确 SHA256）；
+- 6 项能力资格认证（原始分辨率公开参考集、DSL ↔ Scene 往返、原生 PPTX 复杂特性与 PowerPoint 实测、独立设计质量、栅格参考结构恢复、跨平台可靠性）均由独立评审人签署并绑定代码指纹。
+
+### 实测数据
+
+以下数字取自仓库内报告文件，非估算：
+
+| 报告 | 范围 | 结果 |
+| :--- | :--- | :--- |
+| [`docs/validation/v81_release/report.json`](docs/validation/v81_release/report.json) | 全量发布门禁 | 12/12 工程命令通过（含真实浏览器联调）；`release_pass: false`，剩余 11 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
+| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 45 份原图已锁定（HD 30 份，6 类 × 5）；已评测 19 例，像素通过 8 例（P01、HD02、HD05、HD12、HD13、HD16、HD17、HD28）；HD 组评测 11 例、通过 7 例；配套 PPTX 通过 8 例；F02 / C03 / T01 原文件缺失 |
+| [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；9 例过像素门禁待人工复核，7 例未过，1 例（纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
+| [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
+| [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定并锁定参考图；7 例候选编译并渲染；像素通过 0 例、人工复核 0 例 |
+
+### 工程约定
+
+| 场景 | 规范 |
+| :--- | :--- |
+| 英文正文 | Arial（默认）；IEEE 等用 `--font times` → Times New Roman |
+| 中文 | 宋体（PPTX 内写 `<a:ea typeface="宋体"/>`） |
+| 公式 | Cambria Math（原生 OMML）；**禁止用 `text` 拼公式** |
+| PPTX 包结构 | 必须含 `slideMaster` / `slideLayout` / `theme` / `presProps` / `viewProps` / `tableStyles`；缺失会触发 PowerPoint **13010「文档打开失败」**，已修复并有回归测试锁定 |
+| PPTX 文本框 | `wrap="none"` 且零内边距，避免标签在 Office 里折行 |
+| 引擎改动后 | 必须 `npm run build`（CLI 读取 `semagram.html`）并跑 `npm test` |
+
+> **口径说明**：像素门禁通过 ≠ 科学语义正确。灰度、IoU 等指标只反映渲染相似度，公式、标注、图拓扑是否忠于原文，必须由人工复核确认。所有阻塞项在报告中逐条列出，不做包装。
+
+---
+
+### 栅格分层原子化：vectorize
+
+`npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`：把位图按颜色分层量化，逐连通域做亚像素轮廓追踪 + 多边形简化，每个连通域输出一个独立 `path` 节点（evenodd 填充，支持孔洞）。
+`npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：把 PPTX 里的嵌入图片按同一管线拆成原子路径组，而不是保留整张图片节点。
+`npm run test:vectorize`：合成图形回归（SSIM ≥ 0.93，且必须拆成多个独立 path）。
+
+## ⚠️ 已知边界
+
+诚实列出当前**不成立**的能力，避免误用：
+
+- **不是**自动矢量化系统。没有内置 LLM、PDF 理解、OCR 或 image-to-scene 模型；参考重建靠量图 + 人工/AI 编排。
+- **不是**完整的自然语言设计系统。`docs/AI_DESIGN_WORKFLOW.md` 中的提示词是设计规范，不是已实现的自动化 agent。
+- **没有**全局约束求解器、自动换行、任意组的内在尺寸推导，也没有全局连线交叉最小化与标签碰撞求解。
+- **不承诺**像素门禁通过即科学正确。语义正确性必须人工复核，报告中的 `human_review` 字段如实区分。
+- Scene 导入只覆盖子集：显式 RGB、矩形、线段、自由曲线、分组、单段居中文字与嵌入 PNG/JPEG。纯图片页、外链、主题样式与复杂效果会被**明确拒绝**而非静默降级。母版图形不参与导入，字体基线与虚线为近似值，连接线保留几何但不自动重连。
+- 图案填充（hatch / grid / dots）与复杂渐变、蒙版、裁剪在原生 PPTX 中仍受限制。
+- 公开图集原图的**再分发权需独立核实**；仓库内的图集素材供本地研究使用。
+- 本引擎尚未完成完整的安全审计与模糊测试。仅导入可信文件；SVG / PDF / PPTX 导入器的拒绝路径有回归覆盖，但不构成对抗性安全认证。
+
+---
+
+## 📌 引用
+
+如果 Semagram 对你的论文或工程项目有帮助，欢迎引用：
+
+```bibtex
+@software{semagram,
+  title   = {Semagram: Local-First Editable Vector Engine for Scientific and Engineering Diagrams},
+  version = {8.1.0},
+  license = {MIT}
+}
+```
+
+## 📄 许可与版权
+
+- **代码与文档**：基于 [MIT License](LICENSE) 开源，可自由用于学术论文、开源文档与商业项目。
+- **参考图**（`docs/gallery/`、`benchmark/originals/`）：版权归原作者与会议所有，仅作版式、配色与信息层级的参考设计，**不得嵌入交付物**。ICLR / ICML(PMLR) / NeurIPS / CVPR(CVF) / ACL 正式出版论文多为 CC BY 4.0；AAAI 论文为 fair-use 学术参考。公开复用前请自行核对原论文与第三方素材许可。
+
+---
+
+## 🤝 参与贡献
+
+```bash
+git clone <your-repo-url>
+cd semagram
+npm run build && npm test
+```
+
+修改引擎后请务必执行 `npm run build`（CLI 读取构建产物）并跑通 `npm test`。新增 `.sema` 或 `.scene.json` 示例请确保编译零 error、lint 告警逐条确认。贡献新的复刻示例、图型模板或 RSI 原子，欢迎提交 PR。

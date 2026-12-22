@@ -1,0 +1,219 @@
+# Semagram v6.2 — MER-TKGR Overview (ICLR 2026) · 矢量比例修复 + 全公式渲染版
+canvas w=1180 h=606 bg=#ffffff
+
+# ==================== ROW 1: SEMANTIC ANCHORING (SAGE GREEN) ====================
+zone id=z_sa x=52 y=12 w=1108 h=188 rx=14 stroke=#4f8130 fill=#fafdf7 dash="7,4" sw=1.5 layer=back
+banner id=bn_sa target=z_sa side=left w=30 label="Semantic Anchoring" fill=#4f8130
+
+# 1A. All Entities Bubble
+circle id=sa_ents cx=144 cy=104 r=62 fill=#f8fafc stroke=#1e293b sw=1.35
+dot cx=126 cy=68 r=7.5 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=162 cy=74 r=7.5 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=108 cy=96 r=7.5 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=142 cy=96 r=7.5 fill=#f5d76e stroke=#0f172a sw=1.05
+dot cx=178 cy=98 r=7.5 fill=#f5d76e stroke=#0f172a sw=1.05
+dot cx=112 cy=128 r=7.5 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=146 cy=122 r=7.5 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=176 cy=130 r=7.5 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=136 cy=148 r=7.5 fill=#f5d76e stroke=#0f172a sw=1.05
+text x=144 y=187 size=12.2 weight=bold font=sans align=middle color=#1e293b text="All Entities"
+
+block_arrow x=218 y=86 w=40 h=34 dir=right c0=#e2f0d9 c1=#8fbc7c
+
+# 1B. Multi-layer Frozen Text Encoder
+rect x=272 y=46 w=14 h=114 rx=5 fill=#e0effa stroke=#1e3a8a sw=1.1
+rect x=290 y=46 w=14 h=114 rx=5 fill=#cce5f6 stroke=#1e3a8a sw=1.1
+rect id=sa_enc x=308 y=46 w=34 h=114 rx=7 fill=#b8dbf2 stroke=#1e293b sw=1.3 label="Frozen" sub="BERT" rot=-90
+text x=307 y=34 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Text Encoder"
+
+block_arrow x=354 y=86 w=38 h=34 dir=right c0=#e2f0d9 c1=#8fbc7c
+
+# 1C. Spacious 2.5D Token Embeddings Stack
+text x=446 y=34 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Token Embeddings"
+slab id=sa_tok x=406 y=46 w=78 h=116 n=6 cap=18 tilt=0.22 colors="#edf4fb,#d6e7f7,#b2d2ef,#82b4e2,#4c90cc,#2b73b5" stroke=#1e293b sw=0.85 labels="t1,t2,t3,t4,t5,tn" label_pos=cap label_size=8.2
+
+# Mean Pooling ellipse
+ellipse cx=566 cy=104 rx=48 ry=42 fill=#e0e7ff opacity=0.65 stroke=#6366f1 sw=1.0 dash="4,3"
+dot cx=548 cy=92 r=7.5 fill=#818cf8 stroke=#1e1b4b sw=1.0
+dot cx=578 cy=90 r=7.5 fill=#60a5fa stroke=#1e3a8a sw=1.0
+dot cx=564 cy=120 r=7.5 fill=#a78bfa stroke=#1e1b4b sw=1.0
+text x=566 y=46 size=12 weight=bold font=sans align=middle color=#312e81 text="Mean Pooling"
+
+path d="M 488 104 L 516 104" stroke=#334155 sw=1.4 arrow=end
+path d="M 616 104 L 664 104" stroke=#334155 sw=1.45 arrow=end
+math x=638 y=94 size=13 weight=bold align=middle color=#1e3a8a expr="z_e"
+
+# 1D. Residual Calibration (NOW TRUE VERTICAL 18x90 VECTORS!)
+text x=862 y=34 size=12.5 weight=bold font=sans align=middle color=#1e293b text="Residual Calibration"
+vec id=sa_vraw x=668 y=58 n=5 cw=18 ch=18 dir=v colors="#e0f2fe,#bae6fd,#7dd3fc,#38bdf8,#0284c7" stroke=#1e293b sw=0.95
+rect id=sa_matp x=724 y=69 w=56 h=68 rx=7 fill=#eef2ff stroke=#3730a3 sw=1.3 label="P" label_size=18 label_color=#1e1b4b font=serif weight=bold
+path d="M 686 103 L 722 103" stroke=#3730a3 sw=1.35 arrow=end
+# Clean residual skip path ABOVE the vertical vector!
+path d="M 677 58 L 677 45 L 826 45 L 826 84" stroke=#0284c7 sw=1.35 arrow=end
+
+circle id=sa_add cx=826 cy=103 r=17 fill=#ffffff stroke=#0f172a sw=1.6 label="+" label_size=19 label_color=#0f172a font=sans weight=bold
+path d="M 780 103 L 807 103" stroke=#3730a3 sw=1.35 arrow=end
+
+rect id=sa_l2 x=872 y=81 w=78 h=44 rx=8 fill=#eff6ff stroke=#2f62b5 sw=1.3 label="L2-Norm" label_size=12.2 label_color=#1e3a8a font=sans weight=bold
+path d="M 843 103 L 870 103" stroke=#0f172a sw=1.4 arrow=end
+path d="M 950 103 L 980 103" stroke=#2f62b5 sw=1.4 arrow=end
+
+vec id=sa_vout x=984 y=58 n=5 cw=18 ch=18 dir=v colors="#dbeafe,#93c5fd,#60a5fa,#3b82b6,#1d4ed8" stroke=#1e293b sw=0.95
+star cx=1068 cy=103 r=16 fill=#fef3c7 stroke=#b45309 sw=1.4
+path d="M 1002 103 L 1049 103" stroke=#2f62b5 sw=1.4 arrow=end
+math x=1068 y=138 size=13.5 weight=bold align=middle color=#1e3a8a expr="\hat{z}_e^{sem}"
+math x=862 y=172 size=13 weight=bold align=middle color=#1e293b expr="\hat{z}_e = ||z_e + P z_e||_2"
+
+# ==================== ROW 2: TKG STREAM (LEFT) + MEMORY EVOLUTION (SIENNA) ====================
+# 2A. 2.5D Tilted TKG Snapshots (rendered math labels G_0, G_1, G_q!)
+poly pts="54,246 136,224 136,350 54,372" fill=#ffffff stroke=#1e293b sw=1.3
+dot cx=76 cy=276 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=112 cy=262 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=92 cy=314 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+path d="M 82 273 L 106 265" stroke=#2b7bb9 sw=1.2 arrow=end
+path d="M 79 282 L 89 308" stroke=#475569 sw=1.1 arrow=end
+math x=95 y=354 size=13.5 weight=bold align=middle expr="G_0"
+
+poly pts="146,246 228,224 228,350 146,372" fill=#ffffff stroke=#1e293b sw=1.3
+dot cx=168 cy=272 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=204 cy=290 r=6 fill=#9f7ec0 stroke=#0f172a sw=1.0
+dot cx=176 cy=322 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+path d="M 174 276 L 198 288" stroke=#7c3aed sw=1.2 arrow=end
+path d="M 199 295 L 182 317" stroke=#2b7bb9 sw=1.1 arrow=end
+math x=187 y=354 size=13.5 weight=bold align=middle expr="G_1"
+
+poly pts="238,246 322,224 322,350 238,372" fill=#ffffff stroke=#1e293b sw=1.3
+dot cx=262 cy=268 r=6.5 fill=#f5d76e stroke=#0f172a sw=1.1
+dot cx=298 cy=276 r=6 fill=#2b7bb9 stroke=#0f172a sw=1.0
+dot cx=266 cy=320 r=6 fill=#9f7ec0 stroke=#0f172a sw=1.0
+dot cx=304 cy=318 r=6.5 fill=#f5d76e stroke=#0f172a sw=1.1
+path d="M 268 270 L 291 275" stroke=#d9534f sw=1.2 dash="3,2" arrow=end
+path d="M 272 320 L 297 318" stroke=#7c3aed sw=1.2 dash="3,2" arrow=end
+math x=280 y=354 size=13.5 weight=bold align=middle expr="G_q"
+
+block_arrow x=166 y=200 w=34 h=28 dir=up c0=#e2f0d9 c1=#8fbc7c
+block_arrow x=332 y=278 w=42 h=36 dir=right c0=#f8d7da c1=#d97777
+text x=188 y=388 size=12 weight=bold font=sans align=middle color=#334155 text="Temporal Event Stream"
+
+zone id=z_me x=384 y=214 w=776 h=176 rx=14 stroke=#8c3d15 fill=#fffcf7 dash="7,4" sw=1.5 layer=back
+banner id=bn_me target=z_me side=left w=30 label="Memory Evolution" fill=#8c3d15
+
+# 2B. Event Chain -> TRUE vertical 3-slot vec [c_e, r_e, τ] -> MLP_enc
+text x=486 y=236 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Event Encoding"
+dot cx=438 cy=292 r=8 fill=#9f7ec0 stroke=#0f172a sw=1.05
+dot cx=474 cy=292 r=8 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=510 cy=292 r=8 fill=#f5d76e stroke=#0f172a sw=1.05
+path d="M 446 292 L 465 292" stroke=#4f8130 sw=1.4 arrow=end
+path d="M 482 292 L 501 292" stroke=#d9534f sw=1.4 arrow=end
+math x=474 y=326 size=12.5 weight=bold align=middle color=#475569 expr="c_e, r_e, \tau"
+
+vec id=me_invec x=530 y=258 n=3 cw=20 ch=23 dir=v colors="#c7d2fe,#fde68a,#bbf7d0" stroke=#1e293b sw=0.95
+rect id=me_mlp x=570 y=258 w=42 h=69 rx=8 fill=#ffedd5 stroke=#8c3d15 sw=1.3 label="MLP" rot=-90
+path d="M 550 292 L 568 292" stroke=#8c3d15 sw=1.4 arrow=end
+
+# 2C. Spacious 2.5D Power-Law Buffer
+text x=686 y=236 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Power-Law Buffer (K=16)"
+slab id=me_buf x=636 y=252 w=94 h=96 n=6 cap=18 tilt=0.22 colors="#f8fafc,#e5e7eb,#fde68a,#fbbf24,#f59e0b,#b45309" stroke=#451a03 sw=0.85 labels="t1,t2,...,tk,...,tK" label_pos=cap label_size=8.0
+path d="M 612 292 L 634 292" stroke=#8c3d15 sw=1.4 arrow=end
+
+# 2D. Clean Power-Law Recency Kernel Curve with Axes
+rect id=me_kbox x=760 y=250 w=140 h=98 rx=8 fill=#ffffff stroke=#8c3d15 sw=1.2
+text x=830 y=268 size=11.8 weight=bold font=sans align=middle color=#78350f text="Recency Kernel"
+path d="M 778 278 L 778 324 L 884 324" stroke=#94a3b8 sw=1.0
+curve x=780 y=278 w=102 h=44 c=#b45309 fill=#fef3c7 pts="0,0.92 0.14,0.60 0.30,0.38 0.52,0.22 0.78,0.14 1.0,0.09"
+text x=830 y=340 size=11.8 font=sans align=middle color=#475569 text="recent ↔ long"
+path d="M 732 298 L 758 298" stroke=#8c3d15 sw=1.4 arrow=end
+
+# 2E. Per-Dimension Gate Fusion Visual (TRUE vertical output vec INSIDE z_me border!)
+text x=1030 y=236 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Dimension Gate"
+vec id=me_vz x=930 y=254 n=5 cw=17 ch=14 dir=h colors="#dbeafe,#93c5fd,#60a5fa,#3b82b6,#1d4ed8" stroke=#1e293b sw=0.9
+vec id=me_vg x=930 y=290 n=5 cw=17 ch=14 dir=h colors="#f3e8ff,#d8b4fe,#c084fc,#9333ea,#6b21a8" stroke=#1e293b sw=0.9
+vec id=me_vm x=930 y=326 n=5 cw=17 ch=14 dir=h colors="#dcfce7,#86efac,#4ade80,#22c55e,#15803d" stroke=#1e293b sw=0.9
+
+circle id=me_mul cx=1052 cy=297 r=15 fill=#ffffff stroke=#8c3d15 sw=1.5 label="⊙" label_size=18 label_color=#78350f font=sans weight=bold
+path d="M 900 297 L 926 297" stroke=#7c3aed sw=1.3 arrow=end
+path d="M 1015 261 L 1052 261 L 1052 280" stroke=#1d4ed8 sw=1.2 arrow=end
+path d="M 1015 297 L 1035 297" stroke=#7c3aed sw=1.2 arrow=end
+path d="M 1015 333 L 1052 333 L 1052 314" stroke=#15803d sw=1.2 arrow=end
+
+vec id=me_vout x=1096 y=254 n=5 cw=18 ch=17 dir=v colors="#ffedd5,#fed7aa,#fdba74,#f97316,#c2410c" stroke=#1e293b sw=0.95
+path d="M 1067 297 L 1094 297" stroke=#8c3d15 sw=1.4 arrow=end
+math x=1105 y=358 size=13 weight=bold align=middle color=#78350f expr="z_g(t)"
+
+# ==================== ROW 3: DUAL-END ASYMMETRIC RETRIEVAL (STEEL BLUE) ====================
+zone id=z_dr x=52 y=406 w=1108 h=184 rx=14 stroke=#2c5aa0 fill=#f7faff dash="7,4" sw=1.5 layer=back
+banner id=bn_dr target=z_dr side=left w=30 label="Dual-End Retrieval" fill=#2c5aa0
+
+# 3A. Subject vs. Candidate Visibility Mask (real math labels!)
+text x=210 y=428 size=12.5 weight=bold font=sans align=middle color=#1e293b text="Asymmetric Time Mask"
+
+dot cx=114 cy=466 r=9.5 fill=#3b82b6 stroke=#0f172a sw=1.15
+vec id=dr_svec x=138 y=456 n=5 cw=28 ch=20 dir=h colors="#bfdbfe,#93c5fd,#60a5fa,#3b82b6,#1d4ed8" stroke=#1e293b sw=0.95
+math x=210 y=494 size=12.2 weight=bold align=middle color=#1e3a8a expr="Subject: t_j \le t"
+
+dot cx=114 cy=532 r=9.5 fill=#f5d76e stroke=#0f172a sw=1.15
+vec id=dr_cvec x=138 y=522 n=5 cw=28 ch=20 dir=h colors="#fef3c7,#fde68a,#fcd34d,#f59e0b,#e2e8f0" stroke=#1e293b sw=0.95
+path d="M 250 522 L 278 542" stroke=#b91c1c sw=1.8
+path d="M 278 522 L 250 542" stroke=#b91c1c sw=1.8
+math x=210 y=562 size=12.2 weight=bold align=middle color=#991b1b expr="Candidate: t_j = t"
+
+brace x=292 y=450 h=102 side=right stroke=#2c5aa0 sw=1.6
+
+# 3B. Cold Boundary Case (TRUE vertical hollow detach vec + U·V hourglass!)
+zone id=z_cold x=330 y=422 w=372 h=150 rx=10 stroke=#b91c1c fill=#fff6f6 dash="5,3" sw=1.35 layer=mid
+math x=516 y=442 size=12.5 weight=bold align=middle color=#991b1b expr="Cold: \tau_o(t) \ge t"
+
+vec id=dr_cempty x=348 y=466 n=4 cw=18 ch=15 dir=v colors="#f8fafc,#f1f5f9,#f8fafc,#f1f5f9" stroke=#b91c1c sw=1.0
+text x=357 y=542 size=11.8 font=serif align=middle color=#991b1b text="detach"
+# Stop-gradient double bar
+path d="M 384 484 L 384 508" stroke=#b91c1c sw=1.6
+path d="M 389 484 L 389 508" stroke=#b91c1c sw=1.6
+
+poly pts="406,460 446,480 446,512 406,532" fill=#fee2e2 stroke=#b91c1c sw=1.3
+math x=426 y=501 size=14 weight=bold align=middle color=#7f1d1d expr="V"
+
+rect id=dr_bn x=460 y=481 w=36 h=30 rx=5 fill=#b91c1c stroke=#7f1d1d sw=1.2 label="r=8" label_size=11.8 label_color=#ffffff font=sans weight=bold
+
+poly pts="510,480 550,460 550,532 510,512" fill=#fee2e2 stroke=#b91c1c sw=1.3
+math x=530 y=501 size=14 weight=bold align=middle color=#7f1d1d expr="U"
+
+circle id=dr_add cx=594 cy=496 r=16 fill=#ffffff stroke=#b91c1c sw=1.6 label="+" label_size=19 label_color=#991b1b font=sans weight=bold
+
+path d="M 366 496 L 404 496" stroke=#b91c1c sw=1.25 arrow=end
+path d="M 446 496 L 458 496" stroke=#b91c1c sw=1.25 arrow=end
+path d="M 496 496 L 508 496" stroke=#b91c1c sw=1.25 arrow=end
+path d="M 550 496 L 576 496" stroke=#b91c1c sw=1.25 arrow=end
+# Clean residual skip ABOVE the vertical detach bar
+path d="M 357 464 L 357 450 L 594 450 L 594 478" stroke=#b91c1c sw=1.2 dash="4,2" arrow=end
+
+rect x=622 y=477 w=68 h=38 rx=6 fill=#ffffff stroke=#b91c1c sw=1.1
+math x=656 y=501 size=12.5 weight=bold align=middle color=#991b1b expr="\lambda = 2.0"
+path d="M 610 496 L 620 496" stroke=#b91c1c sw=1.2 arrow=end
+text x=516 y=560 size=11.8 font=sans align=middle color=#7f1d1d text="Warm columns untouched"
+
+# 3C. Embedding Space Transfer + Shared Decoder Ranking
+text x=834 y=428 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Embedding Space"
+rect x=724 y=438 w=220 h=126 rx=14 fill=#f8fafc stroke=#64748b sw=1.1 dash="5,3"
+ellipse cx=784 cy=502 rx=48 ry=40 fill=#93c5fd opacity=0.45 stroke=#64748b sw=0.9 dash="3,2"
+dot cx=768 cy=488 r=8 fill=#3b82b6 stroke=#0f172a sw=1.1
+dot cx=796 cy=518 r=8 fill=#3b82b6 stroke=#0f172a sw=1.1
+ellipse cx=896 cy=502 rx=34 ry=34 fill=#fde68a opacity=0.55 stroke=#64748b sw=0.9 dash="3,2"
+dot cx=896 cy=502 r=8.5 fill=#f5d76e stroke=#0f172a sw=1.15
+path d="M 776 489 Q 838 474 886 499" stroke=#7c3aed sw=1.6 dash="5,3" arrow=end
+path d="M 804 518 Q 846 520 886 506" stroke=#7c3aed sw=1.6 dash="5,3" arrow=end
+star cx=840 cy=460 r=10 fill=#e2e8f0 stroke=#475569 sw=1.15
+path d="M 850 462 Q 880 472 892 492" stroke=#7c3aed sw=1.4 dash="4,2" arrow=end
+
+text x=1064 y=428 size=12.2 weight=bold font=sans align=middle color=#1e293b text="Shared Decoder"
+dot id=rk_q cx=986 cy=502 r=9 fill=#9f7ec0 stroke=#0f172a sw=1.15
+rect x=1034 y=448 w=42 h=108 rx=12 fill=#f8fafc stroke=#1e293b sw=1.3
+dot cx=1055 cy=468 r=8 fill=#3b82b6 stroke=#0f172a sw=1.05
+dot cx=1055 cy=500 r=8 fill=#60a5fa stroke=#0f172a sw=1.05
+dot cx=1055 cy=534 r=8 fill=#f5d76e stroke=#0f172a sw=1.05
+path d="M 995 500 L 1031 468" stroke=#1e293b sw=1.3 arrow=end
+path d="M 995 502 L 1031 500" stroke=#1e293b sw=1.3 arrow=end
+path d="M 995 504 L 1031 534" stroke=#1e293b sw=1.3 arrow=end
+path d="M 1076 500 L 1110 500" stroke=#1e293b sw=1.4 dash="3,2" arrow=end
+math x=1132 y=506 size=14 weight=bold align=middle expr="L_{lp}"
+
+text x=1056 y=578 size=11.8 font=sans align=middle color=#1e3a8a weight=bold text="+38.0% / +42.4% / +30.4% Emg MRR"

@@ -1,0 +1,104 @@
+# Semagram v7.6 — Five Reference Diagram Types Showcase
+# Covers: (1) Teaser/Bubble+Timeline (2) Wave+Ortho Flow (3) Hop-Graph+VecCol (4) 3-Stage Op Flow (5) Dual-Panel Training/Inference
+canvas w=1160 h=520 bg=#ffffff
+
+text x=580 y=28 size=16 weight=bold font=sans align=middle color=#0f172a text="Semagram v7.6 — New Primitives Covering All 5 Reference Diagram Types"
+
+# Panel 1: Conversational Teaser (Bubble + Robot/User/Cross/Tick + Timeline)
+zone id=z1 x=24 y=50 w=368 h=218 rx=10 fill=#f8fafc stroke=#334155 dash=5,4 label="(1) Teaser: Bubble + Icons + Timeline" label_color=#0f172a label_size=11
+
+icon name=user x=326 y=72 size=28 color=#92400e
+bubble x=40 y=70 w=278 h=34 rx=9 fill=#ffffff stroke=#f97316 sw=2 tail=br tail_at=0.84 tail_size=9 label="Is Sweden in NATO on 2023-11-01?" label_size=10.5 font=sans
+
+icon name=robot x=38 y=118 size=26 color=#334155
+bubble x=74 y=116 w=264 h=40 rx=9 fill=#ffffff stroke=#0284c7 sw=2 tail=bl tail_at=0.14 tail_size=8 align=start label="{#dc2626:Yes.} Approved to join {#dc2626:NATO}.\n(Without TKG Constraints)" label_size=9.5 font=sans
+icon name=cross x=348 y=126 size=20 color=#dc2626
+
+icon name=robot x=38 y=168 size=26 color=#334155
+bubble x=74 y=166 w=264 h=36 rx=9 fill=#ffffff stroke=#16a34a sw=2 tail=bl tail_at=0.14 tail_size=8 align=start label="{#16a34a:No.} Joined on 2024-03-07." label_size=9.8 font=sans
+icon name=tick x=348 y=174 size=20 color=#16a34a
+
+timeline x=42 y=214 w=322 bar_h=10 size=8.5 desc_size=8 font=sans segments="2022-5|Apply|#fb923c;2024-1|Turkey|#fde68a;2024-2|Hungary|#ca8a04;2024-3|Deposit|#86efac"
+
+# Panel 2: FAME-style Wave + Multi-Module Ortho Flow
+zone id=z2 x=410 y=50 w=352 h=218 rx=10 fill=#fafafa stroke=#64748b dash=0 label="(2) Multi-Module: Wave + Ortho + Op" label_color=#0f172a label_size=11
+
+rect id=f_sup x=428 y=88 w=82 h=46 rx=7 fill=#fff7ed stroke=#ea580c sw=1.3 label="Support Set\n(h_i, r, t_i)" label_size=9.2 font=sans
+rect id=f_tri x=538 y=88 w=96 h=46 rx=7 fill=#eff6ff stroke=#2563eb sw=1.3 label="Tri-Gate\nAttention" label_size=9.2 font=sans
+wave id=f_wav x=664 y=92 w=78 h=38 rx=8 fill=#f0fdf4 stroke=#475569 color=#16a34a cycles=3 label="Time ΔT" label_size=9
+
+rect id=f_ssm x=428 y=170 w=82 h=40 rx=6 fill=#ffffff stroke=#334155 sw=1.3 label="SSM Encoder" label_size=9.2 font=sans
+op id=f_sub cx=586 cy=190 r=13 fill=#ffffff stroke=#1e293b sw=1.5 sym="⊖" size=15
+rect id=f_g x=664 y=170 w=78 h=40 rx=6 fill=#dbeafe stroke=#2563eb sw=1.3 label="Gate G" label_size=9.5 font=sans
+
+edge f_sup -> f_tri color=#1e293b sw=1.2
+edge f_tri -> f_wav color=#1e293b sw=1.2
+edge f_ssm -> f_tri route=ortho elbow=0.5 color=#475569 sw=1.2
+edge f_g -> f_sub dash=4,3 color=#334155 sw=1.2
+edge f_tri -> f_sub dash=4,3 color=#334155 sw=1.2
+
+# Panel 3: Concentric Multi-Hop Subgraph + Interaction Vec Columns
+zone id=z3 x=780 y=50 w=356 h=218 rx=10 fill=#fafafa stroke=#64748b dash=0 label="(3) Subgraph: Hop-Graph + Vec-Col" label_color=#0f172a label_size=11
+
+hop_graph id=hg1 cx=880 cy=162 rings=2 r_step=36 node_r=7.5 counts="5,8" center_label="e₁" colors="#fda4af,#fdba74,#fde047" ring_labels="1-hop,2-hop" edge_labels="r1,r2,r3,r4,r5,r6"
+
+block_arrow x=964 y=154 w=26 h=16 fill=#e0f2fe stroke=#1e3a8a
+vec_col id=vc1 x=1016 y=110 n=5 r=5.5 gap=16 fill=#fda4af stroke=#1e293b label="e₁" label_color=#1d4ed8
+vec_col id=vc2 x=1060 y=110 n=5 r=5.5 gap=16 fill=#4ade80 stroke=#1e293b label="r₇" label_color=#15803d
+vec_col id=vc3 x=1104 y=110 n=5 r=5.5 gap=16 fill=#94a3b8 stroke=#1e293b label="eⱼ" label_color=#475569
+edge vc1 -> vc2 color=#2563eb sw=1.1
+edge vc3 -> vc2 color=#475569 sw=1.1
+text x=1060 y=96 size=10 font=serif align=middle color=#0f172a text="f(e₁, r₇, eⱼ)"
+
+# Panel 4: 3-Stage Vertical Flowchart with λ / (1-λ) / Σ Operator Nodes
+zone id=z4 x=24 y=286 w=548 h=214 rx=10 fill=#f0fdf4 stroke=#16a34a dash=5,4 label="(4) Stage Flowchart: Weighted Score Operators" label_color=#14532d label_size=11
+
+rect id=s1_a x=46 y=318 w=132 h=36 rx=7 fill=#dbeafe stroke=#2563eb sw=1.3 label="T5-large Encoder" label_size=10 font=sans
+rect id=s1_b x=46 y=382 w=132 h=36 rx=7 fill=#dbeafe stroke=#2563eb sw=1.3 label="MLP + GRU Align" label_size=10 font=sans
+rect id=s1_c x=46 y=444 w=132 h=36 rx=7 fill=#dbeafe stroke=#2563eb sw=1.3 label="Zero-Rel Emb (ĥᵣ)" label_size=9.5 font=sans
+
+rect id=s2_a x=224 y=336 w=136 h=40 rx=7 fill=#ffedd5 stroke=#ea580c sw=1.3 label="Attention Mech." label_size=10 font=sans
+rect id=s2_b x=224 y=412 w=136 h=40 rx=7 fill=#ffedd5 stroke=#ea580c sw=1.3 label="Temporal GRU" label_size=10 font=sans
+
+op id=op_l cx=438 cy=338 r=14 fill=#ffffff stroke=#15803d sw=1.5 sym="λ" size=13
+op id=op_1l cx=438 cy=396 rx=24 ry=14 fill=#ffffff stroke=#15803d sw=1.5 sym="1−λ" size=11.5
+op id=op_sum cx=516 cy=368 r=15 fill=#dcfce7 stroke=#15803d sw=1.6 sym="Σ" size=14
+rect id=s3_out x=402 y=444 w=146 h=36 rx=7 fill=#dcfce7 stroke=#15803d sw=1.4 label="Final Score" label_size=10 font=sans weight=bold
+
+edge s1_a -> s1_b color=#1e3a8a sw=1.2
+edge s1_b -> s1_c color=#1e3a8a sw=1.2
+edge s1_c -> s2_a route=ortho elbow=0.5 color=#dc2626 sw=2.1 label="Query"
+edge s2_a -> s2_b color=#c2410c sw=1.2
+edge s2_b -> op_1l route=ortho elbow=0.5 color=#15803d sw=1.3
+edge op_l -> op_sum route=ortho elbow=0.5 color=#15803d sw=1.3
+edge op_1l -> op_sum route=ortho elbow=0.5 color=#15803d sw=1.3
+edge op_sum -> s3_out route=ortho elbow=0.5 color=#15803d sw=1.3
+
+# Panel 5: Dual-Panel zrLLM Style (⊕ / ⊗ Operators + Curved Edges + Icons)
+zone id=z5 x=590 y=286 w=546 h=214 rx=10 fill=#f8fafc stroke=#64748b dash=0 label="(5) Training & Inference: ⊕ / ⊗ Math Ops + Icons" label_color=#0f172a label_size=11
+
+rect id=z_t5 x=614 y=322 w=116 h=34 rx=6 fill=#dcfce7 stroke=#16a34a sw=1.3 label="T5 Encoder" label_size=10 font=sans
+rect id=z_hpn x=614 y=384 w=116 h=34 rx=6 fill=#dbeafe stroke=#2563eb sw=1.3 label="History Pred Net" label_size=9.5 font=sans
+rect id=z_gru x=614 y=444 w=116 h=34 rx=6 fill=#dbeafe stroke=#2563eb sw=1.3 label="History GRU" label_size=9.5 font=sans
+
+rect id=z_tkg x=780 y=322 w=132 h=34 rx=6 fill=#fce7f3 stroke=#db2777 sw=1.3 label="TKGF Backbone" label_size=9.5 font=sans
+rect id=z_rhl x=780 y=444 w=132 h=34 rx=6 fill=#dbeafe stroke=#2563eb sw=1.3 label="RHL Score Func" label_size=9.5 font=sans
+
+op id=z_mul cx=974 cy=418 r=13 fill=#ffffff stroke=#1e293b sw=1.5 sym="⊗" size=15
+op id=z_add cx=974 cy=358 r=13 fill=#ffffff stroke=#1e293b sw=1.5 sym="⊕" size=15
+text x=994 y=422 size=10 font=serif color=#334155 text="γ"
+
+icon name=gear x=1044 y=326 size=22 color=#475569
+icon name=graph x=1080 y=326 size=22 color=#7c3aed
+icon name=doc_search x=1044 y=366 size=22 color=#0f172a
+icon name=plus_badge x=1080 y=366 size=22 color=#16a34a
+rect id=z_loss x=1024 y=422 w=94 h=40 rx=6 fill=#e2e8f0 stroke=#475569 sw=1.2 label="Total Loss\nL_total" label_size=9.5 font=sans
+
+edge z_t5 -> z_hpn color=#1e293b sw=1.2
+edge z_hpn -> z_gru color=#1e293b sw=1.2
+edge z_t5 -> z_tkg color=#1e293b sw=1.2
+edge z_gru -> z_rhl color=#1e293b sw=1.2
+edge z_rhl -> z_mul route=ortho elbow=0.5 color=#1e293b sw=1.2
+edge z_mul -> z_add color=#1e293b sw=1.2
+edge z_tkg -> z_add curve=-16 color=#1e293b sw=1.2
+edge z_add -> z_loss route=ortho elbow=0.6 color=#1e293b sw=1.2

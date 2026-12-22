@@ -1,0 +1,8 @@
+{
+  examples: 32,
+  renders: 128,
+  ok: 48,
+  warnings: 80,
+  errors: 0,
+  hybridRenders: 12
+}

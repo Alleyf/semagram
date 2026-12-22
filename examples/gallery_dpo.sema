@@ -1,0 +1,33 @@
+# Gallery Test 1/3 — Conceptual Mode: DPO vs RLHF (NeurIPS 2023)
+canvas w=1040 h=330 bg=#ffffff
+
+text x=520 y=26 size=15.5 weight=bold font=sans align=middle color=#0f172a text="Gallery Benchmark 1/3 (conceptual) — RLHF vs. DPO (NeurIPS 2023)"
+
+# Top lane: RLHF (complex 2-stage with Reward Model + PPO)
+zone x=24 y=48 w=992 h=124 rx=10 fill=#fff7ed stroke=#ea580c dash=5,4 label="RLHF (Two-Stage w/ Reward Model & PPO)" label_color=#9a3412 label_size=10.5
+rect id=rl_d x=44 y=88 w=120 h=48 rx=7 fill=#ffffff stroke=#475569 sw=1.2 label="Preference Data\n(x, y_w ≻ y_l)" label_size=9.5 font=sans weight=bold
+rect id=rl_rm x=212 y=88 w=142 h=48 rx=7 fill=#fed7aa stroke=#ea580c sw=1.3 label="Fit Reward Model\nr_φ(x, y)" label_size=9.5 font=sans weight=bold
+rect id=rl_p x=402 y=88 w=136 h=48 rx=7 fill=#dbeafe stroke=#2563eb sw=1.3 label="Active Policy\nπ_θ(y | x)" label_size=9.5 font=sans weight=bold
+rect id=rl_ref x=402 y=144 w=136 h=22 rx=5 fill=#e2e8f0 stroke=#475569 sw=1 label="Frozen π_ref" label_size=8.5 font=sans
+icon name=lock x=412 y=146 size=14 color=#334155
+op id=rl_kl cx=594 y=112 r=15 fill=#fef9c3 stroke=#b45309 sw=1.3 sym="KL" size=10
+rect id=rl_ppo x=648 y=88 w=164 h=48 rx=7 fill=#fecaca stroke=#dc2626 sw=1.3 label="PPO RL Optimization\n(Sampling + Reward)" label_size=9.2 font=sans weight=bold
+rect id=rl_out x=858 y=88 w=136 h=48 rx=7 fill=#1e293b stroke=#0f172a sw=1.2 label="Aligned LLM\nπ*" label_color=#ffffff label_size=9.5 font=sans weight=bold
+edge rl_d -> rl_rm color=#ea580c sw=1.3
+edge rl_rm -> rl_ppo curve=-26 color=#ea580c sw=1.2 label="r_φ"
+edge rl_p -> rl_kl color=#2563eb sw=1.3
+edge rl_kl -> rl_ppo color=#dc2626 sw=1.3
+edge rl_ppo -> rl_out color=#0f172a sw=1.3
+
+# Bottom lane: DPO (Direct single-stage closed-form)
+zone x=24 y=188 w=992 h=124 rx=10 fill=#f0fdf4 stroke=#16a34a dash=0 label="DPO (Direct Preference Optimization — No Reward Model, No RL Loop)" label_color=#14532d label_size=10.5
+rect id=dp_d x=44 y=228 w=142 h=50 rx=7 fill=#ffffff stroke=#15803d sw=1.2 label="Preference Pairs\n(x, y_w ≻ y_l)" label_size=9.5 font=sans weight=bold
+rect id=dp_p x=246 y=228 w=146 h=50 rx=7 fill=#dcfce7 stroke=#16a34a sw=1.3 label="Policy LLM π_θ\n(Trainable)" label_size=9.5 font=sans weight=bold
+rect id=dp_ref x=436 y=228 w=132 h=50 rx=7 fill=#e2e8f0 stroke=#475569 sw=1.2 label="Reference π_ref\n(Frozen)" label_size=9.5 font=sans weight=bold
+icon name=lock x=444 y=234 size=14 color=#334155
+rect id=dp_loss x=622 y=222 w=206 h=62 rx=8 fill=#bbf7d0 stroke=#15803d sw=1.4 label="Closed-Form Binary Loss\n−log σ(β log π_θ/π_ref)" label_size=9.2 font=sans weight=bold
+rect id=dp_out x=868 y=228 w=126 h=50 rx=7 fill=#15803d stroke=#14532d sw=1.3 label="Aligned LLM\nπ*" label_color=#ffffff label_size=9.5 font=sans weight=bold
+edge dp_d -> dp_p color=#16a34a sw=1.4
+edge dp_p -> dp_loss curve=-20 color=#16a34a sw=1.3
+edge dp_ref -> dp_loss color=#475569 sw=1.2
+edge dp_loss -> dp_out color=#15803d sw=1.4

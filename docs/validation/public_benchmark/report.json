@@ -1,0 +1,296 @@
+{
+  "manifest_version": "1.0.0",
+  "manifest_sha256": "757390a3bca5a210f6103e944dc15018cf1e6106a5e250d19ff8ca7cea9bbd29",
+  "selected": 18,
+  "references_present": 0,
+  "references_locked": 0,
+  "candidates_present": 3,
+  "compiled": 3,
+  "pixel_evaluated": 0,
+  "pixel_pass": 0,
+  "human_reviews_completed": 0,
+  "release_pass": false,
+  "fetch_errors": {},
+  "limitations": "Thumbnail-only pixel score, not full-resolution or semantic equivalence. No auto-alignment. Mixed-media gate requires independent human anti-raster-shortcut review. Reserved split was visually inspected during selection. Missing reference/candidate never counts as pass.",
+  "cases": [
+    {
+      "id": "A01",
+      "category": "architecture",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "A02",
+      "category": "architecture",
+      "split": "validation",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "A03",
+      "category": "architecture",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "F01",
+      "category": "framework",
+      "split": "dev",
+      "mode": "vector",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": true,
+      "reference_locked": false,
+      "compile": {
+        "counts": {
+          "nodes": 162,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 21,
+          "path": 0,
+          "rect": 15,
+          "ellipse": 63,
+          "polygon": 29,
+          "polyline": 0,
+          "line": 33,
+          "image": 0,
+          "g": 163
+        }
+      },
+      "compile_ok": true
+    },
+    {
+      "id": "F02",
+      "category": "framework",
+      "split": "validation",
+      "mode": "vector",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "F03",
+      "category": "framework",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "P01",
+      "category": "pipeline",
+      "split": "dev",
+      "mode": "vector",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "P02",
+      "category": "pipeline",
+      "split": "validation",
+      "mode": "vector",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "P03",
+      "category": "pipeline",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "C01",
+      "category": "conceptual",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "C02",
+      "category": "conceptual",
+      "split": "validation",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "C03",
+      "category": "conceptual",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "T01",
+      "category": "taxonomy",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": true,
+      "reference_locked": false,
+      "compile": {
+        "counts": {
+          "nodes": 290,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 107,
+          "path": 0,
+          "rect": 21,
+          "ellipse": 66,
+          "polygon": 7,
+          "polyline": 0,
+          "line": 90,
+          "image": 0,
+          "g": 291
+        }
+      },
+      "compile_ok": true
+    },
+    {
+      "id": "T02",
+      "category": "taxonomy",
+      "split": "validation",
+      "mode": "vector",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "T03",
+      "category": "taxonomy",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "S01",
+      "category": "teaser",
+      "split": "dev",
+      "mode": "vector",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": true,
+      "reference_locked": false,
+      "compile": {
+        "counts": {
+          "nodes": 45,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 22,
+          "path": 4,
+          "rect": 5,
+          "ellipse": 5,
+          "polygon": 3,
+          "polyline": 0,
+          "line": 7,
+          "image": 0,
+          "g": 46
+        }
+      },
+      "compile_ok": true
+    },
+    {
+      "id": "S02",
+      "category": "teaser",
+      "split": "validation",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    },
+    {
+      "id": "S03",
+      "category": "teaser",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": false,
+      "reference_locked": false
+    }
+  ]
+}

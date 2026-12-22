@@ -1,0 +1,39 @@
+canvas w=1160 h=300 bg=#ffffff
+zone x=16 y=16 w=1128 h=268 rx=14 fill=#fafafa stroke=#e4e4e7
+text x=44 y=58 size=28 weight=bold color=#18181b text="Semagram 8.1"
+text x=44 y=86 size=13 color=#52525b text="面向顶会论文与系统工程架构的本地可编辑矢量绘图引擎"
+text x=44 y=108 size=12.5 color=#71717a text="零依赖 Node 核心 · Scene JSON 与声明式 DSL 双路径 · 同源导出原生可编辑 PPTX"
+
+# Decorative atomic badges, top-right
+slab x=972 y=34 w=20 h=52 tilt=0.22 fill=#bfdbfe top=#dbeafe side=#93c5fd stroke=#1e3a8a
+vec x=1016 y=46 n=4 dir=h cw=15 ch=15 colors=#cbd5e1,#94a3b8,#64748b,#334155 stroke=#ffffff sw=0.4
+star cx=1092 cy=54 r=11 fill=#fef08a stroke=#b45309 sw=1.1
+
+# ===== Four-stage pipeline cards =====
+rect id=h_author x=44 y=140 w=248 h=92 rx=10 fill=#ffffff stroke=#18181b sw=1.4
+text x=60 y=168 size=13 weight=bold color=#18181b text="1. 创作"
+text x=60 y=192 size=12 color=#52525b text="Scene JSON · 旧版 DSL"
+text x=60 y=210 size=12 color=#71717a text="参考图复刻 · 设计计划"
+
+rect id=h_compile x=314 y=140 w=248 h=92 rx=10 fill=#eff6ff stroke=#2563eb sw=1.4
+text x=330 y=168 size=13 weight=bold color=#1e3a8a text="2. 编译"
+text x=330 y=192 size=12 color=#475569 text="双内核 · 结构化诊断"
+text x=330 y=210 size=12 color=#64748b text="自动排版 · 正交避障路由"
+
+rect id=h_review x=584 y=140 w=248 h=92 rx=10 fill=#f0fdf4 stroke=#16a34a sw=1.4
+text x=600 y=168 size=13 weight=bold color=#166534 text="3. 复核"
+text x=600 y=192 size=12 color=#475569 text="工作台 · 像素 diff"
+text x=600 y=210 size=12 color=#64748b text="图层微调 · PPTX 结构审计"
+
+rect id=h_deliver x=854 y=140 w=248 h=92 rx=10 fill=#18181b stroke=#18181b sw=1.4
+text x=870 y=168 size=13 weight=bold color=#ffffff text="4. 交付"
+text x=870 y=192 size=12 color=#e4e4e7 text="SVG · PDF · PNG · PPTX"
+text x=870 y=210 size=12 color=#a7f3d0 text="公式为原生 OMML 可编辑"
+
+# Stage chevrons
+block_arrow x=296 y=178 w=14 h=14 dir=right c0=#e4e4e7 c1=#a1a1aa stroke=#71717a sw=0.7
+block_arrow x=566 y=178 w=14 h=14 dir=right c0=#bfdbfe c1=#60a5fa stroke=#2563eb sw=0.7
+block_arrow x=836 y=178 w=14 h=14 dir=right c0=#bbf7d0 c1=#34d399 stroke=#16a34a sw=0.7
+
+# Bottom invariant bar
+text x=44 y=266 size=12 color=#71717a text="全流程本地运行：编译零 error、PPTX 结构审计通过、参考图复核达标后方可交付。"

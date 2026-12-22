@@ -1,0 +1,19 @@
+{
+  "scene": "zrllm_reference_reconstruction.scene.json",
+  "size": [
+    1082,
+    328
+  ],
+  "ssim": 0.991906959070492,
+  "mae": 0.005303160892868035,
+  "pdf_image_objects": 0,
+  "pdf_drawing_objects": 105,
+  "pdf_extractable_text_chars": 985,
+  "compiled_counts": {
+    "nodes": 198,
+    "images": 0,
+    "edges": 0
+  },
+  "pass": true,
+  "criteria": "same-scene PNG vs PDF at 96 DPI; SSIM >= .97, MAE <= .015, no raster image objects, vector paths and extractable text. Not reference replica fidelity."
+}

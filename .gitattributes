@@ -1,0 +1,9 @@
+# Semagram: LF everywhere. The single-file bundler (scripts/build.mjs)
+# strips import/export lines with LF-anchored regexes; CRLF breaks it.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.pptx binary
+*.pdf binary
+*.zip binary

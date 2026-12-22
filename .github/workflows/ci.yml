@@ -1,0 +1,49 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and unit tests
+        run: npm test
+      - name: Compile all gallery examples (quality warnings retained)
+        run: node scripts/audit_gallery.mjs /tmp/semagram-gallery
+      - name: Verify SVG XML
+        run: python -c "import pathlib,xml.etree.ElementTree as E; [E.parse(p) for p in pathlib.Path('/tmp/semagram-gallery').glob('*.svg')]"
+      - name: Strict pure-vector example and approximate legacy PPTX
+        run: |
+          node bin/scene.mjs examples/scene_research_method.scene.json -o /tmp/scene.svg --vector-only --check
+          node bin/semagram.mjs examples/mer_tkgr.sema -o /tmp/mer_tkgr.pptx
+          python3 scripts/verify_pptx.py /tmp/mer_tkgr.pptx
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery-audit
+          path: /tmp/semagram-gallery/audit.json
+  extended-scene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y inkscape libreoffice-impress fontconfig fonts-liberation fonts-dejavu-core
+      - run: pip install -r requirements-validation.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: npm test
+      - run: python scripts/browser_smoke.py
+      - run: python scripts/verify_formats.py
+      - run: python scripts/test_pdf_import.py
+      - run: python scripts/benchmark.py
+
+      - run: python scripts/test_workflow.py

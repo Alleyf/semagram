@@ -1,0 +1,61 @@
+# zrLLM — View ③: Publication Ultra (Dual-Panel Training & Inference Flow)
+canvas w=1160 h=420 bg=#ffffff
+
+text x=580 y=26 size=16 weight=bold font=sans align=middle color=#0f172a text="zrLLM (NAACL 2024) — Publication Panorama: Training & Inference Dual Pipeline"
+text x=580 y=44 size=9.8 font=sans align=middle color=#64748b text="Mirrors official dual-panel architecture with MSE/BCE/TKGF losses, HPN, RHL-GRU & TuckER score fusion"
+
+# Left Panel: Training Fact (s, r, o, t)
+zone x=24 y=62 w=628 h=278 rx=12 fill=#f8fafc stroke=#334155 dash=0 label="Training Pipeline · Fact (s, r, o, t)" label_color=#0f172a label_size=10.5
+rect id=zt_agg x=42 y=98 w=116 h=34 rx=6 fill=#dbeafe stroke=#2563eb sw=1.2 label="Rel Aggregator" label_size=9.2 font=sans weight=bold
+rect id=zt_g1 x=42 y=156 w=116 h=34 rx=6 fill=#bfdbfe stroke=#1d4ed8 sw=1.2 label="History GRU₀" label_size=9.2 font=sans weight=bold
+rect id=zt_g2 x=42 y=214 w=116 h=34 rx=6 fill=#bfdbfe stroke=#1d4ed8 sw=1.2 label="History GRU_{t-1}" label_size=9 font=sans weight=bold
+rect id=zt_mse x=86 y=274 w=88 h=28 rx=6 fill=#e2e8f0 stroke=#475569 sw=1.2 label="MSE (L_hist)" label_size=8.8 font=sans weight=bold
+
+rect id=zt_hpn x=190 y=150 w=120 h=38 rx=6 fill=#dbeafe stroke=#2563eb sw=1.2 label="History Pred Net
+(HPN)" label_size=8.8 font=sans weight=bold
+rect id=zt_hgru x=190 y=210 w=120 h=36 rx=6 fill=#93c5fd stroke=#1d4ed8 sw=1.2 label="History GRU" label_size=9 font=sans weight=bold
+rect id=zt_rhl x=204 y=274 w=146 h=28 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=1.2 label="RHL Score → BCE (L_RHL)" label_size=8.4 font=sans weight=bold
+
+rect id=zt_gpt x=362 y=94 w=132 h=32 rx=6 fill=#fef3c7 stroke=#d97706 sw=1.2 label="GPT-3.5 (ERD)" label_size=9.5 font=sans weight=bold
+rect id=zt_t5 x=362 y=146 w=132 h=32 rx=6 fill=#dcfce7 stroke=#16a34a sw=1.2 label="T5-11B Encoder" label_size=9.5 font=sans weight=bold
+rect id=zt_tkg x=438 y=206 w=148 h=34 rx=6 fill=#fce7f3 stroke=#db2777 sw=1.2 label="TKGF Model (φ')" label_size=9.2 font=sans weight=bold
+op id=zt_mul cx=438 cy=274 r=11 fill=#ffffff stroke=#1f2937 sw=1.3 sym="⊗" size=13
+op id=zt_add cx=512 cy=274 r=11 fill=#ffffff stroke=#1f2937 sw=1.3 sym="⊕" size=13
+rect id=zt_loss x=546 y=260 w=86 h=32 rx=6 fill=#e2e8f0 stroke=#475569 sw=1.2 label="L_TKGF" label_size=9.2 font=sans weight=bold
+
+edge zt_agg -> zt_g1 color=#1d4ed8 sw=1.1
+edge zt_g1 -> zt_g2 color=#1d4ed8 sw=1.1
+edge zt_g2 -> zt_mse route=ortho elbow=0.5 color=#475569 sw=1.1
+edge zt_gpt -> zt_t5 color=#16a34a sw=1.2
+edge zt_t5 -> zt_hpn route=ortho elbow=0.5 color=#1d4ed8 sw=1.1
+edge zt_t5 -> zt_tkg route=ortho elbow=0.5 color=#db2777 sw=1.1
+edge zt_hpn -> zt_mse route=ortho elbow=0.4 color=#475569 dash=3,2 sw=1.1
+edge zt_hpn -> zt_hgru color=#1d4ed8 sw=1.1
+edge zt_hgru -> zt_rhl color=#1d4ed8 sw=1.1
+edge zt_rhl -> zt_mul color=#1f2937 sw=1.1
+edge zt_mul -> zt_add color=#1f2937 sw=1.1
+edge zt_tkg -> zt_add route=ortho elbow=0.5 color=#db2777 sw=1.1
+edge zt_add -> zt_loss color=#1f2937 sw=1.1
+
+# Right Panel: Inference Query (s_q, r_q, ?, t_q)
+zone x=676 y=62 w=460 h=278 rx=12 fill=#f8fafc stroke=#334155 dash=0 label="Inference Pipeline · Query (s_q, r_q, ?, t_q)" label_color=#0f172a label_size=10.5
+rect id=zi_gpt x=840 y=94 w=132 h=32 rx=6 fill=#fef3c7 stroke=#d97706 sw=1.2 label="GPT-3.5 (ERD)" label_size=9.5 font=sans weight=bold
+rect id=zi_t5 x=840 y=146 w=132 h=32 rx=6 fill=#dcfce7 stroke=#16a34a sw=1.2 label="T5-11B Encoder" label_size=9.5 font=sans weight=bold
+rect id=zi_hpn x=698 y=198 w=134 h=36 rx=6 fill=#dbeafe stroke=#2563eb sw=1.2 label="HPN → h̃_hist" label_size=9.2 font=sans weight=bold
+rect id=zi_gru x=698 y=256 w=134 h=36 rx=6 fill=#93c5fd stroke=#1d4ed8 sw=1.2 label="History GRU → h_pat" label_size=8.8 font=sans weight=bold
+rect id=zi_tkg x=964 y=198 w=146 h=36 rx=6 fill=#fce7f3 stroke=#db2777 sw=1.2 label="TKGF Model (φ')" label_size=9.2 font=sans weight=bold
+rect id=zi_rhl x=854 y=256 w=128 h=36 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=1.2 label="RHL TuckER (φ)" label_size=9 font=sans weight=bold
+op id=zi_mul cx=1016 cy=274 r=11 fill=#ffffff stroke=#1f2937 sw=1.3 sym="⊗" size=13
+op id=zi_add cx=1076 cy=274 r=11 fill=#ffffff stroke=#1f2937 sw=1.3 sym="⊕" size=13
+
+edge zi_gpt -> zi_t5 color=#16a34a sw=1.2
+edge zi_t5 -> zi_hpn route=ortho elbow=0.5 color=#1d4ed8 sw=1.1
+edge zi_t5 -> zi_tkg route=ortho elbow=0.5 color=#db2777 sw=1.1
+edge zi_hpn -> zi_gru color=#1d4ed8 sw=1.1
+edge zi_gru -> zi_rhl color=#1d4ed8 sw=1.1
+edge zi_rhl -> zi_mul color=#1f2937 sw=1.1
+edge zi_mul -> zi_add color=#1f2937 sw=1.1
+edge zi_tkg -> zi_add route=ortho elbow=0.5 color=#db2777 sw=1.1
+
+# Bottom Zero-Shot Benchmarks Bar
+timeline x=48 y=354 w=1064 bar_h=12 size=9.2 desc_size=8.6 font=sans segments="ACLED-zero|Zero-Shot Events|#fb923c;ICEWS21-zero|Emerging Relations|#60a5fa;ICEWS22-zero|Temporal Generalization|#4ade80;Total Loss|L_TKGF + L_hist + η L_RHL|#a78bfa"

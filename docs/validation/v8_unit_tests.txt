@@ -1,0 +1,11 @@
+
+> aivec-studio@8.0.0 test
+> node scripts/build.mjs && node tests/run_tests.mjs && node tests/scene_tests.mjs && node tests/production_tests.mjs
+
+Built /mnt/data/v8/aivec-studio/aivec_studio.html (228279 bytes)
+Built scene_studio.html
+PASS: strict closing audit succeeded (7 presets, 6 themes, math symbols, canvas bounds, data-binding, lint checks)
+PASS: scene composition, deterministic rendering, routing, invalid input, vector-only, legacy constraints, registry and theme
+PASS: affine ports, transformed routing, clipping, group compositing, gradients, path grammar, resource limits, injection rejection, determinism
+PASS: relative sibling constraints, order independence, cycle detection, typed reusable components
+PASS: positioned editable glyphs and XML Unicode sanitization

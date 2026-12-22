@@ -1,0 +1,60 @@
+{
+  "name": "semagram",
+  "version": "8.1.0",
+  "description": "Semantic figures, drawn as code: editable scientific vector engine with native PPTX (OOXML/OMML), SVG and PDF export",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "semagram": "./bin/semagram.mjs",
+    "semagram-scene": "./bin/scene.mjs",
+    "semagram-design": "./bin/design.mjs",
+    "semagram-patch": "./bin/patch.mjs"
+  },
+  "scripts": {
+    "test:drawingml": "node scripts/runtime.mjs test_drawingml.py",
+    "test:scene-omml": "node scripts/runtime.mjs test_scene_omml.py",
+    "import:pptx": "node scripts/runtime.mjs import_pptx.py",
+    "gallery:originals": "node scripts/runtime.mjs gallery_originals.py",
+    "benchmark:originals": "node scripts/runtime.mjs benchmark_originals.py",
+    "verify:bridge": "node scripts/runtime.mjs verify_bridge.py",
+    "bridge": "node scripts/runtime.mjs scene_bridge.py",
+    "boolean": "node scripts/runtime.mjs boolean.py",
+    "build": "node scripts/build.mjs",
+    "pack:skill": "node scripts/build.mjs && node scripts/pack_skill.mjs",
+    "test": "node scripts/build.mjs && node tests/run_tests.mjs && node tests/scene_tests.mjs && node tests/production_tests.mjs && node tests/workflow_tests.mjs && node tests/tooling_tests.mjs",
+    "test:tooling": "node tests/tooling_tests.mjs",
+    "verify:pptx": "node scripts/runtime.mjs verify_pptx.py",
+    "audit:gallery": "node scripts/audit_gallery.mjs",
+    "benchmark": "node scripts/runtime.mjs benchmark.py",
+    "verify:formats": "node scripts/runtime.mjs verify_formats.py",
+    "studio": "node scripts/runtime.mjs studio_server.py",
+    "test:workflow": "node scripts/runtime.mjs test_workflow.py",
+    "release:gate": "node scripts/runtime.mjs release_gate.py",
+    "vectorize": "node scripts/runtime.mjs vectorize.py",
+    "test:vectorize": "node scripts/runtime.mjs test_vectorize.py"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "semagram",
+    "scientific-figure",
+    "diagram",
+    "dsl",
+    "svg",
+    "pptx",
+    "ooxml",
+    "omml",
+    "academic",
+    "neurips",
+    "iclr",
+    "cvpr",
+    "nature",
+    "cli"
+  ],
+  "homepage": "https://github.com/Alleyf/semagram",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Alleyf/semagram.git"
+  }
+}

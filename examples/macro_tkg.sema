@@ -1,0 +1,23 @@
+# Semagram v5.0 — def/use 组件宏复用示范（定义一次，无限实例）
+canvas w=900 h=320 bg=bg
+
+def slice tag=G0 ox=0 col=known
+  poly pts="${ox},92 ${ox+140},52 ${ox+140},202 ${ox},242" fill=bg stroke=ink sw=1.5 alpha=0.92
+  dot id=n1 cx=${ox+42} cy=128 r=9 fill=${col}
+  dot id=n2 cx=${ox+96} cy=114 r=9 fill=query
+  dot id=n3 cx=${ox+56} cy=196 r=9 fill=emerging
+  edge n1 -> n2 color=${col} sw=1.6
+  edge n2 -> n3 color=accent sw=1.6
+  text x=${ox+68} y=266 size=14 weight=700 align=middle text="${tag}"
+
+zone id=z_m x=34 y=24 w=832 h=272 rx=14 stroke=genBlue fill=bg dash="7,4" sw=1.5 layer=back
+banner target=z_m side=left w=30 label="Macro Slices" fill=genBlue
+
+text x=450 y=50 size=15 weight=700 align=middle text="def / use 宏复用：定义一次，3 行展开 3 组子图（带独立命名空间）"
+use slice id=s1 tag="t = 0" ox=96 col=known
+use slice id=s2 tag="t = 1" ox=360 col=clsGreen
+use slice id=s3 tag="t = q" ox=624 col=repBrown
+
+block_arrow x=258 y=132 w=78 h=34 dir=right c0=#dbeafe c1=#60a5fa stroke=genBlue
+block_arrow x=522 y=132 w=78 h=34 dir=right c0=#dcfce7 c1=#4ade80 stroke=clsGreen
+text x=450 y=296 size=11.5 align=middle color=muted text="试试点击「代码 DSL」修改 def slice 模板，3 个切片将同步更新"

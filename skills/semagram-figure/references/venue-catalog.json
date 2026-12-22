@@ -1,0 +1,1341 @@
+{
+  "version": "1.0",
+  "source": "Semagram Top-Venue Reference Atlas: 45 figures from NeurIPS / ICML / ICLR / ACL / AAAI / CVPR (metadata from benchmark/originals/manifest.json).",
+  "licenseNote": "参考图仅用于版式、配色与信息层级的参考设计（reference-guided design），不得把参考图或其裁切件嵌入交付物；原图版权归原作者与会议所有。",
+  "patterns": {
+    "architecture": "模型架构图：输入/输出与编码器-解码器或模块堆叠，强调张量形状、模块内部结构与数据流。",
+    "framework": "方法总览框架图：左右分栏或分区卡片，输入→核心方法→输出，常带图例、训练/推理分支与颜色编码。",
+    "pipeline": "流程图：3–5 个编号阶段横向或网格排布，阶段间用箭头连接，每阶段含小示意与要点列表。",
+    "conceptual": "概念/动机示意图：左右对比（baseline vs ours）或问题-方法-效果三段，强调直觉而非完整系统。",
+    "teaser": "Teaser 图：挑战/动机 + 核心思路 + 效果示例，通常 2–3 个视觉块并置。",
+    "taxonomy": "分类体系/综述图：树状或矩阵分组，层级清晰、节点等宽、连接线规整。"
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "venue": "ACL",
+      "year": 2023,
+      "pattern": "conceptual",
+      "title": "C on FEDE : Contrastive Feature Decomposition for Multimodal Sentiment Analysis",
+      "size": [
+        877,
+        479
+      ],
+      "tags": [
+        "conceptual",
+        "fede",
+        "contrastive",
+        "feature",
+        "decomposition",
+        "multimodal",
+        "sentiment",
+        "analysi",
+        "vlm"
+      ],
+      "image": "atlas/A01.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2023-2023.acl-long.421.jpg",
+      "paper": "https://aclanthology.org/2023.acl-long.421/",
+      "pdf": "https://aclanthology.org/2023.acl-long.421.pdf",
+      "source_image": "benchmark/originals/A01.jpg"
+    },
+    {
+      "id": "A02",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "pattern": "architecture",
+      "title": "How to Continually Adapt Text-to-Image Diffusion Models for Flexible Customization?",
+      "size": [
+        1005,
+        405
+      ],
+      "tags": [
+        "architecture",
+        "continually",
+        "adapt",
+        "text-to-image",
+        "diffusion",
+        "model",
+        "flexible",
+        "customization",
+        "generative",
+        "image-generation"
+      ],
+      "image": "atlas/A02.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-1038.jpg",
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/eadb6e5ed8a02ada4affb07dfd62ab5e-Abstract-Conference.html",
+      "pdf": "https://proceedings.neurips.cc/paper_files/paper/2024/file/eadb6e5ed8a02ada4affb07dfd62ab5e-Paper-Conference.pdf",
+      "source_image": "benchmark/originals/A02.jpg"
+    },
+    {
+      "id": "A03",
+      "venue": "ACL",
+      "year": 2023,
+      "pattern": "architecture",
+      "title": "Prosody- TTS : Improving Prosody with Masked Autoencoder and Conditional Diffusion Model For Expressive Text-to-Speech",
+      "size": [
+        1070,
+        526
+      ],
+      "tags": [
+        "architecture",
+        "prosody-",
+        "tt",
+        "improving",
+        "prosody",
+        "masked",
+        "autoencoder",
+        "conditional",
+        "diffusion",
+        "model",
+        "expressive",
+        "text-to-speech",
+        "generative",
+        "speech",
+        "audio",
+        "code"
+      ],
+      "image": "atlas/A03.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2023-2023.findings-acl.508.jpg",
+      "paper": "https://aclanthology.org/2023.findings-acl.508/",
+      "pdf": "https://aclanthology.org/2023.findings-acl.508.pdf",
+      "source_image": "benchmark/originals/A03.jpg"
+    },
+    {
+      "id": "F01",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "pattern": "framework",
+      "title": "Agent Planning with World Knowledge Model",
+      "size": [
+        814,
+        336
+      ],
+      "tags": [
+        "framework",
+        "agent",
+        "planning",
+        "world",
+        "knowledge",
+        "model",
+        "video",
+        "streaming"
+      ],
+      "image": "atlas/F01.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-0116.jpg",
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html",
+      "pdf": "https://proceedings.neurips.cc/paper_files/paper/2024/file/d032263772946dd5026e7f3cd22bce5b-Paper-Conference.pdf",
+      "source_image": "benchmark/originals/F01.jpg"
+    },
+    {
+      "id": "F03",
+      "venue": "ICLR",
+      "year": 2025,
+      "pattern": "framework",
+      "title": "MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models",
+      "size": [
+        956,
+        486
+      ],
+      "tags": [
+        "framework",
+        "mmed-rag",
+        "versatile",
+        "multimodal",
+        "rag",
+        "system",
+        "medical",
+        "vision",
+        "language",
+        "model",
+        "retrieval",
+        "vlm",
+        "clinical",
+        "video",
+        "streaming",
+        "representation"
+      ],
+      "image": "atlas/F03.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2025-1273.jpg",
+      "paper": "https://openreview.net/forum?id=s5epFPdIW6",
+      "pdf": "https://openreview.net/pdf?id=s5epFPdIW6",
+      "source_image": "benchmark/originals/F03.jpg"
+    },
+    {
+      "id": "P01",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "pattern": "pipeline",
+      "title": "DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model",
+      "size": [
+        1010,
+        576
+      ],
+      "tags": [
+        "pipeline",
+        "diffupac",
+        "contextual",
+        "mimicry",
+        "adversarial",
+        "packet",
+        "generation",
+        "diffusion",
+        "model",
+        "generative"
+      ],
+      "image": "atlas/P01.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-0555.jpg",
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html",
+      "pdf": "https://proceedings.neurips.cc/paper_files/paper/2024/file/f1a92c4df8cd7dc1cab2613fb999d5e7-Paper-Conference.pdf",
+      "source_image": "benchmark/originals/P01.jpg"
+    },
+    {
+      "id": "P02",
+      "venue": "ACL",
+      "year": 2026,
+      "pattern": "teaser",
+      "title": "Assessing Y -Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation",
+      "size": [
+        1155,
+        395
+      ],
+      "tags": [
+        "teaser",
+        "assessing",
+        "-axi",
+        "influence",
+        "bia",
+        "multimodal",
+        "language",
+        "model",
+        "chart-to-table",
+        "translation",
+        "vlm",
+        "chart",
+        "vision-language"
+      ],
+      "image": "atlas/P02.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2026-2026.findings-acl.1765.jpg",
+      "paper": "https://aclanthology.org/2026.findings-acl.1765/",
+      "pdf": "https://aclanthology.org/2026.findings-acl.1765.pdf",
+      "source_image": "benchmark/originals/P02.jpg"
+    },
+    {
+      "id": "P03",
+      "venue": "NeurIPS",
+      "year": 2025,
+      "pattern": "pipeline",
+      "title": "Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling",
+      "size": [
+        994,
+        532
+      ],
+      "tags": [
+        "pipeline",
+        "track",
+        "inpaint",
+        "resplat",
+        "subject-driven",
+        "generation",
+        "progressive",
+        "texture",
+        "infilling",
+        "3d",
+        "geometry"
+      ],
+      "image": "atlas/P03.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2025-1601.jpg",
+      "paper": "https://arxiv.org/abs/2510.23605",
+      "pdf": "https://arxiv.org/pdf/2510.23605",
+      "source_image": "benchmark/originals/P03.jpg"
+    },
+    {
+      "id": "C01",
+      "venue": "ACL",
+      "year": 2026,
+      "pattern": "conceptual",
+      "title": "ARM 2: Adaptive Reasoning Model with Vision Understanding and Executable Code",
+      "size": [
+        1148,
+        496
+      ],
+      "tags": [
+        "conceptual",
+        "arm",
+        "adaptive",
+        "reasoning",
+        "model",
+        "vision",
+        "understanding",
+        "executable",
+        "code",
+        "chart",
+        "vision-language",
+        "representation"
+      ],
+      "image": "atlas/C01.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2026-2026.findings-acl.1365.jpg",
+      "paper": "https://aclanthology.org/2026.findings-acl.1365/",
+      "pdf": "https://aclanthology.org/2026.findings-acl.1365.pdf",
+      "source_image": "benchmark/originals/C01.jpg"
+    },
+    {
+      "id": "C02",
+      "venue": "ICML",
+      "year": 2024,
+      "pattern": "conceptual",
+      "title": "DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation",
+      "size": [
+        1224,
+        488
+      ],
+      "tags": [
+        "conceptual",
+        "diffaug",
+        "enhance",
+        "unsupervised",
+        "contrastive",
+        "learning",
+        "domain-knowledge-free",
+        "diffusion-based",
+        "data",
+        "augmentation",
+        "diffusion",
+        "generative",
+        "knowledge"
+      ],
+      "image": "atlas/C02.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2024-0243.jpg",
+      "paper": "https://proceedings.mlr.press/v235/zang24a.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v235/main/assets/zang24a/zang24a.pdf",
+      "source_image": "benchmark/originals/C02.jpg"
+    },
+    {
+      "id": "T02",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "pattern": "taxonomy",
+      "title": "A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences",
+      "size": [
+        962,
+        958
+      ],
+      "tags": [
+        "taxonomy",
+        "survey",
+        "benchmark",
+        "high-dimensional",
+        "bayesian",
+        "optimization",
+        "discrete",
+        "sequence",
+        "evaluation"
+      ],
+      "image": "atlas/T02.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-2534.jpg",
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html",
+      "pdf": "https://proceedings.neurips.cc/paper_files/paper/2024/file/fe0007fcfd707673660ec0f9014bc48e-Paper-Datasets_and_Benchmarks_Track.pdf",
+      "source_image": "benchmark/originals/T02.jpg"
+    },
+    {
+      "id": "T03",
+      "venue": "ACL",
+      "year": 2025,
+      "pattern": "taxonomy",
+      "title": "CRAB : Cross-environment Agent Benchmark for Multimodal Language Model Agents",
+      "size": [
+        928,
+        686
+      ],
+      "tags": [
+        "taxonomy",
+        "crab",
+        "cross-environment",
+        "agent",
+        "benchmark",
+        "multimodal",
+        "language",
+        "model",
+        "planning",
+        "vlm",
+        "evaluation"
+      ],
+      "image": "atlas/T03.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2025-2025.findings-acl.1113.jpg",
+      "paper": "https://aclanthology.org/2025.findings-acl.1113/",
+      "pdf": "https://aclanthology.org/2025.findings-acl.1113.pdf",
+      "source_image": "benchmark/originals/T03.jpg"
+    },
+    {
+      "id": "S01",
+      "venue": "ICML",
+      "year": 2025,
+      "pattern": "teaser",
+      "title": "Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing",
+      "size": [
+        1196,
+        463
+      ],
+      "tags": [
+        "teaser",
+        "locate-then-edit",
+        "multi-hop",
+        "factual",
+        "recall",
+        "knowledge",
+        "editing",
+        "agent",
+        "planning",
+        "reasoning"
+      ],
+      "image": "atlas/S01.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2025-0857.jpg",
+      "paper": "https://proceedings.mlr.press/v267/zhang25aq.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/zhang25aq/zhang25aq.pdf",
+      "source_image": "benchmark/originals/S01.jpg"
+    },
+    {
+      "id": "S02",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "pattern": "teaser",
+      "title": "Task Me Anything",
+      "size": [
+        912,
+        495
+      ],
+      "tags": [
+        "teaser",
+        "task",
+        "anything"
+      ],
+      "image": "atlas/S02.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-4243.jpg",
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/237ffa9a473eff1c66d085dba7f813ba-Abstract-Datasets_and_Benchmarks_Track.html",
+      "pdf": "https://proceedings.neurips.cc/paper_files/paper/2024/file/237ffa9a473eff1c66d085dba7f813ba-Paper-Datasets_and_Benchmarks_Track.pdf",
+      "source_image": "benchmark/originals/S02.jpg"
+    },
+    {
+      "id": "S03",
+      "venue": "ICML",
+      "year": 2025,
+      "pattern": "teaser",
+      "title": "M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation",
+      "size": [
+        1185,
+        583
+      ],
+      "tags": [
+        "teaser",
+        "m2pde",
+        "compositional",
+        "generative",
+        "multiphysic",
+        "multi-component",
+        "pde",
+        "simulation",
+        "diffusion",
+        "scientific"
+      ],
+      "image": "atlas/S03.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2025-0878.jpg",
+      "paper": "https://proceedings.mlr.press/v267/zhang25bb.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/zhang25bb/zhang25bb.pdf",
+      "source_image": "benchmark/originals/S03.jpg"
+    },
+    {
+      "id": "HD01",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "architecture",
+      "title": "CanViT: Toward Active-Vision Foundation Models",
+      "size": [
+        1551,
+        1360
+      ],
+      "tags": [
+        "architecture",
+        "canvit",
+        "active-vision",
+        "foundation",
+        "model",
+        "agent",
+        "planning",
+        "vision",
+        "representation"
+      ],
+      "image": "atlas/HD01.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260322570-fig2.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/151128",
+      "pdf": "https://arxiv.org/pdf/2603.22570",
+      "source_image": "benchmark/originals/HD01.jpg"
+    },
+    {
+      "id": "HD02",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "architecture",
+      "title": "Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing",
+      "size": [
+        1800,
+        1022
+      ],
+      "tags": [
+        "architecture",
+        "scene-adaptive",
+        "vla",
+        "efficient",
+        "autonomou",
+        "driving",
+        "dynamic",
+        "layer",
+        "routing",
+        "efficiency",
+        "tokens",
+        "robotics"
+      ],
+      "image": "atlas/HD02.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv261024590-fig2.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/152870",
+      "pdf": "https://arxiv.org/pdf/2610.24590",
+      "source_image": "benchmark/originals/HD02.jpg"
+    },
+    {
+      "id": "HD03",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "architecture",
+      "title": "Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation",
+      "size": [
+        1551,
+        1113
+      ],
+      "tags": [
+        "architecture",
+        "squeezing",
+        "capacity",
+        "multimodal",
+        "large",
+        "language",
+        "model",
+        "subject-driven",
+        "generation",
+        "vlm",
+        "efficiency",
+        "tokens"
+      ],
+      "image": "atlas/HD03.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260526111-fig2.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/155906",
+      "pdf": "https://arxiv.org/pdf/2605.26111",
+      "source_image": "benchmark/originals/HD03.jpg"
+    },
+    {
+      "id": "HD04",
+      "venue": "AAAI",
+      "year": 2027,
+      "pattern": "architecture",
+      "title": "FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models",
+      "size": [
+        1551,
+        1109
+      ],
+      "tags": [
+        "architecture",
+        "fedvlmbench",
+        "benchmarking",
+        "federated",
+        "fine-tuning",
+        "vision-language",
+        "model",
+        "multimodal",
+        "vlm",
+        "benchmark",
+        "evaluation",
+        "vision",
+        "representation"
+      ],
+      "image": "atlas/HD04.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2027-arxiv250609638-fig1.jpg",
+      "paper": "https://arxiv.org/abs/2506.09638",
+      "pdf": "https://arxiv.org/pdf/2506.09638",
+      "source_image": "benchmark/originals/HD04.jpg"
+    },
+    {
+      "id": "HD05",
+      "venue": "ICML",
+      "year": 2024,
+      "pattern": "architecture",
+      "title": "NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models",
+      "size": [
+        1501,
+        1144
+      ],
+      "tags": [
+        "architecture",
+        "naturalspeech",
+        "zero-shot",
+        "speech",
+        "synthesi",
+        "factorized",
+        "codec",
+        "diffusion",
+        "model",
+        "agent",
+        "planning",
+        "generative",
+        "audio",
+        "code"
+      ],
+      "image": "atlas/HD05.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2024-0653-fig1.jpg",
+      "paper": "https://proceedings.mlr.press/v235/ju24b.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v235/main/assets/ju24b/ju24b.pdf",
+      "source_image": "benchmark/originals/HD05.jpg"
+    },
+    {
+      "id": "HD06",
+      "venue": "AAAI",
+      "year": 2027,
+      "pattern": "framework",
+      "title": "StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning",
+      "size": [
+        1801,
+        1383
+      ],
+      "tags": [
+        "framework",
+        "stratamem",
+        "heterogeneou",
+        "memory",
+        "abstraction",
+        "efficient",
+        "streaming",
+        "video",
+        "reasoning",
+        "agent",
+        "planning",
+        "retrieval",
+        "efficiency",
+        "tokens"
+      ],
+      "image": "atlas/HD06.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2027-arxiv261218304-fig3.jpg",
+      "paper": "https://arxiv.org/abs/2612.18304",
+      "pdf": "https://arxiv.org/pdf/2612.18304",
+      "source_image": "benchmark/originals/HD06.jpg"
+    },
+    {
+      "id": "HD07",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "framework",
+      "title": "Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing",
+      "size": [
+        1551,
+        1470
+      ],
+      "tags": [
+        "framework",
+        "depth-to-rgb",
+        "repurposing",
+        "frozen",
+        "depth",
+        "estimator",
+        "geometry-guided",
+        "compositing",
+        "video",
+        "streaming"
+      ],
+      "image": "atlas/HD07.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv261009125-fig2.jpg",
+      "paper": "https://openreview.net/forum?id=C6kMhoBEeW",
+      "pdf": "https://arxiv.org/pdf/2610.09125",
+      "source_image": "benchmark/originals/HD07.jpg"
+    },
+    {
+      "id": "HD08",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "framework",
+      "title": "ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates",
+      "size": [
+        1801,
+        1235
+      ],
+      "tags": [
+        "framework",
+        "clintrace",
+        "benchmarking",
+        "clinical",
+        "reasoning",
+        "evidence",
+        "accumulate",
+        "medical",
+        "benchmark",
+        "evaluation",
+        "video",
+        "streaming"
+      ],
+      "image": "atlas/HD08.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv261229148-fig1.jpg",
+      "paper": "https://arxiv.org/abs/2612.29148",
+      "pdf": "https://arxiv.org/pdf/2612.29148",
+      "source_image": "benchmark/originals/HD08.jpg"
+    },
+    {
+      "id": "HD09",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "framework",
+      "title": "When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion",
+      "size": [
+        1551,
+        1389
+      ],
+      "tags": [
+        "framework",
+        "integral",
+        "meet",
+        "decomposition",
+        "signal-level",
+        "self-supervised",
+        "feature",
+        "decompose",
+        "paradigm",
+        "multi-modal",
+        "image",
+        "fusion",
+        "3d",
+        "geometry",
+        "video",
+        "streaming"
+      ],
+      "image": "atlas/HD09.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260939004-fig2.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/152371",
+      "pdf": "https://arxiv.org/pdf/2609.39004",
+      "source_image": "benchmark/originals/HD09.jpg"
+    },
+    {
+      "id": "HD10",
+      "venue": "AAAI",
+      "year": 2027,
+      "pattern": "framework",
+      "title": "From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation",
+      "size": [
+        1551,
+        1369
+      ],
+      "tags": [
+        "framework",
+        "correspondence",
+        "pose",
+        "semantic",
+        "canonical",
+        "field",
+        "category-level",
+        "object",
+        "estimation",
+        "3d",
+        "geometry",
+        "video",
+        "streaming"
+      ],
+      "image": "atlas/HD10.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2027-arxiv261214750-fig2.jpg",
+      "paper": "https://arxiv.org/abs/2612.14750",
+      "pdf": "https://arxiv.org/pdf/2612.14750",
+      "source_image": "benchmark/originals/HD10.jpg"
+    },
+    {
+      "id": "HD11",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "pipeline",
+      "title": "OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents",
+      "size": [
+        1551,
+        1479
+      ],
+      "tags": [
+        "pipeline",
+        "opensearch-vl",
+        "open",
+        "recipe",
+        "frontier",
+        "multimodal",
+        "search",
+        "agent",
+        "planning",
+        "vlm",
+        "retrieval"
+      ],
+      "image": "atlas/HD11.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260505185-fig1.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/152165",
+      "pdf": "https://arxiv.org/pdf/2605.05185",
+      "source_image": "benchmark/originals/HD11.jpg"
+    },
+    {
+      "id": "HD12",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "pipeline",
+      "title": "Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation",
+      "size": [
+        1801,
+        1152
+      ],
+      "tags": [
+        "pipeline",
+        "token",
+        "merge",
+        "diffusion",
+        "dynamic",
+        "efficient",
+        "image",
+        "generation",
+        "generative",
+        "image-generation",
+        "efficiency",
+        "tokens"
+      ],
+      "image": "atlas/HD12.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv261022370-fig4.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/151199",
+      "pdf": "https://arxiv.org/pdf/2610.22370",
+      "source_image": "benchmark/originals/HD12.jpg"
+    },
+    {
+      "id": "HD13",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "pipeline",
+      "title": "SkillFM: Generating Skills for LLM Agents via Latent Flow Matching",
+      "size": [
+        1551,
+        1305
+      ],
+      "tags": [
+        "pipeline",
+        "skillfm",
+        "generating",
+        "skill",
+        "llm",
+        "agent",
+        "latent",
+        "flow",
+        "matching",
+        "planning"
+      ],
+      "image": "atlas/HD13.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260939382-fig2.jpg",
+      "paper": "https://openreview.net/forum?id=spFrOKHwhv",
+      "pdf": "https://arxiv.org/pdf/2609.39382",
+      "source_image": "benchmark/originals/HD13.jpg"
+    },
+    {
+      "id": "HD14",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "pipeline",
+      "title": "Register Anything Model for Generalizable and Robust Point Cloud Registration",
+      "size": [
+        1551,
+        1298
+      ],
+      "tags": [
+        "pipeline",
+        "register",
+        "anything",
+        "model",
+        "generalizable",
+        "robust",
+        "point",
+        "cloud",
+        "registration",
+        "3d",
+        "geometry"
+      ],
+      "image": "atlas/HD14.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv261028821-fig2.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/149369",
+      "pdf": "https://arxiv.org/pdf/2610.28821",
+      "source_image": "benchmark/originals/HD14.jpg"
+    },
+    {
+      "id": "HD15",
+      "venue": "ACL",
+      "year": 2024,
+      "pattern": "pipeline",
+      "title": "Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning",
+      "size": [
+        1501,
+        1333
+      ],
+      "tags": [
+        "pipeline",
+        "lvlm",
+        "understand",
+        "chart",
+        "analyzing",
+        "correcting",
+        "factual",
+        "error",
+        "captioning",
+        "agent",
+        "planning",
+        "multimodal",
+        "vlm",
+        "knowledge",
+        "vision-language"
+      ],
+      "image": "atlas/HD15.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2024-2024.findings-acl.41-fig2.jpg",
+      "paper": "https://aclanthology.org/2024.findings-acl.41/",
+      "pdf": "https://aclanthology.org/2024.findings-acl.41.pdf",
+      "source_image": "benchmark/originals/HD15.jpg"
+    },
+    {
+      "id": "HD16",
+      "venue": "ICML",
+      "year": 2026,
+      "pattern": "conceptual",
+      "title": "Uncovering the Latent Potential of Deep Intermediate Representations",
+      "size": [
+        1501,
+        1282
+      ],
+      "tags": [
+        "conceptual",
+        "uncovering",
+        "latent",
+        "potential",
+        "deep",
+        "intermediate",
+        "representation",
+        "vision"
+      ],
+      "image": "atlas/HD16.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2026-0507-fig1.jpg",
+      "paper": "https://openreview.net/forum?id=6up1qGJwYZ",
+      "pdf": "https://openreview.net/pdf/d08c6301c3e1a26ff024afcc067e168295ad231c.pdf",
+      "source_image": "benchmark/originals/HD16.jpg"
+    },
+    {
+      "id": "HD17",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "conceptual",
+      "title": "DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction",
+      "size": [
+        1551,
+        1217
+      ],
+      "tags": [
+        "conceptual",
+        "duplexomni",
+        "real-time",
+        "listening",
+        "seeing",
+        "thinking",
+        "speaking",
+        "full-duplex",
+        "interaction",
+        "agent",
+        "planning"
+      ],
+      "image": "atlas/HD17.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260609186-fig2.jpg",
+      "paper": "https://openreview.net/forum?id=Y50NtC74B8",
+      "pdf": "https://arxiv.org/pdf/2606.09186",
+      "source_image": "benchmark/originals/HD17.jpg"
+    },
+    {
+      "id": "HD18",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "conceptual",
+      "title": "Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation",
+      "size": [
+        1551,
+        1160
+      ],
+      "tags": [
+        "conceptual",
+        "thinking",
+        "picture",
+        "systematic",
+        "benchmark",
+        "reasoning-driven",
+        "image",
+        "generation",
+        "evaluation",
+        "reasoning",
+        "image-generation"
+      ],
+      "image": "atlas/HD18.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260902864-fig1.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/139488",
+      "pdf": "https://arxiv.org/pdf/2609.02864",
+      "source_image": "benchmark/originals/HD18.jpg"
+    },
+    {
+      "id": "HD19",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "pattern": "conceptual",
+      "title": "VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models",
+      "size": [
+        1551,
+        1125
+      ],
+      "tags": [
+        "conceptual",
+        "vla-replica",
+        "low-cost",
+        "reproducible",
+        "benchmark",
+        "real-world",
+        "evaluation",
+        "vision-language-action",
+        "model",
+        "agent",
+        "planning",
+        "multimodal",
+        "vlm",
+        "vision",
+        "representation",
+        "robotics",
+        "vla"
+      ],
+      "image": "atlas/HD19.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260520774-fig1.jpg",
+      "paper": "https://neurips.cc/virtual/2026/poster/139765",
+      "pdf": "https://arxiv.org/pdf/2605.20774",
+      "source_image": "benchmark/originals/HD19.jpg"
+    },
+    {
+      "id": "HD20",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "conceptual",
+      "title": "Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics",
+      "size": [
+        1551,
+        1079
+      ],
+      "tags": [
+        "conceptual",
+        "act",
+        "first",
+        "reason",
+        "later",
+        "accelerating",
+        "on-policy",
+        "distillation",
+        "multi-turn",
+        "agent",
+        "reference-conditioned",
+        "inverse",
+        "dynamic",
+        "planning",
+        "alignment",
+        "training"
+      ],
+      "image": "atlas/HD20.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260936608-fig2.jpg",
+      "paper": "https://openreview.net/forum?id=LxJOQDuVgh",
+      "pdf": "https://arxiv.org/pdf/2609.36608",
+      "source_image": "benchmark/originals/HD20.jpg"
+    },
+    {
+      "id": "HD21",
+      "venue": "ICLR",
+      "year": 2023,
+      "pattern": "teaser",
+      "title": "DreamFusion: Text-to-3D using 2D Diffusion",
+      "size": [
+        1500,
+        1562
+      ],
+      "tags": [
+        "teaser",
+        "dreamfusion",
+        "text-to-3d",
+        "diffusion",
+        "generative",
+        "3d",
+        "geometry"
+      ],
+      "image": "atlas/HD21.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2023-03.jpg",
+      "paper": "https://openreview.net/forum?id=FjNys5c7VyY",
+      "pdf": "https://arxiv.org/pdf/2209.14988",
+      "source_image": "benchmark/originals/HD21.jpg"
+    },
+    {
+      "id": "HD22",
+      "venue": "AAAI",
+      "year": 2026,
+      "pattern": "teaser",
+      "title": "Rethinking Direct Preference Optimization in Diffusion Models",
+      "size": [
+        1501,
+        1410
+      ],
+      "tags": [
+        "teaser",
+        "rethinking",
+        "direct",
+        "preference",
+        "optimization",
+        "diffusion",
+        "model",
+        "generative",
+        "alignment",
+        "training"
+      ],
+      "image": "atlas/HD22.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2026-37480-fig3.jpg",
+      "paper": "https://ojs.aaai.org/index.php/AAAI/article/view/37480",
+      "pdf": "https://ojs.aaai.org/index.php/AAAI/article/view/37480/41442",
+      "source_image": "benchmark/originals/HD22.jpg"
+    },
+    {
+      "id": "HD23",
+      "venue": "CVPR",
+      "year": 2025,
+      "pattern": "teaser",
+      "title": "Compass Control: Multi Object Orientation Control for Text-to-Image Generation",
+      "size": [
+        1501,
+        1190
+      ],
+      "tags": [
+        "teaser",
+        "compas",
+        "control",
+        "multi",
+        "object",
+        "orientation",
+        "text-to-image",
+        "generation",
+        "diffusion",
+        "generative",
+        "image-generation"
+      ],
+      "image": "atlas/HD23.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/cvpr/final/cvpr2025-Parihar_Compass_Control_Multi_Object_Orientation_Control_for_Text-to-Image_Generation_CVPR_2025_paper-fig1.jpg",
+      "paper": "https://openaccess.thecvf.com/content/CVPR2025/html/Parihar_Compass_Control_Multi_Object_Orientation_Control_for_Text-to-Image_Generation_CVPR_2025_paper.html",
+      "pdf": "https://openaccess.thecvf.com/content/CVPR2025/papers/Parihar_Compass_Control_Multi_Object_Orientation_Control_for_Text-to-Image_Generation_CVPR_2025_paper.pdf",
+      "source_image": "benchmark/originals/HD23.jpg"
+    },
+    {
+      "id": "HD24",
+      "venue": "ICML",
+      "year": 2026,
+      "pattern": "teaser",
+      "title": "Efficient Numeracy in Language Models through Single-Token Number Encodings",
+      "size": [
+        1501,
+        965
+      ],
+      "tags": [
+        "teaser",
+        "efficient",
+        "numeracy",
+        "language",
+        "model",
+        "through",
+        "single-token",
+        "number",
+        "encoding",
+        "efficiency",
+        "tokens"
+      ],
+      "image": "atlas/HD24.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2026-0250-fig1.jpg",
+      "paper": "https://openreview.net/forum?id=Bh4Ubk80M8",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/kreitner26a/kreitner26a.pdf",
+      "source_image": "benchmark/originals/HD24.jpg"
+    },
+    {
+      "id": "HD25",
+      "venue": "ICLR",
+      "year": 2025,
+      "pattern": "teaser",
+      "title": "GenEx: Generating an Explorable World",
+      "size": [
+        1501,
+        941
+      ],
+      "tags": [
+        "teaser",
+        "genex",
+        "generating",
+        "explorable",
+        "world"
+      ],
+      "image": "atlas/HD25.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2025-0812-fig1.jpg",
+      "paper": "https://openreview.net/forum?id=8NlUL0Cv1L",
+      "pdf": "https://openreview.net/pdf?id=8NlUL0Cv1L",
+      "source_image": "benchmark/originals/HD25.jpg"
+    },
+    {
+      "id": "HD26",
+      "venue": "NeurIPS",
+      "year": 2025,
+      "pattern": "taxonomy",
+      "title": "PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts",
+      "size": [
+        1404,
+        1501
+      ],
+      "tags": [
+        "taxonomy",
+        "polymath",
+        "evaluating",
+        "mathematical",
+        "reasoning",
+        "multilingual",
+        "context",
+        "benchmark",
+        "evaluation"
+      ],
+      "image": "atlas/HD26.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2025-1147-fig2.jpg",
+      "paper": "https://arxiv.org/abs/2504.18428",
+      "pdf": "https://arxiv.org/pdf/2504.18428",
+      "source_image": "benchmark/originals/HD26.jpg"
+    },
+    {
+      "id": "HD27",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "taxonomy",
+      "title": "BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering",
+      "size": [
+        1551,
+        920
+      ],
+      "tags": [
+        "taxonomy",
+        "biodyad",
+        "synchronize",
+        "biomedical",
+        "discovery",
+        "machine",
+        "learning",
+        "engineering",
+        "medical",
+        "clinical",
+        "benchmark",
+        "evaluation"
+      ],
+      "image": "atlas/HD27.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260931939-fig1.jpg",
+      "paper": "https://openreview.net/forum?id=8UJQWVJK2w",
+      "pdf": "https://arxiv.org/pdf/2609.31939",
+      "source_image": "benchmark/originals/HD27.jpg"
+    },
+    {
+      "id": "HD28",
+      "venue": "AAAI",
+      "year": 2027,
+      "pattern": "taxonomy",
+      "title": "Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation",
+      "size": [
+        1440,
+        984
+      ],
+      "tags": [
+        "taxonomy",
+        "tree-constrained",
+        "adaptive",
+        "coverage",
+        "search",
+        "knowledge",
+        "extraction",
+        "attack",
+        "against",
+        "retrieval-augmented",
+        "generation",
+        "agent",
+        "planning",
+        "memory",
+        "retrieval",
+        "rag",
+        "benchmark",
+        "evaluation"
+      ],
+      "image": "atlas/HD28.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2027-arxiv261200801-fig2.jpg",
+      "paper": "https://arxiv.org/abs/2612.00801",
+      "pdf": "https://arxiv.org/pdf/2612.00801",
+      "source_image": "benchmark/originals/HD28.jpg"
+    },
+    {
+      "id": "HD29",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "taxonomy",
+      "title": "UniG2U-Bench: Do Unified Models Advance Multimodal Understanding?",
+      "size": [
+        1551,
+        842
+      ],
+      "tags": [
+        "taxonomy",
+        "unig2u-bench",
+        "unified",
+        "model",
+        "advance",
+        "multimodal",
+        "understanding",
+        "vlm",
+        "benchmark",
+        "evaluation"
+      ],
+      "image": "atlas/HD29.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260303241-fig3.jpg",
+      "paper": "https://openreview.net/forum?id=JtHSh9TrHJ",
+      "pdf": "https://arxiv.org/pdf/2603.03241",
+      "source_image": "benchmark/originals/HD29.jpg"
+    },
+    {
+      "id": "HD30",
+      "venue": "ICLR",
+      "year": 2027,
+      "pattern": "taxonomy",
+      "title": "RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy",
+      "size": [
+        1551,
+        826
+      ],
+      "tags": [
+        "taxonomy",
+        "roboteq-video",
+        "video-centric",
+        "benchmark",
+        "social",
+        "proactive",
+        "intelligence",
+        "world-state",
+        "agent",
+        "planning",
+        "evaluation",
+        "video",
+        "streaming",
+        "robotics",
+        "vla"
+      ],
+      "image": "atlas/HD30.webp",
+      "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260921371-fig1.jpg",
+      "paper": "https://openreview.net/forum?id=eOJ0a5YRoZ",
+      "pdf": "https://arxiv.org/pdf/2609.21371",
+      "source_image": "benchmark/originals/HD30.jpg"
+    }
+  ]
+}

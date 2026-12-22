@@ -1,0 +1,666 @@
+{
+  "manifest_version": "1.0.0",
+  "manifest_sha256": "757390a3bca5a210f6103e944dc15018cf1e6106a5e250d19ff8ca7cea9bbd29",
+  "selected": 18,
+  "references_present": 18,
+  "references_locked": 18,
+  "candidates_present": 7,
+  "compiled": 7,
+  "pixel_evaluated": 7,
+  "pixel_pass": 0,
+  "human_reviews_completed": 0,
+  "release_pass": false,
+  "fetch_errors": {},
+  "limitations": "Thumbnail-only pixel score, not full-resolution or semantic equivalence. No auto-alignment. Mixed-media gate requires independent human anti-raster-shortcut review. Reserved split was visually inspected during selection. Missing reference/candidate never counts as pass.",
+  "cases": [
+    {
+      "id": "A01",
+      "category": "architecture",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 378,
+          "images": 15,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 107,
+          "path": 237,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 15,
+          "g": 379
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.5625777244567871,
+        "mae": 0.08171258121728897,
+        "foreground_iou": 0.831040559361055
+      },
+      "reference_size": [
+        480,
+        262
+      ],
+      "candidate_size": [
+        480,
+        261
+      ],
+      "structure_gate": true
+    },
+    {
+      "id": "A02",
+      "category": "architecture",
+      "split": "validation",
+      "mode": "mixed",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "A03",
+      "category": "architecture",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 361,
+          "images": 9,
+          "edges": 0
+        },
+        "diagnostics": [
+          {
+            "severity": "warning",
+            "code": "BOUNDS",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_10.import_11.import_12.import_13",
+            "message": "Declared bounds exceed canvas"
+          }
+        ],
+        "format": "svg",
+        "svg_counts": {
+          "text": 113,
+          "path": 226,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 9,
+          "g": 362
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.4056987762451172,
+        "mae": 0.14164844155311584,
+        "foreground_iou": 0.6571983880746051
+      },
+      "reference_size": [
+        480,
+        236
+      ],
+      "candidate_size": [
+        544,
+        270
+      ],
+      "structure_gate": true
+    },
+    {
+      "id": "F01",
+      "category": "framework",
+      "split": "dev",
+      "mode": "vector",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 162,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 21,
+          "path": 0,
+          "rect": 15,
+          "ellipse": 63,
+          "polygon": 29,
+          "polyline": 0,
+          "line": 33,
+          "image": 0,
+          "g": 163
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.3744759261608124,
+        "mae": 0.12527619302272797,
+        "foreground_iou": 0.8952203803084193
+      },
+      "reference_size": [
+        480,
+        198
+      ],
+      "candidate_size": [
+        480,
+        198
+      ],
+      "structure_gate": true
+    },
+    {
+      "id": "F02",
+      "category": "framework",
+      "split": "validation",
+      "mode": "vector",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "F03",
+      "category": "framework",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "P01",
+      "category": "pipeline",
+      "split": "dev",
+      "mode": "vector",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "P02",
+      "category": "pipeline",
+      "split": "validation",
+      "mode": "vector",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "P03",
+      "category": "pipeline",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "C01",
+      "category": "conceptual",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 480,
+          "images": 14,
+          "edges": 0
+        },
+        "diagnostics": [
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_29.import_30",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_31.import_32",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_33.import_34",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_35.import_36",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_39.import_40",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_41.import_42",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_43.import_44",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_138.import_139",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_140.import_141",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_142.import_143",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_144.import_145",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_148.import_149",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_150.import_151",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_152.import_153",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_252.import_253",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_254.import_255",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_256.import_257",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_258.import_259",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_262.import_263",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_264.import_265",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_266.import_267",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_398.import_399",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_398.import_400",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_398.import_401",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_405.import_406",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_405.import_407",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_405.import_408",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_464.import_465",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_464.import_466",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_464.import_467",
+            "message": "Estimated double-column font below 5pt"
+          }
+        ],
+        "format": "svg",
+        "svg_counts": {
+          "text": 111,
+          "path": 294,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 14,
+          "g": 481
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.37701496481895447,
+        "mae": 0.09085002541542053,
+        "foreground_iou": 0.4597088835534214
+      },
+      "reference_size": [
+        480,
+        207
+      ],
+      "candidate_size": [
+        604,
+        263
+      ],
+      "structure_gate": true
+    },
+    {
+      "id": "C02",
+      "category": "conceptual",
+      "split": "validation",
+      "mode": "mixed",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "C03",
+      "category": "conceptual",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "T01",
+      "category": "taxonomy",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 290,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 107,
+          "path": 0,
+          "rect": 21,
+          "ellipse": 66,
+          "polygon": 7,
+          "polyline": 0,
+          "line": 90,
+          "image": 0,
+          "g": 291
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.26323506236076355,
+        "mae": 0.13968725502490997,
+        "foreground_iou": 0.9186012118886597
+      },
+      "reference_size": [
+        480,
+        537
+      ],
+      "candidate_size": [
+        480,
+        537
+      ],
+      "structure_gate": true
+    },
+    {
+      "id": "T02",
+      "category": "taxonomy",
+      "split": "validation",
+      "mode": "vector",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "T03",
+      "category": "taxonomy",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 230,
+          "images": 10,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 42,
+          "path": 158,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 10,
+          "g": 231
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.32753780484199524,
+        "mae": 0.09909939765930176,
+        "foreground_iou": 0.8396346584546472
+      },
+      "reference_size": [
+        480,
+        355
+      ],
+      "candidate_size": [
+        483,
+        356
+      ],
+      "structure_gate": true
+    },
+    {
+      "id": "S01",
+      "category": "teaser",
+      "split": "dev",
+      "mode": "vector",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 45,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 22,
+          "path": 4,
+          "rect": 5,
+          "ellipse": 5,
+          "polygon": 3,
+          "polyline": 0,
+          "line": 7,
+          "image": 0,
+          "g": 46
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.32650864124298096,
+        "mae": 0.15684594213962555,
+        "foreground_iou": 0.37167196563357036
+      },
+      "reference_size": [
+        480,
+        186
+      ],
+      "candidate_size": [
+        480,
+        211
+      ],
+      "structure_gate": true
+    },
+    {
+      "id": "S02",
+      "category": "teaser",
+      "split": "validation",
+      "mode": "mixed",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    },
+    {
+      "id": "S03",
+      "category": "teaser",
+      "split": "reserved",
+      "mode": "mixed",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true
+    }
+  ]
+}

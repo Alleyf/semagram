@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Compile a .sema DSL file or a .scene.json file to SVG / PNG / PPTX with diagnostics.
+// Usage: node compile.mjs <input.sema|input.scene.json> -o out.svg [--png out.png] [--pptx out.pptx]
+//        [--theme original|neurips|cvpr|nature|science|dark] [--font arial|times] [--check] [--json]
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { findRoot, run, chromePath, parseArgs, readPngSize, ensureDir } from "./_lib.mjs";
+
+export async function compileFigure(opts) {
+  const root = findRoot();
+  const input = path.resolve(opts.input || opts._[0] || "");
+  if (!input || !fs.existsSync(input)) throw new Error("Input file not found: " + (opts.input || opts._[0] || "(missing)"));
+  const outSvg = path.resolve(opts.o || opts.output || input.replace(/\.(semagram|json)$/i, "") + ".svg");
+  const outPng = opts.png ? path.resolve(opts.png) : null;
+  const outPptx = opts.pptx ? path.resolve(opts.pptx) : null;
+  const theme = opts.theme || "original";
+  const font = opts.font || "arial";
+  for (const f of [outSvg, outPng, outPptx].filter(Boolean)) ensureDir(path.dirname(f));
+
+  const report = { input, svg: outSvg, png: outPng, pptx: outPptx, theme, font, errors: [], lint: [], ok: true, format: null };
+  const isScene = /\.json$/i.test(input);
+
+  if (!isScene) {
+    report.format = "semagram";
+    const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+    const Semagram = loadEngine();
+    const dsl = fs.readFileSync(input, "utf8");
+    const themeObj = Semagram.themes[theme] || Semagram.themes.original;
+    const res = Semagram.compile(dsl, themeObj);
+    report.errors = res.errors || [];
+    report.lint = Semagram.lint(dsl);
+    if (report.errors.length) {
+      report.ok = false;
+      return report;
+    }
+    fs.writeFileSync(outSvg, res.svg, "utf8");
+    report.canvas = { w: res.canvas?.w ?? res.doc?.canvas?.w, h: res.canvas?.h ?? res.doc?.canvas?.h };
+    if (outPptx) {
+      const out = Semagram.exportNativePptx(dsl, { theme, font });
+      const bytes = out.bytes instanceof Uint8Array ? Buffer.from(out.bytes) : Buffer.from(await out.bytes.arrayBuffer());
+      fs.writeFileSync(outPptx, bytes);
+      report.pptxShapes = out.shapeCount;
+      report.pptxFonts = out.fonts || { latin: /^times/i.test(font) ? "Times New Roman" : "Arial", eastAsia: "宋体" };
+    }
+  } else {
+    report.format = "scene";
+    const args = [path.join(root, "bin", "scene.mjs"), input, "-o", outSvg, "--vector-only"];
+    if (opts.check) args.push("--check");
+    const r = run(process.execPath, args, { cwd: root });
+    let sceneInfo = null;
+    try { sceneInfo = JSON.parse(String(r.stderr || "")); } catch {}
+    if (sceneInfo) {
+      report.scene = { counts: sceneInfo.counts, diagnostics: sceneInfo.diagnostics };
+      report.lint = (sceneInfo.diagnostics || []).filter(d => d.severity === "warning").map(d => `${d.code || ""} ${d.id || ""}: ${d.message || ""}`.trim());
+      report.errors = (sceneInfo.diagnostics || []).filter(d => d.severity === "error").map(d => `${d.code || ""} ${d.id || ""}: ${d.message || ""}`.trim());
+      if (sceneInfo.counts) report.canvas = { w: sceneInfo.counts.width || undefined, h: sceneInfo.counts.height || undefined };
+    }
+    if (r.status !== 0) {
+      if (!report.errors.length) report.errors = [String(r.stderr || r.stdout).trim() || "scene.mjs failed"];
+      report.ok = false; return report;
+    }
+    if (outPptx) {
+      const r2 = run(process.execPath, [path.join(root, "bin", "scene.mjs"), input, "-o", outPptx, "--vector-only"], { cwd: root });
+      if (r2.status !== 0) { report.errors.push(String(r2.stderr || r2.stdout).trim()); report.ok = false; return report; }
+    }
+  }
+
+  if (outPng) {
+    const chrome = chromePath();
+    if (!chrome) { report.errors.push("Chrome/Edge not found; set CHROME_PATH to render PNG"); report.ok = false; return report; }
+    const svgText = fs.readFileSync(outSvg, "utf8");
+    const m = /<svg[^>]*\bwidth="([\d.]+)"[^>]*\bheight="([\d.]+)"/.exec(svgText) || /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svgText);
+    const w = Math.max(1, Math.round(Number(m?.[1] || 1200))), h = Math.max(1, Math.round(Number(m?.[2] || 600)));
+    report.canvas = report.canvas || { w, h };
+    const r = run(chrome, [
+      "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
+      "--force-device-scale-factor=1", `--window-size=${w},${h}`,
+      `--screenshot=${outPng}`, pathToFileURL(outSvg).href,
+    ]);
+    if (r.status !== 0 || !fs.existsSync(outPng)) { report.errors.push("Chrome render failed: " + String(r.stderr || "").slice(0, 300)); report.ok = false; return report; }
+    report.pngSize = readPngSize(outPng);
+  }
+  if (report.lint.length && opts.check) { report.ok = false; report.errors.push("lint --check failed: " + report.lint.join("; ")); }
+  return report;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const opts = parseArgs(process.argv.slice(2));
+  try {
+    const rep = await compileFigure(opts);
+    if (opts.json) console.log(JSON.stringify(rep));
+    else {
+      if (rep.errors.length) console.error("ERRORS:\n" + rep.errors.map(e => "  - " + e).join("\n"));
+      if (rep.lint.length) {
+        const cap = opts["all-lint"] ? rep.lint.length : 6;
+        const more = rep.lint.length > cap ? `\n  ... +${rep.lint.length - cap} more lint warnings (--all-lint to list)` : "";
+        console.error(`LINT (${rep.lint.length}):\n` + rep.lint.slice(0, cap).map(e => "  - " + e).join("\n") + more);
+      }
+      if (rep.ok) console.log(`OK ${rep.format} -> ${rep.svg}${rep.png ? " | " + rep.png + ` (${rep.pngSize?.w}x${rep.pngSize?.h})` : ""}${rep.pptx ? " | " + rep.pptx + ` (${rep.pptxShapes} shapes, ${rep.pptxFonts?.latin}/${rep.pptxFonts?.eastAsia})` : ""}`);
+    }
+    process.exitCode = rep.ok ? 0 : 1;
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  }
+}

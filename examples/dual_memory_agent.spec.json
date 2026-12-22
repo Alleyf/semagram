@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "title": "Dual-Memory World Model for Long-Horizon LLM Agents",
+  "subtitle": "Memory construction → memory-guided planning → reflective memory update (reference-guided design from NeurIPS 2024 F01)",
+  "canvas": {
+    "width": 1280
+  },
+  "panels": [
+    {
+      "id": "construct",
+      "badge": "①",
+      "title": "Memory Construction",
+      "subtitle": "Distill expert trajectories and self-sampled rollouts into two complementary memories",
+      "tone": "blue",
+      "fill": "#e9f3fe",
+      "flex": 1.12,
+      "blocks": [
+        {
+          "type": "row",
+          "weights": [
+            1,
+            1
+          ],
+          "blocks": [
+            {
+              "type": "tokens",
+              "title": "Expert rollouts",
+              "tone": "green",
+              "separator": "→",
+              "items": [
+                "observe room",
+                "go fridge",
+                "open fridge",
+                "find egg",
+                "r = 1.0"
+              ]
+            },
+            {
+              "type": "tokens",
+              "title": "Self-sampled rollouts",
+              "tone": "rose",
+              "separator": "→",
+              "items": [
+                "go drawer",
+                "open drawer",
+                "take pen",
+                "r = 0.0"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "chain",
+          "items": [
+            {
+              "label": "Trajectory encoder",
+              "sub": "state · action · outcome",
+              "tone": "slate"
+            },
+            {
+              "label": "Contrast & dedupe",
+              "sub": "success vs failure"
+            },
+            {
+              "label": "Memory write",
+              "sub": "two stores",
+              "tone": "purple"
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "weights": [
+            1.15,
+            1.0
+          ],
+          "blocks": [
+            {
+              "type": "db",
+              "items": [
+                "Task memory M_T: plans & rules",
+                "Episodic memory M_S: (s, a, r)"
+              ]
+            },
+            {
+              "type": "tensor",
+              "slices": 3,
+              "rows": 3,
+              "math": "E ∈ ℝ^{N×d}",
+              "mathSize": 9.4
+            }
+          ]
+        },
+        {
+          "type": "formula",
+          "expr": "M_{T} = {κ_{task}},   M_{S} = {(s_{t}, a_{t}, r_{t})}"
+        },
+        {
+          "type": "tokens",
+          "title": "Memory write rule",
+          "items": [
+            {
+              "text": "success → reinforce",
+              "tone": "green"
+            },
+            {
+              "text": "failure → contrast",
+              "tone": "rose"
+            },
+            {
+              "text": "duplicate → merge",
+              "tone": "purple"
+            }
+          ]
+        },
+        {
+          "type": "heatmap",
+          "title": "Memory retrieval (cosine similarity)",
+          "rows": 4,
+          "cols": 6,
+          "pattern": "diag",
+          "rowLabels": [
+            "q1",
+            "q2",
+            "q3",
+            "q4"
+          ],
+          "colLabels": [
+            "m1",
+            "m2",
+            "m3",
+            "m4",
+            "m5",
+            "m6"
+          ],
+          "highlight": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "note": "top-k entries become task-level prior + state-level evidence"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "badge": "②",
+      "title": "Memory-Guided Planning",
+      "subtitle": "Task memory proposes a global plan; state memory verifies each local action",
+      "tone": "yellow",
+      "fill": "#fff9dc",
+      "flex": 1.0,
+      "blocks": [
+        {
+          "type": "tokens",
+          "title": "Planner context",
+          "items": [
+            {
+              "text": "goal",
+              "tone": "slate"
+            },
+            {
+              "text": "retrieved M_T",
+              "tone": "green"
+            },
+            {
+              "text": "state M_S",
+              "tone": "purple"
+            },
+            {
+              "text": "a_t o_t",
+              "tone": "slate"
+            }
+          ],
+          "note": "retrieved task memory is prepended as global prior; state memory stays as local evidence"
+        },
+        {
+          "type": "graph",
+          "title": "Global plan prior (task memory)",
+          "layout": "tree",
+          "h": 86,
+          "nodes": [
+            {
+              "id": "g",
+              "label": "clean egg in microwave",
+              "tone": "yellow"
+            },
+            {
+              "id": "s1",
+              "label": "locate egg",
+              "tone": "green"
+            },
+            {
+              "id": "s2",
+              "label": "wash at sink",
+              "tone": "green"
+            },
+            {
+              "id": "s3",
+              "label": "place in microwave",
+              "tone": "green"
+            }
+          ],
+          "edges": [
+            {
+              "from": "g",
+              "to": "s1"
+            },
+            {
+              "from": "g",
+              "to": "s2"
+            },
+            {
+              "from": "g",
+              "to": "s3"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": "Action distribution at step t",
+          "categories": [
+            "go",
+            "take",
+            "open",
+            "heat"
+          ],
+          "series": [
+            {
+              "name": "P_agent",
+              "color": "#94a3b8",
+              "values": [
+                0.45,
+                0.3,
+                0.15,
+                0.1
+              ]
+            },
+            {
+              "name": "P_memory",
+              "color": "#16a34a",
+              "values": [
+                0.1,
+                0.55,
+                0.25,
+                0.1
+              ]
+            }
+          ],
+          "highlight": "take"
+        },
+        {
+          "type": "merge",
+          "inputs": [
+            {
+              "label": "P_agent",
+              "sub": "LLM policy head",
+              "tone": "slate"
+            },
+            {
+              "label": "P_memory",
+              "sub": "retrieved plan vote",
+              "tone": "green"
+            }
+          ],
+          "op": "⊕",
+          "weights": [
+            "γ",
+            "1−γ"
+          ],
+          "out": {
+            "label": "next action",
+            "sub": "take egg 2",
+            "tone": "purple"
+          }
+        },
+        {
+          "type": "formula",
+          "expr": "a_{t+1} = arg max_{α} [ γ p_{agent}(α) + (1−γ) p_{memory}(α) ]"
+        }
+      ]
+    },
+    {
+      "id": "reflect",
+      "badge": "③",
+      "title": "Reflective Memory Update",
+      "subtitle": "Verifier compares predicted vs. observed state and writes experience back",
+      "tone": "green",
+      "fill": "#ecfaf0",
+      "flex": 1.12,
+      "blocks": [
+        {
+          "type": "tokens",
+          "title": "Step outcome",
+          "items": [
+            {
+              "text": "a_t",
+              "tone": "slate"
+            },
+            {
+              "text": "predicted ŝ_t",
+              "tone": "purple"
+            },
+            {
+              "text": "observed o_t",
+              "tone": "slate"
+            },
+            {
+              "text": "✓ success",
+              "tone": "green"
+            },
+            {
+              "text": "✗ failure",
+              "tone": "rose"
+            }
+          ]
+        },
+        {
+          "type": "chain",
+          "items": [
+            {
+              "label": "Verifier",
+              "sub": "predicted vs observed",
+              "tone": "slate"
+            },
+            {
+              "label": "Reflection",
+              "sub": "what worked / failed",
+              "tone": "purple"
+            },
+            {
+              "label": "Write back",
+              "sub": "update M_T + M_S",
+              "tone": "green"
+            }
+          ]
+        },
+        {
+          "type": "curve",
+          "title": "Long-horizon task success rate",
+          "h": 70,
+          "series": [
+            {
+              "name": "Dual-Memory",
+              "color": "#16a34a",
+              "values": [
+                0.32,
+                0.45,
+                0.56,
+                0.65,
+                0.72,
+                0.78
+              ]
+            },
+            {
+              "name": "Baseline",
+              "color": "#94a3b8",
+              "values": [
+                0.28,
+                0.36,
+                0.42,
+                0.47,
+                0.5,
+                0.52
+              ]
+            }
+          ],
+          "xLabels": [
+            "0",
+            "50",
+            "100"
+          ],
+          "yMax": 1,
+          "marker": {
+            "series": 0,
+            "index": 5,
+            "label": "+26%"
+          },
+          "note": "fewer interaction steps and fewer repeated failures"
+        },
+        {
+          "type": "formula",
+          "expr": "M_{T} ← M_{T} ⊕ Δ_{task},   M_{S} ← M_{S} ∪ {(s_{t}, a_{t}, r_{t})}"
+        },
+        {
+          "type": "heatmap",
+          "title": "Memory usage over time (entries retrieved per step)",
+          "rows": 2,
+          "cols": 10,
+          "pattern": "gradient",
+          "cellH": 12,
+          "scale": false,
+          "note": "early steps: mostly task memory; late steps: state memory dominates"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "construct",
+      "to": "plan",
+      "label": "M_T, M_S",
+      "y": 0.42,
+      "ty": 0.42
+    },
+    {
+      "from": "plan",
+      "to": "reflect",
+      "label": "τ",
+      "y": 0.52,
+      "ty": 0.52
+    }
+  ],
+  "legend": [
+    {
+      "color": "#16a34a",
+      "label": "success / verified memory"
+    },
+    {
+      "color": "#dc2626",
+      "label": "failure / rejected rollout"
+    },
+    {
+      "color": "#7c3aed",
+      "label": "state memory / reflection"
+    },
+    {
+      "color": "#d97706",
+      "label": "global task prior"
+    }
+  ],
+  "footer": "Idea-only branch: no reference supplied → refpick selected NeurIPS 2024 F01 (framework); dual-tone panels, tree motif and green/red semantics borrowed, all content redrawn."
+}

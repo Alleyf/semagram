@@ -1,0 +1,2 @@
+geometry: 浏览器几何边界检查通过（不含描边、箭头、文字语义与视觉重叠）
+PASS Chromium: scene open, geometry, insertion, undo/redo, export, invalid-source recovery, reference overlay/difference, public benchmark selection, ellipse insert, PNG export, legacy registry

@@ -1,0 +1,701 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 480,
+    "height": 211,
+    "background": "#ffffff"
+  },
+  "metadata": {
+    "benchmark_id": "S01",
+    "method": "manual redraw from publicly displayed gallery thumbnail; approximate, not automatic",
+    "limitations": "Approximate from gallery thumbnail; editing icon, text kerning, exact query wording and colors need verification against original PDF. No reference pixel score."
+  },
+  "components": {},
+  "gradients": [
+    {
+      "id": "layergrad",
+      "stops": [
+        {
+          "offset": 0,
+          "color": "#4331a4"
+        },
+        {
+          "offset": 0.5,
+          "color": "#305eb0"
+        },
+        {
+          "offset": 1,
+          "color": "#1c98b4"
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "type": "rect",
+      "id": "n1",
+      "x": 4,
+      "y": 77,
+      "width": 471,
+      "height": 36,
+      "radius": 4,
+      "style": {
+        "fill": "url(#layergrad)",
+        "stroke": "none",
+        "strokeWidth": 0
+      }
+    },
+    {
+      "type": "text",
+      "id": "n2",
+      "x": 467,
+      "y": 89,
+      "text": "Language",
+      "style": {
+        "fill": "#102b37",
+        "fontSize": 9,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "end",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.799999999999999
+      }
+    },
+    {
+      "type": "text",
+      "id": "n3",
+      "x": 467,
+      "y": 100,
+      "text": "Model",
+      "style": {
+        "fill": "#102b37",
+        "fontSize": 9,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "end",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.799999999999999
+      }
+    },
+    {
+      "type": "text",
+      "id": "n4",
+      "x": 5,
+      "y": 126,
+      "text": "Shallow Layer",
+      "style": {
+        "fill": "#375e8d",
+        "fontSize": 8.8,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.56
+      }
+    },
+    {
+      "type": "text",
+      "id": "n5",
+      "x": 474,
+      "y": 126,
+      "text": "Deep Layer",
+      "style": {
+        "fill": "#375e8d",
+        "fontSize": 8.8,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "end",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.56
+      }
+    },
+    {
+      "type": "rect",
+      "id": "n6",
+      "x": 8,
+      "y": 15,
+      "width": 209,
+      "height": 54,
+      "radius": 6,
+      "style": {
+        "fill": "#ffffff",
+        "stroke": "#4e4681",
+        "strokeWidth": 1.6
+      }
+    },
+    {
+      "type": "rect",
+      "id": "n7",
+      "x": 264,
+      "y": 15,
+      "width": 212,
+      "height": 54,
+      "radius": 6,
+      "style": {
+        "fill": "#ffffff",
+        "stroke": "#4e4681",
+        "strokeWidth": 1.6
+      }
+    },
+    {
+      "type": "rect",
+      "id": "n8",
+      "x": 126,
+      "y": 121,
+      "width": 218,
+      "height": 83,
+      "radius": 6,
+      "style": {
+        "fill": "#ffffff",
+        "stroke": "#4e4681",
+        "strokeWidth": 1.6
+      }
+    },
+    {
+      "type": "text",
+      "id": "n9",
+      "x": 112,
+      "y": 10,
+      "text": "(a) Single-hop Prompt Edit",
+      "style": {
+        "fill": "#392e75",
+        "fontSize": 9.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "middle",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 11.4
+      }
+    },
+    {
+      "type": "text",
+      "id": "n10",
+      "x": 370,
+      "y": 10,
+      "text": "(c) Furtherance Edit with Multi-hop Prompt",
+      "style": {
+        "fill": "#392e75",
+        "fontSize": 9,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "middle",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.799999999999999
+      }
+    },
+    {
+      "type": "text",
+      "id": "n11",
+      "x": 15,
+      "y": 29,
+      "text": "Existing Locate-then-edit",
+      "style": {
+        "fill": "#151515",
+        "fontSize": 10.2,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 12.239999999999998
+      }
+    },
+    {
+      "type": "text",
+      "id": "n12",
+      "x": 15,
+      "y": 47,
+      "text": "Edit: The capital of Spain is",
+      "style": {
+        "fill": "#202020",
+        "fontSize": 8.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.319999999999999
+      }
+    },
+    {
+      "type": "text",
+      "id": "n13",
+      "x": 129,
+      "y": 47,
+      "text": "Madrid",
+      "style": {
+        "fill": "#b44555",
+        "fontSize": 8.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.319999999999999
+      }
+    },
+    {
+      "type": "line",
+      "id": "n14",
+      "x": 158,
+      "y": 43,
+      "x2": 17,
+      "y2": 0,
+      "style": {
+        "stroke": "#6d6d6d",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "type": "polygon",
+      "id": "n15",
+      "points": [
+        [
+          175,
+          43
+        ],
+        [
+          171.45202030888285,
+          44.847116702165934
+        ],
+        [
+          171.45202030888285,
+          41.152883297834066
+        ]
+      ],
+      "style": {
+        "fill": "#6d6d6d",
+        "stroke": "#6d6d6d",
+        "strokeWidth": 0.4
+      }
+    },
+    {
+      "type": "text",
+      "id": "n16",
+      "x": 178,
+      "y": 47,
+      "text": "Hartford",
+      "style": {
+        "fill": "#7a4d72",
+        "fontSize": 8.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.319999999999999
+      }
+    },
+    {
+      "type": "line",
+      "id": "n17",
+      "x": 15,
+      "y": 50,
+      "x2": 192,
+      "y2": 0,
+      "style": {
+        "stroke": "#989898",
+        "strokeWidth": 0.6
+      }
+    },
+    {
+      "type": "text",
+      "id": "n18",
+      "x": 271,
+      "y": 30,
+      "text": "Related fact: (Barcelona,located,Spain)",
+      "style": {
+        "fill": "#705e40",
+        "fontSize": 8.2,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 9.839999999999998
+      }
+    },
+    {
+      "type": "text",
+      "id": "n19",
+      "x": 271,
+      "y": 43,
+      "text": "Edit: The capital of the country in which",
+      "style": {
+        "fill": "#202020",
+        "fontSize": 8.4,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.08
+      }
+    },
+    {
+      "type": "text",
+      "id": "n20",
+      "x": 271,
+      "y": 55,
+      "text": "Barcelona is located is",
+      "style": {
+        "fill": "#202020",
+        "fontSize": 8.4,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.08
+      }
+    },
+    {
+      "type": "text",
+      "id": "n21",
+      "x": 369,
+      "y": 55,
+      "text": "Hartford",
+      "style": {
+        "fill": "#b44555",
+        "fontSize": 8.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.319999999999999
+      }
+    },
+    {
+      "type": "path",
+      "id": "n22",
+      "d": "M130 64 L146 80 L143 83 L127 67 Z",
+      "style": {
+        "fill": "#d9c3a9",
+        "stroke": "#687990",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "type": "path",
+      "id": "n23",
+      "d": "M145 64 L129 80 L126 77 L142 61 Z",
+      "style": {
+        "fill": "#a4c4d6",
+        "stroke": "#687990",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "type": "path",
+      "id": "n24",
+      "d": "M342 64 L358 80 L355 83 L339 67 Z",
+      "style": {
+        "fill": "#d9c3a9",
+        "stroke": "#687990",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "type": "path",
+      "id": "n25",
+      "d": "M357 64 L341 80 L338 77 L354 61 Z",
+      "style": {
+        "fill": "#a4c4d6",
+        "stroke": "#687990",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "n26",
+      "x": 143,
+      "y": 106,
+      "width": 18,
+      "height": 18,
+      "style": {
+        "fill": "white",
+        "stroke": "#b66376",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "n27",
+      "x": 266,
+      "y": 106,
+      "width": 18,
+      "height": 18,
+      "style": {
+        "fill": "white",
+        "stroke": "#b66376",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "type": "text",
+      "id": "n28",
+      "x": 164,
+      "y": 124,
+      "text": "(Spain)",
+      "style": {
+        "fill": "#2e6c97",
+        "fontSize": 10.7,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 12.839999999999998
+      }
+    },
+    {
+      "type": "text",
+      "id": "n29",
+      "x": 287,
+      "y": 124,
+      "text": "(Madrid)",
+      "style": {
+        "fill": "#ac3f4b",
+        "fontSize": 10.7,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 12.839999999999998
+      }
+    },
+    {
+      "type": "line",
+      "id": "n30",
+      "x": 157,
+      "y": 122,
+      "x2": 20,
+      "y2": 24,
+      "style": {
+        "stroke": "#a45d67",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "type": "line",
+      "id": "n31",
+      "x": 268,
+      "y": 122,
+      "x2": -22,
+      "y2": 24,
+      "style": {
+        "stroke": "#a45d67",
+        "strokeWidth": 1.1
+      }
+    },
+    {
+      "type": "line",
+      "id": "n32",
+      "x": 189,
+      "y": 152,
+      "x2": 45,
+      "y2": 0,
+      "style": {
+        "stroke": "#253b63",
+        "strokeWidth": 1.7
+      }
+    },
+    {
+      "type": "polygon",
+      "id": "n33",
+      "points": [
+        [
+          234,
+          152
+        ],
+        [
+          228.6780304633243,
+          154.7706750532489
+        ],
+        [
+          228.6780304633243,
+          149.2293249467511
+        ]
+      ],
+      "style": {
+        "fill": "#253b63",
+        "stroke": "#253b63",
+        "strokeWidth": 0.4
+      }
+    },
+    {
+      "type": "line",
+      "id": "n34",
+      "x": 247,
+      "y": 152,
+      "x2": 46,
+      "y2": 0,
+      "style": {
+        "stroke": "#253b63",
+        "strokeWidth": 1.7
+      }
+    },
+    {
+      "type": "polygon",
+      "id": "n35",
+      "points": [
+        [
+          293,
+          152
+        ],
+        [
+          287.6780304633243,
+          154.7706750532489
+        ],
+        [
+          287.6780304633243,
+          149.2293249467511
+        ]
+      ],
+      "style": {
+        "fill": "#253b63",
+        "stroke": "#253b63",
+        "strokeWidth": 0.4
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "n36",
+      "x": 176.6,
+      "y": 145.6,
+      "width": 12.8,
+      "height": 12.8,
+      "style": {
+        "fill": "#4a71ac",
+        "stroke": "#24375f",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "n37",
+      "x": 234.6,
+      "y": 145.6,
+      "width": 12.8,
+      "height": 12.8,
+      "style": {
+        "fill": "#35558f",
+        "stroke": "#24375f",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "n38",
+      "x": 293.6,
+      "y": 145.6,
+      "width": 12.8,
+      "height": 12.8,
+      "style": {
+        "fill": "#3e8cac",
+        "stroke": "#24375f",
+        "strokeWidth": 1.2
+      }
+    },
+    {
+      "type": "text",
+      "id": "n39",
+      "x": 183,
+      "y": 142,
+      "text": "Pablo Picasso",
+      "style": {
+        "fill": "#151515",
+        "fontSize": 8.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "middle",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 10.319999999999999
+      }
+    },
+    {
+      "type": "text",
+      "id": "n40",
+      "x": 241,
+      "y": 142,
+      "text": "?",
+      "style": {
+        "fill": "#222222",
+        "fontSize": 10,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "middle",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 12.0
+      }
+    },
+    {
+      "type": "text",
+      "id": "n41",
+      "x": 300,
+      "y": 142,
+      "text": "?",
+      "style": {
+        "fill": "#222222",
+        "fontSize": 10,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "middle",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 12.0
+      }
+    },
+    {
+      "type": "text",
+      "id": "n42",
+      "x": 325,
+      "y": 159,
+      "text": "×",
+      "style": {
+        "fill": "#bc2732",
+        "fontSize": 23,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "middle",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 27.599999999999998
+      }
+    },
+    {
+      "type": "text",
+      "id": "n43",
+      "x": 135,
+      "y": 177,
+      "text": "What is the capital of the country where Pablo Picasso holds citizenship?",
+      "style": {
+        "fill": "#242424",
+        "fontSize": 6.1,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "align": "start",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 7.919999999999999
+      }
+    },
+    {
+      "type": "line",
+      "id": "n44",
+      "x": 135,
+      "y": 180,
+      "x2": 202,
+      "y2": 0,
+      "style": {
+        "stroke": "#898989",
+        "strokeWidth": 0.6
+      }
+    },
+    {
+      "type": "text",
+      "id": "n45",
+      "x": 240,
+      "y": 199,
+      "text": "(b) Failed Multi-hop Query Test",
+      "style": {
+        "fill": "#392e75",
+        "fontSize": 10,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "align": "middle",
+        "fontFamily": "Arial, sans-serif",
+        "lineHeight": 12.0
+      }
+    }
+  ]
+}

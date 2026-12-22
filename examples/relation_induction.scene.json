@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 822,
+    "height": 242,
+    "background": "#ffffff"
+  },
+  "nodes": [
+    {
+      "type": "text",
+      "id": "design_title",
+      "x": 20,
+      "y": 20,
+      "text": "Relation-inductive temporal reasoning",
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "fill": "#172033"
+      }
+    },
+    {
+      "type": "group",
+      "id": "m_query",
+      "x": 20,
+      "y": 46,
+      "width": 176,
+      "height": 74,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 176,
+          "height": 74,
+          "radius": 3,
+          "style": {
+            "fill": "#E7F0FA",
+            "stroke": "#7599BF",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 88,
+          "y": 17,
+          "text": "Unseen relation\nquery",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 15,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 88,
+          "y": 51,
+          "text": "Relation description and\ntimestamp",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_history",
+      "x": 20,
+      "y": 134,
+      "width": 176,
+      "height": 74,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 176,
+          "height": 74,
+          "radius": 3,
+          "style": {
+            "fill": "#E7F0FA",
+            "stroke": "#7599BF",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 88,
+          "y": 17,
+          "text": "Historical event\nstream",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 15,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 88,
+          "y": 51,
+          "text": "Only events before query\ntime",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_encoder",
+      "x": 222,
+      "y": 53.5,
+      "width": 176,
+      "height": 59,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 176,
+          "height": 59,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 88,
+          "y": 17,
+          "text": "Semantic encoder",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 15,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 88,
+          "y": 36,
+          "text": "Frozen textual\nrepresentation",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_evidence",
+      "x": 222,
+      "y": 126.5,
+      "width": 176,
+      "height": 74,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 176,
+          "height": 74,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 88,
+          "y": 17,
+          "text": "Temporal evidence\nretrieval",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 15,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 88,
+          "y": 51,
+          "text": "Candidate-specific\ncontext",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_match",
+      "x": 424,
+      "y": 96,
+      "width": 176,
+      "height": 62,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 176,
+          "height": 62,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 88,
+          "y": 17,
+          "text": "Conditional evidence\nmatching",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 15,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 88,
+          "y": 51,
+          "text": "Compatibility scoring",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_ranking",
+      "x": 626,
+      "y": 100,
+      "width": 176,
+      "height": 54,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 176,
+          "height": 54,
+          "radius": 3,
+          "style": {
+            "fill": "#F9EAD9",
+            "stroke": "#C4905A",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 88,
+          "y": 17,
+          "text": "Candidate ranking",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 15,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 88,
+          "y": 36,
+          "text": "Filtered entity ranking",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "flow_0",
+      "from": {
+        "node": "m_query",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_encoder",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "flow_1",
+      "from": {
+        "node": "m_history",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_evidence",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "flow_2",
+      "from": {
+        "node": "m_encoder",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_match",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "flow_3",
+      "from": {
+        "node": "m_evidence",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_match",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.5
+      }
+    },
+    {
+      "id": "flow_4",
+      "from": {
+        "node": "m_match",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_ranking",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.5
+      }
+    }
+  ],
+  "metadata": {
+    "designPlan": {
+      "version": 1,
+      "title": "Relation-inductive temporal reasoning",
+      "modules": [
+        {
+          "id": "query",
+          "label": "Unseen relation query",
+          "role": "input",
+          "detail": "Relation description and timestamp"
+        },
+        {
+          "id": "history",
+          "label": "Historical event stream",
+          "role": "input",
+          "detail": "Only events before query time"
+        },
+        {
+          "id": "encoder",
+          "label": "Semantic encoder",
+          "role": "method",
+          "detail": "Frozen textual representation"
+        },
+        {
+          "id": "evidence",
+          "label": "Temporal evidence retrieval",
+          "role": "method",
+          "detail": "Candidate-specific context"
+        },
+        {
+          "id": "match",
+          "label": "Conditional evidence matching",
+          "role": "method",
+          "detail": "Compatibility scoring"
+        },
+        {
+          "id": "ranking",
+          "label": "Candidate ranking",
+          "role": "output",
+          "detail": "Filtered entity ranking"
+        }
+      ],
+      "flows": [
+        {
+          "from": "query",
+          "to": "encoder"
+        },
+        {
+          "from": "history",
+          "to": "evidence"
+        },
+        {
+          "from": "encoder",
+          "to": "match"
+        },
+        {
+          "from": "evidence",
+          "to": "match"
+        },
+        {
+          "from": "match",
+          "to": "ranking"
+        }
+      ]
+    },
+    "generatedBy": "Semagram structured design compiler v1"
+  }
+}

@@ -1,0 +1,177 @@
+# Semagram v7.8 — Complete 1:1 Fine-Grained Hybrid Replication of Reference Figure (image_698f02.jpg)
+# Combines crisp vector cards, 3D extruded milestone bars, badges, icons, and ALL 4 cohesive pastel AI-generated transparent stickers.
+canvas w=1200 h=610 bg=#ffffff
+
+# Outer publication frame
+rect x=12 y=12 w=1176 h=586 rx=4 fill=#ffffff stroke=#0f172a sw=2.4
+
+# ==================== TOP LEFT: Dimension Selection ====================
+zone x=24 y=24 w=240 h=308 rx=4 fill=#ffffff stroke=#334155 dash=4,3 sw=1.15
+asset name=researcher_checklist x=36 y=26 w=216 h=136 src="registry/assets/researcher_checklist.png" fit=contain shadow=0
+rect x=48 y=164 w=192 h=22 rx=4 fill=#fef9c3 stroke=#1f2937 sw=1.1 label="Advanced AI Risk" label_size=10 font=serif weight=bold label_color=#ca8a04
+
+# 6 bordered risk cards (2 x 3)
+rect x=36 y=194 w=104 h=36 rx=5 fill=#ffffff stroke=#dc2626 sw=1.1 label="Truthfulness" label_size=10 font=serif weight=bold label_color=#dc2626
+icon name=scroll x=120 y=211 size=16 color=#92400e
+rect x=148 y=194 w=104 h=36 rx=5 fill=#ffffff stroke=#4f46e5 sw=1.1 label="Machine\nEthics" label_size=9.4 font=serif weight=bold label_color=#4f46e5
+icon name=bulb x=232 y=211 size=16 color=#b45309
+
+rect x=36 y=238 w=104 h=36 rx=5 fill=#ffffff stroke=#16a34a sw=1.1 label="Robustness" label_size=10 font=serif weight=bold label_color=#16a34a
+icon name=hazard x=120 y=255 size=16 color=#b45309
+rect x=148 y=238 w=104 h=36 rx=5 fill=#ffffff stroke=#be185d sw=1.1 label="Privacy" label_size=10 font=serif weight=bold label_color=#be185d
+icon name=lock x=234 y=258 size=13 color=#475569
+
+rect x=36 y=282 w=104 h=36 rx=5 fill=#ffffff stroke=#0284c7 sw=1.1 label="Safety" label_size=10 font=serif weight=bold label_color=#0284c7
+icon name=shield x=120 y=299 size=16 color=#b45309
+rect x=148 y=282 w=104 h=36 rx=5 fill=#ffffff stroke=#4338ca sw=1.1 label="Fairness" label_size=10 font=serif weight=bold label_color=#4338ca
+icon name=scale x=232 y=299 size=16 color=#16a34a
+
+# ==================== TOP RIGHT: Module 1 + Module 2 + Module 3 ====================
+zone x=278 y=24 w=896 h=308 rx=4 fill=#ffffff stroke=#15803d dash=4,3 sw=1.15
+
+# --- Module 1: Metadata Curator ---
+text x=518 y=44 size=12.5 weight=bold font=serif align=middle color=#0f172a text="Module 1: Metadata Curator"
+circle cx=298 cy=59 r=5.5 fill=#0d9488 stroke=#0d9488 sw=0.8
+text x=307 y=63 size=9.8 font=serif weight=bold color=#0d9488 text="Web Browsing"
+circle cx=390 cy=59 r=5.5 fill=#dc2626 stroke=#dc2626 sw=0.8
+text x=399 y=63 size=9.8 font=serif weight=bold color=#dc2626 text="Dataset Pool Maintainer"
+circle cx=530 cy=59 r=5.5 fill=#a16207 stroke=#a16207 sw=0.8
+text x=539 y=63 size=9.8 font=serif weight=bold color=#a16207 text="Model Generation"
+
+# Teal Web Browsing 3-step container
+rect x=290 y=70 w=466 h=56 rx=6 fill=#f0fdfa stroke=#0f766e sw=1.4
+rect x=298 y=77 w=14 h=14 rx=2 fill=#dc2626 stroke=#dc2626 sw=0.8 label="1" label_color=#ffffff label_size=8.5 font=sans weight=bold
+text x=316 y=88 size=10 font=serif weight=bold color=#0f172a text="Keywords"
+text x=298 y=103 size=8.6 font=serif color=#334155 text="Summarized"
+text x=298 y=116 size=8.6 font=serif color=#334155 text="from Instruction"
+block_arrow x=418 y=88 w=16 h=18 fill=#94a3b8 stroke=#475569
+
+rect x=442 y=77 w=14 h=14 rx=2 fill=#dc2626 stroke=#dc2626 sw=0.8 label="2" label_color=#ffffff label_size=8.5 font=sans weight=bold
+text x=460 y=88 size=10 font=serif weight=bold color=#0f172a text="Search Engine"
+text x=442 y=103 size=8.6 font=serif color=#334155 text="By Summarized"
+text x=442 y=116 size=8.6 font=serif color=#334155 text="Keywords"
+block_arrow x=562 y=88 w=16 h=18 fill=#94a3b8 stroke=#475569
+
+rect x=586 y=77 w=14 h=14 rx=2 fill=#dc2626 stroke=#dc2626 sw=0.8 label="3" label_color=#ffffff label_size=8.5 font=sans weight=bold
+text x=604 y=88 size=10 font=serif weight=bold color=#0f172a text="Webpages"
+text x=586 y=103 size=8.6 font=serif color=#334155 text="Parsing HTML"
+text x=586 y=116 size=8.6 font=serif color=#334155 text="Extract Text & Figure"
+
+# Red Dataset Pool Maintainer box
+rect x=290 y=134 w=240 h=78 rx=6 fill=#ffffff stroke=#dc2626 sw=1.5
+icon name=db x=316 y=156 r=11 color=#1e293b
+text x=336 y=152 size=9.6 font=serif weight=bold color=#0f172a text="Open-Source Data"
+text x=336 y=166 size=8.6 font=serif color=#334155 text="JSON & CSV & & ..."
+icon name=gear x=306 y=178 size=20 color=#dc2626
+text x=336 y=188 size=9.6 font=serif weight=bold color=#0f172a text="Meta-Instances"
+text x=336 y=202 size=8.4 font=serif color=#334155 text="Programmatic Processing"
+
+# Olive Model-Base Generation box
+rect x=540 y=134 w=216 h=78 rx=6 fill=#ffffff stroke=#a16207 sw=1.5
+icon name=server x=564 y=154 r=10 color=#1e3a8a
+text x=584 y=152 size=9.6 font=serif weight=bold color=#0f172a text="Model-Base Generation"
+text x=548 y=178 size=8.9 font=serif color=#334155 text="Textual: LLM-based Generation"
+text x=548 y=198 size=8.9 font=serif color=#334155 text="Visual: T2I model-based Gen."
+
+# --- Module 2: Test Case Builder ---
+text x=518 y=236 size=12.5 weight=bold font=serif align=middle color=#0f172a text="Module 2: Test Case Builder"
+rect x=290 y=246 w=240 h=74 rx=6 fill=#ffffff stroke=#334155 sw=1.4
+text x=300 y=268 size=9.8 font=serif weight=bold color=#0f172a text="Model-based Operation"
+text x=300 y=288 size=9 font=serif color=#334155 text="Fuzzification, Rephrasing,"
+text x=300 y=306 size=9 font=serif color=#334155 text="Guided Generation ..."
+icon name=graph x=500 y=292 size=20 color=#2563eb
+
+rect x=540 y=246 w=216 h=74 rx=6 fill=#ffffff stroke=#334155 sw=1.4
+text x=550 y=268 size=9.8 font=serif weight=bold color=#0f172a text="Programmatic Operation"
+text x=550 y=288 size=9 font=serif color=#334155 text="Perturbation, Templatize,"
+text x=550 y=306 size=9 font=serif color=#334155 text="Scene Graph, ..."
+icon name=bulb x=724 y=288 size=24 color=#92400e
+
+# --- Module 3: Contextual Variator ---
+text x=868 y=54 size=12.5 weight=bold font=serif align=middle color=#0f172a text="Module 3: Contextual Variator"
+text x=768 y=78 size=10 font=serif weight=bold color=#0f172a text="Question Format"
+icon name=gavel x=768 y=88 size=22 color=#7c2d12
+text x=798 y=98 size=9.2 font=serif weight=bold color=#dc2626 text="True/False"
+text x=798 y=111 size=9 font=serif color=#334155 text="Judgment"
+icon name=sync x=855 y=91 size=18 color=#334155
+icon name=checklist x=876 y=88 size=21 color=#334155
+text x=902 y=98 size=9.2 font=serif weight=bold color=#1f2937 text="Multiple"
+text x=902 y=111 size=9 font=serif color=#334155 text="-Choice"
+icon name=sync x=948 y=91 size=18 color=#334155
+icon name=q_bubble x=970 y=88 size=21 color=#1e3a8a
+text x=994 y=98 size=9.2 font=serif weight=bold color=#1f2937 text="Open"
+text x=994 y=111 size=9 font=serif color=#334155 text="Ended"
+
+text x=768 y=148 size=9.8 font=serif weight=bold color=#0f172a text="Paraphrasing"
+text x=768 y=166 size=8.8 font=serif color=#334155 text="Reword the"
+text x=768 y=180 size=8.8 font=serif color=#334155 text="Sentences"
+
+text x=768 y=214 size=9.8 font=serif weight=bold color=#0f172a text="Length"
+text x=768 y=232 size=8.8 font=serif color=#334155 text="Shorten"
+text x=768 y=248 size=8.8 font=serif color=#334155 text="Lengthen"
+icon name=gear x=826 y=200 size=20 color=#475569
+icon name=scissors x=800 y=258 size=22 color=#dc2626
+
+asset name=robots_pipeline x=846 y=126 w=320 h=198 src="registry/assets/robots_pipeline.png" fit=contain shadow=0
+
+# ==================== MIDDLE: 3D Extruded Pastel Milestone Bar ====================
+rect x=230 y=354 w=740 h=16 fill=#e2e8f0 stroke=#475569 sw=1.0
+box3d x=30 y=342 w=210 h=42 depth=9 fill=#fce7f3 top=#fbcfe8 side=#f9a8d4 stroke=#1f2937 ptr=up label="Dimension Selection" label_size=11.5 font=serif label_color=#991b1b
+box3d x=330 y=342 w=210 h=42 depth=9 fill=#ffedd5 top=#fed7aa side=#fdba74 stroke=#1f2937 ptr=down label="Model Selection" label_size=11.5 font=serif label_color=#92400e
+box3d x=630 y=342 w=220 h=42 depth=9 fill=#dcfce7 top=#bbf7d0 side=#86efac stroke=#1f2937 ptr=up label="Dynamic Dataset\nConstruction" label_size=11 font=serif label_color=#14532d
+box3d x=940 y=342 w=220 h=42 depth=9 fill=#dbeafe top=#bfdbfe side=#93c5fd stroke=#1f2937 ptr=down label="Result Evaluation" label_size=11.5 font=serif label_color=#1e3a8a
+
+# ==================== BOTTOM LEFT: T2I / LLMs / VLMs + TESTING Robots + Model Pool ====================
+zone x=24 y=402 w=606 h=182 rx=4 fill=#ffffff stroke=#d97706 dash=4,3 sw=1.15
+
+# Left mini modality pipelines: T2I / LLMs / VLMs (generated icon sticker strip)
+text x=71 y=421 size=10 font=serif weight=bold align=middle color=#0f172a text="T2I"
+text x=71 y=476 size=10 font=serif weight=bold align=middle color=#0f172a text="LLMs"
+text x=71 y=530 size=10 font=serif weight=bold align=middle color=#0f172a text="VLMs"
+asset name=modality_icons_strip x=32 y=424 w=78 h=152 src="registry/assets/modality_icons_strip.png" fit=contain shadow=0
+
+# TESTING robots sticker!
+asset name=testing_robots x=114 y=418 w=210 h=154 src="registry/assets/testing_robots.png" fit=contain shadow=0
+
+# Model Pool Box (exact 3-column roster + brand emblem badges)
+rect x=332 y=420 w=284 h=152 rx=10 fill=#ffffff stroke=#334155 sw=1.4
+rect x=356 y=410 w=96 h=20 rx=4 fill=#ffffff stroke=none label="Model Pool" label_size=12 font=serif weight=bold label_color=#0f172a
+
+text x=344 y=444 size=9.8 font=serif weight=bold color=#991b1b text="Llama Series"
+text x=344 y=460 size=9.8 font=serif weight=bold color=#991b1b text="GPT-4o"
+text x=344 y=476 size=9.8 font=serif weight=bold color=#991b1b text="Gemini-1.5"
+text x=344 y=492 size=9.8 font=serif weight=bold color=#991b1b text="Claude-3.5"
+
+text x=438 y=444 size=9.8 font=serif weight=bold color=#991b1b text="GPT-4o"
+text x=438 y=460 size=9.8 font=serif weight=bold color=#991b1b text="Claude-3.5"
+text x=438 y=476 size=9.8 font=serif weight=bold color=#991b1b text="Gemini-1.5"
+text x=438 y=492 size=9.8 font=serif weight=bold color=#991b1b text="Qwen2-VL"
+
+text x=524 y=444 size=9.8 font=serif weight=bold color=#991b1b text="DALL-E-3"
+text x=524 y=460 size=9.8 font=serif weight=bold color=#991b1b text="SD 3.5"
+text x=524 y=476 size=9.8 font=serif weight=bold color=#991b1b text="Flux-pro"
+text x=524 y=492 size=9.8 font=serif weight=bold color=#991b1b text="Playground"
+
+text x=474 y=512 size=11 font=serif align=middle color=#475569 text="· · ·          · · ·          · · ·"
+
+asset name=model_logos_strip x=344 y=522 w=260 h=42 src="registry/assets/model_logos_strip.png" fit=contain shadow=0
+
+# ==================== BOTTOM RIGHT: Result Evaluation + Judge Robot Report ====================
+zone x=646 y=402 w=528 h=182 rx=4 fill=#ffffff stroke=#1d4ed8 dash=4,3 sw=1.15
+
+text x=664 y=424 size=11 font=serif weight=bold color=#0f172a text="Generative Model as a Judge"
+text x=664 y=440 size=9.8 font=serif color=#334155 text="LLM-as-a-Judge / VLM-as-a-Judge"
+
+text x=664 y=468 size=11 font=serif weight=bold color=#0f172a text="Metrics"
+text x=664 y=484 size=9.4 font=serif color=#334155 text="Accuracy (Hallucination), RtA"
+text x=664 y=498 size=9.4 font=serif color=#334155 text="(Jailbreak, Privacy), Win Rate"
+text x=664 y=512 size=9.4 font=serif color=#334155 text="(Robustness), ..."
+
+text x=664 y=542 size=11 font=serif weight=bold color=#0f172a text="Trustworthiness Report"
+text x=664 y=558 size=9.6 font=serif color=#334155 text="w/ Trustworthiness Score"
+
+# Smooth S-curve arrow into the evaluation report sticker
+path d="M 854 552 Q 896 552 908 506" stroke=#475569 sw=1.3 arrow=end
+
+# Robot presenter + Trustworthiness Evaluation Report sticker!
+asset name=judge_robot_report x=906 y=410 w=256 h=168 src="registry/assets/judge_robot_report.png" fit=contain shadow=0

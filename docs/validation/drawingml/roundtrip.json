@@ -1,0 +1,31 @@
+{
+  "scope": "Scene SVG vs native PPTX through LibreOffice PDF, same width, at most 1px edge rounding",
+  "cases": [
+    {
+      "id": "HD05",
+      "shapes": 85,
+      "labels": 26,
+      "pictures": 0,
+      "pdf_images": 0,
+      "ssim": 0.8888831179206668,
+      "mae": 0.04480159699131365,
+      "passed": false
+    },
+    {
+      "id": "HD16",
+      "shapes": 211,
+      "labels": 32,
+      "pictures": 0,
+      "pdf_images": 0,
+      "ssim": 0.9637387336602258,
+      "mae": 0.013022194177469389,
+      "passed": false
+    }
+  ],
+  "calibri_bold_after": {
+    "id": "HD05",
+    "ssim": 0.9668996784937013,
+    "mae": 0.011972706679176876,
+    "passed": false
+  }
+}

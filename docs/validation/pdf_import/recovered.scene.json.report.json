@@ -1,0 +1,24 @@
+{
+  "source": "source.pdf",
+  "page": 1,
+  "crop_points": [
+    0.0,
+    0.0,
+    360.0,
+    148.5
+  ],
+  "counts": {
+    "paths": 140,
+    "texts": 17
+  },
+  "fonts": [
+    "Arimo",
+    "Arimo-Bold",
+    "DejaVuSans-Bold"
+  ],
+  "warnings": [],
+  "unsupported": [],
+  "draft": false,
+  "strict_accepted": true,
+  "limitations": "Font names and glyph positions recovered; actual font files not embedded. Geometry and paint extraction only. Clip, shading, image and complex text operations are rejected in strict mode; draft may omit them."
+}

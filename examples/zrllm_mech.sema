@@ -1,0 +1,48 @@
+# zrLLM — View ②: Mechanism Deep-Dive (3-Stage Vertical LLM + RHL + Score Coupling)
+canvas w=1160 h=390 bg=#ffffff
+
+text x=580 y=26 size=16 weight=bold font=sans align=middle color=#0f172a text="zrLLM (NAACL 2024) — Mechanism Redesign: 3-Stage Vertical Flow"
+text x=580 y=44 size=10 font=sans align=middle color=#64748b text="Clean vertical column design inspired by multi-stage zero-shot LLM-TKG pipelines"
+
+# Stage 1 Column (Blue tint)
+zone x=24 y=62 w=348 h=304 rx=12 fill=#eff6ff stroke=#2563eb dash=5,4 label="Stage 1 · LLM-Guided Relation Generation" label_color=#1e3a8a label_size=10.5
+rect id=z1_a x=78 y=94 w=240 h=34 rx=7 fill=#dbeafe stroke=#1e3a8a sw=1.2 label="Relation Texts (incl. Zero-Shot)" label_size=9.5 font=sans weight=bold
+rect id=z1_b x=78 y=144 w=240 h=34 rx=7 fill=#fef3c7 stroke=#b45309 sw=1.2 label="GPT-3.5 → Enriched Descriptions (ERD)" label_size=9.2 font=sans weight=bold
+rect id=z1_c x=78 y=194 w=240 h=34 rx=7 fill=#dcfce7 stroke=#15803d sw=1.2 label="Frozen T5-11B Encoder  H̄_r ∈ ℝ^{L×d}" label_size=9.2 font=sans weight=bold
+rect id=z1_d x=78 y=244 w=240 h=34 rx=7 fill=#dbeafe stroke=#1e3a8a sw=1.2 label="MLP Alignment + Contextualization GRU" label_size=9.2 font=sans weight=bold
+rect id=z1_e x=78 y=296 w=240 h=36 rx=7 fill=#bfdbfe stroke=#1e3a8a sw=1.4 label="Aligned Relation Embedding  h̄_r" label_size=9.5 font=sans weight=bold
+edge z1_a -> z1_b color=#1e3a8a sw=1.2
+edge z1_b -> z1_c color=#1e3a8a sw=1.2
+edge z1_c -> z1_d color=#1e3a8a sw=1.2
+edge z1_d -> z1_e color=#1e3a8a sw=1.2
+
+# Stage 2 Column (Peach tint)
+zone x=406 y=62 w=352 h=304 rx=12 fill=#fff7ed stroke=#ea580c dash=5,4 label="Stage 2 · Relation History Learner (RHL)" label_color=#9a3412 label_size=10.5
+rect id=z2_a x=456 y=96 w=252 h=36 rx=7 fill=#ffedd5 stroke=#c2410c sw=1.2 label="Bridging Historical Relations  R^0..R^{t-1}" label_size=9.2 font=sans weight=bold
+rect id=z2_b x=456 y=154 w=252 h=38 rx=7 fill=#fed7aa stroke=#c2410c sw=1.2 label="History Encoding GRU (GRU_RHL)" label_size=9.5 font=sans weight=bold
+rect id=z2_c x=456 y=214 w=252 h=38 rx=7 fill=#ffedd5 stroke=#c2410c sw=1.2 label="History Prediction Net (HPN → h̃_hist)" label_size=9.2 font=sans weight=bold
+rect id=z2_d x=456 y=294 w=252 h=38 rx=7 fill=#fdba74 stroke=#9a3412 sw=1.4 label="Historical Pattern  h_pat" label_size=9.8 font=sans weight=bold
+edge z2_a -> z2_b color=#c2410c sw=1.2
+edge z2_b -> z2_c color=#c2410c sw=1.2
+edge z2_c -> z2_d color=#c2410c sw=1.2
+# Red cross-stage connector (like image_5f8395.jpg)
+edge z1_e -> z2_b route=ortho elbow=0.45 color=#dc2626 sw=2.1 label="h̄_r"
+
+# Stage 3 Column (Green tint)
+zone x=792 y=62 w=344 h=304 rx=12 fill=#f0fdf4 stroke=#16a34a dash=5,4 label="Stage 3 · Score Function Coupling" label_color=#14532d label_size=10.5
+rect id=z3_base x=830 y=96 w=268 h=38 rx=7 fill=#fce7f3 stroke=#db2777 sw=1.2 label="Base TKGF (CyGNet / RE-GCN / CENET)" label_size=9.2 font=sans weight=bold
+rect id=z3_phi1 x=830 y=158 w=122 h=38 rx=7 fill=#ffffff stroke=#334155 sw=1.2 label="Backbone Score
+φ'" label_size=9 font=sans weight=bold
+rect id=z3_phi2 x=976 y=158 w=122 h=38 rx=7 fill=#dcfce7 stroke=#15803d sw=1.2 label="RHL TuckER
+Score φ" label_size=9 font=sans weight=bold
+op id=z3_l cx=891 cy=228 r=14 fill=#ffffff stroke=#15803d sw=1.4 sym="1" size=12
+op id=z3_1l cx=1037 cy=228 r=14 fill=#ffffff stroke=#15803d sw=1.4 sym="γ" size=13
+op id=z3_sum cx=964 cy=272 r=15 fill=#bbf7d0 stroke=#15803d sw=1.6 sym="⊕" size=15
+rect id=z3_out x=840 y=306 w=248 h=36 rx=7 fill=#15803d stroke=#14532d sw=1.3 label="L_total = L_TKGF + L_hist + η L_RHL" label_color=#ffffff label_size=9.5 font=sans weight=bold
+edge z3_base -> z3_phi1 color=#475569 sw=1.2
+edge z2_d -> z3_phi2 route=ortho elbow=0.5 color=#15803d sw=1.3
+edge z3_phi1 -> z3_l color=#475569 sw=1.2
+edge z3_phi2 -> z3_1l color=#15803d sw=1.2
+edge z3_l -> z3_sum route=ortho elbow=0.5 color=#15803d sw=1.2
+edge z3_1l -> z3_sum route=ortho elbow=0.5 color=#15803d sw=1.2
+edge z3_sum -> z3_out color=#15803d sw=1.3

@@ -1,0 +1,311 @@
+canvas w=1160 h=636 bg=#ffffff
+zone id=z1 x=54 y=8 w=1092 h=172 rx=14 stroke=#1d4ed8 fill=#ffffff dash="7,4" sw=1.5
+banner id=bn1 target=z1 side=left w=34 label="Anchoring" fill=#1d4ed8
+text x=168 y=31 size=14.5 weight=700 align=middle color=#0f172a text="Textual Encoding"
+icon name=lock cx=112 cy=39 size=13 color=#0ea5e9
+text x=168 y=50 size=12.5 weight=700 align=middle text="({#0ea5e9:Frozen})"
+text x=332 y=31 size=14.5 weight=700 align=middle color=#0f172a text="Token States"
+text x=548 y=31 size=14.5 weight=700 align=middle color=#0f172a text="Anchor & Calibration"
+rect x=86 y=76 w=60 h=58 rx=4 fill=#ffffff stroke=#94a3b8 sw=1.1
+rect x=94 y=86 w=44 h=4 rx=2 fill=#cbd5e1 stroke=none
+rect x=94 y=97 w=34 h=4 rx=2 fill=#cbd5e1 stroke=none
+rect x=94 y=108 w=40 h=4 rx=2 fill=#cbd5e1 stroke=none
+rect x=94 y=119 w=26 h=4 rx=2 fill=#cbd5e1 stroke=none
+text x=116 y=152 size=12.5 align=middle color=#475569 text="entity text"
+block_arrow x=152 y=88 w=36 h=32 dir=right c0=#e0ecff c1=#9dbcf5 stroke=#3b6fd4
+rect x=194 y=60 w=56 h=88 rx=8 fill=#deedf6 stroke=#0f172a sw=1.4 rot=-90 label="Encoder" sub="(frozen)"
+block_arrow x=250 y=88 w=32 h=32 dir=right c0=#e0ecff c1=#9dbcf5 stroke=#3b6fd4
+rect x=298 y=74 w=11 h=11 rx=0 fill=#dbeafe stroke=#ffffff sw=0.5
+rect x=309 y=74 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=320 y=74 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=331 y=74 w=11 h=11 rx=0 fill=#60a5fa stroke=#ffffff sw=0.5
+rect x=342 y=74 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=353 y=74 w=11 h=11 rx=0 fill=#dbeafe stroke=#ffffff sw=0.5
+rect x=364 y=74 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=298 y=85 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=309 y=85 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=320 y=85 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=331 y=85 w=11 h=11 rx=0 fill=#dbeafe stroke=#ffffff sw=0.5
+rect x=342 y=85 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=353 y=85 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=364 y=85 w=11 h=11 rx=0 fill=#60a5fa stroke=#ffffff sw=0.5
+rect x=298 y=96 w=11 h=11 rx=0 fill=#dbeafe stroke=#ffffff sw=0.5
+rect x=309 y=96 w=11 h=11 rx=0 fill=#60a5fa stroke=#ffffff sw=0.5
+rect x=320 y=96 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=331 y=96 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=342 y=96 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=353 y=96 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=364 y=96 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=298 y=107 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=309 y=107 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=320 y=107 w=11 h=11 rx=0 fill=#dbeafe stroke=#ffffff sw=0.5
+rect x=331 y=107 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=342 y=107 w=11 h=11 rx=0 fill=#60a5fa stroke=#ffffff sw=0.5
+rect x=353 y=107 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=364 y=107 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=298 y=118 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=309 y=118 w=11 h=11 rx=0 fill=#dbeafe stroke=#ffffff sw=0.5
+rect x=320 y=118 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=331 y=118 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=342 y=118 w=11 h=11 rx=0 fill=#dbeafe stroke=#ffffff sw=0.5
+rect x=353 y=118 w=11 h=11 rx=0 fill=#93c5fd stroke=#ffffff sw=0.5
+rect x=364 y=118 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.5
+rect x=298 y=74 w=77 h=55 rx=0 fill=none stroke=#93c5fd sw=1
+math x=336 y=67 size=12 align=middle color=#475569 expr="d"
+math x=293 y=80 size=12 align=end color=#475569 expr="T"
+math x=336 y=150 size=12.5 align=middle color=#334155 expr="H ∈ ℝ^{T×d}"
+block_arrow x=384 y=88 w=34 h=32 dir=right c0=#e0ecff c1=#9dbcf5 stroke=#3b6fd4
+poly pts="422,72 478,72 466,132 434,132" fill=#f8fafc stroke=#475569 sw=1.1
+text x=450 y=111 size=16 align=middle color=#334155 text="Σ"
+text x=450 y=152 size=12.5 align=middle color=#475569 text="mean pool"
+path d="M 484 104 L 502 104" stroke=#0f172a sw=1.5 arrow=end
+vec x=506 y=70 n=5 cw=18 ch=13.2 dir=v colors="#dbeafe,#acc3f5,#7c9ceb,#4d75e2,#1d4ed8"
+math x=515 y=156 size=12.5 align=middle color=#1d4ed8 expr="z_e^{sem}"
+path d="M 524 104 L 577 104" stroke=#1d4ed8 sw=1.5 arrow=end
+dot cx=538 cy=104 r=2.2 fill=#1d4ed8 stroke=none
+path d="M 538 104 L 538 58 L 550 58" stroke=#1d4ed8 sw=1.5 arrow=end
+rect x=552 y=44 w=48 h=28 rx=4 fill=#ffffff stroke=#1d4ed8 sw=1.2
+math x=576 y=64 size=14 align=middle color=#1d4ed8 expr="P"
+path d="M 576 72 L 576 82 L 590 82 L 590 92" stroke=#1d4ed8 sw=1.5 arrow=end
+op cx=590 cy=104 r=11 fill=#ffffff stroke=#1d4ed8 sw=1.3 sym="+" size=13 color=#1d4ed8
+path d="M 601 104 L 622 104" stroke=#1d4ed8 sw=1.5 arrow=end
+path d="M 626 78 L 626 130" stroke=#1d4ed8 sw=1.8
+path d="M 630 78 L 630 130" stroke=#1d4ed8 sw=1.8
+math x=633 y=148 size=12 align=start color=#1d4ed8 expr="2"
+vec x=638 y=70 n=5 cw=18 ch=13.2 dir=v colors="#dbeafe,#acc3f5,#7c9ceb,#4d75e2,#1d4ed8"
+math x=647 y=62 size=13 align=middle color=#1d4ed8 expr="\hat{z}_e^{sem}"
+math x=690 y=94 size=14 align=start color=#0f172a expr="\hat{z}_e^{sem} = \| z_e^{sem} + P z_e^{sem} \|_2"
+text x=690 y=120 size=12 color=#475569 text="frozen encoder → a coordinate even with no history"
+text x=690 y=140 size=12 color=#475569 text="P: shared residual projection · L2 → behavior space"
+circle cx=1046 cy=100 r=31 fill=#f8fafc stroke=#94a3b8 sw=1.2 dash="4,3"
+dot cx=1034 cy=88 r=5 fill=#ffffff stroke=#94a3b8 sw=1.1
+dot cx=1056 cy=86 r=5 fill=#ffffff stroke=#94a3b8 sw=1.1
+dot cx=1038 cy=112 r=5 fill=#ffffff stroke=#94a3b8 sw=1.1
+dot cx=1060 cy=110 r=5 fill=#ffffff stroke=#94a3b8 sw=1.1
+dot cx=1048 cy=99 r=6 fill=#e2e8f0 stroke=#64748b sw=1.1
+path d="M 1081 100 L 1096 100" stroke=#64748b sw=1.4 arrow=end
+star cx=1112 cy=100 r=15 fill=#dbeafe stroke=#1d4ed8 sw=1.3
+text x=1046 y=148 size=12 align=middle color=#475569 text="no history"
+text x=1112 y=148 size=12 align=middle color=#1d4ed8 text="anchor"
+zone id=z2 x=54 y=188 w=1092 h=204 rx=14 stroke=#b45309 fill=#ffffff dash="7,4" sw=1.5
+banner id=bn2 target=z2 side=left w=34 label="Memory" fill=#b45309
+text x=396 y=212 size=14.5 weight=700 align=middle color=#0f172a text="Event Encoding"
+icon name=flame x=344 y=219 size=13 color=#dc2626
+text x=396 y=232 size=12.5 weight=700 align=middle text="({#dc2626:Trainable})"
+text x=636 y=212 size=14.5 weight=700 align=middle color=#0f172a text="Event Memory & Recency Kernel"
+text x=950 y=212 size=14.5 weight=700 align=middle color=#0f172a text="Memory Gate"
+text x=1068 y=212 size=14.5 weight=700 align=middle color=#0f172a text="Gated Fusion"
+rect x=314 y=242 w=56 h=68 rx=4 fill=#fffdf5 stroke=#b45309 sw=1.1
+rect x=320 y=252 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.6
+rect x=331 y=252 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.6
+rect x=342 y=252 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.6
+rect x=353 y=252 w=11 h=11 rx=0 fill=#bfdbfe stroke=#ffffff sw=0.6
+rect x=320 y=268 w=11 h=11 rx=0 fill=#ddd6fe stroke=#ffffff sw=0.6
+rect x=331 y=268 w=11 h=11 rx=0 fill=#ddd6fe stroke=#ffffff sw=0.6
+rect x=342 y=268 w=11 h=11 rx=0 fill=#ddd6fe stroke=#ffffff sw=0.6
+rect x=353 y=268 w=11 h=11 rx=0 fill=#ddd6fe stroke=#ffffff sw=0.6
+math x=342 y=298 size=12 align=middle color=#92400e expr="τ"
+math x=342 y=332 size=12.5 align=middle color=#475569 expr="[c_e \| r_e]"
+block_arrow x=378 y=260 w=34 h=32 dir=right c0=#fdeccd c1=#e0a44e stroke=#a86a12
+rect x=420 y=236 w=52 h=80 rx=8 fill=#ffedd5 stroke=#b45309 sw=1.4 rot=-90 label="MLP" sub="(enc)"
+block_arrow x=480 y=260 w=34 h=32 dir=right c0=#fdeccd c1=#e0a44e stroke=#a86a12
+rect x=522 y=260 w=15 h=32 rx=0 fill=#fef3c7 stroke=#ffffff sw=0.6
+rect x=537 y=260 w=15 h=32 rx=0 fill=#f9e8ba stroke=#ffffff sw=0.6
+rect x=552 y=260 w=15 h=32 rx=0 fill=#f4deae stroke=#ffffff sw=0.6
+rect x=567 y=260 w=15 h=32 rx=0 fill=#efd3a1 stroke=#ffffff sw=0.6
+rect x=582 y=260 w=15 h=32 rx=0 fill=#eac894 stroke=#ffffff sw=0.6
+rect x=597 y=260 w=15 h=32 rx=0 fill=#e5be88 stroke=#ffffff sw=0.6
+rect x=612 y=260 w=15 h=32 rx=0 fill=#e0b37b stroke=#ffffff sw=0.6
+rect x=627 y=260 w=15 h=32 rx=0 fill=#dba86e stroke=#ffffff sw=0.6
+rect x=642 y=260 w=15 h=32 rx=0 fill=#d79e62 stroke=#ffffff sw=0.6
+rect x=657 y=260 w=15 h=32 rx=0 fill=#d29355 stroke=#ffffff sw=0.6
+rect x=672 y=260 w=15 h=32 rx=0 fill=#cd8848 stroke=#ffffff sw=0.6
+rect x=687 y=260 w=15 h=32 rx=0 fill=#c87e3c stroke=#ffffff sw=0.6
+rect x=702 y=260 w=15 h=32 rx=0 fill=#c3732f stroke=#ffffff sw=0.6
+rect x=717 y=260 w=15 h=32 rx=0 fill=#be6822 stroke=#ffffff sw=0.6
+rect x=732 y=260 w=15 h=32 rx=0 fill=#b95e16 stroke=#ffffff sw=0.6
+rect x=747 y=260 w=15 h=32 rx=0 fill=#b45309 stroke=#ffffff sw=0.6
+rect x=522 y=260 w=240 h=32 rx=0 fill=none stroke=#b45309 sw=1
+text x=522 y=252 size=12 color=#475569 text="event memory"
+math x=762 y=252 size=12 align=end color=#92400e expr="K = 16"
+rect x=526.5 y=328.5 w=6 h=3.5 rx=1 fill=#fde68a stroke=none
+rect x=541.5 y=328.2 w=6 h=3.8 rx=1 fill=#fce284 stroke=none
+rect x=556.5 y=327.8 w=6 h=4.2 rx=1 fill=#fbde7e stroke=none
+rect x=571.5 y=327.4 w=6 h=4.6 rx=1 fill=#fada78 stroke=none
+rect x=586.5 y=327 w=6 h=5 rx=1 fill=#fad671 stroke=none
+rect x=601.5 y=326.4 w=6 h=5.6 rx=1 fill=#f9d26b stroke=none
+rect x=616.5 y=325.8 w=6 h=6.2 rx=1 fill=#f8ce65 stroke=none
+rect x=631.5 y=325 w=6 h=7 rx=1 fill=#f7ca5f stroke=none
+rect x=646.5 y=324 w=6 h=8 rx=1 fill=#f6c559 stroke=none
+rect x=661.5 y=322.6 w=6 h=9.4 rx=1 fill=#f5c153 stroke=none
+rect x=676.5 y=321 w=6 h=11 rx=1 fill=#f4bd4d stroke=none
+rect x=691.5 y=319 w=6 h=13 rx=1 fill=#f3b947 stroke=none
+rect x=706.5 y=316 w=6 h=16 rx=1 fill=#f3b540 stroke=none
+rect x=721.5 y=312.5 w=6 h=19.5 rx=1 fill=#f2b13a stroke=none
+rect x=736.5 y=308 w=6 h=24 rx=1 fill=#f1ad34 stroke=none
+rect x=751.5 y=302 w=6 h=30 rx=1 fill=#d97706 stroke=none
+math x=528 y=348 size=12 align=middle color=#94a3b8 expr="t_1"
+math x=756 y=348 size=12 align=end color=#94a3b8 expr="t_K"
+op cx=796 cy=276 r=13 fill=#ffffff stroke=#b45309 sw=1.3 sym="Σ" size=13 color=#b45309
+path d="M 762 276 L 782 276" stroke=#b45309 sw=1.4 arrow=end
+path d="M 809 276 L 828 276" stroke=#b45309 sw=1.4 arrow=end
+vec x=830 y=243 n=5 cw=18 ch=13.2 dir=v colors="#fef3c7,#eccb98,#d9a368,#c77b39,#b45309"
+math x=839 y=330 size=12.5 align=middle color=#92400e expr="m_e(t)"
+math x=882 y=246 size=12 align=start color=#1d4ed8 expr="\hat{z}_e^{sem}"
+path d="M 848 276 L 857 276" stroke=#b45309 sw=1.4 arrow=end
+op cx=875 cy=276 r=16 fill=#ffffff stroke=#b45309 sw=1.4 sym="σ" size=15 color=#b45309
+path d="M 891 276 L 916 276" stroke=#b45309 sw=1.4 arrow=end
+vec x=918 y=265 n=8 cw=12 ch=22 dir=h colors="#fef3c7,#f3dcac,#e9c591,#deae76,#d4985a,#c9813f,#bf6a24,#b45309"
+math x=918 y=257 size=12.5 align=start color=#92400e expr="g_e(t)"
+path d="M 1014 276 L 1042 276" stroke=#b45309 sw=1.4 arrow=end
+op cx=1060 cy=276 r=15 fill=#ffffff stroke=#b45309 sw=1.4 sym="⊕" size=15 color=#b45309
+math x=1060 y=241 size=12.5 align=middle color=#1d4ed8 expr="\hat{z}"
+path d="M 1060 245 L 1060 259" stroke=#1d4ed8 sw=1.3 arrow=end
+math x=1060 y=326 size=12.5 align=middle color=#92400e expr="m_e"
+path d="M 1060 312 L 1060 293" stroke=#92400e sw=1.3 arrow=end
+path d="M 1075 276 L 1090 276" stroke=#b45309 sw=1.4 arrow=end
+vec x=1092 y=243 n=5 cw=18 ch=13.2 dir=v colors="#ccfbf1,#9ddad0,#6eb9b0,#3e978f,#0f766e"
+math x=1101 y=330 size=12.5 align=middle color=#0f766e expr="z_e^{gi}(t)"
+math x=88 y=364 size=12.5 align=start color=#0f172a expr="w_j ∝ (t − t_j)^{−α},   m_e(t) = \sum_{j} w_j(t) x_e^{(j)}"
+math x=400 y=364 size=12.5 align=start color=#0f172a expr="g_e(t) = σ( W_g[ \hat{z}_e^{sem} \| m_e(t) ] + b_g ) · 1[K_e(t) > 0]"
+text x=812 y=364 size=12 color=#475569 text="gate closes when no slot is visible"
+math x=88 y=386 size=12.5 align=start color=#0f172a expr="z_e^{gi}(t) = (1 − g_e(t)) ⊙ \hat{z}_e^{sem} + g_e(t) ⊙ m_e(t)"
+text x=450 y=386 size=12 color=#475569 text="same gate form at both ends · kernel decides how near to read, gate how much to trust"
+text x=188 y=212 size=14.5 weight=700 align=middle color=#0f172a text="TKG History"
+poly pts="96,298 105,240 151,240 142,298" fill=#ffffff stroke=#ffffff sw=4.5
+poly pts="96,298 105,240 151,240 142,298" fill=#fcfdff stroke=#64748b sw=1.1
+path d="M 116.8 275.7 L 125.2 268.3" stroke=#64748b sw=1 arrow=end
+path d="M 117.5 283.3 L 124.5 287.7" stroke=#64748b sw=1 arrow=end
+circle cx=112 cy=280 r=5.6 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+circle cx=130 cy=264 r=4.6 fill=#f1f5f9 stroke=#64748b sw=1.2
+circle cx=130 cy=291 r=4.6 fill=#f1f5f9 stroke=#64748b sw=1.2
+poly pts="140,298 149,240 195,240 186,298" fill=#ffffff stroke=#ffffff sw=4.5
+poly pts="140,298 149,240 195,240 186,298" fill=#fcfdff stroke=#64748b sw=1.1
+path d="M 160.8 275.7 L 169.2 268.3" stroke=#b45309 sw=1.4 arrow=end
+path d="M 161.5 283.3 L 168.5 287.7" stroke=#64748b sw=1 arrow=end
+path d="M 174 269.4 L 174 284.6" stroke=#64748b sw=1 arrow=end
+circle cx=156 cy=280 r=5.6 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+circle cx=174 cy=264 r=4.6 fill=#f1f5f9 stroke=#64748b sw=1.2
+circle cx=174 cy=291 r=4.6 fill=#f1f5f9 stroke=#64748b sw=1.2
+poly pts="184,298 193,240 239,240 230,298" fill=#ffffff stroke=#ffffff sw=4.5
+poly pts="184,298 193,240 239,240 230,298" fill=#fcfdff stroke=#64748b sw=1.1
+path d="M 204.8 275.7 L 213.2 268.3" stroke=#64748b sw=1 arrow=end
+path d="M 205.5 283.3 L 212.5 287.7" stroke=#64748b sw=1 arrow=end
+path d="M 218 269.4 L 218 284.6" stroke=#64748b sw=1 arrow=end
+circle cx=200 cy=280 r=5.6 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+circle cx=218 cy=264 r=4.6 fill=#f1f5f9 stroke=#64748b sw=1.2
+circle cx=218 cy=291 r=4.6 fill=#ccfbf1 stroke=#0f766e sw=1.2
+poly pts="228,298 237,240 283,240 274,298" fill=#ffffff stroke=#ffffff sw=4.5
+poly pts="228,298 237,240 283,240 274,298" fill=#fcfdff stroke=#64748b sw=1.1
+path d="M 248.4 280 L 255.2 280" stroke=#be123c sw=1.3 dash="3,2" arrow=end
+circle cx=242 cy=280 r=5.6 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+rect x=257 y=273 w=14 h=14 rx=7 fill=#fff5f6 stroke=#be123c sw=1.2 dash="2,1.6"
+text x=264 y=284.2 size=12 weight=700 align=middle color=#be123c text="?"
+math x=123.5 y=314 size=12 align=middle color=#475569 expr="G_{t−3}"
+math x=167.5 y=314 size=12 align=middle color=#475569 expr="G_{t−2}"
+math x=211.5 y=314 size=12 align=middle color=#475569 expr="G_{t−1}"
+math x=255.5 y=314 size=12 align=middle color=#475569 expr="G_{t}"
+dot cx=102 cy=328 r=4.5 fill=#dbeafe stroke=#1d4ed8 sw=1.1
+text x=110 y=332 size=12 color=#334155 text="subject s"
+dot cx=172 cy=328 r=4.5 fill=#ccfbf1 stroke=#0f766e sw=1.1
+text x=180 y=332 size=12 color=#334155 text="candidate o"
+path d="M 256 328 L 272 328" stroke=#be123c sw=1.3 dash="3,2" arrow=end
+text x=276 y=332 size=12 color=#334155 text="query"
+block_arrow x=300 y=260 w=26 h=32 dir=right c0=#fdeccd c1=#e0a44e stroke=#a86a12
+path d="M 647 137 L 647 172 L 875 172 L 875 259" stroke=#1d4ed8 sw=1.5 arrow=end
+zone id=z3 x=54 y=400 w=1092 h=228 rx=14 stroke=#0f766e fill=#ffffff dash="7,4" sw=1.5
+banner id=bn3 target=z3 side=left w=34 label="Retrieval" fill=#0f766e
+text x=306 y=424 size=14.5 weight=700 align=middle color=#0f172a text="Warm Leg · Slot Mask"
+text x=665 y=424 size=14.5 weight=700 align=middle color=#0f172a text="Cold Leg · Low-Rank Residual"
+text x=934 y=424 size=14.5 weight=700 align=middle color=#0f172a text="Shared Decoder"
+rect x=88 y=480 w=86 h=52 rx=8 fill=#eff6ff stroke=#1d4ed8 sw=1.2
+math x=131 y=510 size=13 align=middle color=#1d4ed8 expr="(s, r, ?, t)"
+text x=131 y=550 size=12 align=middle color=#475569 text="query"
+path d="M 176 506 L 192 506" stroke=#0f172a sw=1.4 arrow=end
+path d="M 131 478 L 131 440 L 458 440 L 458 450" stroke=#be123c sw=1.2 dash="4,3" arrow=end
+rect x=196 y=452 w=220 h=108 rx=8 fill=#f6fffd stroke=#0f766e sw=1.1 dash="4,3"
+rect x=224 y=477 w=13 h=18 rx=0 fill=#ccfbf1 stroke=#ffffff sw=0.6
+rect x=237 y=477 w=13 h=18 rx=0 fill=#b7ece2 stroke=#ffffff sw=0.6
+rect x=250 y=477 w=13 h=18 rx=0 fill=#a2ddd4 stroke=#ffffff sw=0.6
+rect x=263 y=477 w=13 h=18 rx=0 fill=#8dcfc5 stroke=#ffffff sw=0.6
+rect x=276 y=477 w=13 h=18 rx=0 fill=#78c0b7 stroke=#ffffff sw=0.6
+rect x=289 y=477 w=13 h=18 rx=0 fill=#63b1a8 stroke=#ffffff sw=0.6
+rect x=302 y=477 w=13 h=18 rx=0 fill=#4ea29a stroke=#ffffff sw=0.6
+rect x=315 y=477 w=13 h=18 rx=0 fill=#39948b stroke=#ffffff sw=0.6
+rect x=328 y=477 w=13 h=18 rx=0 fill=#24857d stroke=#ffffff sw=0.6
+rect x=341 y=477 w=13 h=18 rx=0 fill=#0f766e stroke=#ffffff sw=0.6
+rect x=224 y=503 w=13 h=18 rx=0 fill=#ccfbf1 stroke=#ffffff sw=0.6
+rect x=237 y=503 w=13 h=18 rx=0 fill=#b7ece2 stroke=#ffffff sw=0.6
+rect x=250 y=503 w=13 h=18 rx=0 fill=#a2ddd4 stroke=#ffffff sw=0.6
+rect x=263 y=503 w=13 h=18 rx=0 fill=#8dcfc5 stroke=#ffffff sw=0.6
+rect x=276 y=503 w=13 h=18 rx=0 fill=#78c0b7 stroke=#ffffff sw=0.6
+rect x=289 y=503 w=13 h=18 rx=0 fill=#63b1a8 stroke=#ffffff sw=0.6
+rect x=302 y=503 w=13 h=18 rx=0 fill=#4ea29a stroke=#ffffff sw=0.6
+rect x=315 y=503 w=13 h=18 rx=0 fill=#39948b stroke=#ffffff sw=0.6
+rect x=328 y=503 w=13 h=18 rx=0 fill=#24857d stroke=#ffffff sw=0.6
+rect x=341 y=503 w=13 h=18 rx=0 fill=#ffffff stroke=#be123c sw=1 dash="2,2"
+path d="M 345.5 508 L 350.5 516" stroke=#be123c sw=1.2
+path d="M 350.5 508 L 345.5 516" stroke=#be123c sw=1.2
+math x=218 y=491 size=12 align=end color=#0f766e expr="s"
+math x=218 y=517 size=12 align=end color=#0f766e expr="o"
+path d="M 341 472 L 341 525" stroke=#64748b sw=0.9 dash="2,2"
+math x=341 y=468 size=12 align=middle color=#475569 expr="t"
+text x=364 y=491 size=12 color=#0f766e text="kept"
+text x=364 y=517 size=12 color=#be123c text="masked"
+math x=212 y=547 size=12.5 align=start color=#0f766e expr="m_j(t) = 1[ t_j < t ]"
+rect x=444 y=452 w=442 h=108 rx=8 fill=#fff8f9 stroke=#be123c sw=1.1 dash="4,3"
+math x=458 y=470 size=12.5 align=start color=#be123c expr="C_{cold}(q) = { o ∈ E : τ_o(t) ≥ t }"
+math x=874 y=470 size=12 align=end color=#be123c expr="r = 8, λ = 2.0"
+rect x=458 y=496 w=13 h=18 rx=0 fill=#ffffff stroke=#fb7185 sw=1 dash="2,2"
+rect x=471 y=496 w=13 h=18 rx=0 fill=#ffffff stroke=#fb7185 sw=1 dash="2,2"
+rect x=484 y=496 w=13 h=18 rx=0 fill=#ffffff stroke=#fb7185 sw=1 dash="2,2"
+rect x=497 y=496 w=13 h=18 rx=0 fill=#ffffff stroke=#fb7185 sw=1 dash="2,2"
+math x=484 y=532 size=12 align=middle color=#be123c expr="c_o(t)"
+path d="M 514 505 L 526 505" stroke=#be123c sw=1.3 arrow=end
+path d="M 530 490 L 530 520" stroke=#be123c sw=1.8
+path d="M 534 490 L 534 520" stroke=#be123c sw=1.8
+text x=532 y=534 size=12 align=middle color=#be123c text="detach"
+path d="M 538 505 L 548 505" stroke=#be123c sw=1.3 arrow=end
+rect x=552 y=492 w=7 h=7 rx=0 fill=#fecdd3 stroke=#be123c sw=0.3
+rect x=559 y=492 w=7 h=7 rx=0 fill=#fda4af stroke=#be123c sw=0.3
+rect x=552 y=499 w=7 h=7 rx=0 fill=#fda4af stroke=#be123c sw=0.3
+rect x=559 y=499 w=7 h=7 rx=0 fill=#fecdd3 stroke=#be123c sw=0.3
+rect x=552 y=506 w=7 h=7 rx=0 fill=#fecdd3 stroke=#be123c sw=0.3
+rect x=559 y=506 w=7 h=7 rx=0 fill=#fb7185 stroke=#be123c sw=0.3
+rect x=552 y=513 w=7 h=7 rx=0 fill=#e11d48 stroke=#be123c sw=0.3
+rect x=559 y=513 w=7 h=7 rx=0 fill=#fda4af stroke=#be123c sw=0.3
+rect x=572 y=498 w=7 h=7 rx=0 fill=#fecdd3 stroke=#be123c sw=0.3
+rect x=579 y=498 w=7 h=7 rx=0 fill=#fb7185 stroke=#be123c sw=0.3
+rect x=586 y=498 w=7 h=7 rx=0 fill=#fda4af stroke=#be123c sw=0.3
+rect x=593 y=498 w=7 h=7 rx=0 fill=#e11d48 stroke=#be123c sw=0.3
+rect x=572 y=505 w=7 h=7 rx=0 fill=#fda4af stroke=#be123c sw=0.3
+rect x=579 y=505 w=7 h=7 rx=0 fill=#fecdd3 stroke=#be123c sw=0.3
+rect x=586 y=505 w=7 h=7 rx=0 fill=#e11d48 stroke=#be123c sw=0.3
+rect x=593 y=505 w=7 h=7 rx=0 fill=#fb7185 stroke=#be123c sw=0.3
+math x=559 y=534 size=12 align=middle color=#be123c expr="U"
+math x=586 y=534 size=12 align=middle color=#be123c expr="V"
+path d="M 604 505 L 616 505" stroke=#be123c sw=1.3 arrow=end
+op cx=630 cy=505 r=11 fill=#ffffff stroke=#be123c sw=1.3 sym="+" size=13 color=#be123c
+path d="M 540 490 L 540 482 L 630 482 L 630 492" stroke=#be123c sw=1.1 dash="3,2" arrow=end
+path d="M 641 505 L 652 505" stroke=#be123c sw=1.3 arrow=end
+vec x=656 y=496 n=5 cw=13 ch=18 dir=h colors="#ffe4e6,#efb0bc,#df7b91,#ce4767,#be123c"
+math x=688 y=532 size=12 align=middle color=#be123c expr="c_o^{cold}"
+math x=730 y=486 size=12 align=start color=#be123c expr="U ∈ ℝ^{d×r}, V ∈ ℝ^{r×d}"
+text x=730 y=506 size=12 color=#be123c text="U zero-init"
+text x=730 y=526 size=12 color=#be123c text="warm columns unchanged"
+text x=730 y=546 size=12 color=#be123c text="grads → U, V only"
+rect x=908 y=464 w=52 h=80 rx=8 fill=#ecfdf5 stroke=#0f766e sw=1.4 rot=-90 label="Decoder" sub="(shared)"
+path d="M 306 560 L 306 574 L 908 574 L 908 548" stroke=#0f766e sw=1.3 arrow=end
+path d="M 665 560 L 665 574" stroke=#0f766e sw=1.3
+path d="M 962 504 L 972 504" stroke=#0f172a sw=1.4 arrow=end
+rect x=976 y=478 w=94 h=10 rx=1 fill=#0f766e stroke=none
+rect x=976 y=493 w=70 h=10 rx=1 fill=#5eead4 stroke=none
+rect x=976 y=508 w=52 h=10 rx=1 fill=#99f6e4 stroke=none
+rect x=976 y=523 w=34 h=10 rx=1 fill=#ccfbf1 stroke=none
+text x=976 y=470 size=12 color=#475569 text="scores over O"
+text x=1082 y=506 size=12 weight=700 color=#0f766e text="top-k"
+text x=976 y=552 size=12 color=#475569 text="warm + cold candidates"
+math x=196 y=594 size=12.5 align=start color=#0f172a expr="c_o^{cold} = detach( c_o(t) ) + U V detach( c_o(t) )"
+math x=560 y=594 size=12.5 align=start color=#0f172a expr="s_o = f_θ( z_s^{gi}(t), z_o^{gi}(t) )"
+text x=800 y=594 size=12 color=#475569 text="same decoder, same parameters at both ends"
+text x=196 y=616 size=12 color=#475569 text="the cold path replaces only cold columns · warm columns follow their original path"

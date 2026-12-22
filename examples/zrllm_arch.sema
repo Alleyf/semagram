@@ -1,0 +1,68 @@
+canvas w=1060 h=420 bg=#ffffff
+text x=30 y=30 size=16 weight=bold color=#18181b text="zrLLM: Zero-Shot Relational Learning on TKGs (NAACL 2024)"
+text x=30 y=50 size=11 color=#52525b text="GPT-3.5 Enriched Relation Descriptions (ERD)  →  Frozen T5-11B Alignment  →  Relation History Learner (RHL) + TuckER"
+
+# Stage 1: LLM Semantic Enrichment
+zone x=26 y=70 w=304 h=312 rx=10 fill=#fafafa stroke=#cbd5e1 dash=6,4 label=""
+rect x=26 y=70 w=304 h=26 rx=7 fill=#4f7c3c stroke=#4f7c3c
+text x=178 y=87 align=middle size=11 weight=bold color=#ffffff text="(1) LLM Relation Enrichment"
+
+rect id=z_rel x=44 y=116 w=116 h=50 rx=7 fill=#ffffff stroke=#4f7c3c sw=1.1 label="Short Relation\nText (r ∈ ℛ)" label_size=10.5
+rect id=z_gpt x=192 y=116 w=120 h=50 rx=7 fill=#dcfce7 stroke=#16a34a sw=1.2 label="GPT-3.5\nERD Generator" label_size=10.5
+edge z_rel -> z_gpt color=#16a34a sw=1.2
+
+rect id=z_erd x=44 y=194 w=268 h=52 rx=7 fill=#f0fdf4 stroke=#16a34a sw=1.0 label="Enriched Relation Description (ERD)\n[REL_i]: Detailed semantic explanation" label_size=10
+
+edge z_gpt -> z_erd color=#16a34a sw=1.1
+
+rect id=z_t5 x=44 y=272 w=140 h=58 rx=7 fill=#eff6ff stroke=#2563eb sw=1.2 label="Frozen T5-11B\nEncoder" label_size=10.5
+icon kind=lock x=162 y=280 size=18 color=#2563eb
+slab x=216 y=276 w=18 h=50 tilt=0.22 fill=#bfdbfe top=#dbeafe side=#93c5fd stroke=#1e3a8a
+text x=274 y=305 align=middle size=10.5 color=#1e3a8a text="H̄_r ∈ ℝ^{L×d_w}"
+edge z_erd -> z_t5 color=#2563eb sw=1.1
+
+text x=178 y=360 align=middle size=10 color=#475569 text="Zero-shot unseen relations stay close in LM space"
+
+block_arrow x=334 y=214 w=22 h=16 fill=#dcfce7 stroke=#16a34a sw=0.8
+
+# Stage 2: Alignment to TKG Space
+zone x=360 y=70 w=276 h=312 rx=10 fill=#eff6ff stroke=#93c5fd dash=6,4 label=""
+rect x=360 y=70 w=276 h=26 rx=7 fill=#2563eb stroke=#2563eb
+text x=498 y=87 align=middle size=11 weight=bold color=#ffffff text="(2) Text-to-Graph Alignment"
+
+rect id=z_mlp x=382 y=126 w=104 h=48 rx=7 fill=#ffffff stroke=#2563eb sw=1.1 label="MLP Map\nw'_l = MLP(w_l)" label_size=10
+rect id=z_gru x=512 y=126 w=104 h=48 rx=7 fill=#dbeafe stroke=#1d4ed8 sw=1.1 label="GRU Enc\nh̄_r = GRU(w')" label_size=10
+edge z_mlp -> z_gru color=#2563eb sw=1.1
+
+# Align vector visual
+vec x=394 y=200 n=6 dir=h cw=28 ch=18 colors=#eff6ff,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8 stroke=#1e3a8a sw=0.8
+text x=498 y=236 align=middle size=10.5 color=#1e3a8a text="Aligned LM Relation Vector h̄_r"
+
+rect id=z_base x=382 y=266 w=234 h=66 rx=8 fill=#f8fafc stroke=#334155 sw=1.1 label="Any Embedding TKGF Backbone\nCyGNet · RE-GCN · TiRGN · CENET\nScore: ϕ'(s, r, o, t)" label_size=10
+edge z_gru -> z_base color=#334155 sw=1.0
+
+math x=498 y=360 align=middle size=10.5 color=#1e3a8a expr="h̄_r^{(l)} = GRU(w'_l, h̄_r^{(l-1)})"
+
+block_arrow x=640 y=214 w=22 h=16 fill=#dbeafe stroke=#2563eb sw=0.8
+
+# Stage 3: Relation History Learner (RHL)
+zone x=666 y=70 w=368 h=312 rx=10 fill=#faf5ff stroke=#c4b5fd dash=6,4 label=""
+rect x=666 y=70 w=368 h=26 rx=7 fill=#6d28d9 stroke=#6d28d9
+text x=850 y=87 align=middle size=11 weight=bold color=#ffffff text="(3) Relation History Learner (RHL)"
+
+# Train vs Test dual path
+rect id=z_agg x=684 y=116 w=150 h=48 rx=7 fill=#ffffff stroke=#7c3aed sw=1.1 label="Train: Bridge Relations\nGRU_RHL → h_hist" label_size=10
+rect id=z_hpn x=864 y=116 w=152 h=48 rx=7 fill=#ede9fe stroke=#6d28d9 sw=1.1 label="Test: HPN Infer\nh̃_hist = α·MLP(h̄_r)+h̄_r" label_size=10
+edge z_agg -> z_hpn color=#7c3aed sw=1.0 dash=4,3 label="MSE" label_size=9.5
+
+rect id=z_pat x=684 y=194 w=150 h=48 rx=7 fill=#ffffff stroke=#7c3aed sw=1.1 label="Pattern GRU_RHL\nh_pat = GRU(h̄_r, h̃_hist)" label_size=10
+rect id=z_tuck x=864 y=194 w=152 h=48 rx=7 fill=#18181b stroke=#18181b label="TuckER Tensor Score\nϕ = 𝒲 ×1 h_s ×2 h_pat ×3 h_o" label_color=#ffffff label_size=9.5
+edge z_hpn -> z_pat color=#7c3aed sw=1.1
+edge z_pat -> z_tuck color=#6d28d9 sw=1.1
+
+# Coupled final score & total loss
+rect id=z_tot x=684 y=268 w=332 h=46 rx=7 fill=#ffffff stroke=#18181b sw=1.2
+math x=850 y=296 align=middle size=11 color=#18181b expr="\phi_{total} = \phi'(s,r,o,t) + \gamma \phi(s,r,o,t)"
+
+math x=850 y=346 align=middle size=10.5 color=#5b21b6 expr="\mathcal{L}_{total} = \mathcal{L}_{TKGF} + \mathcal{L}_{hist} + \eta \mathcal{L}_{RHL}"
+text x=850 y=368 align=middle size=9.5 color=#475569 text="Evaluated on ACLED-zero · ICEWS21-zero · ICEWS22-zero"

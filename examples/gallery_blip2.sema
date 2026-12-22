@@ -1,0 +1,34 @@
+# Gallery Test 3/3 — Architecture Mode: BLIP-2 Q-Former (ICML 2023)
+canvas w=1040 h=350 bg=#ffffff
+
+text x=520 y=26 size=15.5 weight=bold font=sans align=middle color=#0f172a text="Gallery Benchmark 3/3 (architecture) — BLIP-2 Q-Former Bridge (ICML 2023)"
+
+# Frozen Image Encoder (Left)
+zone x=24 y=54 w=230 h=238 rx=12 fill=#f0f9ff stroke=#0284c7 dash=0 label="Frozen Image Encoder" label_color=#0c4a6e label_size=10.5
+icon name=lock x=36 y=64 size=16 color=#0284c7
+module id=b2_vit x=40 y=96 w=198 h=174 kind=transformer fill=#e0f2fe stroke=#0284c7 label="ViT-L / ViT-g"
+
+# Q-Former (Center — Trainable!)
+zone x=286 y=54 w=470 h=238 rx=12 fill=#fffbeb stroke=#d97706 dash=5,4 label="Q-Former (Trainable Lightweight Transformer)" label_color=#92400e label_size=10.5
+rect id=b2_qt x=306 y=236 w=186 h=36 rx=7 fill=#fde68a stroke=#b45309 sw=1.3 label="32 Learned Query Tokens" label_size=9.5 font=sans weight=bold
+rect id=b2_imgt x=306 y=92 w=186 h=40 rx=7 fill=#dbeafe stroke=#2563eb sw=1.2 label="Self-Attn (Image Queries)" label_size=9.3 font=sans weight=bold
+rect id=b2_ca x=306 y=156 w=186 h=52 rx=7 fill=#fed7aa stroke=#ea580c sw=1.4 label="Cross-Attention\n(with Frozen Visual Features)" label_size=9.2 font=sans weight=bold
+rect id=b2_txt x=530 y=92 w=206 h=40 rx=7 fill=#dcfce7 stroke=#16a34a sw=1.2 label="Text Transformer\n(Shared Self-Attn)" label_size=9.2 font=sans weight=bold
+rect id=b2_ffn x=530 y=156 w=206 h=52 rx=7 fill=#fef3c7 stroke=#d97706 sw=1.2 label="Stage 1 Objectives:\nITC · ITG · ITM" label_size=9.2 font=sans weight=bold
+rsi_atom name=attn_heatmap x=604 y=220 w=60 h=60 color=#d97706
+
+edge b2_vit -> b2_ca route=ortho elbow=0.5 color=#0284c7 sw=1.5 label="V"
+edge b2_qt -> b2_ca color=#b45309 sw=1.4
+edge b2_ca -> b2_imgt color=#ea580c sw=1.3
+edge b2_imgt -> b2_txt color=#16a34a sw=1.3 dash=4,3
+edge b2_txt -> b2_ffn color=#d97706 sw=1.2
+
+# Frozen LLM (Right)
+zone x=788 y=54 w=228 h=238 rx=12 fill=#f5f3ff stroke=#7c3aed dash=0 label="Frozen LLM (OPT / FlanT5)" label_color=#5b21b6 label_size=10.5
+icon name=lock x=800 y=64 size=16 color=#7c3aed
+module id=b2_llm x=804 y=96 w=196 h=174 kind=bert fill=#ede9fe stroke=#7c3aed label="Stage 2: LLM"
+
+edge b2_ca -> b2_llm route=bottom pad=18 color=#7c3aed sw=1.5 label="Linear Proj"
+
+# Bottom Timeline
+timeline x=48 y=306 w=944 bar_h=10 size=8.6 desc_size=8 font=sans segments="Stage 1: ITC|Image-Text Contrastive|#60a5fa;Stage 1: ITG|Grounded Text Gen|#fbbf24;Stage 1: ITM|Image-Text Matching|#fb923c;Stage 2: VLM|Frozen LLM Captioning|#a78bfa"

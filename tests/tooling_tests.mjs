@@ -1,0 +1,168 @@
+// Tooling regression: inspect source map, probe geometry, review hotspot mapping.
+// Keeps AI-facing outputs compact (token budget) and deterministic.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const S = path.join(root, "skills", "semagram-figure", "scripts");
+const run = (script, args) => spawnSync(process.execPath, [path.join(S, script), ...args], { cwd: root, encoding: "utf8", timeout: 60000 });
+const has = c => spawnSync(process.platform === "win32" ? "where" : "which", [c], { encoding: "utf8" }).status === 0;
+
+// 1) inspect scene: compact, never prints outline payloads
+const ins = run("inspect.mjs", ["examples/math.prepared.scene.json", "--json"]);
+assert.equal(ins.status, 0, ins.stderr);
+const rep = JSON.parse(ins.stdout);
+assert.equal(rep.kind, "scene");
+assert.equal(rep.canvas.w, 600);
+assert.equal(rep.total, 4);
+assert.ok(ins.stdout.length < 2500, "inspect JSON must stay compact (no outline)");
+assert.ok(!/outline/.test(ins.stdout));
+assert.equal(rep.elements.find(e => e.id === "heading").type, "text");
+
+// 2) inspect DSL: line numbers + filters + near query
+const ins2 = run("inspect.mjs", ["examples/fame_training_framework.sema", "--type", "math,text", "--grep", "Support"]);
+assert.equal(ins2.status, 0, ins2.stderr);
+const rows = ins2.stdout.trim().split(/\r?\n/);
+assert.ok(rows[0].includes("semagram"));
+assert.ok(rows.slice(1).every(l => /^L\d+/.test(l)), "DSL rows must carry line numbers");
+assert.ok(rows.some(l => l.includes("Support set")));
+const near = run("inspect.mjs", ["examples/fame_training_framework.sema", "--near", "100,110", "--limit", "4", "--json"]);
+assert.equal(near.status, 0, near.stderr);
+const nr = JSON.parse(near.stdout);
+assert.ok(nr.elements.length > 0 && nr.elements.every(e => e.dist <= 28));
+
+// 3) probe geometry (needs ffmpeg)
+if (has("ffmpeg")) {
+  const ref = path.join(root, "docs", "assets", "zrllm_paper_ref.png");
+  if (fs.existsSync(ref)) {
+    const p = run("probe.mjs", [ref, "--json"]);
+    assert.equal(p.status, 0, p.stderr);
+    const g = JSON.parse(p.stdout);
+    assert.equal(g.width, 1131);
+    assert.equal(g.height, 376);
+    assert.ok(g.palette.length >= 2 && g.blocks.length > 0 && g.textLines.length > 0);
+    assert.ok(p.stdout.length < 6000, "probe JSON must stay compact");
+    const t = run("probe.mjs", [ref, "--focus", "0,0,300,120"]);
+    assert.equal(t.status, 0, t.stderr);
+    assert.ok(/focus=0,0,300,120/.test(t.stdout));
+  }
+} else console.log("skip probe test (ffmpeg not found)");
+
+// 4) hotspot -> element mapping (pure function)
+const { mapHotspots } = await import(pathToFileURL(path.join(S, "review.mjs")).href);
+const mapped = mapHotspots([{ x: 16, y: 16, diffPx: 50 }], [
+  { id: "bg", type: "rect", x: 0, y: 0, w: 200, h: 200, label: "" },
+  { id: "label_1", type: "text", x: 10, y: 10, w: 40, h: 20, label: "Query" },
+], 16);
+assert.equal(mapped[0].near[0].id, "label_1");
+assert.equal(mapped[0].near[0].dist, 0);
+assert.ok(mapped[0].near.length <= 2);
+
+// 4b) paper/idea brief + automatic top-venue reference picker (offline atlas)
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-brief-"));
+  const ideaFile = path.join(tmp, "idea.txt");
+  fs.writeFileSync(ideaFile, "Dual-Memory World Model for Long-Horizon LLM Agents\nWe propose a dual-memory framework for LLM agent planning with global task memory and episodic state memory.", "utf8");
+  const pb = run("paper_brief.mjs", ["--file", ideaFile, "--out", path.join(tmp, "brief.json"), "--json"]);
+  assert.equal(pb.status, 0, pb.stderr);
+  const brief = JSON.parse(pb.stdout);
+  assert.equal(brief.kind, "idea");
+  assert.ok(brief.keywords.includes("agent") && brief.keywords.includes("memory"), JSON.stringify(brief.keywords));
+  assert.ok(brief.recommendedPatterns.includes("framework"));
+  assert.ok(pb.stdout.length < 6000, "brief JSON must stay compact");
+  const rp = run("refpick.mjs", ["--brief", path.join(tmp, "brief.json"), "--k", "3", "--json"]);
+  assert.equal(rp.status, 0, rp.stderr);
+  const picks = JSON.parse(rp.stdout).picks;
+  assert.equal(picks.length, 3);
+  assert.equal(picks[0].pattern, "framework");
+  assert.ok(picks.some(p => (p.id === "F01" || p.id === "HD06") && p.venue && p.pattern === "framework"));
+  assert.ok(picks[0].preview && fs.existsSync(picks[0].preview), "bundled atlas preview must exist");
+  assert.ok(picks[0].designGuide.length > 10 && picks[0].matched.length > 0);
+  // mechanism outline fields stay present and compact
+  assert.ok(brief.mechanism && Array.isArray(brief.mechanism.contributions) && Array.isArray(brief.mechanism.sections));
+  assert.ok(Array.isArray(brief.mechanism.equations) && Array.isArray(brief.mechanism.results));
+
+  // reference image -> structured design guide (layout skeleton / tones / palette)
+  if (has("ffmpeg")) {
+    const ref = path.join(root, "docs", "assets", "zrllm_paper_ref.png");
+    if (fs.existsSync(ref)) {
+      const rg = run("ref_guide.mjs", ["--ref", ref, "--brief", path.join(tmp, "brief.json"), "--json"]);
+      assert.equal(rg.status, 0, rg.stderr);
+      const guide = JSON.parse(rg.stdout);
+      assert.equal(guide.size.w, 1131);
+      assert.ok(guide.layout.columns >= 1 && Array.isArray(guide.layout.panels));
+      assert.ok(Array.isArray(guide.tones) && guide.tones.length >= 1, JSON.stringify(guide.tones));
+      assert.ok(guide.palette.length >= 2 && guide.borrow.length > 0 && guide.avoid.length > 0);
+      assert.ok(rg.stdout.length < 6000, "ref guide JSON must stay compact");
+    }
+  } else console.log("skip ref_guide test (ffmpeg not found)");
+
+  // mechanism spec -> .sema compiler + detail audit
+  const ms = run("mechanism.mjs", []);
+  assert.equal(ms.status, 1, "mechanism CLI must require -o output");
+  const mechOut = path.join(tmp, "wkm.sema");
+  const mc = spawnSync(process.execPath, [path.join(root, "bin", "mechanism.mjs"), path.join(root, "examples", "wkm_mechanism.spec.json"), "-o", mechOut, "--json"], { cwd: root, encoding: "utf8" });
+  assert.equal(mc.status, 0, mc.stderr);
+  const meta = JSON.parse(mc.stdout);
+  assert.ok(meta.micro >= 12 && meta.panels === 3 && meta.width >= 1200, JSON.stringify(meta));
+  const dslText = fs.readFileSync(mechOut, "utf8");
+  assert.match(dslText, /^# mechanism-stats: /m);
+  assert.match(dslText, /^icon name=db /m);
+  assert.match(dslText, /^op /m);
+  assert.match(dslText, /^math /m);
+  assert.ok(!/^card /m.test(dslText), "micro-visual blocks must not compile to text cards");
+  const fa = run("figure-audit.mjs", [mechOut, "--json"]);
+  assert.equal(fa.status, 0, fa.stderr);
+  const faRep = JSON.parse(fa.stdout);
+  assert.equal(faRep.pass, true);
+  assert.ok(faRep.rich >= 12 && faRep.microTypes >= 6 && faRep.ratio === 1);
+  // negative: card-only spec must be rejected as text-box heavy
+  const badSpec = path.join(tmp, "cards.spec.json");
+  fs.writeFileSync(badSpec, JSON.stringify({ version: 1, panels: [{ id: "p", title: "T", blocks: [
+    { type: "card", title: "A", text: "only text" }, { type: "card", title: "B", text: "only text" },
+  ] }] }), "utf8");
+  const bad = run("figure-audit.mjs", [badSpec, "--json"]);
+  assert.equal(bad.status, 1);
+  assert.equal(JSON.parse(bad.stdout).pass, false);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// 5) verify fast mode must never look like a delivery-ready pass
+const fastOpen = run("verify.mjs", ["examples/fame_training_framework.sema", "--fast", "--open"]);
+assert.equal(fastOpen.status, 1);
+assert.match(fastOpen.stderr, /cannot be combined with --open/);
+if (has("ffmpeg")) {
+  const { chromePath } = await import(pathToFileURL(path.join(S, "_lib.mjs")).href);
+  if (chromePath()) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-fast-"));
+    const fv = run("verify.mjs", ["examples/fame_training_framework.sema", "--outdir", tmp, "--fast", "--strict"]);
+    assert.equal(fv.status, 0, fv.stderr);
+    assert.match(fv.stdout, /\[FAST: PPTX audit skipped/);
+    const fr = JSON.parse(fs.readFileSync(path.join(tmp, "report.json"), "utf8"));
+    assert.equal(fr.mode, "fast");
+    assert.equal(fr.deliveryReady, false);
+    assert.ok(fr.steps.some(s => s.name === "pptx-audit" && s.ok === null && /--fast/.test(s.detail)));
+    // --design: reference-guided design keeps pixel review advisory, so --strict does not fail on replica thresholds;
+    // the mechanism-detail audit must pass for generated figures.
+    const dv = run("verify.mjs", ["examples/wkm_mechanism.sema", "--ref", "skills/semagram-figure/references/atlas/F01.webp", "--outdir", tmp, "--fast", "--design", "--strict"]);
+    assert.equal(dv.status, 0, dv.stderr);
+    const dr = JSON.parse(fs.readFileSync(path.join(tmp, "report.json"), "utf8"));
+    assert.equal(dr.reviewMode, "design");
+    assert.ok(dr.steps.some(s => s.name === "review(design)" && s.ok === null && /advisory/.test(s.detail)));
+    assert.ok(dr.steps.some(s => s.name === "detail-audit" && s.ok === true && /micro=/.test(s.detail)));
+    assert.ok(dr.detailAudit && dr.detailAudit.pass === true);
+    // text-box-heavy figure fails the detail gate under --design --strict
+    const bv = run("verify.mjs", ["examples/wkm_agent_planning.sema", "--outdir", tmp, "--fast", "--design", "--strict"]);
+    assert.equal(bv.status, 1);
+    const br = JSON.parse(fs.readFileSync(path.join(tmp, "report.json"), "utf8"));
+    assert.ok(br.steps.some(s => s.name === "detail-audit" && s.ok === false));
+    assert.equal(br.detailAudit.pass, false);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } else console.log("skip verify fast-mode test (Chrome not found)");
+} else console.log("skip verify fast-mode test (ffmpeg not found)");
+
+console.log("tooling tests OK");

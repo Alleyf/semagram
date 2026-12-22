@@ -1,0 +1,82 @@
+canvas w=1120 h=420 bg=#ffffff
+
+# Header
+text x=30 y=32 size=17 weight=bold color=#18181b text="科研主图生产链路的形态对比"
+text x=30 y=52 size=11.5 color=#52525b text="按「可复现性 · 可编辑性 · 复核证据」三条轴线定性对比 · 图由 examples/semagram_cost_comparison.sema 自绘"
+
+# =====================================================================
+# PANEL A: Reproducibility (x=28..388)
+# =====================================================================
+zone x=28 y=72 w=352 h=288 rx=10 fill=#fafafa stroke=#cbd5e1 dash=6,4
+text x=44 y=96 size=12.5 weight=bold color=#18181b text="A. 可复现性"
+text x=44 y=114 size=12 color=#64748b text="源码是否即交付物的唯一真源"
+
+rect x=44 y=130 w=320 h=44 rx=6 fill=#f0fdf4 stroke=#16a34a sw=1.1
+text x=58 y=148 size=12 weight=bold color=#166534 text="Semagram"
+text x=58 y=165 size=12 color=#15803d text="DSL / Scene JSON 即真源，源码入库即可重出图"
+
+rect x=44 y=184 w=320 h=44 rx=6 fill=#ffffff stroke=#cbd5e1 sw=1.1
+text x=58 y=202 size=12 color=#334155 text="纯脚本绘图（matplotlib 等）"
+text x=58 y=219 size=12 color=#64748b text="可复现，但排版需手写坐标"
+
+rect x=44 y=238 w=320 h=44 rx=6 fill=#ffffff stroke=#cbd5e1 sw=1.1
+text x=58 y=256 size=12 color=#334155 text="画布拖拽工具（PPT / Illustrator）"
+text x=58 y=273 size=12 color=#64748b text="改一个间距无法用版本控制复现"
+
+rect x=44 y=292 w=320 h=52 rx=6 fill=#ffffff stroke=#cbd5e1 sw=1.1
+text x=58 y=310 size=12 color=#334155 text="多 Agent 生成图片"
+text x=58 y=327 size=12 color=#64748b text="每次输出不可复现，难以二次精修"
+
+# =====================================================================
+# PANEL B: Editability of the deliverable (x=400..760)
+# =====================================================================
+zone x=400 y=72 w=360 h=288 rx=10 fill=#eff6ff stroke=#93c5fd dash=6,4
+text x=416 y=96 size=12.5 weight=bold color=#1e3a8a text="B. 交付物可编辑性"
+text x=416 y=114 size=12 color=#475569 text="交付后能否在 Office 中继续改"
+
+rect x=416 y=130 w=328 h=60 rx=6 fill=#f0fdf4 stroke=#16a34a sw=1.1
+text x=430 y=148 size=12 weight=bold color=#166534 text="Semagram（原生 OOXML）"
+text x=430 y=166 size=12 color=#15803d text="形状为 p:sp / p:cxnSp，公式为原生 OMML"
+text x=430 y=182 size=12 color=#15803d text="可在 PowerPoint 中继续编辑与重排"
+
+rect x=416 y=200 w=328 h=52 rx=6 fill=#ffffff stroke=#2563eb sw=1.1
+text x=430 y=218 size=12 color=#334155 text="矢量图 / 脚本绘图"
+text x=430 y=235 size=12 color=#64748b text="矢量可编辑，但多套文件需手工同步"
+
+rect x=416 y=262 w=328 h=52 rx=6 fill=#ffffff stroke=#2563eb sw=1.1
+text x=430 y=280 size=12 color=#334155 text="位图 / 多 Agent 生成图"
+text x=430 y=297 size=12 color="#b91c1c" text="不可编辑，改图需整图重生成"
+
+rect x=416 y=324 w=328 h=36 rx=6 fill=#ffffff stroke=#cbd5e1 sw=1.1
+text x=430 y=346 size=12 color=#64748b text="单文件工作台另可导出 SVG / PDF / PNG"
+
+# =====================================================================
+# PANEL C: Review evidence (x=780..1092)
+# =====================================================================
+zone x=780 y=72 w=312 h=288 rx=10 fill=#fafafa stroke=#cbd5e1 dash=6,4
+text x=796 y=96 size=12.5 weight=bold color=#18181b text="C. 复核证据"
+text x=796 y=114 size=12 color=#64748b text="是否留下可审计的验收记录"
+
+rect x=796 y=130 w=280 h=76 rx=6 fill=#f0fdf4 stroke=#16a34a sw=1.1
+text x=810 y=148 size=12 weight=bold color=#166534 text="Semagram"
+text x=810 y=166 size=12 color=#15803d text="编译诊断 + PPTX 结构审计"
+text x=810 y=182 size=12 color=#15803d text="参考图 diff / hotspot 定位"
+text x=810 y=198 size=12 color=#15803d text="release:gate fail-closed"
+
+rect x=796 y=216 w=280 h=52 rx=6 fill=#ffffff stroke=#cbd5e1 sw=1.1
+text x=810 y=234 size=12 color=#334155 text="其余方案"
+text x=810 y=251 size=12 color=#64748b text="多为人工目测，无结构化记录"
+
+rect x=796 y=278 w=280 h=82 rx=6 fill=#fffbeb stroke=#d97706 sw=1.1
+text x=810 y=296 size=12 weight=bold color=#92400e text="边界说明"
+text x=810 y=314 size=12 color=#78350f text="像素门禁通过不等于科学语义正确"
+text x=810 y=330 size=12 color=#78350f text="仍需人工复核图形与文字"
+text x=810 y=346 size=12 color=#92400e text="Semagram 当前未达到正式发布条件"
+
+# Compact footer legend
+circle cx=44 cy=388 r=4.5 fill=#16a34a stroke=#15803d sw=0.8
+text x=54 y=392 size=12 color=#334155 text="Semagram 8.1"
+circle cx=190 cy=388 r=4.5 fill=#94a3b8 stroke=#64748b sw=0.8
+text x=200 y=392 size=12 color=#64748b text="其他常规工作流"
+
+text x=30 y=410 size=12 color=#64748b text="注：定性对比基于各工作流形态的一般特征，不针对任一具体项目的性能承诺；Semagram 现状以 release:gate 报告为准。"

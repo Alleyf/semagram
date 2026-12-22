@@ -1,0 +1,1036 @@
+{
+  "summary": {
+    "examples": 32,
+    "renders": 128,
+    "ok": 48,
+    "warnings": 80,
+    "errors": 0,
+    "hybridRenders": 12
+  },
+  "rows": [
+    {
+      "file": "adatkg_arch.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23707,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "adatkg_arch.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23707,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "adatkg_arch.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23707,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "adatkg_arch.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23707,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "adatkg_mech.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 11043,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Expands per-\" 双栏仅 4.3pt', '字号偏小: \"Emerging MRR\" 双栏仅 4.8pt' ]\n"
+    },
+    {
+      "file": "adatkg_mech.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 13963,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Expands per-\" 双栏仅 4.3pt', '字号偏小: \"Emerging MRR\" 双栏仅 4.8pt' ]\n"
+    },
+    {
+      "file": "adatkg_mech.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 17829,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Expands per-\" 双栏仅 4.3pt', '字号偏小: \"Emerging MRR\" 双栏仅 4.8pt' ]\n"
+    },
+    {
+      "file": "adatkg_mech.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 21555,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Expands per-\" 双栏仅 4.3pt', '字号偏小: \"Emerging MRR\" 双栏仅 4.8pt' ]\n"
+    },
+    {
+      "file": "adatkg_ultra.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20102,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Full chronol\" 双栏仅 4.3pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.4pt',\n  '字号偏小: \"No look-ahea\" 双栏仅 3.8pt',\n  '字号偏小: \"z_e = h_e + \" 双栏仅 3.8pt',\n  '字号偏小: \"ICE14 | ICE1\" 双栏仅 3.6pt',\n  '字号偏小: \"Gray: TransF\" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "adatkg_ultra.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20102,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Full chronol\" 双栏仅 4.3pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.4pt',\n  '字号偏小: \"No look-ahea\" 双栏仅 3.8pt',\n  '字号偏小: \"z_e = h_e + \" 双栏仅 3.8pt',\n  '字号偏小: \"ICE14 | ICE1\" 双栏仅 3.6pt',\n  '字号偏小: \"Gray: TransF\" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "adatkg_ultra.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20102,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Full chronol\" 双栏仅 4.3pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.4pt',\n  '字号偏小: \"No look-ahea\" 双栏仅 3.8pt',\n  '字号偏小: \"z_e = h_e + \" 双栏仅 3.8pt',\n  '字号偏小: \"ICE14 | ICE1\" 双栏仅 3.6pt',\n  '字号偏小: \"Gray: TransF\" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "adatkg_ultra.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20102,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Full chronol\" 双栏仅 4.3pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.4pt',\n  '字号偏小: \"No look-ahea\" 双栏仅 3.8pt',\n  '字号偏小: \"z_e = h_e + \" 双栏仅 3.8pt',\n  '字号偏小: \"ICE14 | ICE1\" 双栏仅 3.6pt',\n  '字号偏小: \"Gray: TransF\" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "aivec_architecture.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 43592,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Deterministi\" 双栏仅 4.9pt',\n  '字号偏小: \"IR / 编译流\" 双栏仅 4.5pt',\n  '字号偏小: \"OOXML / 导出\" 双栏仅 4.5pt',\n  '字号偏小: \"Lint / CI 闭环\" 双栏仅 4.5pt',\n  '字号偏小: \"约束 / 锚点\" 双栏仅 4.5pt',\n  '字号偏小: \"1. 输入与创作层\" 双栏仅 4.9pt',\n  '字号偏小: \"DSL 源码 (.aiv\" 双栏仅 4.7pt',\n  '字号偏小: \"LLM / 人工双向可读\" 双栏仅 4.3pt',\n  '字号偏小: \"纸感可视化工作台\" 双栏仅 4.7pt',\n  '字号偏小: \"拖拽回写 · 快捷组件面\" 双栏仅 4.3pt',\n  '字号偏小: \"真实数据绑定\" 双栏仅 4.7pt',\n  '字号偏小: \"CSV / JSON →\" 双栏仅 4.3pt',\n  '字号偏小: \"期刊主题与宏复用\" 双栏仅 4.7pt',\n  '字号偏小: \"6 套主题 · Okab\" 双栏仅 4.3pt',\n  '字号偏小: \"def / use 模块\" 双栏仅 4.3pt',\n  '字号偏小: \"2. 编译与排版内核（s\" 双栏仅 4.9pt',\n  '字号偏小: \"2A. 宏与自动排版展开\" 双栏仅 4.7pt',\n  '字号偏小: \"grid\" 双栏仅 4.3pt',\n  '字号偏小: \"stack\" 双栏仅 4.3pt',\n  '字号偏小: \"dag (Kahn)\" 双栏仅 4.3pt',\n  '字号偏小: \"id.r+dx\" 双栏仅 4.3pt',\n  '字号偏小: \"2B. 统一中间表示（J\" 双栏仅 4.7pt',\n  '字号偏小: \"back · mid ·\" 双栏仅 4.3pt',\n  '字号偏小: \"nodes[] · ed\" 双栏仅 4.3pt',\n  '字号偏小: \"边界裁剪 & 相对锚点求\" 双栏仅 4.3pt',\n  '字号偏小: \"2C. 离线 LaTeX\" 双栏仅 4.7pt',\n  '字号偏小: \"\\\\hat{z}_e = \" 双栏仅 4.9pt',\n  '字号偏小: \"slab · vec ·\" 双栏仅 4.3pt',\n  '字号偏小: \"2D. 出版级静态 Li\" 双栏仅 4.7pt',\n  '字号偏小: \"AABB 检出\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 画布越界检查\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 悬空连线引用\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 重复 ID / 数据\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 异常公式符号\" 双栏仅 4.3pt',\n  '字号偏小: \"3. 双引擎渲染与构建\" 双栏仅 4.9pt',\n  '字号偏小: \"3A. SVG 矢量渲染\" 双栏仅 4.7pt',\n  '字号偏小: \"精确路径 · 图表 · \" 双栏仅 4.3pt',\n  '字号偏小: \"3B. 原生 OOXML\" 双栏仅 4.7pt',\n  '字号偏小: \"slide1.xml\" 双栏仅 4.3pt',\n  '字号偏小: \"p:sp · p:cxn\" 双栏仅 4.1pt',\n  '字号偏小: \"prstDash · t\" 双栏仅 4.3pt',\n  '字号偏小: \"0 PNG 位图 · 全\" 双栏仅 4.3pt',\n  '字号偏小: \"3C. 零依赖构建与 C\" 双栏仅 4.7pt',\n  '字号偏小: \"scripts/buil\" 双栏仅 4.3pt',\n  '字号偏小: \"bin/aivec.mj\" 双栏仅 4.3pt',\n  '字号偏小: \"4. 交付与质检闭环\" 双栏仅 4.9pt',\n  '字号偏小: \"SVG / PDF 矢量\" 双栏仅 4.9pt',\n  '字号偏小: \"Overleaf · L\" 双栏仅 4.3pt',\n  '字号偏小: \"无损缩放 · 印刷级\" 双栏仅 4.3pt',\n  '字号偏小: \"原生可编辑 PPTX\" 双栏仅 4.9pt',\n  '字号偏小: \"mer_tkgr 实测指\" 双栏仅 4.3pt',\n  '字号偏小: \"152 形状 · 47 \" 双栏仅 4.3pt',\n  '字号偏小: \"0 位图 · XML 全\" 双栏仅 4.3pt',\n  '字号偏小: \"2× PNG / JSO\" 双栏仅 4.9pt',\n  '字号偏小: \"汇报预览 · 插件二次开\" 双栏仅 4.3pt',\n  '字号偏小: \"window.AIVec\" 双栏仅 4.3pt',\n  '字号偏小: \"CI 自动化门禁\" 双栏仅 4.7pt',\n  '字号偏小: \"✓ npm test (\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ CLI --lint\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ verify_ppt\" 双栏仅 4.3pt',\n  '字号偏小: \"GitHub Actio\" 双栏仅 4.3pt',\n  '字号偏小: \"自动化回归反馈闭环：零告\" 双栏仅 4.3pt'\n]\n"
+    },
+    {
+      "file": "aivec_architecture.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 43592,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Deterministi\" 双栏仅 4.9pt',\n  '字号偏小: \"IR / 编译流\" 双栏仅 4.5pt',\n  '字号偏小: \"OOXML / 导出\" 双栏仅 4.5pt',\n  '字号偏小: \"Lint / CI 闭环\" 双栏仅 4.5pt',\n  '字号偏小: \"约束 / 锚点\" 双栏仅 4.5pt',\n  '字号偏小: \"1. 输入与创作层\" 双栏仅 4.9pt',\n  '字号偏小: \"DSL 源码 (.aiv\" 双栏仅 4.7pt',\n  '字号偏小: \"LLM / 人工双向可读\" 双栏仅 4.3pt',\n  '字号偏小: \"纸感可视化工作台\" 双栏仅 4.7pt',\n  '字号偏小: \"拖拽回写 · 快捷组件面\" 双栏仅 4.3pt',\n  '字号偏小: \"真实数据绑定\" 双栏仅 4.7pt',\n  '字号偏小: \"CSV / JSON →\" 双栏仅 4.3pt',\n  '字号偏小: \"期刊主题与宏复用\" 双栏仅 4.7pt',\n  '字号偏小: \"6 套主题 · Okab\" 双栏仅 4.3pt',\n  '字号偏小: \"def / use 模块\" 双栏仅 4.3pt',\n  '字号偏小: \"2. 编译与排版内核（s\" 双栏仅 4.9pt',\n  '字号偏小: \"2A. 宏与自动排版展开\" 双栏仅 4.7pt',\n  '字号偏小: \"grid\" 双栏仅 4.3pt',\n  '字号偏小: \"stack\" 双栏仅 4.3pt',\n  '字号偏小: \"dag (Kahn)\" 双栏仅 4.3pt',\n  '字号偏小: \"id.r+dx\" 双栏仅 4.3pt',\n  '字号偏小: \"2B. 统一中间表示（J\" 双栏仅 4.7pt',\n  '字号偏小: \"back · mid ·\" 双栏仅 4.3pt',\n  '字号偏小: \"nodes[] · ed\" 双栏仅 4.3pt',\n  '字号偏小: \"边界裁剪 & 相对锚点求\" 双栏仅 4.3pt',\n  '字号偏小: \"2C. 离线 LaTeX\" 双栏仅 4.7pt',\n  '字号偏小: \"\\\\hat{z}_e = \" 双栏仅 4.9pt',\n  '字号偏小: \"slab · vec ·\" 双栏仅 4.3pt',\n  '字号偏小: \"2D. 出版级静态 Li\" 双栏仅 4.7pt',\n  '字号偏小: \"AABB 检出\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 画布越界检查\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 悬空连线引用\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 重复 ID / 数据\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 异常公式符号\" 双栏仅 4.3pt',\n  '字号偏小: \"3. 双引擎渲染与构建\" 双栏仅 4.9pt',\n  '字号偏小: \"3A. SVG 矢量渲染\" 双栏仅 4.7pt',\n  '字号偏小: \"精确路径 · 图表 · \" 双栏仅 4.3pt',\n  '字号偏小: \"3B. 原生 OOXML\" 双栏仅 4.7pt',\n  '字号偏小: \"slide1.xml\" 双栏仅 4.3pt',\n  '字号偏小: \"p:sp · p:cxn\" 双栏仅 4.1pt',\n  '字号偏小: \"prstDash · t\" 双栏仅 4.3pt',\n  '字号偏小: \"0 PNG 位图 · 全\" 双栏仅 4.3pt',\n  '字号偏小: \"3C. 零依赖构建与 C\" 双栏仅 4.7pt',\n  '字号偏小: \"scripts/buil\" 双栏仅 4.3pt',\n  '字号偏小: \"bin/aivec.mj\" 双栏仅 4.3pt',\n  '字号偏小: \"4. 交付与质检闭环\" 双栏仅 4.9pt',\n  '字号偏小: \"SVG / PDF 矢量\" 双栏仅 4.9pt',\n  '字号偏小: \"Overleaf · L\" 双栏仅 4.3pt',\n  '字号偏小: \"无损缩放 · 印刷级\" 双栏仅 4.3pt',\n  '字号偏小: \"原生可编辑 PPTX\" 双栏仅 4.9pt',\n  '字号偏小: \"mer_tkgr 实测指\" 双栏仅 4.3pt',\n  '字号偏小: \"152 形状 · 47 \" 双栏仅 4.3pt',\n  '字号偏小: \"0 位图 · XML 全\" 双栏仅 4.3pt',\n  '字号偏小: \"2× PNG / JSO\" 双栏仅 4.9pt',\n  '字号偏小: \"汇报预览 · 插件二次开\" 双栏仅 4.3pt',\n  '字号偏小: \"window.AIVec\" 双栏仅 4.3pt',\n  '字号偏小: \"CI 自动化门禁\" 双栏仅 4.7pt',\n  '字号偏小: \"✓ npm test (\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ CLI --lint\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ verify_ppt\" 双栏仅 4.3pt',\n  '字号偏小: \"GitHub Actio\" 双栏仅 4.3pt',\n  '字号偏小: \"自动化回归反馈闭环：零告\" 双栏仅 4.3pt'\n]\n"
+    },
+    {
+      "file": "aivec_architecture.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 43592,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Deterministi\" 双栏仅 4.9pt',\n  '字号偏小: \"IR / 编译流\" 双栏仅 4.5pt',\n  '字号偏小: \"OOXML / 导出\" 双栏仅 4.5pt',\n  '字号偏小: \"Lint / CI 闭环\" 双栏仅 4.5pt',\n  '字号偏小: \"约束 / 锚点\" 双栏仅 4.5pt',\n  '字号偏小: \"1. 输入与创作层\" 双栏仅 4.9pt',\n  '字号偏小: \"DSL 源码 (.aiv\" 双栏仅 4.7pt',\n  '字号偏小: \"LLM / 人工双向可读\" 双栏仅 4.3pt',\n  '字号偏小: \"纸感可视化工作台\" 双栏仅 4.7pt',\n  '字号偏小: \"拖拽回写 · 快捷组件面\" 双栏仅 4.3pt',\n  '字号偏小: \"真实数据绑定\" 双栏仅 4.7pt',\n  '字号偏小: \"CSV / JSON →\" 双栏仅 4.3pt',\n  '字号偏小: \"期刊主题与宏复用\" 双栏仅 4.7pt',\n  '字号偏小: \"6 套主题 · Okab\" 双栏仅 4.3pt',\n  '字号偏小: \"def / use 模块\" 双栏仅 4.3pt',\n  '字号偏小: \"2. 编译与排版内核（s\" 双栏仅 4.9pt',\n  '字号偏小: \"2A. 宏与自动排版展开\" 双栏仅 4.7pt',\n  '字号偏小: \"grid\" 双栏仅 4.3pt',\n  '字号偏小: \"stack\" 双栏仅 4.3pt',\n  '字号偏小: \"dag (Kahn)\" 双栏仅 4.3pt',\n  '字号偏小: \"id.r+dx\" 双栏仅 4.3pt',\n  '字号偏小: \"2B. 统一中间表示（J\" 双栏仅 4.7pt',\n  '字号偏小: \"back · mid ·\" 双栏仅 4.3pt',\n  '字号偏小: \"nodes[] · ed\" 双栏仅 4.3pt',\n  '字号偏小: \"边界裁剪 & 相对锚点求\" 双栏仅 4.3pt',\n  '字号偏小: \"2C. 离线 LaTeX\" 双栏仅 4.7pt',\n  '字号偏小: \"\\\\hat{z}_e = \" 双栏仅 4.9pt',\n  '字号偏小: \"slab · vec ·\" 双栏仅 4.3pt',\n  '字号偏小: \"2D. 出版级静态 Li\" 双栏仅 4.7pt',\n  '字号偏小: \"AABB 检出\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 画布越界检查\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 悬空连线引用\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 重复 ID / 数据\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 异常公式符号\" 双栏仅 4.3pt',\n  '字号偏小: \"3. 双引擎渲染与构建\" 双栏仅 4.9pt',\n  '字号偏小: \"3A. SVG 矢量渲染\" 双栏仅 4.7pt',\n  '字号偏小: \"精确路径 · 图表 · \" 双栏仅 4.3pt',\n  '字号偏小: \"3B. 原生 OOXML\" 双栏仅 4.7pt',\n  '字号偏小: \"slide1.xml\" 双栏仅 4.3pt',\n  '字号偏小: \"p:sp · p:cxn\" 双栏仅 4.1pt',\n  '字号偏小: \"prstDash · t\" 双栏仅 4.3pt',\n  '字号偏小: \"0 PNG 位图 · 全\" 双栏仅 4.3pt',\n  '字号偏小: \"3C. 零依赖构建与 C\" 双栏仅 4.7pt',\n  '字号偏小: \"scripts/buil\" 双栏仅 4.3pt',\n  '字号偏小: \"bin/aivec.mj\" 双栏仅 4.3pt',\n  '字号偏小: \"4. 交付与质检闭环\" 双栏仅 4.9pt',\n  '字号偏小: \"SVG / PDF 矢量\" 双栏仅 4.9pt',\n  '字号偏小: \"Overleaf · L\" 双栏仅 4.3pt',\n  '字号偏小: \"无损缩放 · 印刷级\" 双栏仅 4.3pt',\n  '字号偏小: \"原生可编辑 PPTX\" 双栏仅 4.9pt',\n  '字号偏小: \"mer_tkgr 实测指\" 双栏仅 4.3pt',\n  '字号偏小: \"152 形状 · 47 \" 双栏仅 4.3pt',\n  '字号偏小: \"0 位图 · XML 全\" 双栏仅 4.3pt',\n  '字号偏小: \"2× PNG / JSO\" 双栏仅 4.9pt',\n  '字号偏小: \"汇报预览 · 插件二次开\" 双栏仅 4.3pt',\n  '字号偏小: \"window.AIVec\" 双栏仅 4.3pt',\n  '字号偏小: \"CI 自动化门禁\" 双栏仅 4.7pt',\n  '字号偏小: \"✓ npm test (\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ CLI --lint\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ verify_ppt\" 双栏仅 4.3pt',\n  '字号偏小: \"GitHub Actio\" 双栏仅 4.3pt',\n  '字号偏小: \"自动化回归反馈闭环：零告\" 双栏仅 4.3pt'\n]\n"
+    },
+    {
+      "file": "aivec_architecture.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 43592,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Deterministi\" 双栏仅 4.9pt',\n  '字号偏小: \"IR / 编译流\" 双栏仅 4.5pt',\n  '字号偏小: \"OOXML / 导出\" 双栏仅 4.5pt',\n  '字号偏小: \"Lint / CI 闭环\" 双栏仅 4.5pt',\n  '字号偏小: \"约束 / 锚点\" 双栏仅 4.5pt',\n  '字号偏小: \"1. 输入与创作层\" 双栏仅 4.9pt',\n  '字号偏小: \"DSL 源码 (.aiv\" 双栏仅 4.7pt',\n  '字号偏小: \"LLM / 人工双向可读\" 双栏仅 4.3pt',\n  '字号偏小: \"纸感可视化工作台\" 双栏仅 4.7pt',\n  '字号偏小: \"拖拽回写 · 快捷组件面\" 双栏仅 4.3pt',\n  '字号偏小: \"真实数据绑定\" 双栏仅 4.7pt',\n  '字号偏小: \"CSV / JSON →\" 双栏仅 4.3pt',\n  '字号偏小: \"期刊主题与宏复用\" 双栏仅 4.7pt',\n  '字号偏小: \"6 套主题 · Okab\" 双栏仅 4.3pt',\n  '字号偏小: \"def / use 模块\" 双栏仅 4.3pt',\n  '字号偏小: \"2. 编译与排版内核（s\" 双栏仅 4.9pt',\n  '字号偏小: \"2A. 宏与自动排版展开\" 双栏仅 4.7pt',\n  '字号偏小: \"grid\" 双栏仅 4.3pt',\n  '字号偏小: \"stack\" 双栏仅 4.3pt',\n  '字号偏小: \"dag (Kahn)\" 双栏仅 4.3pt',\n  '字号偏小: \"id.r+dx\" 双栏仅 4.3pt',\n  '字号偏小: \"2B. 统一中间表示（J\" 双栏仅 4.7pt',\n  '字号偏小: \"back · mid ·\" 双栏仅 4.3pt',\n  '字号偏小: \"nodes[] · ed\" 双栏仅 4.3pt',\n  '字号偏小: \"边界裁剪 & 相对锚点求\" 双栏仅 4.3pt',\n  '字号偏小: \"2C. 离线 LaTeX\" 双栏仅 4.7pt',\n  '字号偏小: \"\\\\hat{z}_e = \" 双栏仅 4.9pt',\n  '字号偏小: \"slab · vec ·\" 双栏仅 4.3pt',\n  '字号偏小: \"2D. 出版级静态 Li\" 双栏仅 4.7pt',\n  '字号偏小: \"AABB 检出\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 画布越界检查\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 悬空连线引用\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 重复 ID / 数据\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ 异常公式符号\" 双栏仅 4.3pt',\n  '字号偏小: \"3. 双引擎渲染与构建\" 双栏仅 4.9pt',\n  '字号偏小: \"3A. SVG 矢量渲染\" 双栏仅 4.7pt',\n  '字号偏小: \"精确路径 · 图表 · \" 双栏仅 4.3pt',\n  '字号偏小: \"3B. 原生 OOXML\" 双栏仅 4.7pt',\n  '字号偏小: \"slide1.xml\" 双栏仅 4.3pt',\n  '字号偏小: \"p:sp · p:cxn\" 双栏仅 4.1pt',\n  '字号偏小: \"prstDash · t\" 双栏仅 4.3pt',\n  '字号偏小: \"0 PNG 位图 · 全\" 双栏仅 4.3pt',\n  '字号偏小: \"3C. 零依赖构建与 C\" 双栏仅 4.7pt',\n  '字号偏小: \"scripts/buil\" 双栏仅 4.3pt',\n  '字号偏小: \"bin/aivec.mj\" 双栏仅 4.3pt',\n  '字号偏小: \"4. 交付与质检闭环\" 双栏仅 4.9pt',\n  '字号偏小: \"SVG / PDF 矢量\" 双栏仅 4.9pt',\n  '字号偏小: \"Overleaf · L\" 双栏仅 4.3pt',\n  '字号偏小: \"无损缩放 · 印刷级\" 双栏仅 4.3pt',\n  '字号偏小: \"原生可编辑 PPTX\" 双栏仅 4.9pt',\n  '字号偏小: \"mer_tkgr 实测指\" 双栏仅 4.3pt',\n  '字号偏小: \"152 形状 · 47 \" 双栏仅 4.3pt',\n  '字号偏小: \"0 位图 · XML 全\" 双栏仅 4.3pt',\n  '字号偏小: \"2× PNG / JSO\" 双栏仅 4.9pt',\n  '字号偏小: \"汇报预览 · 插件二次开\" 双栏仅 4.3pt',\n  '字号偏小: \"window.AIVec\" 双栏仅 4.3pt',\n  '字号偏小: \"CI 自动化门禁\" 双栏仅 4.7pt',\n  '字号偏小: \"✓ npm test (\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ CLI --lint\" 双栏仅 4.3pt',\n  '字号偏小: \"✓ verify_ppt\" 双栏仅 4.3pt',\n  '字号偏小: \"GitHub Actio\" 双栏仅 4.3pt',\n  '字号偏小: \"自动化回归反馈闭环：零告\" 双栏仅 4.3pt'\n]\n"
+    },
+    {
+      "file": "aivec_cost_comparison.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12298,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"所需外部依赖 / 运行时\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 5.0pt',\n  '字号偏小: \"0 依赖 · 单文件双击\" 双栏仅 4.7pt',\n  '字号偏小: \"topconf-gall\" 双栏仅 5.0pt',\n  '字号偏小: \"纯画廊（无绘图）\" 双栏仅 4.7pt',\n  '字号偏小: \"figures4pape\" 双栏仅 5.0pt',\n  '字号偏小: \"Python + mpl\" 双栏仅 4.7pt',\n  '字号偏小: \"pdf-figure-v\" 双栏仅 5.0pt',\n  '字号偏小: \"Py+VTracer+C\" 双栏仅 4.7pt',\n  '字号偏小: \"FigGenie\" 双栏仅 5.0pt',\n  '字号偏小: \"Node+PW+MJ\" 双栏仅 4.7pt',\n  '字号偏小: \"PaperDraw\" 双栏仅 5.0pt',\n  '字号偏小: \"多 Agent 编排 +\" 双栏仅 4.5pt',\n  '字号偏小: \"公开数据（PaperDr\" 双栏仅 4.7pt',\n  '字号偏小: \"耗时: < 1 秒实时预\" 双栏仅 5.0pt',\n  '字号偏小: \"耗时: 数秒~数十秒  \" 双栏仅 5.0pt',\n  '字号偏小: \"公开指标: ~4–20 \" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec（蓝）vs 传\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 4.7pt',\n  '字号偏小: \"传统脚本 (matplo\" 双栏仅 4.7pt'\n]\n"
+    },
+    {
+      "file": "aivec_cost_comparison.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12298,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"所需外部依赖 / 运行时\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 5.0pt',\n  '字号偏小: \"0 依赖 · 单文件双击\" 双栏仅 4.7pt',\n  '字号偏小: \"topconf-gall\" 双栏仅 5.0pt',\n  '字号偏小: \"纯画廊（无绘图）\" 双栏仅 4.7pt',\n  '字号偏小: \"figures4pape\" 双栏仅 5.0pt',\n  '字号偏小: \"Python + mpl\" 双栏仅 4.7pt',\n  '字号偏小: \"pdf-figure-v\" 双栏仅 5.0pt',\n  '字号偏小: \"Py+VTracer+C\" 双栏仅 4.7pt',\n  '字号偏小: \"FigGenie\" 双栏仅 5.0pt',\n  '字号偏小: \"Node+PW+MJ\" 双栏仅 4.7pt',\n  '字号偏小: \"PaperDraw\" 双栏仅 5.0pt',\n  '字号偏小: \"多 Agent 编排 +\" 双栏仅 4.5pt',\n  '字号偏小: \"公开数据（PaperDr\" 双栏仅 4.7pt',\n  '字号偏小: \"耗时: < 1 秒实时预\" 双栏仅 5.0pt',\n  '字号偏小: \"耗时: 数秒~数十秒  \" 双栏仅 5.0pt',\n  '字号偏小: \"公开指标: ~4–20 \" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec（蓝）vs 传\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 4.7pt',\n  '字号偏小: \"传统脚本 (matplo\" 双栏仅 4.7pt'\n]\n"
+    },
+    {
+      "file": "aivec_cost_comparison.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12298,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"所需外部依赖 / 运行时\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 5.0pt',\n  '字号偏小: \"0 依赖 · 单文件双击\" 双栏仅 4.7pt',\n  '字号偏小: \"topconf-gall\" 双栏仅 5.0pt',\n  '字号偏小: \"纯画廊（无绘图）\" 双栏仅 4.7pt',\n  '字号偏小: \"figures4pape\" 双栏仅 5.0pt',\n  '字号偏小: \"Python + mpl\" 双栏仅 4.7pt',\n  '字号偏小: \"pdf-figure-v\" 双栏仅 5.0pt',\n  '字号偏小: \"Py+VTracer+C\" 双栏仅 4.7pt',\n  '字号偏小: \"FigGenie\" 双栏仅 5.0pt',\n  '字号偏小: \"Node+PW+MJ\" 双栏仅 4.7pt',\n  '字号偏小: \"PaperDraw\" 双栏仅 5.0pt',\n  '字号偏小: \"多 Agent 编排 +\" 双栏仅 4.5pt',\n  '字号偏小: \"公开数据（PaperDr\" 双栏仅 4.7pt',\n  '字号偏小: \"耗时: < 1 秒实时预\" 双栏仅 5.0pt',\n  '字号偏小: \"耗时: 数秒~数十秒  \" 双栏仅 5.0pt',\n  '字号偏小: \"公开指标: ~4–20 \" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec（蓝）vs 传\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 4.7pt',\n  '字号偏小: \"传统脚本 (matplo\" 双栏仅 4.7pt'\n]\n"
+    },
+    {
+      "file": "aivec_cost_comparison.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12298,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"所需外部依赖 / 运行时\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 5.0pt',\n  '字号偏小: \"0 依赖 · 单文件双击\" 双栏仅 4.7pt',\n  '字号偏小: \"topconf-gall\" 双栏仅 5.0pt',\n  '字号偏小: \"纯画廊（无绘图）\" 双栏仅 4.7pt',\n  '字号偏小: \"figures4pape\" 双栏仅 5.0pt',\n  '字号偏小: \"Python + mpl\" 双栏仅 4.7pt',\n  '字号偏小: \"pdf-figure-v\" 双栏仅 5.0pt',\n  '字号偏小: \"Py+VTracer+C\" 双栏仅 4.7pt',\n  '字号偏小: \"FigGenie\" 双栏仅 5.0pt',\n  '字号偏小: \"Node+PW+MJ\" 双栏仅 4.7pt',\n  '字号偏小: \"PaperDraw\" 双栏仅 5.0pt',\n  '字号偏小: \"多 Agent 编排 +\" 双栏仅 4.5pt',\n  '字号偏小: \"公开数据（PaperDr\" 双栏仅 4.7pt',\n  '字号偏小: \"耗时: < 1 秒实时预\" 双栏仅 5.0pt',\n  '字号偏小: \"耗时: 数秒~数十秒  \" 双栏仅 5.0pt',\n  '字号偏小: \"公开指标: ~4–20 \" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec（蓝）vs 传\" 双栏仅 4.7pt',\n  '字号偏小: \"AIVec Studio\" 双栏仅 4.7pt',\n  '字号偏小: \"传统脚本 (matplo\" 双栏仅 4.7pt'\n]\n"
+    },
+    {
+      "file": "aivec_hero_banner.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 8296,
+      "diagnostics": ""
+    },
+    {
+      "file": "aivec_hero_banner.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 8296,
+      "diagnostics": ""
+    },
+    {
+      "file": "aivec_hero_banner.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 8296,
+      "diagnostics": ""
+    },
+    {
+      "file": "aivec_hero_banner.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 8296,
+      "diagnostics": ""
+    },
+    {
+      "file": "autolayout_demo.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 11269,
+      "diagnostics": ""
+    },
+    {
+      "file": "autolayout_demo.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 11269,
+      "diagnostics": ""
+    },
+    {
+      "file": "autolayout_demo.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 11269,
+      "diagnostics": ""
+    },
+    {
+      "file": "autolayout_demo.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 11269,
+      "diagnostics": ""
+    },
+    {
+      "file": "dag_boxplot_demo.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7258,
+      "diagnostics": ""
+    },
+    {
+      "file": "dag_boxplot_demo.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7258,
+      "diagnostics": ""
+    },
+    {
+      "file": "dag_boxplot_demo.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7258,
+      "diagnostics": ""
+    },
+    {
+      "file": "dag_boxplot_demo.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7258,
+      "diagnostics": ""
+    },
+    {
+      "file": "detail_levels_demo.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 9014,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .aivec \" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+    },
+    {
+      "file": "detail_levels_demo.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12475,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .aivec \" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+    },
+    {
+      "file": "detail_levels_demo.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 22507,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .aivec \" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+    },
+    {
+      "file": "detail_levels_demo.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23867,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .aivec \" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+    },
+    {
+      "file": "five_types_showcase.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 34838,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"f(e₁, r₇, eⱼ\" 双栏仅 4.3pt', '字号偏小: \"γ\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "five_types_showcase.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 34838,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"f(e₁, r₇, eⱼ\" 双栏仅 4.3pt', '字号偏小: \"γ\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "five_types_showcase.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 34838,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"f(e₁, r₇, eⱼ\" 双栏仅 4.3pt', '字号偏小: \"γ\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "five_types_showcase.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 34838,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"f(e₁, r₇, eⱼ\" 双栏仅 4.3pt', '字号偏小: \"γ\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "gallery_blip2.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 14139,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_blip2.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 16046,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_blip2.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 18876,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_blip2.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 22090,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_dpo.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10568,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_dpo.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10568,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_dpo.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10568,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_dpo.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10568,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_hugginggpt.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 9335,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_hugginggpt.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 9335,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_hugginggpt.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 9335,
+      "diagnostics": ""
+    },
+    {
+      "file": "gallery_hugginggpt.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 9335,
+      "diagnostics": ""
+    },
+    {
+      "file": "hybrid_ultra_showcase.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 2,
+      "bytes": 4289219,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "hybrid_ultra_showcase.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 2,
+      "bytes": 4290799,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "hybrid_ultra_showcase.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 2,
+      "bytes": 4291909,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "hybrid_ultra_showcase.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 2,
+      "bytes": 4292939,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "inspire_arch.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 17957,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Event Memory\" 双栏仅 4.8pt',\n  '字号偏小: \"Shared Patte\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse & Bur\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot\" 双栏仅 4.8pt',\n  '字号偏小: \"Bursty clust\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse tail\" 双栏仅 4.8pt',\n  '字号偏小: \"Balanced Sup\" 双栏仅 5.0pt',\n  '字号偏小: \"Query-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Answer-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Relative MRR\" 双栏仅 4.8pt',\n  '字号偏小: \"vs Base: +16\" 双栏仅 4.5pt',\n  '字号偏小: \"Adapter: +8.\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "inspire_arch.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 17957,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Event Memory\" 双栏仅 4.8pt',\n  '字号偏小: \"Shared Patte\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse & Bur\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot\" 双栏仅 4.8pt',\n  '字号偏小: \"Bursty clust\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse tail\" 双栏仅 4.8pt',\n  '字号偏小: \"Balanced Sup\" 双栏仅 5.0pt',\n  '字号偏小: \"Query-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Answer-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Relative MRR\" 双栏仅 4.8pt',\n  '字号偏小: \"vs Base: +16\" 双栏仅 4.5pt',\n  '字号偏小: \"Adapter: +8.\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "inspire_arch.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 17957,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Event Memory\" 双栏仅 4.8pt',\n  '字号偏小: \"Shared Patte\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse & Bur\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot\" 双栏仅 4.8pt',\n  '字号偏小: \"Bursty clust\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse tail\" 双栏仅 4.8pt',\n  '字号偏小: \"Balanced Sup\" 双栏仅 5.0pt',\n  '字号偏小: \"Query-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Answer-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Relative MRR\" 双栏仅 4.8pt',\n  '字号偏小: \"vs Base: +16\" 双栏仅 4.5pt',\n  '字号偏小: \"Adapter: +8.\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "inspire_arch.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 17957,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Event Memory\" 双栏仅 4.8pt',\n  '字号偏小: \"Shared Patte\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse & Bur\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot\" 双栏仅 4.8pt',\n  '字号偏小: \"Bursty clust\" 双栏仅 4.8pt',\n  '字号偏小: \"Sparse tail\" 双栏仅 4.8pt',\n  '字号偏小: \"Balanced Sup\" 双栏仅 5.0pt',\n  '字号偏小: \"Query-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Answer-new\" 双栏仅 5.0pt',\n  '字号偏小: \"Relative MRR\" 双栏仅 4.8pt',\n  '字号偏小: \"vs Base: +16\" 双栏仅 4.5pt',\n  '字号偏小: \"Adapter: +8.\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "inspire_mech.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12924,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"Handles spar\" 双栏仅 3.9pt',\n  '字号偏小: \"vs Base (+16\" 双栏仅 3.8pt',\n  '字号偏小: \"Lightweight \" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "inspire_mech.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12924,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"Handles spar\" 双栏仅 3.9pt',\n  '字号偏小: \"vs Base (+16\" 双栏仅 3.8pt',\n  '字号偏小: \"Lightweight \" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "inspire_mech.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12924,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"Handles spar\" 双栏仅 3.9pt',\n  '字号偏小: \"vs Base (+16\" 双栏仅 3.8pt',\n  '字号偏小: \"Lightweight \" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "inspire_mech.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12924,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"Handles spar\" 双栏仅 3.9pt',\n  '字号偏小: \"vs Base (+16\" 双栏仅 3.8pt',\n  '字号偏小: \"Lightweight \" 双栏仅 3.7pt'\n]\n"
+    },
+    {
+      "file": "inspire_ultra.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12261,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "inspire_ultra.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 13841,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "inspire_ultra.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 14961,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "inspire_ultra.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 15991,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "macro_tkg.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7366,
+      "diagnostics": ""
+    },
+    {
+      "file": "macro_tkg.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7366,
+      "diagnostics": ""
+    },
+    {
+      "file": "macro_tkg.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7366,
+      "diagnostics": ""
+    },
+    {
+      "file": "macro_tkg.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 7366,
+      "diagnostics": ""
+    },
+    {
+      "file": "mer_tkgr.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 46509,
+      "diagnostics": ""
+    },
+    {
+      "file": "mer_tkgr.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 46509,
+      "diagnostics": ""
+    },
+    {
+      "file": "mer_tkgr.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 46509,
+      "diagnostics": ""
+    },
+    {
+      "file": "mer_tkgr.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 46509,
+      "diagnostics": ""
+    },
+    {
+      "file": "nature_plot.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10917,
+      "diagnostics": ""
+    },
+    {
+      "file": "nature_plot.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10917,
+      "diagnostics": ""
+    },
+    {
+      "file": "nature_plot.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10917,
+      "diagnostics": ""
+    },
+    {
+      "file": "nature_plot.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10917,
+      "diagnostics": ""
+    },
+    {
+      "file": "semantic_zoom_demo.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 8549,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Switch --det\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "semantic_zoom_demo.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 11473,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Switch --det\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "semantic_zoom_demo.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 15690,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Switch --det\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "semantic_zoom_demo.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 19349,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Switch --det\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "transfir_mech.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20591,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Redesigned l\" 双栏仅 4.3pt',\n  '字号偏小: \"Temporal nei\" 双栏仅 4.0pt',\n  '字号偏小: \"z_e(t) = ω_e\" 双栏仅 4.1pt',\n  '字号偏小: \"h_e ⊕ ω_e·c_\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 (.17\" 双栏仅 3.9pt',\n  '字号偏小: \"Zero-shot em\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "transfir_mech.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 21930,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Redesigned l\" 双栏仅 4.3pt',\n  '字号偏小: \"Temporal nei\" 双栏仅 4.0pt',\n  '字号偏小: \"z_e(t) = ω_e\" 双栏仅 4.1pt',\n  '字号偏小: \"h_e ⊕ ω_e·c_\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 (.17\" 双栏仅 3.9pt',\n  '字号偏小: \"Zero-shot em\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "transfir_mech.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 25223,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Redesigned l\" 双栏仅 4.3pt',\n  '字号偏小: \"Temporal nei\" 双栏仅 4.0pt',\n  '字号偏小: \"z_e(t) = ω_e\" 双栏仅 4.1pt',\n  '字号偏小: \"h_e ⊕ ω_e·c_\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 (.17\" 双栏仅 3.9pt',\n  '字号偏小: \"Zero-shot em\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "transfir_mech.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 27667,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Redesigned l\" 双栏仅 4.3pt',\n  '字号偏小: \"Temporal nei\" 双栏仅 4.0pt',\n  '字号偏小: \"z_e(t) = ω_e\" 双栏仅 4.1pt',\n  '字号偏小: \"h_e ⊕ ω_e·c_\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 (.17\" 双栏仅 3.9pt',\n  '字号偏小: \"Zero-shot em\" 双栏仅 3.8pt'\n]\n"
+    },
+    {
+      "file": "transfir_ultra.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20252,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "transfir_ultra.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20252,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "transfir_ultra.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20252,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "transfir_ultra.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 20252,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+    },
+    {
+      "file": "transfir_v5.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 54402,
+      "diagnostics": ""
+    },
+    {
+      "file": "transfir_v5.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 54402,
+      "diagnostics": ""
+    },
+    {
+      "file": "transfir_v5.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 54402,
+      "diagnostics": ""
+    },
+    {
+      "file": "transfir_v5.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 54402,
+      "diagnostics": ""
+    },
+    {
+      "file": "transformer_ultra.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 30642,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Position-wis\" 双栏仅 4.6pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.6pt',\n  '字号偏小: \"Scaled Dot-\" 双栏仅 4.6pt',\n  '字号偏小: \"Product Atte\" 双栏仅 4.6pt',\n  '字号偏小: \"Positional\\\\n\" 双栏仅 4.8pt',\n  '字号偏小: \"Residual\" 双栏仅 4.3pt',\n  '字号偏小: \"Connection\" 双栏仅 4.3pt',\n  '字号偏小: \"Position-wis\" 双栏仅 4.3pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.3pt',\n  '字号偏小: \"Head 1\" 双栏仅 4.8pt',\n  '字号偏小: \"h heads\" 双栏仅 4.8pt',\n  '字号偏小: \"Head h\" 双栏仅 4.8pt',\n  '字号偏小: \"dₖ\" 双栏仅 4.3pt',\n  '字号偏小: \"Scaled Dot-P\" 双栏仅 5.0pt',\n  '字号偏小: \"d_model\" 双栏仅 4.6pt',\n  '字号偏小: \"Head 2\" 双栏仅 4.8pt',\n  '字号偏小: \"dᵥ\" 双栏仅 4.3pt',\n  '字号偏小: \"d_model\" 双栏仅 4.3pt',\n  '字号偏小: \"Input tensor\" 双栏仅 4.8pt',\n  '字号偏小: \"Output tenso\" 双栏仅 4.8pt'\n]\n"
+    },
+    {
+      "file": "transformer_ultra.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 30642,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Position-wis\" 双栏仅 4.6pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.6pt',\n  '字号偏小: \"Scaled Dot-\" 双栏仅 4.6pt',\n  '字号偏小: \"Product Atte\" 双栏仅 4.6pt',\n  '字号偏小: \"Positional\\\\n\" 双栏仅 4.8pt',\n  '字号偏小: \"Residual\" 双栏仅 4.3pt',\n  '字号偏小: \"Connection\" 双栏仅 4.3pt',\n  '字号偏小: \"Position-wis\" 双栏仅 4.3pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.3pt',\n  '字号偏小: \"Head 1\" 双栏仅 4.8pt',\n  '字号偏小: \"h heads\" 双栏仅 4.8pt',\n  '字号偏小: \"Head h\" 双栏仅 4.8pt',\n  '字号偏小: \"dₖ\" 双栏仅 4.3pt',\n  '字号偏小: \"Scaled Dot-P\" 双栏仅 5.0pt',\n  '字号偏小: \"d_model\" 双栏仅 4.6pt',\n  '字号偏小: \"Head 2\" 双栏仅 4.8pt',\n  '字号偏小: \"dᵥ\" 双栏仅 4.3pt',\n  '字号偏小: \"d_model\" 双栏仅 4.3pt',\n  '字号偏小: \"Input tensor\" 双栏仅 4.8pt',\n  '字号偏小: \"Output tenso\" 双栏仅 4.8pt'\n]\n"
+    },
+    {
+      "file": "transformer_ultra.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 30642,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Position-wis\" 双栏仅 4.6pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.6pt',\n  '字号偏小: \"Scaled Dot-\" 双栏仅 4.6pt',\n  '字号偏小: \"Product Atte\" 双栏仅 4.6pt',\n  '字号偏小: \"Positional\\\\n\" 双栏仅 4.8pt',\n  '字号偏小: \"Residual\" 双栏仅 4.3pt',\n  '字号偏小: \"Connection\" 双栏仅 4.3pt',\n  '字号偏小: \"Position-wis\" 双栏仅 4.3pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.3pt',\n  '字号偏小: \"Head 1\" 双栏仅 4.8pt',\n  '字号偏小: \"h heads\" 双栏仅 4.8pt',\n  '字号偏小: \"Head h\" 双栏仅 4.8pt',\n  '字号偏小: \"dₖ\" 双栏仅 4.3pt',\n  '字号偏小: \"Scaled Dot-P\" 双栏仅 5.0pt',\n  '字号偏小: \"d_model\" 双栏仅 4.6pt',\n  '字号偏小: \"Head 2\" 双栏仅 4.8pt',\n  '字号偏小: \"dᵥ\" 双栏仅 4.3pt',\n  '字号偏小: \"d_model\" 双栏仅 4.3pt',\n  '字号偏小: \"Input tensor\" 双栏仅 4.8pt',\n  '字号偏小: \"Output tenso\" 双栏仅 4.8pt'\n]\n"
+    },
+    {
+      "file": "transformer_ultra.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 30642,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Position-wis\" 双栏仅 4.6pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.6pt',\n  '字号偏小: \"Scaled Dot-\" 双栏仅 4.6pt',\n  '字号偏小: \"Product Atte\" 双栏仅 4.6pt',\n  '字号偏小: \"Positional\\\\n\" 双栏仅 4.8pt',\n  '字号偏小: \"Residual\" 双栏仅 4.3pt',\n  '字号偏小: \"Connection\" 双栏仅 4.3pt',\n  '字号偏小: \"Position-wis\" 双栏仅 4.3pt',\n  '字号偏小: \"Feed-Forward\" 双栏仅 4.3pt',\n  '字号偏小: \"Head 1\" 双栏仅 4.8pt',\n  '字号偏小: \"h heads\" 双栏仅 4.8pt',\n  '字号偏小: \"Head h\" 双栏仅 4.8pt',\n  '字号偏小: \"dₖ\" 双栏仅 4.3pt',\n  '字号偏小: \"Scaled Dot-P\" 双栏仅 5.0pt',\n  '字号偏小: \"d_model\" 双栏仅 4.6pt',\n  '字号偏小: \"Head 2\" 双栏仅 4.8pt',\n  '字号偏小: \"dᵥ\" 双栏仅 4.3pt',\n  '字号偏小: \"d_model\" 双栏仅 4.3pt',\n  '字号偏小: \"Input tensor\" 双栏仅 4.8pt',\n  '字号偏小: \"Output tenso\" 双栏仅 4.8pt'\n]\n"
+    },
+    {
+      "file": "transformer_v5.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10627,
+      "diagnostics": ""
+    },
+    {
+      "file": "transformer_v5.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10627,
+      "diagnostics": ""
+    },
+    {
+      "file": "transformer_v5.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10627,
+      "diagnostics": ""
+    },
+    {
+      "file": "transformer_v5.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 10627,
+      "diagnostics": ""
+    },
+    {
+      "file": "trustllm_exact_replica.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 6,
+      "bytes": 13572203,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "trustllm_exact_replica.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 6,
+      "bytes": 13572203,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "trustllm_exact_replica.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 6,
+      "bytes": 13572203,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "trustllm_exact_replica.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 6,
+      "bytes": 13572203,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "trustllm_exact_replica_opt.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 8,
+      "bytes": 1189692,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.4pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "trustllm_exact_replica_opt.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 8,
+      "bytes": 1189692,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.4pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "trustllm_exact_replica_opt.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 8,
+      "bytes": 1189692,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.4pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "trustllm_exact_replica_opt.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 8,
+      "bytes": 1189692,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.4pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.4pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
+    },
+    {
+      "file": "tsne_case.aivec",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 442053,
+      "diagnostics": ""
+    },
+    {
+      "file": "tsne_case.aivec",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 442053,
+      "diagnostics": ""
+    },
+    {
+      "file": "tsne_case.aivec",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 442053,
+      "diagnostics": ""
+    },
+    {
+      "file": "tsne_case.aivec",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 442053,
+      "diagnostics": ""
+    },
+    {
+      "file": "zrllm_arch.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23741,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "zrllm_arch.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23741,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "zrllm_arch.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23741,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "zrllm_arch.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 23741,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
+    },
+    {
+      "file": "zrllm_mech.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12006,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Clean vertic\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "zrllm_mech.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12006,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Clean vertic\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "zrllm_mech.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12006,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Clean vertic\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "zrllm_mech.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 12006,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Clean vertic\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "zrllm_ultra.aivec",
+      "detail": "low",
+      "status": "warning",
+      "images": 0,
+      "bytes": 16702,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Mirrors offi\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "zrllm_ultra.aivec",
+      "detail": "medium",
+      "status": "warning",
+      "images": 0,
+      "bytes": 16702,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Mirrors offi\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "zrllm_ultra.aivec",
+      "detail": "high",
+      "status": "warning",
+      "images": 0,
+      "bytes": 16702,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Mirrors offi\" 双栏仅 4.3pt' ]\n"
+    },
+    {
+      "file": "zrllm_ultra.aivec",
+      "detail": "ultra",
+      "status": "warning",
+      "images": 0,
+      "bytes": 16702,
+      "diagnostics": "Lint warnings: [ '字号偏小: \"Mirrors offi\" 双栏仅 4.3pt' ]\n"
+    }
+  ]
+}

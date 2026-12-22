@@ -1,0 +1,67 @@
+# Semagram DSL v7.3 语法速查（LLM 友好版）
+
+## 画布、图层与主题
+- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体）
+- `layer=back|mid|front`（默认 `mid`）
+- 相对锚点：`x=nodeA.r+16`、`cy=nodeA.cy`、`y=nodeA.b+12`
+- 内置主题：`original`、`neurips`、`cvpr`、`nature`、`science`、`dark`
+
+## 声明式自动排版容器
+```dsl
+row x=40 y=60 gap=18 align=center
+  rect id=a w=120 h=48 label="Encoder"
+  rect id=b w=120 h=48 label="Fusion"
+end
+
+col x=40 y=150 gap=12
+  rect id=c1 w=120 h=36 label="Step 1"
+  rect id=c2 w=120 h=36 label="Step 2"
+end
+
+grid x=220 y=150 cols=2 gapx=16 gapy=12
+  rect id=g1 w=110 h=40 label="A"
+  rect id=g2 w=110 h=40 label="B"
+  rect id=g3 w=110 h=40 label="C"
+  rect id=g4 w=110 h=40 label="D"
+end
+
+stack x=480 y=150 dx=10 dy=8
+  rect w=90 h=60 fill=#eff6ff stroke=#3b82f6
+  rect w=90 h=60 fill=#dbeafe stroke=#2563eb
+  rect w=90 h=60 fill=#bfdbfe stroke=#1d4ed8
+end
+```
+
+`stack` 的方向与遮挡顺序：
+- `dir=down-right|down-left|up-right|up-left` 只决定 `dx`/`dy` 的符号（默认 `down-right`），`dx`/`dy` 仍给出步长绝对值；例如“最前一张在左下、后续张向右上后退”用 `dx=6 dy=4.5 dir=up-right front=first`。
+- `front=first` 时第一个子元素最后绘制（位于最上层），`front=last`（默认）时最后一个子元素在最上层。
+- `stack` 也接受负的 `dx`/`dy`，语义与 `dir` 等价。
+
+## 图元总览
+- 容器：`zone`（默认虚线框，支持 `dash=`）、`banner`（`target=id` 自动等高）
+- 几何：`rect`（`label="..."`、`\n` 换行、`rot`、`font=sans|serif`）、`circle`、`dot`、`ellipse`、`poly`、`star`、`brace`
+- 流程与结构：`edge a -> b`（自动边界裁剪，`halo=1`、`label="..."`、`dash=`）、`path d="..."`、`block_arrow`、`vec`（`dir=h|v`、`n=`、`cw=`/`ch=`）、`slab`（闭合 2.5D 张量板，`tilt` 自动钳制到 `[0, 0.55]`）
+- 科学数据：`scatter`（支持 `data=dataset_name` 或真实 CSV/JSON 导入）、`bars`、`curve`、`heatmap`、`radar`
+- 波形：`wave`（`x y w h rx fill stroke sw color wave_sw label`；通用波形参数：`frame=0` 只画曲线不画外框、`pad` 曲线左右内边距、`cycles` 周期数（可小数）、`amp` 相对 `(h-14)` 的振幅比例、`amp_px` 绝对振幅（像素，优先于 `amp`）、`phase` 相位（单位：周期）、`t0`/`t1` 归一化起止窗口（用于截取局部波形，如单峰 `cycles=1 t0=0.25 t1=0.75`）、`steps` 采样步数、`lw` 为 `wave_sw` 别名；SVG 与 PPTX 导出共用同一套几何）
+- 工程图标：`icon kind=db|gpu|server|lock|clock` 等
+- 文本与公式：`text`（`\n` 多行、`underline=1`、`{#hex:彩色}`、`font=sans|serif`）、`math`（离线解析 `\frac`、`\sqrt`、`\sum`、`\hat`、希腊字母、嵌套 `_{}`/`^{}`；SVG 为矢量排版，PPTX 导出为原生 OMML 公式，禁止用 `text` 拼公式）
+- 复用宏：`def name ... end` / `use name x=... y=...`
+
+## CLI 与 PPTX 校验
+```bash
+node bin/semagram.mjs input.sema -o out.svg --theme neurips --lint --check
+node bin/semagram.mjs input.sema -o out.pptx --theme original --font arial   # 或 --font times；中文宋体
+node bin/semagram.mjs input.sema --data pts.csv -o out.svg
+node bin/semagram.mjs input.sema --json-ir
+node bin/scene.mjs input.scene.json -o out.pptx   # Scene 路径：math 同样导出为原生 OMML 公式
+python3 scripts/verify_pptx.py out.pptx
+node .workbuddy/skills/semagram-figure/scripts/pptx-audit.mjs out.pptx --font arial --open   # 结构/字体/OMML + PowerPoint 实测打开
+node .workbuddy/skills/semagram-figure/scripts/verify.mjs input.sema --ref ref.png --outdir out/check --strict  # 编译→渲染→审计→复核
+```
+
+## 插件 API（`window.Semagram`）
+- `Semagram.parse(dsl)` / `Semagram.compile(dsl, opts)` / `Semagram.lint(dsl)`
+- `Semagram.exportNativePptx(dsl, theme)`
+- `Semagram.registerData(name, [[x, y, cls], ...])`
+- `Semagram.registerPrimitive(name, (attrs, theme) => svgString)`
+- `Semagram.registerTheme(name, palette)`

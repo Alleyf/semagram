@@ -1,0 +1,38 @@
+# TransFIR — View ②: Mechanism Deep-Dive (VQ Tokenization + IC Transformer)
+canvas w=1160 h=380 bg=#ffffff
+
+text x=580 y=28 size=16 weight=bold font=sans align=middle color=#0f172a text="TransFIR (ICLR 2026) — Mechanism Redesign: VQ Codebook & In-Context Transformer"
+text x=580 y=46 size=10 font=sans align=middle color=#64748b text="Redesigned layout zooming into discrete quantization, temporal weighting ω_e, and attention scoring"
+
+# Left: Discrete Entity Tokenization
+zone x=24 y=66 w=292 h=274 rx=12 fill=#eff6ff stroke=#2563eb dash=5,4 label="[1] Query & History Subgraph" label_color=#1e3a8a label_size=11
+hop_graph id=tf_hg cx=170 cy=196 rings=2 r_step=42 node_r=8 counts="5,8" center_label="e_q" colors="#fda4af,#bfdbfe,#fde68a" ring_labels="1-hop,2-hop" edge_labels="r1,r2,r3,r4,r5"
+text x=170 y=322 size=9.2 font=sans align=middle color=#1e3a8a text="Temporal neighborhood sampled at t_q"
+
+# Middle-Left: VQ Codebook Module (expanded!)
+module id=tf_vq x=344 y=66 w=264 h=126 kind=vq fill=#f0f9ff stroke=#0284c7 label="Vector-Quantized Codebook"
+rsi_atom name=tensor_cube x=364 y=214 w=56 h=48 color=#0284c7
+rsi_atom name=attn_heatmap x=446 y=206 w=64 h=64 color=#2563eb
+vec_col id=tf_vc x=558 y=208 n=4 r=5.5 gap=13 fill=#60a5fa stroke=#1e3a8a label="ω_e·c" label_size=9.5
+text x=476 y=296 size=9.5 font=serif align=middle color=#0c4a6e text="z_e(t) = ω_e · c_{π(e),t}   (dynamic codebook slot)"
+rect x=344 y=310 w=264 h=30 rx=6 fill=#e0f2fe stroke=#0284c7 sw=1.1 label="Codebook Sharing Across Emerging Entities" label_size=9.5 font=sans weight=bold
+
+# Middle-Right: Transformer IC Encoder Module (expanded!)
+module id=tf_ic x=636 y=66 w=282 h=168 kind=bert fill=#f5f3ff stroke=#7c3aed label="In-Context Transformer"
+op id=tf_add cx=777 cy=274 r=13 fill=#ede9fe stroke=#7c3aed sw=1.5 sym="⊕" size=14
+text x=777 y=300 size=9.2 font=serif align=middle color=#5b21b6 text="h_e ⊕ ω_e·c_{π(e),t}  →  x_e"
+wave x=654 y=258 w=62 h=32 rx=8 fill=#ffffff stroke=#7c3aed color=#7c3aed cycles=2.5 label="Δt Pos" label_size=8.5
+rect x=832 y=258 w=82 h=32 rx=6 fill=#ede9fe stroke=#7c3aed sw=1.1 label="Multi-Head
+Self-Attn" label_size=8.8 font=sans
+
+# Right: Link Prediction Head
+zone x=946 y=66 w=190 h=274 rx=12 fill=#f0fdf4 stroke=#16a34a dash=0 label="[3] Scoring Head" label_color=#14532d label_size=11
+rect id=tf_dec x=964 y=108 w=154 h=58 rx=8 fill=#bbf7d0 stroke=#15803d sw=1.4 label="Entity-Relation
+Link Decoder" label_size=10.5 font=sans weight=bold
+bars x=968 y=194 w=146 h=74 values="0.14,0.176,0.09,0.111" colors="#94a3b8,#16a34a,#94a3b8,#16a34a"
+text x=1041 y=282 size=9 font=sans align=middle color=#14532d weight=bold text="ICEWS14 (.176) · ICEWS18 (.111)"
+text x=1041 y=318 size=8.8 font=sans align=middle color=#15803d text="Zero-shot emerging baseline"
+
+edge tf_hg -> tf_vq route=ortho elbow=0.5 color=#0284c7 sw=1.5
+edge tf_vq -> tf_ic route=ortho elbow=0.5 color=#7c3aed sw=1.5
+edge tf_ic -> tf_dec route=ortho elbow=0.5 color=#15803d sw=1.5

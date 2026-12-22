@@ -1,0 +1,33 @@
+# INSPIRE — View ③: Publication Ultra (Regime Analysis + Balanced Supervision + MRR Gains)
+canvas w=1160 h=420 bg=#ffffff
+
+text x=580 y=26 size=16 weight=bold font=sans align=middle color=#0f172a text="INSPIRE (arXiv:2611.34708) — Publication Panorama: Emerging Regimes & Dual-Stage Adapter"
+text x=580 y=44 size=9.8 font=sans align=middle color=#64748b text="Source: Franklin AI summary · Unifies zero-shot, bursty cluster & sparse tail regimes with role-balanced supervision"
+
+# Left: Three Emerging Regimes
+zone x=24 y=62 w=312 h=250 rx=12 fill=#fff7ed stroke=#ea580c dash=5,4 label="Three Emerging Regimes" label_color=#9a3412 label_size=10.5
+rect x=44 y=96 w=272 h=54 rx=7 fill=#ffffff stroke=#ea580c sw=1.2 label="Zero-Shot Entities
+No prior interaction events" label_size=9.5 font=sans weight=bold
+rect x=44 y=166 w=272 h=54 rx=7 fill=#ffedd5 stroke=#ea580c sw=1.2 label="Bursty Cluster Arrivals
+Sudden high-frequency spikes" label_size=9.5 font=sans weight=bold
+rect x=44 y=236 w=272 h=54 rx=7 fill=#fed7aa stroke=#c2410c sw=1.2 label="Sparse Long-Tail Entities
+Very few historic observations" label_size=9.5 font=sans weight=bold
+
+# Center: Expanded Adapter Micro-Architecture
+zone x=356 y=62 w=486 h=250 rx=12 fill=#f8fafc stroke=#2563eb dash=0 label="Frozen Stage-1 + Individual-Evidence Adapter" label_color=#1e3a8a label_size=10.5
+module id=iu_m1 x=376 y=92 w=210 h=130 kind=ema fill=#eff6ff stroke=#2563eb label="Stage-1 Event Memory"
+module id=iu_m2 x=612 y=92 w=210 h=130 kind=gate fill=#f0fdf4 stroke=#16a34a label="Evidence Adapter" formula="z = s₁(frozen) + Δ(text, stats)"
+edge iu_m1 -> iu_m2 color=#2563eb sw=1.4
+rect x=392 y=244 w=194 h=44 rx=7 fill=#fef3c7 stroke=#d97706 sw=1.2 label="Query-New Supervision
+(Support Role)" label_size=9 font=sans weight=bold
+rect x=612 y=244 w=194 h=44 rx=7 fill=#dbeafe stroke=#2563eb sw=1.2 label="Answer-New Supervision
+(Endpoint Role)" label_size=9 font=sans weight=bold
+
+# Right: Relative Emerging MRR Gains
+zone x=862 y=62 w=274 h=250 rx=12 fill=#f0fdf4 stroke=#16a34a dash=0 label="Relative Emerging MRR Gain" label_color=#14532d label_size=10.5
+bars x=886 y=102 w=226 h=124 values="16.73,88.83,8.28,32.63" colors="#60a5fa,#1d4ed8,#4ade80,#15803d"
+text x=999 y=244 size=8.6 font=sans align=middle color=#14532d weight=bold text="vs Strongest Base: +16.73% – +88.83%"
+text x=999 y=264 size=8.6 font=sans align=middle color=#15803d weight=bold text="Adapter Lift: +8.28% – +32.63%"
+rsi_atom name=loss_badge x=967 y=276 w=64 h=24 color=#dc2626
+
+timeline x=48 y=336 w=1064 bar_h=12 size=9.2 desc_size=8.6 font=sans segments="Catalog Masking|Query + Candidate Sides|#fb923c;Stage 1 Training|Shared Patterns + Memory|#60a5fa;Freeze Stage 1|Lock Base Predictor|#94a3b8;Stage 2 Adapter|Text Priors + Long Stats|#4ade80"

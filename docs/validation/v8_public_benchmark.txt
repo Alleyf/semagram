@@ -1,0 +1,15 @@
+{
+  "manifest_version": "1.0.0",
+  "manifest_sha256": "757390a3bca5a210f6103e944dc15018cf1e6106a5e250d19ff8ca7cea9bbd29",
+  "selected": 18,
+  "references_present": 0,
+  "references_locked": 0,
+  "candidates_present": 3,
+  "compiled": 3,
+  "pixel_evaluated": 0,
+  "pixel_pass": 0,
+  "human_reviews_completed": 0,
+  "release_pass": false,
+  "fetch_errors": {},
+  "limitations": "Thumbnail-only pixel score, not full-resolution or semantic equivalence. No auto-alignment. Mixed-media gate requires independent human anti-raster-shortcut review. Reserved split was visually inspected during selection. Missing reference/candidate never counts as pass."
+}

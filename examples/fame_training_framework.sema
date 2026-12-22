@@ -1,0 +1,331 @@
+# Semagram 8.1 — FAME training framework figure replica
+# Four panels: (a) training framework, (b) neighbor relation, (c) instance relation, (d) temporal relation
+# All coordinates were measured from the reference raster (1127x405, 1px grid).
+canvas w=1127 h=405 bg=#ffffff font=arial
+
+# ============================================================
+# PANEL (a): Training framework of FAME  (no outer frame in the reference)
+# ============================================================
+
+# --- Delta-T routing: three nested rails (x=30/43/56) broken around the labels ---
+path d="M 30 301.5 L 30 46.5 L 100 46.5" stroke=#1f2937 sw=1.6
+path d="M 123 46.5 L 383.5 46.5 L 383.5 155" stroke=#1f2937 sw=1.6 arrow=end
+path d="M 43 301.5 L 43 65.5 L 124 65.5" stroke=#1f2937 sw=1.6
+path d="M 146 65.5 L 368.5 65.5 L 368.5 155" stroke=#1f2937 sw=1.6 arrow=end
+path d="M 56 301.5 L 56 85.5 L 153 85.5" stroke=#1f2937 sw=1.6
+path d="M 180 85.5 L 353.5 85.5 L 353.5 155" stroke=#1f2937 sw=1.6 arrow=end
+math x=112 y=52 size=12 weight=bold align=middle expr="\Delta T_{1}"
+math x=136 y=71 size=12 weight=bold align=middle expr="\Delta T_{2}"
+math x=166 y=91 size=12 weight=bold align=middle expr="\Delta T_{K}"
+# bottom rail joins the three verticals into the Query set box
+path d="M 30 301.5 L 63 301.5" stroke=#1f2937 sw=1.6
+# taps from the rails into the Support set box
+path d="M 30 130.5 L 63 130.5" stroke=#1f2937 sw=1.5
+path d="M 43 162 L 63 162" stroke=#1f2937 sw=1.5
+path d="M 56 203 L 63 203" stroke=#1f2937 sw=1.5
+
+# --- Support set (left): dashed box x=63..139, y=93..231 ---
+rect x=63 y=93 w=76 h=138 rx=8 fill=none stroke=#7c7c7c sw=1.6 dash=8,5
+text font=sans x=101 y=112 size=13 weight=bold align=middle text="Support set"
+# row 1 (y=131)
+circle cx=81 cy=131 r=8.5 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=81 y=135 size=10.5 align=middle expr="h_{1}"
+path d="M 90.5 131 L 111 131" stroke=#f57b21 sw=2.0 arrow=end
+circle cx=120.5 cy=131 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=120.5 y=135 size=10.5 align=middle expr="t_{1}"
+math x=101 y=146 size=12 align=middle expr="T_{1}"
+# row 2 (y=162)
+circle cx=81 cy=162 r=8.5 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=81 y=166 size=10.5 align=middle expr="h_{2}"
+path d="M 90.5 162 L 111 162" stroke=#f57b21 sw=2.0 arrow=end
+circle cx=120.5 cy=162 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=120.5 y=166 size=10.5 align=middle expr="t_{2}"
+math x=101 y=177 size=12 align=middle expr="T_{2}"
+text font=sans x=100 y=188 size=13 weight=bold align=middle text="..."
+# row 3 (y=203)
+circle cx=81 cy=203 r=8.5 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=81 y=207 size=10.5 align=middle expr="h_{K}"
+path d="M 90.5 203 L 111 203" stroke=#f57b21 sw=2.0 arrow=end
+circle cx=120.5 cy=203 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=120.5 y=207 size=10.5 align=middle expr="t_{K}"
+math x=101 y=218 size=12 align=middle expr="T_{K}"
+
+# --- Query set (left): dashed box x=63..139, y=272..332 ---
+rect x=63 y=272 w=76 h=60 rx=8 fill=none stroke=#7c7c7c sw=1.6 dash=8,5
+text font=sans x=101 y=295 size=13 weight=bold align=middle text="Query set"
+circle cx=82 cy=307 r=8.5 fill=#ffffff stroke=#1f2937 sw=1.4
+path d="M 91.5 307 L 112 307" stroke=#f57b21 sw=2.0 arrow=end
+math x=100 y=323 size=12 align=middle expr="T_{0}"
+text font=sans x=117 y=311 size=11 weight=bold align=middle text="?"
+# arrow Query set -> Support set
+path d="M 100.5 272 L 100.5 232" stroke=#1f2937 sw=1.6 arrow=end
+
+# --- Neighbor relation column: R_N boxes x=204..241 ---
+rect x=204 y=121 w=37 h=21 rx=3 fill=#ffe2d2 stroke=#7c7c7c sw=1.2
+math x=222.5 y=136 size=14 weight=bold align=middle expr="R_{N1}"
+rect x=204 y=152 w=37 h=21 rx=3 fill=#ffe2d2 stroke=#7c7c7c sw=1.2
+math x=222.5 y=167 size=14 weight=bold align=middle expr="R_{N2}"
+text font=sans x=222 y=188 size=13 weight=bold align=middle text="..."
+rect x=204 y=193 w=37 h=21 rx=3 fill=#ffe2d2 stroke=#7c7c7c sw=1.2
+math x=222.5 y=208 size=14 weight=bold align=middle expr="R_{NK}"
+text font=sans x=167 y=176 size=12.5 weight=bold align=middle text="Neighbor"
+text font=sans x=167 y=192 size=12.5 weight=bold align=middle text="Relation"
+
+# --- Instance relation fusion box (empty) x=303..342 ---
+rect x=303 y=152 w=39 h=21 rx=4 fill=#ffb584 stroke=#505050 sw=1.2
+text font=sans x=272 y=176 size=12.5 weight=bold align=middle text="Instance"
+text font=sans x=272 y=192 size=12.5 weight=bold align=middle text="Relation"
+
+# --- Temporal relation column: R_T boxes x=407..445 ---
+rect x=407 y=122 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+math x=426 y=137 size=14 weight=bold align=middle color=#ffffff expr="R_{T1}"
+rect x=407 y=152 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+math x=426 y=167 size=14 weight=bold align=middle color=#ffffff expr="R_{T2}"
+text font=sans x=426 y=188 size=13 weight=bold align=middle text="..."
+rect x=407 y=194 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+math x=426 y=209 size=14 weight=bold align=middle color=#ffffff expr="R_{TK}"
+text font=sans x=374 y=182 size=12.5 weight=bold align=middle text="Temporal"
+text font=sans x=374 y=203 size=12.5 weight=bold align=middle text="Relation"
+
+# --- horizontal relation chain at y=162.5 ---
+path d="M 139 162.5 L 202 162.5" stroke=#1f2937 sw=1.6 arrow=end
+path d="M 241 162.5 L 302 162.5" stroke=#1f2937 sw=1.6 arrow=end
+path d="M 342 162.5 L 406 162.5" stroke=#1f2937 sw=1.6 arrow=end
+block_arrow x=445 y=154 w=22 h=17 dir=right c0=#8a8a8a c1=#7c7c7c
+
+# --- Support set (right): dashed box x=467..557, y=92..232 ---
+rect x=467 y=92 w=90 h=140 rx=8 fill=none stroke=#7c7c7c sw=1.6 dash=8,5
+text font=sans x=514 y=112 size=13 weight=bold align=middle text="Support set"
+# row 1 (y=131)
+circle cx=482 cy=131 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=482 y=135 size=9.5 align=middle expr="h_{1}"
+rect x=493 y=120 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+math x=512 y=135 size=13 weight=bold align=middle color=#ffffff expr="R_{T1}"
+circle cx=542 cy=131 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=542 y=135 size=9.5 align=middle expr="t_{1}"
+# row 2 (y=162)
+circle cx=482 cy=162 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=482 y=166 size=9.5 align=middle expr="h_{2}"
+rect x=493 y=151 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+math x=512 y=166 size=13 weight=bold align=middle color=#ffffff expr="R_{T2}"
+circle cx=542 cy=162 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=542 y=166 size=9.5 align=middle expr="t_{2}"
+text font=sans x=512 y=188 size=13 weight=bold align=middle text="..."
+# row 3 (y=203)
+circle cx=482 cy=203 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=482 y=207 size=9.5 align=middle expr="h_{K}"
+rect x=493 y=193 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+math x=512 y=208 size=13 weight=bold align=middle color=#ffffff expr="R_{TK}"
+circle cx=542 cy=203 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
+math x=542 y=207 size=9.5 align=middle expr="t_{K}"
+
+# --- Score / G backward path ---
+path d="M 557 162.5 L 581 162.5 L 581 247.5 L 541 247.5" stroke=#1f2937 sw=1.6 arrow=end
+text font=sans x=512 y=253 size=13 weight=bold align=middle text="Score"
+path d="M 490 247.5 L 448 247.5" stroke=#1f2937 sw=1.6 dash=6,4 arrow=end
+rect x=407 y=236 w=39 h=22 rx=4 fill=#6d97c7 stroke=#3a4a5c sw=1.4
+math x=426.5 y=251.5 size=12 weight=bold align=middle color=#ffffff expr="G"
+path d="M 407 247.5 L 335 247.5" stroke=#1f2937 sw=1.6 dash=6,4 arrow=end
+circle cx=321.5 cy=247 r=11 fill=#ffffff stroke=#1f2937 sw=1.4
+path d="M 310 247.5 L 245 247.5" stroke=#1f2937 sw=1.6 dash=6,4 arrow=end
+
+# --- R_Q box and its query set ---
+rect x=203 y=236 w=39 h=21 rx=3 fill=#ffb584 stroke=#7c7c7c sw=1.2
+math x=222.5 y=252 size=14.5 weight=bold align=middle expr="R_{Q}"
+path d="M 222.5 257 L 222.5 271" stroke=#1f2937 sw=1.5 arrow=end
+rect x=177 y=272 w=90 h=60 rx=8 fill=none stroke=#7c7c7c sw=1.6 dash=8,5
+text font=sans x=222.5 y=294 size=13 weight=bold align=middle text="Query set"
+circle cx=196.5 cy=310 r=8.5 fill=#ffffff stroke=#1f2937 sw=1.4
+rect x=207 y=300 w=38 h=21 rx=3 fill=#ffb584 stroke=#7c7c7c sw=1.2
+math x=226 y=315.5 size=13.5 weight=bold align=middle expr="R_{Q}"
+text font=sans x=254 y=317 size=11 weight=bold align=middle text="?"
+path d="M 267 302 L 297 302" stroke=#1f2937 sw=1.6 arrow=end
+text font=sans x=321 y=308 size=11.5 weight=bold align=middle text="Score"
+
+# --- Forward / backward pass legend ---
+path d="M 380 284 L 434 284" stroke=#1f2937 sw=1.6 arrow=end
+text font=sans x=409.5 y=310 size=12.5 weight=bold align=middle text="Forward pass"
+path d="M 483 284 L 537 284" stroke=#1f2937 sw=1.6 dash=6,4 arrow=end
+text font=sans x=512 y=310 size=12.5 weight=bold align=middle text="Backward pass"
+
+text font=sans x=264 y=361 size=15 weight=bold align=middle text="(a) Training framework of FAME"
+
+# --- Vertical dashed divider between (a) and (b)-(d) ---
+path d="M 584.5 24 L 584.5 370" stroke=#2c5b86 sw=2.0 dash=7,5
+
+# ============================================================
+# PANEL (b): Neighbor Relation  (frame x=591..904, y=28..371)
+# ============================================================
+rect x=591 y=28 w=313 h=343 rx=13 fill=#ffffff stroke=#8a8a8a sw=1.3
+
+# --- top peach pair + link into panel (c) ---
+rect x=766 y=61 w=47 h=16 rx=6 fill=#ffe2d2 stroke=#f0c8b0 sw=0.8
+rect x=814 y=61 w=48 h=16 rx=6 fill=#ffe2d2 stroke=#f0c8b0 sw=0.8
+path d="M 789 106 L 789 79" stroke=#1f2937 sw=1.8 arrow=end
+path d="M 814.5 61 L 814.5 46.5 L 932 46.5" stroke=#1f2937 sw=1.8 arrow=end
+
+# --- Tri-Gate Attention (x=708..845, y=106..139) ---
+rect x=708 y=106 w=137 h=33 rx=2 fill=#ffffff stroke=#7c9fd5 sw=1.5
+text font=sans x=777 y=127 size=14 weight=bold align=middle text="Tri-Gate Attention"
+path d="M 630.5 155 L 630.5 122.5 L 707 122.5" stroke=#1f2937 sw=1.8 arrow=end
+
+# --- h1 / t1 node (center y=164.5) ---
+circle cx=630.5 cy=164.5 r=9 fill=#ffffff stroke=#1f2937 sw=1.5
+math x=630.5 y=169 size=10.5 align=middle expr="h_{1}"
+path d="M 640 164.5 L 658 164.5" stroke=#f57b21 sw=2.0 arrow=end
+circle cx=668.5 cy=164.5 r=9 fill=#ffffff stroke=#1f2937 sw=1.5
+math x=668.5 y=169 size=10.5 align=middle expr="t_{1}"
+math x=649 y=180 size=12 align=middle expr="T_{1}"
+# three fan-out arrows into the Background Graph box
+path d="M 624 173 L 604 197" stroke=#1f2937 sw=1.6 arrow=end
+path d="M 630 174 L 624 197" stroke=#1f2937 sw=1.6 arrow=end
+path d="M 637 173 L 653 196" stroke=#1f2937 sw=1.6 arrow=end
+
+# --- Background graph (box x=599..679, y=199..276) ---
+rect x=599 y=199 w=80 h=77 rx=8 fill=#ffffff stroke=#c9c9c9 sw=1.3
+path d="M 641.5 206.7 L 632.8 218.3 M 632.8 218.3 L 614.5 229.7 M 632.8 218.3 L 636.7 232.5 M 614.5 229.7 L 627 240 M 627 240 L 636.7 232.5 M 636.7 232.5 L 648.7 240.8 M 648.7 240.8 L 662 229.7" stroke=#1f2937 sw=1.3
+dot cx=641.5 cy=206.7 r=2.6 fill=#ffffff stroke=#1f2937 sw=1.1
+dot cx=632.8 cy=218.3 r=2.6 fill=#ffffff stroke=#1f2937 sw=1.1
+dot cx=614.5 cy=229.7 r=2.6 fill=#ffffff stroke=#1f2937 sw=1.1
+dot cx=636.7 cy=232.5 r=2.6 fill=#ffffff stroke=#1f2937 sw=1.1
+dot cx=627 cy=240 r=2.6 fill=#ffffff stroke=#1f2937 sw=1.1
+dot cx=648.7 cy=240.8 r=2.6 fill=#ffffff stroke=#1f2937 sw=1.1
+dot cx=662 cy=229.7 r=2.6 fill=#ffffff stroke=#1f2937 sw=1.1
+text font=sans x=638 y=259 size=14.5 align=middle text="Background"
+text font=sans x=638 y=273 size=14.5 align=middle text="Graph"
+
+# --- Column 1 (center x=715.5): purple head, SSM box, pink/blue pair ---
+rect x=695 y=160 w=41 h=17 rx=5 fill=#cdb5cc stroke=#cdb5cc sw=0.8
+path d="M 715.5 196 L 715.5 179" stroke=#1f2937 sw=1.8 arrow=end
+rect x=688 y=196 w=54 h=37 rx=6 fill=#ffffff stroke=#111827 sw=2.0
+text font=sans x=715 y=219 size=15 align=middle text="SSM"
+path d="M 715.5 250 L 715.5 235" stroke=#1f2937 sw=1.8 arrow=end
+rect x=695 y=250 w=20 h=17 rx=4 fill=#ffcbcc stroke=#ffcbcc sw=0.8
+rect x=718 y=250 w=18 h=17 rx=4 fill=#b5d2eb stroke=#b5d2eb sw=0.8
+path d="M 715.5 295 L 715.5 269" stroke=#1f2937 sw=1.5 dash=4,3 arrow=end
+# lateral connector: head 1 -> SSM 2
+path d="M 715.5 160 L 715.5 151.5 L 748.5 151.5 L 748.5 214.5 L 760 214.5" stroke=#1f2937 sw=1.8 arrow=end
+
+# --- Column 2 (center x=789) ---
+rect x=769 y=160 w=41 h=17 rx=5 fill=#cdb5cc stroke=#cdb5cc sw=0.8
+path d="M 789 160 L 789 141" stroke=#1f2937 sw=1.8 arrow=end
+path d="M 789 196 L 789 179" stroke=#1f2937 sw=1.8 arrow=end
+rect x=762 y=196 w=54 h=37 rx=6 fill=#ffffff stroke=#111827 sw=2.0
+text font=sans x=789 y=219 size=15 align=middle text="SSM"
+path d="M 789 250 L 789 235" stroke=#1f2937 sw=1.8 arrow=end
+rect x=769 y=250 w=20 h=17 rx=4 fill=#ffcbcc stroke=#ffcbcc sw=0.8
+rect x=792 y=250 w=18 h=17 rx=4 fill=#b5d2eb stroke=#b5d2eb sw=0.8
+path d="M 789 295 L 789 269" stroke=#1f2937 sw=1.5 dash=4,3 arrow=end
+# dashed repeat bracket between SSM 2 and SSM 3
+path d="M 800 151.5 L 811 151.5" stroke=#1f2937 sw=1.5 dash=4,3
+path d="M 823.5 164 L 823.5 213" stroke=#1f2937 sw=1.5 dash=5,5
+path d="M 800 196.5 L 815 196.5" stroke=#1f2937 sw=1.5 dash=4,3
+path d="M 828 214.5 L 840 214.5" stroke=#1f2937 sw=1.6 arrow=end
+
+# --- Column 3 (center x=862.5) ---
+rect x=848 y=160 w=41 h=17 rx=5 fill=#cdb5cc stroke=#cdb5cc sw=0.8
+path d="M 862.5 196 L 862.5 179" stroke=#1f2937 sw=1.8 arrow=end
+rect x=841 y=196 w=54 h=37 rx=6 fill=#ffffff stroke=#111827 sw=2.0
+text font=sans x=868 y=219 size=15 align=middle text="SSM"
+path d="M 862.5 250 L 862.5 235" stroke=#1f2937 sw=1.8 arrow=end
+rect x=842 y=250 w=20 h=17 rx=4 fill=#ffcbcc stroke=#ffcbcc sw=0.8
+rect x=865 y=250 w=18 h=17 rx=4 fill=#b5d2eb stroke=#b5d2eb sw=0.8
+path d="M 862.5 295 L 862.5 269" stroke=#1f2937 sw=1.5 dash=4,3 arrow=end
+# lateral connector: head 3 -> right edge -> Tri-Gate right
+path d="M 888 167 L 898.5 167 L 898.5 122.5 L 847 122.5" stroke=#1f2937 sw=1.8 arrow=end
+
+# --- Time axis (green bar y=297..302, x=682..884, arrow head tip x=886) ---
+text font=sans x=662.5 y=303 size=13.5 weight=bold align=middle text="Time"
+rect x=682 y=297 w=184 h=5.5 rx=1 fill=#a2c68b stroke=#3a3a3a sw=1.0
+path d="M 864 292 L 886 299.7 L 864 307 Z" fill=#a2c68b stroke=#3a3a3a sw=1.0
+path d="M 804 289 L 804 296" stroke=#f57b21 sw=2.2
+text font=sans x=747 y=293 size=11 align=middle text="..."
+text font=sans x=824 y=293 size=11 align=middle text="..."
+
+# event dots under the axis (y=313)
+circle cx=708 cy=313 r=4 fill=#ffcbcc stroke=#1f2937 sw=1.2
+path d="M 712.5 313 L 718.5 313" stroke=#1f2937 sw=1.4 arrow=end
+circle cx=723.5 cy=313 r=4 fill=#ffffff stroke=#1f2937 sw=1.2
+circle cx=775 cy=313 r=4 fill=#ffcbcc stroke=#1f2937 sw=1.2
+path d="M 779.5 313 L 785 313" stroke=#1f2937 sw=1.4 arrow=end
+circle cx=789.5 cy=313 r=4 fill=#ffffff stroke=#1f2937 sw=1.2
+circle cx=803.5 cy=313 r=4 fill=#ffffff stroke=#1f2937 sw=1.2
+path d="M 807.5 313 L 813 313" stroke=#f57b21 sw=1.5 arrow=end
+circle cx=818 cy=313 r=4 fill=#ffffff stroke=#1f2937 sw=1.2
+circle cx=855 cy=313 r=4 fill=#ffcbcc stroke=#1f2937 sw=1.2
+path d="M 859.5 313 L 865 313" stroke=#1f2937 sw=1.4 arrow=end
+circle cx=869.5 cy=313 r=4 fill=#ffffff stroke=#1f2937 sw=1.2
+
+text font=sans x=766 y=361 size=15.5 weight=bold align=middle text="(b) Neighbor Relation"
+
+# ============================================================
+# PANEL (c): Instance Relation  (frame x=908..1096, y=28..197)
+# ============================================================
+rect x=908 y=28 w=188 h=169 rx=13 fill=#ffffff stroke=#8a8a8a sw=1.3
+
+# --- Row 1 (y=36..57) ---
+rect x=933 y=36 w=36 h=21 rx=3 fill=#f1ddcf stroke=#9a978f sw=1.1
+math x=951 y=51 size=15 weight=bold align=middle expr="R_{N1}"
+rect x=969 y=36 w=11 h=21 rx=2 fill=#a2c68b stroke=#96ad87 sw=0.8
+text font=sans x=998.5 y=50 size=20 align=middle text="SSM"
+path d="M 1018 46.5 L 1027 46.5" stroke=#1f2937 sw=1.5 arrow=end
+rect x=1028 y=36 w=38 h=21 rx=3 fill=#ffb584 stroke=#525556 sw=1.2
+path d="M 1066 46.5 L 1076.5 46.5 L 1076.5 63.5 L 915.5 63.5 L 915.5 81.5 L 931 81.5" stroke=#1f2937 sw=1.4 arrow=end
+
+# --- Row 2 (y=71..92) ---
+rect x=933 y=71 w=36 h=21 rx=3 fill=#f1ddcf stroke=#9a978f sw=1.1
+math x=951 y=86 size=15 weight=bold align=middle expr="R_{N2}"
+rect x=969 y=71 w=11 h=21 rx=2 fill=#a2c68b stroke=#96ad87 sw=0.8
+text font=sans x=998.5 y=85 size=20 align=middle text="SSM"
+path d="M 1018 81.5 L 1027 81.5" stroke=#1f2937 sw=1.5 arrow=end
+rect x=1028 y=71 w=38 h=21 rx=3 fill=#ffb584 stroke=#525556 sw=1.2
+path d="M 1066 81.5 L 1076.5 81.5 L 1076.5 102.5 L 915.5 102.5 L 915.5 123 L 931 123" stroke=#1f2937 sw=1.4 arrow=end
+
+# --- Row 3 (y=112..133) ---
+rect x=933 y=112 w=36 h=21 rx=3 fill=#f1ddcf stroke=#9a978f sw=1.1
+math x=951 y=127 size=15 weight=bold align=middle expr="R_{NK}"
+rect x=969 y=112 w=11 h=21 rx=2 fill=#a2c68b stroke=#96ad87 sw=0.8
+text font=sans x=998.5 y=126 size=20 align=middle text="SSM"
+path d="M 1018 122.5 L 1027 122.5" stroke=#1f2937 sw=1.5 arrow=end
+rect x=1028 y=112 w=38 h=21 rx=3 fill=#ffb584 stroke=#525556 sw=1.2
+math x=1047 y=127 size=15 weight=bold align=middle expr="R_{S}"
+
+text font=sans x=1002 y=177 size=16 weight=bold align=middle text="(c) Instance Relation"
+
+# ============================================================
+# PANEL (d): Temporal Relation  (frame x=908..1096, y=202..372)
+# ============================================================
+rect x=908 y=202 w=188 h=170 rx=13 fill=#ffffff stroke=#8a8a8a sw=1.3
+
+# --- wave box (x=916..986, y=224..263) with 3-cycle sine: amplitude 9px, period 16px ---
+wave x=916 y=224 w=70 h=39 rx=8 pad=11 cycles=3 amp_px=9 color=#4a752f wave_sw=1.8 fill=#ffffff stroke=#8c8c8c sw=1.3
+
+# --- Delta-T thick green arrow (x=948..958, y=264..296) ---
+block_arrow x=948 y=264 w=10 h=33 dir=up c0=#4a752f c1=#4a752f
+math x=940 y=289 size=11.5 align=middle expr="\Delta T"
+
+# --- wave -> tensor stack arrow ---
+path d="M 987 243.5 L 1021 243.5" stroke=#1f2937 sw=1.6 arrow=end
+
+# --- Green tensor stack: front block at bottom-left, later blocks recede to the top-right ---
+stack x=1024 y=239 dx=6 dy=4.5 dir=up-right front=first
+  rect w=35 h=19 rx=4 fill=#4a752f stroke=#7c7b7a sw=1.1
+  rect w=35 h=18 rx=4 fill=#4a752f stroke=#7c7b7a sw=1.1
+  rect w=35 h=19 rx=4 fill=#4a752f stroke=#7c7b7a sw=1.1
+end
+
+# --- return line from R_S (panel c) down to R_TK, with the stack tapping into it ---
+path d="M 1066 122.5 L 1086.5 122.5 L 1086.5 296.5 L 1065 296.5" stroke=#1f2937 sw=1.6 arrow=end
+path d="M 1071 239.5 L 1086.5 239.5" stroke=#1f2937 sw=1.5
+
+# --- Orange temporal relation stack: R_T1 (front, bottom-left) -> R_T2 -> R_TK (back, top-right) ---
+stack x=985 y=305 dx=22 dy=-13 dir=up-right front=first
+  rect w=35 h=18 rx=4 fill=#f57922 stroke=#7c7c7c sw=1.2
+  rect w=35 h=18 rx=4 fill=#f57922 stroke=#7c7c7c sw=1.2
+  rect w=35 h=18 rx=4 fill=#f57922 stroke=#7c7c7c sw=1.2
+end
+math x=1046.5 y=293 size=12.5 align=middle color=#ffffff expr="R_{TK}"
+math x=1024.5 y=306 size=12.5 align=middle color=#ffffff expr="R_{T2}"
+math x=1002.5 y=319 size=12.5 align=middle color=#ffffff expr="R_{T1}"
+
+text font=sans x=1005 y=361 size=15.5 weight=bold align=middle text="(d) Temporal Relation"

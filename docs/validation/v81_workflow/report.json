@@ -1,0 +1,109 @@
+{
+  "scope": "Local integration tests; no public-gallery production qualification",
+  "pass": true,
+  "cases": {
+    "design_math": {
+      "modules": 6,
+      "flows": 5,
+      "formulas": 3,
+      "unsupported_macro_rejected": true,
+      "pass": true
+    },
+    "svg_import": {
+      "ssim": 1.0,
+      "mae": 0.0,
+      "independent_synthetic_fixture": true,
+      "unsafe_or_unsupported_rejections": 4,
+      "pass": true
+    },
+    "pptx_design": {
+      "native_geometry": 17,
+      "native_equations": 0,
+      "native_text": 21,
+      "raster_objects": 0,
+      "package_media_files": 0,
+      "pixel_parity_gate": "strict",
+      "ssim": 0.987233830668646,
+      "mae": 0.006095223675925499,
+      "renderer": "LibreOffice",
+      "pass": true
+    },
+    "pptx_math": {
+      "native_geometry": 1,
+      "native_equations": 3,
+      "native_text": 1,
+      "raster_objects": 0,
+      "package_media_files": 0,
+      "pixel_parity_gate": "relaxed_equation_engines",
+      "ssim": 0.8331443341436241,
+      "mae": 0.02969468954248366,
+      "renderer": "LibreOffice",
+      "pass": true
+    },
+    "pptx_research": {
+      "native_geometry": 55,
+      "native_equations": 0,
+      "native_text": 17,
+      "raster_objects": 0,
+      "package_media_files": 0,
+      "pixel_parity_gate": "strict",
+      "ssim": 0.9969246913431812,
+      "mae": 0.0019298437055981813,
+      "renderer": "LibreOffice",
+      "pass": true
+    },
+    "pptx_gradient": {
+      "native_linear": true,
+      "unsupported_diagonal_rejected_without_overwrite": true,
+      "pass": true
+    },
+    "refinement": {
+      "source": "existing independent zrLLM crop, not part of frozen 18-case set",
+      "accepted_before": {
+        "ssim": 0.7659943103790283,
+        "mae": 0.04659459367394447,
+        "foreground_iou": 0.828729895853016
+      },
+      "accepted_after": {
+        "ssim": 0.7698187828063965,
+        "mae": 0.045889437198638916,
+        "foreground_iou": 0.8328459168638657
+      },
+      "adverse_patch_rejected": true,
+      "stale_patch_rejected": true,
+      "pass": true
+    },
+    "boolean": {
+      "operations": 5,
+      "open_path_rejected": true,
+      "pass": true
+    },
+    "auto_position": {
+      "synthetic": true,
+      "before": {
+        "ssim": 0.9696229100227356,
+        "mae": 0.008946622721850872,
+        "foreground_iou": 0.8779622534411806
+      },
+      "after": {
+        "ssim": 1.0,
+        "mae": 0.0,
+        "foreground_iou": 1.0
+      },
+      "pass": true
+    },
+    "local_workbench": {
+      "origin_and_token_rejected": true,
+      "format_path_rejected": true,
+      "math_api": true,
+      "svg_import_api": true,
+      "pdf_import_export_api": true,
+      "pptx_api": true,
+      "refine_api": true,
+      "standalone_browser_plan_math": true,
+      "live_browser": "passed",
+      "pass": true,
+      "scope": "HTTP API and standalone UI passed; live browser integration required for full qualification"
+    }
+  }
+}

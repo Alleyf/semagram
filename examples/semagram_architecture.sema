@@ -1,0 +1,150 @@
+canvas w=1060 h=700 bg=#ffffff font=arial
+
+# ===== Title =====
+text x=24 y=34 size=20 weight=bold color=#18181b text="Semagram 8.1 — 双路径矢量引擎架构"
+text x=24 y=56 size=11.5 color=#52525b text="Scene JSON 主路径 · 旧版 DSL 兼容路径 · 同源多格式导出 · Fail-Closed 发布门禁"
+
+# Compact legend
+circle cx=712 cy=40 r=4.5 fill=#1d4ed8 stroke=#1d4ed8 sw=0.8
+text x=722 y=44 size=11 color=#475569 text="Scene 路径"
+circle cx=820 cy=40 r=4.5 fill=#7c3aed stroke=#6d28d9 sw=0.8
+text x=830 y=44 size=11 color=#475569 text="旧 DSL 路径"
+circle cx=930 cy=40 r=4.5 fill=#16a34a stroke=#15803d sw=0.8
+text x=940 y=44 size=11 color=#475569 text="工作台与门禁"
+
+# =====================================================================
+# STAGE 1: AUTHORING & INPUTS (x=24..252)
+# =====================================================================
+zone x=24 y=76 w=228 h=352 rx=12 fill=#fafafa stroke=#cbd5e1 dash=6,4
+rect x=24 y=76 w=228 h=26 rx=8 fill=#18181b stroke=#18181b
+text x=138 y=94 align=middle size=12 weight=bold color=#ffffff text="1. 输入与创作层"
+
+rect id=s1_scene x=38 y=114 w=200 h=94 rx=8 fill=#ffffff stroke=#334155 sw=1.1
+icon kind=graph x=218 y=116 size=18 color=#2563eb
+text x=50 y=134 size=11.5 weight=bold color=#18181b text="Scene JSON (.scene.json)"
+text x=50 y=154 size=11 color=#475569 text="分组 · 组件实例 · 仿射变换"
+text x=50 y=172 size=11 color=#475569 text="裁剪 · 渐变 · 图案填充"
+text x=50 y=190 size=11 color=#475569 text="局部坐标系约束与命名端口"
+
+rect id=s1_dsl x=38 y=216 w=200 h=94 rx=8 fill=#ffffff stroke=#334155 sw=1.1
+icon kind=gear x=218 y=218 size=18 color=#2563eb
+text x=50 y=236 size=11.5 weight=bold color=#18181b text="旧版 DSL (.sema)"
+text x=50 y=256 size=11 color=#475569 text="row/col/grid/stack/dag"
+text x=50 y=274 size=11 color=#475569 text="def/use 宏 · 相对锚点"
+text x=50 y=292 size=11 color=#475569 text="33 类正交图元 · 6 套主题"
+
+rect id=s1_import x=38 y=318 w=200 h=94 rx=8 fill=#eff6ff stroke=#2563eb sw=1.1
+icon kind=database x=218 y=320 size=18 color=#2563eb
+text x=50 y=338 size=11.5 weight=bold color=#1e3a8a text="外部资产导入"
+text x=50 y=358 size=11 color=#475569 text="SVG / PDF / PPTX(DrawingML)"
+text x=50 y=376 size=11 color=#475569 text="真实 CSV · JSON 数据绑定"
+text x=50 y=394 size=11 color=#475569 text="导入即生成可编辑 Scene"
+
+block_arrow x=254 y=250 w=16 h=14 dir=right c0=#e2e8f0 c1=#94a3b8 stroke=#64748b sw=0.9
+
+# =====================================================================
+# STAGE 2: DUAL COMPILERS (x=272..662)
+# =====================================================================
+zone x=272 y=76 w=390 h=352 rx=12 fill=#eff6ff stroke=#93c5fd dash=6,4
+rect x=272 y=76 w=390 h=26 rx=8 fill=#1d4ed8 stroke=#1d4ed8
+text x=467 y=94 align=middle size=12 weight=bold color=#ffffff text="2. 双编译内核"
+
+rect id=s2_scene x=286 y=114 w=362 h=88 rx=8 fill=#ffffff stroke=#2563eb sw=1.1
+icon kind=cpu x=616 y=116 size=18 color=#2563eb
+text x=298 y=134 size=11.5 weight=bold color=#1e3a8a text="2A. Scene 编译器 · src/core/scene.mjs"
+text x=298 y=154 size=11 color=#475569 text="类型化参数化组件 · 组与实例 · 兄弟锚点约束"
+text x=298 y=172 size=11 color=#475569 text="渐变与图案 · 组透明度 · 字形坐标 · 资源预算"
+# Mini group / instance thumbnail
+rect x=548 y=126 w=76 h=52 rx=6 fill=#f8fafc stroke=#7c3aed sw=1.0 dash=4,3
+rect x=556 y=134 w=30 h=36 rx=3 fill=#ede9fe stroke=#7c3aed sw=0.8
+rect x=590 y=134 w=26 h=36 rx=3 fill=#ddd6fe stroke=#7c3aed sw=0.8
+
+rect id=s2_route x=286 y=210 w=362 h=88 rx=8 fill=#ffffff stroke=#2563eb sw=1.1
+icon kind=graph x=616 y=212 size=18 color=#2563eb
+text x=298 y=230 size=11.5 weight=bold color=#1e3a8a text="2B. 正交路由 · 端口与障碍物"
+text x=298 y=250 size=11 color=#475569 text="Dijkstra 最短路 + 弯折代价 · 命名端口"
+text x=298 y=268 size=11 color=#475569 text="路由失败返回结构化诊断，绝不静默直线降级"
+# Mini orthogonal routing around an obstacle
+rect x=556 y=228 w=36 h=30 rx=3 fill=#fee2e2 stroke=#dc2626 sw=1.0
+path d="M 534,243 L 546,243 L 546,216 L 618,216 L 618,243 L 632,243" stroke=#2563eb sw=1.4 arrow=end
+
+rect id=s2_legacy x=286 y=306 w=362 h=60 rx=8 fill=#ffffff stroke=#7c3aed sw=1.1
+icon kind=gear x=616 y=308 size=18 color=#7c3aed
+text x=298 y=326 size=11.5 weight=bold color=#5b21b6 text="2C. 旧版 DSL 引擎 · src/core/engine.js"
+text x=298 y=346 size=11 color=#475569 text="声明式自动排版 · 相对锚点求解 · 出版级静态 Lint"
+
+rect id=s2_diag x=286 y=374 w=362 h=38 rx=8 fill=#f0fdf4 stroke=#16a34a sw=1.1
+icon kind=check x=616 y=376 size=16 color=#16a34a
+text x=467 y=398 align=middle size=11 weight=bold color=#166534 text="2D. 结构化诊断 · severity / code / id / message"
+
+block_arrow x=664 y=250 w=16 h=14 dir=right c0=#dbeafe c1=#60a5fa stroke=#2563eb sw=0.9
+
+# =====================================================================
+# STAGE 3: RENDER & EXPORT (x=682..1036)
+# =====================================================================
+zone x=682 y=76 w=354 h=352 rx=12 fill=#f8fafc stroke=#cbd5e1 dash=6,4
+rect x=682 y=76 w=354 h=26 rx=8 fill=#334155 stroke=#334155
+text x=859 y=94 align=middle size=12 weight=bold color=#ffffff text="3. 同源渲染与导出"
+
+rect id=s3_svg x=696 y=114 w=326 h=80 rx=8 fill=#ffffff stroke=#0284c7 sw=1.2
+icon kind=doc_search x=992 y=116 size=18 color=#0284c7
+text x=708 y=134 size=11.5 weight=bold color=#0369a1 text="3A. SVG 矢量渲染"
+text x=708 y=154 size=11 color=#475569 text="Node 零依赖渲染 · 纯矢量路径"
+text x=708 y=172 size=11 color=#475569 text="统计图元 · 离线公式排版"
+bars x=886 y=122 w=88 h=58 values=32,58,76,94 colors=#94a3b8,#60a5fa,#34d399,#2563eb
+
+rect id=s3_pptx x=696 y=202 w=326 h=102 rx=8 fill=#faf5ff stroke=#7c3aed sw=1.2
+icon kind=shield x=992 y=204 size=18 color=#7c3aed
+text x=708 y=222 size=11.5 weight=bold color=#6d28d9 text="3B. 原生 OOXML PPTX"
+text x=708 y=242 size=11 color=#475569 text="完整 master/layout/theme 包"
+text x=708 y=260 size=11 color=#475569 text="公式导出为原生 OMML 公式"
+text x=708 y=278 size=11 color=#475569 text="文本框 wrap=none · 中文宋体"
+rect x=886 y=234 w=92 h=42 rx=4 fill=#ffffff stroke=#a78bfa sw=0.9
+rect x=894 y=241 w=92 h=42 rx=4 fill=#ede9fe stroke=#7c3aed sw=1.0
+text x=934 y=258 align=middle size=11 weight=bold color=#5b21b6 text="slide1.xml"
+text x=934 y=273 align=middle size=11 color=#6d28d9 text="p:sp · p:cxnSp"
+
+rect id=s3_pdf x=696 y=312 w=326 h=60 rx=8 fill=#ffffff stroke=#0284c7 sw=1.2
+icon kind=scroll x=992 y=314 size=18 color=#0284c7
+text x=708 y=332 size=11.5 weight=bold color=#0369a1 text="3C. PDF / PNG"
+text x=708 y=352 size=11 color=#475569 text="经 Inkscape 同源导出 · 像素一致性校验"
+curve x=886 y=318 w=92 h=44 values=15,42,36,74,88 stroke=#0284c7 sw=1.8
+
+# =====================================================================
+# STAGE 4: WORKBENCH, LOCAL SERVICE & RELEASE GATE (x=24..1036)
+# =====================================================================
+zone x=24 y=444 w=1012 h=232 rx=12 fill=#f0fdf4 stroke=#86efac dash=6,4
+rect x=24 y=444 w=1012 h=26 rx=8 fill=#15803d stroke=#15803d
+text x=530 y=462 align=middle size=12 weight=bold color=#ffffff text="4. 工作台 · 本地服务 · 发布门禁"
+
+rect id=s4_studio x=38 y=480 w=234 h=110 rx=8 fill=#ffffff stroke=#16a34a sw=1.1
+icon kind=cpu x=242 y=482 size=18 color=#16a34a
+text x=50 y=500 size=11.5 weight=bold color=#166534 text="4A. Scene Studio 工作台"
+text x=50 y=520 size=11 color=#475569 text="参考图与绘制图并排 / 叠加 / 差异"
+text x=50 y=538 size=11 color=#475569 text="图层高亮 · 拖拽微调 · 撤销重做"
+text x=50 y=556 size=11 color=#475569 text="几何边界检查 · 仅矢量模式"
+
+rect id=s4_server x=288 y=480 w=234 h=110 rx=8 fill=#ffffff stroke=#16a34a sw=1.1
+icon kind=lock x=492 y=482 size=18 color=#16a34a
+text x=300 y=500 size=11.5 weight=bold color=#166534 text="4B. 本地服务"
+text x=300 y=520 size=11 color=#475569 text="studio_server.py · 固定本地端口"
+text x=300 y=538 size=11 color=#475569 text="同源令牌 + CSP + 固定端点"
+text x=300 y=556 size=11 color=#475569 text="不联网 · 不做远程服务"
+
+rect id=s4_skill x=538 y=480 w=234 h=110 rx=8 fill=#ffffff stroke=#16a34a sw=1.1
+icon kind=checklist x=742 y=482 size=18 color=#16a34a
+text x=550 y=500 size=11.5 weight=bold color=#166534 text="4C. semagram-figure Skill"
+text x=550 y=520 size=11 color=#475569 text="compile → review → pptx-audit"
+text x=550 y=538 size=11 color=#475569 text="→ verify 一键全流程"
+text x=550 y=556 size=11 color=#475569 text="参考图 diff + hotspot 复核"
+
+rect id=s4_gate x=788 y=480 w=234 h=110 rx=8 fill=#f0fdf4 stroke=#16a34a sw=1.2
+icon kind=scale x=992 y=482 size=18 color=#15803d
+text x=800 y=500 size=11.5 weight=bold color=#166534 text="4D. release:gate 门禁"
+text x=800 y=520 size=11 color=#475569 text="12 项工程命令 fail-closed"
+text x=800 y=538 size=11 color=#475569 text="像素门槛 + 独立人工语义复核"
+text x=800 y=556 size=11 color=#15803d text="未通过即拒绝发布"
+
+# Bottom feedback loop (dashed): gate -> workbench -> authoring
+path d="M 905,592 L 905,652 L 138,652 L 138,592" stroke=#16a34a sw=1.2 dash=5,4 arrow=end
+text x=521 y=644 align=middle size=11 color=#166534 text="回归闭环：失败即阻断，不放水"

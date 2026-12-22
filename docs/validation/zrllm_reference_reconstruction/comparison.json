@@ -1,0 +1,23 @@
+{
+  "reference": "zrllm_paper_ref.png",
+  "candidate": "zrllm_reference_reconstruction.svg",
+  "reference_crop": [
+    25,
+    24,
+    1107,
+    352
+  ],
+  "reference_size": [
+    1082,
+    328
+  ],
+  "candidate_native_size": [
+    1082,
+    328
+  ],
+  "fit": "contain, white padding, centered; no registration",
+  "mae": 0.04656147815963318,
+  "ssim": 0.7653595561053388,
+  "foreground_iou_threshold_0.92": 0.827037662857397,
+  "limitations": "Pixel comparison only, dependent on font/rendering and framing. Not a semantic or editability metric."
+}

@@ -1,0 +1,227 @@
+# Semagram 8.1 — Reference-guided design test A
+# Input : .venv/F01.pdf (Agent Planning with World Knowledge Model, NeurIPS 2024)
+# Ref   : benchmark/originals/F01.jpg (given reference; 814x336)
+# Brief : output/paper_figure_test/brief_F01.json
+# Layout: two rounded panels (a) trial-and-error vs (b) WKM-guided planning, tree paths, iconography, legend
+canvas w=814 h=336 bg=#ffffff font=arial
+
+def robot ox=0 oy=0
+  path d="M ${ox+32} ${oy+1} L ${ox+32} ${oy+11}" stroke=#9a3412 sw=2
+  circle cx=${ox+32} cy=${oy+2} r=3.5 fill=#fb923c stroke=#9a3412 sw=1
+  rect x=${ox+12} y=${oy+11} w=40 h=26 rx=8 fill=#fb7c16 stroke=#9a3412 sw=1.4
+  circle cx=${ox+24} cy=${oy+23} r=8 fill=#ffffff stroke=#111827 sw=1.2
+  circle cx=${ox+42} cy=${oy+23} r=8 fill=#ffffff stroke=#111827 sw=1.2
+  circle cx=${ox+25} cy=${oy+24} r=3 fill=#111827
+  circle cx=${ox+43} cy=${oy+24} r=3 fill=#111827
+  rect x=${ox+10} y=${oy+37} w=44 h=24 rx=4 fill=#fb7c16 stroke=#9a3412 sw=1.4
+  rect x=${ox+24} y=${oy+42} w=16 h=13 rx=2 fill=#7c2d12
+  path d="M ${ox+10} ${oy+43} L ${ox+2} ${oy+53}" stroke=#f97316 sw=3
+  circle cx=${ox+1} cy=${oy+55} r=4 fill=#fb923c stroke=#9a3412 sw=1
+  path d="M ${ox+54} ${oy+43} L ${ox+62} ${oy+53}" stroke=#f97316 sw=3
+  circle cx=${ox+63} cy=${oy+55} r=4 fill=#fb923c stroke=#9a3412 sw=1
+  rect x=${ox+6} y=${oy+59} w=52 h=11 rx=5.5 fill=#9ca3af stroke=#374151 sw=1.2
+  circle cx=${ox+18} cy=${oy+64.5} r=4.5 fill=#e5e7eb stroke=#374151 sw=1.2
+  circle cx=${ox+46} cy=${oy+64.5} r=4.5 fill=#e5e7eb stroke=#374151 sw=1.2
+
+# ===== Panels =====
+rect x=12 y=58 w=331 h=267 rx=9 fill=#fffed8 stroke=#111111 sw=2
+rect x=356 y=58 w=445 h=267 rx=9 fill=#d5ecfe stroke=#111111 sw=2
+
+# ===== Shared robot icons + labels =====
+use robot id=robot_a ox=150 oy=6
+text font=sans x=221 y=38 size=13 weight=bold align=start text="agent model"
+use robot id=robot_b ox=606 oy=6
+text font=sans x=680 y=38 size=13 weight=bold align=start text="agent model"
+
+# ===== Panel (a): trial-and-error tree =====
+# legend
+path d="M 24 76 L 46 76" stroke=#dc2626 sw=2.2 arrow=end
+rect x=50 y=68 w=88 h=17 rx=2 fill=#ffffff stroke=#dc2626 sw=1.4
+text font=sans x=94 y=80 size=11.5 weight=bold align=middle color=#b91c1c text="trial-and-error"
+path d="M 24 96 L 46 96" stroke=#16a34a sw=2.2 arrow=end
+rect x=50 y=88 w=88 h=17 rx=2 fill=#ffffff stroke=#16a34a sw=1.4
+text font=sans x=94 y=100 size=11.5 weight=bold align=middle color=#15803d text="correct path"
+
+# faded (alternative) branches
+path d="M 181 108 L 205 186" stroke=#f4a3b4 sw=1.8 dash=5,4 arrow=end
+path d="M 114 137 L 90 247" stroke=#f4a3b4 sw=1.8 dash=5,4 arrow=end
+path d="M 213 205 L 259 247" stroke=#f4a3b4 sw=1.8 dash=5,4 arrow=end
+
+# tree edges
+path d="M 164 104 L 123 121" stroke=#16a34a sw=2.6 arrow=end
+path d="M 187 106 L 230 121" stroke=#dc2626 sw=2.6 arrow=end
+path d="M 188 100 L 228 113" stroke=#111827 sw=2.0 arrow=end
+text font=sans x=235 y=102 size=11.5 weight=bold align=start text="first step"
+
+path d="M 104 136 L 77 181" stroke=#dc2626 sw=2.4 arrow=end
+path d="M 120 136 L 142 177" stroke=#16a34a sw=2.4 arrow=end
+path d="M 252 136 L 280 181" stroke=#dc2626 sw=2.4 arrow=end
+path d="M 232 136 L 212 188" stroke=#9ca3af sw=2.0
+path d="M 63 201 L 48 246" stroke=#9ca3af sw=2.0
+path d="M 74 202 L 85 249" stroke=#dc2626 sw=2.4 arrow=end
+path d="M 143 197 L 132 249" stroke=#dc2626 sw=2.4 arrow=end
+path d="M 155 196 L 165 251" stroke=#86efac sw=2.0
+path d="M 281 202 L 270 249" stroke=#dc2626 sw=2.4 arrow=end
+path d="M 293 201 L 304 251" stroke=#9ca3af sw=2.0
+
+# tree nodes
+circle id=a_root cx=175 cy=98 r=11 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=112 cy=128 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=242 cy=127 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=70 cy=192 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=148 cy=187 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=285 cy=192 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=207 cy=197 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=44 cy=256 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=130 cy=260 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=167 cy=261 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=308 cy=261 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=88 cy=260 r=11 fill=#f9a8d4 stroke=#be185d sw=1.8
+text font=sans x=88 y=263 size=5.4 weight=bold align=middle color=#7f1d1d text="ILLEGAL"
+circle cx=267 cy=260 r=11 fill=#f9a8d4 stroke=#be185d sw=1.8
+text font=sans x=267 y=263 size=5.4 weight=bold align=middle color=#7f1d1d text="ILLEGAL"
+
+# leaf legs
+path d="M 40 265 L 32 279 M 48 265 L 56 279" stroke=#9ca3af sw=1.6
+path d="M 126 269 L 118 283 M 134 269 L 142 283" stroke=#9ca3af sw=1.6
+path d="M 163 270 L 155 284 M 171 270 L 179 284" stroke=#9ca3af sw=1.6
+path d="M 304 270 L 296 284 M 312 270 L 320 284" stroke=#9ca3af sw=1.6
+
+# failure marker + labels
+circle cx=112 cy=300 r=11 fill=#dc2626
+path d="M 106 294 L 118 306 M 118 294 L 106 306" stroke=#ffffff sw=2.4
+text font=sans x=262 y=293 size=11.5 weight=bold align=middle color=#111827 text="hallucinatory"
+text font=sans x=262 y=306 size=11.5 weight=bold align=middle color=#111827 text="action"
+text font=sans x=320 y=313 size=13 weight=bold align=middle text="(a)"
+
+# ===== Panel (b): WKM-guided planning =====
+# correct-path legend
+path d="M 678 78 L 704 78" stroke=#16a34a sw=2.2 arrow=end
+rect x=710 y=69 w=72 h=19 rx=2 fill=#ffffff stroke=#16a34a sw=1.4
+text font=sans x=746 y=82 size=11.5 weight=bold align=middle color=#15803d text="correct path"
+
+# GUIDE book icon
+rect x=393 y=70 w=27 h=38 rx=3 fill=#1d4ed8 stroke=#1e3a8a sw=1.2
+circle cx=401 cy=82 r=4 fill=#ffffff
+circle cx=412 cy=82 r=4 fill=#ffffff
+text font=sans x=406 y=93 size=4.6 weight=bold align=middle color=#ffffff text="GUIDE"
+rect x=399 y=104 w=15 h=4 rx=1 fill=#facc15
+text font=sans x=438 y=99 size=12 weight=bold align=start color=#9d174d text="task knowledge"
+
+# world knowledge graph
+path d="M 382 150 L 398 143 L 410 152 L 422 143 L 434 153 L 388 166 L 403 160 L 416 169 L 429 163 L 440 171 L 393 178 L 407 181 L 423 184 L 435 180 L 415 151 L 398 143 L 388 166 L 403 160 L 416 169 L 429 163 L 434 153 L 422 143 L 407 181 L 423 184" stroke=#374151 sw=1.1 fill=none
+circle cx=382 cy=150 r=4.5 fill=#f87171 stroke=#7f1d1d sw=0.9
+circle cx=398 cy=143 r=4.5 fill=#fbbf24 stroke=#92400e sw=0.9
+circle cx=410 cy=152 r=4.5 fill=#60a5fa stroke=#1e3a8a sw=0.9
+circle cx=422 cy=143 r=4.5 fill=#f87171 stroke=#7f1d1d sw=0.9
+circle cx=434 cy=153 r=4.5 fill=#c084fc stroke=#6b21a8 sw=0.9
+circle cx=388 cy=166 r=4.5 fill=#60a5fa stroke=#1e3a8a sw=0.9
+circle cx=403 cy=160 r=4.5 fill=#fbbf24 stroke=#92400e sw=0.9
+circle cx=416 cy=169 r=4.5 fill=#f87171 stroke=#7f1d1d sw=0.9
+circle cx=429 cy=163 r=4.5 fill=#60a5fa stroke=#1e3a8a sw=0.9
+circle cx=440 cy=171 r=4.5 fill=#fbbf24 stroke=#92400e sw=0.9
+circle cx=393 cy=178 r=4.5 fill=#c084fc stroke=#6b21a8 sw=0.9
+circle cx=407 cy=181 r=4.5 fill=#f87171 stroke=#7f1d1d sw=0.9
+circle cx=423 cy=184 r=4.5 fill=#60a5fa stroke=#1e3a8a sw=0.9
+circle cx=435 cy=180 r=4.5 fill=#fbbf24 stroke=#92400e sw=0.9
+text font=sans x=407 y=211 size=12 weight=bold align=middle text="world knowledge"
+text font=sans x=407 y=224 size=12 weight=bold align=middle text="model"
+
+# state knowledge graph
+path d="M 474 177 L 484 170 L 494 176 L 503 169 L 510 181 L 486 188 L 498 190 L 507 193 L 494 176 L 484 170" stroke=#374151 sw=1.1 fill=none
+circle cx=474 cy=177 r=4 fill=#f87171 stroke=#7f1d1d sw=0.9
+circle cx=484 cy=170 r=4 fill=#60a5fa stroke=#1e3a8a sw=0.9
+circle cx=494 cy=176 r=4 fill=#fbbf24 stroke=#92400e sw=0.9
+circle cx=503 cy=169 r=4 fill=#c084fc stroke=#6b21a8 sw=0.9
+circle cx=510 cy=181 r=4 fill=#60a5fa stroke=#1e3a8a sw=0.9
+circle cx=486 cy=188 r=4 fill=#fbbf24 stroke=#92400e sw=0.9
+circle cx=498 cy=190 r=4 fill=#f87171 stroke=#7f1d1d sw=0.9
+circle cx=507 cy=193 r=4 fill=#c084fc stroke=#6b21a8 sw=0.9
+text font=sans x=490 y=147 size=11 weight=bold align=middle color=#9d174d text="state"
+text font=sans x=490 y=160 size=11 weight=bold align=middle color=#9d174d text="knowledge"
+
+# knowledge flow arrows (purple)
+path d="M 505 86 C 540 62, 575 46, 606 47" stroke=#7e22ce sw=2.2 fill=none arrow=end
+path d="M 437 89 C 428 106, 420 122, 411 138" stroke=#7e22ce sw=2.0 fill=none arrow=end
+path d="M 444 170 L 466 175" stroke=#7e22ce sw=1.8 dash=4,3 fill=none arrow=end
+path d="M 514 186 C 530 188, 542 183, 552 172" stroke=#7e22ce sw=2.0 fill=none arrow=end
+
+# probability bar charts
+text font=sans x=557 y=152 size=11 weight=bold align=middle color=#9d174d text="know_probs"
+path d="M 534 160 L 529 160 L 529 187 L 534 187" stroke=#6b7280 sw=1.3 fill=none
+path d="M 590 160 L 595 160 L 595 187 L 590 187" stroke=#6b7280 sw=1.3 fill=none
+rect x=537 y=170 w=7 h=16 fill=#be185d
+rect x=547 y=165 w=7 h=21 fill=#be185d
+rect x=557 y=176 w=7 h=10 fill=#be185d
+rect x=567 y=162 w=7 h=24 fill=#be185d
+rect x=577 y=174 w=7 h=12 fill=#be185d
+
+text font=sans x=632 y=152 size=11 weight=bold align=middle color=#111827 text="agent_probs"
+path d="M 606 160 L 601 160 L 601 187 L 606 187" stroke=#6b7280 sw=1.3 fill=none
+path d="M 664 160 L 669 160 L 669 187 L 664 187" stroke=#6b7280 sw=1.3 fill=none
+rect x=610 y=170 w=8 h=16 fill=#111827
+rect x=621 y=164 w=8 h=22 fill=#111827
+rect x=632 y=176 w=8 h=10 fill=#111827
+rect x=643 y=171 w=8 h=15 fill=#111827
+rect x=654 y=167 w=8 h=19 fill=#111827
+
+# WKM-guided tree (grey alternative + green correct path)
+path d="M 707 137 L 660 185" stroke=#9ca3af sw=2.0
+path d="M 707 137 L 742 182" stroke=#9ca3af sw=2.0
+path d="M 567 142 L 515 250" stroke=#9ca3af sw=2.0
+path d="M 610 207 L 547 252" stroke=#9ca3af sw=2.0
+path d="M 610 207 L 577 252" stroke=#9ca3af sw=2.0
+path d="M 660 195 L 680 248" stroke=#9ca3af sw=2.0
+path d="M 742 192 L 717 248" stroke=#9ca3af sw=2.0
+path d="M 742 192 L 750 250" stroke=#9ca3af sw=2.0
+
+path d="M 622 108 L 580 122" stroke=#16a34a sw=2.6 arrow=end
+path d="M 616 96 L 582 112" stroke=#111827 sw=2.0 arrow=end
+text font=sans x=584 y=102 size=11.5 weight=bold align=middle text="first step"
+path d="M 575 142 L 602 186" stroke=#16a34a sw=2.6 arrow=end
+path d="M 614 207 L 620 248" stroke=#16a34a sw=2.6 arrow=end
+
+circle cx=630 cy=100 r=11 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=567 cy=132 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=610 cy=197 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=622 cy=261 r=10.5 fill=#ffffff stroke=#111827 sw=2.4
+circle cx=707 cy=127 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=660 cy=195 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=742 cy=192 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=515 cy=260 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=547 cy=262 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=577 cy=262 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=680 cy=258 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=717 cy=258 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+circle cx=750 cy=260 r=10 fill=#ffffff stroke=#9ca3af sw=2.2
+
+# leaf legs
+path d="M 511 269 L 503 283 M 519 269 L 527 283" stroke=#9ca3af sw=1.6
+path d="M 543 271 L 535 285 M 551 271 L 559 285" stroke=#9ca3af sw=1.6
+path d="M 573 271 L 565 285 M 581 271 L 589 285" stroke=#9ca3af sw=1.6
+path d="M 676 267 L 668 281 M 684 267 L 692 281" stroke=#9ca3af sw=1.6
+path d="M 713 267 L 705 281 M 721 267 L 729 281" stroke=#9ca3af sw=1.6
+path d="M 746 269 L 738 283 M 754 269 L 762 283" stroke=#9ca3af sw=1.6
+
+# success check
+circle cx=622 cy=300 r=10 fill=#16a34a
+path d="M 616 300 L 620 305 L 628 294" stroke=#ffffff sw=2.4 fill=none
+
+# trajectories mini-map (bottom-left)
+path d="M 372 244 C 380 232, 394 236, 402 247" stroke=#6b7280 sw=1.2 dash=3,2 fill=none
+path d="M 402 247 C 414 232, 428 234, 438 246" stroke=#6b7280 sw=1.2 dash=3,2 fill=none
+path d="M 366 256 C 382 250, 396 262, 410 254 C 422 248, 432 258, 446 252" stroke=#9ca3af sw=1.4 fill=none
+# pins
+circle cx=374 cy=246 r=4.5 fill=#ffffff stroke=#374151 sw=1.4
+path d="M 374 251 L 370 258 L 378 258 Z" fill=#ffffff stroke=#374151 sw=1.2
+circle cx=406 cy=242 r=4.5 fill=#ffffff stroke=#374151 sw=1.4
+path d="M 406 247 L 402 254 L 410 254 Z" fill=#ffffff stroke=#374151 sw=1.2
+circle cx=438 cy=244 r=4.5 fill=#111827 stroke=#111827 sw=1.2
+path d="M 438 249 L 434 256 L 442 256 Z" fill=#111827
+path d="M 386 232 C 398 226, 416 226, 428 232" stroke=#9ca3af sw=1.2 fill=none
+circle cx=382 cy=286 r=9 fill=#16a34a
+path d="M 377 286 L 381 290 L 388 280" stroke=#ffffff sw=2.2 fill=none
+circle cx=440 cy=286 r=9 fill=#dc2626
+path d="M 435 281 L 445 291 M 445 281 L 435 291" stroke=#ffffff sw=2.2
+text font=sans x=410 y=313 size=11.5 weight=bold align=middle text="trajectories"
+text font=sans x=782 y=313 size=13 weight=bold align=middle text="(b)"

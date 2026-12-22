@@ -1,0 +1,62 @@
+# Semagram v7.6 — AdaTKG Single-Source Detail Granularity Demo
+# Compile the same file with: --detail low | medium (default) | high | ultra
+canvas w=1080 h=420 bg=#ffffff
+
+text x=540 y=30 size=16 weight=bold font=sans align=middle color=#0f172a text="AdaTKG (arXiv:2605.07121) — Single Source, Progressive Granularity"
+text x=540 y=49 size=10.5 font=sans align=middle color=#64748b detail=medium text="Same .sema IR rendered at low / medium / high / ultra detail levels"
+
+# === LOW: Core backbone blocks & primary flow ===
+zone id=z_back x=26 y=70 w=290 h=266 rx=10 fill=#eff6ff stroke=#2563eb dash=5,4 label="[1] Frozen VQ Backbone" label_color=#1e3a8a label_size=11.5
+rect id=b_bert x=48 y=104 w=246 h=46 rx=7 fill=#dbeafe stroke=#2563eb sw=1.4 label="Frozen BERT + Entity/Rel Text" label_size=11 font=sans weight=bold
+rect id=b_vq x=48 y=174 w=246 h=46 rx=7 fill=#bfdbfe stroke=#1d4ed8 sw=1.4 label="VQ Codebook Quantization" label_size=11 font=sans weight=bold
+rect id=b_ic x=48 y=246 w=246 h=46 rx=7 fill=#93c5fd stroke=#1e40af sw=1.4 label="Transformer IC Encoder" label_size=11 font=sans weight=bold
+
+zone id=z_mem x=352 y=70 w=324 h=266 rx=10 fill=#fffbeb stroke=#d97706 dash=5,4 label="[2] Per-Entity Memory Update" label_color=#92400e label_size=11.5
+rect id=m_prev x=376 y=104 w=120 h=48 rx=7 fill=#fef3c7 stroke=#d97706 sw=1.4 label="Memory\nm_e^(τ-1)" label_size=10.5 font=sans weight=bold
+rect id=m_sig x=532 y=104 w=120 h=48 rx=7 fill=#fde68a stroke=#b45309 sw=1.4 label="Event Signal\nx_e^(τ)" label_size=10.5 font=sans weight=bold
+op id=m_ema cx=514 cy=200 rx=34 ry=19 fill=#ffffff stroke=#b45309 sw=1.6 sym="EMA α" size=11
+rect id=m_new x=428 y=250 w=172 h=44 rx=7 fill=#fcd34d stroke=#92400e sw=1.4 label="Updated m_e^(τ)" label_size=11 font=sans weight=bold
+
+zone id=z_fus x=712 y=70 w=342 h=266 rx=10 fill=#f0fdf4 stroke=#16a34a dash=5,4 label="[3] Adaptive Gate Fusion & Decode" label_color=#14532d label_size=11.5
+op id=f_gate cx=780 cy=178 rx=34 ry=20 fill=#dcfce7 stroke=#15803d sw=1.6 sym="Gate g" size=11
+rect id=f_dec x=846 y=148 w=186 h=60 rx=7 fill=#bbf7d0 stroke=#15803d sw=1.5 label="ConvTransE\nLink Decoder" label_size=11 font=sans weight=bold
+rect id=f_out x=846 y=246 w=186 h=46 rx=7 fill=#15803d stroke=#14532d sw=1.4 label="Emerging Entity Score" label_color=#ffffff label_size=11 font=sans weight=bold
+
+edge b_bert -> b_vq color=#1e40af sw=1.4
+edge b_vq -> b_ic color=#1e40af sw=1.4
+edge b_ic -> m_sig route=ortho elbow=0.5 color=#b45309 sw=1.4
+edge m_prev -> m_ema route=ortho elbow=0.5 color=#b45309 sw=1.4
+edge m_sig -> m_ema route=ortho elbow=0.5 color=#b45309 sw=1.4
+edge m_ema -> m_new color=#92400e sw=1.4
+edge m_new -> f_gate route=ortho elbow=0.5 color=#15803d sw=1.4
+edge b_bert -> f_gate curve=-120 color=#1d4ed8 sw=1.2
+edge f_gate -> f_dec color=#15803d sw=1.4
+edge f_dec -> f_out color=#15803d sw=1.4
+
+# === MEDIUM: Core operators, icons & clean caption bar ===
+icon name=lock x=258 y=114 size=18 color=#1d4ed8 detail=medium
+icon name=clock x=382 y=258 size=18 color=#b45309 detail=medium
+timeline x=42 y=354 w=996 bar_h=10 size=9 desc_size=8.5 font=sans detail=medium segments="Chronological Replay|Epoch Reset m=0|#fbbf24;VQ Static + Dynamic|h_e, ω_e·c_π(e), x_e^(τ)|#60a5fa;Zero-Mask Cold Start|m_e=0 → TransFIR parity|#4ade80;ConvTransE Scoring|Emerging MRR Boost|#a78bfa"
+
+# === HIGH: Tensors, vector beads, mathematical expressions & mini bar comparison ===
+slab id=s_vq x=252 y=180 w=14 h=34 dx=8 tilt=0.22 fill=#60a5fa top=#dbeafe side=#2563eb detail=high
+vec x=64 y=304 n=6 cw=16 ch=12 colors="#dbeafe,#93c5fd,#60a5fa,#3b82f6,#2563eb,#1d4ed8" stroke=#1e3a8a detail=high
+text x=178 y=314 size=9.5 font=serif color=#1e3a8a detail=high text="h_e ,  ω_e · c_{π(e),t}"
+
+math x=374 y=229 size=10.5 color=#92400e detail=high expr="m_e^{(τ)} = α m_e^{(τ-1)} + (1-α) x_e^{(τ)}"
+math x=734 y=132 size=10.2 color=#14532d detail=high expr="g_e = σ(W_g [h_e ∥ m_e])"
+
+vec_col id=vc_h x=748 y=226 n=4 r=4.5 gap=12 fill=#93c5fd stroke=#1e3a8a label="h_e" label_size=9.5 detail=high
+vec_col id=vc_m x=786 y=226 n=4 r=4.5 gap=12 fill=#fcd34d stroke=#92400e label="m_e" label_size=9.5 detail=high
+vec_col id=vc_o x=824 y=226 n=4 r=4.5 gap=12 fill=#86efac stroke=#14532d label="z_e" label_size=9.5 detail=high
+
+bars x=862 y=90 w=162 h=46 values="0.176,0.201,0.111,0.138" colors="#94a3b8,#16a34a,#94a3b8,#16a34a" detail=high
+text x=943 y=86 size=9 font=sans align=middle color=#14532d weight=bold detail=high text="Emerging MRR (TransFIR vs AdaTKG)"
+
+# === ULTRA: Stop-grad flow, scalar α=σ(ρ), cold-start parity, dataset annotations ===
+rect id=u_sg x=582 y=250 w=76 h=24 rx=5 fill=#fef2f2 stroke=#dc2626 sw=1.1 dash=3,2 label="stop_grad" label_color=#dc2626 label_size=8.8 font=sans detail=ultra
+edge m_new -> u_sg dash=3,2 color=#dc2626 sw=1.1 detail=ultra
+text x=514 y=169 size=8.6 font=serif align=middle color=#b45309 detail=ultra text="shared scalar α = σ(ρ)"
+text x=514 y=314 size=8.6 font=sans align=middle color=#92400e detail=ultra text="Epoch reset: m_e^(0) = 0  ·  Chronological replay"
+text x=943 y=314 size=8.5 font=sans align=middle color=#14532d detail=ultra text="ICEWS14 +14.1% · ICEWS18 +23.8% · ICEWS05-15 +4.3% · GDELT +3.8%"
+text x=780 y=314 size=8.3 font=sans align=middle color=#14532d detail=ultra text="Zero-mask when m_e=0"

@@ -1,0 +1,65 @@
+# Semagram v7.8 — Hybrid Vector + AI-Generated Sticker Architecture (Reference: image_698f02.jpg)
+# Crisp vector cards, 3D extruded milestone bars (`box3d`), semantic-zoom modules, and embedded transparent PNG stickers (`asset`)
+canvas w=1160 h=600 bg=#ffffff
+
+# Outer publication frame
+rect x=14 y=14 w=1132 h=572 rx=6 fill=#ffffff stroke=#0f172a sw=2.2
+
+# === TOP LEFT: Dimension / Scope Panel with AI Researcher Sticker ===
+zone x=28 y=28 w=254 h=298 rx=8 fill=#ffffff stroke=#334155 dash=4,3 sw=1.2
+asset name=researcher_checklist x=52 y=34 w=206 h=148 src="registry/assets/researcher_checklist.png" fit=contain shadow=0
+rect x=46 y=184 w=218 h=24 rx=5 fill=#fef9c3 stroke=#1f2937 sw=1.1 label="Core TKG Dimensions" label_size=10.5 font=sans weight=bold label_color=#92400e
+rect x=42 y=218 w=108 h=28 rx=5 fill=#ffffff stroke=#dc2626 sw=1.1 label="Emerging" label_size=9.8 font=sans weight=bold label_color=#dc2626
+rect x=160 y=218 w=108 h=28 rx=5 fill=#ffffff stroke=#7c3aed sw=1.1 label="Zero-Shot" label_size=9.8 font=sans weight=bold label_color=#7c3aed
+rect x=42 y=254 w=108 h=28 rx=5 fill=#ffffff stroke=#16a34a sw=1.1 label="Temporal" label_size=9.8 font=sans weight=bold label_color=#16a34a
+rect x=160 y=254 w=108 h=28 rx=5 fill=#ffffff stroke=#0284c7 sw=1.1 label="Cold-Start" label_size=9.8 font=sans weight=bold label_color=#0284c7
+rect x=42 y=290 w=226 h=24 rx=5 fill=#f1f5f9 stroke=#475569 sw=1 label="Inductive · Dynamic · Multi-Hop" label_size=9 font=sans weight=bold
+
+# === TOP RIGHT: Modules + AI Pastel Robots Conveyor Illustration ===
+zone x=298 y=28 w=834 h=298 rx=8 fill=#f8fafc stroke=#15803d dash=4,3 sw=1.2
+text x=520 y=50 size=12.5 weight=bold font=sans align=middle color=#0f172a text="Module 1: Representation & Memory Curator"
+
+rect x=316 y=62 w=142 h=46 rx=6 fill=#dbeafe stroke=#2563eb sw=1.2 label="1. Entity Context\nSample Neighbor" label_size=9.2 font=sans weight=bold
+rect x=478 y=62 w=142 h=46 rx=6 fill=#fef3c7 stroke=#d97706 sw=1.2 label="2. VQ Codebook\nDiscrete Token π(e)" label_size=9.2 font=sans weight=bold
+rect x=640 y=62 w=142 h=46 rx=6 fill=#dcfce7 stroke=#16a34a sw=1.2 label="3. Per-Entity EMA\nShared Scalar α" label_size=9.2 font=sans weight=bold
+block_arrow x=460 y=77 w=16 h=16 fill=#93c5fd stroke=#1e3a8a
+block_arrow x=622 y=77 w=16 h=16 fill=#fcd34d stroke=#92400e
+
+# Inner Module 2 card
+rect x=316 y=126 w=466 h=110 rx=8 fill=#ffffff stroke=#334155 sw=1.15
+text x=549 y=144 size=11 weight=bold font=sans align=middle color=#0f172a text="Module 2: Adaptive Gate & Semantic-Zoom Fusion"
+module id=hy_ema x=332 y=154 w=210 h=70 kind=ema fill=#fffbeb stroke=#d97706 label="Memory Update"
+module id=hy_gate x=556 y=154 w=210 h=70 kind=gate fill=#f0fdf4 stroke=#16a34a label="Zero-Mask Gate" formula="g_e = σ(W_g[h_e∥m_e])"
+
+# Bottom strip of top-right: RSI Atom Showcase
+rect x=316 y=250 w=224 h=62 rx=6 fill=#ffffff stroke=#dc2626 sw=1.15 label="RSI Vector Atoms\n(Top-Conf Gallery)" label_size=9.2 font=sans weight=bold label_color=#991b1b
+rsi_atom name=attn_heatmap x=556 y=252 w=58 h=58 color=#2563eb
+rsi_atom name=lora_adapter x=626 y=258 w=84 h=48 color=#ea580c
+rsi_atom name=gnn_agg x=722 y=260 w=58 h=44 color=#16a34a
+
+# Right side of top-right: AI-generated pastel robots pipeline sticker!
+text x=956 y=50 size=12.5 weight=bold font=sans align=middle color=#0f172a text="Module 3: Contextual Variator"
+asset name=robots_pipeline x=800 y=64 w=318 h=246 src="registry/assets/robots_pipeline.png" fit=contain shadow=0
+text x=959 y=312 size=8.8 font=sans align=middle color=#475569 text="Hybrid AI-Generated Raster Sticker + Vector Controls"
+
+# === MIDDLE: 3D Extruded Pastel Milestone Bar (just like image_698f02.jpg) ===
+rect x=260 y=354 w=620 h=18 fill=#e2e8f0 stroke=#475569 sw=1.0
+box3d x=36 y=342 w=228 h=44 depth=10 fill=#fce7f3 top=#fbcfe8 side=#f9a8d4 stroke=#1f2937 ptr=up label="1. Dimension Selection" label_size=11.5 font=sans
+box3d x=304 y=342 w=234 h=44 depth=10 fill=#ffedd5 top=#fed7aa side=#fdba74 stroke=#1f2937 ptr=down label="2. Model & Atom Pool" label_size=11.5 font=sans
+box3d x=578 y=342 w=254 h=44 depth=10 fill=#dcfce7 top=#bbf7d0 side=#86efac stroke=#1f2937 ptr=up label="3. Dynamic Construction" label_size=11.5 font=sans
+box3d x=872 y=342 w=248 h=44 depth=10 fill=#dbeafe top=#bfdbfe side=#93c5fd stroke=#1f2937 ptr=down label="4. Result Evaluation" label_size=11.5 font=sans
+
+# === BOTTOM LEFT: Model & Backbone Pool ===
+zone x=28 y=406 w=548 h=164 rx=8 fill=#ffffff stroke=#d97706 dash=4,3 sw=1.2
+text x=48 y=430 size=11.5 weight=bold font=sans color=#92400e text="Supported TKG Backbones & Hybrid Engine Modes"
+rect x=46 y=444 w=156 h=46 rx=6 fill=#eff6ff stroke=#2563eb sw=1.1 label="TransFIR · AdaTKG\nInductive VQ + EMA" label_size=9.2 font=sans weight=bold
+rect x=216 y=444 w=160 h=46 rx=6 fill=#f0fdf4 stroke=#16a34a sw=1.1 label="INSPIRE · zrLLM\nAdapter + LLM-ERD" label_size=9.2 font=sans weight=bold
+rect x=390 y=444 w=168 h=46 rx=6 fill=#fef3c7 stroke=#d97706 sw=1.1 label="Vector + AI Sticker\nHybrid Single-File SVG" label_size=9.2 font=sans weight=bold
+timeline x=48 y=506 w=504 bar_h=11 size=8.6 desc_size=8 font=sans segments="L1 Low|Black-Box|#94a3b8;L2 Medium|Pipeline|#60a5fa;L3 High|4-Panel Tech|#a78bfa;L4 Ultra|Hybrid+Math|#4ade80"
+
+# === BOTTOM RIGHT: Evaluation & Native Vector Export ===
+zone x=594 y=406 w=538 h=164 rx=8 fill=#ffffff stroke=#1d4ed8 dash=4,3 sw=1.2
+text x=614 y=430 size=11.5 weight=bold font=sans color=#1e3a8a text="Evaluation Report & Quantitative Verification"
+bars x=616 y=446 w=268 h=92 values="0.176,0.201,0.111,0.138,0.218,0.227" colors="#94a3b8,#16a34a,#94a3b8,#16a34a,#94a3b8,#16a34a"
+text x=750 y=554 size=8.8 font=sans align=middle color=#1e3a8a weight=bold text="ICEWS14 · ICEWS18 · ICEWS05-15 (Emerging MRR)"
+rect x=906 y=444 w=206 h=106 rx=7 fill=#f8fafc stroke=#1e3a8a sw=1.2 label="Trustworthy Output\n• Single-file SVG\n• Native OOXML PPTX\n• 0 CDN Dependencies\n• Auto-Lint QA" label_size=9.2 font=sans weight=bold label_color=#0f172a

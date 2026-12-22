@@ -1,0 +1,52 @@
+# AdaTKG — View ③: Publication Ultra (Chronological Replay + Gradient Detach + MRR Lift)
+canvas w=1160 h=420 bg=#ffffff
+
+text x=580 y=26 size=16 weight=bold font=sans align=middle color=#0f172a text="AdaTKG (KDD'26 GMLLM) — Publication Panorama: Chronological Memory & Gate Parity"
+text x=580 y=44 size=9.8 font=sans align=middle color=#64748b text="Full chronological replay loop, shared scalar α=σ(ρ), stop_grad path, zero-mask parity & multi-dataset lift"
+
+# Left: Chronological Replay Timeline & Memory Evolution
+zone x=24 y=62 w=392 h=250 rx=12 fill=#fffbeb stroke=#d97706 dash=5,4 label="Chronological Replay & Per-Entity State" label_color=#92400e label_size=10.5
+rect id=ar_t0 x=44 y=96 w=76 h=40 rx=7 fill=#fef3c7 stroke=#d97706 sw=1.2 label="Epoch Start
+m_e^(0) = 0" label_size=8.8 font=sans weight=bold
+rect id=ar_t1 x=142 y=96 w=76 h=40 rx=7 fill=#fde68a stroke=#b45309 sw=1.2 label="t = τ₁
+Update m_e" label_size=8.8 font=sans weight=bold
+rect id=ar_t2 x=240 y=96 w=76 h=40 rx=7 fill=#fcd34d stroke=#92400e sw=1.2 label="t = τ₂
+Update m_e" label_size=8.8 font=sans weight=bold
+rect id=ar_tq x=334 y=96 w=64 h=40 rx=7 fill=#f59e0b stroke=#78350f sw=1.2 label="Query
+t_q" label_size=8.8 font=sans weight=bold label_color=#ffffff
+edge ar_t0 -> ar_t1 color=#b45309 sw=1.2
+edge ar_t1 -> ar_t2 color=#b45309 sw=1.2
+edge ar_t2 -> ar_tq color=#92400e sw=1.2
+rect x=66 y=160 w=142 h=32 rx=6 fill=#fef2f2 stroke=#dc2626 dash=3,2 sw=1.1 label="stop_grad(m_e^(τ-1))" label_size=9 font=sans weight=bold label_color=#dc2626
+op id=ar_a cx=286 cy=176 rx=48 ry=16 fill=#ffffff stroke=#b45309 sw=1.4 sym="α = σ(ρ)" size=10.5
+math x=52 y=224 size=10.2 color=#92400e expr="m_e^{(τ)} = α · m_e^{(τ-1)} + (1−α) · x_e^{(τ)}"
+vec x=58 y=252 n=10 cw=32 ch=14 colors="#fef3c7,#fde68a,#fcd34d,#fbbf24,#f59e0b,#d97706,#b45309,#fde68a,#fcd34d,#fbbf24" stroke=#92400e
+text x=220 y=292 size=8.8 font=sans align=middle color=#92400e text="No look-ahead leakage across time splits"
+
+# Center: Dual-Path Adaptive Gate & ConvTransE Decoder
+zone x=436 y=62 w=392 h=250 rx=12 fill=#f0fdf4 stroke=#16a34a dash=0 label="Adaptive Zero-Mask Gate & ConvTransE" label_color=#14532d label_size=10.5
+vec_col id=au_h x=474 y=104 n=5 r=5.5 gap=14 fill=#93c5fd stroke=#1e3a8a label="h_e" label_size=9.5
+vec_col id=au_m x=524 y=104 n=5 r=5.5 gap=14 fill=#fcd34d stroke=#92400e label="m_e" label_size=9.5
+rect id=au_cat x=562 y=118 w=66 h=46 rx=6 fill=#dcfce7 stroke=#15803d sw=1.2 label="[h_e ∥ m_e]
+Linear W_g" label_size=8.6 font=sans weight=bold
+op id=au_sig cx=664 cy=141 r=14 fill=#ffffff stroke=#15803d sw=1.5 sym="σ" size=13
+op id=au_mul cx=716 cy=141 r=14 fill=#bbf7d0 stroke=#15803d sw=1.5 sym="⊙" size=14
+rect id=au_dec x=748 y=108 w=66 h=66 rx=8 fill=#15803d stroke=#14532d sw=1.3 label="Conv\nTransE\nScore" label_color=#ffffff label_size=9.2 font=sans weight=bold
+edge au_cat -> au_sig color=#15803d sw=1.2
+edge au_sig -> au_mul color=#15803d sw=1.2
+edge au_mul -> au_dec color=#15803d sw=1.2
+rsi_atom name=kv_cache x=468 y=220 w=68 h=34 color=#0284c7
+rsi_atom name=gnn_agg x=562 y=214 w=58 h=44 color=#16a34a
+rect x=646 y=216 w=164 h=42 rx=7 fill=#ffffff stroke=#15803d dash=4,2 sw=1.1 label="Cold-Start Parity:
+m_e=0 ⇒ g_e=0 (TransFIR)" label_size=8.6 font=sans weight=bold label_color=#14532d
+text x=632 y=292 size=8.8 font=serif align=middle color=#14532d text="z_e = h_e + g_e ⊙ m_e  (graceful degradation)"
+
+# Right: Quantitative MRR Bars
+zone x=848 y=62 w=288 h=250 rx=12 fill=#f8fafc stroke=#334155 dash=0 label="Emerging MRR Comparison" label_color=#0f172a label_size=10.5
+bars x=872 y=96 w=240 h=124 values="0.176,0.201,0.111,0.138,0.218,0.227,0.101,0.105" colors="#94a3b8,#16a34a,#94a3b8,#16a34a,#94a3b8,#16a34a,#94a3b8,#16a34a"
+text x=992 y=236 size=8.4 font=sans align=middle color=#334155 text="ICE14 | ICE18 | ICE05-15 | GDELT"
+text x=992 y=256 size=8.6 font=sans align=middle color=#15803d weight=bold text="Gray: TransFIR   ·   Green: AdaTKG"
+rect x=878 y=268 w=228 h=28 rx=6 fill=#dcfce7 stroke=#16a34a sw=1 label="Peak Gain: +23.8% on ICEWS18" label_size=9.2 font=sans weight=bold label_color=#14532d
+
+# Bottom Timeline
+timeline x=48 y=336 w=1064 bar_h=12 size=9.2 desc_size=8.6 font=sans segments="Frozen Backbone|BERT + VQ Codebook|#60a5fa;Per-Entity Memory|Shared Scalar EMA α|#fbbf24;Zero-Mask Gate|Safe Cold-Start|#4ade80;ConvTransE|Emerging Link MRR|#a78bfa"

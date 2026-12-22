@@ -1,0 +1,39 @@
+# INSPIRE — View ②: Mechanism Deep-Dive (Catalog Masking & Individual-Evidence Adapter)
+canvas w=1160 h=380 bg=#ffffff
+
+text x=580 y=28 size=16 weight=bold font=sans align=middle color=#0f172a text="INSPIRE (arXiv:2611.34708) — Mechanism Redesign: Two-Stage Masking & Adapter"
+text x=580 y=46 size=10 font=sans align=middle color=#64748b text="Source: Franklin AI research summary · Coordinated query/catalog masking + frozen-stage-1 adapter"
+
+# Stage 1: Availability-Aware Shared Predictor
+zone x=24 y=70 w=520 h=266 rx=12 fill=#eff6ff stroke=#2563eb dash=5,4 label="Stage 1 · Availability-Aware Shared Predictor" label_color=#1e3a8a label_size=11
+rect id=im_cat x=48 y=110 w=146 h=66 rx=8 fill=#dbeafe stroke=#2563eb sw=1.3 label="Known Candidate
+Catalog" label_size=10 font=sans weight=bold
+rect id=im_msk x=224 y=110 w=146 h=66 rx=8 fill=#fef3c7 stroke=#d97706 sw=1.3 label="Coordinated Mask
+(Query + Catalog)" label_size=10 font=sans weight=bold
+rect id=im_shd x=398 y=110 w=126 h=66 rx=8 fill=#bfdbfe stroke=#1d4ed8 sw=1.3 label="Shared Patterns
++ Event Memory" label_size=9.5 font=sans weight=bold
+edge im_cat -> im_msk color=#2563eb sw=1.4
+edge im_msk -> im_shd color=#d97706 sw=1.4
+rsi_atom name=attn_heatmap x=74 y=206 w=64 h=64 color=#2563eb
+wave x=180 y=218 w=90 h=40 rx=8 fill=#ffffff stroke=#2563eb color=#2563eb cycles=2.5 label="Burst Activity" label_size=8.6
+rsi_atom name=moe_router x=316 y=212 w=76 h=46 color=#7c3aed
+text x=284 y=312 size=9 font=sans align=middle color=#1e3a8a text="Handles sparse & bursty availability shifts"
+
+# Stage 2: Frozen Stage-1 + Lightweight Individual-Evidence Adapter
+zone x=578 y=70 w=558 h=266 rx=12 fill=#f0fdf4 stroke=#16a34a dash=0 label="Stage 2 · Individual-Evidence Adapter (Stage 1 Frozen)" label_color=#14532d label_size=11
+icon name=lock x=596 y=114 size=20 color=#15803d
+rect id=im_frz x=626 y=104 w=138 h=54 rx=7 fill=#e2e8f0 stroke=#475569 sw=1.2 label="Frozen Stage-1
+Predictor" label_size=9.8 font=sans weight=bold
+rsi_atom name=lora_adapter x=646 y=184 w=84 h=48 color=#ea580c
+rect id=im_pri x=802 y=104 w=150 h=54 rx=7 fill=#dcfce7 stroke=#16a34a sw=1.3 label="Text Semantic Priors
++ Long-Range Stats" label_size=9.5 font=sans weight=bold
+op id=im_add cx=996 y=156 r=14 fill=#bbf7d0 stroke=#15803d sw=1.5 sym="⊕" size=15
+rect id=im_sup x=1028 y=126 w=90 h=60 rx=7 fill=#15803d stroke=#14532d sw=1.3 label="Balanced\nQuery/Ans\nLoss" label_color=#ffffff label_size=9 font=sans weight=bold
+edge im_frz -> im_add route=ortho elbow=0.5 color=#475569 sw=1.3
+edge im_pri -> im_add route=ortho elbow=0.5 color=#16a34a sw=1.3
+edge im_add -> im_sup color=#15803d sw=1.4
+
+# Gain bars
+bars x=804 y=198 w=292 h=86 values="16.7,88.8,8.3,32.6" colors="#60a5fa,#2563eb,#4ade80,#16a34a"
+text x=950 y=298 size=8.8 font=sans align=middle color=#14532d weight=bold text="vs Base (+16.7%..88.8%) · Adapter (+8.3%..32.6%)"
+text x=688 y=252 size=8.6 font=sans align=middle color=#c2410c text="Lightweight adapter"

@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "sources": [
+    "FigGenie-paper-diagram-skill (MIT)",
+    "topconf-paper-figure-gallery (MIT)",
+    "figures4papers (MIT)"
+  ],
+  "atoms": {
+    "attn_heatmap": {
+      "category": "transformer",
+      "description": "4x4 scaled dot-product attention weight matrix with colorbar tint",
+      "default": { "w": 64, "h": 64, "color": "#2563eb" },
+      "svg_template": "<g><rect x='{x}' y='{y}' width='{w}' height='{h}' rx='4' fill='#f8fafc' stroke='{color}' stroke-width='1.1'/><rect x='{x+4}' y='{y+4}' width='13' height='13' fill='{color}' fill-opacity='0.88'/><rect x='{x+18}' y='{y+4}' width='13' height='13' fill='{color}' fill-opacity='0.22'/><rect x='{x+32}' y='{y+4}' width='13' height='13' fill='{color}' fill-opacity='0.14'/><rect x='{x+46}' y='{y+4}' width='13' height='13' fill='{color}' fill-opacity='0.08'/><rect x='{x+4}' y='{y+18}' width='13' height='13' fill='{color}' fill-opacity='0.45'/><rect x='{x+18}' y='{y+18}' width='13' height='13' fill='{color}' fill-opacity='0.92'/><rect x='{x+32}' y='{y+18}' width='13' height='13' fill='{color}' fill-opacity='0.35'/><rect x='{x+46}' y='{y+18}' width='13' height='13' fill='{color}' fill-opacity='0.12'/><rect x='{x+4}' y='{y+32}' width='13' height='13' fill='{color}' fill-opacity='0.18'/><rect x='{x+18}' y='{y+32}' width='13' height='13' fill='{color}' fill-opacity='0.52'/><rect x='{x+32}' y='{y+32}' width='13' height='13' fill='{color}' fill-opacity='0.84'/><rect x='{x+46}' y='{y+32}' width='13' height='13' fill='{color}' fill-opacity='0.28'/><rect x='{x+4}' y='{y+46}' width='13' height='13' fill='{color}' fill-opacity='0.10'/><rect x='{x+18}' y='{y+46}' width='13' height='13' fill='{color}' fill-opacity='0.22'/><rect x='{x+32}' y='{y+46}' width='13' height='13' fill='{color}' fill-opacity='0.44'/><rect x='{x+46}' y='{y+46}' width='13' height='13' fill='{color}' fill-opacity='0.95'/></g>"
+    },
+    "lora_adapter": {
+      "category": "llm",
+      "description": "Low-Rank Adaptation bottleneck (A: d->r, B: r->d) parallel to frozen W0",
+      "default": { "w": 84, "h": 48, "color": "#ea580c" },
+      "svg_template": "<g><polygon points='{x},{y+4} {x+36},{y+16} {x+36},{y+32} {x},{y+44}' fill='#ffedd5' stroke='{color}' stroke-width='1.1'/><text x='{x+16}' y='{y+27}' text-anchor='middle' font-size='9' font-weight='700' fill='{color}'>A</text><polygon points='{x+48},{y+16} {x+84},{y+4} {x+84},{y+44} {x+48},{y+32}' fill='#fed7aa' stroke='{color}' stroke-width='1.1'/><text x='{x+68}' y='{y+27}' text-anchor='middle' font-size='9' font-weight='700' fill='{color}'>B</text><line x1='{x+36}' y1='{y+24}' x2='{x+48}' y2='{y+24}' stroke='{color}' stroke-width='1.2'/></g>"
+    },
+    "tensor_cube": {
+      "category": "tensor",
+      "description": "3D isometric tensor block (B x L x D)",
+      "default": { "w": 56, "h": 48, "color": "#6366f1" },
+      "svg_template": "<g><polygon points='{x+12},{y} {x+56},{y} {x+44},{y+12} {x},{y+12}' fill='#e0e7ff' stroke='{color}' stroke-width='1'/><polygon points='{x+44},{y+12} {x+56},{y} {x+56},{y+36} {x+44},{y+48}' fill='#a5b4fc' stroke='{color}' stroke-width='1'/><rect x='{x}' y='{y+12}' width='44' height='36' fill='#c7d2fe' stroke='{color}' stroke-width='1'/></g>"
+    },
+    "kv_cache": {
+      "category": "llm",
+      "description": "Stacked KV-cache memory slots with highlight tail",
+      "default": { "w": 68, "h": 34, "color": "#0284c7" },
+      "svg_template": "<g><rect x='{x}' y='{y}' width='68' height='15' rx='3' fill='#e0f2fe' stroke='{color}' stroke-width='1'/><text x='{x+34}' y='{y+10.5}' text-anchor='middle' font-size='8' font-weight='700' fill='{color}'>K Cache</text><rect x='{x}' y='{y+19}' width='68' height='15' rx='3' fill='#bae6fd' stroke='{color}' stroke-width='1'/><text x='{x+34}' y='{y+29.5}' text-anchor='middle' font-size='8' font-weight='700' fill='{color}'>V Cache</text></g>"
+    },
+    "moe_router": {
+      "category": "llm",
+      "description": "Top-k sparse MoE gating router with fan-out experts",
+      "default": { "w": 76, "h": 46, "color": "#7c3aed" },
+      "svg_template": "<g><rect x='{x}' y='{y+14}' width='28' height='18' rx='4' fill='#f3e8ff' stroke='{color}' stroke-width='1.1'/><text x='{x+14}' y='{y+26}' text-anchor='middle' font-size='7.5' font-weight='700' fill='{color}'>G</text><rect x='{x+44}' y='{y}' width='32' height='12' rx='3' fill='#ddd6fe' stroke='{color}' stroke-width='1'/><rect x='{x+44}' y='{y+17}' width='32' height='12' rx='3' fill='#ffffff' stroke='{color}' stroke-width='0.9' stroke-dasharray='2,2'/><rect x='{x+44}' y='{y+34}' width='32' height='12' rx='3' fill='#ddd6fe' stroke='{color}' stroke-width='1'/><line x1='{x+28}' y1='{y+20}' x2='{x+44}' y2='{y+6}' stroke='{color}' stroke-width='1.1'/><line x1='{x+28}' y1='{y+26}' x2='{x+44}' y2='{y+40}' stroke='{color}' stroke-width='1.1'/></g>"
+    },
+    "layer_norm": {
+      "category": "transformer",
+      "description": "Mean/variance normalization glyph box",
+      "default": { "w": 56, "h": 24, "color": "#475569" },
+      "svg_template": "<g><rect x='{x}' y='{y}' width='56' height='24' rx='5' fill='#f1f5f9' stroke='{color}' stroke-width='1.1'/><text x='{x+28}' y='{y+15}' text-anchor='middle' font-size='8.5' font-weight='700' fill='{color}'>μ, σ LN</text></g>"
+    },
+    "loss_badge": {
+      "category": "training",
+      "description": "Compact objective/loss callout pill",
+      "default": { "w": 64, "h": 24, "color": "#dc2626" },
+      "svg_template": "<g><rect x='{x}' y='{y}' width='64' height='24' rx='12' fill='#fef2f2' stroke='{color}' stroke-width='1.1' stroke-dasharray='3,2'/><text x='{x+32}' y='{y+15}' text-anchor='middle' font-size='8.5' font-weight='700' fill='{color}'>ℒ Loss</text></g>"
+    },
+    "gnn_agg": {
+      "category": "graph",
+      "description": "Neighborhood message-passing aggregation motif",
+      "default": { "w": 58, "h": 44, "color": "#16a34a" },
+      "svg_template": "<g><circle cx='{x+10}' cy='{y+10}' r='6' fill='#dcfce7' stroke='{color}' stroke-width='1'/><circle cx='{x+10}' cy='{y+34}' r='6' fill='#dcfce7' stroke='{color}' stroke-width='1'/><circle cx='{x+44}' cy='{y+22}' r='8' fill='#4ade80' stroke='{color}' stroke-width='1.2'/><line x1='{x+16}' y1='{y+12}' x2='{x+36}' y2='{y+19}' stroke='{color}' stroke-width='1.1'/><line x1='{x+16}' y1='{y+32}' x2='{x+36}' y2='{y+25}' stroke='{color}' stroke-width='1.1'/></g>"
+    }
+  }
+}

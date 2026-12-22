@@ -1,0 +1,182 @@
+{
+  "A01": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "875f85049a04af9404e0d4330773e47daf47b42ca931e98f90b328f8f7ec0a3f",
+    "size": [
+      480,
+      262
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/acl2023-2023.acl-long.421.webp"
+  },
+  "A02": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "c9d405cd1c900222a792fa6509d8c9411e25ae566fa561430b259216d80ff861",
+    "size": [
+      480,
+      193
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/neurips2024-1038.webp"
+  },
+  "A03": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "da874054e9afe701cefffc0d7494064073c33d8b1b0e1bff3b7a8db8a815e7d4",
+    "size": [
+      480,
+      236
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/acl2023-2023.findings-acl.508.webp"
+  },
+  "C01": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "dff0ace18ccfaf1719d52795ee11c9ce33e64afd570006071883dd0cd6f4dfcf",
+    "size": [
+      480,
+      207
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/acl2026-2026.findings-acl.1365.webp"
+  },
+  "C02": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "f833c08883fc5e212976e6b6d40472ab16951ebc5d435d5a134b45d5cb49e78f",
+    "size": [
+      480,
+      191
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/icml2024-0243.webp"
+  },
+  "C03": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
+    "size": [
+      480,
+      196
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/iclr2026-0347.webp"
+  },
+  "F01": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "3e9fb7a3d22217f6796ad6240ee4cea16f7208f85a874285411510789efbb227",
+    "size": [
+      480,
+      198
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/neurips2024-0116.webp"
+  },
+  "F02": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
+    "size": [
+      480,
+      266
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/iclr2026-0130.webp"
+  },
+  "F03": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "921c404ab073b44640fca406ac3871a730a7e6a58ea46502c39b80cadae18a69",
+    "size": [
+      480,
+      244
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/iclr2025-1273.webp"
+  },
+  "P01": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "10ad978b330e42fee1f5105e9686c1cd66de00de3ce1ba9ff5a2d277a5e9a851",
+    "size": [
+      480,
+      274
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/neurips2024-0555.webp"
+  },
+  "P02": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "535ed0fc946d24f510b0a2613920bec9f949d9a09508f9b047d423a1dbcc92cb",
+    "size": [
+      480,
+      164
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/acl2026-2026.findings-acl.1765.webp"
+  },
+  "P03": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "41ef5a7cf19c50c7db056501ed0b7b347654b8ba1388914ce0df1f0cdeec6498",
+    "size": [
+      480,
+      257
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/neurips2025-1601.webp"
+  },
+  "S01": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "852ad353643962e38dfa0acac540edc70467b6f1e21ea1ab11694d0b800c33f2",
+    "size": [
+      480,
+      186
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/icml2025-0857.webp"
+  },
+  "S02": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "8deaa0359582abdb40a2fed6fc506692918eca0361b7c7b6bcffde8d7a8a11bb",
+    "size": [
+      480,
+      261
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/neurips2024-4243.webp"
+  },
+  "S03": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "3e599512f87119a09b09c05e6cf34dea408036b239eea3ab5dac5e92e22bb380",
+    "size": [
+      480,
+      236
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/icml2025-0878.webp"
+  },
+  "T01": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+    "size": [
+      480,
+      537
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/iclr2025-0844.webp"
+  },
+  "T02": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "91ceecbaa6e54c1dfd32488ede4640692f746237ef1d87f56d259d86da6e236a",
+    "size": [
+      480,
+      478
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/neurips2024-2534.webp"
+  },
+  "T03": {
+    "format": "WEBP",
+    "provenance": "downloaded from gallery thumbnail URL",
+    "sha256": "05be7dadf8aa23282feec18d3f5148ae32a9fa1b78035e69c073ac5c52d79394",
+    "size": [
+      480,
+      355
+    ],
+    "url": "https://r2.scifig.org/gallery/thumb/acl2025-2025.findings-acl.1113.webp"
+  }
+}

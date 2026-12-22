@@ -1,0 +1,15 @@
+# Python 3.10+; Inkscape 1.2+ and Node.js 18+ installed separately.
+PyMuPDF>=1.28.2,<2
+Pillow>=10,<13
+numpy>=1.26,<3
+scikit-image>=0.22,<1
+scipy>=1.10,<2
+cairosvg>=2.7,<3
+playwright>=1.45,<2
+
+# v8.1 native exporters/importers and math precompiler
+matplotlib>=3.8,<4
+python-pptx>=1.0,<2
+fonttools>=4.50,<5
+defusedxml>=0.7,<1
+skia-pathops==0.9.2

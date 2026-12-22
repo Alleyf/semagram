@@ -1,0 +1,3 @@
+Chromium headless (Playwright), loaded local HTML contents with set_content because file:// navigation was blocked by environment policy.
+geometry: 浏览器几何边界检查通过（不含描边、箭头、文字语义与视觉重叠）
+PASS: scene open, geometry, insertion, undo/redo, export, invalid-source recovery, reference overlay, legacy registry.

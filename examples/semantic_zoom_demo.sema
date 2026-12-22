@@ -1,0 +1,15 @@
+# Semagram v7.6 — Semantic-Zoom `module` Granularity Demo
+# Compile the EXACT SAME 4-module pipeline with --detail low | medium | high | ultra
+canvas w=1160 h=260 bg=#ffffff
+
+text x=580 y=28 size=16 weight=bold font=sans align=middle color=#0f172a text="Semantic Zoom: Same 4 Modules Expanded Inside Their Bounding Boxes"
+text x=580 y=46 size=10 font=sans align=middle color=#64748b text="Switch --detail low (L1) / medium (L2, default) / high (L3) / ultra (L4)"
+
+module id=m_bert x=24 y=68 w=274 h=160 kind=bert fill=#eff6ff stroke=#2563eb label="BERT Encoder" sub="Frozen Text Encoder"
+module id=m_vq   x=326 y=68 w=248 h=160 kind=vq fill=#f0f9ff stroke=#0284c7 label="VQ Codebook" sub="Discrete Codebook Lookup"
+module id=m_ema  x=602 y=68 w=264 h=160 kind=ema fill=#fffbeb stroke=#d97706 label="EMA Memory" sub="Per-Entity Rolling State"
+module id=m_gate x=894 y=68 w=242 h=160 kind=gate fill=#f0fdf4 stroke=#16a34a label="Adaptive Gate" sub="Zero-Masked Fusion" formula="g_e = σ(W_g [h_e ∥ m_e])"
+
+edge m_bert -> m_vq color=#2563eb sw=1.5
+edge m_vq -> m_ema color=#0284c7 sw=1.5
+edge m_ema -> m_gate color=#d97706 sw=1.5

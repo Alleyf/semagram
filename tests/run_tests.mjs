@@ -1,0 +1,191 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import zlib from "node:zlib";
+import { loadEngine } from "../bin/semagram.mjs";
+
+const Semagram = loadEngine();
+// package.json is the single source of truth for the version; the build injects it into the engine.
+const pkgVersion = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+assert.equal(Semagram.version, pkgVersion, `Engine version must match package.json (${pkgVersion})`);
+
+// 1. Strict closing audit across ALL built-in presets
+for (const [name, dsl] of Object.entries(Semagram.presets)) {
+  const ir = Semagram.parse(dsl);
+  const res = Semagram.compile(dsl, Semagram.themes.original);
+  const lint = Semagram.lint(dsl);
+  const svg = res.svg || "";
+
+  assert.equal(res.errors.length, 0, `${name} compile errors: ${res.errors.join("; ")}`);
+  assert.equal(lint.length, 0, `${name} lint warnings: ${lint.join("; ")}`);
+  assert.ok(!/\bNaN\b/.test(svg), `${name} emitted NaN`);
+  assert.ok(!/\bundefined\b/.test(svg), `${name} emitted undefined`);
+  assert.ok(!/<text[^>]*>[^<]*\\n[^<]*<\/text>/.test(svg), `${name} emitted literal \\n`);
+
+  // Formula integrity audit: NO raw LaTeX commands & NO interleaved symbol corruption (like ‖S‖u‖b‖)
+  assert.ok(!/\\(sigma|tau|lambda|hat|le|ge|odot|cdot|subseteq|frac|sum)\b/.test(svg), `${name} has unrendered LaTeX command`);
+  assert.ok(!/‖[A-Za-z]‖/.test(svg), `${name} has corrupted interleaved ‖ symbol!`);
+  assert.ok(!/[‖]{2,}/.test(svg), `${name} has repeated ‖ symbol!`);
+
+  // Canvas bounds check on primitive <rect> elements (ignoring defs/clip paths)
+  const rectRe = /<rect\b[^>]*x="(-?[\d.]+)"[^>]*y="(-?[\d.]+)"[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/g;
+  let rm;
+  while ((rm = rectRe.exec(svg)) !== null) {
+    const rx = Number(rm[1]), ry = Number(rm[2]), rw = Number(rm[3]), rh = Number(rm[4]);
+    assert.ok(rx >= -2 && ry >= -2 && rx + rw <= ir.canvas.w + 4 && ry + rh <= ir.canvas.h + 4,
+      `${name} rect out of canvas bounds: (${rx},${ry},${rw}x${rh}) vs ${ir.canvas.w}x${ir.canvas.h}`);
+  }
+
+  if (name === "tsne_case") {
+    assert.equal((svg.match(/<tspan[^>]*>Make<\/tspan>/g) || []).length, 3, "Expected 3 Make tspans");
+    assert.equal((svg.match(/<tspan[^>]*>statement<\/tspan>/g) || []).length, 3, "Expected 3 statement tspans");
+  }
+}
+
+// 2. Unit test normalizeMathSymbols / math rendering directly
+const mathTest = Semagram.compile(
+  `canvas w=300 h=80 bg=#fff\nmath x=150 y=40 size=14 align=middle expr="Subject: t_j \\le t, \\hat{z}_e = ||z_e + P z_e||_2"`,
+  Semagram.themes.original
+);
+assert.equal(mathTest.errors.length, 0);
+assert.ok(!/‖[A-Za-z]‖/.test(mathTest.svg), "Math unit test must NOT interleave ‖!");
+assert.ok(mathTest.svg.includes("Subject:") && mathTest.svg.includes("≤") && mathTest.svg.includes("ˆ"),
+  "Math unit test must render Subject:, ≤, and circumflex accent ˆ!");
+
+// 3. Real data binding on scatter
+Semagram.registerData("demo_pts", [[0, 0, 0], [5, 5, 1], [10, 10, 0], [2, 8, 1]]);
+const dataDsl = `canvas w=240 h=200 bg=#ffffff\nscatter id=s1 x=20 y=20 w=200 h=160 data=demo_pts r=2.5`;
+const dataRes = Semagram.compile(dataDsl, Semagram.themes.original);
+assert.equal(dataRes.errors.length, 0);
+assert.equal((dataRes.svg.match(/<circle\b/g) || []).length, 4, "Bound scatter must render exact 4 data points");
+assert.equal(Semagram.lint(dataDsl).length, 0);
+
+// 4. Lint catches duplicate IDs and missing dataset references
+const badDsl = `canvas w=300 h=200 bg=#ffffff\nrect id=dup x=10 y=10 w=40 h=40\nrect id=dup x=60 y=10 w=40 h=40\nscatter id=s2 x=120 y=10 w=80 h=80 data=no_such_data`;
+const badLint = Semagram.lint(badDsl);
+assert.ok(badLint.some(w => w.includes("重复 ID")), "Expected duplicate ID warning");
+assert.ok(badLint.some(w => w.includes("未找到数据集")), "Expected missing dataset warning");
+
+// 5. All themes compile cleanly
+for (const tName of Object.keys(Semagram.themes)) {
+  const r = Semagram.compile(Semagram.presets.mer_tkgr, Semagram.themes[tName]);
+  assert.equal(r.errors.length, 0, `Theme ${tName} failed`);
+}
+
+
+// 6. v7.0 native editable PPTX check
+const pptxOut = Semagram.exportNativePptx(Semagram.presets.mer_tkgr, Semagram.themes.original);
+assert.ok(pptxOut && pptxOut.shapeCount >= 40, `Expected >=40 editable PPTX shapes, got ${pptxOut?.shapeCount}`);
+// 7. v7.0 radar & row/col auto-layout check
+const autoSvg = Semagram.compile(Semagram.presets.autolayout_demo, Semagram.themes.original).svg;
+assert.ok(autoSvg.includes("MRR") && autoSvg.includes("H@1") && autoSvg.includes("<polygon"), "Radar chart missing");
+assert.ok(autoSvg.includes("Raw Events") && autoSvg.includes("Rankings"), "Auto-layout row nodes missing");
+
+
+// 8. v7.1 sqrt & extended Greek math test
+const extMath = Semagram.compile(`canvas w=320 h=80 bg=#fff\nmath x=160 y=44 size=14 align=middle expr="\alpha + \\sqrt{x_i} \\approx \\theta"`, Semagram.themes.original);
+assert.ok(extMath.svg.includes("θ") && extMath.svg.includes("≈") && extMath.svg.includes("<path"), "Extended math sqrt/Greek failed");
+// 9. v7.1 label-to-label overlap lint check
+const ovLint = Semagram.lint(`canvas w=300 h=100 bg=#fff\ntext x=100 y=40 text="HelloWorld"\ntext x=104 y=42 text="OverlapText"`);
+assert.ok(ovLint.some(w => w.includes("文字可能重叠")), "Expected overlap warning");
+
+// 10. wave primitive: arbitrary phase window (t0/t1), absolute amplitude, frameless mode, PPTX parity
+const waveDsl = `canvas w=240 h=120 bg=#ffffff
+wave id=w1 x=20 y=20 w=70 h=39 rx=8 pad=11 cycles=3 amp_px=9 color=#4a752f wave_sw=1.8
+wave id=w2 x=110 y=20 w=70 h=39 rx=8 pad=11 cycles=1 t0=0.25 t1=0.75 amp_px=9 frame=0 color=#4a752f`;
+const waveRes = Semagram.compile(waveDsl, Semagram.themes.original);
+assert.equal(waveRes.errors.length, 0, `wave compile errors: ${waveRes.errors.join("; ")}`);
+assert.equal((waveRes.svg.match(/<rect[^>]*rx="8"/g) || []).length, 1, "frame=0 wave must not emit its bounding box");
+const wavePaths = [...waveRes.svg.matchAll(/<path d="(M [^"]+)" fill="none" stroke="#4a752f"/g)].map(m => m[1]);
+assert.equal(wavePaths.length, 2, "expected two wave curves");
+const waveY = d => d.replace("M ", "").split(" L ").map(p => Number(p.split(" ")[1]));
+const ys1 = waveY(wavePaths[0]);
+assert.ok(Math.abs(Math.min(...ys1) - 30.5) < 0.2 && Math.abs(Math.max(...ys1) - 48.5) < 0.2, "amp_px must set an absolute 9px amplitude around cy=39.5");
+const ys2 = waveY(wavePaths[1]);
+assert.ok(Math.abs(ys2[0] - 30.5) < 0.2 && Math.abs(ys2[ys2.length - 1] - 48.5) < 0.2, "t0/t1 window must trim the curve from peak to trough");
+const wavePptx = Semagram.exportNativePptx(waveDsl, Semagram.themes.original);
+assert.equal(wavePptx && wavePptx.shapeCount, 3, `framed wave = box + curve, frameless wave = curve only (got ${wavePptx?.shapeCount})`);
+
+// 11. stack layout: dir fixes the diagonal sign, front=first draws the first child on top
+const stackDsl = `canvas w=200 h=120 bg=#ffffff
+stack x=20 y=80 dx=6 dy=4.5 dir=up-right front=first
+  rect id=c1 w=35 h=18 rx=4 fill=#4a752f
+  rect id=c2 w=35 h=18 rx=4 fill=#4a752f
+  rect id=c3 w=35 h=18 rx=4 fill=#4a752f
+end`;
+const stItems = Semagram.parse(stackDsl).items.filter(i => i.type === "rect");
+const stackPos = items => JSON.stringify(items.map(i => [i.id, Number(i.attrs.x), Number(i.attrs.y)]));
+assert.equal(stackPos(stItems), JSON.stringify([["c3", 32, 71], ["c2", 26, 75.5], ["c1", 20, 80]]),
+  "dir=up-right + front=first must place children along (+dx,-dy) and emit the first child last");
+const stackDefault = `canvas w=200 h=120 bg=#ffffff
+stack x=20 y=80 dx=6 dy=4.5
+  rect id=d1 w=35 h=18
+  rect id=d2 w=35 h=18
+end`;
+const stDef = Semagram.parse(stackDefault).items.filter(i => i.type === "rect");
+assert.equal(stackPos(stDef), JSON.stringify([["d1", 20, 80], ["d2", 26, 84.5]]),
+  "default stack (down-right, front=last) must stay backward compatible");
+
+// 12. fonts: Arial (default) / Times New Roman via canvas font=times, Chinese falls back to SimSun
+const fontDsl = `canvas w=260 h=90 bg=#ffffff\ntext x=12 y=28 size=13 font=sans text="Encoder 编码"\nmath x=12 y=62 size=13 expr="R_{N1}"`;
+const fontSvg = Semagram.compile(fontDsl, Semagram.themes.original).svg;
+assert.ok(fontSvg.includes("Arial") && fontSvg.includes("SimSun") && fontSvg.includes("Times New Roman"), "SVG must use Arial/Times New Roman with SimSun fallback");
+const timesSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff font=times\ntext x=12 y=28 size=13 font=sans text="Encoder"`, Semagram.themes.original).svg;
+assert.ok(!/font-family="Arial/.test(timesSvg) && timesSvg.includes("Times New Roman"), "canvas font=times must switch text to Times New Roman");
+
+// 13. native PPTX: complete OOXML package, declared fonts, and OMML equations (never plain text)
+const ommlSub = Semagram.mathToOmml("R_{N1}", { sz: 13, color: "111827", bold: true });
+assert.ok(ommlSub.includes("<m:sSub>") && ommlSub.includes(">R</m:t>") && ommlSub.includes(">N1</m:t>"), "mathToOmml must emit m:sSub for R_{N1}");
+assert.ok(Semagram.mathToOmml("\\frac{a}{b}", {}).includes("<m:f>"), "mathToOmml must emit m:f for \\frac");
+assert.ok(Semagram.mathToOmml("\\sum_{i}^{n} x_i", {}).includes("<m:nary>"), "mathToOmml must emit m:nary for \\sum");
+const ommlScript = Semagram.mathToOmml("\\mathcal{L}_{x} + \\langle a, b \\rangle", { sz: 12 });
+assert.ok(ommlScript.includes('<m:scr m:val="script"/>') && ommlScript.includes("<m:sSub>") && ommlScript.includes("⟨") && ommlScript.includes("⟩"), "mathToOmml must handle \\mathcal and angle brackets");
+assert.ok(Semagram.mathToOmml("\\mathbb{R}^d", {}).includes('<m:scr m:val="double-struck"/>'), "mathToOmml must handle \\mathbb");
+
+const pptxDsl = `canvas w=300 h=140 bg=#ffffff font=arial
+rect id=b1 x=10 y=10 w=110 h=40 rx=6 fill=#dbeafe stroke=#1e3a8a label="Encoder"
+text id=t1 x=10 y=80 size=13 font=sans text="Encoder 编码"
+math id=m1 x=150 y=80 size=14 align=middle expr="R_{N1} + \\frac{a}{b}"`;
+function readZip(file) {
+  const buf = fs.readFileSync(file);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= 0; i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  const count = buf.readUInt16LE(eocd + 10), cd = buf.readUInt32LE(eocd + 16), files = new Map();
+  let p = cd;
+  for (let k = 0; k < count; k++) {
+    const method = buf.readUInt16LE(p + 10), csize = buf.readUInt32LE(p + 20);
+    const nlen = buf.readUInt16LE(p + 28), elen = buf.readUInt16LE(p + 30), clen = buf.readUInt16LE(p + 32), lho = buf.readUInt32LE(p + 42);
+    const name = buf.subarray(p + 46, p + 46 + nlen).toString("utf8");
+    const lnlen = buf.readUInt16LE(lho + 26), lelen = buf.readUInt16LE(lho + 28), start = lho + 30 + lnlen + lelen;
+    const comp = buf.subarray(start, start + csize);
+    files.set(name, method === 0 ? Buffer.from(comp) : zlib.inflateRawSync(comp));
+    p += 46 + nlen + elen + clen;
+  }
+  return files;
+}
+const tmpPptx = path.join(os.tmpdir(), `semagram-test-${process.pid}-${Date.now()}.pptx`);
+const pkgOut = Semagram.exportNativePptx(pptxDsl, { theme: "original", font: "arial" });
+fs.writeFileSync(tmpPptx, Buffer.from(await pkgOut.bytes.arrayBuffer()));
+const zip = readZip(tmpPptx);
+for (const part of ["[Content_Types].xml", "ppt/presentation.xml", "ppt/slides/slide1.xml", "ppt/slides/_rels/slide1.xml.rels", "ppt/slideMasters/slideMaster1.xml", "ppt/slideLayouts/slideLayout1.xml", "ppt/theme/theme1.xml"]) {
+  assert.ok(zip.has(part), `PPTX package missing required part: ${part}`);
+}
+const slideXml = zip.get("ppt/slides/slide1.xml").toString("utf8");
+const themeXml = zip.get("ppt/theme/theme1.xml").toString("utf8");
+assert.ok(slideXml.includes('xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main"') && slideXml.includes('xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'), "slide must declare a14/m namespaces for OMML");
+assert.equal((slideXml.match(/<a14:m>/g) || []).length, 1, "one math item must become exactly one native OMML equation");
+assert.ok(slideXml.includes('<m:oMath>') && slideXml.includes("<m:sSub>") && slideXml.includes("<m:f>"), "math item must export as OMML sub/frac structure");
+assert.ok(!/<a:t>R_\{N1\}/.test(slideXml), "math must not be flattened into plain text");
+assert.ok(slideXml.includes('typeface="Arial"') && slideXml.includes('typeface="宋体"') && slideXml.includes('typeface="Cambria Math"'), "PPTX must declare Arial / 宋体 / Cambria Math");
+assert.ok(themeXml.includes('typeface="Arial"') && themeXml.includes('typeface="宋体"'), "theme must declare Arial + 宋体");
+assert.ok(/wrap="none"/.test(slideXml), "PPTX text boxes must disable wrapping to avoid broken labels");
+const timesOut = Semagram.exportNativePptx(pptxDsl, { theme: "original", font: "times" });
+const tmpTimes = tmpPptx.replace(/\.pptx$/, "-times.pptx");
+fs.writeFileSync(tmpTimes, Buffer.from(await timesOut.bytes.arrayBuffer()));
+const timesSlide = readZip(tmpTimes).get("ppt/slides/slide1.xml").toString("utf8");
+assert.ok(timesSlide.includes('typeface="Times New Roman"') && !timesSlide.includes('typeface="Arial"'), "font=times must emit Times New Roman for latin text");
+assert.equal(timesOut.fonts.latin, "Times New Roman");
+fs.rmSync(tmpPptx, { force: true }); fs.rmSync(tmpTimes, { force: true });
+
+console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

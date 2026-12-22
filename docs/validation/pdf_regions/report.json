@@ -1,0 +1,97 @@
+{
+  "scope": "Same source PDF crop vs Scene, 216 dpi. Common viewport with at most one rounding pixel removed on right/bottom. Not independent replication.",
+  "cases": [
+    {
+      "id": "A01",
+      "page": 4,
+      "crop": [
+        123.37763977050781,
+        78.0103759765625,
+        470.4320068359375,
+        266.52935791015625
+      ],
+      "pdf_sha256": "b5c1c4c60ff03d94e6262145f81808f2fac4187f56ee8efff4b63bb4d88c9ca9",
+      "counts": {
+        "nodes": 378,
+        "images": 15,
+        "edges": 0
+      },
+      "size": [
+        1041,
+        566
+      ],
+      "ssim": 0.9543415387947759,
+      "mae": 0.017133168876171112,
+      "passed": false
+    },
+    {
+      "id": "A03",
+      "page": 4,
+      "crop": [
+        92.16999816894531,
+        56.66999816894531,
+        500.3800048828125,
+        259.489990234375
+      ],
+      "pdf_sha256": "d343ae9f4a549785d70c516ee06215e38fe84844820e77d3201c45668c3b3873",
+      "counts": {
+        "nodes": 361,
+        "images": 9,
+        "edges": 0
+      },
+      "size": [
+        1225,
+        608
+      ],
+      "ssim": 0.9055671544486307,
+      "mae": 0.03022492490708828,
+      "passed": false
+    },
+    {
+      "id": "C01",
+      "page": 3,
+      "crop": [
+        70.86000061035156,
+        70.83999633789062,
+        524.4099731445312,
+        268.2099914550781
+      ],
+      "pdf_sha256": "75f354ae6193fd1c1e1dc7c487f9947872de9ec28b127aa8864ff4c687f3573a",
+      "counts": {
+        "nodes": 480,
+        "images": 14,
+        "edges": 0
+      },
+      "size": [
+        1361,
+        592
+      ],
+      "ssim": 0.9310184612647673,
+      "mae": 0.018776603043079376,
+      "passed": false
+    },
+    {
+      "id": "T03",
+      "page": 2,
+      "crop": [
+        116.20999908447266,
+        70.83999633789062,
+        479.0799865722656,
+        338.04998779296875
+      ],
+      "pdf_sha256": "18852badede883fae058e89554808e9c0ce1be909ecc6f9ecfbcb55642cf9833",
+      "counts": {
+        "nodes": 230,
+        "images": 10,
+        "edges": 0
+      },
+      "size": [
+        1089,
+        802
+      ],
+      "ssim": 0.9459296303665276,
+      "mae": 0.017712321132421494,
+      "passed": false
+    }
+  ]
+}

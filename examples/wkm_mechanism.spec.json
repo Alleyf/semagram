@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "title": "World Knowledge Model (WKM) — Mechanism Panorama",
+  "subtitle": "Self-synthesized task & state knowledge → dual-LoRA training → knowledge-guided planning (NeurIPS 2024)",
+  "canvas": {
+    "width": 1280
+  },
+  "panels": [
+    {
+      "id": "synth",
+      "badge": "①",
+      "title": "Self-Synthesis of World Knowledge",
+      "subtitle": "Compare expert vs. explored trajectories → task prior κ and state base B",
+      "tone": "blue",
+      "fill": "#e9f3fe",
+      "flex": 1.12,
+      "blocks": [
+        {
+          "type": "row",
+          "weights": [
+            1,
+            1
+          ],
+          "blocks": [
+            {
+              "type": "tokens",
+              "title": "Expert τw (chosen)",
+              "tone": "green",
+              "separator": "→",
+              "items": [
+                "go fridge 1",
+                "open fridge",
+                "take egg 2",
+                "put egg 2",
+                "r = 1.0"
+              ]
+            },
+            {
+              "type": "tokens",
+              "title": "Explored τl (rejected)",
+              "tone": "rose",
+              "separator": "→",
+              "items": [
+                "go counter 1",
+                "open drawer",
+                "take pen 1",
+                "r = 0.0"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "chain",
+          "items": [
+            {
+              "label": "Prompt ρ_TaskKnow",
+              "sub": "u + τw vs τl",
+              "tone": "slate"
+            },
+            {
+              "label": "Agent model πθ",
+              "sub": "self-synthesize"
+            },
+            {
+              "label": "Task knowledge κ",
+              "sub": "global prior",
+              "tone": "green"
+            }
+          ]
+        },
+        {
+          "type": "formula",
+          "expr": "κ ∼ π_{θ}(· | ρ_{TaskKnow}, u, τ_{w}, τ_{l})"
+        },
+        {
+          "type": "tokens",
+          "title": "Task knowledge κ (workflow prior)",
+          "tone": "green",
+          "items": [
+            "1 locate newspapers",
+            "2 go to drawer",
+            "3 place newspaper",
+            "4 close drawer",
+            "5 repeat 2–4"
+          ]
+        },
+        {
+          "type": "divider",
+          "label": "state knowledge summarization"
+        },
+        {
+          "type": "row",
+          "weights": [
+            1.05,
+            1.15
+          ],
+          "blocks": [
+            {
+              "type": "tensor",
+              "slices": 3,
+              "rows": 3,
+              "math": "H ∈ ℝ^{T×d}",
+              "mathSize": 9.6
+            },
+            {
+              "type": "db",
+              "items": [
+                "(s, a_pre, a_next)",
+                "state knowledge base B"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heatmap",
+          "title": "kNN retrieval over B (query s_t)",
+          "rows": 3,
+          "cols": 6,
+          "pattern": "diag",
+          "rowLabels": [
+            "s1",
+            "s2",
+            "s3"
+          ],
+          "colLabels": [
+            "b1",
+            "b2",
+            "b3",
+            "b4",
+            "b5",
+            "b6"
+          ],
+          "highlight": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "note": "top-N neighbors → next-action votes p_know"
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "badge": "②",
+      "title": "WKM Training (Dual LoRA)",
+      "subtitle": "Knowledge-augmented expert trajectories train a parametric world knowledge model",
+      "tone": "yellow",
+      "fill": "#fff9dc",
+      "flex": 1.0,
+      "blocks": [
+        {
+          "type": "layers",
+          "items": [
+            {
+              "label": "Agent LoRA πθ",
+              "sub": "retrained with κ",
+              "tone": "blue",
+              "tag": "LoRA"
+            },
+            {
+              "label": "WKM LoRA πϕ",
+              "sub": "learns κ + state knowledge",
+              "tone": "green",
+              "tag": "LoRA"
+            },
+            {
+              "label": "Frozen LLM backbone",
+              "sub": "Mistral-7B · Gemma-7B · Llama-3-8B",
+              "tone": "slate"
+            }
+          ]
+        },
+        {
+          "type": "tokens",
+          "title": "Training sequence τ'w = (u, κ, a0, o0, s0, a1, o1, s1, …)",
+          "items": [
+            {
+              "text": "u",
+              "tone": "slate"
+            },
+            {
+              "text": "κ",
+              "tone": "green"
+            },
+            {
+              "text": "a0 o0",
+              "tone": "slate"
+            },
+            {
+              "text": "s0",
+              "tone": "purple"
+            },
+            {
+              "text": "a1 o1",
+              "tone": "slate"
+            },
+            {
+              "text": "s1",
+              "tone": "purple"
+            },
+            {
+              "text": "…",
+              "tone": "slate"
+            }
+          ],
+          "note": "mask 1[x_j ∈ S]: only state-knowledge tokens s_t contribute to L_know"
+        },
+        {
+          "type": "formula",
+          "expr": "L_{know} = −log π_{ϕ}(κ|u) − Σ_{j} 1[x_{j}∈S] log π_{ϕ}(x_{j}|u,κ,x_{1:j−1})"
+        },
+        {
+          "type": "bars",
+          "title": "WKM gain over best baseline (Mistral-7B, pts)",
+          "categories": [
+            "ALF seen",
+            "ALF unseen",
+            "WebShop",
+            "Sci seen",
+            "Sci unseen"
+          ],
+          "series": [
+            {
+              "name": "Δ pts",
+              "color": "#d97706",
+              "values": [
+                5.44,
+                3.13,
+                1.39,
+                2.8,
+                1.77
+              ]
+            }
+          ],
+          "max": 6,
+          "maxLabel": "6",
+          "valueLabels": [
+            "+5.44",
+            "+3.13",
+            "+1.39",
+            "+2.80",
+            "+1.77"
+          ],
+          "h": 68
+        },
+        {
+          "type": "formula",
+          "expr": "L_{agent} = −log π_{θ}(τ_{w}|u,κ)"
+        },
+        {
+          "type": "divider",
+          "label": "training pipeline"
+        },
+        {
+          "type": "chain",
+          "items": [
+            {
+              "label": "Expert data D′",
+              "sub": "u, τw + κ, s_t",
+              "tone": "slate"
+            },
+            {
+              "label": "WKM πϕ (LoRA)",
+              "sub": "L_know",
+              "tone": "green"
+            },
+            {
+              "label": "Agent πθ (LoRA)",
+              "sub": "L_agent on κ-data",
+              "tone": "blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "badge": "③",
+      "title": "Planning with WKM",
+      "subtitle": "Task knowledge = global prior · state knowledge = local constraint",
+      "tone": "green",
+      "fill": "#ecfaf0",
+      "flex": 1.12,
+      "blocks": [
+        {
+          "type": "tokens",
+          "title": "Agent context h_t = (u, κ, a0, o0, …, a_t, o_t)",
+          "items": [
+            {
+              "text": "u",
+              "tone": "slate"
+            },
+            {
+              "text": "κ",
+              "tone": "green"
+            },
+            {
+              "text": "a0 o0",
+              "tone": "slate"
+            },
+            {
+              "text": "…",
+              "tone": "slate"
+            },
+            {
+              "text": "a_t o_t",
+              "tone": "slate"
+            }
+          ],
+          "note": "κ is concatenated in natural language; s_t stays outside the agent context"
+        },
+        {
+          "type": "graph",
+          "title": "Local planning tree (state knowledge constrains the next action)",
+          "layout": "tree",
+          "h": 92,
+          "nodes": [
+            {
+              "id": "s0",
+              "label": "put 2 newspapers",
+              "tone": "blue"
+            },
+            {
+              "id": "s1",
+              "label": "go sofa 1",
+              "tone": "slate"
+            },
+            {
+              "id": "s2",
+              "label": "take news 1",
+              "tone": "slate"
+            },
+            {
+              "id": "s3",
+              "label": "put news 2 ✓",
+              "tone": "green"
+            },
+            {
+              "id": "s4",
+              "label": "open fridge ✗",
+              "tone": "rose"
+            }
+          ],
+          "edges": [
+            {
+              "from": "s0",
+              "to": "s1"
+            },
+            {
+              "from": "s1",
+              "to": "s2"
+            },
+            {
+              "from": "s2",
+              "to": "s3"
+            },
+            {
+              "from": "s0",
+              "to": "s4"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": "Action distribution at step t",
+          "categories": [
+            "go",
+            "take",
+            "put",
+            "heat"
+          ],
+          "series": [
+            {
+              "name": "P_agent",
+              "color": "#94a3b8",
+              "values": [
+                0.55,
+                0.25,
+                0.15,
+                0.05
+              ]
+            },
+            {
+              "name": "P_know",
+              "color": "#16a34a",
+              "values": [
+                0.15,
+                0.5,
+                0.3,
+                0.05
+              ]
+            }
+          ],
+          "highlight": "take"
+        },
+        {
+          "type": "merge",
+          "inputs": [
+            {
+              "label": "P_agent",
+              "sub": "agent head softmax",
+              "tone": "slate"
+            },
+            {
+              "label": "P_know",
+              "sub": "kNN vote from B",
+              "tone": "green"
+            }
+          ],
+          "op": "⊕",
+          "weights": [
+            "γ",
+            "1−γ"
+          ],
+          "out": {
+            "label": "argmax a_{t+1}",
+            "sub": "take newspaper 1",
+            "tone": "purple"
+          }
+        },
+        {
+          "type": "formula",
+          "expr": "a_{t+1} = arg max_{α} [ γ p_{agent}(α) + (1−γ) p_{know}(α) ]"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "synth",
+      "to": "train",
+      "label": "κ, B",
+      "y": 0.42,
+      "ty": 0.42
+    },
+    {
+      "from": "train",
+      "to": "plan",
+      "label": "πϕ",
+      "y": 0.5,
+      "ty": 0.5
+    }
+  ],
+  "legend": [
+    {
+      "color": "#16a34a",
+      "label": "expert / chosen / success"
+    },
+    {
+      "color": "#dc2626",
+      "label": "sampled / rejected / failure"
+    },
+    {
+      "color": "#7c3aed",
+      "label": "state knowledge"
+    },
+    {
+      "color": "#d97706",
+      "label": "WKM training"
+    }
+  ],
+  "footer": "Reference-guided design from NeurIPS 2024 WKM (F01): borrowed dual-tone panel system, robot/planning-tree motif and green/red semantics; all content redrawn from the paper method (§3.1–3.4, Table 1)."
+}

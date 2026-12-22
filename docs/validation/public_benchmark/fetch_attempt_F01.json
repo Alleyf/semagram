@@ -1,0 +1,52 @@
+{
+  "manifest_version": "1.0.0",
+  "manifest_sha256": "757390a3bca5a210f6103e944dc15018cf1e6106a5e250d19ff8ca7cea9bbd29",
+  "selected": 1,
+  "references_present": 0,
+  "references_locked": 0,
+  "candidates_present": 1,
+  "compiled": 1,
+  "pixel_evaluated": 0,
+  "pixel_pass": 0,
+  "human_reviews_completed": 0,
+  "release_pass": false,
+  "fetch_errors": {
+    "F01": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+  },
+  "limitations": "Thumbnail-only pixel score, not full-resolution or semantic equivalence. No auto-alignment. Mixed-media gate requires independent human anti-raster-shortcut review. Reserved split was visually inspected during selection. Missing reference/candidate never counts as pass.",
+  "cases": [
+    {
+      "id": "F01",
+      "category": "framework",
+      "split": "dev",
+      "mode": "vector",
+      "status": "missing_reference",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": false,
+      "candidate_present": true,
+      "reference_locked": false,
+      "compile": {
+        "counts": {
+          "nodes": 162,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 21,
+          "path": 0,
+          "rect": 15,
+          "ellipse": 63,
+          "polygon": 29,
+          "polyline": 0,
+          "line": 33,
+          "image": 0,
+          "g": 163
+        }
+      },
+      "compile_ok": true
+    }
+  ]
+}

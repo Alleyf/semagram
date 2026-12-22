@@ -1,0 +1,13 @@
+{
+  "roundtrip_source": "self-generated public-gallery-inspired F01 candidate PDF, not original paper",
+  "ssim": 0.9986707828833365,
+  "mae": 0.003750165049184657,
+  "path_count": 140,
+  "text_count": 17,
+  "strict_gradient_rejection": [
+    "PDF clipping hierarchy requires semantic reconstruction",
+    "Unsupported paint operation in selected region: fill-shade"
+  ],
+  "atomic_failure_preservation": true,
+  "pass": true
+}

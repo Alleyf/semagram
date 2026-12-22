@@ -1,0 +1,248 @@
+# Semagram v5.0 — TransFIR Official Figure 3 (ICLR 2026)
+# 演示: 相对锚点 (x=id.r+N) + banner 等高约束 + 边标签/halo + 命名 SVG 图层 + 真高斯模糊
+canvas w=1160 h=622 bg=bg
+
+# --- ROW 1: CLASSIFICATION ---
+zone id=z_cls x=54 y=12 w=1092 h=202 rx=14 stroke=clsGreen fill=bg dash="7,4" sw=1.5 layer=back
+banner id=bn_cls target=z_cls side=left w=34 label="Classification" fill=clsGreen
+
+text x=212 y=33 size=14.5 weight=700 align=middle text="Textual Encoding"
+icon name=lock x=154 y=39 size=14 color=#0ea5e9
+text x=216 y=51 size=14 weight=700 align=middle text="({#0ea5e9:Frozen})"
+text x=608 y=33 size=14.5 weight=700 align=middle text="Codebook Quantize"
+icon name=flame x=544 y=39 size=14 color=#dc2626
+text x=612 y=51 size=14 weight=700 align=middle text="({#dc2626:Trainable})"
+text x=995 y=33 size=14.5 weight=700 align=middle text="Cluster Classification"
+
+circle id=all_ent cx=212 cy=125 r=67 fill=bg stroke=ink sw=1.9
+dot cx=180 cy=90 r=8.2 fill=known
+dot cx=214 cy=78 r=8.2 fill=known
+dot cx=246 cy=92 r=8.2 fill=known
+dot cx=164 cy=124 r=8.2 fill=known
+dot cx=182 cy=114 r=8.2 fill=query
+dot cx=208 cy=110 r=8.2 fill=emerging
+dot cx=232 cy=108 r=8.2 fill=query
+dot cx=256 cy=124 r=8.2 fill=known
+dot cx=180 cy=148 r=8.2 fill=emerging
+dot cx=204 cy=136 r=8.2 fill=query
+dot cx=222 cy=156 r=8.2 fill=known
+dot cx=244 cy=164 r=8.2 fill=known
+dot cx=198 cy=174 r=8.2 fill=known
+text x=all_ent.cx y=207 size=13 align=middle text="All Entities"
+
+block_arrow id=ba1 x=all_ent.r+11 y=104 w=60 h=42 dir=right c0=#e8f2e1 c1=#b0d29c stroke=#6b8e57
+rect id=bert x=ba1.r+12 y=76 w=68 h=98 rx=10 fill=#deedf6 stroke=ink sw=1.4 rot=-90 label="BERT" sub="(Pretrained)"
+block_arrow id=ba2 x=bert.r+12 y=104 w=58 h=42 dir=right c0=#e8f2e1 c1=#b0d29c stroke=#6b8e57
+
+slab id=slab_emb x=ba2.r+8 y=58 w=62 h=136 n=8 cap=13 tilt=0.22 colors="#7baec0,#d9edf3,#3c879c,#a7d5e2,#7baec0,#a7d5e2,#2b7c93,#e2f2f7"
+
+math x=658 y=74 size=13.5 weight=bold align=middle expr="argmin||h_{e} - c_{k}||"
+path d="M 588 86 L 732 86" stroke=ink sw=1.6 arrow=end
+block_arrow x=647 y=90 w=22 h=26 dir=up c0=#c9e1bc c1=#7ead62 stroke=#38761d
+rect id=cb_box x=594 y=118 w=134 h=70 rx=7 fill=#ffffff stroke=#6aa84f sw=1.15
+vec id=cb_left x=601 y=136 w=60 h=46 n=5 dir=h colors="#f7fbf5,#e3efdc,#cae2be,#a7ce93,#82b866" top_labels="1,2,3,4,5" top_weight=bold
+text x=676 y=162 size=15 weight=bold align=middle color=#7ead62 text="···"
+vec id=cb_right x=693 y=136 w=26 h=46 n=2 dir=h colors="#6ca652,#3d7723" top_labels=",K" top_weight=bold
+
+slab id=slab_idx x=cb_box.r+12 y=58 w=62 h=136 n=8 cap=13 tilt=0.22 label_pos=cap label_rot=-90 label_size=8.5 weight=bold colors="#ede4cc,#c4d3b8,#cfd2e6,#d1dec5,#f0e8d0,#9ea3a8,#c3e0eb,#dce8d6" labels="7,4,1,4,7,10,5,3"
+text x=852 y=96 size=12.5 weight=bold align=middle text="Mapping"
+block_arrow id=ba3 x=slab_idx.r+10 y=104 w=54 h=42 dir=right c0=#ebe6f5 c1=#bfb1dc stroke=#7c6aa5
+
+circle cx=995 cy=96 r=53 fill=#a5c1de alpha=0.68 stroke=ink sw=1.4
+circle cx=950 cy=155 r=53 fill=#c3dfae alpha=0.68 stroke=ink sw=1.4
+circle cx=1038 cy=155 r=53 fill=#f0dbba alpha=0.68 stroke=ink sw=1.4
+text x=995 y=63 size=12.5 align=middle text="Cluster 1"
+text x=942 y=126 size=12.5 align=middle text="Cluster $i$"
+text x=1046 y=126 size=12.5 align=middle text="Cluster $K$"
+
+dot id=v1a cx=972 cy=99 r=7 fill=known
+dot id=v1b cx=995 cy=79 r=7 fill=query
+dot id=v1c cx=1018 cy=95 r=7 fill=emerging
+dot id=v1d cx=992 cy=117 r=7 fill=known
+edge v1a -> v1b color=ink sw=1.2 arrow=none
+edge v1b -> v1c color=ink sw=1.2 arrow=none
+edge v1a -> v1d color=ink sw=1.2 arrow=none
+edge v1d -> v1c color=ink sw=1.2 arrow=none
+dot id=via cx=928 cy=159 r=7 fill=known
+dot id=vib cx=951 cy=141 r=7 fill=known
+dot id=vic cx=968 cy=165 r=7 fill=known
+edge via -> vib color=ink sw=1.2 arrow=none
+edge vib -> vic color=ink sw=1.2 arrow=none
+edge via -> vic color=ink sw=1.2 arrow=none
+dot id=vka cx=1018 cy=161 r=7 fill=query
+dot id=vkb cx=1038 cy=141 r=7 fill=emerging
+dot id=vkc cx=1058 cy=158 r=7 fill=emerging
+edge vka -> vkb color=ink sw=1.2 arrow=none
+edge vkb -> vkc color=ink sw=1.2 arrow=none
+edge vka -> vkc color=ink sw=1.2 arrow=none
+
+# --- ROW 2: TKG + REPRESENTATION ---
+block_arrow x=189 y=z_cls.b w=46 h=38 dir=up c0=#e5f0dd c1=#9dc486 stroke=#5c8544
+text x=26 y=322 size=17 weight=700 align=middle rot=90 text="TKG"
+
+poly pts="64,282 146,258 146,358 64,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=g0a cx=82 cy=312 r=7.5 fill=known
+dot id=g0b cx=116 cy=300 r=7.5 fill=known
+dot id=g0c cx=88 cy=352 r=7.5 fill=known
+dot id=g0d cx=126 cy=344 r=7.5 fill=known
+edge g0a -> g0b color=#3b82c4 sw=1.4
+edge g0a -> g0c color=#7c3aed sw=1.4
+edge g0c -> g0d color=#f59e0b sw=1.4
+math x=86 y=396 size=14.5 expr="G_{0}"
+
+poly pts="160,282 242,258 242,358 160,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=g1a cx=192 cy=304 r=7.5 fill=known
+dot id=g1b cx=218 cy=336 r=7.5 fill=known
+dot id=g1c cx=184 cy=352 r=7.5 fill=known
+edge g1a -> g1b color=#3b82c4 sw=1.4
+edge g1a -> g1c color=#7c3aed sw=1.4
+math x=184 y=396 size=14.5 expr="G_{1}"
+
+poly pts="256,282 338,258 338,358 256,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=gia cx=284 cy=302 r=7.5 fill=known
+dot id=gib cx=316 cy=314 r=7.5 fill=known
+dot id=gic cx=278 cy=348 r=7.5 fill=known
+dot id=gid cx=312 cy=346 r=7.5 fill=known
+edge gia -> gib color=#7c3aed sw=1.4
+edge gic -> gid color=#dc2626 sw=1.4
+math x=276 y=396 size=14.5 expr="G_{i}"
+text x=316 y=395 size=17 weight=700 text="···"
+
+poly pts="352,282 434,258 434,358 352,382" fill=bg stroke=ink sw=1.4 alpha=0.92
+dot id=gqa cx=378 cy=294 r=7.5 fill=emerging label="?"
+dot id=gqb cx=404 cy=322 r=7.5 fill=query
+dot id=gqc cx=420 cy=304 r=7.5 fill=known label="?"
+dot id=gqd cx=376 cy=352 r=7.5 fill=query
+dot id=gqe cx=418 cy=356 r=7.5 fill=known label="?"
+edge gqa -> gqb color=#7c3aed sw=1.4 dash="3,2"
+edge gqd -> gqe color=#0ea5e9 sw=1.4 dash="3,2"
+math x=374 y=396 size=14.5 expr="G_{q}"
+
+block_arrow x=80 y=310 w=338 h=26 dir=right c0=#cbd5e1 c1=#64748b alpha=0.35
+dot cx=76 cy=413 r=6 fill=known
+text x=88 y=417 size=12 text="Known"
+dot cx=172 cy=413 r=6 fill=emerging
+text x=184 y=417 size=12 text="Emerging"
+dot cx=278 cy=413 r=6 fill=query
+text x=290 y=417 size=12 text="Query"
+
+block_arrow x=444 y=300 w=48 h=46 dir=right c0=#f3d6d0 c1=#a34832 stroke=repBrown
+
+zone id=z_rep x=546 y=240 w=600 h=172 rx=14 stroke=repBrown fill=bg dash="7,4" sw=1.5 layer=back
+banner id=bn_rep target=z_rep side=left w=34 label="Representation" fill=repBrown
+
+text x=688 y=264 size=14.5 weight=700 align=middle text="Chain Construction"
+text x=948 y=264 size=14.5 weight=700 align=middle text="Encoding"
+ellipse cx=610 cy=334 rx=48 ry=52 fill=query alpha=0.45 blur=14 stroke=#94a3b8 sw=0.8 layer=back
+dot cx=594 cy=312 r=8 fill=query
+dot cx=624 cy=348 r=8 fill=query
+path d="M 664 334 L 704 334" stroke=ink sw=1.8 arrow=end
+
+text x=762 y=296 size=12 align=middle text="$t_1$"
+text x=804 y=296 size=12 align=middle text="$t_2$"
+dot id=ic1a cx=724 cy=310 r=7 fill=query
+dot id=ic1b cx=762 cy=310 r=7 fill=known
+dot id=ic1c cx=802 cy=310 r=7 fill=known
+edge ic1a -> ic1b color=#3b82c4 sw=1.8
+edge ic1b -> ic1c color=#7c3aed sw=1.8
+path d="M 836 310 L 810 310" stroke=#16a34a sw=1.8 arrow=end
+text x=766 y=336 size=15 weight=700 align=middle text="···"
+dot id=ic2a cx=724 cy=356 r=7 fill=query
+dot id=ic2b cx=762 cy=356 r=7 fill=known
+dot id=ic2c cx=802 cy=356 r=7 fill=known
+edge ic2a -> ic2b color=#f59e0b sw=1.8
+edge ic2b -> ic2c color=#7c3aed sw=1.8
+path d="M 836 356 L 810 356" stroke=#16a34a sw=1.8 arrow=end
+text x=766 y=384 size=12.5 align=middle text="Interaction Chain"
+path d="M 846 334 L 876 334" stroke=ink sw=1.8 arrow=end
+
+vec id=srot x=884 y=282 w=24 h=104 n=4 dir=v colors="#a78bfa,#93c5fd,#60a5fa,#cbd5e1" labels="s,r,o,t"
+path d="M 910 282 L 966 282" stroke=ink sw=1.2 dash="4,3"
+path d="M 910 386 L 966 308" stroke=ink sw=1.2 dash="4,3"
+math x=938 y=322 size=13 align=middle expr="f(·)"
+vec id=xvec x=968 y=282 w=32 h=104 n=4 dir=v colors="#fbcfe8,#f9a8d4,#f472b6,#f43f5e" labels="x₁,x₂,···,xₙ"
+
+path d="M 1004 334 L 1032 334" stroke=ink sw=1.8 arrow=end
+rect id=tfmer x=1036 y=282 w=44 h=104 rx=9 fill=#f3e8f8 stroke=ink sw=1.4 rot=-90 label="Transformer"
+path d="M 1084 334 L 1110 334" stroke=ink sw=1.8 arrow=end
+math x=1124 y=282 size=13.5 weight=bold align=middle expr="h^{IC}_{e_{q}}"
+vec x=1115 y=296 w=18 h=92 n=5 dir=v colors="#5b21b6,#7c3aed,#8b5cf6,#a78bfa,#ddd6fe"
+
+# --- ROW 3: GENERALIZATION ---
+zone id=z_gen x=54 y=424 w=1092 h=184 rx=14 stroke=genBlue fill=bg dash="7,4" sw=1.5 layer=back
+banner id=bn_gen target=z_gen side=left w=34 label="Generalization" fill=genBlue
+
+text x=196 y=446 size=14.5 weight=700 align=middle text="Cluster Pooling"
+text x=642 y=446 size=14.5 weight=700 align=middle text="Pattern Transfer"
+text x=1024 y=446 size=14.5 weight=700 align=middle text="Ranking"
+
+circle cx=148 cy=516 r=54 fill=#f0dbba alpha=0.82 stroke=ink sw=1.3
+circle cx=139 cy=518 r=54 fill=#c3dfae alpha=0.84 stroke=ink sw=1.3
+circle cx=130 cy=522 r=54 fill=#a5c1de stroke=ink sw=1.4
+text x=130 y=488 size=12.5 align=middle text="Cluster 1"
+dot id=cp1 cx=108 cy=518 r=7.5 fill=known
+dot id=cp2 cx=126 cy=504 r=7.5 fill=query
+dot id=cp3 cx=148 cy=512 r=7.5 fill=query
+dot id=cp4 cx=104 cy=544 r=7.5 fill=known
+dot id=cp5 cx=132 cy=546 r=7.5 fill=known
+dot id=cp6 cx=156 cy=548 r=7.5 fill=emerging
+edge cp1 -> cp2 color=ink sw=1.2 arrow=none
+edge cp2 -> cp3 color=ink sw=1.2 arrow=none
+edge cp1 -> cp4 color=ink sw=1.2 arrow=none
+edge cp4 -> cp5 color=ink sw=1.2 arrow=none
+edge cp5 -> cp6 color=ink sw=1.2 arrow=none
+edge cp3 -> cp6 color=ink sw=1.2 arrow=none
+
+ellipse cx=244 cy=494 rx=34 ry=30 fill=query alpha=0.48 blur=11 stroke=#94a3b8 sw=0.6
+dot cx=234 cy=482 r=7.5 fill=query
+dot cx=256 cy=506 r=7.5 fill=query
+text x=316 y=482 size=12.5 align=middle text="pooling"
+path d="M 284 494 L 348 494" stroke=ink sw=1.6 arrow=end
+star cx=372 y=494 r=15 fill=#e2e8f0 stroke=#64748b sw=1.3
+
+math x=212 y=552 size=12.5 weight=bold expr="c^{dyn}_{i} = \frac{1}{|Q_{i}|} \sum_{e∈Q_{i}} h^{IC}_{e_{q}},"
+math x=220 y=590 size=12 weight=bold expr="Q_{i} = {e_{q} ∈ ℰ | π(e_{q}) = i}."
+
+dot cx=438 cy=476 r=8.5 fill=emerging
+vec x=456 y=468 w=105 h=17 n=5 dir=h colors="#f8fafc,#dbeafe,#93c5fd,#60a5fa,#3b82c4"
+star cx=438 cy=526 r=10 fill=#ede9fe stroke=#6d28d9 sw=1.2
+vec x=456 y=518 w=105 h=17 n=5 dir=h colors="#f3e8ff,#d8b4fe,#a78bfa,#7c3aed,#6d28d9"
+dot cx=438 cy=576 r=8.5 fill=known
+vec x=456 y=568 w=105 h=17 n=5 dir=h colors="#f8fafc,#e0e7ff,#c7d2fe,#93c5fd,#60a5fa"
+
+path d="M 508 514 L 508 489" stroke=#dc2626 sw=2.1 arrow=end
+text x=484 y=509 size=20 weight=bold align=middle text="⊕"
+text x=536 y=506 size=12 align=middle text="Fusion"
+path d="M 508 538 L 508 564" stroke=#dc2626 sw=2.1 arrow=end
+text x=484 y=559 size=20 weight=bold align=middle text="⊕"
+text x=536 y=556 size=12 align=middle text="Fusion"
+brace x=572 y=468 h=116 dir=right stroke=ink sw=1.6
+
+zone x=614 y=466 w=240 h=118 rx=24 stroke=#64748b fill=#f8fafc dash="5,4" sw=1.2 layer=back
+ellipse cx=682 cy=526 rx=54 ry=46 fill=known alpha=0.45 blur=14 stroke=#94a3b8 sw=0.8 dash="3,2"
+ellipse cx=806 cy=526 rx=34 ry=30 fill=#f59e0b alpha=0.46 blur=12 stroke=#94a3b8 sw=0.8 dash="3,2"
+dot id=eb1 cx=672 cy=506 r=8.5 fill=known
+dot id=eb2 cx=686 cy=548 r=8.5 fill=known
+dot id=ey1 cx=806 cy=524 r=8.5 fill=emerging
+star id=est cx=754 cy=482 r=11 fill=#e2e8f0 stroke=#64748b sw=1.2
+edge eb1 -> est color=#64748b sw=1.1 dash="3,2" curve=-10 arrow=none
+edge est -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-14
+edge eb1 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-6
+edge eb2 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=12
+text x=754 y=566 size=12 align=middle color=query text="Transfer to"
+text x=734 y=600 size=13 align=middle text="Embedding Space"
+
+dot id=rq cx=924 cy=524 r=8.5 fill=query
+text x=956 y=476 size=12 align=middle text="scoring"
+rect x=1004 y=462 w=34 h=118 rx=11 fill=#eef2f6 stroke=ink sw=1.45
+dot id=rc1 cx=1021 cy=482 r=8 fill=known
+dot id=rc2 cx=1021 cy=510 r=8 fill=known
+text x=1021 y=540 size=16 weight=700 align=middle text="⋮"
+dot id=rc3 cx=1021 cy=562 r=8 fill=emerging
+edge rq -> rc1 color=ink sw=1.3
+edge rq -> rc2 color=ink sw=1.3
+edge rq -> rc3 color=ink sw=1.3
+path d="M 1042 524 L 1084 524" stroke=ink sw=1.6 dash="5,4" arrow=end
+math x=1112 y=528 size=17 weight=bold expr="ℒ_{lp}"
+math x=930 y=578 size=12.5 align=middle expr="(e_{q}, r_{q}, ?, t_{q})"
+text x=1021 y=600 size=13 align=middle text="Candidates"
