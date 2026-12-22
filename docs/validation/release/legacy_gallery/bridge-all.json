@@ -654,38 +654,38 @@
     {
       "sample": "mer_tkgr_arch.low.svg",
       "pass": true,
-      "nodes": 655,
+      "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999731443946,
-      "mae": 1.3288767775065935e-07
+      "ssim": 0.9999999954050315,
+      "mae": 4.533455566502198e-08
     },
     {
       "sample": "mer_tkgr_arch.medium.svg",
       "pass": true,
-      "nodes": 655,
+      "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999731443946,
-      "mae": 1.3288767775065935e-07
+      "ssim": 0.9999999954050315,
+      "mae": 4.533455566502198e-08
     },
     {
       "sample": "mer_tkgr_arch.high.svg",
       "pass": true,
-      "nodes": 655,
+      "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999731443946,
-      "mae": 1.3288767775065935e-07
+      "ssim": 0.9999999954050315,
+      "mae": 4.533455566502198e-08
     },
     {
       "sample": "mer_tkgr_arch.ultra.svg",
       "pass": true,
-      "nodes": 655,
+      "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999731443946,
-      "mae": 1.3288767775065935e-07
+      "ssim": 0.9999999954050315,
+      "mae": 4.533455566502198e-08
     },
     {
       "sample": "nature_plot.low.svg",
@@ -726,38 +726,38 @@
     {
       "sample": "semagram_architecture.low.svg",
       "pass": true,
-      "nodes": 191,
+      "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.999999995886523,
+      "mae": 1.728255405453183e-08
     },
     {
       "sample": "semagram_architecture.medium.svg",
       "pass": true,
-      "nodes": 191,
+      "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.999999995886523,
+      "mae": 1.728255405453183e-08
     },
     {
       "sample": "semagram_architecture.high.svg",
       "pass": true,
-      "nodes": 191,
+      "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.999999995886523,
+      "mae": 1.728255405453183e-08
     },
     {
       "sample": "semagram_architecture.ultra.svg",
       "pass": true,
-      "nodes": 191,
+      "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.999999995886523,
+      "mae": 1.728255405453183e-08
     },
     {
       "sample": "semagram_cost_comparison.low.svg",

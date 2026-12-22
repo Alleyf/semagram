@@ -2,8 +2,8 @@
   "summary": {
     "examples": 38,
     "renders": 152,
-    "ok": 64,
-    "warnings": 88,
+    "ok": 60,
+    "warnings": 92,
     "errors": 0,
     "hybridRenders": 12
   },
@@ -397,7 +397,7 @@
       "detail": "low",
       "status": "warning",
       "images": 2,
-      "bytes": 4289538,
+      "bytes": 3794458,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
     },
     {
@@ -405,7 +405,7 @@
       "detail": "medium",
       "status": "warning",
       "images": 2,
-      "bytes": 4291038,
+      "bytes": 3795958,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
     },
     {
@@ -413,7 +413,7 @@
       "detail": "high",
       "status": "warning",
       "images": 2,
-      "bytes": 4292161,
+      "bytes": 3797081,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
     },
     {
@@ -421,7 +421,7 @@
       "detail": "ultra",
       "status": "warning",
       "images": 2,
-      "bytes": 4293089,
+      "bytes": 3798009,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Module 2: Ad\" 双栏仅 4.8pt',\n  '字号偏小: \"Hybrid AI-Ge\" 双栏仅 3.8pt',\n  '字号偏小: \"Supported TK\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluation R\" 双栏仅 5.0pt',\n  '字号偏小: \"ICEWS14 · IC\" 双栏仅 3.8pt'\n]\n"
     },
     {
@@ -589,7 +589,7 @@
       "detail": "low",
       "status": "ok",
       "images": 0,
-      "bytes": 83406,
+      "bytes": 82267,
       "diagnostics": ""
     },
     {
@@ -597,7 +597,7 @@
       "detail": "medium",
       "status": "ok",
       "images": 0,
-      "bytes": 83406,
+      "bytes": 82267,
       "diagnostics": ""
     },
     {
@@ -605,7 +605,7 @@
       "detail": "high",
       "status": "ok",
       "images": 0,
-      "bytes": 83406,
+      "bytes": 82267,
       "diagnostics": ""
     },
     {
@@ -613,7 +613,7 @@
       "detail": "ultra",
       "status": "ok",
       "images": 0,
-      "bytes": 83406,
+      "bytes": 82267,
       "diagnostics": ""
     },
     {
@@ -651,41 +651,41 @@
     {
       "file": "semagram_architecture.sema",
       "detail": "low",
-      "status": "ok",
+      "status": "warning",
       "images": 0,
-      "bytes": 26655,
-      "diagnostics": ""
+      "bytes": 108738,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"把科研主图当作程序来编译\" 双栏仅 3.9pt',\n  '字号偏小: \"F = Compile(\" 双栏仅 4.7pt',\n  '字号偏小: \"Scene 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"DSL 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"验证门禁\" 双栏仅 3.5pt',\n  '字号偏小: \"本地运行 · 零 npm\" 双栏仅 3.3pt',\n  '字号偏小: \"1 · 输入语义层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Sou\" 双栏仅 3.1pt',\n  '字号偏小: \"2 · 语义编码层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Enc\" 双栏仅 3.1pt',\n  '字号偏小: \"3 · 几何求解层\" 双栏仅 4.3pt',\n  '字号偏小: \"Geometry Sol\" 双栏仅 3.1pt',\n  '字号偏小: \"4 · 同源导出层\" 双栏仅 4.3pt',\n  '字号偏小: \"Multi-Backen\" 双栏仅 3.1pt',\n  '字号偏小: \".sema 声明式 DS\" 双栏仅 3.9pt',\n  '字号偏小: \"SOURCE\" 双栏仅 2.5pt',\n  '字号偏小: \"{#2563eb:can\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:zon\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:rec\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:mat\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:edg\" 双栏仅 3.3pt',\n  '字号偏小: \"canvas\" 双栏仅 2.7pt',\n  '字号偏小: \"zone\" 双栏仅 2.7pt',\n  '字号偏小: \"rect\" 双栏仅 2.7pt',\n  '字号偏小: \"math\" 双栏仅 2.7pt',\n  '字号偏小: \"edge\" 双栏仅 2.7pt',\n  '字号偏小: \"vec\" 双栏仅 2.7pt',\n  '字号偏小: \"slab\" 双栏仅 2.7pt',\n  '字号偏小: \"text\" 双栏仅 2.7pt',\n  '字号偏小: \"词法单元即语义原语 · \" 双栏仅 3.1pt',\n  '字号偏小: \"Scene JSON 场\" 双栏仅 3.9pt',\n  '字号偏小: \"IR-READY\" 双栏仅 2.5pt',\n  '字号偏小: \"scene\" 双栏仅 3.5pt',\n  '字号偏小: \"group\" 双栏仅 2.8pt',\n  '字号偏小: \"instance\" 双栏仅 2.8pt',\n  '字号偏小: \"math\" 双栏仅 2.8pt',\n  '字号偏小: \"text\" 双栏仅 2.8pt',\n  '字号偏小: \"path\" 双栏仅 2.8pt',\n  '字号偏小: \"仿射变换  T = [[\" 双栏仅 3.1pt',\n  '字号偏小: \"11 种类型化节点 · \" 双栏仅 3.1pt',\n  '字号偏小: \"参考图 · 数据 · 外\" 双栏仅 3.9pt',\n  '字号偏小: \"REFERENCE\" 双栏仅 2.5pt',\n  '字号偏小: \"framework\" 双栏仅 2.5pt',\n  '字号偏小: \"architecture\" 双栏仅 2.5pt',\n  '字号偏小: \"pipeline\" 双栏仅 2.5pt',\n  '字号偏小: \"45 张顶会主图参考图集\" 双栏仅 3.1pt',\n  '字号偏小: \"真实 CSV / JSO\" 双栏仅 3.3pt',\n  '字号偏小: \"scatter / ba\" 双栏仅 3.1pt',\n  '字号偏小: \"SVG\" 双栏仅 2.8pt',\n  '字号偏小: \"PDF\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX\" 双栏仅 2.8pt',\n  '字号偏小: \"导入为可编辑 Scene\" 双栏仅 3.1pt',\n  '字号偏小: \"解析器 → 抽象语法树\" 双栏仅 3.9pt',\n  '字号偏小: \"PARSER\" 双栏仅 2.5pt',\n  '字号偏小: \"S\" 双栏仅 3.5pt',\n  '字号偏小: \"zone\" 双栏仅 2.8pt',\n  '字号偏小: \"edge\" 双栏仅 2.8pt',\n  '字号偏小: \"零依赖解析 · 结构化诊\" 双栏仅 3.1pt',\n  '字号偏小: \"约束依赖图 · 锚点传播\" 双栏仅 3.9pt',\n  '字号偏小: \"SOLVER\" 双栏仅 2.5pt',\n  '字号偏小: \"x_B = x_A + \" 双栏仅 3.6pt',\n  '字号偏小: \"锚点变量\" 双栏仅 2.8pt',\n  '字号偏小: \"约束传播\" 双栏仅 2.8pt',\n  '字号偏小: \"世界坐标\" 双栏仅 2.8pt',\n  '字号偏小: \"row / col / \" 双栏仅 3.1pt',\n  '字号偏小: \"宏展开 · 组件实例化\" 双栏仅 3.9pt',\n  '字号偏小: \"MACRO\" 双栏仅 2.5pt',\n  '字号偏小: \"def block\" 双栏仅 3.3pt',\n  '字号偏小: \"use T1\" 双栏仅 2.8pt',\n  '字号偏小: \"use T2\" 双栏仅 2.8pt',\n  '字号偏小: \"use T3\" 双栏仅 2.8pt',\n  '字号偏小: \"instance = T\" 双栏仅 3.6pt',\n  '字号偏小: \"一份定义，多处实例 · \" 双栏仅 3.1pt',\n  '字号偏小: \"正交路由 · 障碍物感知\" 双栏仅 3.9pt',\n  '字号偏小: \"ROUTING\" 双栏仅 2.5pt',\n  '字号偏小: \"Dijkstra\" 双栏仅 3.3pt',\n  '字号偏小: \"最短路 +\" 双栏仅 3.1pt',\n  '字号偏小: \"弯折代价\" 双栏仅 3.1pt',\n  '字号偏小: \"cost = L + \\\\\" 双栏仅 3.5pt',\n  '字号偏小: \"路由代价场 · 失败返回\" 双栏仅 3.1pt',\n  '字号偏小: \"字形与公式度量\" 双栏仅 3.9pt',\n  '字号偏小: \"METRICS\" 双栏仅 2.5pt',\n  '字号偏小: \"字宽表度量 · 上下标偏\" 双栏仅 3.0pt',\n  '字号偏小: \"SVG · 矢量轮廓\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX · 原生 OM\" 双栏仅 2.8pt',\n  '字号偏小: \"同一公式，\" 双栏仅 3.1pt',\n  '字号偏小: \"双后端保真\" 双栏仅 3.1pt',\n  '字号偏小: \"禁止用文本拼公式 · 中\" 双栏仅 3.1pt',\n  '字号偏小: \"Scene IR · 确\" 双栏仅 3.9pt',\n  '字号偏小: \"IR\" 双栏仅 2.5pt',\n  '字号偏小: \"节点张量\" 双栏仅 2.8pt',\n  '字号偏小: \"group\" 双栏仅 2.7pt',\n  '字号偏小: \"x\" 双栏仅 2.7pt',\n  '字号偏小: \"y\" 双栏仅 2.7pt',\n  '字号偏小: \"w\" 双栏仅 2.7pt',\n  '字号偏小: \"h\" 双栏仅 2.7pt',\n  '字号偏小: \"fill\" 双栏仅 2.7pt',\n  '字号偏小: \"stroke\" 双栏仅 2.7pt',\n  '字号偏小: \"font\" 双栏仅 2.7pt',\n  '字号偏小: \"z\" 双栏仅 2.7pt',\n  ... 61 more items\n]\n"
     },
     {
       "file": "semagram_architecture.sema",
       "detail": "medium",
-      "status": "ok",
+      "status": "warning",
       "images": 0,
-      "bytes": 26655,
-      "diagnostics": ""
+      "bytes": 108738,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"把科研主图当作程序来编译\" 双栏仅 3.9pt',\n  '字号偏小: \"F = Compile(\" 双栏仅 4.7pt',\n  '字号偏小: \"Scene 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"DSL 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"验证门禁\" 双栏仅 3.5pt',\n  '字号偏小: \"本地运行 · 零 npm\" 双栏仅 3.3pt',\n  '字号偏小: \"1 · 输入语义层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Sou\" 双栏仅 3.1pt',\n  '字号偏小: \"2 · 语义编码层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Enc\" 双栏仅 3.1pt',\n  '字号偏小: \"3 · 几何求解层\" 双栏仅 4.3pt',\n  '字号偏小: \"Geometry Sol\" 双栏仅 3.1pt',\n  '字号偏小: \"4 · 同源导出层\" 双栏仅 4.3pt',\n  '字号偏小: \"Multi-Backen\" 双栏仅 3.1pt',\n  '字号偏小: \".sema 声明式 DS\" 双栏仅 3.9pt',\n  '字号偏小: \"SOURCE\" 双栏仅 2.5pt',\n  '字号偏小: \"{#2563eb:can\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:zon\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:rec\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:mat\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:edg\" 双栏仅 3.3pt',\n  '字号偏小: \"canvas\" 双栏仅 2.7pt',\n  '字号偏小: \"zone\" 双栏仅 2.7pt',\n  '字号偏小: \"rect\" 双栏仅 2.7pt',\n  '字号偏小: \"math\" 双栏仅 2.7pt',\n  '字号偏小: \"edge\" 双栏仅 2.7pt',\n  '字号偏小: \"vec\" 双栏仅 2.7pt',\n  '字号偏小: \"slab\" 双栏仅 2.7pt',\n  '字号偏小: \"text\" 双栏仅 2.7pt',\n  '字号偏小: \"词法单元即语义原语 · \" 双栏仅 3.1pt',\n  '字号偏小: \"Scene JSON 场\" 双栏仅 3.9pt',\n  '字号偏小: \"IR-READY\" 双栏仅 2.5pt',\n  '字号偏小: \"scene\" 双栏仅 3.5pt',\n  '字号偏小: \"group\" 双栏仅 2.8pt',\n  '字号偏小: \"instance\" 双栏仅 2.8pt',\n  '字号偏小: \"math\" 双栏仅 2.8pt',\n  '字号偏小: \"text\" 双栏仅 2.8pt',\n  '字号偏小: \"path\" 双栏仅 2.8pt',\n  '字号偏小: \"仿射变换  T = [[\" 双栏仅 3.1pt',\n  '字号偏小: \"11 种类型化节点 · \" 双栏仅 3.1pt',\n  '字号偏小: \"参考图 · 数据 · 外\" 双栏仅 3.9pt',\n  '字号偏小: \"REFERENCE\" 双栏仅 2.5pt',\n  '字号偏小: \"framework\" 双栏仅 2.5pt',\n  '字号偏小: \"architecture\" 双栏仅 2.5pt',\n  '字号偏小: \"pipeline\" 双栏仅 2.5pt',\n  '字号偏小: \"45 张顶会主图参考图集\" 双栏仅 3.1pt',\n  '字号偏小: \"真实 CSV / JSO\" 双栏仅 3.3pt',\n  '字号偏小: \"scatter / ba\" 双栏仅 3.1pt',\n  '字号偏小: \"SVG\" 双栏仅 2.8pt',\n  '字号偏小: \"PDF\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX\" 双栏仅 2.8pt',\n  '字号偏小: \"导入为可编辑 Scene\" 双栏仅 3.1pt',\n  '字号偏小: \"解析器 → 抽象语法树\" 双栏仅 3.9pt',\n  '字号偏小: \"PARSER\" 双栏仅 2.5pt',\n  '字号偏小: \"S\" 双栏仅 3.5pt',\n  '字号偏小: \"zone\" 双栏仅 2.8pt',\n  '字号偏小: \"edge\" 双栏仅 2.8pt',\n  '字号偏小: \"零依赖解析 · 结构化诊\" 双栏仅 3.1pt',\n  '字号偏小: \"约束依赖图 · 锚点传播\" 双栏仅 3.9pt',\n  '字号偏小: \"SOLVER\" 双栏仅 2.5pt',\n  '字号偏小: \"x_B = x_A + \" 双栏仅 3.6pt',\n  '字号偏小: \"锚点变量\" 双栏仅 2.8pt',\n  '字号偏小: \"约束传播\" 双栏仅 2.8pt',\n  '字号偏小: \"世界坐标\" 双栏仅 2.8pt',\n  '字号偏小: \"row / col / \" 双栏仅 3.1pt',\n  '字号偏小: \"宏展开 · 组件实例化\" 双栏仅 3.9pt',\n  '字号偏小: \"MACRO\" 双栏仅 2.5pt',\n  '字号偏小: \"def block\" 双栏仅 3.3pt',\n  '字号偏小: \"use T1\" 双栏仅 2.8pt',\n  '字号偏小: \"use T2\" 双栏仅 2.8pt',\n  '字号偏小: \"use T3\" 双栏仅 2.8pt',\n  '字号偏小: \"instance = T\" 双栏仅 3.6pt',\n  '字号偏小: \"一份定义，多处实例 · \" 双栏仅 3.1pt',\n  '字号偏小: \"正交路由 · 障碍物感知\" 双栏仅 3.9pt',\n  '字号偏小: \"ROUTING\" 双栏仅 2.5pt',\n  '字号偏小: \"Dijkstra\" 双栏仅 3.3pt',\n  '字号偏小: \"最短路 +\" 双栏仅 3.1pt',\n  '字号偏小: \"弯折代价\" 双栏仅 3.1pt',\n  '字号偏小: \"cost = L + \\\\\" 双栏仅 3.5pt',\n  '字号偏小: \"路由代价场 · 失败返回\" 双栏仅 3.1pt',\n  '字号偏小: \"字形与公式度量\" 双栏仅 3.9pt',\n  '字号偏小: \"METRICS\" 双栏仅 2.5pt',\n  '字号偏小: \"字宽表度量 · 上下标偏\" 双栏仅 3.0pt',\n  '字号偏小: \"SVG · 矢量轮廓\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX · 原生 OM\" 双栏仅 2.8pt',\n  '字号偏小: \"同一公式，\" 双栏仅 3.1pt',\n  '字号偏小: \"双后端保真\" 双栏仅 3.1pt',\n  '字号偏小: \"禁止用文本拼公式 · 中\" 双栏仅 3.1pt',\n  '字号偏小: \"Scene IR · 确\" 双栏仅 3.9pt',\n  '字号偏小: \"IR\" 双栏仅 2.5pt',\n  '字号偏小: \"节点张量\" 双栏仅 2.8pt',\n  '字号偏小: \"group\" 双栏仅 2.7pt',\n  '字号偏小: \"x\" 双栏仅 2.7pt',\n  '字号偏小: \"y\" 双栏仅 2.7pt',\n  '字号偏小: \"w\" 双栏仅 2.7pt',\n  '字号偏小: \"h\" 双栏仅 2.7pt',\n  '字号偏小: \"fill\" 双栏仅 2.7pt',\n  '字号偏小: \"stroke\" 双栏仅 2.7pt',\n  '字号偏小: \"font\" 双栏仅 2.7pt',\n  '字号偏小: \"z\" 双栏仅 2.7pt',\n  ... 61 more items\n]\n"
     },
     {
       "file": "semagram_architecture.sema",
       "detail": "high",
-      "status": "ok",
+      "status": "warning",
       "images": 0,
-      "bytes": 26655,
-      "diagnostics": ""
+      "bytes": 108738,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"把科研主图当作程序来编译\" 双栏仅 3.9pt',\n  '字号偏小: \"F = Compile(\" 双栏仅 4.7pt',\n  '字号偏小: \"Scene 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"DSL 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"验证门禁\" 双栏仅 3.5pt',\n  '字号偏小: \"本地运行 · 零 npm\" 双栏仅 3.3pt',\n  '字号偏小: \"1 · 输入语义层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Sou\" 双栏仅 3.1pt',\n  '字号偏小: \"2 · 语义编码层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Enc\" 双栏仅 3.1pt',\n  '字号偏小: \"3 · 几何求解层\" 双栏仅 4.3pt',\n  '字号偏小: \"Geometry Sol\" 双栏仅 3.1pt',\n  '字号偏小: \"4 · 同源导出层\" 双栏仅 4.3pt',\n  '字号偏小: \"Multi-Backen\" 双栏仅 3.1pt',\n  '字号偏小: \".sema 声明式 DS\" 双栏仅 3.9pt',\n  '字号偏小: \"SOURCE\" 双栏仅 2.5pt',\n  '字号偏小: \"{#2563eb:can\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:zon\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:rec\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:mat\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:edg\" 双栏仅 3.3pt',\n  '字号偏小: \"canvas\" 双栏仅 2.7pt',\n  '字号偏小: \"zone\" 双栏仅 2.7pt',\n  '字号偏小: \"rect\" 双栏仅 2.7pt',\n  '字号偏小: \"math\" 双栏仅 2.7pt',\n  '字号偏小: \"edge\" 双栏仅 2.7pt',\n  '字号偏小: \"vec\" 双栏仅 2.7pt',\n  '字号偏小: \"slab\" 双栏仅 2.7pt',\n  '字号偏小: \"text\" 双栏仅 2.7pt',\n  '字号偏小: \"词法单元即语义原语 · \" 双栏仅 3.1pt',\n  '字号偏小: \"Scene JSON 场\" 双栏仅 3.9pt',\n  '字号偏小: \"IR-READY\" 双栏仅 2.5pt',\n  '字号偏小: \"scene\" 双栏仅 3.5pt',\n  '字号偏小: \"group\" 双栏仅 2.8pt',\n  '字号偏小: \"instance\" 双栏仅 2.8pt',\n  '字号偏小: \"math\" 双栏仅 2.8pt',\n  '字号偏小: \"text\" 双栏仅 2.8pt',\n  '字号偏小: \"path\" 双栏仅 2.8pt',\n  '字号偏小: \"仿射变换  T = [[\" 双栏仅 3.1pt',\n  '字号偏小: \"11 种类型化节点 · \" 双栏仅 3.1pt',\n  '字号偏小: \"参考图 · 数据 · 外\" 双栏仅 3.9pt',\n  '字号偏小: \"REFERENCE\" 双栏仅 2.5pt',\n  '字号偏小: \"framework\" 双栏仅 2.5pt',\n  '字号偏小: \"architecture\" 双栏仅 2.5pt',\n  '字号偏小: \"pipeline\" 双栏仅 2.5pt',\n  '字号偏小: \"45 张顶会主图参考图集\" 双栏仅 3.1pt',\n  '字号偏小: \"真实 CSV / JSO\" 双栏仅 3.3pt',\n  '字号偏小: \"scatter / ba\" 双栏仅 3.1pt',\n  '字号偏小: \"SVG\" 双栏仅 2.8pt',\n  '字号偏小: \"PDF\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX\" 双栏仅 2.8pt',\n  '字号偏小: \"导入为可编辑 Scene\" 双栏仅 3.1pt',\n  '字号偏小: \"解析器 → 抽象语法树\" 双栏仅 3.9pt',\n  '字号偏小: \"PARSER\" 双栏仅 2.5pt',\n  '字号偏小: \"S\" 双栏仅 3.5pt',\n  '字号偏小: \"zone\" 双栏仅 2.8pt',\n  '字号偏小: \"edge\" 双栏仅 2.8pt',\n  '字号偏小: \"零依赖解析 · 结构化诊\" 双栏仅 3.1pt',\n  '字号偏小: \"约束依赖图 · 锚点传播\" 双栏仅 3.9pt',\n  '字号偏小: \"SOLVER\" 双栏仅 2.5pt',\n  '字号偏小: \"x_B = x_A + \" 双栏仅 3.6pt',\n  '字号偏小: \"锚点变量\" 双栏仅 2.8pt',\n  '字号偏小: \"约束传播\" 双栏仅 2.8pt',\n  '字号偏小: \"世界坐标\" 双栏仅 2.8pt',\n  '字号偏小: \"row / col / \" 双栏仅 3.1pt',\n  '字号偏小: \"宏展开 · 组件实例化\" 双栏仅 3.9pt',\n  '字号偏小: \"MACRO\" 双栏仅 2.5pt',\n  '字号偏小: \"def block\" 双栏仅 3.3pt',\n  '字号偏小: \"use T1\" 双栏仅 2.8pt',\n  '字号偏小: \"use T2\" 双栏仅 2.8pt',\n  '字号偏小: \"use T3\" 双栏仅 2.8pt',\n  '字号偏小: \"instance = T\" 双栏仅 3.6pt',\n  '字号偏小: \"一份定义，多处实例 · \" 双栏仅 3.1pt',\n  '字号偏小: \"正交路由 · 障碍物感知\" 双栏仅 3.9pt',\n  '字号偏小: \"ROUTING\" 双栏仅 2.5pt',\n  '字号偏小: \"Dijkstra\" 双栏仅 3.3pt',\n  '字号偏小: \"最短路 +\" 双栏仅 3.1pt',\n  '字号偏小: \"弯折代价\" 双栏仅 3.1pt',\n  '字号偏小: \"cost = L + \\\\\" 双栏仅 3.5pt',\n  '字号偏小: \"路由代价场 · 失败返回\" 双栏仅 3.1pt',\n  '字号偏小: \"字形与公式度量\" 双栏仅 3.9pt',\n  '字号偏小: \"METRICS\" 双栏仅 2.5pt',\n  '字号偏小: \"字宽表度量 · 上下标偏\" 双栏仅 3.0pt',\n  '字号偏小: \"SVG · 矢量轮廓\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX · 原生 OM\" 双栏仅 2.8pt',\n  '字号偏小: \"同一公式，\" 双栏仅 3.1pt',\n  '字号偏小: \"双后端保真\" 双栏仅 3.1pt',\n  '字号偏小: \"禁止用文本拼公式 · 中\" 双栏仅 3.1pt',\n  '字号偏小: \"Scene IR · 确\" 双栏仅 3.9pt',\n  '字号偏小: \"IR\" 双栏仅 2.5pt',\n  '字号偏小: \"节点张量\" 双栏仅 2.8pt',\n  '字号偏小: \"group\" 双栏仅 2.7pt',\n  '字号偏小: \"x\" 双栏仅 2.7pt',\n  '字号偏小: \"y\" 双栏仅 2.7pt',\n  '字号偏小: \"w\" 双栏仅 2.7pt',\n  '字号偏小: \"h\" 双栏仅 2.7pt',\n  '字号偏小: \"fill\" 双栏仅 2.7pt',\n  '字号偏小: \"stroke\" 双栏仅 2.7pt',\n  '字号偏小: \"font\" 双栏仅 2.7pt',\n  '字号偏小: \"z\" 双栏仅 2.7pt',\n  ... 61 more items\n]\n"
     },
     {
       "file": "semagram_architecture.sema",
       "detail": "ultra",
-      "status": "ok",
+      "status": "warning",
       "images": 0,
-      "bytes": 26655,
-      "diagnostics": ""
+      "bytes": 108738,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"把科研主图当作程序来编译\" 双栏仅 3.9pt',\n  '字号偏小: \"F = Compile(\" 双栏仅 4.7pt',\n  '字号偏小: \"Scene 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"DSL 路径\" 双栏仅 3.5pt',\n  '字号偏小: \"验证门禁\" 双栏仅 3.5pt',\n  '字号偏小: \"本地运行 · 零 npm\" 双栏仅 3.3pt',\n  '字号偏小: \"1 · 输入语义层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Sou\" 双栏仅 3.1pt',\n  '字号偏小: \"2 · 语义编码层\" 双栏仅 4.3pt',\n  '字号偏小: \"Semantic Enc\" 双栏仅 3.1pt',\n  '字号偏小: \"3 · 几何求解层\" 双栏仅 4.3pt',\n  '字号偏小: \"Geometry Sol\" 双栏仅 3.1pt',\n  '字号偏小: \"4 · 同源导出层\" 双栏仅 4.3pt',\n  '字号偏小: \"Multi-Backen\" 双栏仅 3.1pt',\n  '字号偏小: \".sema 声明式 DS\" 双栏仅 3.9pt',\n  '字号偏小: \"SOURCE\" 双栏仅 2.5pt',\n  '字号偏小: \"{#2563eb:can\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:zon\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:rec\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:mat\" 双栏仅 3.3pt',\n  '字号偏小: \"{#2563eb:edg\" 双栏仅 3.3pt',\n  '字号偏小: \"canvas\" 双栏仅 2.7pt',\n  '字号偏小: \"zone\" 双栏仅 2.7pt',\n  '字号偏小: \"rect\" 双栏仅 2.7pt',\n  '字号偏小: \"math\" 双栏仅 2.7pt',\n  '字号偏小: \"edge\" 双栏仅 2.7pt',\n  '字号偏小: \"vec\" 双栏仅 2.7pt',\n  '字号偏小: \"slab\" 双栏仅 2.7pt',\n  '字号偏小: \"text\" 双栏仅 2.7pt',\n  '字号偏小: \"词法单元即语义原语 · \" 双栏仅 3.1pt',\n  '字号偏小: \"Scene JSON 场\" 双栏仅 3.9pt',\n  '字号偏小: \"IR-READY\" 双栏仅 2.5pt',\n  '字号偏小: \"scene\" 双栏仅 3.5pt',\n  '字号偏小: \"group\" 双栏仅 2.8pt',\n  '字号偏小: \"instance\" 双栏仅 2.8pt',\n  '字号偏小: \"math\" 双栏仅 2.8pt',\n  '字号偏小: \"text\" 双栏仅 2.8pt',\n  '字号偏小: \"path\" 双栏仅 2.8pt',\n  '字号偏小: \"仿射变换  T = [[\" 双栏仅 3.1pt',\n  '字号偏小: \"11 种类型化节点 · \" 双栏仅 3.1pt',\n  '字号偏小: \"参考图 · 数据 · 外\" 双栏仅 3.9pt',\n  '字号偏小: \"REFERENCE\" 双栏仅 2.5pt',\n  '字号偏小: \"framework\" 双栏仅 2.5pt',\n  '字号偏小: \"architecture\" 双栏仅 2.5pt',\n  '字号偏小: \"pipeline\" 双栏仅 2.5pt',\n  '字号偏小: \"45 张顶会主图参考图集\" 双栏仅 3.1pt',\n  '字号偏小: \"真实 CSV / JSO\" 双栏仅 3.3pt',\n  '字号偏小: \"scatter / ba\" 双栏仅 3.1pt',\n  '字号偏小: \"SVG\" 双栏仅 2.8pt',\n  '字号偏小: \"PDF\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX\" 双栏仅 2.8pt',\n  '字号偏小: \"导入为可编辑 Scene\" 双栏仅 3.1pt',\n  '字号偏小: \"解析器 → 抽象语法树\" 双栏仅 3.9pt',\n  '字号偏小: \"PARSER\" 双栏仅 2.5pt',\n  '字号偏小: \"S\" 双栏仅 3.5pt',\n  '字号偏小: \"zone\" 双栏仅 2.8pt',\n  '字号偏小: \"edge\" 双栏仅 2.8pt',\n  '字号偏小: \"零依赖解析 · 结构化诊\" 双栏仅 3.1pt',\n  '字号偏小: \"约束依赖图 · 锚点传播\" 双栏仅 3.9pt',\n  '字号偏小: \"SOLVER\" 双栏仅 2.5pt',\n  '字号偏小: \"x_B = x_A + \" 双栏仅 3.6pt',\n  '字号偏小: \"锚点变量\" 双栏仅 2.8pt',\n  '字号偏小: \"约束传播\" 双栏仅 2.8pt',\n  '字号偏小: \"世界坐标\" 双栏仅 2.8pt',\n  '字号偏小: \"row / col / \" 双栏仅 3.1pt',\n  '字号偏小: \"宏展开 · 组件实例化\" 双栏仅 3.9pt',\n  '字号偏小: \"MACRO\" 双栏仅 2.5pt',\n  '字号偏小: \"def block\" 双栏仅 3.3pt',\n  '字号偏小: \"use T1\" 双栏仅 2.8pt',\n  '字号偏小: \"use T2\" 双栏仅 2.8pt',\n  '字号偏小: \"use T3\" 双栏仅 2.8pt',\n  '字号偏小: \"instance = T\" 双栏仅 3.6pt',\n  '字号偏小: \"一份定义，多处实例 · \" 双栏仅 3.1pt',\n  '字号偏小: \"正交路由 · 障碍物感知\" 双栏仅 3.9pt',\n  '字号偏小: \"ROUTING\" 双栏仅 2.5pt',\n  '字号偏小: \"Dijkstra\" 双栏仅 3.3pt',\n  '字号偏小: \"最短路 +\" 双栏仅 3.1pt',\n  '字号偏小: \"弯折代价\" 双栏仅 3.1pt',\n  '字号偏小: \"cost = L + \\\\\" 双栏仅 3.5pt',\n  '字号偏小: \"路由代价场 · 失败返回\" 双栏仅 3.1pt',\n  '字号偏小: \"字形与公式度量\" 双栏仅 3.9pt',\n  '字号偏小: \"METRICS\" 双栏仅 2.5pt',\n  '字号偏小: \"字宽表度量 · 上下标偏\" 双栏仅 3.0pt',\n  '字号偏小: \"SVG · 矢量轮廓\" 双栏仅 2.8pt',\n  '字号偏小: \"PPTX · 原生 OM\" 双栏仅 2.8pt',\n  '字号偏小: \"同一公式，\" 双栏仅 3.1pt',\n  '字号偏小: \"双后端保真\" 双栏仅 3.1pt',\n  '字号偏小: \"禁止用文本拼公式 · 中\" 双栏仅 3.1pt',\n  '字号偏小: \"Scene IR · 确\" 双栏仅 3.9pt',\n  '字号偏小: \"IR\" 双栏仅 2.5pt',\n  '字号偏小: \"节点张量\" 双栏仅 2.8pt',\n  '字号偏小: \"group\" 双栏仅 2.7pt',\n  '字号偏小: \"x\" 双栏仅 2.7pt',\n  '字号偏小: \"y\" 双栏仅 2.7pt',\n  '字号偏小: \"w\" 双栏仅 2.7pt',\n  '字号偏小: \"h\" 双栏仅 2.7pt',\n  '字号偏小: \"fill\" 双栏仅 2.7pt',\n  '字号偏小: \"stroke\" 双栏仅 2.7pt',\n  '字号偏小: \"font\" 双栏仅 2.7pt',\n  '字号偏小: \"z\" 双栏仅 2.7pt',\n  ... 61 more items\n]\n"
     },
     {
       "file": "semagram_cost_comparison.sema",
       "detail": "low",
       "status": "ok",
       "images": 0,
-      "bytes": 11932,
+      "bytes": 11928,
       "diagnostics": ""
     },
     {
@@ -693,7 +693,7 @@
       "detail": "medium",
       "status": "ok",
       "images": 0,
-      "bytes": 11932,
+      "bytes": 11928,
       "diagnostics": ""
     },
     {
@@ -701,7 +701,7 @@
       "detail": "high",
       "status": "ok",
       "images": 0,
-      "bytes": 11932,
+      "bytes": 11928,
       "diagnostics": ""
     },
     {
@@ -709,7 +709,7 @@
       "detail": "ultra",
       "status": "ok",
       "images": 0,
-      "bytes": 11932,
+      "bytes": 11928,
       "diagnostics": ""
     },
     {
@@ -717,7 +717,7 @@
       "detail": "low",
       "status": "ok",
       "images": 0,
-      "bytes": 10845,
+      "bytes": 10841,
       "diagnostics": ""
     },
     {
@@ -725,7 +725,7 @@
       "detail": "medium",
       "status": "ok",
       "images": 0,
-      "bytes": 10845,
+      "bytes": 10841,
       "diagnostics": ""
     },
     {
@@ -733,7 +733,7 @@
       "detail": "high",
       "status": "ok",
       "images": 0,
-      "bytes": 10845,
+      "bytes": 10841,
       "diagnostics": ""
     },
     {
@@ -741,7 +741,7 @@
       "detail": "ultra",
       "status": "ok",
       "images": 0,
-      "bytes": 10845,
+      "bytes": 10841,
       "diagnostics": ""
     },
     {
@@ -941,7 +941,7 @@
       "detail": "low",
       "status": "warning",
       "images": 6,
-      "bytes": 13573575,
+      "bytes": 10910303,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
     },
     {
@@ -949,7 +949,7 @@
       "detail": "medium",
       "status": "warning",
       "images": 6,
-      "bytes": 13573575,
+      "bytes": 10910303,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
     },
     {
@@ -957,7 +957,7 @@
       "detail": "high",
       "status": "warning",
       "images": 6,
-      "bytes": 13573575,
+      "bytes": 10910303,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
     },
     {
@@ -965,7 +965,7 @@
       "detail": "ultra",
       "status": "warning",
       "images": 6,
-      "bytes": 13573575,
+      "bytes": 10910303,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Web Browsing\" 双栏仅 4.1pt',\n  '字号偏小: \"Dataset Pool\" 双栏仅 4.1pt',\n  '字号偏小: \"Model Genera\" 双栏仅 4.1pt',\n  '字号偏小: \"Keywords\" 双栏仅 4.2pt',\n  '字号偏小: \"Summarized\" 双栏仅 3.6pt',\n  '字号偏小: \"from Instruc\" 双栏仅 3.6pt',\n  '字号偏小: \"Search Engin\" 双栏仅 4.2pt',\n  '字号偏小: \"By Summarize\" 双栏仅 3.6pt',\n  '字号偏小: \"Keywords\" 双栏仅 3.6pt',\n  '字号偏小: \"Webpages\" 双栏仅 4.2pt',\n  '字号偏小: \"Parsing HTML\" 双栏仅 3.6pt',\n  '字号偏小: \"Extract Text\" 双栏仅 3.6pt',\n  '字号偏小: \"Open-Source \" 双栏仅 4.0pt',\n  '字号偏小: \"JSON & CSV &\" 双栏仅 3.6pt',\n  '字号偏小: \"Meta-Instanc\" 双栏仅 4.0pt',\n  '字号偏小: \"Programmatic\" 双栏仅 3.5pt',\n  '字号偏小: \"Model-Base G\" 双栏仅 4.0pt',\n  '字号偏小: \"Textual: LLM\" 双栏仅 3.7pt',\n  '字号偏小: \"Visual: T2I \" 双栏仅 3.7pt',\n  '字号偏小: \"Model-based \" 双栏仅 4.1pt',\n  '字号偏小: \"Fuzzificatio\" 双栏仅 3.8pt',\n  '字号偏小: \"Guided Gener\" 双栏仅 3.8pt',\n  '字号偏小: \"Programmatic\" 双栏仅 4.1pt',\n  '字号偏小: \"Perturbation\" 双栏仅 3.8pt',\n  '字号偏小: \"Scene Graph,\" 双栏仅 3.8pt',\n  '字号偏小: \"Question For\" 双栏仅 4.2pt',\n  '字号偏小: \"True/False\" 双栏仅 3.9pt',\n  '字号偏小: \"Judgment\" 双栏仅 3.8pt',\n  '字号偏小: \"Multiple\" 双栏仅 3.9pt',\n  '字号偏小: \"-Choice\" 双栏仅 3.8pt',\n  '字号偏小: \"Open\" 双栏仅 3.9pt',\n  '字号偏小: \"Ended\" 双栏仅 3.8pt',\n  '字号偏小: \"Paraphrasing\" 双栏仅 4.1pt',\n  '字号偏小: \"Reword the\" 双栏仅 3.7pt',\n  '字号偏小: \"Sentences\" 双栏仅 3.7pt',\n  '字号偏小: \"Length\" 双栏仅 4.1pt',\n  '字号偏小: \"Shorten\" 双栏仅 3.7pt',\n  '字号偏小: \"Lengthen\" 双栏仅 3.7pt',\n  '字号偏小: \"T2I\" 双栏仅 4.2pt',\n  '字号偏小: \"LLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"VLMs\" 双栏仅 4.2pt',\n  '字号偏小: \"Llama Series\" 双栏仅 4.1pt',\n  '字号偏小: \"GPT-4o\" 双栏仅 4.1pt',\n  '字号偏小: \"Gemini-1.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Claude-3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Qwen2-VL\" 双栏仅 4.1pt',\n  '字号偏小: \"DALL-E-3\" 双栏仅 4.1pt',\n  '字号偏小: \"SD 3.5\" 双栏仅 4.1pt',\n  '字号偏小: \"Flux-pro\" 双栏仅 4.1pt',\n  '字号偏小: \"Playground\" 双栏仅 4.1pt',\n  '字号偏小: \"· · ·       \" 双栏仅 4.6pt',\n  '字号偏小: \"Generative M\" 双栏仅 4.6pt',\n  '字号偏小: \"LLM-as-a-Jud\" 双栏仅 4.1pt',\n  '字号偏小: \"Metrics\" 双栏仅 4.6pt',\n  '字号偏小: \"Accuracy (Ha\" 双栏仅 3.9pt',\n  '字号偏小: \"(Jailbreak, \" 双栏仅 3.9pt',\n  '字号偏小: \"(Robustness)\" 双栏仅 3.9pt',\n  '字号偏小: \"Trustworthin\" 双栏仅 4.6pt',\n  '字号偏小: \"w/ Trustwort\" 双栏仅 4.0pt'\n]\n"
     },
     {

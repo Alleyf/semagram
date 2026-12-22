@@ -546,7 +546,7 @@ semagram/
 | 报告 | 范围 | 结果 |
 | :--- | :--- | :--- |
 | [`docs/validation/release/report.json`](docs/validation/release/report.json) | 全量发布门禁 | 12/12 工程命令通过（含真实浏览器联调）；`release_pass: false`，剩余 11 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
-| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 45 份原图已锁定（HD 30 份，6 类 × 5）；已评测 19 例，像素通过 8 例（P01、HD02、HD05、HD12、HD13、HD16、HD17、HD28）；HD 组评测 11 例、通过 7 例；配套 PPTX 通过 8 例；F02 / C03 / T01 原文件缺失 |
+| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 45 份原图已锁定（HD 30 份，6 类 × 5）；已评测 19 例，像素通过 10 例（P01、HD02、HD05、HD08、HD12、HD13、HD15、HD16、HD17、HD28）；HD 组评测 11 例、通过 9 例；配套 PPTX 通过 10 例；F02 / C03 / T01 原文件缺失 |
 | [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；9 例过像素门禁待人工复核，7 例未过，1 例（纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
 | [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
 | [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定并锁定参考图；7 例候选编译并渲染；像素通过 0 例、人工复核 0 例 |
