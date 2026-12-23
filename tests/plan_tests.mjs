@@ -89,10 +89,11 @@ const rejects = async (p, re) => await assert.rejects(compose(p, { jobs: 1, plan
       { id: "left", source: "rect id=left_box x=20 y=20 w=60 h=40 fill=#eef2ff stroke=#334155", outputs: ["left.sema"], inputs: [{ path: "left.sema", sha256: "0".repeat(64) }], region: [10, 10, 100, 80], ports: [{ name: "out", x: 80, y: 40 }], layer: 0, budget: { rounds: 1, timeoutMs: 5000, retries: 0 }, accept: { maxMean: 10, minIoU: 0.6 }, dependsOn: [] },
       { id: "right", source: "rect id=right_box x=220 y=20 w=60 h=40 fill=#eef2ff stroke=#334155", outputs: ["right.sema"], inputs: [{ path: "right.sema", sha256: "1".repeat(64) }], region: [210, 10, 100, 80], ports: [{ name: "in", x: 220, y: 40 }], layer: 1, budget: { rounds: 1, timeoutMs: 5000, retries: 0 }, accept: { maxMean: 10, minIoU: 0.6 }, dependsOn: [] },
     ],
-    edges: ["edge left.out -> right.in"],
+    edges: ['edge left.out -> right.in label="flow" route=straight arrow=end'],
   };
   const composed = await compose(ports, { jobs: 1 });
   assert.match(composed.source, /edge left_box -> right_box/, "the port edge names the atoms that carry it");
+  assert.match(composed.source, /label="flow" route=straight arrow=end/, "the edge keeps its own attributes");
   assert.ok(composed.svg.startsWith("<svg"));
   assert.equal((composed.lint || []).filter(s => /悬空连线/.test(s)).length, 0, "no dangling endpoint is reported");
 }

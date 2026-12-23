@@ -48,6 +48,41 @@ try {
   assert.equal(sceneAudit.report.layers.text, 1, "a scene's text node is audited as text");
   assert.equal(sceneAudit.report.total, 2, "group containers are not counted as atoms");
 
+  // Occlusion has to be judged on what the renderer drew: a named atom genuinely painted over
+  // fails, the same atom under a translucent fill passes, and layout-resolved children are not
+  // treated as stacked on each other just because their JSON carries no coordinates.
+  const covered = write("covered.json", JSON.stringify({
+    version: 1, canvas: { width: 200, height: 100 },
+    nodes: [
+      { type: "rect", id: "under", x: 20, y: 20, width: 10, height: 10, style: { fill: "#bbf7d0" } },
+      { type: "rect", id: "over", x: 10, y: 10, width: 20, height: 20, style: { fill: "#ffffff" } },
+    ],
+  }));
+  const coveredAudit = audit(covered);
+  assert.equal(coveredAudit.status, 1, "a named atom painted over fails the gate");
+  assert.equal(coveredAudit.report.checks.occlusionDeclared, false);
+  assert.equal(coveredAudit.report.occluded[0].atom.id, "under");
+
+  const translucent = write("translucent.json", JSON.stringify({
+    version: 1, canvas: { width: 200, height: 100 },
+    nodes: [
+      { type: "rect", id: "under", x: 20, y: 20, width: 10, height: 10, style: { fill: "#bbf7d0" } },
+      { type: "rect", id: "over", x: 10, y: 10, width: 20, height: 20, style: { fill: "#ffffff", opacity: 0.5 } },
+    ],
+  }));
+  assert.equal(audit(translucent).status, 0, "a translucent fill does not hide anything");
+
+  const laidOut = write("layout.json", JSON.stringify({
+    version: 1, canvas: { width: 200, height: 100 },
+    nodes: [{ type: "group", id: "row", layout: { direction: "row", gap: 10 }, children: [
+      { type: "rect", id: "a", width: 40, height: 20, style: { fill: "#eef2ff" } },
+      { type: "rect", id: "b", width: 40, height: 20, style: { fill: "#eef2ff" } },
+    ] }],
+  }));
+  const laidOutAudit = audit(laidOut);
+  assert.equal(laidOutAudit.status, 0, "layout places the children, so they do not overlap");
+  assert.equal(laidOutAudit.report.occluded.length, 0);
+
   // An unusable scene fails the audit instead of returning a clean report over nothing.
   const broken = write("broken.json", JSON.stringify({
     version: 1,

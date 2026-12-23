@@ -22,7 +22,10 @@ const round = v => Math.round(Number(v) * 10) / 10;
 const STRUCTURE_MIN = 8;
 const boxArea = b => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
 const overlapArea = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-const opaque = a => a.fill !== undefined && String(a.fill) !== "none" && Number(a.alpha ?? a.opacity ?? 1) >= 1;
+// Glyphs do not fill their measured box: a text or formula atom reads above its neighbours, it does
+// not paint over them, so only solid shapes can cover content.
+const covers = a => a.fill !== undefined && String(a.fill) !== "none" && Number(a.alpha ?? a.opacity ?? 1) >= 1
+  && a.type !== "text" && a.type !== "math";
 
 function parseArgs(argv) {
   const opts = { _: [] };
@@ -71,67 +74,85 @@ function classify(items) {
   return { layers, repeats };
 }
 
-// A Scene is a JSON tree, not DSL text: compiling its bytes as sema yields one opaque atom per
-// line, so the audit reported thousands of generic nodes and no text at all. Scene nodes are read
-// through the Scene compiler instead, and an export the compiler rejects fails the audit.
+// A Scene is a JSON tree, not DSL text: compiling its bytes as sema yielded one opaque atom per
+// line, so the audit reported thousands of generic nodes and no text at all. The compiler is asked
+// for the atoms it actually drew instead — layout applied, components expanded, canvas coordinates —
+// and an export it rejects fails the audit.
 function sceneAtoms(scene) {
-  const { diagnostics } = compileScene(scene, {});
+  const { atoms, diagnostics } = compileScene(scene, { audit: true });
   const errors = diagnostics.filter(d => d.severity === "error");
   if (errors.length) throw Error(`scene does not compile: ${errors[0].code}${errors[0].id ? " " + errors[0].id : ""} — ${errors[0].message}`);
-  const atoms = [];
-  const pathBox = d => {
-    if (/[a-z]/.test(String(d).replace(/e[-+]/g, ""))) return null;
-    const n = String(d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
-    if (n.length < 4) return null;
-    const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+  // Bounds of one atom in its own frame, before the renderer's matrix: text is measured from its
+  // effective style and a formula from its outline, so neither is judged by a default 12px label.
+  const localBox = a => {
+    if (a.type === "math" && a.style?.outline) {
+      const o = a.style.outline, align = a.style.align || "start";
+      const dx = align === "middle" ? -o.advance / 2 : align === "end" ? -o.advance : 0;
+      return [dx, -o.ascent, o.advance, o.ascent + o.descent];
+    }
+    const attrs = { x: 0, y: 0 };
+    if (a.type === "text") Object.assign(attrs, {
+      size: a.style?.fontSize, text: String(a.text ?? ""), align: a.style?.align,
+      ...(a.style?.fontFamily ? { font: a.style.fontFamily } : {}),
+    });
+    else Object.assign(attrs, { w: a.w, h: a.h });
+    const g = a.geometry;
+    // A shape carries its extent in its geometry: a path of absolute commands and a point list both
+    // bound themselves, and a line spans its own endpoints.
+    if (g?.points) {
+      const xs = g.points.map(p => Number(p[0])), ys = g.points.map(p => Number(p[1]));
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    }
+    if (g?.d !== undefined && !/[a-z]/.test(String(g.d).replace(/e[-+]/g, ""))) {
+      const n = String(g.d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+      if (n.length >= 4) {
+        const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      }
+    }
+    if (g?.x2 !== undefined) return [Math.min(0, Number(g.x2)), Math.min(0, Number(g.y2)), Math.max(0, Number(g.x2)), Math.max(0, Number(g.y2))];
+    return itemBox({ type: a.type === "image" ? "asset" : a.type, attrs }) || [0, 0, Number(a.w) || 0, Number(a.h) || 0];
+  };
+  const worldBox = (box, m) => {
+    const pts = [[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]]
+      .map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   };
-  const mul = (m, n) => [
-    m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1],
-    m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
-    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5],
-  ];
-  const walk = (node, group, prefix, matrix = [1, 0, 0, 1, 0, 0]) => {
-    const id = node.id ? prefix + node.id : prefix.replace(/_$/, "");
-    const style = node.style || {};
-    const local = mul(matrix, mul([1, 0, 0, 1, Number(node.x) || 0, Number(node.y) || 0], node.transform || [1, 0, 0, 1, 0, 0]));
-    if (node.type === "group") {
-      const nested = node.id ? id : group;
-      for (const child of node.children || []) walk(child, nested, node.id ? "" : prefix, local);
-      return;
-    }
+  const rows = atoms.map(a => {
+    const box = worldBox(localBox(a), a.matrix);
     const attrs = {
-      ...(node.x !== undefined ? { x: node.x } : {}),
-      ...(node.y !== undefined ? { y: node.y } : {}),
-      ...(node.width !== undefined ? { w: node.width } : {}),
-      ...(node.height !== undefined ? { h: node.height } : {}),
-      ...(style.fill !== undefined ? { fill: style.fill } : {}),
-      ...(style.stroke !== undefined ? { stroke: style.stroke } : {}),
-      ...(style.strokeWidth !== undefined ? { sw: style.strokeWidth } : {}),
-      ...(style.radius !== undefined ? { rx: style.radius } : {}),
-      ...(node.text !== undefined ? { text: node.text } : {}),
-      ...(node.href !== undefined ? { src: node.href } : node.src !== undefined ? { src: node.src } : {}),
-      ...(group ? { pptx_group: group } : {}),
+      x: box[0], y: box[1], w: box[2] - box[0], h: box[3] - box[1],
+      fill: a.style?.fill, stroke: a.style?.stroke, sw: a.style?.strokeWidth, rx: a.style?.radius,
+      alpha: a.alpha,
+      ...(a.text !== null ? { text: a.text } : {}),
+      ...(a.src ? { src: a.src } : {}),
+      ...(a.group ? { pptx_group: a.group } : {}),
     };
-    // A path carries its extent in its geometry; an absolute path gives that extent directly.
-    if (node.d !== undefined && attrs.w === undefined) {
-      const b = pathBox(node.d);
-      if (b) Object.assign(attrs, { x: b[0] + (Number(node.x) || 0), y: b[1] + (Number(node.y) || 0), w: b[2] - b[0], h: b[3] - b[1] });
-    }
-    const type = node.type === "image" ? "asset" : node.type;
-    // A nested atom is drawn under its groups' offsets, so its box is mapped into the canvas frame
-    // before occlusion is judged; a box left in local space would look covered by its own sibling.
-    const localBox = itemBox({ type, attrs });
-    if (localBox && (local[0] !== 1 || local[1] !== 0 || local[2] !== 0 || local[3] !== 1 || local[4] !== 0 || local[5] !== 0)) {
-      const corners = [[localBox[0], localBox[1]], [localBox[2], localBox[1]], [localBox[0], localBox[3]], [localBox[2], localBox[3]]]
-        .map(([x, y]) => [local[0] * x + local[2] * y + local[4], local[1] * x + local[3] * y + local[5]]);
-      const xs = corners.map(c => c[0]), ys = corners.map(c => c[1]);
-      Object.assign(attrs, { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
-    }
-    atoms.push({ type, id: id || null, attrs });
+    return { type: a.type === "image" ? "asset" : a.type, id: a.id, attrs };
+  });
+  // A Scene draws an arrowhead as its own polygon beside a line's endpoint. Those belong to the
+  // edge, not to a hand-placed grid of repeated shapes, so they are classified as edges.
+  const tips = [];
+  const addTip = (a, lx, ly) => {
+    const m = a.matrix;
+    tips.push([m[0] * lx + m[2] * ly + m[4], m[1] * lx + m[3] * ly + m[5]]);
   };
-  for (const node of scene.nodes || []) walk(node, null, "");
-  return atoms;
+  for (const a of atoms) {
+    if (a.geometry?.x2 !== undefined) addTip(a, Number(a.geometry.x2), Number(a.geometry.y2));
+    // An edge is often a path: its final point is where the arrowhead sits.
+    else if (a.geometry?.d !== undefined && !/[a-z]/.test(String(a.geometry.d).replace(/e[-+]/g, ""))) {
+      const n = String(a.geometry.d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+      if (n.length >= 4) addTip(a, n[n.length - 2], n[n.length - 1]);
+    }
+  }
+  for (const row of rows) {
+    if (row.type !== "polygon") continue;
+    const cx = row.attrs.x + row.attrs.w / 2, cy = row.attrs.y + row.attrs.h / 2;
+    const reach = Math.max(row.attrs.w, row.attrs.h) * 1.5;
+    if (tips.some(([x, y]) => Math.hypot(x - cx, y - cy) <= reach)) row.type = "edge";
+  }
+  return rows;
 }
 
 function auditFigure(input) {
@@ -148,7 +169,7 @@ function auditFigure(input) {
     if (!bi || boxArea(bi) < 2) continue;
     for (let j = i + 1; j < items.length; j++) {
       const bj = boxes.get(items[j]);
-      if (!bj || !opaque(items[j].attrs || {})) continue;
+      if (!bj || !covers({ ...(items[j].attrs || {}), type: items[j].type })) continue;
       if (overlapArea(bi, bj) / boxArea(bi) < 0.98) continue;
       covered.push({
         atom: describe(items[i], bi), hiddenBy: describe(items[j], bj),
@@ -200,9 +221,12 @@ const describe = (it, box) => ({
   label: String(it.attrs?.text ?? it.attrs?.expr ?? it.attrs?.label ?? it.attrs?.name ?? "").slice(0, 40) || null,
 });
 
+// math.scene.json is the input fixture for scripts/test_workflow.py, which runs prepare_math.py on it
+// before rendering: it carries expressions, not outlines, so it is not a figure the audit can read.
+const FIXTURES = new Set(["math.scene.json"]);
 function allExamples() {
   return fs.readdirSync(path.join(root, "examples"), { recursive: true })
-    .filter(f => /\.(sema|scene\.json)$/i.test(f))
+    .filter(f => /\.(sema|scene\.json)$/i.test(f) && !FIXTURES.has(path.basename(f)))
     .map(f => path.join(root, "examples", f)).sort();
 }
 

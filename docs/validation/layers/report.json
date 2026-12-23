@@ -1,7 +1,7 @@
 {
  "scope": "Edit-action layering over every example: native content, grouped repeats, declared occlusion, independent bitmaps.",
- "examples": 48,
- "pass": 48,
+ "examples": 47,
+ "pass": 47,
  "failures": [],
  "cases": [
   {
@@ -804,35 +804,6 @@
    "portability": null
   },
   {
-   "input": "examples/math.scene.json",
-   "kind": "scene",
-   "total": 4,
-   "layers": {
-    "text": 1,
-    "math": 3,
-    "nodes": 0,
-    "edges": 0,
-    "grid": 0,
-    "photo": 0,
-    "illustration": 0,
-    "overlay": 0,
-    "guide": 0
-   },
-   "groups": {},
-   "repeats": [],
-   "ungroupedRepeats": [],
-   "occluded": [],
-   "occlusionAdvisories": 0,
-   "checks": {
-    "nativeContent": true,
-    "groupedRepeats": true,
-    "occlusionDeclared": true,
-    "bitmapsAreIndependent": true
-   },
-   "pass": true,
-   "portability": null
-  },
-  {
    "input": "examples/mer_tkgr.sema",
    "kind": "semagram",
    "total": 158,
@@ -1027,12 +998,12 @@
   {
    "input": "examples/scene_research_method.scene.json",
    "kind": "scene",
-   "total": 38,
+   "total": 59,
    "layers": {
     "text": 15,
     "math": 0,
-    "nodes": 16,
-    "edges": 0,
+    "nodes": 35,
+    "edges": 2,
     "grid": 7,
     "photo": 0,
     "illustration": 0,
@@ -1040,14 +1011,14 @@
     "guide": 0
    },
    "groups": {
-    "events": 5,
-    "semantic": 5,
-    "fusion": 5,
-    "ranking": 5,
+    "input.events": 13,
+    "model.semantic": 11,
+    "model.history": 10,
+    "model.fusion": 5,
+    "output.ranking": 5,
     "input": 3,
-    "query": 3,
+    "input.query": 3,
     "model": 3,
-    "history": 3,
     "output": 3
    },
    "repeats": [
@@ -1975,8 +1946,8 @@
    "layers": {
     "text": 76,
     "math": 0,
-    "nodes": 104,
-    "edges": 0,
+    "nodes": 67,
+    "edges": 37,
     "grid": 0,
     "photo": 0,
     "illustration": 0,
@@ -2034,8 +2005,8 @@
    "layers": {
     "text": 48,
     "math": 28,
-    "nodes": 104,
-    "edges": 0,
+    "nodes": 67,
+    "edges": 37,
     "grid": 0,
     "photo": 0,
     "illustration": 0,

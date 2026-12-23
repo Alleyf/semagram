@@ -271,9 +271,11 @@ const nearPort = (atoms, x, y) => {
 export function resolveEdges(plan, measured) {
   const lines = [];
   for (const raw of plan.edges || []) {
-    const m = /^edge\s+(\S+)\s*->\s*(\S+)/.exec(String(raw).trim());
+    // Only the two endpoint tokens are replaced: everything after them (label, route, arrow style)
+    // belongs to the edge and must survive into the compiler.
+    const m = /^(\s*edge\s+)(\S+)(\s*->\s*)(\S+)([\s\S]*)$/.exec(String(raw));
     if (!m) throw Error(`edge declaration not understood: ${raw}`);
-    const ends = [m[1], m[2]].map(end => {
+    const ends = [m[2], m[4]].map(end => {
       const [taskId, portName] = end.split(".");
       const entry = measured.get(taskId);
       if (!entry) return end;
@@ -281,11 +283,11 @@ export function resolveEdges(plan, measured) {
       const port = portName && (task.ports || []).find(p => p.name === portName);
       if (!port) return end;
       const atom = nearPort(entry.atoms, Number(port.x), Number(port.y));
-      if (!atom) throw Error(`edge ${m[1]} -> ${m[2]}: ${end} has no atom to anchor on`);
+      if (!atom) throw Error(`edge ${m[2]} -> ${m[4]}: ${end} has no atom to anchor on`);
       return atom.id;
     });
-    if (ends[0] === ends[1]) throw Error(`edge ${m[1]} -> ${m[2]} resolves both ends to ${ends[0]}`);
-    lines.push(`edge ${ends[0]} -> ${ends[1]}`);
+    if (ends[0] === ends[1]) throw Error(`edge ${m[2]} -> ${m[4]} resolves both ends to ${ends[0]}`);
+    lines.push(`${m[1]}${ends[0]}${m[3]}${ends[1]}${m[5]}`);
   }
   return lines;
 }
