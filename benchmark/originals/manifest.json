@@ -500,7 +500,9 @@
           ]
         }
       ],
-      "pptx_error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1006)>"
+      "slides": 2,
+      "pptx_sha256": "94fe3c49f117b2eda4fd210ffc14a7c35058f91365e28cea8f4e7029fb5d2195",
+      "pptx_file": "HD07.pptx"
     },
     {
       "id": "HD08",
