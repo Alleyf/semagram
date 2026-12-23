@@ -1,0 +1,530 @@
+# Semagram — event extraction architecture replica
+# Reference raster: 839x542 (GLM-3-Turbo + BERT encoder; attention event-type detection with CRF event table,
+# top-K candidate events, and DAG-based argument extraction).
+# All coordinates were measured on a 1px grid from the reference image; labels use Times New Roman / 宋体 bold,
+# and every formula is a native math node (editable OMML in PPTX).
+canvas w=839 h=542 bg=#ffffff font=times
+
+# --- dashed frames ---
+rect x=40 y=12 w=632 h=515 rx=10 fill=none stroke=#ffcf3e sw=1.6 dash=8,4
+rect x=191 y=12 w=327 h=329 rx=8 fill=none stroke=#bedba8 sw=1.5 dash=8,4
+rect x=522 y=12 w=252 h=329 rx=8 fill=none stroke=#f4b183 sw=1.5 dash=8,4
+
+# --- connectors ---
+path d="M 149.5 42 L 149.5 176" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 90 115.5 L 193 115.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 77.5 198.5 L 77.5 154" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 136 210 L 112 210" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 165 210 L 227 210" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 160 305 L 78 305 L 78 223" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 145.5 381.5 L 145.5 252" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 179 381.5 L 179 341" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 189 304.5 L 247 304.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 260 115.5 L 326 115.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 355 115.5 L 367 115.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 434 114 L 446 114" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 294 210 L 326 210" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 355 210 L 367 210" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 434 209 L 446 209" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 314 304.5 L 326 304.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 355 304.5 L 367 304.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 434 304.5 L 446 304.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 218 128 L 218 366" fill=none stroke=#777777 sw=1.2
+path d="M 239.5 222 L 239.5 366" fill=none stroke=#777777 sw=1.2
+path d="M 281 316 L 281 366" fill=none stroke=#777777 sw=1.2
+path d="M 218 366 L 368 366" fill=none stroke=#777777 sw=1.2
+path d="M 146.5 494 L 146.5 405" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 160 508 L 178 508 L 178 480.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 178 457 L 178 442.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 178 410 L 178 404.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 178 410 L 178 342" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 401 495.5 L 401 480.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 401 457 L 401 443.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 401 417 L 401 404.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 401 381.5 L 401 373" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 614.5 495.5 L 614.5 480.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 614.5 457 L 614.5 443.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 614.5 416 L 614.5 404.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 614.5 381.5 L 614.5 373" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 177 29 L 662 29 L 662 52" fill=none stroke=#666666 sw=1.3 arrow=end
+path d="M 662 146 L 662 171" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 663 243 L 663 258" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 584 201.5 L 592.5 201.5" fill=none stroke=#000000 sw=1.3 arrow=end
+path d="M 608 258 L 608 322" fill=none stroke=#ffd34d sw=1.3 dash=4,3
+path d="M 648 258 L 648 322" fill=none stroke=#ffd34d sw=1.3 dash=4,3
+path d="M 688 258 L 688 322" fill=none stroke=#ffd34d sw=1.3 dash=4,3
+path d="M 740 258 L 740 322" fill=none stroke=#ffd34d sw=1.3 dash=4,3
+path d="M 553 284.5 L 582 284.5" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 598 280 L 620 268" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 598 284 L 622 291" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 632 266 L 671 266" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 634 293 L 671 293" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 683 266 L 708 266" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 685 293 L 708 293" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 720 266 L 750 266" fill=none stroke=#73bad6 sw=1.2 arrow=end
+path d="M 722 293 L 750 293" fill=none stroke=#73bad6 sw=1.2 arrow=end
+
+# --- bars ---
+path d="M 199 88 L 254 88" fill=none stroke=#000000 sw=1.3
+path d="M 234 182 L 290 182" fill=none stroke=#000000 sw=1.3
+path d="M 254 276 L 310 276" fill=none stroke=#000000 sw=1.3
+rect x=204 y=72 w=10.5 h=15.5 rx=0 fill=#c5e0b4 stroke=none
+rect x=215 y=61 w=11 h=26.5 rx=0 fill=#eebf6d stroke=none
+rect x=227 y=77 w=11 h=10.5 rx=0 fill=#033250 stroke=none
+rect x=239 y=67 w=10.5 h=20.5 rx=0 fill=#73bad6 stroke=none
+rect x=239 y=147 w=11 h=34.5 rx=0 fill=#c5e0b4 stroke=none
+rect x=250 y=159 w=12 h=22.5 rx=0 fill=#eebf6d stroke=none
+rect x=262 y=155 w=11 h=26.5 rx=0 fill=#033250 stroke=none
+rect x=274 y=165 w=11 h=16.5 rx=0 fill=#73bad6 stroke=none
+rect x=259 y=258 w=10.5 h=17.5 rx=0 fill=#c5e0b4 stroke=none
+rect x=271 y=243 w=10.5 h=32.5 rx=0 fill=#eebf6d stroke=none
+rect x=283 y=249 w=10.5 h=26.5 rx=0 fill=#033250 stroke=none
+rect x=294 y=235 w=11 h=40.5 rx=0 fill=#73bad6 stroke=none
+
+# --- vertical stacks ---
+rect x=69 y=79 w=20 h=68 rx=8 fill=#c5e0b4 stroke=none
+circle cx=79 cy=87 r=7.3 fill=#ffffff stroke=none
+circle cx=79 cy=105 r=7.3 fill=#ffffff stroke=none
+circle cx=79 cy=135 r=7.3 fill=#ffffff stroke=none
+rect x=65 y=82 w=20 h=68 rx=8 fill=#c5e0b4 stroke=none
+circle cx=75 cy=90 r=7.3 fill=#ffffff stroke=none
+circle cx=75 cy=108 r=7.3 fill=#ffffff stroke=none
+circle cx=75 cy=138 r=7.3 fill=#ffffff stroke=none
+rect x=61 y=85 w=20 h=68 rx=8 fill=#c5e0b4 stroke=none
+circle cx=71 cy=93 r=7.3 fill=#ffffff stroke=none
+circle cx=71 cy=111 r=7.3 fill=#ffffff stroke=none
+circle cx=71 cy=141 r=7.3 fill=#ffffff stroke=none
+circle cx=71 cy=122.5 r=1.05 fill=#000000 stroke=none
+circle cx=71 cy=126 r=1.05 fill=#000000 stroke=none
+circle cx=71 cy=129.5 r=1.05 fill=#000000 stroke=none
+rect x=143 y=178 w=20 h=68 rx=8 fill=#8eb69c stroke=none
+circle cx=153 cy=186 r=7.3 fill=#ffffff stroke=none
+circle cx=153 cy=204 r=7.3 fill=#ffffff stroke=none
+circle cx=153 cy=234 r=7.3 fill=#ffffff stroke=none
+rect x=139 y=181 w=20 h=68 rx=8 fill=#8eb69c stroke=none
+circle cx=149 cy=189 r=7.3 fill=#ffffff stroke=none
+circle cx=149 cy=207 r=7.3 fill=#ffffff stroke=none
+circle cx=149 cy=237 r=7.3 fill=#ffffff stroke=none
+rect x=135 y=184 w=20 h=68 rx=8 fill=#8eb69c stroke=none
+circle cx=145 cy=192 r=7.3 fill=#ffffff stroke=none
+circle cx=145 cy=210 r=7.3 fill=#ffffff stroke=none
+circle cx=145 cy=240 r=7.3 fill=#ffffff stroke=none
+circle cx=145 cy=221.5 r=1.05 fill=#000000 stroke=none
+circle cx=145 cy=225 r=1.05 fill=#000000 stroke=none
+circle cx=145 cy=228.5 r=1.05 fill=#000000 stroke=none
+rect x=166 y=267 w=20 h=68 rx=8 fill=#4eab90 stroke=none
+circle cx=176 cy=275 r=7.3 fill=#ffffff stroke=none
+circle cx=176 cy=293 r=7.3 fill=#ffffff stroke=none
+circle cx=176 cy=323 r=7.3 fill=#ffffff stroke=none
+rect x=162 y=270 w=20 h=68 rx=8 fill=#4eab90 stroke=none
+circle cx=172 cy=278 r=7.3 fill=#ffffff stroke=none
+circle cx=172 cy=296 r=7.3 fill=#ffffff stroke=none
+circle cx=172 cy=326 r=7.3 fill=#ffffff stroke=none
+rect x=158 y=273 w=20 h=68 rx=8 fill=#4eab90 stroke=none
+circle cx=168 cy=281 r=7.3 fill=#ffffff stroke=none
+circle cx=168 cy=299 r=7.3 fill=#ffffff stroke=none
+circle cx=168 cy=329 r=7.3 fill=#ffffff stroke=none
+circle cx=168 cy=310.5 r=1.05 fill=#000000 stroke=none
+circle cx=168 cy=314 r=1.05 fill=#000000 stroke=none
+circle cx=168 cy=317.5 r=1.05 fill=#000000 stroke=none
+rect x=334 y=79 w=20 h=68 rx=8 fill=#c5e0b4 stroke=none
+circle cx=344 cy=87 r=7.3 fill=#ffffff stroke=none
+circle cx=344 cy=105 r=7.3 fill=#ffffff stroke=none
+circle cx=344 cy=135 r=7.3 fill=#ffffff stroke=none
+rect x=330 y=82 w=20 h=68 rx=8 fill=#c5e0b4 stroke=none
+circle cx=340 cy=90 r=7.3 fill=#ffffff stroke=none
+circle cx=340 cy=108 r=7.3 fill=#ffffff stroke=none
+circle cx=340 cy=138 r=7.3 fill=#ffffff stroke=none
+rect x=326 y=85 w=20 h=68 rx=8 fill=#c5e0b4 stroke=none
+circle cx=336 cy=93 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=111 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=141 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=122.5 r=1.05 fill=#000000 stroke=none
+circle cx=336 cy=126 r=1.05 fill=#000000 stroke=none
+circle cx=336 cy=129.5 r=1.05 fill=#000000 stroke=none
+rect x=334 y=175 w=20 h=68 rx=8 fill=#8eb69c stroke=none
+circle cx=344 cy=183 r=7.3 fill=#ffffff stroke=none
+circle cx=344 cy=201 r=7.3 fill=#ffffff stroke=none
+circle cx=344 cy=231 r=7.3 fill=#ffffff stroke=none
+rect x=330 y=178 w=20 h=68 rx=8 fill=#8eb69c stroke=none
+circle cx=340 cy=186 r=7.3 fill=#ffffff stroke=none
+circle cx=340 cy=204 r=7.3 fill=#ffffff stroke=none
+circle cx=340 cy=234 r=7.3 fill=#ffffff stroke=none
+rect x=326 y=181 w=20 h=68 rx=8 fill=#8eb69c stroke=none
+circle cx=336 cy=189 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=207 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=237 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=218.5 r=1.05 fill=#000000 stroke=none
+circle cx=336 cy=222 r=1.05 fill=#000000 stroke=none
+circle cx=336 cy=225.5 r=1.05 fill=#000000 stroke=none
+rect x=334 y=267 w=20 h=68 rx=8 fill=#4eab90 stroke=none
+circle cx=344 cy=275 r=7.3 fill=#ffffff stroke=none
+circle cx=344 cy=293 r=7.3 fill=#ffffff stroke=none
+circle cx=344 cy=323 r=7.3 fill=#ffffff stroke=none
+rect x=330 y=270 w=20 h=68 rx=8 fill=#4eab90 stroke=none
+circle cx=340 cy=278 r=7.3 fill=#ffffff stroke=none
+circle cx=340 cy=296 r=7.3 fill=#ffffff stroke=none
+circle cx=340 cy=326 r=7.3 fill=#ffffff stroke=none
+rect x=326 y=273 w=20 h=68 rx=8 fill=#4eab90 stroke=none
+circle cx=336 cy=281 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=299 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=329 r=7.3 fill=#ffffff stroke=none
+circle cx=336 cy=310.5 r=1.05 fill=#000000 stroke=none
+circle cx=336 cy=314 r=1.05 fill=#000000 stroke=none
+circle cx=336 cy=317.5 r=1.05 fill=#000000 stroke=none
+
+# --- capsules h^e / h^re ---
+rect x=377 y=344 w=72 h=19 rx=9.5 fill=#ffc000 stroke=none
+circle cx=392.5 cy=353.5 r=8.1 fill=#ffffff stroke=none
+circle cx=410 cy=353.5 r=8.1 fill=#ffffff stroke=none
+circle cx=427.5 cy=353.5 r=8.1 fill=#ffffff stroke=none
+rect x=373 y=348 w=72 h=19 rx=9.5 fill=#ffc000 stroke=none
+circle cx=388.5 cy=357.5 r=8.1 fill=#ffffff stroke=none
+circle cx=406 cy=357.5 r=8.1 fill=#ffffff stroke=none
+circle cx=423.5 cy=357.5 r=8.1 fill=#ffffff stroke=none
+rect x=369 y=352 w=72 h=19 rx=9.5 fill=#ffc000 stroke=none
+circle cx=384.5 cy=361.5 r=8.1 fill=#ffffff stroke=none
+circle cx=402 cy=361.5 r=8.1 fill=#ffffff stroke=none
+circle cx=419.5 cy=361.5 r=8.1 fill=#ffffff stroke=none
+circle cx=428.5 cy=361.5 r=1 fill=#000000 stroke=none
+circle cx=431.5 cy=361.5 r=1 fill=#000000 stroke=none
+circle cx=434.5 cy=361.5 r=1 fill=#000000 stroke=none
+circle cx=438 cy=355 r=0.9 fill=#000000 stroke=none
+circle cx=441 cy=355 r=0.9 fill=#000000 stroke=none
+circle cx=444 cy=351.5 r=0.9 fill=#000000 stroke=none
+circle cx=447 cy=351.5 r=0.9 fill=#000000 stroke=none
+rect x=585 y=344.6 w=84 h=18 rx=9 fill=#f3a261 stroke=none
+circle cx=600 cy=353.6 r=8.5 fill=#ffffff stroke=none
+circle cx=617.5 cy=353.6 r=8.5 fill=#ffffff stroke=none
+circle cx=644 cy=353.6 r=8.5 fill=#ffffff stroke=none
+circle cx=661.5 cy=353.6 r=8.5 fill=#ffffff stroke=none
+rect x=581 y=347.4 w=84 h=18 rx=9 fill=#f3a261 stroke=none
+circle cx=596 cy=356.4 r=8.5 fill=#ffffff stroke=none
+circle cx=613.5 cy=356.4 r=8.5 fill=#ffffff stroke=none
+circle cx=640 cy=356.4 r=8.5 fill=#ffffff stroke=none
+circle cx=657.5 cy=356.4 r=8.5 fill=#ffffff stroke=none
+rect x=577 y=350.2 w=84 h=18 rx=9 fill=#f3a261 stroke=none
+circle cx=592 cy=359.2 r=8.5 fill=#ffffff stroke=none
+circle cx=609.5 cy=359.2 r=8.5 fill=#ffffff stroke=none
+circle cx=636 cy=359.2 r=8.5 fill=#ffffff stroke=none
+circle cx=653.5 cy=359.2 r=8.5 fill=#ffffff stroke=none
+rect x=573 y=353 w=84 h=18 rx=9 fill=#f3a261 stroke=none
+circle cx=588 cy=362 r=8.5 fill=#ffffff stroke=none
+circle cx=605.5 cy=362 r=8.5 fill=#ffffff stroke=none
+circle cx=632 cy=362 r=8.5 fill=#ffffff stroke=none
+circle cx=649.5 cy=362 r=8.5 fill=#ffffff stroke=none
+circle cx=614 cy=361.5 r=1 fill=#000000 stroke=none
+circle cx=617.5 cy=361.5 r=1 fill=#000000 stroke=none
+circle cx=621 cy=361.5 r=1 fill=#000000 stroke=none
+
+# --- main blue blocks ---
+rect x=123 y=18 w=54 h=22 rx=0 fill=#73bad6 stroke=none
+rect x=194 y=104 w=66 h=23 rx=0 fill=#73bad6 stroke=none
+rect x=228 y=198 w=66 h=23 rx=0 fill=#73bad6 stroke=none
+rect x=248 y=293 w=66 h=23 rx=0 fill=#73bad6 stroke=none
+rect x=45 y=199 w=66 h=23 rx=0 fill=#73bad6 stroke=none
+rect x=368 y=103 w=66 h=22 rx=0 fill=#73bad6 stroke=none
+rect x=368 y=198 w=66 h=22 rx=0 fill=#73bad6 stroke=none
+rect x=368 y=292 w=66 h=22 rx=0 fill=#73bad6 stroke=none
+rect x=130 y=382 w=512 h=21.5 rx=0 fill=#73bad6 stroke=none
+rect x=154 y=458 w=488 h=21.5 rx=0 fill=#73bad6 stroke=none
+
+# --- colored text blocks ---
+rect x=272 y=33 w=166 h=23 rx=0 fill=#c5e0b4 stroke=none
+rect x=42 y=382 w=86 h=99 rx=0 fill=#ffd34d stroke=none
+rect x=693 y=344 w=81 h=75 rx=0 fill=#f7be91 stroke=none
+
+# --- bit tables ---
+rect x=448 y=93 w=29 h=41 rx=0 fill=#f8f8ff stroke=none
+rect x=448 y=181 w=29 h=41 rx=0 fill=#f8f8ff stroke=none
+rect x=448 y=283 w=29 h=41 rx=0 fill=#f8f8ff stroke=none
+rect x=490 y=181 w=29 h=41 rx=0 fill=#f8f8ff stroke=none
+
+# --- dog-ear boxes D_e / D_o ---
+rect x=161 y=411 w=30 h=31 rx=0 fill=#4eab90 stroke=none
+poly pts="183,411 191,411 191,419" fill=#ffffff stroke=none
+rect x=131 y=495 w=30 h=29 rx=0 fill=#8eb69c stroke=none
+poly pts="153,495 161,495 161,503" fill=#ffffff stroke=none
+
+# --- type / role boxes ---
+rect x=378 y=418 w=51 h=25 rx=7 fill=#ffd34d stroke=none
+rect x=378 y=496 w=51 h=26 rx=7 fill=#ffd34d stroke=none
+rect x=588 y=417 w=54 h=26 rx=8 fill=#f3a261 stroke=none
+rect x=588 y=496 w=54 h=26 rx=8 fill=#f3a261 stroke=none
+
+# --- event table circles S1..S6 ---
+circle cx=635 cy=60.5 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=646.9 cy=60.5 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=658.8 cy=60.5 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=670.7 cy=60.5 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=682.6 cy=60.5 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=693.5 cy=60.5 r=0.9 fill=#000000 stroke=none
+circle cx=696.4 cy=60.5 r=0.9 fill=#000000 stroke=none
+circle cx=699.3 cy=60.5 r=0.9 fill=#000000 stroke=none
+circle cx=702.2 cy=60.5 r=0.9 fill=#000000 stroke=none
+circle cx=705.1 cy=60.5 r=0.9 fill=#000000 stroke=none
+circle cx=708 cy=60.5 r=0.9 fill=#000000 stroke=none
+circle cx=635 cy=74.8 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=646.9 cy=74.8 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=658.8 cy=74.8 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=670.7 cy=74.8 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=682.6 cy=74.8 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=693.5 cy=74.8 r=0.9 fill=#000000 stroke=none
+circle cx=696.4 cy=74.8 r=0.9 fill=#000000 stroke=none
+circle cx=699.3 cy=74.8 r=0.9 fill=#000000 stroke=none
+circle cx=702.2 cy=74.8 r=0.9 fill=#000000 stroke=none
+circle cx=705.1 cy=74.8 r=0.9 fill=#000000 stroke=none
+circle cx=708 cy=74.8 r=0.9 fill=#000000 stroke=none
+circle cx=635 cy=89.1 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=646.9 cy=89.1 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=658.8 cy=89.1 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=670.7 cy=89.1 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=682.6 cy=89.1 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=693.5 cy=89.1 r=0.9 fill=#000000 stroke=none
+circle cx=696.4 cy=89.1 r=0.9 fill=#000000 stroke=none
+circle cx=699.3 cy=89.1 r=0.9 fill=#000000 stroke=none
+circle cx=702.2 cy=89.1 r=0.9 fill=#000000 stroke=none
+circle cx=705.1 cy=89.1 r=0.9 fill=#000000 stroke=none
+circle cx=708 cy=89.1 r=0.9 fill=#000000 stroke=none
+circle cx=635 cy=103.4 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=646.9 cy=103.4 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=658.8 cy=103.4 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=670.7 cy=103.4 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=682.6 cy=103.4 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=693.5 cy=103.4 r=0.9 fill=#000000 stroke=none
+circle cx=696.4 cy=103.4 r=0.9 fill=#000000 stroke=none
+circle cx=699.3 cy=103.4 r=0.9 fill=#000000 stroke=none
+circle cx=702.2 cy=103.4 r=0.9 fill=#000000 stroke=none
+circle cx=705.1 cy=103.4 r=0.9 fill=#000000 stroke=none
+circle cx=708 cy=103.4 r=0.9 fill=#000000 stroke=none
+circle cx=635 cy=117.7 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=646.9 cy=117.7 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=658.8 cy=117.7 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=670.7 cy=117.7 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=682.6 cy=117.7 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=693.5 cy=117.7 r=0.9 fill=#000000 stroke=none
+circle cx=696.4 cy=117.7 r=0.9 fill=#000000 stroke=none
+circle cx=699.3 cy=117.7 r=0.9 fill=#000000 stroke=none
+circle cx=702.2 cy=117.7 r=0.9 fill=#000000 stroke=none
+circle cx=705.1 cy=117.7 r=0.9 fill=#000000 stroke=none
+circle cx=708 cy=117.7 r=0.9 fill=#000000 stroke=none
+circle cx=635 cy=132 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=646.9 cy=132 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=658.8 cy=132 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=670.7 cy=132 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=682.6 cy=132 r=5.8 fill=#ffffff stroke=#f8d3b6 sw=1.1
+circle cx=693.5 cy=132 r=0.9 fill=#000000 stroke=none
+circle cx=696.4 cy=132 r=0.9 fill=#000000 stroke=none
+circle cx=699.3 cy=132 r=0.9 fill=#000000 stroke=none
+circle cx=702.2 cy=132 r=0.9 fill=#000000 stroke=none
+circle cx=705.1 cy=132 r=0.9 fill=#000000 stroke=none
+circle cx=708 cy=132 r=0.9 fill=#000000 stroke=none
+
+# --- topK rows ---
+circle cx=600.5 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=612.2 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=623.9 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=635.6 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=647.3 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=659 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=670.7 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=682.4 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=694.1 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=705.8 cy=187 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=720.5 cy=187 r=0.95 fill=#000000 stroke=none
+circle cx=723.7 cy=187 r=0.95 fill=#000000 stroke=none
+circle cx=726.9 cy=187 r=0.95 fill=#000000 stroke=none
+circle cx=730.1 cy=187 r=0.95 fill=#000000 stroke=none
+circle cx=733.3 cy=187 r=0.95 fill=#000000 stroke=none
+circle cx=736.5 cy=187 r=0.95 fill=#000000 stroke=none
+circle cx=600.5 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=612.2 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=623.9 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=635.6 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=647.3 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=659 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=670.7 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=682.4 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=694.1 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=705.8 cy=217 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=720.5 cy=217 r=0.95 fill=#000000 stroke=none
+circle cx=723.7 cy=217 r=0.95 fill=#000000 stroke=none
+circle cx=726.9 cy=217 r=0.95 fill=#000000 stroke=none
+circle cx=730.1 cy=217 r=0.95 fill=#000000 stroke=none
+circle cx=733.3 cy=217 r=0.95 fill=#000000 stroke=none
+circle cx=736.5 cy=217 r=0.95 fill=#000000 stroke=none
+rect x=594 y=195 w=146 h=14 rx=0 fill=#f7be91 stroke=none
+circle cx=600.5 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=612.2 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=623.9 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=635.6 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=647.3 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=659 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=670.7 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=682.4 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=694.1 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=705.8 cy=202 r=5.6 fill=none stroke=#f9d2b2 sw=1
+circle cx=721.5 cy=202 r=0.95 fill=#e5b48c stroke=none
+circle cx=724.7 cy=202 r=0.95 fill=#e5b48c stroke=none
+circle cx=727.9 cy=202 r=0.95 fill=#e5b48c stroke=none
+circle cx=731.1 cy=202 r=0.95 fill=#e5b48c stroke=none
+circle cx=734.3 cy=202 r=0.95 fill=#e5b48c stroke=none
+circle cx=737.5 cy=202 r=0.95 fill=#e5b48c stroke=none
+path d="M 600 182 Q 604 177 608 182" fill=none stroke=#f5c53c sw=1.3
+path d="M 632 182 Q 636 177 640 182" fill=none stroke=#f5c53c sw=1.3
+path d="M 663 182 Q 667 177 671 182" fill=none stroke=#f5c53c sw=1.3
+path d="M 693 182 Q 697 177 701 182" fill=none stroke=#f5c53c sw=1.3
+path d="M 708 182 Q 712 177 716 182" fill=none stroke=#f5c53c sw=1.3
+
+# --- DAG ---
+circle cx=592 cy=282 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=626 cy=266 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=677 cy=266 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=714 cy=266 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=628 cy=293 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=677 cy=293 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=714 cy=293 r=5.6 fill=#fdf0e7 stroke=#f6cbaa sw=1
+circle cx=753.5 cy=266 r=0.9 fill=#000000 stroke=none
+circle cx=756.8 cy=266 r=0.9 fill=#000000 stroke=none
+circle cx=760.1 cy=266 r=0.9 fill=#000000 stroke=none
+circle cx=763.4 cy=266 r=0.9 fill=#000000 stroke=none
+circle cx=766.7 cy=266 r=0.9 fill=#000000 stroke=none
+circle cx=770 cy=266 r=0.9 fill=#000000 stroke=none
+circle cx=753.5 cy=293 r=0.9 fill=#000000 stroke=none
+circle cx=756.8 cy=293 r=0.9 fill=#000000 stroke=none
+circle cx=760.1 cy=293 r=0.9 fill=#000000 stroke=none
+circle cx=763.4 cy=293 r=0.9 fill=#000000 stroke=none
+circle cx=766.7 cy=293 r=0.9 fill=#000000 stroke=none
+circle cx=770 cy=293 r=0.9 fill=#000000 stroke=none
+circle cx=753 cy=316 r=0.9 fill=#000000 stroke=none
+circle cx=756.3 cy=316 r=0.9 fill=#000000 stroke=none
+circle cx=759.6 cy=316 r=0.9 fill=#000000 stroke=none
+circle cx=762.9 cy=316 r=0.9 fill=#000000 stroke=none
+circle cx=766.2 cy=316 r=0.9 fill=#000000 stroke=none
+circle cx=769.5 cy=316 r=0.9 fill=#000000 stroke=none
+circle cx=660.5 cy=176 r=0.9 fill=#000000 stroke=none
+circle cx=663.8 cy=176 r=0.9 fill=#000000 stroke=none
+circle cx=667.1 cy=176 r=0.9 fill=#000000 stroke=none
+circle cx=670.4 cy=176 r=0.9 fill=#000000 stroke=none
+circle cx=673.7 cy=176 r=0.9 fill=#000000 stroke=none
+circle cx=677 cy=176 r=0.9 fill=#000000 stroke=none
+
+# --- brace ---
+path d="M 479 112 C 485.5 112 486 116 486 124 L 486 195 C 486 203 488 207 494 210 C 488 213 486 217 486 225 L 486 294 C 486 302 485.5 306 479 306" fill=none stroke=#000000 sw=1.4
+
+# --- english labels ---
+text x=150 y=33.5 size=13 color=#000000 weight=bold align=middle text="CRF"
+text x=227 y=119.5 size=13.2 color=#000000 weight=bold align=middle text="Attention"
+text x=261 y=213.5 size=13.2 color=#000000 weight=bold align=middle text="Attention"
+text x=281 y=308.5 size=13.2 color=#000000 weight=bold align=middle text="Attention"
+text x=78 y=214.5 size=13.2 color=#000000 weight=bold align=middle text="Attention"
+text x=401 y=118.5 size=13.5 color=#000000 weight=bold align=middle text="Classifier"
+text x=401 y=213.5 size=13.5 color=#000000 weight=bold align=middle text="Classifier"
+text x=401 y=307.5 size=13.5 color=#000000 weight=bold align=middle text="Classifier"
+text x=386 y=398.5 size=14 color=#000000 weight=bold align=middle text="BERT"
+text x=398 y=474 size=14 color=#000000 weight=bold align=middle text="GLM-3-Turbo"
+text x=721 y=170 size=13.5 color=#000000 weight=bold text="top-K"
+
+# --- chinese labels ---
+text x=355 y=48.5 size=12 color=#000000 weight=bold align=middle text="基于相关性的事件类型检测"
+text x=85 y=418.5 size=11.5 color=#000000 weight=bold align=middle text="基于大语言模型"
+text x=85 y=436 size=11.5 color=#000000 weight=bold align=middle text="的文本解释和实"
+text x=85 y=453.5 size=11.5 color=#000000 weight=bold align=middle text="体抽取与表示"
+text x=734 y=377.5 size=10.6 color=#000000 weight=bold align=middle text="基于有向无环"
+text x=734 y=394.5 size=10.6 color=#000000 weight=bold align=middle text="图的论元抽取"
+text x=665 y=239 size=10.6 color=#000000 weight=bold align=middle text="候选实体"
+text x=548 y=190.5 size=11.2 color=#000000 weight=bold align=middle text="质押"
+text x=548 y=203.5 size=11.2 color=#000000 weight=bold align=middle text="中标"
+text x=549 y=219.5 size=11.2 color=#000000 weight=bold align=middle text="解除质押"
+text x=540 y=289.5 size=11.2 color=#000000 weight=bold align=middle text="质押"
+text x=588.5 y=317.5 size=10.8 color=#000000 weight=bold align=middle text="质押方"
+text x=628 y=317.5 size=10.8 color=#000000 weight=bold align=middle text="质押物"
+text x=671.5 y=317.5 size=10.8 color=#000000 weight=bold align=middle text="质权方"
+text x=713.5 y=317.5 size=10.8 color=#000000 weight=bold align=middle text="事件时间"
+
+# --- red check / cross ---
+path d="M 574 187 L 577 190.5 L 581.5 183" fill=none stroke=#e02020 sw=1.8
+path d="M 574 196.5 L 581 203.5" fill=none stroke=#e02020 sw=1.6
+path d="M 581 196.5 L 574 203.5" fill=none stroke=#e02020 sw=1.6
+path d="M 574 216 L 577 219.5 L 581.5 212" fill=none stroke=#e02020 sw=1.8
+
+# --- math labels ---
+math x=57 y=79 size=17.5 color=#000000 weight=bold expr="h^{D_{inner}}"
+math x=126 y=180 size=17.5 color=#000000 weight=bold expr="h^{D_{o}}"
+math x=156 y=269 size=17.5 color=#000000 weight=bold expr="h^{D_{e}}"
+math x=329 y=77 size=17.5 color=#000000 weight=bold expr="h^{D'_{inner}}"
+math x=329 y=173 size=17.5 color=#000000 weight=bold expr="h^{D'_{o}}"
+math x=329 y=266 size=17.5 color=#000000 weight=bold expr="h^{D'_{e}}"
+math x=450 y=366 size=19.5 color=#000000 weight=bold expr="h^{e}"
+math x=551 y=366 size=19.5 color=#000000 weight=bold expr="h^{re}"
+math x=358 y=385 size=20 color=#000000 weight=bold expr="Q"
+math x=118 y=209 size=18 color=#000000 weight=bold expr="Q"
+text x=94 y=109.5 size=14 color=#000000 weight=bold text="KV"
+text x=54 y=236 size=14 color=#000000 weight=bold text="KV"
+text x=168 y=207.5 size=14 color=#000000 weight=bold text="KV"
+text x=190 y=302.5 size=14 color=#000000 weight=bold text="KV"
+math x=209.5 y=103 size=11.5 color=#000000 weight=bold align=middle expr="S_{1}"
+math x=221.5 y=103 size=11.5 color=#000000 weight=bold align=middle expr="S_{2}"
+math x=234 y=103 size=11.5 color=#000000 weight=bold align=middle expr="S_{3}"
+math x=246 y=103 size=11.5 color=#000000 weight=bold align=middle expr="S_{4}"
+math x=244.5 y=197 size=11.5 color=#000000 weight=bold align=middle expr="S_{1}"
+math x=256.5 y=197 size=11.5 color=#000000 weight=bold align=middle expr="S_{2}"
+math x=268.5 y=197 size=11.5 color=#000000 weight=bold align=middle expr="S_{3}"
+math x=280 y=197 size=11.5 color=#000000 weight=bold align=middle expr="S_{4}"
+math x=264.5 y=291 size=11.5 color=#000000 weight=bold align=middle expr="S_{1}"
+math x=276.5 y=291 size=11.5 color=#000000 weight=bold align=middle expr="S_{2}"
+math x=288.5 y=291 size=11.5 color=#000000 weight=bold align=middle expr="S_{3}"
+math x=300 y=291 size=11.5 color=#000000 weight=bold align=middle expr="S_{4}"
+math x=613 y=64 size=16 color=#000000 weight=bold expr="S_{1}"
+math x=613 y=78.3 size=16 color=#000000 weight=bold expr="S_{2}"
+math x=613 y=92.6 size=16 color=#000000 weight=bold expr="S_{3}"
+math x=613 y=106.9 size=16 color=#000000 weight=bold expr="S_{4}"
+math x=613 y=121.2 size=16 color=#000000 weight=bold expr="S_{5}"
+math x=613 y=135.5 size=16 color=#000000 weight=bold expr="S_{6}"
+math x=660 y=66.5 size=15 color=#000000 weight=bold align=middle expr="e_{1}"
+math x=682.5 y=66.5 size=15 color=#000000 weight=bold align=middle expr="e_{2}"
+math x=647.5 y=80.5 size=15 color=#000000 weight=bold align=middle expr="e_{3}"
+math x=682 y=80.5 size=15 color=#000000 weight=bold align=middle expr="e_{4}"
+math x=659 y=95 size=15 color=#000000 weight=bold align=middle expr="e_{5}"
+math x=683 y=95 size=15 color=#000000 weight=bold align=middle expr="e_{6}"
+math x=644 y=108.5 size=15 color=#000000 weight=bold align=middle expr="e_{7}"
+math x=668 y=108.5 size=15 color=#000000 weight=bold align=middle expr="e_{8}"
+math x=682 y=108.5 size=15 color=#000000 weight=bold align=middle expr="e_{9}"
+math x=659.5 y=122 size=15 color=#000000 weight=bold align=middle expr="e_{10}"
+math x=657 y=136 size=15 color=#000000 weight=bold align=middle expr="e_{11}"
+math x=681 y=136 size=15 color=#000000 weight=bold align=middle expr="e_{12}"
+math x=606.5 y=170.5 size=15.5 color=#000000 weight=bold align=middle expr="S_{3}"
+math x=637.5 y=170.5 size=15.5 color=#000000 weight=bold align=middle expr="S_{4}"
+math x=696 y=170.5 size=15.5 color=#000000 weight=bold align=middle expr="S_{i}"
+text x=455 y=104 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=104 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=117.5 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=117.5 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=131 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=131 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=192 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=192 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=205 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=205 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=219 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=219 size=13 color=#000000 weight=bold align=middle text="1"
+text x=497 y=192 size=13 color=#000000 weight=bold align=middle text="0"
+text x=511 y=192 size=13 color=#000000 weight=bold align=middle text="1"
+text x=497 y=205 size=13 color=#000000 weight=bold align=middle text="0"
+text x=511 y=205 size=13 color=#000000 weight=bold align=middle text="1"
+text x=497 y=219 size=13 color=#000000 weight=bold align=middle text="0"
+text x=511 y=219 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=294 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=294 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=307.5 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=307.5 size=13 color=#000000 weight=bold align=middle text="1"
+text x=455 y=321 size=13 color=#000000 weight=bold align=middle text="0"
+text x=469 y=321 size=13 color=#000000 weight=bold align=middle text="1"
+text x=461 y=161 size=19 color=#000000 weight=bold align=middle text="+"
+text x=461 y=261 size=19 color=#000000 weight=bold align=middle text="+"
+math x=174 y=434.5 size=18.5 color=#000000 weight=bold align=middle expr="D_{e}"
+math x=146 y=517 size=18.5 color=#000000 weight=bold align=middle expr="D_{o}"
+math x=403.5 y=436 size=17.5 color=#000000 weight=bold align=middle expr="type^{e}"
+math x=401 y=515 size=17.5 color=#000000 weight=bold align=middle expr="type"
+math x=614 y=433 size=17.5 color=#000000 weight=bold align=middle expr="role^{e}"
+math x=614.5 y=514 size=17.5 color=#000000 weight=bold align=middle expr="role"
