@@ -36,7 +36,10 @@ const allCases=[...manifest.cases,...originals.filter(c=>c.id.startsWith('HD')).
 const benchmarks = allCases.map(c => {
   let candidate=null;try { candidate=JSON.parse(readFileSync(join(root,"benchmark",c.candidate_file),"utf8")); } catch(e) { if(e.code!=="ENOENT") throw e; }
   const original=originals.find(x=>x.id===c.id&&x.image_sha256);
-  if(original&&!original.image_url.startsWith('https://static.topconf-paper-figure-gallery.cn/images/'))throw Error('Unexpected gallery URL');
+  // Current figures come from the gallery CDN; three validation figures only ever existed as
+  // thumbnails on the retired host, and their bytes are pinned by sha256 in the originals manifest.
+  const GALLERY_HOSTS=['https://static.topconf-paper-figure-gallery.cn/images/','https://r2.scifig.org/gallery/thumb/'];
+  if(original&&!GALLERY_HOSTS.some(h=>original.image_url.startsWith(h)))throw Error('Unexpected gallery URL');
   return {id:c.id,title:c.title,venue:c.venue,year:c.year,mode:c.mode,reference_url:original?.image_url??c.reference_url,size:original?.size,candidate};
 });
 const sceneOut = sceneShell.replace("/* __SCENE_CORE__ */", () => sceneCore+"\nconst compileDesign=(()=>{\n"+designCore+"\nreturn compileDesign;})();\n").replace("/* __PLAN_EXAMPLE__ */{}",()=>planExample).replace("/* __MATH_EXAMPLE__ */{}",()=>mathExample).replace("/* __SCENE_EXAMPLE__ */{}", () => sceneExample).replace("/* __SCENE_BENCHMARKS__ */[]", () => JSON.stringify(benchmarks).replace(/</g,"\\u003c")).replaceAll("__SEMAGRAM_VERSION__", () => pkg.version);

@@ -1,11 +1,7 @@
 {
   "source": "https://topconf-paper-figure-gallery.cn/",
   "index_sha256": "5ebadc7491b1c51e1b1608e13d3a9daac9f81a45debb284a94830ebccb3818c1",
-  "missing_legacy": [
-    "F02",
-    "C03",
-    "T01"
-  ],
+  "missing_legacy": [],
   "scope": "Gallery originals and partially editable gallery PPTX for local research. Not author decks or release approval. HD cohort: top five by pixel area per category among eligible entries.",
   "cases": [
     {
@@ -106,6 +102,24 @@
       "image_file": "F03.jpg"
     },
     {
+      "id": "F02",
+      "gallery_id": "iclr2026-0130",
+      "title": "One for Two: A Unified Framework for Imbalanced Graph Classification via Dynamic Balanced Prototype",
+      "pattern": "framework",
+      "paper": "https://openreview.net/forum?id=MraQM41SNS",
+      "pdf": null,
+      "size": [
+        480,
+        266
+      ],
+      "image_url": "https://r2.scifig.org/gallery/thumb/iclr2026-0130.webp",
+      "pptx_url": null,
+      "editability": "n",
+      "image_sha256": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
+      "legacy": true,
+      "image_file": "F02.webp"
+    },
+    {
       "id": "P01",
       "gallery_id": "neurips2024-0555",
       "title": "DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model",
@@ -197,6 +211,24 @@
       "image_file": "C02.jpg"
     },
     {
+      "id": "C03",
+      "gallery_id": "iclr2026-0347",
+      "title": "BAR: Refactor the Basis of Autoregressive Visual Generation",
+      "pattern": "conceptual",
+      "paper": null,
+      "pdf": null,
+      "size": [
+        480,
+        196
+      ],
+      "image_url": "https://r2.scifig.org/gallery/thumb/iclr2026-0347.webp",
+      "pptx_url": null,
+      "editability": "n",
+      "image_sha256": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
+      "legacy": true,
+      "image_file": "C03.webp"
+    },
+    {
       "id": "T02",
       "gallery_id": "neurips2024-2534",
       "title": "A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences",
@@ -229,6 +261,24 @@
       "editability": "n",
       "image_sha256": "7ae1728ba5c2b47f4a724c43f99e10d44c1fa9cfd19e588576ceef522eacd933",
       "image_file": "T03.jpg"
+    },
+    {
+      "id": "T01",
+      "gallery_id": "iclr2025-0844",
+      "title": "GraphArena: Evaluating and Exploring Large Language Models on Graph Computation",
+      "pattern": "taxonomy",
+      "paper": null,
+      "pdf": null,
+      "size": [
+        480,
+        537
+      ],
+      "image_url": "https://r2.scifig.org/gallery/thumb/iclr2025-0844.webp",
+      "pptx_url": null,
+      "editability": "n",
+      "image_sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+      "legacy": true,
+      "image_file": "T01.webp"
     },
     {
       "id": "S01",
@@ -403,8 +453,18 @@
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv261009125-fig2.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2027-arxiv261009125-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "6ebe934bf120c1a2281073e917b21e90778edb3674b8591194c7db56001402e2",
-      "image_file": "HD07.jpg"
+      "image_sha256": "4436e2cd190e5628ee5bf546f35b2b57bb76e137529778aec3919eb5a8cd3969",
+      "image_file": "HD07.jpg",
+      "image_drift": [
+        {
+          "recorded": "6ebe934bf120c1a2281073e917b21e90778edb3674b8591194c7db56001402e2",
+          "at": "2026-12-23T14:00:54.835390+00:00",
+          "size": [
+            1551,
+            1470
+          ]
+        }
+      ]
     },
     {
       "id": "HD08",
@@ -531,8 +591,18 @@
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv261028821-fig2.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv261028821-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "77cd3ee233b2fb23ebe441b240768bc08d3af88eeded102d090eb8a7b9d6d391",
-      "image_file": "HD14.jpg"
+      "image_sha256": "2231d89554104cd61eea0fa333b448e879bfd837694581222e543a0e0874b0ab",
+      "image_file": "HD14.jpg",
+      "image_drift": [
+        {
+          "recorded": "77cd3ee233b2fb23ebe441b240768bc08d3af88eeded102d090eb8a7b9d6d391",
+          "at": "2026-12-23T14:00:54.913642+00:00",
+          "size": [
+            1551,
+            1298
+          ]
+        }
+      ]
     },
     {
       "id": "HD15",
@@ -824,5 +894,10 @@
       "image_sha256": "96333b459b4db14ae816608521991bf90cbf33d094ddfc9ee3d1c4e5a9bbc452",
       "image_file": "HD30.jpg"
     }
+  ],
+  "legacy_restored": [
+    "F02",
+    "C03",
+    "T01"
   ]
 }
