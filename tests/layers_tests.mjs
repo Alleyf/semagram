@@ -66,6 +66,21 @@ try {
   // 120x24 box it covers a sliver, so nothing is reported.
   assert.equal(formulaAudit.report.occluded.length, 0, JSON.stringify(formulaAudit.report.occluded));
 
+  // Corners, not a size: the formula's box is x 20..140 and y 42..66, so a rect of exactly that
+  // extent hides it completely. A size-shaped box would end at y = ascent + descent = 84 and the
+  // cover would only reach 57% of it, so this case tells the two apart.
+  const bounded = write("formula-cover.json", JSON.stringify({
+    version: 1, canvas: { width: 240, height: 120 },
+    nodes: [
+      { type: "math", id: "f", x: 20, y: 60, expression: "x", fontSize: 24, style: { fill: "#172033" },
+        outline: { expression: "x", fontSize: 24, d: "M0 0L10 0L10 10Z", advance: 120, ascent: 18, descent: 6 } },
+      { type: "rect", id: "cover", x: 20, y: 42, width: 120, height: 24, style: { fill: "#ffffff" } },
+    ],
+  }));
+  const boundedAudit = audit(bounded);
+  assert.equal(boundedAudit.report.occluded.length, 1, JSON.stringify(boundedAudit.report.occluded));
+  assert.equal(boundedAudit.report.occluded[0].atom.id, "f");
+
   // An arc bulges off its chord: an endpoint-only extent reports a zero-height box.
   const arc = write("arc.json", JSON.stringify({
     version: 1, canvas: { width: 240, height: 120 },

@@ -99,12 +99,14 @@ const pathExtent = d => {
     else if (upper === "C") { for (const ix of [0, 2, 4]) mark(...pt(ix)); [cx, cy] = pt(4); }
     else if (upper === "S" || upper === "Q") { for (const ix of [0, 2]) mark(...pt(ix)); [cx, cy] = pt(2); }
     else if (upper === "A") {
-      // The arc bulges off its chord, so the chord's own corners bound nothing: expand by the
-      // larger radius around the segment before the endpoint is marked.
-      const rx = Math.abs(a[0]), ry = Math.abs(a[1]);
-      mark(cx - rx, cy - ry); mark(cx + rx, cy + ry);
-      mark(a[5] - rx, a[6] - ry); mark(a[5] + rx, a[6] + ry);
-      [cx, cy] = pt(5);
+      // An arc bulges off its chord, and SVG scales radii up when they are too small for it, so the
+      // bound is the endpoints widened by twice the effective radius: generous on purpose, since a
+      // missed bulge hides real content and an over-wide box only makes coverage conservative.
+      const [ex, ey] = pt(5);
+      const reach = Math.max(Math.abs(a[0]), Math.abs(a[1]), Math.hypot(ex - cx, ey - cy) / 2) * 2;
+      for (const [px, py] of [[cx, cy], [ex, ey]]) { mark(px - reach, py - reach); mark(px + reach, py + reach); }
+      cx = ex;
+      cy = ey;
       mark(cx, cy);
     }
     else return null;
@@ -150,7 +152,7 @@ function sceneAtoms(scene) {
     if (a.type === "math" && a.outline) {
       const o = a.outline, align = a.style?.align || "start";
       const dx = align === "middle" ? -o.advance / 2 : align === "end" ? -o.advance : 0;
-      return [dx, -o.ascent, o.advance, o.ascent + o.descent];
+      return [dx, -o.ascent, dx + o.advance, o.descent];
     }
     const attrs = { x: 0, y: 0 };
     if (a.type === "text") Object.assign(attrs, {
