@@ -55,9 +55,13 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
   <img src="docs/assets/semagram_architecture.svg" alt="Semagram 语义编译引擎架构原理图：四层编译流水线与验证闭环（由 Semagram 引擎自绘）" width="100%" />
 </p>
 
-### 顶会主图三视角对照
+### 按研究领域分门别类
 
-每组提供「原图复刻 → 机制重构 → 顶会全景」三个视角，构图、视觉隐喻与信息密度各不相同。
+示例按所属研究领域分组：同一领域的顶会主视角、逐像素复刻与能力示例排在一起，便于查找与对照。
+
+#### 一、时序知识图谱推理（Temporal Knowledge Graph Reasoning）
+
+**顶会主图三视角对照**：每组提供「原图复刻 → 机制重构 → 顶会全景」三个视角，构图、视觉隐喻与信息密度各不相同。
 
 | 组别 | ① 原图复刻 | ② 机制重构放大版 | ③ 顶会全景出版版 |
 | :---: | :---: | :---: | :---: |
@@ -66,40 +70,55 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 | **INSPIRE** | <img src="docs/assets/inspire_original.svg" alt="INSPIRE 原图复刻" width="100%" /> | <img src="docs/assets/inspire_mech.svg" alt="INSPIRE 机制重构版" width="100%" /> | <img src="docs/assets/inspire_ultra.svg" alt="INSPIRE 顶会全景版" width="100%" /> |
 | **zrLLM** | <img src="docs/assets/zrllm_original.svg" alt="zrLLM 原图复刻" width="100%" /> | <img src="docs/assets/zrllm_mech.svg" alt="zrLLM 机制重构版" width="100%" /> | <img src="docs/assets/zrllm_ultra.svg" alt="zrLLM 顶会全景版" width="100%" /> |
 
-### 其他示例
+**能力示例**
 
 | 主题 | 配图 | 展示能力 |
 | :--- | :---: | :--- |
 | MER-TKGR | <img src="docs/assets/mer_tkgr_showcase.svg" alt="MER-TKGR 架构示例" width="100%" /> | 多分区耦合架构、`slab` / `vec` / `math` 精细组合 |
-| DAG + 箱线图 | <img src="docs/assets/dag_boxplot_showcase.svg" alt="DAG 与箱线图组合" width="100%" /> | `dag` 自动分层布局 + `boxplot` 统计分布 |
-| 自动排版 | <img src="docs/assets/autolayout_showcase.svg" alt="自动排版与能力雷达" width="100%" /> | `row` / `col` 容器、`radar` 雷达图与工程图标 |
-| Nature 统计图 | <img src="docs/assets/nature_plot_showcase.svg" alt="Nature 风格统计组合图" width="100%" /> | `curve` / `bars` / `heatmap` 多子图编排 |
-| 宏与复用 | <img src="docs/assets/macro_tkg_showcase.svg" alt="时序图谱快照矩阵" width="100%" /> | `def` / `use` 宏定义与批量复用 |
-| Transformer | <img src="docs/assets/transformer_showcase.svg" alt="Multi-Head Transformer 架构" width="100%" /> | 通用深度学习模块与标签避障验证 |
-| 矢量 + AI 贴纸混排 | <img src="docs/assets/hybrid_ultra_showcase.svg" alt="矢量与 AI 贴纸混排示范" width="100%" /> | `asset` 内联 Base64、`box3d` 三维挤出、`f_soft` 学术投影滤镜 |
 
-### 按参考图逐像素重建
+**按参考图逐像素重建**
 
 | 示例 | 说明 |
 | :--- | :--- |
-| `examples/fame_training_framework.sema` | 四面板训练框架复刻（纯矢量 path 正交路由 + 公式下标 + 虚线分区），PPTX 267 个原生形状 |
 | `examples/tsne_case_reference_replica.sema` | 按论文截图复刻新兴实体案例图（密集散点 + A/B/C 标注 + 迁移模式虚线区） |
-| `examples/trustllm_exact_replica.sema` | TrustLLM 精确复刻（含位图贴纸的混合场景） |
 | `examples/zrllm_reference_reconstruction.scene.json` | zrLLM 纯矢量参考重建（198 个展开节点、0 张栅格图） |
-| `examples/wkm_agent_planning.sema` | 旧版 PDF → 参考设计新图（纯文本框，`detail-audit FAIL` 反例） |
-| `examples/wkm_mechanism.spec.json` → `wkm_mechanism.sema` | **PDF + 给定参考图** → 机制级配图（19 微图 / 10 类型：tokens·tensor·heatmap·bars·chain·layers·db·graph·merge·formula，1280×552） |
-| `examples/dual_memory_agent.spec.json` → `dual_memory_agent.sema` | **idea 无参考** → `refpick` 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） |
-| `examples/event_extraction_arch.sema` | 事件抽取架构图纯矢量复刻（GLM-3-Turbo + BERT + Attention/Classifier + CRF 事件表 + top-K + DAG 论元抽取），PPTX 489 个原生形状 / 49 个原生公式 |
 
-### 事件抽取架构图复刻：原图 vs Semagram（839×542 逐像素重建）
+#### 二、事件抽取与关系抽取（Information Extraction & Relation Learning）
 
-| 原图 | Semagram 复刻 |
+**事件抽取架构图复刻：原图 vs Semagram（839×542 逐像素重建）**
+
+| 原图 | Semagram 复刻（SVG） |
 | :---: | :---: |
-| <img src="docs/assets/event_extraction_original.png" alt="事件抽取模型架构原图（GLM-3-Turbo / BERT / Attention / Classifier / CRF / top-K / DAG）" width="100%" /> | <img src="docs/assets/event_extraction_replica.png" alt="事件抽取模型架构 Semagram 复刻图" width="100%" /> |
+| <img src="docs/assets/event_extraction_original.png" alt="事件抽取模型架构原图（GLM-3-Turbo / BERT / Attention / Classifier / CRF / top-K / DAG）" width="100%" /> | <img src="docs/assets/event_extraction_replica.svg" alt="事件抽取模型架构 Semagram 复刻图（SVG）" width="100%" /> |
 
 纯 `.sema` 显式像素坐标手写（源码 `examples/event_extraction_arch.sema`）：三层虚线分区、6 组三层向量堆叠、h^e / h^re 胶囊堆叠、6×5 事件表与 top-K 三行、DAG 论元图、0/1 位表 + 大括号；英文 Times New Roman、中文宋体加粗，公式全部为 `math` 原生 OMML。`verify --strict --open` 通过：PPTX 489 个原生形状 / 49 个公式，Office 渲染保真 MAE 6.92、inkIoU 0.849（像素复核 meanAbs 9.31、inkIoU 0.78）。
 
+**按参考图逐像素重建**
 
+| 示例 | 说明 |
+| :--- | :--- |
+| `examples/event_extraction_arch.sema` | 事件抽取架构图纯矢量复刻（GLM-3-Turbo + BERT + Attention/Classifier + CRF 事件表 + top-K + DAG 论元抽取），PPTX 489 个原生形状 / 49 个原生公式 |
+| `examples/fame_training_framework.sema` | 四面板少样本关系学习训练框架复刻（支持/查询集与邻居/实例/时序关系，纯矢量 path 正交路由 + 公式下标 + 虚线分区），PPTX 267 个原生形状 |
+
+#### 三、大语言模型与智能体（LLM & Agents）
+
+| 示例 | 说明 |
+| :--- | :--- |
+| `examples/trustllm_exact_replica.sema` | TrustLLM 精确复刻（含位图贴纸的混合场景） |
+| `examples/wkm_agent_planning.sema` | 旧版 PDF → 参考设计新图（纯文本框，`detail-audit FAIL` 反例） |
+| `examples/wkm_mechanism.spec.json` → `wkm_mechanism.sema` | **PDF + 给定参考图** → 机制级配图（19 微图 / 10 类型：tokens·tensor·heatmap·bars·chain·layers·db·graph·merge·formula，1280×552） |
+| `examples/dual_memory_agent.spec.json` → `dual_memory_agent.sema` | **idea 无参考** → `refpick` 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） |
+
+#### 四、通用深度学习、统计可视化与引擎能力
+
+| 主题 | 配图 | 展示能力 |
+| :--- | :---: | :--- |
+| Transformer | <img src="docs/assets/transformer_showcase.svg" alt="Multi-Head Transformer 架构" width="100%" /> | 通用深度学习模块与标签避障验证 |
+| DAG + 箱线图 | <img src="docs/assets/dag_boxplot_showcase.svg" alt="DAG 与箱线图组合" width="100%" /> | `dag` 自动分层布局 + `boxplot` 统计分布 |
+| Nature 统计图 | <img src="docs/assets/nature_plot_showcase.svg" alt="Nature 风格统计组合图" width="100%" /> | `curve` / `bars` / `heatmap` 多子图编排 |
+| 自动排版 | <img src="docs/assets/autolayout_showcase.svg" alt="自动排版与能力雷达" width="100%" /> | `row` / `col` 容器、`radar` 雷达图与工程图标 |
+| 宏与复用 | <img src="docs/assets/macro_tkg_showcase.svg" alt="时序图谱快照矩阵" width="100%" /> | `def` / `use` 宏定义与批量复用 |
+| 矢量 + AI 贴纸混排 | <img src="docs/assets/hybrid_ultra_showcase.svg" alt="矢量与 AI 贴纸混排示范" width="100%" /> | `asset` 内联 Base64、`box3d` 三维挤出、`f_soft` 学术投影滤镜 |
 
 ---
 
