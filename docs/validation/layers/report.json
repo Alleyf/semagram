@@ -1,0 +1,2090 @@
+{
+ "scope": "Edit-action layering over every example: native content, grouped repeats, declared occlusion, independent bitmaps.",
+ "examples": 47,
+ "pass": 47,
+ "failures": [],
+ "cases": [
+  {
+   "input": "examples/adatkg_arch.sema",
+   "kind": "semagram",
+   "total": 43,
+   "layers": {
+    "text": 11,
+    "math": 3,
+    "nodes": 29,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/adatkg_mech.sema",
+   "kind": "semagram",
+   "total": 13,
+   "layers": {
+    "text": 3,
+    "math": 0,
+    "nodes": 10,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/adatkg_ultra.sema",
+   "kind": "semagram",
+   "total": 29,
+   "layers": {
+    "text": 6,
+    "math": 1,
+    "nodes": 22,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/autolayout_demo.sema",
+   "kind": "semagram",
+   "total": 19,
+   "layers": {
+    "text": 6,
+    "math": 0,
+    "nodes": 13,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/dag_boxplot_demo.sema",
+   "kind": "semagram",
+   "total": 8,
+   "layers": {
+    "text": 1,
+    "math": 0,
+    "nodes": 7,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/detail_levels_demo.sema",
+   "kind": "semagram",
+   "total": 18,
+   "layers": {
+    "text": 2,
+    "math": 0,
+    "nodes": 16,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/dual_memory_agent.sema",
+   "kind": "semagram",
+   "total": 265,
+   "layers": {
+    "text": 96,
+    "math": 4,
+    "nodes": 157,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 8
+   },
+   "groups": {},
+   "repeats": [
+    {
+     "shape": "55.7x13",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "57.7x15",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "55.7x13",
+     "atoms": 7,
+     "grouped": false
+    },
+    {
+     "shape": "55.7x13",
+     "atoms": 6,
+     "grouped": false
+    },
+    {
+     "shape": "55.7x13",
+     "atoms": 7,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [
+    {
+     "atom": {
+      "id": null,
+      "type": "circle",
+      "box": [
+       957.9,
+       267,
+       962.1,
+       271.2
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "path",
+      "box": [
+       890,
+       264.2,
+       1240,
+       300.6
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "circle",
+      "box": [
+       1237.9,
+       243.9,
+       1242.1,
+       248.1
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "circle",
+      "box": [
+       1236.9,
+       242.9,
+       1243.1,
+       249.1
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    }
+   ],
+   "occlusionAdvisories": 2,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/event_extraction_arch.sema",
+   "kind": "semagram",
+   "total": 488,
+   "layers": {
+    "text": 56,
+    "math": 49,
+    "nodes": 379,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 4
+   },
+   "groups": {},
+   "repeats": [
+    {
+     "shape": "20x68",
+     "atoms": 6,
+     "grouped": false
+    },
+    {
+     "shape": "20x68",
+     "atoms": 6,
+     "grouped": false
+    },
+    {
+     "shape": "20x68",
+     "atoms": 6,
+     "grouped": false
+    },
+    {
+     "shape": "84x18",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "66x23",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "29x41",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/fame_training_framework.sema",
+   "kind": "semagram",
+   "total": 230,
+   "layers": {
+    "text": 36,
+    "math": 42,
+    "nodes": 141,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 11
+   },
+   "groups": {},
+   "repeats": [
+    {
+     "shape": "38x21",
+     "atoms": 6,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/five_types_showcase.sema",
+   "kind": "semagram",
+   "total": 49,
+   "layers": {
+    "text": 3,
+    "math": 0,
+    "nodes": 46,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/gallery_blip2.sema",
+   "kind": "semagram",
+   "total": 15,
+   "layers": {
+    "text": 1,
+    "math": 0,
+    "nodes": 14,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/gallery_dpo.sema",
+   "kind": "semagram",
+   "total": 17,
+   "layers": {
+    "text": 1,
+    "math": 0,
+    "nodes": 16,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/gallery_hugginggpt.sema",
+   "kind": "semagram",
+   "total": 15,
+   "layers": {
+    "text": 1,
+    "math": 0,
+    "nodes": 14,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/hybrid_ultra_showcase.sema",
+   "kind": "semagram",
+   "total": 43,
+   "layers": {
+    "text": 7,
+    "math": 0,
+    "nodes": 34,
+    "edges": 0,
+    "grid": 0,
+    "photo": 2,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/inspire_arch.sema",
+   "kind": "semagram",
+   "total": 47,
+   "layers": {
+    "text": 17,
+    "math": 0,
+    "nodes": 30,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/inspire_mech.sema",
+   "kind": "semagram",
+   "total": 20,
+   "layers": {
+    "text": 5,
+    "math": 0,
+    "nodes": 15,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/inspire_ultra.sema",
+   "kind": "semagram",
+   "total": 17,
+   "layers": {
+    "text": 4,
+    "math": 0,
+    "nodes": 13,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/land_replica/land_replica.sema",
+   "kind": "semagram",
+   "total": 970,
+   "layers": {
+    "text": 63,
+    "math": 56,
+    "nodes": 437,
+    "edges": 0,
+    "grid": 389,
+    "photo": 10,
+    "illustration": 0,
+    "overlay": 6,
+    "guide": 9
+   },
+   "groups": {
+    "Attention_Query": 69,
+    "Attention_red_Feature": 64,
+    "Attention_orange_Feature": 64,
+    "Attention_green_Feature": 64,
+    "TaskLearner_Checker": 42,
+    "ExpTokens_Checker": 42,
+    "Attention_red_KeyValue": 18,
+    "Attention_orange_KeyValue": 18,
+    "Attention_green_KeyValue": 18,
+    "ConceptTokens": 15,
+    "TokenBars": 15,
+    "FunnelBars": 10,
+    "NoiseTokens": 5,
+    "TaskLearner_Hatch": 3,
+    "TaskLearner_HatchX": 3,
+    "ExpTokens_Hatch": 1
+   },
+   "repeats": [
+    {
+     "shape": "11.8x82.5",
+     "atoms": 6,
+     "grouped": true
+    },
+    {
+     "shape": "11.8x68.5",
+     "atoms": 6,
+     "grouped": true
+    },
+    {
+     "shape": "18x18",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "3.6x3.6",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "3.6x3.6",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "3.6x3.6",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "3.6x3.6",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "3.6x3.6",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "3.6x3.6",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "10.5x10.1",
+     "atoms": 64,
+     "grouped": true
+    },
+    {
+     "shape": "10.5x10.3",
+     "atoms": 10,
+     "grouped": true
+    },
+    {
+     "shape": "10.4x10.1",
+     "atoms": 156,
+     "grouped": true
+    },
+    {
+     "shape": "10.4x10.1",
+     "atoms": 6,
+     "grouped": true
+    },
+    {
+     "shape": "10.5x10.3",
+     "atoms": 10,
+     "grouped": true
+    },
+    {
+     "shape": "10.4x10.1",
+     "atoms": 24,
+     "grouped": true
+    },
+    {
+     "shape": "10.5x10.3",
+     "atoms": 10,
+     "grouped": true
+    },
+    {
+     "shape": "10.4x10.1",
+     "atoms": 6,
+     "grouped": true
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/macro_tkg.sema",
+   "kind": "semagram",
+   "total": 21,
+   "layers": {
+    "text": 5,
+    "math": 0,
+    "nodes": 16,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/math.prepared.scene.json",
+   "kind": "scene",
+   "total": 4,
+   "layers": {
+    "text": 1,
+    "math": 3,
+    "nodes": 0,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/mer_tkgr.sema",
+   "kind": "semagram",
+   "total": 158,
+   "layers": {
+    "text": 17,
+    "math": 15,
+    "nodes": 119,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 7
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/mer_tkgr_arch.sema",
+   "kind": "semagram",
+   "total": 310,
+   "layers": {
+    "text": 38,
+    "math": 40,
+    "nodes": 203,
+    "edges": 0,
+    "grid": 24,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 5
+   },
+   "groups": {
+    "Rep_rect_11x11_2": 14,
+    "Rep_rect_11x11_1": 10
+   },
+   "repeats": [
+    {
+     "shape": "11x11",
+     "atoms": 7,
+     "grouped": false
+    },
+    {
+     "shape": "11x11",
+     "atoms": 10,
+     "grouped": true
+    },
+    {
+     "shape": "11x11",
+     "atoms": 14,
+     "grouped": true
+    },
+    {
+     "shape": "11x11",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "11x11",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "11x11",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "13x18",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "13x18",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "13x18",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "13x18",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "13x18",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "7x7",
+     "atoms": 5,
+     "grouped": false
+    },
+    {
+     "shape": "7x7",
+     "atoms": 7,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/nature_plot.sema",
+   "kind": "semagram",
+   "total": 10,
+   "layers": {
+    "text": 4,
+    "math": 0,
+    "nodes": 6,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/relation_induction.scene.json",
+   "kind": "scene",
+   "total": 19,
+   "layers": {
+    "text": 13,
+    "math": 0,
+    "nodes": 6,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {
+    "m_query": 3,
+    "m_history": 3,
+    "m_encoder": 3,
+    "m_evidence": 3,
+    "m_match": 3,
+    "m_ranking": 3
+   },
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/scene_research_method.scene.json",
+   "kind": "scene",
+   "total": 59,
+   "layers": {
+    "text": 15,
+    "math": 0,
+    "nodes": 35,
+    "edges": 2,
+    "grid": 7,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {
+    "input.events": 13,
+    "model.semantic": 11,
+    "model.history": 10,
+    "model.fusion": 5,
+    "output.ranking": 5,
+    "input": 3,
+    "input.query": 3,
+    "model": 3,
+    "output": 3
+   },
+   "repeats": [
+    {
+     "shape": "25x30",
+     "atoms": 7,
+     "grouped": true
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/semagram_architecture.sema",
+   "kind": "semagram",
+   "total": 710,
+   "layers": {
+    "text": 176,
+    "math": 6,
+    "nodes": 367,
+    "edges": 0,
+    "grid": 158,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 3
+   },
+   "groups": {
+    "Rep_rect_15x13_11": 34,
+    "Rep_rect_15x13_10": 23,
+    "Rep_rect_17x11_1": 13,
+    "Rep_rect_17x11_2": 12,
+    "Rep_rect_24x18_6": 12,
+    "Rep_rect_17x11_4": 11,
+    "Rep_rect_17x11_3": 10,
+    "Rep_rect_15x13_12": 10,
+    "Rep_rect_24x18_8": 9,
+    "Rep_rect_17x11_5": 8,
+    "Rep_rect_24x18_7": 8,
+    "Rep_rect_24x18_9": 8
+   },
+   "repeats": [
+    {
+     "shape": "17x11",
+     "atoms": 13,
+     "grouped": true
+    },
+    {
+     "shape": "17x11",
+     "atoms": 12,
+     "grouped": true
+    },
+    {
+     "shape": "17x11",
+     "atoms": 10,
+     "grouped": true
+    },
+    {
+     "shape": "17x11",
+     "atoms": 11,
+     "grouped": true
+    },
+    {
+     "shape": "17x11",
+     "atoms": 8,
+     "grouped": true
+    },
+    {
+     "shape": "24x18",
+     "atoms": 12,
+     "grouped": true
+    },
+    {
+     "shape": "24x18",
+     "atoms": 8,
+     "grouped": true
+    },
+    {
+     "shape": "24x18",
+     "atoms": 9,
+     "grouped": true
+    },
+    {
+     "shape": "24x18",
+     "atoms": 8,
+     "grouped": true
+    },
+    {
+     "shape": "84x16",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "15x13",
+     "atoms": 23,
+     "grouped": true
+    },
+    {
+     "shape": "15x13",
+     "atoms": 34,
+     "grouped": true
+    },
+    {
+     "shape": "15x13",
+     "atoms": 5,
+     "grouped": false
+    },
+    {
+     "shape": "15x13",
+     "atoms": 10,
+     "grouped": true
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       949.3,
+       191.3,
+       952.7,
+       194.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       932,
+       184,
+       990,
+       226
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       968.3,
+       191.3,
+       971.7,
+       194.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       932,
+       184,
+       990,
+       226
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       854.3,
+       208.3,
+       857.7,
+       211.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "circle",
+      "box": [
+       851,
+       205,
+       861,
+       215
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       949.3,
+       208.3,
+       952.7,
+       211.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       932,
+       184,
+       990,
+       226
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       968.3,
+       208.3,
+       971.7,
+       211.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       932,
+       184,
+       990,
+       226
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       1025.3,
+       225.3,
+       1028.7,
+       228.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       1008,
+       218,
+       1066,
+       260
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       1044.3,
+       225.3,
+       1047.7,
+       228.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       1008,
+       218,
+       1066,
+       260
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       1025.3,
+       242.3,
+       1028.7,
+       245.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       1008,
+       218,
+       1066,
+       260
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "dot",
+      "box": [
+       1044.3,
+       242.3,
+       1047.7,
+       245.7
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "rect",
+      "box": [
+       1008,
+       218,
+       1066,
+       260
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    }
+   ],
+   "occlusionAdvisories": 9,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/semagram_cost_comparison.sema",
+   "kind": "semagram",
+   "total": 53,
+   "layers": {
+    "text": 37,
+    "math": 0,
+    "nodes": 16,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/semagram_hero_banner.sema",
+   "kind": "semagram",
+   "total": 27,
+   "layers": {
+    "text": 16,
+    "math": 0,
+    "nodes": 11,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/semagram_logo.sema",
+   "kind": "semagram",
+   "total": 15,
+   "layers": {
+    "text": 3,
+    "math": 0,
+    "nodes": 10,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 2
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/semagram_logo_dark.sema",
+   "kind": "semagram",
+   "total": 15,
+   "layers": {
+    "text": 3,
+    "math": 0,
+    "nodes": 10,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 2
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/semantic_zoom_demo.sema",
+   "kind": "semagram",
+   "total": 6,
+   "layers": {
+    "text": 2,
+    "math": 0,
+    "nodes": 4,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/transfir_mech.sema",
+   "kind": "semagram",
+   "total": 21,
+   "layers": {
+    "text": 7,
+    "math": 0,
+    "nodes": 14,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/transfir_ultra.sema",
+   "kind": "semagram",
+   "total": 46,
+   "layers": {
+    "text": 8,
+    "math": 1,
+    "nodes": 37,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/transfir_v5.sema",
+   "kind": "semagram",
+   "total": 176,
+   "layers": {
+    "text": 36,
+    "math": 11,
+    "nodes": 126,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 3
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/transformer_ultra.sema",
+   "kind": "semagram",
+   "total": 152,
+   "layers": {
+    "text": 40,
+    "math": 0,
+    "nodes": 112,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [
+    {
+     "shape": "14x14",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "14x14",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/transformer_v5.sema",
+   "kind": "semagram",
+   "total": 18,
+   "layers": {
+    "text": 6,
+    "math": 1,
+    "nodes": 11,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/trustllm_exact_replica.sema",
+   "kind": "semagram",
+   "total": 122,
+   "layers": {
+    "text": 65,
+    "math": 0,
+    "nodes": 51,
+    "edges": 0,
+    "grid": 0,
+    "photo": 6,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/trustllm_exact_replica_opt.sema",
+   "kind": "semagram",
+   "total": 124,
+   "layers": {
+    "text": 65,
+    "math": 0,
+    "nodes": 51,
+    "edges": 0,
+    "grid": 0,
+    "photo": 8,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/tsne_case.sema",
+   "kind": "semagram",
+   "total": 54,
+   "layers": {
+    "text": 25,
+    "math": 3,
+    "nodes": 23,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 3,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/tsne_case_reference_replica.sema",
+   "kind": "semagram",
+   "total": 54,
+   "layers": {
+    "text": 25,
+    "math": 3,
+    "nodes": 23,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 3,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/wkm_agent_planning.sema",
+   "kind": "semagram",
+   "total": 190,
+   "layers": {
+    "text": 22,
+    "math": 0,
+    "nodes": 162,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 6
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/wkm_mechanism.sema",
+   "kind": "semagram",
+   "total": 254,
+   "layers": {
+    "text": 105,
+    "math": 5,
+    "nodes": 122,
+    "edges": 0,
+    "grid": 10,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 12
+   },
+   "groups": {
+    "Rep_rect_55p7x13_1": 10
+   },
+   "repeats": [
+    {
+     "shape": "55.7x13",
+     "atoms": 5,
+     "grouped": false
+    },
+    {
+     "shape": "55.7x13",
+     "atoms": 10,
+     "grouped": true
+    },
+    {
+     "shape": "20x22",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/zrllm_arch.sema",
+   "kind": "semagram",
+   "total": 35,
+   "layers": {
+    "text": 9,
+    "math": 3,
+    "nodes": 23,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/zrllm_mech.sema",
+   "kind": "semagram",
+   "total": 21,
+   "layers": {
+    "text": 2,
+    "math": 0,
+    "nodes": 19,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/zrllm_reference_reconstruction.scene.json",
+   "kind": "scene",
+   "total": 180,
+   "layers": {
+    "text": 76,
+    "math": 0,
+    "nodes": 67,
+    "edges": 37,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {
+    "aggregator": 2,
+    "history_gru_early": 2,
+    "history_gru_late": 2,
+    "prediction": 2,
+    "history_gru": 2,
+    "rhl_score": 2,
+    "gpt": 2,
+    "t5": 2,
+    "forecast": 2,
+    "mse": 2,
+    "bce": 2,
+    "loss": 2,
+    "query_gpt": 2,
+    "query_t5": 2,
+    "query_pred": 2,
+    "query_gru": 2,
+    "query_score": 2,
+    "query_forecast": 2
+   },
+   "repeats": [
+    {
+     "shape": "10x10",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "7x7",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/zrllm_refined.scene.json",
+   "kind": "scene",
+   "total": 180,
+   "layers": {
+    "text": 48,
+    "math": 28,
+    "nodes": 67,
+    "edges": 37,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {
+    "aggregator": 2,
+    "history_gru_early": 2,
+    "history_gru_late": 2,
+    "prediction": 2,
+    "history_gru": 2,
+    "rhl_score": 2,
+    "gpt": 2,
+    "t5": 2,
+    "forecast": 2,
+    "mse": 2,
+    "bce": 2,
+    "loss": 2,
+    "query_gpt": 2,
+    "query_t5": 2,
+    "query_pred": 2,
+    "query_gru": 2,
+    "query_score": 2,
+    "query_forecast": 2
+   },
+   "repeats": [
+    {
+     "shape": "10x10",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "7x7",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/zrllm_ultra.sema",
+   "kind": "semagram",
+   "total": 26,
+   "layers": {
+    "text": 2,
+    "math": 0,
+    "nodes": 24,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  }
+ ]
+}

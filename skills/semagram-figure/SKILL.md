@@ -46,12 +46,17 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 1. **不整份读文件**。禁止 Read：`semagram_scene.html`（8 MB）、`semagram.html`（250 KB）、`benchmark/candidates/*`（0.3–1.3 MB）、`dist/`、含 `outline` 的 Scene JSON（单个公式 15–30 KB）、`report.json`（读脚本汇总行即可）。定位源码一律用 `inspect.mjs`：
    - `inspect.mjs fig.sema` 列出图元与行号；`--type text,math`、`--grep 关键词`、`--id 子串`、`--near x,y` 精确过滤，输出通常 < 4 KB。
    - `inspect.mjs fig.scene.json --id label_2` 只取目标节点，不吐出 `outline`。
+   - 差距归因用 `scripts/residual_decompose.mjs --cases <ids>`：把误差拆成缺墨 / 多墨 / 墨内色调 / 底色 / 细微明暗，先判断该补内容还是该配色。
 2. **量图不写临时脚本**。`probe.mjs ref.png` 一次给出尺寸、底色、调色板包围盒、块/框/线连通域、文字行 bbox 与字号提示（约 2 KB、0.2 s）。不要再手写 ffmpeg/PIL 测量脚本，也不要目测坐标。
+   - `review.mjs` 比对时会先按画布框近似等比居中，再按**墨迹包围盒**配准（近似等比 + 平移，宽高比偏差 >8% 拒绝），因为论文原图多自带白边；配准参数写在 `candidateFit.ink`，`--no-ink-fit` 退回旧行为。候选画布远比原图小时，用 `compile.mjs --scale <n>` 按原图密度渲染再比，别把低分辨率导出放大后当成复刻误差。
    - 逐元素对齐用 `align.mjs src.sema --ref ref.png --cand cand.png`，它按行/列墨迹剖面给出每个文字与公式的位移建议。**局部像素误差与整图误差不同向**：批量套用会让整图变差，因此必须加 `--verify --greedy`，由整图门禁逐条决定是否采纳；不加 `--verify` 时只出报告、不改文件。它是收尾助手，不能替代前期量图。
+   - 批量收尾用 `iterate.mjs src --ref ref.png [--edits edits.json | --propose align | --propose palette]`：每轮只应用一条假设，重渲染后按整图门禁接受或回滚，记录原因、假设与前后指标；达到轮次/渲染预算即停并输出残余热点（含映射到行号/ID）。不改输入文件，成果在 `<outdir>/best.*`；确认后才加 `--write`。
+   - `--propose palette` 只用于 Scene 输入：它按填充色与描边色分组，在参考图上取渲染像素下方的实际颜色作为目标，一组颜色作为一次裁决。取样有两种口径：按颜色全局分组（同一颜色的图元一起改）和按图元局部取样（用 `loadElements` 的元素框，只统计该图元实际覆盖的像素），后者不会让「本该淡蓝的白色面板」被整幅的真白区域投票淹没；文字则按元素框内**参考图的墨迹**取色，因此「用背景色画的标签」也能被发现。配色改的是色调而非结构，因此该路径跳过墨迹重叠/差异墨迹两条代理指标，改判整图 `meanAbs` 降幅（≥0.05）与分区平衡，但墨迹重叠掉超过 0.03 仍拒绝。它拒绝「有墨迹的图元改成近白」——那是位置或内容问题，不是配色问题，会提示改用 `--propose align`；墨迹重叠下降超过 0.03 也拒绝，避免用结构换色调。加 `--batch-palette` 把所有颜色并成一次「整体配色」裁决，单色改动都不足以过门禁时用它。
+   - 门禁通用放宽：允许单个分区回吐整图收益的 1/4（下限 0.5），即“大面积修好、局部略退”仍算收益；分区回吐超过该额度仍回滚。
 3. **迭代走快循环**：`verify.mjs <src> --ref ref.png --outdir out --fast --strict`（跳过 PPTX 导出/审计与 PowerPoint，约 0.7 s/轮）。快循环输出会带 `[FAST: PPTX audit skipped — not delivery-ready]` 且 `report.json` 中 `mode:"fast"`、`deliveryReady:false`，**不能当成交付结果**；`--fast` 与 `--open` 互斥。只有最终交付才去掉 `--fast` 并加 `--open`（约 3 s）。
 4. **热点直接定位到源码**：`verify`/`review` 默认把 hotspot 映射到节点 ID 或 DSL 行号（如 `hotspots: (720,128):2140→label_1@L29`）；按该行号/ID 定点 Edit，不全文重写。Scene 大文件用 `bin/patch.mjs` 事务补丁，不重新生成整份 JSON。
 5. **少看图**：先按热点坐标与映射修；只有坐标无法解释时才看 `diff.png`，不要每轮都贴参考图或截图。
-6. **停止规则**：`review` 过阈值且 top-3 hotspot 已修或可解释即停；最多 2 轮返修，仍不过则如实交付残差与热点清单，不无限循环。`--strict` 用于最终门禁。
+6. **停止规则**：`review` 过阈值且 top-3 hotspot 已修或可解释即停；最多 2 轮返修，仍不过则如实交付残差与热点清单，不无限循环。`--strict` 用于最终门禁。需要连续多条单点修正时用 `iterate.mjs`，由轮次/渲染预算与整图门禁共同决定停点，被回滚的假设连同其指标一起写进 `report.json`。
 7. **回复不贴整份源码**：只给文件路径、指标与改动行号/ID。
 
 ## 硬门禁（不满足不得交付）
@@ -97,6 +102,7 @@ S=.workbuddy/skills/semagram-figure/scripts
 node $S/doctor.mjs
 node $S/probe.mjs ref.png [--json] [--focus x,y,w,h] [--density] [--max 40]
 node $S/align.mjs fig.sema --ref ref.png --cand out/f.png [--shift 5] [--verify --greedy] [--out out/f.sema]
+node $S/iterate.mjs fig.sema --ref ref.png --propose align --rounds 6 [--write]   # 逐条假设 + 整图门禁 + 残差清单
 node $S/paper_brief.mjs --pdf paper.pdf --out out/brief.json    # 或 --file idea.txt / --text "..."
 node $S/refpick.mjs --brief out/brief.json --k 3 [--pattern framework] [--json]
 node $S/ref_guide.mjs --ref ref.png --brief out/brief.json [--out out/ref_guide.json] [--json]

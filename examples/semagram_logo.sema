@@ -18,7 +18,11 @@ circle cx=168 cy=82 r=6.5 fill=#ffffff stroke=#7c3aed sw=2.4
 circle cx=76 cy=172 r=6.5 fill=#ffffff stroke=#7c3aed sw=2.4
 
 # ===== wordmark =====
-text x=250 y=120 size=62 weight=bold color=#18181b text="Semagram"
+# One run with a coloured span so the morphemes read apart while the text keeps
+# flowing: sêma (meaning) in ink, -gram (the drawn mark) in the accent violet of
+# the anchors. A single run survives font substitution; two positioned runs
+# would open a gap whenever the viewer lacks Times New Roman.
+text x=250 y=120 size=62 weight=bold color=#18181b text="Sema{#7c3aed:gram}"
 path d="M 252 138 L 536 138" stroke=#e4e4e7 sw=1
 text x=252 y=162 size=15 font=sans color=#52525b text="语义成图，落笔为码"
 text x=252 y=186 size=10 font=sans color=#94a3b8 text="DIAGRAMS, DRAWN AS CODE"

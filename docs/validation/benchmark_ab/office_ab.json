@@ -1,0 +1,105 @@
+{
+ "kind": "semagram-benchmark-ab-office/1",
+ "question": "Does engine B's native PPTX render closer to the paper original than engine A's in PowerPoint?",
+ "material": "benchmark/candidates rendered to PPTX by each engine, slide 1 exported by PowerPoint, compared to benchmark/originals.",
+ "summary": {
+  "engineA": "../../../work/wt_prev",
+  "engineB": "",
+  "cases": 4,
+  "measured": 4,
+  "skipped": 0,
+  "meanAbs": {
+   "A": 21.92,
+   "B": 21.92
+  },
+  "gatePass": {
+   "A": 2,
+   "B": 2
+  },
+  "improved": 0,
+  "regressed": 0
+ },
+ "cases": [
+  {
+   "id": "HD05",
+   "original": "benchmark\\originals\\HD05.jpg",
+   "A": {
+    "meanAbs": 9.71,
+    "inkIoU": 0.742,
+    "gate": true,
+    "shapes": 86
+   },
+   "B": {
+    "meanAbs": 9.71,
+    "inkIoU": 0.742,
+    "gate": true,
+    "shapes": 86
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   }
+  },
+  {
+   "id": "HD16",
+   "original": "benchmark\\originals\\HD16.jpg",
+   "A": {
+    "meanAbs": 5.65,
+    "inkIoU": 0.889,
+    "gate": true,
+    "shapes": 212
+   },
+   "B": {
+    "meanAbs": 5.65,
+    "inkIoU": 0.889,
+    "gate": true,
+    "shapes": 212
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   }
+  },
+  {
+   "id": "F01",
+   "original": "benchmark\\originals\\F01.jpg",
+   "A": {
+    "meanAbs": 32.57,
+    "inkIoU": 0.137,
+    "gate": false,
+    "shapes": 162
+   },
+   "B": {
+    "meanAbs": 32.57,
+    "inkIoU": 0.137,
+    "gate": false,
+    "shapes": 162
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   }
+  },
+  {
+   "id": "S01",
+   "original": "benchmark\\originals\\S01.jpg",
+   "A": {
+    "meanAbs": 39.76,
+    "inkIoU": 0.418,
+    "gate": false,
+    "shapes": 47
+   },
+   "B": {
+    "meanAbs": 39.76,
+    "inkIoU": 0.418,
+    "gate": false,
+    "shapes": 47
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   }
+  }
+ ],
+ "artifacts": "C:\\Users\\Administrator\\.capy\\work\\ab_office2"
+}

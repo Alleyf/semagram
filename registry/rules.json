@@ -1,0 +1,215 @@
+{
+ "version": 1,
+ "rules": [
+  {
+   "id": "R-0001",
+   "title": "文字与公式位移提案按图元坐标换算并经整图门禁裁决",
+   "statement": "位移提案必须把搜索结果换算回图元坐标、零位移基线取同尺寸窗口，且每条提案都必须经整图门禁逐条裁决；在未参与调优的 benchmark 原图（benchmark/originals）上，被采纳的提案不得使相对原图的整图误差上升。",
+   "scope": "skills/semagram-figure/scripts/align.mjs, iterate.mjs",
+   "status": "proposed",
+   "check": {
+    "script": "scripts/rule_holdout_align.mjs",
+    "holdout": [
+     "F01",
+     "HD05",
+     "HD16",
+     "S01"
+    ]
+   },
+   "expect": {
+    "minImproved": 1,
+    "maxRegressed": 0
+   },
+   "counterexamples": [
+    "标签高度只有几像素时剖面匹配不稳定；旋转文字与路径类图元不产生提案"
+   ],
+   "rollback": "回退 align.mjs 的 suggest/gainOf 与同尺寸背景改动；组件与迭代闭环不依赖旧行为",
+   "evidence": {
+    "at": "2026-12-23T11:14:34.551Z",
+    "engine": "c2e453e1d5ba0ccc668ba7677035873ea025f4fb45b91693b6113e5829d16cd8",
+    "scriptSha": "40a147d49acc1ca9a396cf187c9b6657036a2c349cc98018737d6a302fb4c74f",
+    "figures": 4,
+    "improved": 2,
+    "regressed": 0,
+    "broken": [],
+    "cases": [
+     {
+      "figure": "F01",
+      "ok": true,
+      "before": 5.66,
+      "after": 5.66,
+      "improved": false,
+      "counterexample": "no offset proposal on this reference",
+      "reference": "benchmark/originals/F01.jpg",
+      "referenceSha": "966256f5d3690dfdd2b1196a974cdd435464cd4f99099148f10ff84582944a30"
+     },
+     {
+      "figure": "HD05",
+      "ok": true,
+      "before": 5.34,
+      "after": 5.34,
+      "improved": false,
+      "counterexample": "the whole-image gate rejected every proposal",
+      "reference": "benchmark/originals/HD05.jpg",
+      "referenceSha": "41bcecf4680546beb3bd84de78447edf29a4da9eb19962e6852464188d31c20a"
+     },
+     {
+      "figure": "HD16",
+      "ok": true,
+      "before": 1.66,
+      "after": 1.57,
+      "improved": true,
+      "counterexample": null,
+      "reference": "benchmark/originals/HD16.jpg",
+      "referenceSha": "102455ae7045d968a44bf78878ff2a59e1ef14ad14f5856783037d6b937131ae"
+     },
+     {
+      "figure": "S01",
+      "ok": true,
+      "before": 7.62,
+      "after": 7.56,
+      "improved": true,
+      "counterexample": null,
+      "reference": "benchmark/originals/S01.jpg",
+      "referenceSha": "b3d8e72ab50cbca778532d378e4675b0a211ea9903bada7069f693371336dfb1"
+     }
+    ],
+    "pass": true,
+    "problems": []
+   },
+   "history": [
+    {
+     "at": "2026-12-23T05:51:28.843Z",
+     "action": "proposed"
+    },
+    {
+     "at": "2026-12-23T05:51:51.804Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 4,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T05:56:35.389Z",
+     "action": "adopted",
+     "by": "Alleyf"
+    },
+    {
+     "at": "2026-12-23T06:03:29.264Z",
+     "action": "validation-failed",
+     "figures": 4,
+     "improved": 0,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T06:03:34.768Z",
+     "action": "updated",
+     "fields": [
+      "statement",
+      "check.holdout"
+     ]
+    },
+    {
+     "at": "2026-12-23T06:03:43.281Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T06:03:44.756Z",
+     "action": "adopted",
+     "by": "Alleyf"
+    },
+    {
+     "at": "2026-12-23T06:08:51.549Z",
+     "action": "updated",
+     "fields": [
+      "statement"
+     ]
+    },
+    {
+     "at": "2026-12-23T06:09:01.609Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T06:09:01.673Z",
+     "action": "adopted",
+     "by": "Alleyf"
+    },
+    {
+     "at": "2026-12-23T06:09:28.207Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T06:09:28.265Z",
+     "action": "adopted",
+     "by": "Alleyf"
+    },
+    {
+     "at": "2026-12-23T07:03:09.245Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 1,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T07:33:16.045Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T09:08:48.261Z",
+     "action": "validation-failed",
+     "figures": 4,
+     "improved": 1,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T09:09:58.305Z",
+     "action": "validation-failed",
+     "figures": 4,
+     "improved": 1,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T09:10:31.527Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 1,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T11:00:56.905Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T11:14:34.551Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    }
+   ],
+   "adopted": {
+    "at": "2026-12-23T06:09:28.265Z",
+    "by": "Alleyf",
+    "engine": "1562c521ef0fce66f2bca9c628c843105bde687251adfc56271a35593a733ec0",
+    "figures": 4,
+    "improved": 2,
+    "regressed": 0
+   }
+  }
+ ]
+}

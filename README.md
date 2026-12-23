@@ -63,6 +63,8 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 > 左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论直接读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，案例清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
 >
 > **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，19 例独立人工复核均为 0 例通过。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
+>
+> 标注「候选已替换，指标待重评」的 5 例（A01 · A03 · F01 · C01 · S01）：这些源码在同步 main 时被替换成 PPTX 对象级转换版本，图上呈现的是新候选，而报告里的分数仍对应旧候选；在能访问锁定参考图的环境里重跑 `npm run benchmark:originals` 后会自动对齐。
 
 #### architecture · 模型结构（4 例 · 门禁 2/4）
 
@@ -89,7 +91,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="25%" align="center" valign="middle"><a href="docs/gallery/A01.webp"><img src="docs/gallery/A01.webp" width="100%" alt="A01 参考图：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A01.svg"><img src="docs/assets/benchmark/A01.webp" width="100%" alt="A01 复刻：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>A01</b> ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis · 混合（15 张位图） · SSIM 0.564 / IoU 0.836 / MAE 0.086 · 378 节点 · <a href="benchmark/candidates/A01.scene.json">源码</a> · <a href="https://aclanthology.org/2023.acl-long.421/">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>A01</b> ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis · 混合（15 张位图） · SSIM 0.564 / IoU 0.836 / MAE 0.086（候选已替换，指标待重评） · 378 节点 · <a href="benchmark/candidates/A01.scene.json">源码</a> · <a href="https://aclanthology.org/2023.acl-long.421/">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -97,7 +99,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（9 张位图） · SSIM 0.524 / IoU 0.667 / MAE 0.148 · 361 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（9 张位图） · SSIM 0.524 / IoU 0.667 / MAE 0.148（候选已替换，指标待重评） · 361 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
 </table>
 
 #### framework · 方法框架（2 例 · 门禁 1/2）
@@ -117,7 +119,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 纯矢量 · SSIM 0.471 / IoU 0.891 / MAE 0.131 · 162 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 纯矢量 · SSIM 0.471 / IoU 0.891 / MAE 0.131（候选已替换，指标待重评） · 162 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
 </table>
 
 #### pipeline · 多阶段流程（5 例 · 门禁 4/5）
@@ -189,7 +191,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/C01.webp"><img src="docs/gallery/C01.webp" width="100%" alt="C01 参考图：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>参考 · ACL 2026 · Fig. 1</sub></td>
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C01.svg"><img src="docs/assets/benchmark/C01.webp" width="100%" alt="C01 复刻：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>C01</b> ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code · 混合（14 张位图） · SSIM 0.488 / IoU 0.427 / MAE 0.094 · 480 节点 · <a href="benchmark/candidates/C01.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1365/">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>C01</b> ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code · 混合（14 张位图） · SSIM 0.488 / IoU 0.427 / MAE 0.094（候选已替换，指标待重评） · 480 节点 · <a href="benchmark/candidates/C01.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1365/">论文</a></sub></td></tr>
 </table>
 
 #### taxonomy · 综述与分类（3 例 · 门禁 1/3）
@@ -237,7 +239,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.521 / IoU 0.417 / MAE 0.153 · 45 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.521 / IoU 0.417 / MAE 0.153（候选已替换，指标待重评） · 45 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a></sub></td></tr>
 </table>
 
 <!-- bench-gallery:end -->
@@ -329,6 +331,17 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
   <a href="docs/assets/showcase/hybrid_ultra.svg"><img src="docs/assets/showcase/hybrid_ultra.webp" width="88%" alt="矢量 + AI 贴纸混排" /></a>
 </p>
 <p align="center"><sub><b>矢量 + AI 贴纸混排</b> · <code>asset</code> 内联 Base64、<code>box3d</code> 三维挤出、<code>f_soft</code> 学术投影滤镜 · <code>examples/hybrid_ultra_showcase.sema</code></sub></p>
+
+#### 其他复刻（不计入 benchmark 集）
+
+事件抽取架构图：左为论文原图，右为纯 `.sema` 显式像素坐标手写的复刻，三层虚线分区、6 组三层向量堆叠、6×5 事件表与 top-K、DAG 论元图与 0/1 位表全部矢量；PPTX 489 个原生形状 / 49 个原生公式，Office 渲染保真 MAE 6.92、inkIoU 0.849。
+
+<table width="100%">
+<tr>
+<td width="50%" align="center"><img src="docs/assets/showcase/event_extraction_original.png" width="100%" alt="事件抽取模型架构原图（GLM-3-Turbo / BERT / Attention / Classifier / CRF / top-K / DAG）" /><br><sub>参考原图 · 839×542</sub></td>
+<td width="50%" align="center"><a href="docs/assets/showcase/event_extraction_replica.svg"><img src="docs/assets/showcase/event_extraction_replica.svg" width="100%" alt="事件抽取模型架构 Semagram 复刻（SVG）" /></a><br><sub>复刻 · <code>examples/event_extraction_arch.sema</code></sub></td>
+</tr>
+</table>
 
 ### 同一张图的三档细节
 
@@ -765,10 +778,10 @@ semagram/
 │   │   ├── design.mjs       # 结构化设计计划 → Scene
 │   │   └── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
 │   └── templates/           # 两个工作台的界面壳
-├── bin/                     # 五个 CLI 入口：semagram / scene / design / patch / mechanism
-├── scripts/                 # 30 个 Python 校验与导入脚本 + 11 个 Node 脚本
+├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / layers / component / rules / font-metrics
+├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基准、编辑稳定性、留出集、画廊构建）
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
-├── tests/                   # 5 个回归测试文件（含 fixtures）
+├── tests/                   # 11 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 方案 / 图层 / 组件 / 规则
 ├── docs/
 │   ├── assets/
 │   │   ├── benchmark/       # 19 例复刻：全尺寸 SVG + README 用 WebP + index.json

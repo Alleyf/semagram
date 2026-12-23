@@ -67,37 +67,50 @@ function inkBox(gray, W, H, x0, y0, w, h, bg, tol = 34) {
   return n < 6 ? null : { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1, n };
 }
 
-// Ink count per row (and per column) of a window.
-function profile(gray, W, x0, x1, y0, y1, bg, tol = 40) {
-  const p = new Float32Array(Math.max(0, y1 - y0));
-  for (let y = y0; y < y1; y++) {
+// Ink count per row (or per column) of a fixed-size window. A window that leaves the image
+// is rejected instead of being silently shortened.
+function inkRows(gray, W, H, x0, x1, y0, len, bg, tol = 40) {
+  if (len <= 0 || y0 < 0 || y0 + len > H) return null;
+  const p = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const y = y0 + i;
     let c = 0;
-    for (let x = x0; x < x1; x++) {
-      if (x < 0 || y < 0 || x >= W) continue;
-      if (Math.abs(gray[y * W + x] - bg) > tol) c++;
-    }
-    p[y - y0] = c;
+    for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) if (Math.abs(gray[y * W + x] - bg) > tol) c++;
+    p[i] = c;
   }
   return p;
 }
-
-// Best shift of the candidate profile inside the reference profile band.
-// A positive value means the reference ink sits further right/down, so the source
-// element has to move left/up by that amount.
-function bestShift(candProfile, refProfile, refStart, maxShift) {
+function inkCols(gray, W, H, x0, y0, y1, len, bg, tol = 40) {
+  if (len <= 0 || x0 < 0 || x0 + len > W) return null;
+  const p = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const x = x0 + i;
+    let c = 0;
+    for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) if (Math.abs(gray[y * W + x] - bg) > tol) c++;
+    p[i] = c;
+  }
+  return p;
+}
+const profileErr = (a, b) => {
+  if (!a || !b || a.length !== b.length) return Infinity;
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  return sum / a.length;
+};
+// Offset search: the reference window is moved by s and compared with the candidate window of
+// the same size. Both windows have equal length, so padding or a partial overlap can never be
+// scored as a zero-error match.
+function offsetOf(cand, refAt, maxShift) {
   let best = { shift: 0, err: Infinity };
   for (let s = -maxShift; s <= maxShift; s++) {
-    let sum = 0, n = 0;
-    for (let i = 0; i < candProfile.length; i++) {
-      const j = i + s;
-      if (j < 0 || j >= refProfile.length) continue;
-      sum += Math.abs(candProfile[i] - refProfile[j]);
-      n++;
-    }
-    if (n && sum / n < best.err) best = { shift: s, err: sum / n };
+    const err = profileErr(cand, refAt(s));
+    if (err === Infinity) continue;
+    const better = err < best.err - 1e-9 || (Math.abs(err - best.err) <= 1e-9 && Math.abs(s) < Math.abs(best.shift));
+    if (better) best = { shift: s, err };
   }
   return best;
 }
+const gainOf = (base, best) => !Number.isFinite(base) || best.err === Infinity ? 0 : (base - best.err) / Math.max(1, base);
 
 export async function alignSource(opts) {
   const root = findRoot();
@@ -135,26 +148,24 @@ export async function alignSource(opts) {
     const cw = Math.min(W - cx, box.w), ch = Math.min(H - cy, box.h);
     if (cw < 3 || ch < 3) continue;
 
-    const candRows = profile(candGray, W, cx, cx + cw, cy, cy + ch, bg);
-    const candCols = columnProfile(candGray, W, H, cx, cy, cw, ch, bg);
-    const rx0 = Math.max(0, cx - shift), rx1 = Math.min(W, cx + cw + shift);
-    const ry0 = Math.max(0, cy - shift), ry1 = Math.min(H, cy + ch + shift);
-    const refBg = backgroundOf(refGray, W, rx0, ry0, rx1 - rx0, ry1 - ry0);
-    const refRows = profile(refGray, W, rx0, rx1, ry0, ry1, refBg);
-    const refCols = columnProfile(refGray, W, H, rx0, ry0, rx1 - rx0, ry1 - ry0, refBg);
-    const rowBest = bestShift(candRows, refRows, ry0, shift);
-    const colBest = refCols ? bestShift(candCols, refCols, rx0, shift) : { shift: 0, err: Infinity };
-
-    // A shift only counts when it clearly beats the unshifted alignment.
-    const rowGain = rowBest.err === Infinity ? 0 : (shiftError(candRows, refRows, 0) - rowBest.err) / Math.max(1, shiftError(candRows, refRows, 0));
-    const colGain = colBest.err === Infinity ? 0 : (shiftError(candCols, refCols, 0) - colBest.err) / Math.max(1, shiftError(candCols, refCols, 0));
-    const dx = colGain > minGain ? -colBest.shift : 0;
-    const dy = rowGain > minGain ? -rowBest.shift : 0;
+    // Same window size on both sides: a padded reference window can pick a different
+    // dominant colour in dense glyph clusters and fake a displacement on identical input.
+    const refBg = backgroundOf(refGray, W, cx, cy, cw, ch);
+    const candRows = inkRows(candGray, W, H, cx, cx + cw, cy, ch, bg);
+    const candCols = inkCols(candGray, W, H, cx, cy, cy + ch, cw, bg);
+    const rowBest = offsetOf(candRows, s => inkRows(refGray, W, H, cx, cx + cw, cy + s, ch, refBg), shift);
+    const colBest = offsetOf(candCols, s => inkCols(refGray, W, H, cx + s, cy, cy + ch, cw, refBg), shift);
+    const rowGain = gainOf(profileErr(candRows, inkRows(refGray, W, H, cx, cx + cw, cy, ch, refBg)), rowBest);
+    const colGain = gainOf(profileErr(candCols, inkCols(refGray, W, H, cx, cy, cy + ch, cw, refBg)), colBest);
+    // The search moves the reference window, so the element has to move by the same amount.
+    const dx = colGain > minGain ? colBest.shift : 0;
+    const dy = rowGain > minGain ? rowBest.shift : 0;
     items.push({
-      line: e.line ?? null, type: e.type, label: e.label.slice(0, 60),
+      line: e.line ?? null, id: e.id ?? null, type: e.type, label: e.label.slice(0, 60),
       x: Math.round(e.x), y: Math.round(e.y), ink: [box.w, box.h],
       dx, dy,
-      rowErr: Number(rowBest.err.toFixed(3)), colErr: Number((colBest.err === Infinity ? 0 : colBest.err).toFixed(3)),
+      rowErr: Number((Number.isFinite(rowBest.err) ? rowBest.err : 0).toFixed(3)),
+      colErr: Number((Number.isFinite(colBest.err) ? colBest.err : 0).toFixed(3)),
       rowGain: Number(rowGain.toFixed(3)), colGain: Number(colGain.toFixed(3)),
       moved: (dx || dy) !== 0,
     });
@@ -313,7 +324,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         console.log(`  L${i.line} ${i.type} "${i.label}" dx=${i.dx} dy=${i.dy} rowErr=${i.rowErr} colErr=${i.colErr}`);
       }
       if (r.verified) {
-        console.log(`verify: ${r.verified.reason} (MAE ${r.verified.meanAbsBefore} -> ${r.verified.meanAbsAfter})`);
+        const why = r.verified.reason || `${r.verified.accepted}/${r.verified.considered} proposals kept`;
+        console.log(`verify: ${why} (MAE ${r.verified.meanAbsBefore} -> ${r.verified.meanAbsAfter})`);
       }
       if (r.out) console.log(`patched source: ${r.out}`);
       else console.log("no --out given: report only, source unchanged");

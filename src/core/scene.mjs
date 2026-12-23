@@ -1,4 +1,69 @@
 // Semagram scene compiler: portable JSON scene, no DOM or external dependencies.
+// A font family has to survive the trip from DrawingML to the browser. Two things go wrong on the
+// way: Office writes the family as the font's internal name ("LiberationSerif", no space) and no
+// browser resolves that; and a family the machine does not have falls back to whatever the default
+// is, which can be 20% wider. Both show up as text that no longer fits the box the source gave it.
+// So: restore the spaced name for known families, and give each one a chain of metric-compatible
+// substitutes so a missing face degrades to a face of the same widths, not to anything at all.
+const FAMILY_ALIASES = new Map(Object.entries({
+  liberation: 'Liberation', liberationmono: 'Liberation Mono', timesnewroman: 'Times New Roman',
+  cour: 'Courier New', arialnarrow: 'Arial Narrow', calibri: 'Calibri', segoeui: 'Segoe UI',
+  sourcehansanssc: 'Source Han Sans SC', pingfangsc: 'PingFang SC', msyh: 'Microsoft YaHei',
+  microsoftyahei: 'Microsoft YaHei', dejavusans: 'DejaVu Sans', palatinoltpro: 'Palatino Linotype',
+  calisto: 'Calisto MT', calismtbol: 'Calisto MT', simhei: 'SimHei',
+}));
+// LaTeX and Office export older faces by their file names (CMBX10, Calisto, PalatinoLTPro); name the
+// family they belong to so the substitute chain can do its job.
+function classify(name) {
+  if (/^cm(r|bx|ti|ss|sl|tt|mi|sy)?\d+$/i.test(name)) return 'Latin Modern Roman';
+  return name;
+}
+const METRIC_SUBSTITUTES = new Map(Object.entries({
+  aptos: ['Calibri', 'Carlito'],
+  'aptos display': ['Calibri', 'Carlito'],
+  calibri: ['Carlito'],
+  cambria: ['Caladea'],
+  carlito: ['Calibri'],
+  caladea: ['Cambria'],
+  'segoe ui': ['Selawik', 'Arial', 'Liberation Sans'],
+  'arial narrow': ['Liberation Sans Narrow', 'Arial'],
+  'courier new': ['Liberation Mono', 'Courier'],
+  consolas: ['Inconsolata', 'Liberation Mono'],
+  'times new roman': ['Liberation Serif'],
+  'liberation serif': ['Times New Roman'],
+  'liberation sans': ['Arial'],
+  'source han sans sc': ['Noto Sans CJK SC', 'Microsoft YaHei'],
+  'pingfang sc': ['Microsoft YaHei'],
+  'microsoft yahei': ['Noto Sans CJK SC', 'SimHei'],
+  'latin modern roman': ['Times New Roman', 'Liberation Serif'],
+  'palatino linotype': ['Book Antiqua', 'Liberation Serif'],
+  'calisto mt': ['Palatino Linotype', 'Liberation Serif'],
+  'cambria math': ['Cambria', 'Caladea', 'Times New Roman'],
+  'dejavu sans': ['Verdana', 'Liberation Sans'],
+  'calibri light': ['Calibri', 'Carlito'],
+  'aptos narrow': ['Calibri', 'Carlito'],
+}));
+function fontStack(raw) {
+  const name = String(raw ?? '').trim();
+  if (!name) return 'Arial, SimSun, 宋体, sans-serif';
+  const key = name.replace(/\s+/g, '').toLowerCase();
+  const aliased = FAMILY_ALIASES.get(key);
+  // An explicit alias is already a family the substitute table knows ("Calisto" -> "Calisto MT"),
+  // so it is final. Only the speculative camel-case split needs the keyword filter, which keeps
+  // "SimSun" from becoming "Sim Sun".
+  const spaced = aliased || (/^[^\s]+$/.test(name) ? name.replace(/([a-z])([A-Z])/g, '$1 $2') : name);
+  const joined = aliased || /Serif|Sans|Mono|Roman|Narrow|Light/.test(spaced) ? spaced : name;
+  const family = classify(joined);
+  if (/,\s*[a-z-]+$/i.test(family)) return family;
+  const substitutes = METRIC_SUBSTITUTES.get(family.toLowerCase()) || [];
+  // The generic tail follows the whole chain: a serif family whose substitutes are serif must not
+  // end in sans-serif just because its own name does not say so.
+  const chain = [family, ...substitutes].join(" ");
+  const generic = /mono|courier|consol/i.test(chain) ? 'monospace'
+    : /serif|roman|cambria|palatino|calisto|caladea|georgia|times/i.test(chain) && !/sans/i.test(family) ? 'serif'
+    : 'sans-serif';
+  return [family, ...substitutes, generic].join(', ');
+}
 const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udfff]/gu, '\ufffd').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const finite = (v,d=0) => v === undefined ? d : typeof v==='number' && Number.isFinite(v) ? v : (()=>{throw Error('Expected finite number: '+v)})();
 const positive=(v,d)=>{if(v===undefined&&d===undefined)throw Error('Expected positive dimension');const n=finite(v,d);if(!Number.isFinite(n)||n<=0)throw Error('Expected positive dimension');return n;};
@@ -78,12 +143,15 @@ export function routeOrthogonal(start,end,obstacles,{bendPenalty=16,maxGrid=4000
  while(heap.length){const [k,c]=pop();if(c!==dist.get(k))continue;const [x,y,d]=unpack(k);if(x===goalX&&y===goalY){goal=k;break;}for(const [dx,dy,nd] of [[1,0,1],[-1,0,1],[0,1,2],[0,-1,2]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=nx||yy>=ny)continue;const a=pt(xs[x],ys[y]),b=pt(xs[xx],ys[yy]);if(bounds&&(b.x<bounds.x||b.x>bounds.x+bounds.w||b.y<bounds.y||b.y>bounds.y+bounds.h))continue;if(!segmentClear(a,b,obstacles))continue;const kk=key(xx,yy,nd),cc=c+Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+(d&&d!==nd?bendPenalty:0);if(cc<(dist.get(kk)??Infinity)){dist.set(kk,cc);prev.set(kk,k);push(kk,cc);}}}
  if(goal===undefined)throw Error('No obstacle-free route');let out=[];for(let k=goal;k!==undefined;k=prev.get(k)){const [x,y]=unpack(k);out.push(pt(xs[x],ys[y]));}out.reverse();return out.filter((p,i)=>i===0||i===out.length-1||!((out[i-1].x===p.x&&p.x===out[i+1].x)||(out[i-1].y===p.y&&p.y===out[i+1].y)));
 }
-export function compileScene(scene,{vectorOnly=false}={}){
+export function compileScene(scene,{vectorOnly=false,audit=false}={}){
  validateSceneInput(scene);if(!scene||scene.version!==1)throw Error('Scene version must be 1');const W=positive(scene.canvas?.width,1000),H=positive(scene.canvas?.height,600);if(W>20000||H>20000)throw Error('Canvas limit exceeded');
  const diagnostics=[], nodes=new Map(), defs=[], components=scene.components||{}, counts={nodes:0,images:0,edges:0}, fragments=[], ids=new Set(['scene_edges']);let routeWork=0, outputChars=0;const paintRefs=new Set();
+ // A layering audit needs what the renderer actually drew — layout-resolved, component-expanded, in
+ // canvas coordinates — not a second interpretation of the raw JSON tree.
+ const drawnAtoms=audit?[]:null;
  function claim(id){if(!idOK(id)||ids.has(id)||id.startsWith('edge_arrow_')||id.startsWith('scene_internal_'))throw Error('Duplicate ID or invalid/reserved ID: '+id);ids.add(id);}
  const report=(severity,code,id,message)=>diagnostics.push({severity,code,id,message});
- function render(n,parentMatrix=identity,prefix='',stack=[],parentStyle={}){
+ function render(n,parentMatrix=identity,prefix='',stack=[],parentStyle={},parentAlpha=1){
   if(++counts.nodes>10000)throw Error('Scene node limit exceeded');if(stack.length>32)throw Error('Nesting limit exceeded');if(!types.has(n.type))throw Error('Unknown node type: '+n.type);
   const id=n.id?prefix+n.id:null;if(n.id&&!idOK(n.id))throw Error('Invalid node ID');if(id)claim(id);
   const x=bounded(n.x,0,-1e6,1e6),y=bounded(n.y,0,-1e6,1e6),w=positive(n.width,1),h=positive(n.height,1),style={...parentStyle,...n.style};
@@ -122,7 +190,7 @@ export function compileScene(scene,{vectorOnly=false}={}){
     children.forEach((c,i)=>{let cx=pad,cy=pad;if(dir==='row'){cx+=cursor;cy+=offset(maxH,heights[i]);cursor+=widths[i]+gap;}else if(dir==='column'){cy+=cursor;cx+=offset(maxW,widths[i]);cursor+=heights[i]+gap;}else if(dir==='stack'){cx+=i*finite(layout.dx,8);cy+=i*finite(layout.dy,8);}else{cx+=cw.slice(0,i%cols).reduce((a,b)=>a+b+gap,0)+offset(cw[i%cols],widths[i]);cy+=rh.slice(0,Math.floor(i/cols)).reduce((a,b)=>a+b+gap,0)+offset(rh[Math.floor(i/cols)],heights[i]);}placed.push({...c,x:cx,y:cy});});
    }else placed.push(...resolvePositions(children));
    const childStyle={...style};delete childStyle.opacity;groupOpacity=` opacity="${bounded(style.opacity,1,0,1)}"`;
-   for(const c of placed)body+=render(c,matrix,id?id+'.':prefix,[...stack,name??'group'],childStyle);
+   for(const c of placed)body+=render(c,matrix,id?id+'.':prefix,[...stack,name??'group'],childStyle,parentAlpha*bounded(style.opacity,1,0,1));
   }else if(n.type==='rect')body=`<rect width="${w}" height="${h}" rx="${bounded(n.radius,0,0,20000)}"${s}/>`;
   else if(n.type==='ellipse')body=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2}" ry="${h/2}"${s}/>`;
   else if(n.type==='line')body=`<line x1="0" y1="0" x2="${finite(n.x2)}" y2="${finite(n.y2)}"${s}/>`;
@@ -131,9 +199,13 @@ export function compileScene(scene,{vectorOnly=false}={}){
   else if(n.type==='text'){const size=positive(style.fontSize,14),align=style.align||'start',leading=positive(style.lineHeight,size*1.25);if(!['start','middle','end'].includes(align))throw Error('Invalid text alignment');const value=String(n.text??''),lines=value.split('\n');let tspans;if(n.runs!==undefined){
    if(!Array.isArray(n.runs)||n.glyphPositions||n.runs.length>2000||n.runs.map(r=>r.text).join('')!==value)throw Error('Invalid or stale text runs');
    tspans=n.runs.map(r=>{if(typeof r.text!=='string')throw Error('Invalid run');const pos=r.x===undefined?'':` x="${finite(r.x)}" y="${finite(r.y)}"`;const ink=r.fill===undefined?'':` fill="${esc(paint(r.fill))}"`;return `<tspan${pos}${ink}${r.italic?' font-style="italic"':''}>${esc(r.text)}</tspan>`;}).join('');
-  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(style.fontFamily||'Arial, SimSun, 宋体, sans-serif')}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
+  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(fontStack(style.fontFamily))}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
   else if(n.type==='math'){const o=n.outline,size=positive(n.fontSize,16);if(!o||o.expression!==n.expression||o.fontSize!==size)throw Error('Missing or stale formula outline: run scripts/prepare_math.py');if(typeof n.expression!=='string'||n.expression.length>512)throw Error('Invalid formula expression');const align=style.align||'start';if(!['start','middle','end'].includes(align))throw Error('Invalid formula alignment');const advance=positive(o.advance),ascent=bounded(o.ascent,0,0,10000),descent=bounded(o.descent,0,0,10000);const dx=align==='middle'?-advance/2:align==='end'?-advance:0;body=`<g role="img" aria-label="${esc(n.expression)}" data-math="1" data-size="${size}" data-align="${align}" transform="translate(${dx} 0)"><title>${esc(n.expression)}</title><path d="${esc(pathData(o.d))}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}"/></g>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');const mb=worldBox(matrix,dx,-ascent,advance,ascent+descent);if(mb.x<0||mb.y<0||mb.x+mb.w>W||mb.y+mb.h>H)report('warning','MATH_BOUNDS',id,'Formula exceeds canvas');}
   else if(n.type==='image'){counts.images++;if(vectorOnly)throw Error('Image forbidden in vector-only mode');if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(n.href||''))throw Error('Only embedded raster images are allowed');const data=n.href.split(',')[1];if(data.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw Error('Malformed image base64');const sig=atob(data.slice(0,16));const valid=n.href.startsWith('data:image/png')?sig.startsWith('\x89PNG\r\n\x1a\n'):n.href.startsWith('data:image/jpeg')?sig.startsWith('\xff\xd8\xff'):sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP';if(!valid)throw Error('Image content does not match MIME type');body=`<image width="${w}" height="${h}" href="${esc(n.href)}" preserveAspectRatio="xMidYMid meet" opacity="${bounded(style.opacity,1,0,1)}"/>`;}
+  if(drawnAtoms&&n.type!=='group'&&n.type!=='instance'){
+   drawnAtoms.push({id:id||null,type:n.type,matrix:[...matrix],w,h,text:n.text??null,src:n.href??null,group:prefix?prefix.replace(/\.$/,''):null,geometry:n.d!==undefined?{d:Array.isArray(n.d)?n.d.join(' '):n.d}:n.points!==undefined?{points:n.points}:n.type==='line'?{x2:n.x2,y2:n.y2}:null,outline:n.outline??null,
+    style:{...style},alpha:parentAlpha*bounded(style.opacity,1,0,1)*bounded(style.fillOpacity,1,0,1)});
+  }
   outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
   return `<g${id?` id="${esc(id)}"`:''} transform="${local}"${clip}${groupOpacity}>${body}</g>`;
  }
@@ -218,5 +290,5 @@ export function compileScene(scene,{vectorOnly=false}={}){
 
  for(const ref of paintRefs)if(!gradientIds.has(ref))throw Error('Unknown paint reference: '+ref);
  if(typeof scene.canvas?.background==='string'&&scene.canvas.background.startsWith('url(#')&&!gradientIds.has(scene.canvas.background.slice(5,-1)))throw Error('Unknown canvas paint reference');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>LIMITS.outputChars)throw Error('Scene output size limit exceeded');return {svg,diagnostics,counts};
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>LIMITS.outputChars)throw Error('Scene output size limit exceeded');return audit?{svg,diagnostics,counts,atoms:drawnAtoms}:{svg,diagnostics,counts};
 }

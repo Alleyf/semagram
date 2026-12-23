@@ -1,0 +1,365 @@
+{
+ "kind": "semagram-benchmark/palette-pass/2",
+ "date": "2026-12-23",
+ "measurement": {
+  "registration": "review.mjs fits the candidate onto the reference by ink extent (near-uniform scale + translation), not by canvas frame; originals carry their own white margins",
+  "density": "candidates render at the original pixel density (compile --scale, rounded, capped at 4x) so a vector replica is not penalised for the export resolution it happened to have",
+  "gate": "meanAbs <= 14 and inkIoU >= 0.45, unchanged"
+ },
+ "cases": {
+  "paired": 19,
+  "measured": 19,
+  "skipped": [
+   "T01"
+  ]
+ },
+ "before": {
+  "meanAbs": 12.47,
+  "pass": 14,
+  "of": 19
+ },
+ "after": {
+  "meanAbs": 11.89,
+  "pass": 14,
+  "of": 19
+ },
+ "perCase": [
+  {
+   "id": "A01",
+   "before": 10.96,
+   "after": 10.96,
+   "delta": 0,
+   "inkIoU": [
+    0.923,
+    0.923
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 2,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "A03",
+   "before": 13.72,
+   "after": 13.72,
+   "delta": 0,
+   "inkIoU": [
+    0.763,
+    0.763
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 2,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "C01",
+   "before": 21.61,
+   "after": 19.18,
+   "delta": -2.43,
+   "inkIoU": [
+    0.384,
+    0.377
+   ],
+   "pass": [
+    false,
+    false
+   ],
+   "scale": 2,
+   "paletteAccepted": 4
+  },
+  {
+   "id": "F01",
+   "before": 29.11,
+   "after": 26.88,
+   "delta": -2.23,
+   "inkIoU": [
+    0.191,
+    0.182
+   ],
+   "pass": [
+    false,
+    false
+   ],
+   "scale": 2,
+   "paletteAccepted": 6
+  },
+  {
+   "id": "HD02",
+   "before": 9.24,
+   "after": 9.24,
+   "delta": 0,
+   "inkIoU": [
+    0.806,
+    0.806
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "HD05",
+   "before": 5.49,
+   "after": 5.49,
+   "delta": 0,
+   "inkIoU": [
+    0.854,
+    0.854
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "HD08",
+   "before": 14.71,
+   "after": 14.31,
+   "delta": -0.4,
+   "inkIoU": [
+    0.558,
+    0.616
+   ],
+   "pass": [
+    false,
+    false
+   ],
+   "scale": 1,
+   "paletteAccepted": 2
+  },
+  {
+   "id": "HD12",
+   "before": 4.8,
+   "after": 4.8,
+   "delta": 0,
+   "inkIoU": [
+    0.927,
+    0.927
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "HD13",
+   "before": 3.09,
+   "after": 3.09,
+   "delta": 0,
+   "inkIoU": [
+    0.728,
+    0.728
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 1
+  },
+  {
+   "id": "HD15",
+   "before": 5.15,
+   "after": 5.15,
+   "delta": 0,
+   "inkIoU": [
+    0.872,
+    0.872
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": null
+  },
+  {
+   "id": "HD16",
+   "before": 4.63,
+   "after": 4.63,
+   "delta": 0,
+   "inkIoU": [
+    0.91,
+    0.91
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "HD17",
+   "before": 13.07,
+   "after": 10.12,
+   "delta": -2.95,
+   "inkIoU": [
+    0.678,
+    0.735
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 1
+  },
+  {
+   "id": "HD24",
+   "before": 10.98,
+   "after": 10.98,
+   "delta": 0,
+   "inkIoU": [
+    0.682,
+    0.682
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": null
+  },
+  {
+   "id": "HD27",
+   "before": 15.82,
+   "after": 15.82,
+   "delta": 0,
+   "inkIoU": [
+    0.572,
+    0.572
+   ],
+   "pass": [
+    false,
+    false
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "HD28",
+   "before": 10.77,
+   "after": 10.77,
+   "delta": 0,
+   "inkIoU": [
+    0.577,
+    0.577
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "P01",
+   "before": 7.68,
+   "after": 7.68,
+   "delta": 0,
+   "inkIoU": [
+    0.855,
+    0.855
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "P02",
+   "before": 7.84,
+   "after": 7.84,
+   "delta": 0,
+   "inkIoU": [
+    0.845,
+    0.845
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 1,
+   "paletteAccepted": 0
+  },
+  {
+   "id": "S01",
+   "before": 40.45,
+   "after": 37.46,
+   "delta": -2.99,
+   "inkIoU": [
+    0.381,
+    0.396
+   ],
+   "pass": [
+    false,
+    false
+   ],
+   "scale": 2,
+   "paletteAccepted": 4
+  },
+  {
+   "id": "T03",
+   "before": 7.73,
+   "after": 7.73,
+   "delta": 0,
+   "inkIoU": [
+    0.824,
+    0.824
+   ],
+   "pass": [
+    true,
+    true
+   ],
+   "scale": 2,
+   "paletteAccepted": 0
+  }
+ ],
+ "withdrawn": [
+  {
+   "what": "earlier palette pass measured under frame-fit registration at 1x render",
+   "numbers": "meanAbs 14.36 -> 13.88 over 18 cases",
+   "why": "the registration compared content offset by the original margins, so part of that gain was compensating for a measurement artifact"
+  },
+  {
+   "what": "HD13 whitening of the title node (10.00 -> 2.87)",
+   "why": "turning inked text white deletes content instead of correcting colour; a guard now refuses ink-to-white palette edits and reports them as placement problems"
+  }
+ ],
+ "findings": [
+  "S01 is 65% missing ink: the replica never drew a large share of the reference content, which no proposal type can supply",
+  "F01 is 28% missing / 42% tone-inside-ink; HD27 is 29% extra / 20% missing, i.e. elements that should not be there or sit in the wrong place",
+  "HD08 carries 41% of its error as tone inside ink, and stroke-colour proposals find no accepted gain, so its remaining gap is stroke weight and node-level geometry",
+  "HD13 was a font-resolution bug, not a drawing gap: fixed in the engine by normalising the family name and appending a generic fallback",
+  "per-shape and label colour sampling added after the pass: they find local tone drift (a panel that should be pale blue, a label drawn in the background colour) but on HD08 they buy only 14.37 -> 14.31, because its remaining gap is icon detail and shading spread across hundreds of small shapes"
+ ],
+ "method": "iterate.mjs --propose palette groups nodes by fill and stroke colour, samples the reference tone under the rendered pixels, refuses ink-to-white groups, and accepts a colour group only if whole-image MAE drops by >= 0.05 with no tile giving back more than a quarter of the gain",
+ "engineFixes": [
+  {
+   "what": "font family normalisation and generic fallback",
+   "effect": "HD13 10.00 -> 3.09, inkIoU 0.28 -> 0.73, gate pass; the importer writes \"LiberationSerif\" without the space, no browser resolves that name, and the fallback face was ~22% wider so the title overflowed its placeholder"
+  },
+  {
+   "what": "ink-extent registration",
+   "effect": "A03 37.73 -> 13.72 and A01 -> 10.96, both inside the gate; the frame fit was comparing content offset by the original white margin"
+  },
+  {
+   "what": "density-matched rendering (--scale)",
+   "effect": "A01 14.36 -> 10.96 at 2x and 8.38 at 3x; candidates authored on a smaller canvas are not low-resolution drawings"
+  }
+ ]
+}

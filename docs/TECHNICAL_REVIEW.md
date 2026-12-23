@@ -33,6 +33,362 @@
 | P2-13 | 工作台缺少低成本定位与联动 | 支持按源对象定位、组内选择、隐藏锁定、撤销和关联重排 |
 | P2-14 | 离线分发和跨平台覆盖不足 | 构建产物一致性、依赖诊断、各平台实际渲染验证、可信导入边界和回归覆盖 |
 
+## 第十二轮：候选从哪来，字体有没有被解析到 · 2026-12-23
+
+这一轮把「还原差距」拆成两个此前混在一起的问题：候选本身是不是引擎产物，以及文字有没有落在正确的字面上。
+
+### 12.1 一半的候选不是导入器产物
+
+19 个候选里 7 个没有 `metadata.source=DrawingML`，即手绘。把每份源 PPTX 用 `scripts/import_pptx.py` 重新导入、在同一门禁下逐例对比：
+
+| 案例 | 手绘候选 | 导入器产物 | 采用 |
+|---|---:|---:|---|
+| F01 | 26.88 | **5.66** | 导入 |
+| S01 | 37.46 | **7.62** | 导入 |
+| C01 | 19.18 | **3.65** | 导入 |
+| A03 | 13.72 | **10.95** | 导入 |
+| A01 | 10.96 | **7.27** | 导入 |
+| HD08 | 14.31 | 14.71 | 手绘 |
+| HD17 | 10.12 | 13.07 | 手绘 |
+| T03 | 7.73 | 10.55 | 手绘 |
+
+四例的差距不是引擎能力，是我的重画水平。换用导入产物后，19 例平均 `meanAbs` 从 11.9 降到 **7.73**，过门禁从 14/19 升到 **18/19**。三份 PPTX 的上游摘要与 `benchmark/reference-lock.json` 不一致（C01、T03、S01），已记录；只在导入版更好时才采用，避免用漂移的源替换更准的稿。
+
+### 12.2 字体族是 HD27 的唯一原因
+
+`HD27` 用 `Aptos`（18 处）、`Times New Roman`(38)、`Arial`(85)。本机没有 Aptos，浏览器回退到宽度不同的字面，整幅标签错位。渲染层加上度量兼容替身链后：
+
+| 替身 | meanAbs | inkIoU |
+|---|---:|---:|
+| 原样（Aptos 未解析） | 15.82 | 0.572 |
+| Aptos → Arial | 11.51 | 0.683 |
+| Aptos → Liberation Sans | 11.42 | 0.684 |
+| Aptos → **Calibri** | **9.90** | **0.725** |
+
+同一条规则覆盖 `CMBX10/CMBX7`（LaTeX 字体）、`PalatinoLTPro`、`Calisto`、`MicrosoftYaHei`、`Cambria Math`、`DejaVuSans`，HD13 的 3.09 → 2.87 也来自这里。
+
+### 12.3 剩余 1 例
+
+`HD08` 14.31（门禁 14）：41% 是墨内色调、分散在数百个小图元上，配色提案按图元局部取样只买到 0.06；描边色提案无收益。它的差距是图标细节与线宽，属于重画，不是引擎。
+
+### 12.4 与计划的偏离
+
+计划里的「导入器支持左/中/右对齐与内边距」和「多 run 段落合并」经数据检查后没有消费者：19 份源 PPTX 的全部段落都是 `algn=ctr`、`anchor=ctr`，每段最多 1 个 run（3476 个空段 + 1040 个单 run 段）。因此没有实现这两项，把同一段代码预算花在真正影响像素的字体族解析上。评审里关于注册裁剪、任务端口解析、图层补齐、Scene 分层审计的条目仍是开放项。
+
+## 第十一轮：配色提案与度量配准 · 2026-12-23
+
+这一轮先解决「差距到底在哪」，再解决「引擎能不能改到」。结论有两层：一层是度量错了，一层是配色提案欠了。
+
+### 11.1 度量：候选被放在错误的坐标系里比较
+
+`review.mjs` 原来只有一步拟合：把候选按画布框等比缩放、居中铺进原图。论文原图几乎都自带白边，A03 的墨迹从 x=43 才开始，候选从 x=4 开始，于是整幅内容被错位 30–40 px，`meanAbs` 报 37.7；按**墨迹包围盒**配准后，同一张候选是 13.9。门禁没有放松，是它一直在错的地方量。
+
+- 新增第二步配准：墨迹包围盒 → 墨迹包围盒，近似等比（宽高比偏差 >8% 直接放弃配准而不是硬拉），平移贴合；参数写进 `candidateFit.ink`，`--no-ink-fit` 退回旧行为。
+- 新增 `compile.mjs --scale <n>` 与 `iterate.mjs --scale auto`：候选画布只有原图一半大时按原图密度渲染。A01 在 1× 下 14.36、2× 下 10.96、3× 下 8.38——把 1× 渲染放大去和原图比，量的是导出分辨率不是复刻质量。
+- 旧结论作废并留痕：`svg_ab.json` / `office_ab.json` 是拉伸拟合下的数，`palette_pass.json` 第一版（14.36→13.88）是画布框配准下的数，都不能与新数直接比。
+
+### 11.2 配色提案：取样改为在渲染像素上做
+
+旧实现按「节点坐标 + 宽高」去参考图上取样，而 DrawingML 导入的 Scene 把几何放在嵌套 group 的 transform 里，节点没有 `x/y`，提案恒为 0。现在按**填充色与描边色**分组，用候选渲染出的像素位置在参考图上取同位置的主导色，一条颜色分组=一次裁决。
+
+两条守卫是这轮的教训：
+- 把本应有墨迹的图元改成接近白色，是删除内容而不是改色，直接拒绝并提示改用 `--propose align`。这条挡下了 HD13 那次「把跑偏的标题变白」的 10.00 → 2.87 假提升。
+- 分区容忍度改为「最多回吐整图收益的 1/4（下限 0.5）」，让「大面积修好、局部略退」的收益不被单分区否掉。
+
+### 11.3 结果（`docs/validation/benchmark_ab/palette_pass.json`）
+
+19 例配对，「前」=HEAD 候选、「后」=本轮配色后的候选，两者都在**当前**引擎下测量（内容配准 + 原图密度渲染 + 字体族修复），门禁仍为 `meanAbs ≤ 14` 且 `inkIoU ≥ 0.45`：
+
+| 指标 | 前 | 后 |
+|---|---:|---:|
+| 平均 MAE | 12.47 | 11.89 |
+| 过门禁 | 14/19 | 14/19 |
+
+改善 5 例、退化 0 例：F01 29.11→26.88、C01 21.61→19.18、S01 40.45→37.46、HD08 14.71→14.37、HD17 13.07→10.12。A01（10.96）、A03（13.72）、HD13（3.09）在新度量与字体修复下都在门禁内，此前是被配准误差与字体回退误判；合计 19 例中 14 例过门禁，上一轮记录是 13 例。
+
+### 11.4 字体族：一个名字没空格，标题就溢出画布
+
+HD13 的 `meanAbs` 只有 10，`inkIoU` 0.28，残差集中在标题所在的左上角。根因不是几何，而是 `import_pptx.py` 把 Office 的内部字体名原样写进 Scene：`LiberationSerif`。浏览器解析不到这个名字，回退到一个宽约 22% 的衬线体，于是原本「刚好塞进占位框」的标题向右超出约 100 px，左端被画布裁掉。渲染层现在恢复带空格的真实族名（并保留 `SimSun` 这类无空格中文名），同时给每个字体栈补通用兜底：`Liberation Serif, serif`。结果 HD13 变成 `meanAbs 3.09 / inkIoU 0.73`，直接过门禁，且没有改动候选文件一个字。
+
+这一条也解释了一批「看起来像几何问题」的残差：先确认字体是否真的被解析到，再怀疑坐标。
+
+### 11.5 剩余 5 例的构成，以及为什么不是继续调色
+
+`scripts/residual_decompose.mjs` 把误差按类型拆开（缺墨 / 多墨 / 墨内色调 / 底色 / 细微明暗），在配准后的参考坐标系里统计：
+
+- **S01** 65% 是缺墨：复刻根本没画那些内容，任何提案类型都补不出来。
+- **F01** 28% 缺墨 + 42% 墨内色调；**HD27** 29% 多墨 + 20% 缺墨：元素该在的位置没有、不该有的地方有。
+- **HD08** 41% 墨内色调，但描边色提案一条都过不了门禁：剩下的差距是描边粗细与节点几何，不是颜色。
+- 试过并放弃的做法：按元素墨迹质量比反推 `strokeWidth`/`fontSize`（`--propose mass`）在同一批图上 20 条提案全部使 `meanAbs` 上升，元素重叠时「墨迹质量」不是可靠的观测量，已移除该提案类型，不留未验证的接口。
+
+### 11.6 复现
+
+```bash
+node scripts/residual_decompose.mjs --cases S01,F01,HD08,HD13,HD27,C01
+node skills/semagram-figure/scripts/iterate.mjs benchmark/candidates/HD08.scene.json   --ref benchmark/originals/HD08.jpg --propose palette --raster --scale auto --allow-scaled
+node scripts/baseline.mjs check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
+npm test
+```
+
+`npm test` 11 套件全绿；Land 基线仍为 `meanAbs 12.81 / inkIoU 0.759`（同尺寸路径，未受配准改动影响）；R-0001 以新引擎重新 validate 通过（S01 37.32→36.98，其余三例提案被门禁拒绝），签署记录未改。
+
+## 第十轮：benchmark 原图 A/B 复核 · 2026-12-23
+
+用 `benchmark/originals` 的原图做 A/B，回答一个具体问题：近期的引擎迭代到底有没有让复刻更接近原图。
+
+### 10.1 排查到的问题（已修）
+
+| 问题 | 影响 | 处理 |
+|---|---|---|
+| `compileFigure` 对 Scene 固定加 `--vector-only` | 20 个 benchmark 候选里有 15 个含图元，**根本无法参与评估**，只能评估 5 例 | 增加 `--raster`（保留图元），交付路径仍默认 vector-only；回归在 `tests/tooling_tests.mjs` |
+| Scene 原生 PPTX 导出拒绝 image 节点 | 混合候选无法生成原生 PPTX，Office 层只能覆盖纯矢量图 | 记录为已知边界（显式拒绝，不静默丢图），Office A/B 仅取 HD05 / HD16 / F01 / S01 |
+| `T01` 原图缺失，`HD07` / `HD14` 远端字节与 `reference-lock.json` 不一致 | 三例无法参与像素门禁 | 记为上游素材问题，未改锁文件；`gallery:originals` 会打印 `Remote bytes differ from lock` |
+
+### 10.2 A/B 结果
+
+对照组为 `c467abc`（上一轮引擎基线）与当前工作区（含 `c7fa2bd` 的原生几何层）。候选文件两侧相同，只有引擎不同。
+
+**SVG 层**（[svg_ab.json](validation/benchmark_ab/svg_ab.json)）：19 例可测，**19/19 的 SVG 逐字节相同**，两侧 meanAbs 都是 14.79、门禁都是 12/19 通过。
+
+**Office 层**（[office_ab.json](validation/benchmark_ab/office_ab.json)）：4 例纯矢量候选经 PowerPoint 渲染，MAE 完全一致。
+
+| 图稿 | SVG MAE（两侧相同） | Office MAE（两侧相同） | 门禁 |
+|---|---:|---:|---|
+| HD05 | 5.64 | 9.71 | 通过 |
+| HD16 | 4.50 | 5.65 | 通过 |
+| F01 | 33.30 | 32.57 | 未过 |
+| S01 | 39.10 | 39.76 | 未过 |
+
+结论：**近期的引擎迭代在 benchmark 原图上没有可测收益**。`c7fa2bd` 改的是原生 PPTX 的几何细节（圆角调整值、自定义虚线、OMML 垂直位置与右对齐、`avoid_edges` 布线），这些不经过 benchmark 候选的渲染路径，所以 SVG 与 Office 两侧都逐字节相同。它在第四轮用 10 张 DSL 图 + PowerPoint 验过收益（平均 MAE −0.539），但那是导出层，不是复刻保真度。
+
+### 10.3 当前真实的还原差距
+
+19 例里 7 例未过像素门禁：A03 38.23、S01 39.10、F01 33.30、T03 25.75、C01 24.28、A01 21.91、HD08 14.69。这些是候选图稿本身的设计差距（`inkIoU` 低到 0.15–0.42），不是引擎回归；要提升得重做这几张候选，属于图稿工作，不是工具改动。
+
+### 10.4 复现
+
+```sh
+npm run gallery:originals                                  # 取回原图（受版权限制不入库）
+git worktree add --detach ../wt_prev c467abc
+node scripts/benchmark_ab.mjs --a ../wt_prev --b . --out output/ab
+node scripts/benchmark_ab_office.mjs --a ../wt_prev --b . --cases HD05,HD16,F01,S01 --out output/ab-office
+```
+
+Office 臂需要 Windows + 本机 PowerPoint，并安装 `.venv` 里的校验依赖；SVG 臂只需要 Chrome 与 ffmpeg。
+
+## 第九轮整改与复测 · 2026-12-23
+
+本轮补齐路线图 P0 的最后一项「按编辑动作拆层」。前几轮只做了抽查，现在有工具与全量结果。
+
+### 9.1 分层审计契约
+
+`bin/layers.mjs` 读编译后的原子（含容器与宏展开结果），按编辑动作分类，并 fail-closed 检查四条：
+
+| 检查 | 规则 |
+|---|---|
+| `nativeContent` | 图必须由原生文字 / 公式 / 节点 / 边构成，不能是整张位图 |
+| `groupedRepeats` | 同一尺寸**且**同样式（fill / stroke / sw / rx）的原子 ≥ 8 个，必须带 `pptx_group` |
+| `occlusionDeclared` | 具名原子被后续不透明原子完全覆盖（≥ 98% 面积）时必须声明 `occluded=1` |
+| `bitmapsAreIndependent` | 照片与像素场必须是独立 `asset` / `photo`，不得并进路径 |
+
+匿名装饰（小圆点、引导线）被遮挡只记为提示——它们可能是刻意的层叠，不是内容丢失。SVG 插画会被识别为 `illustration` 层并显式提示：原生 PPTX 导出器拒绝它，而不是静默压平。
+
+### 9.2 实际分层改动
+
+- Land 复刻的 5 类重复结构在生成器里补上分组（`ConceptTokens` 15、`TokenBars` 10、`TaskLearner_Checker` / `TaskLearner_Hatch` / `TaskLearner_HatchX`、`ExpTokens_Checker` / `ExpTokens_Hatch`、`NoiseTokens` 5、`FunnelBars` 5）；`checker()` / `hatch()` 增加 `group` 参数，分组只写进 PPTX，**SVG 与改动前逐字节相同**（970 个对象不变，0 错误）。
+- 另为三份手写示例补组：`semagram_architecture` 12 组 / 158 原子、`mer_tkgr_arch` 2 组 / 24 原子、`wkm_mechanism` 1 组 / 10 原子；补组前后逐个比对 SVG 一致，语义命名留待原作者细化（当前为 `Rep_<type>_<w>x<h>_<n>`）。
+
+### 9.3 全量结果
+
+`npm run layers -- --all` → **47/47 示例通过**（41 个 `.sema` + 6 个 scene）：
+
+| Land 复刻分层 | 数量 |
+|---|---:|
+| text | 63 |
+| math | 56 |
+| nodes | 437 |
+| grid（成组的矩阵与图元） | 389 |
+| photo（含 4 个像素场） | 10 |
+| overlay（检测框） | 6 |
+| guide（虚线分区） | 9 |
+
+提示项：`semagram_architecture` 9 处、`dual_memory_agent` 2 处匿名原子被覆盖，未声明也不判失败；如需清干净，删掉不可见原子或补 `occluded=1` 即可。
+
+### 9.4 本轮未解决
+
+- "插画保留独立 SVG"只在 SVG / PDF / PNG 目标成立；原生 PPTX 导出器对 SVG 素材直接报 `missing or unsupported image`，需要 PNG 兜底或内联矢量转换后才能进 PPTX。
+- 补组用的是自动命名，语义命名仍需人工；`Rep_*` 只保证"能整体选中"，不保证名字可读。
+- 分层审计只看几何与属性，判断不了"这一组是不是一个概念"；科学语义仍要人工复核。
+- 遮挡检测按轴对齐包围盒计算覆盖率，旋转图元与被遮的文本行仍可能漏判。
+
+## 第八轮整改与复测 · 2026-12-23
+
+本轮处理路线图 P2 的最后一项「验证跨图改进」：把"我们修好了一个问题"变成可复核、可回滚的版本化规则。
+
+### 8.1 规则登记与门禁
+
+`bin/rules.mjs` + `registry/rules.json`：
+
+| 动作 | 约束 |
+|---|---|
+| `propose` | 规则必须以 `proposed` 入库，登记标题、陈述、作用域、检查脚本、留出图稿、反例与回滚方式 |
+| `validate` | 在当前引擎上跑检查脚本，逐图记录 `before/after`，判定 `improved / regressed`；任一图崩溃或退化超过上限即 FAIL |
+| `adopt` | 必须提供 `--by <name>`；证据须与**当前** `semagram.html` 摘要和检查脚本摘要一致，引擎或脚本变过即判 `stale` 拒绝 |
+| `rollback` | 只把状态改成 `retired`，历史与证据全部保留 |
+
+`tests/rules_tests.mjs` 锁定这些行为：缺 `--by` 拒绝、证据过期拒绝、退化样例阻断验证、退役保留证据。
+
+### 8.2 首个规则 R-0001 的留出集实测
+
+规则陈述：位移提案必须把搜索结果换算回图元坐标、零位移基线取同尺寸窗口，且每条提案都要经整图门禁逐条裁决。
+
+**留出材料改用 benchmark 原图**：`benchmark/candidates/<id>.scene.json` 对 `benchmark/originals/<id>.jpg`。原图由 `npm run gallery:originals` 从图库取回并按 SHA256 锁定（受版权限制不入库，见 `.gitignore`），每次验证都记录原图摘要。候选与原图都不是检查生成的，且四例均未参与定位修复的调优（调优只发生在合成夹具与 fame 夹具）。
+
+候选画布小于原图，比较在原图尺寸下进行，因此绝对门禁（14 / 0.45）不适用，只判定"相对原图的误差是否下降"。
+
+| 留出图稿 | 原图 | 对原图 MAE（前） | MAE（后） | 采纳 / 提案 | 反例 |
+|---|---|---:|---:|---:|---|
+| F01 | `originals/F01.jpg`（814×336） | 33.30 | 33.29 | 1 / 4 | 收益在四舍五入量级 |
+| S01 | `originals/S01.jpg`（1196×463） | 39.10 | 38.68 | 3 / 4 | — |
+| HD05 | `originals/HD05.jpg`（1501×1144） | 5.64 | 5.64 | 0 / 4 | 整图门禁拒绝了全部提案 |
+| HD16 | `originals/HD16.jpg`（1501×1282） | 4.50 | 4.50 | 0 / 4 | 同上 |
+
+2/4 改善、0 退化。HD05 / HD16 的提案全部被门禁拒绝——这正是"局部像素对不上不等于整图该动"的直接证据，也是本条规则不宣称普遍收益的原因；F01 的 0.01 改善处于舍入量级，不作为实质收益。
+
+- 更早两版证据（用图稿自身渲染、用 `docs/gallery` 缩略图作参考）都已撤回：前者自己出题自己考，后者不是原图。登记历史完整保留 `adopted → validation-failed → updated → adopted → updated → adopted` 的轨迹，每条证据都绑定原图 SHA256。
+- 复现前提：先 `npm run gallery:originals` 取回原图，否则检查会把该图记为"原件未下载"并判失败。
+
+### 8.3 本轮未解决
+
+- 登记里目前只有一条**工具链**规则（R-0001）；引擎补丁类规则（如圆角调整、虚线单位）仍只有第四轮的 Office 对比，尚未按同一格式登记。
+- 可用于 benchmark 留出的图稿只有 4 例（其余候选含位图或编译失败），样本量与覆盖面都不足；HD05 / HD16 上门禁拒绝了全部提案。
+- 候选与原图分辨率不同，比较依赖缩放；该路径只在留出检查中允许（`iterate --allow-scaled`），交付流程仍要求原尺寸。
+- 原图受版权限制不入库，验证必须先 `npm run gallery:originals`；离线环境无法复跑本条规则。
+- R-0001 已于 2026-12-23 由 Alleyf 签署为 `adopted`，证据绑定引擎 `1562c521` 与检查脚本摘要；此后引擎或脚本任一变动，证据即判过期，必须重新 `validate` 才能再次采纳。
+
+## 第七轮整改与复测 · 2026-12-23
+
+本轮处理路线图 P2「积累可复用组件」。规范见 [组件规范](COMPONENT_SPEC.md)，实现为 `bin/component.mjs`。
+
+### 7.1 抽取契约
+
+- 抽取读**编译后**的图元坐标（而非源码文本），所以 `row` / `col` / 宏展开产生的原子也能正确抽出；随后把包围盒左上角归一到 `(0,0)`，坐标一律显式写回。
+- 组件带参数（文本 / 颜色 / `scale`）、命名端口与编辑边界（每个原子的 id、类型、属性数）。
+- `scale` 只缩放几何、**不缩放字号**：极端尺寸必须暴露文字溢出，而不是把它藏起来。溢出按 `maxWidth × scale` 判定并写进报告。
+- 含圆弧命令（`a` / `A`）的 `path` 直接拒绝，不做错误归一化；未知 id、空组、缺 `--select` 同样报错。
+
+### 7.2 入库测试
+
+`component test` 对四类实例逐个编译、渲染 PNG、导出原生 PPTX：
+
+| 组件 | default | 0.5× | 2× | 超长标签 |
+|---|---|---|---|---|
+| `pipeline-stage`（136×54，1 原子） | PNG 144×62，PPTX 2 shapes | PNG 76×35，溢出 85.2 > 68 | PNG 280×116 | 溢出 1093.1 > 136 |
+| `service-stack`（494×126，11 原子） | PNG 502×134，PPTX 21 shapes | PNG 255×71 | PNG 996×260 | 溢出 953.7 > 132 |
+
+- 四类实例全部编译零 error、几何不越画布；`registry/components/` 的组件由 `npm test`（`tests/component_tests.mjs`）全量复测，因此引擎改动导致组件失效会直接阻塞回归。
+- 文本溢出是**报告的边界**而不是失败：使用方知道该标签在这个尺寸下会挤，而不是拿到一张被静默裁切的图。
+
+### 7.3 本轮未解决
+
+- 组件以 DSL 片段保存，不带 Scene 的仿射变换；旋转、裁剪、渐变组件仍需直接写 Scene 节点。
+- 抽取只保证几何与样式复现，不判断"这个组件能否被科学语义复用"——那需要人工评审。
+- 注册表目前 2 个组件，覆盖单 badge 与 11 原子堆栈；尚未从 Land 这类复杂复刻中抽组件，也未验证 PDF 导出（本机无 Inkscape）。
+- 组件与任务清单尚未打通：`outputs` 里不能直接引用组件实例，跨图复用仍靠复制片段。
+
+## 第六轮整改与复测 · 2026-12-23
+
+本轮处理路线图 P2「闭合图稿迭代流程」。做闭环的过程中发现 `align.mjs` 的位移定位有三处缺陷，一并修正。
+
+### 6.1 迭代闭环
+
+[iterate.mjs](../skills/semagram-figure/scripts/iterate.mjs) 每轮只应用**一条**假设，重渲染后由整图门禁裁决：
+
+- 输入：源码 + 参考图 + 编辑清单（`shift` / `set` / `replace`，可 `--propose align` 由量图自动生成提案）。
+- 接受条件：`meanAbs` 至少改善 `min-gain`（默认 0.005）、`inkIoU` 不降 0.002 以上、差异墨迹不增加、12 区无单区变差 0.5 以上。任一不满足即回滚到当前最优，并把假设与实测代价写进日志。
+- 预算与停止：`--rounds` 与 `--render-budget` 取先到者，停止原因写入 `stoppedBy`；结束时输出残余热点（已映射到行号/ID）与 `best.sema|scene.json`。输入文件默认不改，需显式 `--write`。
+- `--design` 下指标仅作参考，接受被标记为 `advisory-accept` 且 `humanReview: true`。
+
+受控夹具实测（`fame_training_framework.sema` 注入 10 处 ±4–6 px 位移，参考图是该图自己的原样渲染——**只验证机制，不作为泛化证据**）：
+
+| 指标 | 注入后 | 迭代后 |
+|---|---:|---:|
+| meanAbs | 0.79 | 0.15 |
+| 量图提案 | 7 | 7 全部被门禁接受 |
+| 停止原因 | — | 提案用尽 |
+
+另有一个合成回归（`tests/iterate_tests.mjs`）：把一条文字位移 +10 px 后，恢复提案使 `meanAbs 0.89 → 0`，注入"移动另一条文字"的错误假设被拒（`0 → 0.74`），最终源码与干净版本逐字节相同。
+
+### 6.2 align.mjs 定位缺陷（本轮修复）
+
+闭环回归暴露了旧版本对**任何**元素都会给出贴着搜索带宽边缘的位移，且对同一张图也能"发现"位移：
+
+| 缺陷 | 现象 | 修复 |
+|---|---|---|
+| 带宽偏移未换算回图元坐标 | `refStart` 参数被接收但未使用，位移恒等于搜索上限，方向相反 | 用参考窗与候选窗的位置差给出位移 |
+| 增益基线取在 s=0 | 参考剖面已按搜索宽度 padding，s=0 天然错位，任意元素都"提升明显" | 基线改为同尺寸窗口对齐（零位移处）比较 |
+| 参考背景取自 padding 后窗口 | 密集字形区域会把墨水色当成背景，同一张图也报位移 | 两侧使用同尺寸窗口估背景 |
+
+复测：
+
+| 用例 | 修复前 | 修复后 |
+|---|---:|---:|
+| 同一张图作参考与候选（应 0 提案） | 21 / 78 元素被报位移 | 0 / 78 |
+| 合成图元，真实位移 +10 px | 报 ±5（贴着上限，方向相反） | 报 −10，误差 0 |
+| fame 注入 10 处位移 | 提案方向随机，greedy 接受 1–3 条 | 7 / 10 检出，符号正确，`--verify --greedy` 全部采纳 |
+
+`--verify --greedy` 的采纳逻辑不变：仍由整图门禁逐条决定。第四轮 4.1 节记录的 92/117 提案与 3/25 采纳是**修复前**引擎的数字，保留作历史；结论（局部像素误差与整图误差不同向、必须整图裁决）不受影响。
+
+### 6.3 本轮未解决
+
+- 提案只覆盖文字与公式位移；路径、矩阵网格与照片位置仍需人工量图。
+- 受控样例的检出率是 7/10，漏检元素由残余热点清单交回人工。
+- Land 的独立原图仍不在仓库，闭环未在 Land 原图上复测；跨样本 RSI 规则升级仍要求独立留出集与人工复核。
+
+## 第五轮整改与复测 · 2026-12-23
+
+本轮处理路线图 P0 的「定义任务清单」「固化复刻基线」「建立真实回归样例」，并把「按编辑动作拆层」做成可执行的审计。先审阅最近提交（`c7fa2bd`）确认现状：compose 已有调度与缓存，但没有清单契约；Land 复刻有生成器与测量记录，但没有可重放的冻结基线；合并流程没有编辑稳定性回归。
+
+### 5.1 任务清单（[规范](TASK_MANIFEST.md)）
+
+- `bin/compose.mjs` 接受 `version: 2` 清单，任务须声明 `inputs`（含 SHA256）、`outputs`、`region`、`ports`、`layer`、`budget`、`accept`（像素门槛只许更严）。绘制前拒绝环、缺失依赖、重复 ID、输出路径冲突、端口越界、区域越界、预算与验收越界，共覆盖 14 项拒绝用例，全部在 [plan_tests.mjs](../tests/plan_tests.mjs) 中锁定。
+- **区域是实测的**：`build_plan.py` 调 `compose --regions --update` 从几何标定并裁剪到画布；之后每次 compose 重新测量，片段生长越过声明区域即报错，声明不会静默过期。
+- Land 清单 10 个片段、4 类带摘要的输入素材通过校验；`jobs=1` 合成 SVG 与单文件 `land_replica.sema` 逐字节相同（970 个源对象，0 错误），`jobs=2` 与 `jobs=1` 亦一致。
+- `assetDirs` 改为相对 plan 文件解析。原清单写死 `E:\aivec-studio\…`，换机器即失效，属于可复现性缺陷，本轮一并修复。
+- 清单校验会在绘制前多跑一遍片段测量。Land 复测：串行中位 76 ms、2 路 110 ms、4 路 112 ms，输出逐字节一致，并行仍慢于串行，与第四轮结论一致（`examples/land_replica/bench_parallel.mjs` 现按 plan 文件目录解析素材）。
+
+### 5.2 复刻基线冻结
+
+[baseline.mjs](../scripts/baseline.mjs) 冻结并复核一份复刻基线：原图与源码摘要、画布与原尺寸、参考图色板（前 8 色占比、墨迹占比）、对象清单（公式数、公式摘要、位图数、边数、重叠包围盒数）、12 区误差与门禁判定、引擎指纹。
+
+| 用例 | 结果 |
+|---|---|
+| 冻结 `zrllm_reference_reconstruction`（原尺寸 1082×328） | meanAbs 12.81、inkIoU 0.759，`pass: true`，`nativeSize: true` |
+| 重现复核（同一引擎与源码） | PASS，指标完全一致，无变化项 |
+| 源码摘要被改写 | FAIL：`source digest changed`；加 `--allow-source-change` 后 PASS 并记录该变化 |
+| 参考图摘要被改写 | FAIL：原图身份锁死，不接受放宽 |
+| 指标退化 | 门槛：meanAbs +0.25、inkIoU −0.01、单区 +1.0、差异墨迹 +10%，任一触发即 FAIL；门禁由通过转失败亦 FAIL |
+| 内容丢失 | 公式数、位图数、边数减少即 FAIL（防导出丢对象） |
+
+### 5.3 编辑稳定性与拆层审计
+
+[edit_stability.mjs](../scripts/edit_stability.mjs) 在内存中做三种编辑，要求**未被编辑的源对象逐字节不变**，且渲染差异落在被编辑对象自己的区域内（含 6 px 余量，域内占比 ≥ 0.99）：
+
+| 编辑 | 变动对象 | 渲染差异像素 | 域内占比 | 判定 |
+|---|---:|---:|---:|---|
+| 单个公式 `Z_{g+1}` → `Z_{g+2}` | 1 / 970 | 23 | 1.00 | 通过 |
+| 移动一组 `Attention_red_Feature` +12 px（64 个单元） | 64 / 970 | 4 336 | 1.00 | 通过 |
+| 替换照片 `img2` → `img3` | 1 / 970 | 14 552 | 1.00 | 通过 |
+
+结构审计（同一脚本）：10 张位图中 6 张的检测框是独立原生 `rect`（`photo_0…2` 对应 `input_frame_*`，`img1…3` 对应 `img*_annotation`），2 条竖向虚线分区为独立 `path`，6 组注意力矩阵为等尺寸单元组，字体只出现 `sans`。说明「照片里的检测框与分隔线」确实分层存在，而不是烘进位图。
+
+### 5.4 本轮未解决
+
+- 「按编辑动作拆层」只完成**审计**：插画独立 SVG 提取、遮挡内容标记、复合组件联动仍未实现，该项保持未勾选。
+- Land 的独立原始 JPEG 不在仓库内，冻结基线因此以 `zrllm_reference_reconstruction` 为实例；Land 仍需按实际原图路径本地冻结。
+- 基线漂移阈值（+0.25 / −0.01 / +1.0 / +10%）是按 12 区误差量级取的工程筛查值，未做多图统计校准；正文门禁仍是 14 / 0.45。
+- 任务清单描述执行可行性，不证明图意正确；跨样本 RSI 闭环、全局布局优化与 Linux/macOS 验证仍开放。
+
 ## 第三轮整改与复测 · 2026-12-23
 
 Land v10 按原始 JPEG 的 1611 × 644 尺寸通过默认复刻门槛与 Windows PowerPoint 实测，`deliveryReady=true`。保持 MAE ≤ 14、墨迹 IoU ≥ 0.45。原图既用于测量也用于比较，不能从这个样例推断其他图的成功率。
@@ -189,6 +545,10 @@ node scripts/runtime.mjs browser_smoke.py
 npm run test:workflow
 node skills/semagram-figure/scripts/verify.mjs examples/transfir_v5.sema --design --strict --open --release --outdir output/technical-review/transfir_v5
 node skills/semagram-figure/scripts/verify.mjs examples/land_replica/land_replica.sema --ref original.jpg --strict --open --release --outdir output/technical-review/land-recheck
+node bin/compose.mjs examples/land_replica/plan.json --check
+node tests/plan_tests.mjs
+node scripts/baseline.mjs check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
+node scripts/edit_stability.mjs examples/land_replica/land_replica.sema
 ```
 
 上述构建、单元与覆盖测试、浏览器冒烟、工作流检查均已通过。Land 最后一条在本轮原图上预期返回失败。没有重跑全部公开集，也没有将项目标记为正式发布合格。

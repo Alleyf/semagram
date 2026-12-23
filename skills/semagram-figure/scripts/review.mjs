@@ -27,17 +27,94 @@ export function mapHotspots(hotspots, elements, grid) {
   });
 }
 
+// Ink extent of one RGBA frame, on the same darkness threshold the gate itself uses.
+function inkBox(buf, W, H) {
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    const l = buf[i + 3] < 128 ? 255 : 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+    if (l < 215) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < x0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+const lanczosNeedsCrop = (cropX, cropY, keepW, keepH, fw, fh) => cropX > 0 || cropY > 0 || keepW < fw || keepH < fh;
+
+// Register content on content: uniform-ish scale plus translation from ink extent to ink extent.
+function refitOnInk({ subject, ref, W, H, ffmpeg }) {
+  const rb = inkBox(ref, W, H), cb = inkBox(rawRgba(ffmpeg, subject, W, H, false), W, H);
+  if (!rb || !cb) return { skipped: "no ink to register on" };
+  const sx = rb.w / cb.w, sy = rb.h / cb.h;
+  if (!(sx > 0.4 && sx < 2.5 && sy > 0.4 && sy < 2.5)) return { skipped: `ink scale ${sx.toFixed(2)}x${sy.toFixed(2)} is outside the supported range` };
+  const aspectDelta = Math.abs(sx / sy - 1);
+  // Content registration may translate and scale uniformly. A larger aspect difference means the
+  // candidate's ink is misdrawn, and stretching it into place would hide that behind a better score.
+  if (aspectDelta > 0.015) return { skipped: "ink aspect differs by " + (aspectDelta * 100).toFixed(1) + "%; content registration refused rather than forcing a stretch" };
+  const fw = Math.max(1, Math.round(W * sx)), fh = Math.max(1, Math.round(H * sy));
+  const dx = Math.round(rb.x0 - cb.x0 * sx), dy = Math.round(rb.y0 - cb.y0 * sy);
+  // A registration worth making: a whole-pixel nudge inside the antialiasing noise of the ink
+  // threshold is not a layout error, and resampling for it blurs the candidate more than it helps.
+  if (Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01 && Math.abs(dx) < 3 && Math.abs(dy) < 3) {
+    return { skipped: `ink already aligned within ${Math.max(Math.abs(dx), Math.abs(dy))}px` };
+  }
+  // The registered frame can be larger than the reference (a candidate with tighter margins), so
+  // the transform crops the excess before it pads; pad alone fails there.
+  const cropX = Math.max(0, -dx), cropY = Math.max(0, -dy);
+  const placeX = Math.max(0, dx), placeY = Math.max(0, dy);
+  const keepW = Math.min(fw - cropX, W - placeX), keepH = Math.min(fh - cropY, H - placeY);
+  if (keepW < 1 || keepH < 1) return { skipped: "registration transform leaves no visible area" };
+  const vf = [`scale=${fw}:${fh}:flags=lanczos`];
+  if (lanczosNeedsCrop(cropX, cropY, keepW, keepH, fw, fh)) vf.push(`crop=${keepW}:${keepH}:${cropX}:${cropY}`);
+  vf.push(`pad=${W}:${H}:${placeX}:${placeY}:color=white`);
+  const out = path.join(tempDir("semagram-inkfit-"), "cand.png");
+  const r = run(ffmpeg, ["-y", "-v", "error", "-i", subject, "-vf", vf.join(","), "-frames:v", "1", out]);
+  if (r.status !== 0) return { skipped: "registration transform failed" };
+  return {
+    buf: rawRgba(ffmpeg, out, W, H, false),
+    info: {
+      sx: Number(sx.toFixed(4)), sy: Number(sy.toFixed(4)), dx, dy,
+      aspectDelta: Number(aspectDelta.toFixed(4)),
+      refBox: [rb.x0, rb.y0, rb.w, rb.h], candBox: [cb.x0, cb.y0, cb.w, cb.h],
+    },
+  };
+}
+
+// Fit a candidate into the reference frame and register its content on the reference's content.
+// Shared with the residual diagnostics so a case is never described with a different transform
+// from the one the gate measured it with.
+export function fitPair({ refFile, candFile, noInkFit }) {
+  const ffmpeg = which("ffmpeg");
+  if (!ffmpeg) throw new Error("ffmpeg not found in PATH (required for pixel review; run doctor.mjs)");
+  const rs = imageSize(refFile, ffmpeg), cs = imageSize(candFile, ffmpeg);
+  const W = rs.w, H = rs.h;
+  const A = rawRgba(ffmpeg, refFile, W, H, false);
+  let fit = null, subject = candFile;
+  if (cs.w !== W || cs.h !== H) {
+    const scale = Math.min(W / cs.w, H / cs.h);
+    const fw = Math.max(1, Math.round(cs.w * scale)), fh = Math.max(1, Math.round(cs.h * scale));
+    const dx = Math.round((W - fw) / 2), dy = Math.round((H - fh) / 2);
+    fit = { scale: Number(scale.toFixed(4)), dx, dy, w: fw, h: fh, aspectDelta: Number((Math.abs(cs.w / cs.h - W / H) / (W / H)).toFixed(4)) };
+    const fitted = path.join(tempDir("semagram-fit-"), "cand.png");
+    const r = run(ffmpeg, ["-y", "-v", "error", "-i", candFile, "-vf",
+      `scale=${fw}:${fh}:flags=lanczos,pad=${W}:${H}:${dx}:${dy}:color=white`,
+      "-frames:v", "1", fitted]);
+    if (r.status !== 0) throw new Error("ffmpeg failed to fit candidate: " + String(r.stderr || "").slice(0, 200));
+    subject = fitted;
+  }
+  let B = rawRgba(ffmpeg, subject, W, H, false);
+  const inkInfo = noInkFit ? { skipped: "disabled by --no-ink-fit" } : refitOnInk({ subject, ref: A, W, H, ffmpeg });
+  if (inkInfo?.buf) { B = inkInfo.buf; fit = { ...(fit || {}), ink: inkInfo.info }; }
+  else if (inkInfo?.skipped) fit = { ...(fit || {}), ink: { skipped: inkInfo.skipped } };
+  return { A, B, W, H, fit, candidateSize: cs };
+}
+
 export async function reviewImages(opts) {
   const ref = path.resolve(opts.ref || "");
   const cand = path.resolve(opts.cand || "");
   if (!opts.ref || !fs.existsSync(ref)) throw new Error("--ref image not found: " + (opts.ref || "(missing)"));
   if (!opts.cand || !fs.existsSync(cand)) throw new Error("--cand image not found: " + (opts.cand || "(missing)"));
+  const { A, B, W, H, fit, candidateSize: cs } = fitPair({ refFile: ref, candFile: cand, noInkFit: opts["no-ink-fit"] });
   const ffmpeg = which("ffmpeg");
-  if (!ffmpeg) throw new Error("ffmpeg not found in PATH (required for pixel review; run doctor.mjs)");
-  const rs = imageSize(ref, ffmpeg), cs = imageSize(cand, ffmpeg);
-  const W = rs.w, H = rs.h;
-  const A = rawRgba(ffmpeg, ref, W, H, false);
-  const B = rawRgba(ffmpeg, cand, W, H, cs.w !== W || cs.h !== H);
   const grid = Math.max(4, Math.round(Number(opts.grid || 16)));
   const maxMean = Number(opts["max-mean"] || 14);
   const minIoU = Number(opts["min-iou"] || 0.45);
@@ -105,6 +182,8 @@ export async function reviewImages(opts) {
   return {
     ref, cand, width: W, height: H,
     candidateScaled: cs.w !== W || cs.h !== H,
+    candidateSize: { w: cs.w, h: cs.h },
+    candidateFit: fit,
     meanAbs: Number(meanAbs.toFixed(2)),
     inkIoU: Number(inkIoU.toFixed(3)),
     inkRef, inkCand, diffInkPixels: diffInk,

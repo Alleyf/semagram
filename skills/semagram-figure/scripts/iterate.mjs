@@ -1,0 +1,533 @@
+#!/usr/bin/env node
+// Closed iteration loop for one figure: hotspot -> element -> single hypothesis -> whole-image gate.
+//
+// Every round applies ONE edit, re-renders, maps the remaining hotspots back to source elements
+// and records the before/after metrics with the decision. A round that does not improve the whole
+// image is rolled back, so the working source never regresses and the falsified hypothesis stays
+// in the log. The loop stops at a round or render budget and reports what is still wrong.
+//
+// Usage:
+//   node iterate.mjs <fig.sema|fig.scene.json> --ref ref.png [--edits edits.json] [--propose align]
+//        [--rounds 5] [--render-budget 24] [--min-gain 0.005] [--outdir out] [--write] [--design] [--json]
+//
+// edits.json: { version: 1, edits: [ { reason, hypothesis, ops: [ {op:"shift", id|line, dx, dy}
+//              | {op:"set", id|line, attr, value} | {op:"replace", id|line, from, to} ] } ] }
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { run, which, parseArgs, ensureDir, tempDir, imageSize, rawRgba } from "./_lib.mjs";
+import { loadElements } from "./_elements.mjs";
+import { compileFigure } from "./compile.mjs";
+import { reviewImages } from "./review.mjs";
+
+const GATE = { maxMean: 14, minIoU: 0.45 };
+// Progress goes to stderr so --json consumers keep a clean stdout stream.
+const announce = (...a) => console.error(...a);
+const round = (v, n = 4) => Number(Number(v).toFixed(n));
+
+// ---- source edits -----------------------------------------------------------------------
+const escapeRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function lineIndex(lines, edit) {
+  if (Number.isInteger(edit.line)) return edit.line - 1;
+  if (!edit.id) throw new Error("edit needs line or id");
+  // ids appear quoted (id="cell_3") and unquoted (id=l1) in the DSL.
+  const re = new RegExp(`\\bid=(?:"${escapeRe(edit.id)}"|${escapeRe(edit.id)}(?=\\s|$))`);
+  const i = lines.findIndex(l => re.test(l));
+  if (i < 0) throw new Error(`no source line with id=${edit.id}`);
+  return i;
+}
+function applyTextOp(lines, op) {
+  const i = lineIndex(lines, op), text = lines[i];
+  if (op.op === "shift") {
+    let next = text;
+    if (op.dx) next = next.replace(/\bx=(-?[\d.]+)/, (_, v) => `x=${round(Number(v) + op.dx)}`);
+    if (op.dy) next = next.replace(/\by=(-?[\d.]+)/, (_, v) => `y=${round(Number(v) + op.dy)}`);
+    if (next === text) throw new Error(`shift found no coordinate on line ${i + 1}`);
+    lines[i] = next;
+  } else if (op.op === "set") {
+    const re = new RegExp(`\\b${escapeRe(op.attr)}=("[^"]*"|\\S+)`);
+    if (!re.test(text)) throw new Error(`line ${i + 1} has no ${op.attr}`);
+    lines[i] = text.replace(re, `${op.attr}=${op.value}`);
+  } else if (op.op === "replace") {
+    if (!text.includes(op.from)) throw new Error(`line ${i + 1} does not contain ${op.from}`);
+    lines[i] = text.split(op.from).join(op.to);
+  } else throw new Error(`unknown op ${op.op}`);
+}
+function applySceneOp(scene, op) {
+  const walk = nodes => {
+    for (const n of nodes || []) {
+      if (n.id === op.id) return n;
+      const hit = walk(n.children);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  // Element ids from the compiled map are dotted paths ("group.child"); scene nodes carry only the
+  // bare id, so resolve the path when a plain lookup misses.
+  let node = walk(scene.nodes);
+  if (!node && String(op.id).includes(".")) {
+    const parts = String(op.id).split(".");
+    let level = scene.nodes;
+    for (const part of parts) {
+      const hit = (level || []).find(n => n.id === part);
+      if (!hit) { level = null; break; }
+      node = hit; level = hit.children;
+    }
+  }
+  if (!node) throw new Error(`no scene node with id="${op.id}"`);
+  if (op.op === "shift") {
+    if (op.dx) node.x = round(Number(node.x || 0) + op.dx);
+    if (op.dy) node.y = round(Number(node.y || 0) + op.dy);
+  } else if (op.op === "set") {
+    const value = typeof op.value === "string" && Number.isFinite(Number(op.value)) ? Number(op.value) : op.value;
+    // A proportional set scales whatever the node already carries: line weight and type size are
+    // ratio decisions measured against the reference, not absolute values chosen by hand.
+    const apply = (current) => {
+      if (op.scaleFactor === undefined || op.scaleFactor === null) return value;
+      const base = Number(current);
+      if (!Number.isFinite(base) || base <= 0) throw new Error(`node ${op.id} has no numeric ${op.attr} to scale`);
+      return round(base * Number(op.scaleFactor));
+    };
+    if (op.attr.startsWith("style.")) {
+      const key = op.attr.slice(6);
+      node.style = { ...(node.style || {}), [key]: apply(node.style?.[key]) };
+    } else node[op.attr] = apply(node[op.attr]);
+  } else if (op.op === "replace") {
+    if (!JSON.stringify(node).includes(op.from)) throw new Error(`node ${op.id} does not contain ${op.from}`);
+    const swap = s => typeof s === "string" ? s.split(op.from).join(op.to) : s;
+    for (const k of ["text", "expr", "label"]) if (typeof node[k] === "string") node[k] = swap(node[k]);
+    if (node.style) for (const k of Object.keys(node.style)) if (typeof node.style[k] === "string") node.style[k] = swap(node.style[k]);
+  } else throw new Error(`unknown op ${op.op}`);
+}
+export function applyEdit(source, edit, scene) {
+  if (scene) {
+    const next = structuredClone(scene);
+    for (const op of edit.ops) applySceneOp(next, op);
+    return { text: JSON.stringify(next, null, 1), scene: next };
+  }
+  const lines = source.split(/\r?\n/);
+  for (const op of edit.ops) applyTextOp(lines, op);
+  return { text: lines.join("\n") };
+}
+
+
+// Rebase relative asset references (src="assets/x.png") from the input's directory to the output's.
+function rebaseAssets(text, fromDir, toDir) {
+  return text.replace(/([\s"]src=")([^"]+)(")/g, (whole, head, ref, tail) => {
+    if (/^[a-z]+:/i.test(ref) || path.isAbsolute(ref)) return whole;
+    const abs = path.resolve(fromDir, ref);
+    const rel = path.relative(toDir, abs).split(path.sep).join("/");
+    return head + rel + tail;
+  });
+}
+
+// ---- gate -------------------------------------------------------------------------------
+// Only a strictly better whole image is kept; a local win that costs a region is rejected.
+export function decide(before, after, minGain = 0.005, profile = "geometry") {
+  if (!after) return { accept: false, reason: "candidate did not compile" };
+  if (after.meanAbs > before.meanAbs - minGain) return { accept: false, reason: "no whole-image gain" };
+  // Ink overlap is a thresholded proxy for line structure. A colour correction changes tone, not
+  // structure, so palette edits are judged by error and per-tile balance instead.
+  if (profile !== "palette") {
+    if (after.inkIoU < before.inkIoU - 0.002) return { accept: false, reason: "ink overlap dropped" };
+    if (after.diffInkPixels > before.diffInkPixels) return { accept: false, reason: "diff ink grew" };
+  } else if (after.inkIoU < before.inkIoU - 0.03) {
+    // Colour may move ink a little; losing this much overlap means the change traded structure for
+    // tone, which is not what a palette correction is for.
+    return { accept: false, reason: "ink overlap dropped" };
+  }
+  // A tile may give back a quarter of the whole-image gain: a wide fix that slightly softens one
+  // region is still a win, but it may not buy the whole image at one region's expense.
+  const allowed = Math.max(0.5, (before.meanAbs - after.meanAbs) * 0.25);
+  const worse = (after.tiles || []).map((t, i) => (before.tiles?.[i] && t.mean > before.tiles[i].mean + allowed ? i : -1)).filter(i => i >= 0);
+  if (worse.length) return { accept: false, reason: `tile ${worse.join(",")} regressed` };
+  return { accept: true, reason: "whole-image error improved without local regression" };
+}
+const metricsOf = r => ({
+  meanAbs: r.meanAbs, inkIoU: r.inkIoU, diffInkPixels: r.diffInkPixels,
+  tiles: (r.tiles || []).map(t => t.mean),
+  hotspots: (r.hotspots || []).slice(0, 6),
+});
+
+// Measure any source text. The candidate is written next to the input so relative asset paths
+// still resolve, then removed; only the render and report stay in the output directory.
+async function measureSource(text, { input, ref, outdir, theme, font, tag, raster, scale }) {
+  const dir = path.join(outdir, "rounds");
+  ensureDir(dir);
+  const ext = /\.json$/i.test(input) ? ".scene.json" : ".sema";
+  const tmp = path.join(path.dirname(input), `_iterate_${tag}${ext}`);
+  const svg = path.join(dir, `${tag}.svg`), png = path.join(dir, `${tag}.png`);
+  fs.writeFileSync(tmp, text, "utf8");
+  try {
+    const comp = await compileFigure({ _: [tmp], o: svg, png, theme, font, raster, scale });
+    if (!comp.ok) return { ok: false, errors: comp.errors, file: svg };
+    const review = await reviewImages({ ref, cand: png, map: tmp, grid: 16, "--max-mean": GATE.maxMean, "--min-iou": GATE.minIoU });
+    return { ok: true, svg, png, review, metrics: comp.metrics, profile: comp.profile, canvas: comp.canvas };
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
+const lumOfKey = k => 0.299 * (((k >> 10) & 31) << 3) + 0.587 * (((k >> 5) & 31) << 3) + 0.114 * ((k & 31) << 3);
+
+
+// Label colour: the reference's dominant ink colour inside a text element's box.
+function labelColourEdits({ scene, elements, ref, refSize, hex, toRef }) {
+  if (!elements || !elements.length) return [];
+  const canvas = { w: Number(scene.canvas?.width) || 0, h: Number(scene.canvas?.height) || 0 };
+  const boxes = new Map(elements.filter(e => e.id && e.w > 2 && e.h > 2).map(e => [e.id, e]));
+  const nodes = [];
+  const walk = list => {
+    for (const n of list || []) {
+      if (n.id && /^(text|math)$/i.test(String(n.type || ""))) nodes.push(n);
+      if (n.children) walk(n.children);
+    }
+  };
+  walk(scene.nodes);
+  const edits = [];
+  for (const n of nodes) {
+    const box = boxes.get(n.id) || [...boxes.entries()].find(([id]) => id.endsWith("." + n.id))?.[1];
+    if (!box || !canvas.w) continue;
+    if (box.x < -8 || box.y < -8 || box.x + box.w > canvas.w + 8 || box.y + box.h > canvas.h + 8) continue;
+    const [qx0, qy0] = toRef(box.x, box.y), [qx1, qy1] = toRef(box.x + box.w, box.y + box.h);
+    const x0 = Math.max(0, Math.round(Math.min(qx0, qx1))), x1 = Math.min(refSize.w, Math.round(Math.max(qx0, qx1)));
+    const y0 = Math.max(0, Math.round(Math.min(qy0, qy1))), y1 = Math.min(refSize.h, Math.round(Math.max(qy0, qy1)));
+    if (x1 - x0 < 3 || y1 - y0 < 3) continue;
+    const counts = new Map();
+    let ink = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = (y * refSize.w + x) * 4;
+      const l = 0.299 * ref[i] + 0.587 * ref[i + 1] + 0.114 * ref[i + 2];
+      if (l >= 215) continue;
+      ink++;
+      const k = ((ref[i] >> 3) << 10) | ((ref[i + 1] >> 3) << 5) | (ref[i + 2] >> 3);
+      counts.set(k, (counts.get(k) || 0) + 1);
+    }
+    if (ink < 12) continue;
+    const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!best || lumOfKey(best[0]) >= 215) continue;
+    const want = hex(best[0]), fill = String(n.style?.fill || "");
+    const same = /^#[0-9a-f]{6}$/i.test(fill)
+      && [0, 2, 4].every(o => Math.abs(parseInt(fill.slice(o + 1, o + 3), 16) - parseInt(want.slice(o + 1, o + 3), 16)) <= 24);
+    if (same) continue;
+    edits.push({
+      reason: `label "${(n.text || n.expression || n.id).slice(0, 24)}" is drawn ${fill || "with the default colour"} over reference ink ${want}`,
+      hypothesis: `setting the label fill to ${want} makes it read like the reference's text`,
+      source: "palette",
+      area: ink,
+      ops: [{ op: "set", id: n.id, attr: "style.fill", value: want }],
+    });
+  }
+  return edits;
+}
+
+// Per-shape colour: the reference tone under the pixels a shape actually covers. Grouping by colour
+// alone averages across regions, so a white panel that should be pale blue is outvoted by genuinely
+// white areas; sampling inside the shape's own box keeps each decision local.
+function shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize, hex, keyOf, parseKey, toRef }) {
+  if (!elements || !elements.length) return [];
+  const canvas = { w: Number(scene.canvas?.width) || 0, h: Number(scene.canvas?.height) || 0 };
+  if (!canvas.w || !canvas.h) return [];
+  const cs = candidateSize;
+  const px = cs.w / canvas.w, py = cs.h / canvas.h;
+  const boxes = new Map(elements.filter(e => e.id && e.w > 1 && e.h > 1).map(e => [e.id, e]));
+  const nodes = [];
+  const walk = list => {
+    for (const n of list || []) {
+      if (n.id && n.style?.fill && !n.children) nodes.push(n);
+      if (n.children) walk(n.children);
+    }
+  };
+  walk(scene.nodes);
+  const edits = [];
+  for (const n of nodes) {
+    const box = boxes.get(n.id) || [...boxes.entries()].find(([id]) => id.endsWith("." + n.id))?.[1];
+    if (!box) continue;
+    if (box.x < -6 || box.y < -6 || box.x + box.w > canvas.w + 6 || box.y + box.h > canvas.h + 6) continue;
+    const cur = parseKey(n.style.fill);
+    if (cur === null) continue;
+    const x0 = Math.max(0, Math.round(box.x * px)), x1 = Math.min(cs.w, Math.round((box.x + box.w) * px));
+    const y0 = Math.max(0, Math.round(box.y * py)), y1 = Math.min(cs.h, Math.round((box.y + box.h) * py));
+    if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+    const counts = new Map();
+    let covered = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = (y * cs.w + x) * 4;
+      if (keyOf(cand[i], cand[i + 1], cand[i + 2]) !== cur) continue;
+      covered++;
+      const [fx, fy] = toRef(x / px, y / py);
+      const rx = Math.min(refSize.w - 1, Math.max(0, Math.round(fx))), ry = Math.min(refSize.h - 1, Math.max(0, Math.round(fy)));
+      const j = (ry * refSize.w + rx) * 4;
+      const k = keyOf(ref[j], ref[j + 1], ref[j + 2]);
+      counts.set(k, (counts.get(k) || 0) + 1);
+    }
+    if (covered < 60) continue;
+    const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!best) continue;
+    const fill = hex(cur), want = hex(best[0]);
+    if (fill === want) continue;
+    if (lumOfKey(cur) < 215 && lumOfKey(best[0]) >= 215) continue;
+    edits.push({
+      reason: `${n.id} is filled ${fill}; the reference under it is ${want}`,
+      hypothesis: `setting this shape's fill to ${want} matches the reference locally`,
+      source: "palette",
+      area: covered,
+      ops: [{ op: "set", id: n.id, attr: "style.fill", value: want }],
+    });
+  }
+  return edits.sort((a, b) => b.area - a.area).slice(0, 30);
+}
+
+// Palette proposals: every fill keeps its role but takes the reference's colour underneath it.
+// Sampling runs on rendered pixels rather than node boxes, so nested group transforms and
+// clipping cannot put the sample in the wrong place; colour is measured, not guessed.
+function paletteEdits({ scene, candidatePng, refFile, elements, fit, candidateSize }) {
+  const ffmpeg = which("ffmpeg");
+  if (!ffmpeg) throw new Error("ffmpeg required for --propose palette");
+  const refSize = imageSize(refFile, ffmpeg);
+  const ref = rawRgba(ffmpeg, refFile, refSize.w, refSize.h, false);
+  const candSize = imageSize(candidatePng, ffmpeg);
+  const cand = rawRgba(ffmpeg, candidatePng, candSize.w, candSize.h, false);
+  const canvasW = Number(scene.canvas?.width) || candSize.w, canvasH = Number(scene.canvas?.height) || candSize.h;
+  const key = (r, g, b) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+  const hex = k => {
+    const p = v => v.toString(16).padStart(2, "0");
+    return `#${p(((k >> 10) & 31) << 3)}${p(((k >> 5) & 31) << 3)}${p((k & 31) << 3)}`;
+  };
+  const parse = c => {
+    const m = /^#?([\da-f]{6})$/i.exec(String(c || "").trim());
+    if (!m) return null;
+    const n = v => parseInt(m[1].slice(v, v + 2), 16);
+    return key(n(0), n(2), n(4));
+  };
+  const sx = refSize.w / candSize.w, sy = refSize.h / candSize.h;
+  const tone = new Map();
+  const step = Math.max(1, Math.round(Math.sqrt((candSize.w * candSize.h) / 160000)));
+  for (let y = 0; y < candSize.h; y += step) for (let x = 0; x < candSize.w; x += step) {
+    const i = (y * candSize.w + x) * 4;
+    const k = key(cand[i], cand[i + 1], cand[i + 2]);
+    const rx = Math.min(refSize.w - 1, Math.round(x * sx)), ry = Math.min(refSize.h - 1, Math.round(y * sy));
+    const j = (ry * refSize.w + rx) * 4;
+    const rk = key(ref[j], ref[j + 1], ref[j + 2]);
+    let slot = tone.get(k);
+    if (!slot) tone.set(k, slot = { pixels: 0, ref: new Map() });
+    slot.pixels++;
+    slot.ref.set(rk, (slot.ref.get(rk) || 0) + 1);
+  }
+  // Both fills and strokes carry tone, and a wrong outline colour is as visible as a wrong panel.
+  const nodesByFill = new Map();
+  const walk = list => {
+    for (const n of list || []) {
+      for (const attr of ["fill", "stroke"]) {
+        const k = parse(n.style?.[attr]);
+        if (k === null || !n.id) continue;
+        const slotKey = `${attr}:${k}`;
+        if (!nodesByFill.has(slotKey)) nodesByFill.set(slotKey, { attr, key: k, ids: [] });
+        nodesByFill.get(slotKey).ids.push(n.id);
+      }
+      if (n.children) walk(n.children);
+    }
+  };
+  walk(scene.nodes);
+  const total = (candSize.w * candSize.h) / (step * step);
+  let hidden = 0;
+  const edits = [];
+  for (const { attr, key: k, ids } of nodesByFill.values()) {
+    const slot = tone.get(k);
+    if (!slot || slot.pixels < Math.max(60, total * 0.001)) continue;
+    const best = [...slot.ref.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!best) continue;
+    const fill = hex(k), want = hex(best[0]);
+    if (fill === want) continue;
+    // Turning an inked shape white does not correct a colour, it deletes content: the reference
+    // area being blank means the element is misplaced or should not exist, which colour cannot fix.
+    if (lumOfKey(k) < 215 && lumOfKey(best[0]) >= 215) {
+      hidden++;
+      continue;
+    }
+    edits.push({
+      reason: `${ids.length} shape(s) with ${attr} ${fill} sit over reference tone ${want}`,
+      hypothesis: `setting ${attr}=${want} matches the reference tone under those shapes`,
+      source: "palette",
+      area: slot.pixels,
+      ops: ids.map(id => ({ op: "set", id, attr: `style.${attr}`, value: want })),
+    });
+  }
+  // A label drawn in the background's own colour is invisible to a colour-group sampler: its pixels
+  // are the background. Sample the reference's ink inside the label's own box instead, so washed-out
+  // text is corrected on measured evidence rather than by eye.
+  // Canvas units -> reference pixels. Three transforms stack: the render scale, the frame fit and
+  // the ink registration, so sampling cannot use either raster ratio on its own.
+  const frame = fit || {};
+  const inkFit = frame.ink || { sx: 1, sy: 1, dx: 0, dy: 0 };
+  const s0 = Number(frame.scale || 1), dx0 = Number(frame.dx || 0), dy0 = Number(frame.dy || 0);
+  const px = candidateSize ? candidateSize.w / canvasW : 1, py = candidateSize ? candidateSize.h / canvasH : 1;
+  const toRef = (x, y) => [
+    (x * px * s0 + dx0) * Number(inkFit.sx || 1) + Number(inkFit.dx || 0),
+    (y * py * s0 + dy0) * Number(inkFit.sy || 1) + Number(inkFit.dy || 0),
+  ];
+  const labelEdits = labelColourEdits({ scene, elements, ref, refSize, hex, toRef });
+  const parseKey = c => {
+    const m = /^#?([\da-f]{6})$/i.exec(String(c || "").trim());
+    return m ? key(parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)) : null;
+  };
+  const shapeEdits = elements
+    ? shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize: candSize, hex, keyOf: key, parseKey, toRef })
+    : [];
+  if (hidden) announce(`palette: ${hidden} colour group(s) sit over blank reference area — that is content placement, not colour, so they are left to --propose align`);
+  return edits.concat(labelEdits, shapeEdits).sort((a, b) => b.area - a.area);
+}
+
+// Alignment proposals (measurement-based) become shift edits; each is still gated per round.
+function alignEdits({ source, candidatePng, ref, root, search, factor = 1 }) {
+  const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "align.mjs");
+  const r = run(process.execPath, [script, source, "--ref", ref, "--cand", candidatePng, "--shift", String(search), "--json"], { cwd: root });
+  if (r.status !== 0) throw new Error("align.mjs failed: " + String(r.stderr || "").slice(0, 300));
+  const parsed = JSON.parse(r.stdout);
+  return (parsed.items || []).filter(i => i.moved && (i.line || i.id)).sort((a, b) => (b.rowGain + b.colGain) - (a.rowGain + a.colGain)).map(i => ({
+    reason: `hotspot at ${i.id || "line " + i.line} (${i.type} "${i.label}") is offset`,
+    hypothesis: `moving "${i.label}" by dx=${i.dx} dy=${i.dy} aligns its ink profile with the reference`,
+    source: "align.mjs",
+    // Scene nodes are addressed by id, DSL atoms by source line.
+    // Proposals are measured in reference pixels; source coordinates are canvas units.
+    ops: [i.id
+      ? { op: "shift", id: i.id, dx: Math.round(i.dx * factor), dy: Math.round(i.dy * factor) }
+      : { op: "shift", line: i.line, dx: Math.round(i.dx * factor), dy: Math.round(i.dy * factor) }],
+  }));
+}
+
+export async function iterate(opts) {
+  const input = path.resolve(opts.input || opts._[0] || "");
+  if (!input || !fs.existsSync(input)) throw new Error("input file required");
+  const ref = path.resolve(opts.ref || "");
+  if (!opts.ref || !fs.existsSync(ref)) throw new Error("--ref reference image required");
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const outdir = path.resolve(opts.outdir || path.join(path.dirname(input), "iterate_out"));
+  ensureDir(outdir);
+  const roundsBudget = Math.max(1, Number(opts.rounds || 5));
+  const renderBudget = Math.max(1, Number(opts["render-budget"] || 24));
+  const minGain = Number(opts["min-gain"] || 0.005);
+  const theme = opts.theme || "original", font = opts.font || "arial";
+  const design = !!opts.design;
+  const isScene = /\.json$/i.test(input);
+  const originalText = fs.readFileSync(input, "utf8");
+  const baseScene = isScene ? JSON.parse(originalText) : null;
+  let edits = [];
+  if (opts.edits) {
+    const spec = JSON.parse(fs.readFileSync(path.resolve(opts.edits), "utf8"));
+    edits = Array.isArray(spec) ? spec : spec.edits || [];
+  }
+  let renders = 0;
+  const raster = !!opts.raster;
+  // A replica authored on a smaller canvas is still vector: rendering it at the reference's pixel
+  // density compares drawings, not the resolution someone happened to export at.
+  const refSize = imageSize(ref, which("ffmpeg"));
+  const canvasW = isScene ? Number(baseScene.canvas?.width) || 0 : 0;
+  const autoScale = canvasW ? Math.min(4, Math.max(1, Math.round(refSize.w / canvasW))) : 1;
+  const scale = String(opts.scale || "").toLowerCase() === "auto" ? autoScale : Math.max(1, Number(opts.scale || 1));
+  const baseline = await measureSource(originalText, { input, ref, outdir, theme, font, raster, tag: "r000", scale });
+  renders++;
+  if (!baseline.ok) throw new Error("baseline does not compile: " + baseline.errors.join("; "));
+  if (opts.propose === "palette") {
+    if (!isScene) throw new Error("--propose palette works on Scene inputs (fills are node styles)");
+    const { elements } = await loadElements(input, root);
+    const proposals = paletteEdits({ scene: baseScene, candidatePng: baseline.png, refFile: ref, elements,
+      fit: baseline.review.candidateFit, candidateSize: baseline.review.candidateSize });
+    // A palette is harmonised as one decision: colour shifts trade ink for tone, so they are
+    // judged together instead of one colour at a time.
+    edits = opts["batch-palette"] && proposals.length
+      ? [{ reason: "palette drift against the reference", hypothesis: `adopting ${proposals.length} sampled fills matches the reference tone`, source: "palette", ops: proposals.flatMap(p => p.ops) }]
+      : edits.concat(proposals);
+    announce(`palette proposals: ${edits.length}`);
+  }
+  if (opts.propose === "align") {
+    // A candidate rendered at a different size still yields usable proposals; they must be
+    // converted from reference pixels to canvas units before they reach the source.
+    const factor = baseline.canvas?.w ? baseline.canvas.w / baseline.review.width : 1;
+    edits = edits.concat(alignEdits({ source: input, candidatePng: baseline.png, ref, root, factor, search: Math.max(1, Math.min(24, Number(opts["align-shift"] || 8))) }));
+    announce(`align proposals: ${edits.length}`);
+  }
+  if (!edits.length) throw new Error("no edits: pass --edits <json> or --propose align");
+  const allowScaled = !!opts["allow-scaled"];
+  if (baseline.review.candidateScaled && !allowScaled) throw new Error(`candidate ${baseline.review.width}x${baseline.review.height} is not at reference size; iterate at native size only (--allow-scaled for hold-out checks, not for delivery)`);
+
+  let best = { text: originalText, scene: baseScene, review: baseline.review, tag: "r000" };
+  const rounds = [];
+  let index = 0, spent = 1;
+  while (index < edits.length && rounds.length < roundsBudget && renders < renderBudget) {
+    const edit = edits[index++];
+    let applied;
+    try {
+      applied = applyEdit(best.text, edit, best.scene);
+    } catch (e) {
+      rounds.push({ round: rounds.length + 1, edit, decision: "invalid-edit", reason: e.message, before: metricsOf(best.review), after: null });
+      continue;
+    }
+    const tag = `r${String(rounds.length + 1).padStart(3, "0")}`;
+    const next = await measureSource(applied.text, { input, ref, outdir, theme, font, raster, tag, scale });
+    renders++;
+    const profile = edit.source === "palette" ? "palette" : "geometry";
+    const gain = profile === "palette" ? Math.max(minGain, 0.05) : minGain;
+    const verdict = next.ok ? decide(best.review, next.review, gain, profile) : { accept: false, reason: "candidate did not compile: " + next.errors.join("; ") };
+    const entry = {
+      round: rounds.length + 1, edit, decision: verdict.accept ? "accept" : "reject", reason: verdict.reason,
+      before: metricsOf(best.review), after: next.ok ? metricsOf(next.review) : null,
+      delta: next.ok ? round(next.review.meanAbs - best.review.meanAbs) : null,
+      artifact: next.file,
+    };
+    // Design figures are judged by a person; metrics only inform that judgement.
+    if (design && verdict.accept) entry.decision = "advisory-accept", entry.humanReview = true;
+    if (verdict.accept) {
+      best = { text: applied.text, scene: applied.scene ?? best.scene, review: next.review, tag };
+    }
+    rounds.push(entry);
+  }
+  const stoppedBy = index >= edits.length ? "edits-exhausted" : rounds.length >= roundsBudget ? "round-budget" : "render-budget";
+  const accepted = rounds.filter(r => r.decision === "accept" || r.decision === "advisory-accept").length;
+  const report = {
+    kind: "semagram-iterate/1", input, ref, mode: design ? "design" : "replica",
+    scaled: !!baseline.review.candidateScaled,
+    budget: { rounds: roundsBudget, renders: renderBudget, used: renders },
+    gate: GATE, minGain, stoppedBy,
+    baseline: { metrics: metricsOf(baseline.review), pass: baseline.review.pass },
+    rounds, accepted, rejected: rounds.filter(r => r.decision === "reject").length,
+    final: {
+      metrics: metricsOf(best.review), pass: best.review.pass,
+      residualHotspots: (best.review.hotspots || []).slice(0, 8),
+      source: path.join(outdir, "best" + (isScene ? ".scene.json" : ".sema")),
+    },
+    artifacts: outdir,
+    limitations: "The gate compares pixels to one reference; it cannot judge scientific meaning, and design figures still need a person.",
+  };
+  fs.writeFileSync(path.join(outdir, "report.json"), JSON.stringify(report, null, 1));
+  // The saved copy lives somewhere else than the input, so relative asset paths must be rebased or
+  // the figure that passed measurement will not compile from where it was saved.
+  fs.writeFileSync(report.final.source, rebaseAssets(best.text, path.dirname(input), outdir), "utf8");
+  if (opts.write) fs.writeFileSync(input, best.text, "utf8");
+  return report;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const opts = parseArgs(process.argv.slice(2));
+  try {
+    const rep = await iterate(opts);
+    if (opts.json) console.log(JSON.stringify(rep));
+    else {
+      console.log(`ITERATE gate ${rep.final.pass ? "PASS" : "BELOW"} ${rep.input}  ${rep.baseline.metrics.meanAbs} -> ${rep.final.metrics.meanAbs}  accepted ${rep.accepted}/${rep.rounds.length}  stopped by ${rep.stoppedBy}`);
+      for (const r of rep.rounds) {
+        const d = r.delta === null || r.delta === undefined ? "n/a" : (r.delta > 0 ? "+" : "") + r.delta;
+        console.log(`  [${r.decision === "accept" ? " ok " : r.decision === "reject" ? "drop" : r.decision}] ${r.round}. ${r.reason}; MAE ${r.before.meanAbs} -> ${r.after ? r.after.meanAbs : "n/a"} (${d})`);
+      }
+      if (rep.final.residualHotspots.length) {
+        const where = n => n.id || (n.line ? "L" + n.line : n.type);
+        const text = rep.final.residualHotspots.map(h => `(${h.x},${h.y})${h.near?.length ? "→" + h.near.map(where).join(",") : ""}`).join(" ");
+        console.log("  residual: " + text);
+      }
+      console.log(`  best source: ${rep.final.source}${opts.write ? " (written to input)" : " (pass --write to replace the input)"}`);
+    }
+    if (opts.strict && !rep.final.pass) process.exitCode = 1;
+  } catch (e) {
+    console.error(e.message);
+    process.exitCode = 1;
+  }
+}
