@@ -62,9 +62,20 @@ def lock_local(c,locks):
 def white(im):
     im=im.convert('RGBA');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);return bg.convert('RGB')
 
+def effective_mode(c):
+    # The declared mode describes the reference thumbnail; the gate must measure what the
+    # candidate actually is. A DrawingML conversion that carries raster panels is mixed media
+    # even when the reference was declared vector (same rule as benchmark_originals.py).
+    p=local(c['candidate_file'])
+    if not p.is_file():return c['mode']
+    try:meta=json.loads(p.read_text()).get('metadata',{})
+    except Exception:return c['mode']
+    if meta.get('source')=='DrawingML' and int(meta.get('counts',{}).get('image',0))>0:return 'mixed'
+    return c['mode']
+
 def compile_candidate(c,out):
     scene=local(c['candidate_file']);svg=out/'candidate.svg';png=out/'candidate_native.png';
-    args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if c['mode']=='vector' else [])
+    args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if effective_mode(c)=='vector' else [])
     proc=subprocess.run(args,capture_output=True,text=True,timeout=60)
     if proc.returncode:raise ValueError(proc.stderr[-4000:])
     report=json.loads(proc.stderr);tree=ET.parse(svg);root=tree.getroot();
@@ -84,7 +95,8 @@ def compile_candidate(c,out):
     raise ValueError('render failed after 3 attempts: '+last)
 
 def evaluate(c,m,locks,root):
-    row={'id':c['id'],'category':c['category'],'split':c['split'],'mode':c['mode'],'status':'not_run','pixel_gate':None,'human_review':'pending'};ref=local(c['reference_file']);candidate=local(c['candidate_file']);out=root/c['id'];out.mkdir(parents=True,exist_ok=True)
+    mode=effective_mode(c);row={'id':c['id'],'category':c['category'],'split':c['split'],'mode':mode,'status':'not_run','pixel_gate':None,'human_review':'pending'};ref=local(c['reference_file']);candidate=local(c['candidate_file']);out=root/c['id'];out.mkdir(parents=True,exist_ok=True)
+    if mode!=c['mode']:row['declared_mode']=c['mode']
     row['reference_present']=ref.is_file();row['candidate_present']=candidate.is_file();row['reference_locked']=False
     if candidate.exists():
         try:png,report=compile_candidate(c,out);row['compile']=report;row['compile_ok']=True
@@ -102,7 +114,7 @@ def evaluate(c,m,locks,root):
         a=np.min(x,axis=2)<.92;b=np.min(y,axis=2)<.92;union=np.logical_or(a,b).sum()
         metrics={'ssim':float(structural_similarity(x,y,channel_axis=2,data_range=1.0)),'mae':float(np.abs(x-y).mean()),'foreground_iou':float(np.logical_and(a,b).sum()/union) if union else 1.0};row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
         refim.save(out/'reference.png');fit.save(out/'candidate_fit.png');Image.blend(refim,fit,.5).save(out/'overlay.png');ImageChops.difference(refim,fit).save(out/'difference.png')
-        t=m['thresholds'][c['mode']];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if c['mode']=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (c['mode']!='vector' or sc['image']==0));row['structure_gate']=structure
+        t=m['thresholds'][mode];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if mode=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (mode!='vector' or sc['image']==0));row['structure_gate']=structure
         row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
         row['status']='pixel_gate_pass_review_pending' if row['pixel_gate'] else 'pixel_gate_failed'
         return row

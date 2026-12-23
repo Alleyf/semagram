@@ -58,7 +58,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 ### benchmark 复刻（按图型）
 
 <!-- bench-gallery:start -->
-本页 **20 例**（`architecture` 4 · `framework` 2 · `pipeline` 5 · `conceptual` 3 · `taxonomy` 4 · `teaser` 2），全部由 `.scene.json` 源码编译、按原图尺寸出图；其中 **13 例**通过像素门禁。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
+本页 **26 例**（`architecture` 4 · `framework` 3 · `pipeline` 6 · `conceptual` 4 · `taxonomy` 5 · `teaser` 4），全部由 `.scene.json` 源码编译、按原图尺寸出图；其中 **18 例**通过像素门禁。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
 >
 > **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，独立人工复核 0 例通过。结构门禁未过的案例（可编辑文本 / 图元数量不足，例如把整张位图当成画布）即使像素接近满分也判失败，卡片里单独标出。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
 >
@@ -100,7 +100,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>A01</b> ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis · 混合（15 张位图） · SSIM 0.899 / IoU 0.961 / MAE 0.027 · 544 节点 · <a href="benchmark/candidates/A01.scene.json">源码</a> · <a href="https://aclanthology.org/2023.acl-long.421/">论文</a></sub></td></tr>
 </table>
 
-#### framework · 方法框架（2 例 · 门禁 1/2）
+#### framework · 方法框架（3 例 · 门禁 1/3）
 
 输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。
 
@@ -120,7 +120,15 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>HD08</b> ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates · 混合（37 张位图） · SSIM 0.846 / IoU 0.901 / MAE 0.051 · 570 节点 · <a href="benchmark/candidates/HD08.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.29148">论文</a></sub></td></tr>
 </table>
 
-#### pipeline · 多阶段流程（5 例 · 门禁 4/5）
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/F03.webp"><img src="docs/gallery/F03.webp" width="100%" alt="F03 参考图：MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models"></a><br><sub>参考 · ICLR 2025 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/F03.svg"><img src="docs/assets/benchmark/F03.webp" width="100%" alt="F03 复刻：MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>F03</b> MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models · 混合（66 张位图） · SSIM 0.802 / IoU 0.774 / MAE 0.049 · 518 节点 · <a href="benchmark/candidates/F03.scene.json">源码</a> · <a href="https://openreview.net/forum?id=sSC7ADZhaX">论文</a></sub></td></tr>
+</table>
+
+#### pipeline · 多阶段流程（6 例 · 门禁 5/6）
 
 3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。
 
@@ -158,13 +166,21 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 <table width="100%">
 <tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/P03.webp"><img src="docs/gallery/P03.webp" width="100%" alt="P03 参考图：Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling"></a><br><sub>参考 · NeurIPS 2025 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/P03.svg"><img src="docs/assets/benchmark/P03.webp" width="100%" alt="P03 复刻：Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>P03</b> Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling · 混合（33 张位图） · SSIM 0.888 / IoU 0.990 / MAE 0.031 · 220 节点 · <a href="benchmark/candidates/P03.scene.json">源码</a> · <a href="https://arxiv.org/abs/2510.23605">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/P02.webp"><img src="docs/gallery/P02.webp" width="100%" alt="P02 参考图：Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation"></a><br><sub>参考 · ACL 2026 · Fig. 1</sub></td>
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/P02.svg"><img src="docs/assets/benchmark/P02.webp" width="100%" alt="P02 复刻：Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation"></a><br><sub>复刻 · ✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>P02</b> Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation · 混合（2 张位图） · SSIM 0.880 / IoU 0.904 / MAE 0.022（结构门禁未过，不视作重建） · 1648 节点 · <a href="benchmark/candidates/P02.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1765/">论文</a></sub></td></tr>
 </table>
 
-#### conceptual · 概念与动机（3 例 · 门禁 2/3）
+#### conceptual · 概念与动机（4 例 · 门禁 3/4）
 
 左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。
 
@@ -174,6 +190,14 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · SSIM 0.982 / IoU 0.980 / MAE 0.005 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/C02.webp"><img src="docs/gallery/C02.webp" width="100%" alt="C02 参考图：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C02.svg"><img src="docs/assets/benchmark/C02.webp" width="100%" alt="C02 复刻：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>C02</b> DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation · 混合（18 张位图） · SSIM 0.932 / IoU 0.930 / MAE 0.023 · 948 节点 · <a href="benchmark/candidates/C02.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/zang24a.html">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -192,7 +216,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>C01</b> ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code · 混合（1 张位图） · SSIM 1.000 / IoU 1.000 / MAE 0.000（结构门禁未过，不视作重建） · 4 节点 · <a href="benchmark/candidates/C01.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1365/">论文</a></sub></td></tr>
 </table>
 
-#### taxonomy · 综述与分类（4 例 · 门禁 1/4）
+#### taxonomy · 综述与分类（5 例 · 门禁 2/5）
 
 树状或矩阵分组，节点等宽、连接线规整，层级清晰。
 
@@ -202,6 +226,14 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD28.svg"><img src="docs/assets/benchmark/HD28.webp" width="100%" alt="HD28 复刻：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>HD28</b> Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation · 混合（19 张位图） · SSIM 0.935 / IoU 0.805 / MAE 0.021 · 434 节点 · <a href="benchmark/candidates/HD28.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.00801">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/T02.webp"><img src="docs/gallery/T02.webp" width="100%" alt="T02 参考图：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/T02.svg"><img src="docs/assets/benchmark/T02.webp" width="100%" alt="T02 复刻：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>T02</b> A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences · 混合（112 张位图） · SSIM 0.916 / IoU 0.986 / MAE 0.024 · 1890 节点 · <a href="benchmark/candidates/T02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -228,7 +260,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>T01</b> GraphArena: Evaluating and Exploring Large Language Models on Graph Computation · 纯矢量 · SSIM 0.263 / IoU 0.919 / MAE 0.140 · 290 节点 · <a href="benchmark/candidates/T01.scene.json">源码</a> · 参考缩略未随包（锁哈希见 benchmark/reference-lock.json）</sub></td></tr>
 </table>
 
-#### teaser · 首页 teaser（2 例 · 门禁 1/2）
+#### teaser · 首页 teaser（4 例 · 门禁 3/4）
 
 挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
 
@@ -238,6 +270,22 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.970 / IoU 0.961 / MAE 0.012 · 240 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/S03.webp"><img src="docs/gallery/S03.webp" width="100%" alt="S03 参考图：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S03.svg"><img src="docs/assets/benchmark/S03.webp" width="100%" alt="S03 复刻：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S03</b> M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation · 混合（8 张位图） · SSIM 0.948 / IoU 0.956 / MAE 0.016 · 702 节点 · <a href="benchmark/candidates/S03.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25bb.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/S02.webp"><img src="docs/gallery/S02.webp" width="100%" alt="S02 参考图：Task Me Anything"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S02.svg"><img src="docs/assets/benchmark/S02.webp" width="100%" alt="S02 复刻：Task Me Anything"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S02</b> Task Me Anything · 混合（26 张位图） · SSIM 0.923 / IoU 0.982 / MAE 0.021 · 486 节点 · <a href="benchmark/candidates/S02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/237ffa9a473eff1c66d085dba7f813ba-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -833,19 +881,19 @@ semagram/
 
 | 报告 | 范围 | 结果 |
 | :--- | :--- | :--- |
-| [`docs/validation/release/report.json`](docs/validation/release/report.json) | 全量发布门禁 | 12/12 工程命令通过（含真实浏览器联调）；`release_pass: false`，剩余 11 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
-| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 45 份原图已锁定（HD 30 份，6 类 × 5）；已评测 19 例，像素通过 10 例（P01、HD02、HD05、HD08、HD12、HD13、HD15、HD16、HD17、HD28）；HD 组评测 11 例、通过 9 例；配套 PPTX 通过 10 例；F02 / C03 / T01 原文件缺失 |
-| [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；9 例过像素门禁待人工复核，7 例未过，1 例（纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
+| [`docs/validation/release/report.json`](docs/validation/release/report.json) | 全量发布门禁 | 10/12 工程命令通过（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过）；`release_pass: false`，剩余 12 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
+| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 48 份原图已锁定（HD 30 份，6 类 × 5，`missing_legacy` 为空）；已评测 26 例，像素通过 18 例（A01、A03、F01、P01、P03、C02、T02、S01、S02、S03、HD02、HD05、HD12、HD13、HD15、HD16、HD17、HD28）；HD 组评测 11 例、通过 8 例；配套 PPTX 通过 18 例 |
+| [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；12 例过像素门禁待人工复核，4 例未过（P02、HD02、HD24、HD27），1 例（A02 纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
 | [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
-| [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 0 份取回**（`references_present: 0`，`compiled: 3`），因此像素评测 0 例、人工复核 0 例 |
+| [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 18/18 已取回并锁哈希**；15 例有候选并编译评测，**9 例过像素门禁**（A01、A03、F01、P01、P03、C02、T02、S01、S03），6 例未过（F03、P02、C01、T01、T03、S02），3 例缺候选（A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX）；人工复核 0/18 |
 | [`docs/validation/benchmark_ab/palette_pass.json`](docs/validation/benchmark_ab/palette_pass.json) | 19 例配对（配准 + 密度修正后） | 像素门禁 14/19，`meanAbs 12.47 → 11.89` |
 | [`docs/validation/benchmark_ab/candidate_sourcing.json`](docs/validation/benchmark_ab/candidate_sourcing.json) | 候选来源改为导入器后 | 19 例 `meanAbs 7.22`、**18/19** 过门禁，唯一未过 `HD08 14.45`（`main` 的 #8 已把该候选修到 13.84、19/19、均值 7.18，但这两份 A/B 报告尚未重跑） |
 
 #### 指标口径（三处数字为什么不一样）
 
-- `release/report.json`（2026-12-22）与 `originals/report.json` 是**发布门禁口径**：它们按「原图全部通过 + 人工复核完成 + 6 项能力资格签署」判定，所以 `release_pass: false`、11 项阻塞；它们**没有**随 12-23 的候选整改重跑，`originals` 里的 10/19（HD 9/11）是那之前的一版候选。
-- 12-23 的复刻整改以 `benchmark_ab/*.json` 为准：`palette_pass` 14/19、`candidate_sourcing` 18/19（均值 7.22）。`main` 的 #8 之后 HD08 候选已修（14.45 → 13.84），按提交记录 19 例全部进门槛、均值 7.18，但仓库内报告没有重跑——上表括号里的 13.84 / 7.18 来源是提交记录，不是报告文件。
-- `public_benchmark/report.json` 的 0/18 是**参考图没取回**（`references_present: 0`）造成的空集，不是画得差；它和 18 例公开基准的候选质量是两件事。
+- `release/report.json` 与 `originals/report.json` 是**发布门禁口径**：按「原图全部通过 + 人工复核完成 + 6 项能力资格签署」判定，所以 `release_pass: false`、12 项阻塞。两份报告在 2026-12-23T16:04Z 同批重跑：`originals` 26 例评测 / 18 例过像素门禁（HD 11/8），`release` 工程检查 10/12。
+- `benchmark_ab/*.json` 是 `meanAbs` 口径的 A/B 快照（`palette_pass` 14/19、`candidate_sourcing` 18/19、均值 7.22），仓库里没有生成脚本，尚未随本轮重跑；它们与 `originals` 的 SSIM / IoU / MAE 口径不可混读。
+- `public_benchmark/report.json` 的 18 例参考图已取回并锁哈希（`references_locked: 18`），15 例有候选、9 例过门禁；缺的 3 例里 A02 的源 PPTX 是纯图片页（导入器按设计拒绝），F02 / C03 没有源 PPTX。它的 `mode` 现在按候选实际内容判定（DrawingML 转换且含位图的按 `mixed` 阈值），与 `benchmark_originals.py` 同一规则。
 
 ### 工程约定
 
@@ -896,9 +944,9 @@ semagram/
 
 | 编号 | 任务 | 绑定层 | 最小可行增量 | 验收（DoD） | 现状证据 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | 2026-12-23T14:50Z 同批重跑了 `release:gate` 与 `benchmark:originals`：`release` 工程检查 **9/12**（`drawingml_import` 缺本地源 PPTX、`legacy_scene_parity` 字标、`live_originals` 工作台文案三项未过），`release_pass` 仍为 false（13 项资质阻塞，全部要求人工复核）；`originals` 锁定 48 例、评测 **20 例**、**13 例**过像素门禁（HD 11/8），其中 `C01` / `P02` 是结构门禁未过而非像素未过。README 与画廊数字现在只引用这份最新报告（由 `npm run gallery:benchmark` 生成）。**仍未闭合**：`palette_pass` / `candidate_sourcing` 是 2026-12-23 早间的 A/B 快照（18/19、HD08 14.45），仓库里没有生成脚本，需按 `benchmark_ab` 的流程人工重跑才能凑齐「三份报告同一时间戳」。`rules.json` R-0001 为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署）。 |
+| **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | 2026-12-23T16:04Z 同批重跑了 `release:gate`、`benchmark:originals` 与 `public_benchmark`：`release` 工程检查 **10/12**（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过），`release_pass` 仍为 false（12 项资质阻塞，全部要求人工复核）；`originals` 锁定 48 例、评测 **26 例**、**18 例**过像素门禁（HD 11/8）；`public_benchmark` 参考图 18/18 落盘、评测 15 例、9 例过门禁。README 与画廊数字只引用这份最新报告（由 `npm run gallery:benchmark` 生成）。**仍未闭合**：`palette_pass` / `candidate_sourcing` 是 2026-12-23 早间的 A/B 快照（18/19、HD08 14.45），仓库里没有生成脚本，需按 `benchmark_ab` 的流程人工重跑才能凑齐「三份报告同一时间戳」。`rules.json` R-0001 为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署）。 |
 | **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地；把 `semagram_scene.html` 移出仓库（CI 构建 + Release 附件） | 除依赖原图/Office 的脚本外都有 CI run；仓库 HTML 体积下降 >10 MB，语言占比恢复真实 | 三个 job（`test` / `extended-scene` / `release-gate`）：`test` 在 push 到 `main` 与 PR 上跑并带 `concurrency` 取消旧 run，另两个装 Inkscape / LibreOffice / Playwright / ffmpeg 的重 job 改为 `workflow_dispatch` 手动触发；依赖原图与 Office 的脚本在 `ci.yml` 头部注明原因；`semagram_scene.html` 仍为 11.1 MiB、占 HTML 体积 91% |
-| **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 20 例评测 / 13 例过像素门禁（HD 11/8）；仍缺：`public_benchmark` 的 18 例参考图未落盘（参考图 0 份、编译 9 例）、`human_reviewed 0/18` |
+| **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 26 例评测 / 18 例过像素门禁（HD 11/8）；`public_benchmark` 的 18 例参考图已落盘并锁哈希（`references_locked: 18`），用导入器补齐 6 例候选（F03、P03、C02、T02、S02、S03）后 15 例评测 / 9 例过门禁；仍缺：A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX，`human_reviewed 0/18` |
 | **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
 | **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | `design.mjs` 5 类 role（input / method / output / loss / data）+ 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并；**尚无任何 L1 几何报告** |
 | **P1-3** | PPTX 导出兼容 | L2 | 旋转线性渐变做近似或在受控条件下光栅回退；`clip-path` 提供几何裁剪 | `test:drawingml` 覆盖渐变与裁剪；硬抛 `ValueError` 的用例减半 | `export_pptx.py`（332 行）L286 直接拒绝 `clip-path` / `mask` / `filter`，L53–54 只接受全跨度轴对齐线性渐变，L25 拒绝图案填充 |

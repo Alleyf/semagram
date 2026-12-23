@@ -98,8 +98,8 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9123547077178955,
-        "mae": 0.025343485176563263,
+        "ssim": 0.9134227633476257,
+        "mae": 0.024926001206040382,
         "foreground_iou": 0.9739183044534566
       },
       "reference_size": [
@@ -1016,9 +1016,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9464936256408691,
-        "mae": 0.015647921711206436,
-        "foreground_iou": 0.9450711553297225
+        "ssim": 0.9705745577812195,
+        "mae": 0.007506850175559521,
+        "foreground_iou": 0.9654502337118779
       },
       "reference_size": [
         1501,
@@ -1051,8 +1051,8 @@
       "category": "conceptual",
       "split": "import",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -1092,9 +1092,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8398141860961914,
-        "mae": 0.043626029044389725,
-        "foreground_iou": 0.8161655378145862
+        "ssim": 0.8654151558876038,
+        "mae": 0.0373905785381794,
+        "foreground_iou": 0.8394065972609729
       },
       "reference_size": [
         1551,
@@ -1741,9 +1741,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8617427945137024,
-        "mae": 0.0398227833211422,
-        "foreground_iou": 0.7569678355247489
+        "ssim": 0.8719274997711182,
+        "mae": 0.036500535905361176,
+        "foreground_iou": 0.7711558501889588
       },
       "reference_size": [
         1551,
@@ -1812,9 +1812,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9349068999290466,
-        "mae": 0.020595209673047066,
-        "foreground_iou": 0.8048476053722468
+        "ssim": 0.9351692199707031,
+        "mae": 0.0205306988209486,
+        "foreground_iou": 0.8053015571610623
       },
       "reference_size": [
         1440,

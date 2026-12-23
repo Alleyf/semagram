@@ -6,8 +6,8 @@
   ],
   "note": "Pixel gate pass is an engineering threshold, not scientific semantic approval. human_review pending unless recorded in the report.",
   "gate": {
-    "passed": 13,
-    "total": 20
+    "passed": 18,
+    "total": 26
   },
   "types": [
     {
@@ -21,36 +21,36 @@
       "key": "framework",
       "zh": "方法框架",
       "gist": "输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。",
-      "count": 2,
+      "count": 3,
       "passed": 1
     },
     {
       "key": "pipeline",
       "zh": "多阶段流程",
       "gist": "3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。",
-      "count": 5,
-      "passed": 4
+      "count": 6,
+      "passed": 5
     },
     {
       "key": "conceptual",
       "zh": "概念与动机",
       "gist": "左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。",
-      "count": 3,
-      "passed": 2
+      "count": 4,
+      "passed": 3
     },
     {
       "key": "taxonomy",
       "zh": "综述与分类",
       "gist": "树状或矩阵分组，节点等宽、连接线规整，层级清晰。",
-      "count": 4,
-      "passed": 1
+      "count": 5,
+      "passed": 2
     },
     {
       "key": "teaser",
       "zh": "首页 teaser",
       "gist": "挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。",
-      "count": 2,
-      "passed": 1
+      "count": 4,
+      "passed": 3
     }
   ],
   "cases": [
@@ -301,6 +301,47 @@
       "svgBytes": 533519
     },
     {
+      "id": "F03",
+      "type": "framework",
+      "title": "MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models",
+      "venue": "ICLR",
+      "year": 2025,
+      "figure": 1,
+      "paper": "https://openreview.net/forum?id=sSC7ADZhaX",
+      "split": "reserved",
+      "mode": "mixed",
+      "rasterImages": 66,
+      "nodes": 518,
+      "aspect": 1.967,
+      "metrics": {
+        "ssim": 0.8015291094779968,
+        "iou": 0.7736056536273532,
+        "mae": 0.04877832531929016
+      },
+      "gate": false,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/F03.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/F03.webp",
+        "size": [
+          956,
+          486
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/F03.svg",
+        "thumb": "docs/assets/benchmark/F03.webp",
+        "size": [
+          760,
+          386
+        ]
+      },
+      "svgBytes": 1873396
+    },
+    {
       "id": "HD15",
       "type": "pipeline",
       "title": "Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning",
@@ -465,6 +506,47 @@
       "svgBytes": 758841
     },
     {
+      "id": "P03",
+      "type": "pipeline",
+      "title": "Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling",
+      "venue": "NeurIPS",
+      "year": 2025,
+      "figure": 1,
+      "paper": "https://arxiv.org/abs/2510.23605",
+      "split": "reserved",
+      "mode": "mixed",
+      "rasterImages": 33,
+      "nodes": 220,
+      "aspect": 1.868,
+      "metrics": {
+        "ssim": 0.8876828551292419,
+        "iou": 0.9902492529974659,
+        "mae": 0.030727945268154144
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/P03.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/P03.webp",
+        "size": [
+          994,
+          532
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/P03.svg",
+        "thumb": "docs/assets/benchmark/P03.webp",
+        "size": [
+          760,
+          407
+        ]
+      },
+      "svgBytes": 1033295
+    },
+    {
       "id": "P02",
       "type": "pipeline",
       "title": "Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation",
@@ -545,6 +627,47 @@
         ]
       },
       "svgBytes": 86860
+    },
+    {
+      "id": "C02",
+      "type": "conceptual",
+      "title": "DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation",
+      "venue": "ICML",
+      "year": 2024,
+      "figure": 1,
+      "paper": "https://proceedings.mlr.press/v235/zang24a.html",
+      "split": "validation",
+      "mode": "mixed",
+      "rasterImages": 18,
+      "nodes": 948,
+      "aspect": 2.508,
+      "metrics": {
+        "ssim": 0.9321520924568176,
+        "iou": 0.9295236040770901,
+        "mae": 0.022905277088284492
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/C02.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/C02.webp",
+        "size": [
+          1224,
+          488
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/C02.svg",
+        "thumb": "docs/assets/benchmark/C02.webp",
+        "size": [
+          760,
+          303
+        ]
+      },
+      "svgBytes": 4418998
     },
     {
       "id": "HD17",
@@ -668,6 +791,47 @@
         ]
       },
       "svgBytes": 421097
+    },
+    {
+      "id": "T02",
+      "type": "taxonomy",
+      "title": "A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "figure": 1,
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html",
+      "split": "validation",
+      "mode": "mixed",
+      "rasterImages": 112,
+      "nodes": 1890,
+      "aspect": 1.004,
+      "metrics": {
+        "ssim": 0.9155109524726868,
+        "iou": 0.9857879522218093,
+        "mae": 0.023598425090312958
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/T02.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/T02.webp",
+        "size": [
+          962,
+          958
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/T02.svg",
+        "thumb": "docs/assets/benchmark/T02.webp",
+        "size": [
+          760,
+          757
+        ]
+      },
+      "svgBytes": 5144693
     },
     {
       "id": "HD27",
@@ -832,6 +996,88 @@
         ]
       },
       "svgBytes": 105245
+    },
+    {
+      "id": "S03",
+      "type": "teaser",
+      "title": "M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation",
+      "venue": "ICML",
+      "year": 2025,
+      "figure": 1,
+      "paper": "https://proceedings.mlr.press/v267/zhang25bb.html",
+      "split": "reserved",
+      "mode": "mixed",
+      "rasterImages": 8,
+      "nodes": 702,
+      "aspect": 2.033,
+      "metrics": {
+        "ssim": 0.9476630091667175,
+        "iou": 0.9563190653856086,
+        "mae": 0.016157230362296104
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/S03.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/S03.webp",
+        "size": [
+          1185,
+          583
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/S03.svg",
+        "thumb": "docs/assets/benchmark/S03.webp",
+        "size": [
+          760,
+          374
+        ]
+      },
+      "svgBytes": 1794448
+    },
+    {
+      "id": "S02",
+      "type": "teaser",
+      "title": "Task Me Anything",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "figure": 1,
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/237ffa9a473eff1c66d085dba7f813ba-Abstract-Datasets_and_Benchmarks_Track.html",
+      "split": "validation",
+      "mode": "mixed",
+      "rasterImages": 26,
+      "nodes": 486,
+      "aspect": 1.842,
+      "metrics": {
+        "ssim": 0.9230718612670898,
+        "iou": 0.9817994492041666,
+        "mae": 0.02075233682990074
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/S02.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/S02.webp",
+        "size": [
+          912,
+          495
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/S02.svg",
+        "thumb": "docs/assets/benchmark/S02.webp",
+        "size": [
+          760,
+          413
+        ]
+      },
+      "svgBytes": 14101424
     },
     {
       "id": "HD24",

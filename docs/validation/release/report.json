@@ -1,7 +1,7 @@
 {
   "version": "0.0.1",
-  "timestamp_utc": "2026-12-23T14:50:45.848077+00:00",
-  "source_sha256": "4660afac185fbc0d198177211d4b2b9511c5327a80d4120984572caa2fbf3e76",
+  "timestamp_utc": "2026-12-23T16:04:29.377269+00:00",
+  "source_sha256": "c8f6b86a29d64a4f9ed7a680a12c36694c958033faaf7094cb94756143191ba7",
   "manifest_sha256": "acac063eeda355546251154902e00c1f585732fa9e11a2b88bd9969acea3e89a",
   "engineering_checks": [
     {
@@ -48,8 +48,8 @@
     },
     {
       "name": "drawingml_import",
-      "exit_code": 1,
-      "pass": false,
+      "exit_code": 0,
+      "pass": true,
       "log": "drawingml_import.log"
     },
     {
@@ -77,35 +77,35 @@
       "log": "live_originals.log"
     }
   ],
-  "engineering_commands_passed": 9,
+  "engineering_commands_passed": 10,
   "engineering_commands_total": 12,
   "live_browser_status": "passed",
   "public": {
     "selected": 18,
-    "references_locked": 0,
-    "candidates_compiled": 9,
-    "pixel_evaluated": 0,
-    "pixel_pass": 0,
+    "references_locked": 18,
+    "candidates_compiled": 15,
+    "pixel_evaluated": 15,
+    "pixel_pass": 9,
     "human_reviewed": 0,
     "case_blockers": {
-      "A01": "Independent reference pixel gate not passed",
+      "A01": "Human review not bound to exact reference and candidate",
       "A02": "Independent reference pixel gate not passed",
-      "A03": "Independent reference pixel gate not passed",
-      "F01": "Independent reference pixel gate not passed",
+      "A03": "Human review not bound to exact reference and candidate",
+      "F01": "Human review not bound to exact reference and candidate",
       "F02": "Independent reference pixel gate not passed",
       "F03": "Independent reference pixel gate not passed",
-      "P01": "Independent reference pixel gate not passed",
+      "P01": "Human review not bound to exact reference and candidate",
       "P02": "Independent reference pixel gate not passed",
-      "P03": "Independent reference pixel gate not passed",
+      "P03": "Human review not bound to exact reference and candidate",
       "C01": "Independent reference pixel gate not passed",
-      "C02": "Independent reference pixel gate not passed",
+      "C02": "Human review not bound to exact reference and candidate",
       "C03": "Independent reference pixel gate not passed",
       "T01": "Independent reference pixel gate not passed",
-      "T02": "Independent reference pixel gate not passed",
+      "T02": "Human review not bound to exact reference and candidate",
       "T03": "Independent reference pixel gate not passed",
-      "S01": "Independent reference pixel gate not passed",
+      "S01": "Human review not bound to exact reference and candidate",
       "S02": "Independent reference pixel gate not passed",
-      "S03": "Independent reference pixel gate not passed"
+      "S03": "Human review not bound to exact reference and candidate"
     }
   },
   "qualification_capabilities": {
@@ -121,8 +121,7 @@
     "One or more engineering/regression commands failed",
     "Local gallery original loading failed",
     "Original-resolution scientific and visual reviews pending",
-    "Public reference files locked: 0/18",
-    "Public pixel gate passed: 0/18",
+    "Public pixel gate passed: 9/18",
     "Independent human reviews completed: 0/18",
     "Full-resolution original-paper reference qualification not qualified",
     "Legacy DSL and Scene IR migration qualification not qualified",
@@ -135,7 +134,7 @@
   "originals": {
     "reviewed": 0,
     "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-    "manifest_sha256": "940c883a8dbf539ac731937e9affdf2cd0f11b3308bfd5a6c15d71ac43dd5cae",
+    "manifest_sha256": "d86a3e310c8566e589f5f9edc376ffcf3a067b87c76b21c1f69a2fca02e86d69",
     "selected": 48,
     "locked": 48,
     "hd_count": 30,
@@ -148,11 +147,11 @@
       "taxonomy": 5
     },
     "missing_legacy": [],
-    "evaluated": 20,
-    "pixel_pass": 13,
+    "evaluated": 26,
+    "pixel_pass": 18,
     "release_pass": false,
     "hd_evaluated": 11,
     "hd_pixel_pass": 8,
-    "paired_pptx_pass": 13
+    "paired_pptx_pass": 18
   }
 }

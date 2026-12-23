@@ -67,12 +67,15 @@ def convert(file,page=1,vectorize_images=False):
             nonlocal pixels
             fill=child(el,'blipFill');blip=child(fill,'blip');dest=rels[blip.get(REL+'embed')]
             if not dest.startswith('ppt/media/') or len(blip) or child(fill,'stretch') is None:raise ValueError('Unsupported picture effects')
-            with Image.open(io.BytesIO(z.read(dest))) as im:
+            raw=z.read(dest)
+            with Image.open(io.BytesIO(raw)) as im:
                 pixels+=im.width*im.height
                 if pixels>32000000 or im.format not in ('PNG','JPEG'):raise ValueError('Unsupported or oversized raster')
+                source_format=im.format
                 crop=child(fill,'srcRect');a,b,c,d=[int(crop.get(k,0))/100000 if crop is not None else 0 for k in 'ltrb']
                 if min(a,b,c,d)<0 or a+c>=1 or b+d>=1:raise ValueError('Invalid picture crop')
-                im=im.crop((round(a*im.width),round(b*im.height),round((1-c)*im.width),round((1-d)*im.height)))
+                cropped=any((a,b,c,d))
+                if cropped:im=im.crop((round(a*im.width),round(b*im.height),round((1-c)*im.width),round((1-d)*im.height)))
                 if vectorize_images:
                     res=vectorize_image(im,colours=16,tolerance=0.4,min_area=1)
                     if res['stats']['gate'] and res['nodes']:
@@ -81,7 +84,13 @@ def convert(file,page=1,vectorize_images=False):
                             n['id']=f'{uid}_p{k}';kids.append(n);counts[n['type']]=counts.get(n['type'],0)+1
                         return dict(type='group',transform=[w/im.width,0,0,h/im.height,0,0],children=kids)
                     # quality gate failed: keep the original raster picture node instead of losing fidelity
-                buf=io.BytesIO();im.save(buf,'PNG');uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+                # An uncropped picture keeps its source bytes: re-encoding a JPEG as PNG only inflates
+                # the scene, and re-encoding PNG gains nothing. Cropped pictures are re-encoded.
+                if not cropped:
+                    mime='image/jpeg' if source_format=='JPEG' else 'image/png'
+                    uri=f'data:{mime};base64,'+base64.b64encode(raw).decode()
+                else:
+                    buf=io.BytesIO();im.save(buf,'PNG');uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
                 return dict(type='image',href=uri,width=im.width,height=im.height,transform=[w/im.width,0,0,h/im.height,0,0])
         def visit(el,depth=0):
             k=tag(el)
