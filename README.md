@@ -43,9 +43,9 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 ---
 
-## 🎨 Semagram 自绘示例
+## 🎨 自绘示例：统一按图型归类
 
-以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）——引擎用它验证自己的排版能力；页首标识亦不例外：一条带语义标记与控制柄的贝塞尔 `S`，源码 `examples/semagram_logo.sema`，`python scripts/gen_logo.py` 可再生浅色 / 深色两套矢量锁版。
+以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）。这里只保留一条分类轴——**图型**（`architecture` / `framework` / `pipeline` / `conceptual` / `taxonomy` / `teaser`，外加引擎自有的 `stat` 统计图与 `mechanism` 机制微图）：标签描述图的**视觉功能**，不是论文的研究领域，定义与配色经验见[六种图型语法](#-六种图型语法)。页首标识同样自绘：一条带语义标记与控制柄的贝塞尔 `S`，源码 `examples/semagram_logo.sema`，`python scripts/gen_logo.py` 可再生浅色 / 深色两套矢量锁版。
 
 ### 引擎架构原理图
 
@@ -55,40 +55,298 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
   <img src="docs/assets/semagram_architecture.svg" alt="Semagram 语义编译引擎架构原理图：四层编译流水线与验证闭环（由 Semagram 引擎自绘）" width="100%" />
 </p>
 
-### 顶会主图三视角对照
+### 19 例 benchmark 复刻
 
-每组提供「原图复刻 → 机制重构 → 顶会全景」三个视角，构图、视觉隐喻与信息密度各不相同。
+19 例取自公开论文主图，全部由 `.scene.json` 源码编译、按原图尺寸出图，重建命令 `npm run gallery:benchmark`；同一图型内把过了像素门禁的排在前面。分布：`pipeline` 5 · `architecture` 4 · `conceptual` 3 · `taxonomy` 3 · `framework` 2 · `teaser` 2。
+
+<!-- bench-gallery:start -->
+> 左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论直接读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，案例清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
+>
+> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，19 例独立人工复核均为 0 例通过。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
+
+#### architecture · 模型结构（4 例 · 门禁 2/4）
+
+编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD05.webp"><img src="docs/gallery/HD05.webp" width="100%" alt="HD05 参考图：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD05.svg"><img src="docs/assets/benchmark/HD05.webp" width="100%" alt="HD05 复刻：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD05</b> NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models · 纯矢量 · SSIM 0.945 / IoU 0.975 / MAE 0.019 · 168 节点 · <a href="benchmark/candidates/HD05.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/ju24b.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD02.webp"><img src="docs/gallery/HD02.webp" width="100%" alt="HD02 参考图：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD02.svg"><img src="docs/assets/benchmark/HD02.webp" width="100%" alt="HD02 复刻：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD02</b> Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing · 混合（83 张位图） · SSIM 0.929 / IoU 0.819 / MAE 0.031 · 1246 节点 · <a href="benchmark/candidates/HD02.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/152870">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/A01.webp"><img src="docs/gallery/A01.webp" width="100%" alt="A01 参考图：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/A01.svg"><img src="docs/assets/benchmark/A01.webp" width="100%" alt="A01 复刻：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>A01</b> ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis · 混合（15 张位图） · SSIM 0.564 / IoU 0.836 / MAE 0.086 · 378 节点 · <a href="benchmark/candidates/A01.scene.json">源码</a> · <a href="https://aclanthology.org/2023.acl-long.421/">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（9 张位图） · SSIM 0.524 / IoU 0.667 / MAE 0.148 · 361 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
+</table>
+
+#### framework · 方法框架（2 例 · 门禁 1/2）
+
+输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD08.webp"><img src="docs/gallery/HD08.webp" width="100%" alt="HD08 参考图：ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates"></a><br><sub>参考 · ICLR 2027 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD08.svg"><img src="docs/assets/benchmark/HD08.webp" width="100%" alt="HD08 复刻：ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD08</b> ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates · 混合（37 张位图） · SSIM 0.851 / IoU 0.842 / MAE 0.054 · 570 节点 · <a href="benchmark/candidates/HD08.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.29148">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 纯矢量 · SSIM 0.471 / IoU 0.891 / MAE 0.131 · 162 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+#### pipeline · 多阶段流程（5 例 · 门禁 4/5）
+
+3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD15.webp"><img src="docs/gallery/HD15.webp" width="100%" alt="HD15 参考图：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>参考 · ACL 2024 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD15.svg"><img src="docs/assets/benchmark/HD15.webp" width="100%" alt="HD15 复刻：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD15</b> Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning · 混合（3 张位图） · SSIM 0.967 / IoU 0.807 / MAE 0.012 · 98 节点 · <a href="benchmark/candidates/HD15.scene.json">源码</a> · <a href="https://aclanthology.org/2024.findings-acl.41/">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD13.webp"><img src="docs/gallery/HD13.webp" width="100%" alt="HD13 参考图：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD13.svg"><img src="docs/assets/benchmark/HD13.webp" width="100%" alt="HD13 复刻：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD13</b> SkillFM: Generating Skills for LLM Agents via Latent Flow Matching · 混合（2 张位图） · SSIM 0.958 / IoU 0.861 / MAE 0.009 · 22 节点 · <a href="benchmark/candidates/HD13.scene.json">源码</a> · <a href="https://openreview.net/forum?id=spFrOKHwhv">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD12.webp"><img src="docs/gallery/HD12.webp" width="100%" alt="HD12 参考图：Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation"></a><br><sub>参考 · NeurIPS 2026 · Fig. 4</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD12.svg"><img src="docs/assets/benchmark/HD12.webp" width="100%" alt="HD12 复刻：Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD12</b> Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation · 混合（9 张位图） · SSIM 0.938 / IoU 0.971 / MAE 0.016 · 414 节点 · <a href="benchmark/candidates/HD12.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/151199">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/P01.webp"><img src="docs/gallery/P01.webp" width="100%" alt="P01 参考图：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/P01.svg"><img src="docs/assets/benchmark/P01.webp" width="100%" alt="P01 复刻：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>P01</b> DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model · 混合（8 张位图） · SSIM 0.908 / IoU 0.931 / MAE 0.024 · 1390 节点 · <a href="benchmark/candidates/P01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/P02.webp"><img src="docs/gallery/P02.webp" width="100%" alt="P02 参考图：Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation"></a><br><sub>参考 · ACL 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/P02.svg"><img src="docs/assets/benchmark/P02.webp" width="100%" alt="P02 复刻：Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>P02</b> Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation · 混合（2 张位图） · SSIM 0.880 / IoU 0.904 / MAE 0.022 · 1648 节点 · <a href="benchmark/candidates/P02.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1765/">论文</a></sub></td></tr>
+</table>
+
+#### conceptual · 概念与动机（3 例 · 门禁 2/3）
+
+左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD16.webp"><img src="docs/gallery/HD16.webp" width="100%" alt="HD16 参考图：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>参考 · ICML 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · SSIM 0.955 / IoU 0.959 / MAE 0.014 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD17.webp"><img src="docs/gallery/HD17.webp" width="100%" alt="HD17 参考图：DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD17.svg"><img src="docs/assets/benchmark/HD17.webp" width="100%" alt="HD17 复刻：DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD17</b> DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction · 混合（8 张位图） · SSIM 0.862 / IoU 0.838 / MAE 0.038 · 646 节点 · <a href="benchmark/candidates/HD17.scene.json">源码</a> · <a href="https://openreview.net/forum?id=Y50NtC74B8">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/C01.webp"><img src="docs/gallery/C01.webp" width="100%" alt="C01 参考图：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>参考 · ACL 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/C01.svg"><img src="docs/assets/benchmark/C01.webp" width="100%" alt="C01 复刻：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>C01</b> ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code · 混合（14 张位图） · SSIM 0.488 / IoU 0.427 / MAE 0.094 · 480 节点 · <a href="benchmark/candidates/C01.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1365/">论文</a></sub></td></tr>
+</table>
+
+#### taxonomy · 综述与分类（3 例 · 门禁 1/3）
+
+树状或矩阵分组，节点等宽、连接线规整，层级清晰。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD28.webp"><img src="docs/gallery/HD28.webp" width="100%" alt="HD28 参考图：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>参考 · AAAI 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD28.svg"><img src="docs/assets/benchmark/HD28.webp" width="100%" alt="HD28 复刻：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD28</b> Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation · 混合（19 张位图） · SSIM 0.935 / IoU 0.805 / MAE 0.021 · 434 节点 · <a href="benchmark/candidates/HD28.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.00801">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD27.webp"><img src="docs/gallery/HD27.webp" width="100%" alt="HD27 参考图：BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering"></a><br><sub>参考 · ICLR 2027 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD27.svg"><img src="docs/assets/benchmark/HD27.webp" width="100%" alt="HD27 复刻：BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD27</b> BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering · 混合（29 张位图） · SSIM 0.862 / IoU 0.757 / MAE 0.040 · 916 节点 · <a href="benchmark/candidates/HD27.scene.json">源码</a> · <a href="https://openreview.net/forum?id=8UJQWVJK2w">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/T03.webp"><img src="docs/gallery/T03.webp" width="100%" alt="T03 参考图：CRAB: Cross-environment Agent Benchmark for Multimodal Language Model Agents"></a><br><sub>参考 · ACL 2025 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/T03.svg"><img src="docs/assets/benchmark/T03.webp" width="100%" alt="T03 复刻：CRAB: Cross-environment Agent Benchmark for Multimodal Language Model Agents"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>T03</b> CRAB: Cross-environment Agent Benchmark for Multimodal Language Model Agents · 混合（10 张位图） · SSIM 0.481 / IoU 0.892 / MAE 0.098 · 230 节点 · <a href="benchmark/candidates/T03.scene.json">源码</a> · <a href="https://aclanthology.org/2025.findings-acl.1113/">论文</a></sub></td></tr>
+</table>
+
+#### teaser · 首页 teaser（2 例 · 门禁 0/2）
+
+挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD24.webp"><img src="docs/gallery/HD24.webp" width="100%" alt="HD24 参考图：Efficient Numeracy in Language Models through Single-Token Number Encodings"></a><br><sub>参考 · ICML 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD24.svg"><img src="docs/assets/benchmark/HD24.webp" width="100%" alt="HD24 复刻：Efficient Numeracy in Language Models through Single-Token Number Encodings"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD24</b> Efficient Numeracy in Language Models through Single-Token Number Encodings · 混合（13 张位图） · SSIM 0.895 / IoU 0.736 / MAE 0.036 · 132 节点 · <a href="benchmark/candidates/HD24.scene.json">源码</a> · <a href="https://openreview.net/forum?id=Bh4Ubk80M8">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.521 / IoU 0.417 / MAE 0.153 · 45 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a></sub></td></tr>
+</table>
+
+<!-- bench-gallery:end -->
+
+### 自绘原创示例
+
+12 张无参考图约束的原创图，用来验证自动排版、图元组合与数据图能力；每张标注所属图型与源码。
+
+#### architecture · 模型结构
+
+通用深度学习模块与注意力分支。
+
+<p align="center">
+  <a href="docs/assets/showcase/transformer.svg"><img src="docs/assets/showcase/transformer.svg" width="96%" alt="Multi-Head Transformer" /></a>
+</p>
+<p align="center"><sub><b>Multi-Head Transformer</b> · 通用深度学习模块、标签避障与注意力分支 · <code>examples/transformer_v5.sema</code></sub></p>
+
+#### framework · 方法框架
+
+输入 → 核心方法 → 输出的分区卡片，可复刻画布级框架。
+
+<p align="center">
+  <a href="docs/assets/showcase/mer_tkgr.svg"><img src="docs/assets/showcase/mer_tkgr.svg" width="92%" alt="MER-TKGR" /></a>
+</p>
+<p align="center"><sub><b>MER-TKGR</b> · 多分区耦合架构，<code>slab</code> / <code>vec</code> / <code>math</code> 精细组合 · <code>examples/mer_tkgr.sema</code></sub></p>
+
+<p align="center">
+  <a href="docs/assets/showcase/fame.svg"><img src="docs/assets/showcase/fame.svg" width="96%" alt="四面板训练框架" /></a>
+</p>
+<p align="center"><sub><b>四面板训练框架</b> · path 正交路由 + 公式下标 + 虚线分区，PPTX 267 个原生形状 · <code>examples/fame_training_framework.sema</code></sub></p>
+
+<p align="center">
+  <img src="docs/assets/showcase/trustllm.webp" width="88%" alt="TrustLLM" />
+</p>
+<p align="center"><sub><b>TrustLLM</b> · 矢量拓扑 + 位图贴纸的混合场景精确复刻 · <code>examples/trustllm_exact_replica.sema</code></sub></p>
+
+#### conceptual · 概念与动机
+
+左右对比或「问题—方法—效果」三段。
+
+<p align="center">
+  <a href="docs/assets/showcase/tsne_case.svg"><img src="docs/assets/showcase/tsne_case.svg" width="96%" alt="新兴实体案例图" /></a>
+</p>
+<p align="center"><sub><b>新兴实体案例图</b> · 按论文截图复刻：密集散点 + A/B/C 标注 + 迁移模式虚线区 · <code>examples/tsne_case_reference_replica.sema</code></sub></p>
+
+#### taxonomy · 综述与分类
+
+树状或矩阵分组，节点等宽。
+
+<p align="center">
+  <a href="docs/assets/showcase/macro_tkg.svg"><img src="docs/assets/showcase/macro_tkg.svg" width="96%" alt="时序图谱快照矩阵" /></a>
+</p>
+<p align="center"><sub><b>时序图谱快照矩阵</b> · <code>def</code> / <code>use</code> 宏定义与批量复用 · <code>examples/macro_tkg.sema</code></sub></p>
+
+#### stat · 统计图
+
+<code>curve</code> / <code>bars</code> / <code>heatmap</code> / <code>radar</code> / <code>boxplot</code> 的原生矢量数据图。
+
+<p align="center">
+  <a href="docs/assets/showcase/nature_plot.svg"><img src="docs/assets/showcase/nature_plot.svg" width="92%" alt="Nature 统计组合图" /></a>
+</p>
+<p align="center"><sub><b>Nature 统计组合图</b> · <code>curve</code> / <code>bars</code> / <code>heatmap</code> 多子图编排 · <code>examples/nature_plot.sema</code></sub></p>
+
+<p align="center">
+  <a href="docs/assets/showcase/dag_boxplot.svg"><img src="docs/assets/showcase/dag_boxplot.svg" width="92%" alt="DAG + 箱线图" /></a>
+</p>
+<p align="center"><sub><b>DAG + 箱线图</b> · <code>dag</code> 自动分层布局 + <code>boxplot</code> 统计分布 · <code>examples/dag_boxplot_demo.sema</code></sub></p>
+
+<p align="center">
+  <a href="docs/assets/showcase/autolayout.svg"><img src="docs/assets/showcase/autolayout.svg" width="92%" alt="自动排版与能力雷达" /></a>
+</p>
+<p align="center"><sub><b>自动排版与能力雷达</b> · <code>row</code> / <code>col</code> 容器、<code>radar</code> 雷达图与工程图标 · <code>examples/autolayout_demo.sema</code></sub></p>
+
+#### mechanism · 机制微图
+
+<code>bin/mechanism.mjs</code> 把机制 spec 编译成微图序列（tokens / tensor / heatmap / bars / chain / layers / db …），用于只有方法、没有版式参考的场景。
+
+<p align="center">
+  <a href="docs/assets/showcase/wkm_mechanism.svg"><img src="docs/assets/showcase/wkm_mechanism.svg" width="90%" alt="PDF + 给定参考图" /></a>
+</p>
+<p align="center"><sub><b>PDF + 给定参考图</b> · 机制级配图（19 微图 / 10 类型，1280×552） · <code>examples/wkm_mechanism.spec.json</code></sub></p>
+
+<p align="center">
+  <a href="docs/assets/showcase/dual_memory.svg"><img src="docs/assets/showcase/dual_memory.svg" width="90%" alt="idea 无参考" /></a>
+</p>
+<p align="center"><sub><b>idea 无参考</b> · <code>refpick</code> 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） · <code>examples/dual_memory_agent.spec.json</code></sub></p>
+
+<p align="center">
+  <a href="docs/assets/showcase/hybrid_ultra.svg"><img src="docs/assets/showcase/hybrid_ultra.webp" width="88%" alt="矢量 + AI 贴纸混排" /></a>
+</p>
+<p align="center"><sub><b>矢量 + AI 贴纸混排</b> · <code>asset</code> 内联 Base64、<code>box3d</code> 三维挤出、<code>f_soft</code> 学术投影滤镜 · <code>examples/hybrid_ultra_showcase.sema</code></sub></p>
+
+### 同一张图的三档细节
+
+难度维度与图型正交，单独折叠：同一研究给出「原图复刻 → 机制重构 → 顶会全景」三档细节，构图、视觉隐喻与信息密度各不相同。
+
+<details>
+<summary><b>TransFIR / AdaTKG / INSPIRE / zrLLM</b> · 4 组 × 3 档（12 图）</summary>
 
 | 组别 | ① 原图复刻 | ② 机制重构放大版 | ③ 顶会全景出版版 |
 | :---: | :---: | :---: | :---: |
-| **TransFIR** | <img src="docs/assets/transfir_original.svg" alt="TransFIR 原图复刻" width="100%" /> | <img src="docs/assets/transfir_mech.svg" alt="TransFIR 机制重构版" width="100%" /> | <img src="docs/assets/transfir_ultra.svg" alt="TransFIR 顶会全景版" width="100%" /> |
-| **AdaTKG** | <img src="docs/assets/adatkg_original.svg" alt="AdaTKG 原图复刻" width="100%" /> | <img src="docs/assets/adatkg_mech.svg" alt="AdaTKG 机制重构版" width="100%" /> | <img src="docs/assets/adatkg_ultra.svg" alt="AdaTKG 顶会全景版" width="100%" /> |
-| **INSPIRE** | <img src="docs/assets/inspire_original.svg" alt="INSPIRE 原图复刻" width="100%" /> | <img src="docs/assets/inspire_mech.svg" alt="INSPIRE 机制重构版" width="100%" /> | <img src="docs/assets/inspire_ultra.svg" alt="INSPIRE 顶会全景版" width="100%" /> |
-| **zrLLM** | <img src="docs/assets/zrllm_original.svg" alt="zrLLM 原图复刻" width="100%" /> | <img src="docs/assets/zrllm_mech.svg" alt="zrLLM 机制重构版" width="100%" /> | <img src="docs/assets/zrllm_ultra.svg" alt="zrLLM 顶会全景版" width="100%" /> |
+| **TransFIR** | <img src="docs/assets/detail-levels/transfir_original.svg" alt="TransFIR 原图复刻" width="100%" /> | <img src="docs/assets/detail-levels/transfir_mech.svg" alt="TransFIR 机制重构版" width="100%" /> | <img src="docs/assets/detail-levels/transfir_ultra.svg" alt="TransFIR 顶会全景版" width="100%" /> |
+| **AdaTKG** | <img src="docs/assets/detail-levels/adatkg_original.svg" alt="AdaTKG 原图复刻" width="100%" /> | <img src="docs/assets/detail-levels/adatkg_mech.svg" alt="AdaTKG 机制重构版" width="100%" /> | <img src="docs/assets/detail-levels/adatkg_ultra.svg" alt="AdaTKG 顶会全景版" width="100%" /> |
+| **INSPIRE** | <img src="docs/assets/detail-levels/inspire_original.svg" alt="INSPIRE 原图复刻" width="100%" /> | <img src="docs/assets/detail-levels/inspire_mech.svg" alt="INSPIRE 机制重构版" width="100%" /> | <img src="docs/assets/detail-levels/inspire_ultra.svg" alt="INSPIRE 顶会全景版" width="100%" /> |
+| **zrLLM** | <img src="docs/assets/detail-levels/zrllm_original.svg" alt="zrLLM 原图复刻" width="100%" /> | <img src="docs/assets/detail-levels/zrllm_mech.svg" alt="zrLLM 机制重构版" width="100%" /> | <img src="docs/assets/detail-levels/zrllm_ultra.svg" alt="zrLLM 顶会全景版" width="100%" /> |
 
-### 其他示例
+</details>
 
-| 主题 | 配图 | 展示能力 |
-| :--- | :---: | :--- |
-| MER-TKGR | <img src="docs/assets/mer_tkgr_showcase.svg" alt="MER-TKGR 架构示例" width="100%" /> | 多分区耦合架构、`slab` / `vec` / `math` 精细组合 |
-| DAG + 箱线图 | <img src="docs/assets/dag_boxplot_showcase.svg" alt="DAG 与箱线图组合" width="100%" /> | `dag` 自动分层布局 + `boxplot` 统计分布 |
-| 自动排版 | <img src="docs/assets/autolayout_showcase.svg" alt="自动排版与能力雷达" width="100%" /> | `row` / `col` 容器、`radar` 雷达图与工程图标 |
-| Nature 统计图 | <img src="docs/assets/nature_plot_showcase.svg" alt="Nature 风格统计组合图" width="100%" /> | `curve` / `bars` / `heatmap` 多子图编排 |
-| 宏与复用 | <img src="docs/assets/macro_tkg_showcase.svg" alt="时序图谱快照矩阵" width="100%" /> | `def` / `use` 宏定义与批量复用 |
-| Transformer | <img src="docs/assets/transformer_showcase.svg" alt="Multi-Head Transformer 架构" width="100%" /> | 通用深度学习模块与标签避障验证 |
-| 矢量 + AI 贴纸混排 | <img src="docs/assets/hybrid_ultra_showcase.svg" alt="矢量与 AI 贴纸混排示范" width="100%" /> | `asset` 内联 Base64、`box3d` 三维挤出、`f_soft` 学术投影滤镜 |
-
-### 按参考图逐像素重建
-
-| 示例 | 说明 |
-| :--- | :--- |
-| `examples/fame_training_framework.sema` | 四面板训练框架复刻（纯矢量 path 正交路由 + 公式下标 + 虚线分区），PPTX 267 个原生形状 |
-| `examples/tsne_case_reference_replica.sema` | 按论文截图复刻新兴实体案例图（密集散点 + A/B/C 标注 + 迁移模式虚线区） |
-| `examples/trustllm_exact_replica.sema` | TrustLLM 精确复刻（含位图贴纸的混合场景） |
-| `examples/zrllm_reference_reconstruction.scene.json` | zrLLM 纯矢量参考重建（198 个展开节点、0 张栅格图） |
-| `examples/wkm_agent_planning.sema` | 旧版 PDF → 参考设计新图（纯文本框，`detail-audit FAIL` 反例） |
-| `examples/wkm_mechanism.spec.json` → `wkm_mechanism.sema` | **PDF + 给定参考图** → 机制级配图（19 微图 / 10 类型：tokens·tensor·heatmap·bars·chain·layers·db·graph·merge·formula，1280×552） |
-| `examples/dual_memory_agent.spec.json` → `dual_memory_agent.sema` | **idea 无参考** → `refpick` 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） |
+> `examples/zrllm_reference_reconstruction.scene.json`（198 节点纯矢量重建）与 `examples/wkm_agent_planning.sema`（纯文本框反例，`detail-audit` 判 FAIL）保留在仓库与验证报告里，不入画廊。
 
 
 
@@ -98,12 +356,12 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 | 章节 | 内容 |
 | :--- | :--- |
-| [🎨 先看效果 · 自绘示例](#-semagram-自绘示例) | 引擎自绘的架构原理图、顶会主图、机制重构与逐像素重建 |
+| [🎨 自绘示例：按图型](#-自绘示例统一按图型归类) | 架构原理图、19 例 benchmark 复刻、12 张原创图、三档细节 |
 | [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径 |
 | [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
 | [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |
 | [🔀 双路径能力对照](#-双路径能力对照) | Scene JSON v1 vs 旧版 DSL |
-| [🖼️ 顶会主图参考画廊](#️-顶会主图参考画廊) | 45 张按会议与图型组织的参考图 |
+| [🖼️ 顶会参考图库](#️-顶会参考图库按会议) | 45 张参考图，按会议浏览（与复刻示例的图型轴区分） |
 | [📐 六种图型语法](#-六种图型语法) | 版式骨架与配色语义 |
 | [🧰 图元与能力清单](#-图元与能力清单) | 34 种 DSL 图元、11 种 Scene 节点、Lint 规则 |
 | [🤖 AI 入口：semagram-figure Skill](#-ai-入口semagram-figure-skill) | 量图 / 检视 / 复核 / 审计 / 参考设计 |
@@ -176,6 +434,7 @@ node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 | `npm run verify:pptx` | 原生 OOXML PPTX 结构与零位图校验 |
 | `npm run verify:formats` | 同源跨格式一致性校验 |
 | `npm run audit:gallery` | 全示例 × 4 粒度画廊审计 |
+| `npm run gallery:benchmark` | 渲染 19 例复刻图（SVG + WebP）并按图型重写 README 画廊块 |
 | `npm run gallery:originals` | 下载并锁定公开图集原图 |
 | `npm run benchmark:originals` | 按原图宽度渲染并生成像素门禁报告 |
 | `npm run benchmark` | 旧版公开基准（仅供历史对照） |
@@ -259,7 +518,9 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 
 ---
 
-## 🖼️ 顶会主图参考画廊
+## 🖼️ 顶会参考图库（按会议）
+
+这一节是**参考图库**，浏览轴是来源会议；上文[19 例 benchmark 复刻](#19-例-benchmark-复刻)的浏览轴是图型，两者不是同一套分类，勿混读。
 
 随包 **45 张**来自 NeurIPS / ICML / ICLR / ACL / AAAI / CVPR 的论文主图缩略图（`docs/gallery/`），用于**版式、配色与信息层级的参考设计**。
 
@@ -377,6 +638,8 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 | `taxonomy` | 综述、基准、分类 | 树状 / 矩阵分组，层级清晰、节点等宽、连接线规整 | T02, T03, HD26–HD30 |
 
 **配色经验**：主色 2–3 个（如蓝=视觉/输入、橙/黄=方法模块、绿=正确/成功、红=失败/错误、紫=记忆/反馈），同一语义全图一致；面板底色低饱和（如 `#fffed8` / `#d5ecfe`），描边深色细线，正文 Arial / 宋体。
+
+这六类既是参考图库的标签，也是[19 例 benchmark 复刻](#19-例-benchmark-复刻)与[自绘原创示例](#-自绘示例统一按图型归类)的唯一分组轴；引擎另有两类不来自会议版式的图型：`stat`（数据统计图）与 `mechanism`（机制微图）。
 
 ---
 
@@ -503,11 +766,15 @@ semagram/
 │   │   └── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
 │   └── templates/           # 两个工作台的界面壳
 ├── bin/                     # 五个 CLI 入口：semagram / scene / design / patch / mechanism
-├── scripts/                 # 26 个 Python 校验与导入脚本 + 5 个 Node 脚本
+├── scripts/                 # 30 个 Python 校验与导入脚本 + 11 个 Node 脚本
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
 ├── tests/                   # 5 个回归测试文件（含 fixtures）
 ├── docs/
-│   ├── assets/              # README 与文档配图（SVG，引擎自绘）
+│   ├── assets/
+│   │   ├── benchmark/       # 19 例复刻：全尺寸 SVG + README 用 WebP + index.json
+│   │   ├── showcase/        # 12 张自绘原创示例
+│   │   ├── detail-levels/   # 4 组 × 3 档细节（original / mech / ultra）
+│   │   └── archive/         # 不再引用的主题变体（dark / nature / neurips 等）
 │   ├── gallery/             # 45 张顶会主图参考缩略图 + index.json
 │   ├── validation/          # 各阶段实测报告（report.json / 日志 / 对比图）
 │   ├── DSL_SPEC.md          # DSL 语法速查

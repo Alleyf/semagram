@@ -25,6 +25,7 @@
     "test:tooling": "node tests/tooling_tests.mjs",
     "verify:pptx": "node scripts/runtime.mjs verify_pptx.py",
     "audit:gallery": "node scripts/audit_gallery.mjs",
+    "gallery:benchmark": "node scripts/gallery_build.mjs --readme --page",
     "benchmark": "node scripts/runtime.mjs benchmark.py",
     "verify:formats": "node scripts/runtime.mjs verify_formats.py",
     "studio": "node scripts/runtime.mjs studio_server.py",
