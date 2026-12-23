@@ -4,6 +4,8 @@
 // stacking labelled rectangles. Output is plain DSL, so the normal engine exports SVG/PNG/PPTX
 // (native OMML math, Arial/Times + SimSun) without extra runtime dependencies.
 
+import { readableOn, readablePair } from './contrast.mjs';
+
 const TONES = {
   blue:   { fill: "#eff6ff", line: "#2563eb", deep: "#1e3a8a", tint: "#dbeafe", mid: "#93c5fd" },
   yellow: { fill: "#fffbeb", line: "#d97706", deep: "#92400e", tint: "#fde68a", mid: "#fbbf24" },
@@ -142,9 +144,9 @@ function renderTokens(b, x, y, w, T) {
       const IT = it.tone ? TONES[it.tone] : null;
       const fill = it.fill || (IT ? IT.tint : mix(T.fill, "#ffffff", 0.4));
       const stroke = it.stroke || (IT ? IT.line : T.line);
-      const color = it.color || INK;
+      const color = readableOn(fill, it.color || INK).color;
       lines.push(line.rect(cx, cy, widths[idx], ch, { fill, stroke, sw: 1.0, rx: 5, label: it.text, ls: fs, lc: color, weight: "bold", font: "sans" }));
-      if (k < row.length - 1 && sep) lines.push(line.text(cx + widths[idx] + sepW / 2, cy + ch / 2 + 3.2, sep, { size: fs + 1, color: MUTED, align: "middle", weight: "bold" }));
+      if (k < row.length - 1 && sep) lines.push(line.text(cx + widths[idx] + sepW / 2, cy + ch / 2 + 3.2, sep, { size: fs + 1, color: T.muted, align: "middle", weight: "bold" }));
       cx += widths[idx] + (k < row.length - 1 ? sepW : 0);
     });
   });
@@ -166,9 +168,9 @@ function renderTensor(b, x, y, w, T) {
   for (let r = 1; r < rows; r++) lines.push(line.path(`M ${r1(x)} ${r1(fy + (bh * r) / rows)} L ${r1(x + bw)} ${r1(fy + (bh * r) / rows)}`, { stroke: edge, sw: 0.55 }));
   for (let c = 1; c < cols; c++) lines.push(line.path(`M ${r1(x + (bw * c) / cols)} ${r1(fy)} L ${r1(x + (bw * c) / cols)} ${r1(fy + bh)}`, { stroke: edge, sw: 0.55 }));
   const tx = x + stackW + 10, ty = y + stackH / 2 + 3;
-  if (b.math) lines.push(line.math(tx, ty, b.math, { size: num(b.mathSize, 9.4), color: T.deep }));
-  else if (b.shape) lines.push(line.text(tx, ty, b.shape, { size: num(b.shapeSize, 9.0), color: T.deep, font: "serif" }));
-  else if (b.caption) lines.push(line.text(tx, ty, b.caption, { size: 8.2, color: MUTED }));
+  if (b.math) lines.push(line.math(tx, ty, b.math, { size: num(b.mathSize, 9.4), color: readableOn(T.fill, T.deep).color }));
+  else if (b.shape) lines.push(line.text(tx, ty, b.shape, { size: num(b.shapeSize, 9.0), color: readableOn(T.fill, T.deep).color, font: "serif" }));
+  else if (b.caption) lines.push(line.text(tx, ty, b.caption, { size: 8.2, color: T.muted }));
   return { h: stackH, lines };
 }
 
@@ -214,14 +216,14 @@ function renderHeatmap(b, x, y, w, T) {
       if (Array.isArray(b.highlight) && b.highlight.some((h) => h[0] === r && h[1] === c)) {
         lines.push(line.rect(cx - 0.5, cy - 0.5, cellW + 1, cellH + 1, { fill: "none", stroke: "#f59e0b", sw: 1.5, rx: 2 }));
       }
-      if (b.showValues) lines.push(line.text(cx + cellW / 2, cy + cellH / 2 + 2.3, fmt(vals[r][c]), { size: 6.0, color: vals[r][c] > 0.55 ? "#ffffff" : "#334155", align: "middle" }));
+      if (b.showValues) { const cf = ramp(stops, vals[r][c]); lines.push(line.text(cx + cellW / 2, cy + cellH / 2 + 2.3, fmt(vals[r][c]), { size: 6.0, color: readableOn(cf, vals[r][c] > 0.55 ? "#ffffff" : "#334155").color, align: "middle" })); }
     }
-    if (rowLabels[r] !== undefined) lines.push(line.text(x + labelW - 4, y + r * cellH + cellH / 2 + 2.6, String(rowLabels[r]), { size: 7.2, color: MUTED, align: "end" }));
+    if (rowLabels[r] !== undefined) lines.push(line.text(x + labelW - 4, y + r * cellH + cellH / 2 + 2.6, String(rowLabels[r]), { size: 7.2, color: T.muted, align: "end" }));
   }
   const gridH = rows * cellH;
   if (colLabels.length) {
     colLabels.slice(0, cols).forEach((lb, c) => {
-      lines.push(line.text(x + labelW + c * cellW + cellW / 2, y + gridH + 10, String(lb), { size: 7.0, color: MUTED, align: "middle" }));
+      lines.push(line.text(x + labelW + c * cellW + cellW / 2, y + gridH + 10, String(lb), { size: 7.0, color: T.muted, align: "middle" }));
     });
   }
   if (scaleW) {
@@ -230,8 +232,8 @@ function renderHeatmap(b, x, y, w, T) {
       const t = 1 - i / (segs - 1);
       lines.push(line.rect(sx, y + i * segH, 6, segH + 0.4, { fill: ramp(stops, t), stroke: "none", sw: 0, rx: 1 }));
     }
-    lines.push(line.text(sx - 3, y + 5, b.scaleMax || "1", { size: 6.4, color: MUTED, align: "end" }));
-    lines.push(line.text(sx - 3, y + gridH, b.scaleMin || "0", { size: 6.4, color: MUTED, align: "end" }));
+    lines.push(line.text(sx - 3, y + 5, b.scaleMax || "1", { size: 6.4, color: T.muted, align: "end" }));
+    lines.push(line.text(sx - 3, y + gridH, b.scaleMin || "0", { size: 6.4, color: T.muted, align: "end" }));
   }
   return { h: gridH + (colLabels.length ? 12 : 0), lines };
 }
@@ -252,8 +254,8 @@ function renderBars(b, x, y, w, T) {
     lines.push(line.path(`M ${r1(plotX)} ${r1(gy)} L ${r1(plotX + plotW)} ${r1(gy)}`, { stroke: GRID, sw: 0.7, dash: "3,3" }));
   }
   lines.push(line.path(`M ${r1(plotX)} ${r1(plotY)} L ${r1(plotX)} ${r1(baseline)} L ${r1(plotX + plotW)} ${r1(baseline)}`, { stroke: "#475569", sw: 1.0 }));
-  lines.push(line.text(plotX - 4, plotY + 6, b.maxLabel || (maxRaw <= 1 ? "1" : fmt(Math.round(maxRaw))), { size: 6.4, color: MUTED, align: "end" }));
-  lines.push(line.text(plotX - 4, baseline, "0", { size: 6.4, color: MUTED, align: "end" }));
+  lines.push(line.text(plotX - 4, plotY + 6, b.maxLabel || (maxRaw <= 1 ? "1" : fmt(Math.round(maxRaw))), { size: 6.4, color: T.muted, align: "end" }));
+  lines.push(line.text(plotX - 4, baseline, "0", { size: 6.4, color: T.muted, align: "end" }));
   const n = Math.max(1, cats.length), slot = plotW / n, inner = slot * 0.68;
   const bw = clamp((inner - (series.length - 1) * 2) / series.length, 5, 18);
   const usedW = series.length * bw + (series.length - 1) * 2;
@@ -309,8 +311,8 @@ function renderCurve(b, x, y, w, T) {
     lines.push(line.path(`M ${r1(plotX)} ${r1(gy)} L ${r1(plotX + plotW)} ${r1(gy)}`, { stroke: GRID, sw: 0.7, dash: "3,3" }));
   }
   lines.push(line.path(`M ${r1(plotX)} ${r1(plotY)} L ${r1(plotX)} ${r1(baseline)} L ${r1(plotX + plotW)} ${r1(baseline)}`, { stroke: "#475569", sw: 1.0 }));
-  lines.push(line.text(plotX - 4, plotY + 6, b.yMaxLabel || (maxV <= 1 ? "1" : fmt(Math.round(maxV))), { size: 6.4, color: MUTED, align: "end" }));
-  lines.push(line.text(plotX - 4, baseline, b.yMinLabel || "0", { size: 6.4, color: MUTED, align: "end" }));
+  lines.push(line.text(plotX - 4, plotY + 6, b.yMaxLabel || (maxV <= 1 ? "1" : fmt(Math.round(maxV))), { size: 6.4, color: T.muted, align: "end" }));
+  lines.push(line.text(plotX - 4, baseline, b.yMinLabel || "0", { size: 6.4, color: T.muted, align: "end" }));
   const xLabels = b.xLabels || [];
   const nPts = Math.max(...series.map((s) => s.values.length));
   series.forEach((s) => {
@@ -328,13 +330,13 @@ function renderCurve(b, x, y, w, T) {
   });
   if (xLabels.length) {
     const picks = xLabels.length <= 3 ? xLabels.map((lb, i) => ({ lb, t: xLabels.length === 1 ? 0.5 : i / (xLabels.length - 1) })) : xLabels.map((lb, i) => ({ lb, t: i / (xLabels.length - 1) }));
-    picks.forEach(({ lb, t }) => lines.push(line.text(plotX + t * plotW, baseline + 10.5, lb, { size: 6.8, color: MUTED, align: t < 0.1 ? "start" : t > 0.9 ? "end" : "middle" })));
+    picks.forEach(({ lb, t }) => lines.push(line.text(plotX + t * plotW, baseline + 10.5, lb, { size: 6.8, color: T.muted, align: t < 0.1 ? "start" : t > 0.9 ? "end" : "middle" })));
   }
   if (b.marker && series[b.marker.series ?? 0]) {
     const s = series[b.marker.series ?? 0], i = clamp(Math.round(num(b.marker.index, s.values.length - 1)), 0, s.values.length - 1);
     const mx = plotX + (i / Math.max(1, nPts - 1)) * plotW, my = baseline - ((clamp(s.values[i], minV, maxV) - minV) / span) * plotH;
     lines.push(line.circle(mx, my, 3.1, { fill: s.color, stroke: "#ffffff", sw: 1.0 }));
-    if (b.marker.label) lines.push(line.text(clamp(mx, plotX + 20, plotX + plotW - 20), my - 6, b.marker.label, { size: 7.2, color: s.color, align: "middle", weight: "bold" }));
+    if (b.marker.label) { const lb = readableOn(s.area !== false ? mix(s.color, "#ffffff", 0.84) : T.fill, s.color).color; lines.push(line.text(clamp(mx, plotX + 20, plotX + plotW - 20), my - 6, b.marker.label, { size: 7.2, color: lb, align: "middle", weight: "bold" })); }
   }
   if (hasLegend) {
     let lx = x + 2;
@@ -361,11 +363,12 @@ function renderChain(b, x, y, w, T) {
     lines.push(line.rect(ix, y, iw, h, { fill: IT.fill, stroke: IT.line, sw: 1.1, rx: 6 }));
     if (it.icon) lines.push(line.icon(it.icon, ix + 12, y + h / 2, 14, IT.deep));
     const tx = it.icon ? ix + 22 + (iw - 26) / 2 : ix + iw / 2;
+    const ink = readableOn(IT.fill, INK).color, sub = readableOn(IT.fill, MUTED).color;
     if (it.sub) {
-      lines.push(line.text(tx, y + h / 2 - 1.5, it.label, { size: fs, color: INK, align: "middle", weight: "bold" }));
-      lines.push(line.text(tx, y + h / 2 + 9.5, it.sub, { size: 6.8, color: MUTED, align: "middle" }));
+      lines.push(line.text(tx, y + h / 2 - 1.5, it.label, { size: fs, color: ink, align: "middle", weight: "bold" }));
+      lines.push(line.text(tx, y + h / 2 + 9.5, it.sub, { size: 6.8, color: sub, align: "middle" }));
     } else {
-      lines.push(line.text(tx, y + h / 2 + 3, it.label, { size: fs, color: INK, align: "middle", weight: "bold" }));
+      lines.push(line.text(tx, y + h / 2 + 3, it.label, { size: fs, color: ink, align: "middle", weight: "bold" }));
     }
     if (i < n - 1) lines.push(arrowPath(ix + iw + 2, y + h / 2, ix + iw + gap - 2, y + h / 2, "#475569", 1.25));
   });
@@ -390,26 +393,28 @@ function renderMerge(b, x, y, w, T) {
     const IT = it.tone ? TONES[it.tone] : T;
     const iy = startY + i * (chipH + gap), cy = iy + chipH / 2;
     lines.push(line.rect(x, iy, inW, chipH, { fill: IT.fill, stroke: IT.line, sw: 1.1, rx: 6 }));
+    const ink = readableOn(IT.fill, INK).color, sub = readableOn(IT.fill, MUTED).color;
     if (it.sub) {
-      lines.push(line.text(x + inW / 2, iy + 11, it.label, { size: 8.4, color: INK, align: "middle", weight: "bold" }));
-      lines.push(line.text(x + inW / 2, iy + 20, it.sub, { size: 6.8, color: MUTED, align: "middle" }));
-    } else lines.push(line.text(x + inW / 2, cy + 3, it.label, { size: 8.4, color: INK, align: "middle", weight: "bold" }));
+      lines.push(line.text(x + inW / 2, iy + 11, it.label, { size: 8.4, color: ink, align: "middle", weight: "bold" }));
+      lines.push(line.text(x + inW / 2, iy + 20, it.sub, { size: 6.8, color: sub, align: "middle" }));
+    } else lines.push(line.text(x + inW / 2, cy + 3, it.label, { size: 8.4, color: ink, align: "middle", weight: "bold" }));
     lines.push(line.path(`M ${r1(x + inW)} ${r1(cy)} L ${r1(opX - 13)} ${r1(opCy)}`, { stroke: "#475569", sw: 1.2, arrow: "end" }));
     if (b.weights && b.weights[i] !== undefined) {
       const wx = x + inW + (opX - 13 - x - inW) * 0.45, wy = cy + (opCy - cy) * 0.45 - 4;
-      lines.push(line.text(wx, wy, b.weights[i], { size: 7.6, color: T.deep, align: "middle", weight: "bold" }));
+      lines.push(line.text(wx, wy, b.weights[i], { size: 7.6, color: readableOn(T.fill, T.deep).color, align: "middle", weight: "bold" }));
     }
   });
-  lines.push(line.op(opX, opCy, b.op || "⊕", { r: 12, fill: "#ffffff", stroke: T.deep, sw: 1.5, size: 12.5, color: T.deep }));
-  if (b.opLabel) lines.push(line.text(opX, opCy + 24, b.opLabel, { size: 7.0, color: MUTED, align: "middle" }));
+  lines.push(line.op(opX, opCy, b.op || "⊕", { r: 12, fill: "#ffffff", stroke: T.deep, sw: 1.5, size: 12.5, color: readableOn("#ffffff", T.deep).color }));
+  if (b.opLabel) lines.push(line.text(opX, opCy + 24, b.opLabel, { size: 7.0, color: T.muted, align: "middle" }));
   lines.push(arrowPath(opX + 13, opCy, outX - 2, opCy, T.deep, 1.4));
   const OT = b.out?.tone ? TONES[b.out.tone] : T;
   lines.push(line.rect(outX, opCy - 14, outW, 28, { fill: OT.fill, stroke: OT.line, sw: 1.3, rx: 6 }));
+  const oink = readableOn(OT.fill, INK).color, osub = readableOn(OT.fill, MUTED).color;
   if (b.out?.sub) {
-    lines.push(line.text(outX + outW / 2, opCy - 1.5, b.out.label || "output", { size: 8.6, color: INK, align: "middle", weight: "bold" }));
-    lines.push(line.text(outX + outW / 2, opCy + 8.5, b.out.sub, { size: 6.8, color: MUTED, align: "middle" }));
+    lines.push(line.text(outX + outW / 2, opCy - 1.5, b.out.label || "output", { size: 8.6, color: oink, align: "middle", weight: "bold" }));
+    lines.push(line.text(outX + outW / 2, opCy + 8.5, b.out.sub, { size: 6.8, color: osub, align: "middle" }));
   } else {
-    lines.push(line.text(outX + outW / 2, opCy + 3, b.out?.label || "output", { size: 8.6, color: INK, align: "middle", weight: "bold" }));
+    lines.push(line.text(outX + outW / 2, opCy + 3, b.out?.label || "output", { size: 8.6, color: oink, align: "middle", weight: "bold" }));
   }
   return { h: bodyH, lines };
 }
@@ -424,12 +429,12 @@ function renderLayers(b, x, y, w, T) {
     const iy = y + i * (ih + gap);
     lines.push(line.rect(x, iy, w, ih, { fill: IT.fill, stroke: IT.line, sw: 1.1, rx: 6 }));
     lines.push(line.rect(x, iy + 4, 3.2, ih - 8, { fill: IT.line, stroke: "none", sw: 0, rx: 1.5 }));
-    lines.push(line.text(x + 12, iy + ih / 2 + 3, it.label, { size: 8.6, color: INK, weight: "bold" }));
+    lines.push(line.text(x + 12, iy + ih / 2 + 3, it.label, { size: 8.6, color: readableOn(IT.fill, INK).color, weight: "bold" }));
     if (it.tag) {
       const tagW = tw(it.tag, 6.8, true) + 10;
-      lines.push(line.rect(x + w - tagW - 7, iy + (ih - 14) / 2, tagW, 14, { fill: "#ffffff", stroke: IT.line, sw: 0.9, rx: 7, label: it.tag, ls: 6.8, lc: IT.deep, weight: "bold" }));
+      lines.push(line.rect(x + w - tagW - 7, iy + (ih - 14) / 2, tagW, 14, { fill: "#ffffff", stroke: IT.line, sw: 0.9, rx: 7, label: it.tag, ls: 6.8, lc: readableOn("#ffffff", IT.deep).color, weight: "bold" }));
     }
-    if (it.sub) lines.push(line.text(x + w - (it.tag ? tw(it.tag, 6.8, true) + 26 : 9), iy + ih / 2 + 3, it.sub, { size: 7.2, color: MUTED, align: "end" }));
+    if (it.sub) lines.push(line.text(x + w - (it.tag ? tw(it.tag, 6.8, true) + 26 : 9), iy + ih / 2 + 3, it.sub, { size: 7.2, color: readableOn(IT.fill, MUTED).color, align: "end" }));
   });
   return { h: items.length * ih + (items.length - 1) * gap, lines };
 }
@@ -443,7 +448,7 @@ function renderVec(b, x, y, w, T) {
   const labels = Array.isArray(b.labels) ? b.labels.join(",") : b.labels || "";
   const lines = [];
   lines.push(`vec x=${r1(x)} y=${r1(y)} n=${n} cw=${r1(vertical ? cell : cell)} ch=${r1(vertical ? cell : cell)} dir=${vertical ? "v" : "h"} colors=${q(cols.join(","))} stroke=${b.stroke || T.deep}${labels ? " labels=" + q(labels) + " label_size=7.6" : ""}`);
-  if (b.caption) lines.push(line.text(x + (vertical ? cell + 8 : n * cell + 8), y + (vertical ? n * cell / 2 + 3 : cell / 2 + 3), b.caption, { size: 7.8, color: MUTED }));
+  if (b.caption) lines.push(line.text(x + (vertical ? cell + 8 : n * cell + 8), y + (vertical ? n * cell / 2 + 3 : cell / 2 + 3), b.caption, { size: 7.8, color: T.muted }));
   return { h: vertical ? n * cell : cell, lines };
 }
 
@@ -512,7 +517,7 @@ function renderFormula(b, x, y, w, T) {
   let size = num(b.size, 10.2);
   const est = mathW(expr, size);
   if (est > w - 2) size = Math.max(6.4, Math.floor(size * ((w - 2) / est) * 10) / 10);
-  lines.push(line.math(tx, y + 13, expr, { size, color: T.deep, align: align === "start" ? null : "middle" }));
+  lines.push(line.math(tx, y + 13, expr, { size, color: readableOn(T.fill, T.deep).color, align: align === "start" ? null : "middle" }));
   return { h: 19, lines };
 }
 
@@ -595,13 +600,14 @@ function renderGraph(b, x, y, w, T) {
     } else {
       lines.push(arrowPath(p1[0], p1[1], p2[0], p2[1], col, 1.15, e.dash || null));
     }
-    if (e.label) lines.push(line.text((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2 - 3, e.label, { size: 6.4, color: MUTED, align: "middle" }));
+    if (e.label) lines.push(line.text((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2 - 3, e.label, { size: 6.4, color: T.muted, align: "middle" }));
   });
   nodes.forEach((nd, i) => {
     const NT = nd.tone ? TONES[nd.tone] : T;
     const [cx, cy] = centers[i];
     const fs = clamp((boxW - 8) / Math.max(4, tw(nd.label || nd.id, 1, true)), 6.0, 7.6);
-    lines.push(line.rect(cx - boxW / 2, cy - boxH / 2, boxW, boxH, { fill: nd.fill || mix(NT.fill, "#ffffff", 0.35), stroke: nd.stroke || NT.line, sw: 1.05, rx: 5, label: nd.label || nd.id, ls: fs, lc: INK, weight: "bold" }));
+    const nf = nd.fill || mix(NT.fill, "#ffffff", 0.35);
+    lines.push(line.rect(cx - boxW / 2, cy - boxH / 2, boxW, boxH, { fill: nf, stroke: nd.stroke || NT.line, sw: 1.05, rx: 5, label: nd.label || nd.id, ls: fs, lc: readableOn(nf, INK).color, weight: "bold" }));
   });
   return { h: H, lines };
 }
@@ -618,14 +624,15 @@ function renderCard(b, x, y, w, T) {
   const h = pad * 2 + titleH + bodyH;
   const lines = [line.rect(x, y, w, h, { fill: T.fill, stroke: T.line, sw: 1.05, rx: 7 })];
   if (b.badge) {
-    lines.push(line.circle(x + 14, y + 14, 7.5, { fill: T.line, stroke: T.line, sw: 1 }));
-    lines.push(line.text(x + 14, y + 17, b.badge, { size: 7.8, color: "#ffffff", align: "middle", weight: "bold" }));
+    const badge = readablePair(T.line, "#ffffff");
+    lines.push(line.circle(x + 14, y + 14, 7.5, { fill: badge.background, stroke: badge.background, sw: 1 }));
+    lines.push(line.text(x + 14, y + 17, b.badge, { size: 7.8, color: badge.foreground, align: "middle", weight: "bold" }));
   }
   let cy = y + pad + 7;
-  titleLines.forEach((l) => { lines.push(line.text(x + pad + (b.badge ? 20 : 0), cy, l, { size: 9.0, color: T.deep, weight: "bold" })); cy += 11; });
+  titleLines.forEach((l) => { lines.push(line.text(x + pad + (b.badge ? 20 : 0), cy, l, { size: 9.0, color: readableOn(T.fill, T.deep).color, weight: "bold" })); cy += 11; });
   if (titleH) cy += 5;
   bodyLines.forEach(({ t, bullet }) => {
-    if (bullet) lines.push(line.text(x + pad, cy, "•", { size: 8.4, color: T.line, weight: "bold" }));
+    if (bullet) lines.push(line.text(x + pad, cy, "•", { size: 8.4, color: readableOn(T.fill, T.line).color, weight: "bold" }));
     lines.push(line.text(x + pad + (bullet ? 8 : 0), cy, t, { size: 8.2, color: BODY }));
     cy += 10.6;
   });
@@ -639,7 +646,7 @@ function renderDivider(b, x, y, w, T) {
     const cx = b.align === "left" ? x + lw / 2 : x + w / 2;
     lines.push(line.path(`M ${r1(x)} ${r1(y + 6)} L ${r1(cx - lw / 2 - 4)} ${r1(y + 6)}`, { stroke: RULE, sw: 0.8, dash: "3,3" }));
     lines.push(line.path(`M ${r1(cx + lw / 2 + 4)} ${r1(y + 6)} L ${r1(x + w)} ${r1(y + 6)}`, { stroke: RULE, sw: 0.8, dash: "3,3" }));
-    lines.push(line.text(cx, y + 9, b.label, { size: 7.4, color: MUTED, align: "middle", weight: "bold" }));
+    lines.push(line.text(cx, y + 9, b.label, { size: 7.4, color: T.muted, align: "middle", weight: "bold" }));
   } else lines.push(line.path(`M ${r1(x)} ${r1(y + 6)} L ${r1(x + w)} ${r1(y + 6)}`, { stroke: RULE, sw: 0.8, dash: "3,3" }));
   return { h: 13, lines };
 }
@@ -664,10 +671,11 @@ const BLOCKS = {
 const MICRO_TYPES = new Set(["tokens", "tensor", "heatmap", "bars", "curve", "chain", "merge", "layers", "vec", "db", "formula", "graph"]);
 
 function renderBlock(b, x, y, w, tone, env) {
-  const T = TONES[b.tone || tone] || TONES[tone] || TONES.blue;
+  const base = TONES[b.tone || tone] || TONES[tone] || TONES.blue;
+  const T = { ...base, muted: env?.muted || readableOn(base.fill, MUTED).color };
   const lines = [];
   const titleLines = b.title ? wrapText(b.title, w - 2, 9.4, true) : [];
-  titleLines.forEach((l, i) => lines.push(line.text(x + 1, y + 10 + i * 10.8, l, { size: 9.4, color: T.deep, weight: "bold" })));
+  titleLines.forEach((l, i) => lines.push(line.text(x + 1, y + 10 + i * 10.8, l, { size: 9.4, color: readableOn(env?.panelFill ?? base.fill, T.deep).color, weight: "bold" })));
   let cy = y + titleLines.length * 10.8 + (titleLines.length ? 4 : 0);
   const fn = BLOCKS[b.type];
   if (!fn) throw new Error(`Unknown mechanism block type: ${b.type}`);
@@ -675,7 +683,7 @@ function renderBlock(b, x, y, w, tone, env) {
   lines.push(...res.lines);
   cy += res.h;
   const noteLines = b.note ? wrapText(b.note, w - 2, 8.0) : [];
-  noteLines.forEach((l, i) => lines.push(line.text(x + 1, cy + 11 + i * 10, l, { size: 8.0, color: MUTED })));
+  noteLines.forEach((l, i) => lines.push(line.text(x + 1, cy + 11 + i * 10, l, { size: 8.0, color: T.muted })));
   cy += noteLines.length * 10 + (noteLines.length ? 4 : 0);
   return { h: cy - y, lines };
 }
@@ -745,23 +753,27 @@ export function compileMechanism(spec) {
     if (!TONES[tone]) throw new Error(`Unknown panel tone: ${tone}`);
     const T = { ...TONES[tone] };
     for (const k of ["fill", "line", "deep", "tint", "mid"]) if (p[k]) T[k] = String(p[k]);
+    T.muted = readableOn(T.fill, MUTED).color;
+    const badgePair = readablePair(T.line, "#ffffff");
+    T.badgeFill = badgePair.background;
+    T.badgeInk = badgePair.foreground;
     const bx = box.x + padX, bw = box.w - padX * 2;
     const headLines = [];
     const badge = p.badge || String(i + 1);
-    headLines.push(line.circle(box.x + 18, box.y + 18, 9.5, { fill: T.line, stroke: T.line, sw: 1 }));
-    headLines.push(line.text(box.x + 18, box.y + 21.5, badge, { size: 9.4, color: "#ffffff", align: "middle", weight: "bold" }));
+    headLines.push(line.circle(box.x + 18, box.y + 18, 9.5, { fill: T.badgeFill, stroke: T.badgeFill, sw: 1 }));
+    headLines.push(line.text(box.x + 18, box.y + 21.5, badge, { size: 9.4, color: T.badgeInk, align: "middle", weight: "bold" }));
     const tLines = wrapText(p.title || `Panel ${i + 1}`, bw - 32, 10.8, true);
-    tLines.slice(0, 2).forEach((l, k) => headLines.push(line.text(bx + 32, box.y + 21.5 + k * 12.5, l, { size: 10.8, color: T.deep, weight: "bold" })));
+    tLines.slice(0, 2).forEach((l, k) => headLines.push(line.text(bx + 32, box.y + 21.5 + k * 12.5, l, { size: 10.8, color: readableOn(T.fill, T.deep).color, weight: "bold" })));
     let headH = 28 + Math.max(0, tLines.slice(0, 2).length - 1) * 12.5;
     if (p.subtitle) {
       const sLines = wrapText(p.subtitle, bw, 8.2).slice(0, 2);
-      sLines.forEach((l, k) => headLines.push(line.text(bx, box.y + headH + 9 + k * 10, l, { size: 8.2, color: "#475569" })));
+      sLines.forEach((l, k) => headLines.push(line.text(bx, box.y + headH + 9 + k * 10, l, { size: 8.2, color: readableOn(T.fill, "#475569").color })));
       headH += 6 + sLines.length * 10;
     }
     headH += 5;
     const contentTop = box.y + headH;
     if (!Array.isArray(p.blocks) || p.blocks.length > 60) throw new Error(`Panel ${p.id || i + 1} requires blocks[] (max 60)`);
-    const res = renderBlocks(p.blocks, bx, contentTop, bw, tone, { panelId: p.id || "p" + (i + 1) }, blockGap);
+    const res = renderBlocks(p.blocks, bx, contentTop, bw, tone, { panelId: p.id || "p" + (i + 1), muted: T.muted, panelFill: T.fill }, blockGap);
     box.h = p.h !== undefined ? num(p.h) : headH + res.h + padBottom;
     rendered.push({ tone, T, headLines, contentLines: res.lines, contentTop });
   });

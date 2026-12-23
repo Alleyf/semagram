@@ -18,12 +18,12 @@ text x=60 y=210 size=12 color=#71717a text="参考图复刻 · 设计计划"
 rect id=h_compile x=314 y=140 w=248 h=92 rx=10 fill=#eff6ff stroke=#2563eb sw=1.4
 text x=330 y=168 size=13 weight=bold color=#1e3a8a text="2. 编译"
 text x=330 y=192 size=12 color=#475569 text="双内核 · 结构化诊断"
-text x=330 y=210 size=12 color=#64748b text="自动排版 · 正交避障路由"
+text x=330 y=210 size=12 color=#627288 text="自动排版 · 正交避障路由"
 
 rect id=h_review x=584 y=140 w=248 h=92 rx=10 fill=#f0fdf4 stroke=#16a34a sw=1.4
 text x=600 y=168 size=13 weight=bold color=#166534 text="3. 复核"
 text x=600 y=192 size=12 color=#475569 text="工作台 · 像素 diff"
-text x=600 y=210 size=12 color=#64748b text="图层微调 · PPTX 结构审计"
+text x=600 y=210 size=12 color=#627288 text="图层微调 · PPTX 结构审计"
 
 rect id=h_deliver x=854 y=140 w=248 h=92 rx=10 fill=#18181b stroke=#18181b sw=1.4
 text x=870 y=168 size=13 weight=bold color=#ffffff text="4. 交付"

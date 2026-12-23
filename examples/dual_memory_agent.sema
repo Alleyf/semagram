@@ -12,19 +12,19 @@ text x=66 y=85.5 size=10.8 weight=bold color=#1e3a8a text="Memory Construction"
 text x=34 y=101 size=8.2 color=#475569 text="Distill expert trajectories and self-sampled rollouts into two complementary memories"
 text x=35 y=123 size=9.4 weight=bold color=#14532d text="Expert rollouts"
 rect x=34 y=127.8 w=70 h=22 rx=5 fill=#f6fef8 stroke=#16a34a sw=1 label="observe room" label_size=8.4 label_color=#0f172a font=sans weight=bold
-text x=110.6 y=142 size=9.4 weight=bold align=middle color=#64748b text="→"
+text x=110.6 y=142 size=9.4 weight=bold align=middle color=#606f85 text="→"
 rect x=117.2 y=127.8 w=53.4 h=22 rx=5 fill=#f6fef8 stroke=#16a34a sw=1 label="go fridge" label_size=8.4 label_color=#0f172a font=sans weight=bold
 rect x=34 y=153.8 w=63.1 h=22 rx=5 fill=#f6fef8 stroke=#16a34a sw=1 label="open fridge" label_size=8.4 label_color=#0f172a font=sans weight=bold
-text x=103.7 y=168 size=9.4 weight=bold align=middle color=#64748b text="→"
+text x=103.7 y=168 size=9.4 weight=bold align=middle color=#606f85 text="→"
 rect x=110.3 y=153.8 w=48.6 h=22 rx=5 fill=#f6fef8 stroke=#16a34a sw=1 label="find egg" label_size=8.4 label_color=#0f172a font=sans weight=bold
-text x=165.5 y=168 size=9.4 weight=bold align=middle color=#64748b text="→"
+text x=165.5 y=168 size=9.4 weight=bold align=middle color=#606f85 text="→"
 rect x=172 y=153.8 w=41.5 h=22 rx=5 fill=#f6fef8 stroke=#16a34a sw=1 label="r = 1.0" label_size=8.4 label_color=#0f172a font=sans weight=bold
 text x=229 y=123 size=9.4 weight=bold color=#7f1d1d text="Self-sampled rollouts"
 rect x=228 y=127.8 w=55.5 h=22 rx=5 fill=#fef7f7 stroke=#dc2626 sw=1 label="go drawer" label_size=8.4 label_color=#0f172a font=sans weight=bold
-text x=290 y=142 size=9.4 weight=bold align=middle color=#64748b text="→"
+text x=290 y=142 size=9.4 weight=bold align=middle color=#606f85 text="→"
 rect x=296.6 y=127.8 w=65.2 h=22 rx=5 fill=#fef7f7 stroke=#dc2626 sw=1 label="open drawer" label_size=8.4 label_color=#0f172a font=sans weight=bold
 rect x=228 y=153.8 w=50.6 h=22 rx=5 fill=#fef7f7 stroke=#dc2626 sw=1 label="take pen" label_size=8.4 label_color=#0f172a font=sans weight=bold
-text x=285.2 y=168 size=9.4 weight=bold align=middle color=#64748b text="→"
+text x=285.2 y=168 size=9.4 weight=bold align=middle color=#606f85 text="→"
 rect x=291.8 y=153.8 w=41.5 h=22 rx=5 fill=#fef7f7 stroke=#dc2626 sw=1 label="r = 0.0" label_size=8.4 label_color=#0f172a font=sans weight=bold
 rect x=34 y=183.8 w=118 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1
 text x=93 y=199.3 size=8.8 weight=bold align=middle color=#0f172a text="Trajectory encoder"
@@ -32,11 +32,11 @@ text x=93 y=210.3 size=6.8 align=middle color=#64748b text="state · action · o
 path d="M 154 200.8 L 163 200.8" stroke=#475569 sw=1.25 arrow=end
 rect x=165 y=183.8 w=118 h=34 rx=6 fill=#eff6ff stroke=#2563eb sw=1.1
 text x=224 y=199.3 size=8.8 weight=bold align=middle color=#0f172a text="Contrast & dedupe"
-text x=224 y=210.3 size=6.8 align=middle color=#64748b text="success vs failure"
+text x=224 y=210.3 size=6.8 align=middle color=#627288 text="success vs failure"
 path d="M 285 200.8 L 294 200.8" stroke=#475569 sw=1.25 arrow=end
 rect x=296 y=183.8 w=118 h=34 rx=6 fill=#faf5ff stroke=#7c3aed sw=1.1
 text x=355 y=199.3 size=8.8 weight=bold align=middle color=#0f172a text="Memory write"
-text x=355 y=210.3 size=6.8 align=middle color=#64748b text="two stores"
+text x=355 y=210.3 size=6.8 align=middle color=#627288 text="two stores"
 icon name=db cx=48 cy=244.3 r=13 color=#1e3a8a
 rect x=68 y=225.8 w=165 h=17 rx=4 fill=#ffffff stroke=#2563eb sw=0.9
 text x=74 y=237.8 size=7.6 color=#334155 text="Task memory M_T: plans & rules"
@@ -61,7 +61,7 @@ rect x=161.8 y=370.9 w=55.7 h=13 rx=1.5 fill=#aed3fd stroke=#ffffff sw=0.6
 rect x=218.5 y=370.9 w=55.7 h=13 rx=1.5 fill=#dcebfe stroke=#ffffff sw=0.6
 rect x=275.1 y=370.9 w=55.7 h=13 rx=1.5 fill=#dcebfe stroke=#ffffff sw=0.6
 rect x=331.8 y=370.9 w=55.7 h=13 rx=1.5 fill=#dcebfe stroke=#ffffff sw=0.6
-text x=43.9 y=380 size=7.2 align=end color=#64748b text="q1"
+text x=43.9 y=380 size=7.2 align=end color=#606f85 text="q1"
 rect x=48.4 y=384.9 w=55.7 h=13 rx=1.5 fill=#6ea4f7 stroke=#ffffff sw=0.6
 rect x=105.1 y=384.9 w=55.7 h=13 rx=1.5 fill=#2563eb stroke=#ffffff sw=0.6
 rect x=104.1 y=383.9 w=57.7 h=15 rx=2 fill=none stroke=#f59e0b sw=1.5
@@ -69,7 +69,7 @@ rect x=161.8 y=384.9 w=55.7 h=13 rx=1.5 fill=#6ea4f7 stroke=#ffffff sw=0.6
 rect x=218.5 y=384.9 w=55.7 h=13 rx=1.5 fill=#aed3fd stroke=#ffffff sw=0.6
 rect x=275.1 y=384.9 w=55.7 h=13 rx=1.5 fill=#dcebfe stroke=#ffffff sw=0.6
 rect x=331.8 y=384.9 w=55.7 h=13 rx=1.5 fill=#dcebfe stroke=#ffffff sw=0.6
-text x=43.9 y=394 size=7.2 align=end color=#64748b text="q2"
+text x=43.9 y=394 size=7.2 align=end color=#606f85 text="q2"
 rect x=48.4 y=398.9 w=55.7 h=13 rx=1.5 fill=#aed3fd stroke=#ffffff sw=0.6
 rect x=105.1 y=398.9 w=55.7 h=13 rx=1.5 fill=#6ea4f7 stroke=#ffffff sw=0.6
 rect x=161.8 y=398.9 w=55.7 h=13 rx=1.5 fill=#2563eb stroke=#ffffff sw=0.6
@@ -77,7 +77,7 @@ rect x=160.8 y=397.9 w=57.7 h=15 rx=2 fill=none stroke=#f59e0b sw=1.5
 rect x=218.5 y=398.9 w=55.7 h=13 rx=1.5 fill=#6ea4f7 stroke=#ffffff sw=0.6
 rect x=275.1 y=398.9 w=55.7 h=13 rx=1.5 fill=#aed3fd stroke=#ffffff sw=0.6
 rect x=331.8 y=398.9 w=55.7 h=13 rx=1.5 fill=#dcebfe stroke=#ffffff sw=0.6
-text x=43.9 y=408 size=7.2 align=end color=#64748b text="q3"
+text x=43.9 y=408 size=7.2 align=end color=#606f85 text="q3"
 rect x=48.4 y=412.9 w=55.7 h=13 rx=1.5 fill=#dcebfe stroke=#ffffff sw=0.6
 rect x=105.1 y=412.9 w=55.7 h=13 rx=1.5 fill=#aed3fd stroke=#ffffff sw=0.6
 rect x=161.8 y=412.9 w=55.7 h=13 rx=1.5 fill=#6ea4f7 stroke=#ffffff sw=0.6
@@ -85,13 +85,13 @@ rect x=218.5 y=412.9 w=55.7 h=13 rx=1.5 fill=#2563eb stroke=#ffffff sw=0.6
 rect x=217.5 y=411.9 w=57.7 h=15 rx=2 fill=none stroke=#f59e0b sw=1.5
 rect x=275.1 y=412.9 w=55.7 h=13 rx=1.5 fill=#6ea4f7 stroke=#ffffff sw=0.6
 rect x=331.8 y=412.9 w=55.7 h=13 rx=1.5 fill=#aed3fd stroke=#ffffff sw=0.6
-text x=43.9 y=422 size=7.2 align=end color=#64748b text="q4"
-text x=76.3 y=436.4 size=7 align=middle color=#64748b text="m1"
-text x=132.9 y=436.4 size=7 align=middle color=#64748b text="m2"
-text x=189.6 y=436.4 size=7 align=middle color=#64748b text="m3"
-text x=246.3 y=436.4 size=7 align=middle color=#64748b text="m4"
-text x=303 y=436.4 size=7 align=middle color=#64748b text="m5"
-text x=359.7 y=436.4 size=7 align=middle color=#64748b text="m6"
+text x=43.9 y=422 size=7.2 align=end color=#606f85 text="q4"
+text x=76.3 y=436.4 size=7 align=middle color=#606f85 text="m1"
+text x=132.9 y=436.4 size=7 align=middle color=#606f85 text="m2"
+text x=189.6 y=436.4 size=7 align=middle color=#606f85 text="m3"
+text x=246.3 y=436.4 size=7 align=middle color=#606f85 text="m4"
+text x=303 y=436.4 size=7 align=middle color=#606f85 text="m5"
+text x=359.7 y=436.4 size=7 align=middle color=#606f85 text="m6"
 rect x=408 y=370.4 w=6 h=6 rx=1 fill=#2563eb stroke=none sw=0
 rect x=408 y=376 w=6 h=6 rx=1 fill=#3d79ef stroke=none sw=0
 rect x=408 y=381.6 w=6 h=6 rx=1 fill=#568ff3 stroke=none sw=0
@@ -102,10 +102,10 @@ rect x=408 y=404 w=6 h=6 rx=1 fill=#aed3fd stroke=none sw=0
 rect x=408 y=409.6 w=6 h=6 rx=1 fill=#c0dcfe stroke=none sw=0
 rect x=408 y=415.2 w=6 h=6 rx=1 fill=#d2e6fe stroke=none sw=0
 rect x=408 y=420.8 w=6 h=6 rx=1 fill=#e4effe stroke=none sw=0
-text x=405 y=375.4 size=6.4 align=end color=#64748b text="1"
-text x=405 y=426.4 size=6.4 align=end color=#64748b text="0"
-text x=35 y=449.4 size=8 color=#64748b text="top-k entries become task-level prior + state-level evidence"
-circle cx=478 cy=82 r=9.5 fill=#d97706 stroke=#d97706 sw=1
+text x=405 y=375.4 size=6.4 align=end color=#606f85 text="1"
+text x=405 y=426.4 size=6.4 align=end color=#606f85 text="0"
+text x=35 y=449.4 size=8 color=#606f85 text="top-k entries become task-level prior + state-level evidence"
+circle cx=478 cy=82 r=9.5 fill=#b26205 stroke=#b26205 sw=1
 text x=478 y=85.5 size=9.4 weight=bold align=middle color=#ffffff text="②"
 text x=504 y=85.5 size=10.8 weight=bold color=#92400e text="Memory-Guided Planning"
 text x=472 y=101 size=8.2 color=#475569 text="Task memory proposes a global plan; state memory verifies each local action"
@@ -114,8 +114,8 @@ rect x=472 y=127.8 w=31.4 h=22 rx=5 fill=#e2e8f0 stroke=#475569 sw=1 label="goal
 rect x=508.4 y=127.8 w=76.7 h=22 rx=5 fill=#bbf7d0 stroke=#16a34a sw=1 label="retrieved M_T" label_size=8.4 label_color=#0f172a font=sans weight=bold
 rect x=590.1 y=127.8 w=59.3 h=22 rx=5 fill=#e9d5ff stroke=#7c3aed sw=1 label="state M_S" label_size=8.4 label_color=#0f172a font=sans weight=bold
 rect x=654.4 y=127.8 w=45.8 h=22 rx=5 fill=#e2e8f0 stroke=#475569 sw=1 label="a_t o_t" label_size=8.4 label_color=#0f172a font=sans weight=bold
-text x=473 y=160.8 size=8 color=#64748b text="retrieved task memory is prepended as global prior; state memory stays as local"
-text x=473 y=170.8 size=8 color=#64748b text="evidence"
+text x=473 y=160.8 size=8 color=#63738a text="retrieved task memory is prepended as global prior; state memory stays as local"
+text x=473 y=170.8 size=8 color=#63738a text="evidence"
 text x=473 y=191.8 size=9.4 weight=bold color=#92400e text="Global plan prior (task memory)"
 path d="M 619 218.6 L 619 239.6 L 531 239.6 L 531 260.6" stroke=#64748b sw=1.1 arrow=end
 path d="M 640 218.6 L 640 239.6 L 640 239.6 L 640 260.6" stroke=#64748b sw=1.1 arrow=end
@@ -130,8 +130,8 @@ path d="M 496 352.4 L 804 352.4" stroke=#e2e8f0 sw=0.7 dash=3,3
 path d="M 496 336.9 L 804 336.9" stroke=#e2e8f0 sw=0.7 dash=3,3
 path d="M 496 321.4 L 804 321.4" stroke=#e2e8f0 sw=0.7 dash=3,3
 path d="M 496 321.4 L 496 383.4 L 804 383.4" stroke=#475569 sw=1
-text x=492 y=327.4 size=6.4 align=end color=#64748b text="1"
-text x=492 y=383.4 size=6.4 align=end color=#64748b text="0"
+text x=492 y=327.4 size=6.4 align=end color=#63738a text="1"
+text x=492 y=383.4 size=6.4 align=end color=#63738a text="0"
 rect x=515.5 y=340.4 w=18 h=43 rx=1.5 fill=#94a3b8 stroke=#606a78 sw=0.5
 text x=524.5 y=337.9 size=6.8 align=middle color=#334155 text="0.45"
 rect x=535.5 y=373.8 w=18 h=9.6 rx=1.5 fill=#16a34a stroke=#0e6a30 sw=0.5
@@ -171,9 +171,9 @@ op cx=634.9 cy=430.4 r=12 fill=#ffffff stroke=#92400e sw=1.5 sym="⊕" size=12.5
 path d="M 647.9 430.4 L 678.3 430.4" stroke=#92400e sw=1.4 arrow=end
 rect x=680.3 y=416.4 w=127.7 h=28 rx=6 fill=#faf5ff stroke=#7c3aed sw=1.3
 text x=744.2 y=428.9 size=8.6 weight=bold align=middle color=#0f172a text="next action"
-text x=744.2 y=438.9 size=6.8 align=middle color=#64748b text="take egg 2"
+text x=744.2 y=438.9 size=6.8 align=middle color=#627288 text="take egg 2"
 math x=640 y=478.4 size=10.2 align=middle color=#92400e expr="a_{t+1} = arg max_{α} [ γ p_{agent}(α) + (1−γ) p_{memory}(α) ]"
-circle cx=872 cy=82 r=9.5 fill=#16a34a stroke=#16a34a sw=1
+circle cx=872 cy=82 r=9.5 fill=#12873d stroke=#12873d sw=1
 text x=872 y=85.5 size=9.4 weight=bold align=middle color=#ffffff text="③"
 text x=898 y=85.5 size=10.8 weight=bold color=#14532d text="Reflective Memory Update"
 text x=866 y=101 size=8.2 color=#475569 text="Verifier compares predicted vs. observed state and writes experience back"
@@ -189,7 +189,7 @@ text x=925 y=184.3 size=6.8 align=middle color=#64748b text="predicted vs observ
 path d="M 986 174.8 L 995 174.8" stroke=#475569 sw=1.25 arrow=end
 rect x=997 y=157.8 w=118 h=34 rx=6 fill=#faf5ff stroke=#7c3aed sw=1.1
 text x=1056 y=173.3 size=8.8 weight=bold align=middle color=#0f172a text="Reflection"
-text x=1056 y=184.3 size=6.8 align=middle color=#64748b text="what worked / failed"
+text x=1056 y=184.3 size=6.8 align=middle color=#627288 text="what worked / failed"
 path d="M 1117 174.8 L 1126 174.8" stroke=#475569 sw=1.25 arrow=end
 rect x=1128 y=157.8 w=118 h=34 rx=6 fill=#f0fdf4 stroke=#16a34a sw=1.1
 text x=1187 y=173.3 size=8.8 weight=bold align=middle color=#0f172a text="Write back"
@@ -200,8 +200,8 @@ path d="M 890 265.6 L 1240 265.6" stroke=#e2e8f0 sw=0.7 dash=3,3
 path d="M 890 248.1 L 1240 248.1" stroke=#e2e8f0 sw=0.7 dash=3,3
 path d="M 890 230.6 L 1240 230.6" stroke=#e2e8f0 sw=0.7 dash=3,3
 path d="M 890 230.6 L 890 300.6 L 1240 300.6" stroke=#475569 sw=1
-text x=886 y=236.6 size=6.4 align=end color=#64748b text="1"
-text x=886 y=300.6 size=6.4 align=end color=#64748b text="0"
+text x=886 y=236.6 size=6.4 align=end color=#627288 text="1"
+text x=886 y=300.6 size=6.4 align=end color=#627288 text="0"
 path d="M 890 278.2 C 901.7 276.7 936.7 271.9 960 269.1 C 983.3 266.3 1006.7 263.7 1030 261.4 C 1053.3 259.1 1076.7 257 1100 255.1 C 1123.3 253.2 1146.7 251.7 1170 250.2 C 1193.3 248.7 1228.3 246.7 1240 246 L 1240 300.6 L 890 300.6 Z" stroke=none sw=0 fill=#daf0e2
 path d="M 890 278.2 C 901.7 276.7 936.7 271.9 960 269.1 C 983.3 266.3 1006.7 263.7 1030 261.4 C 1053.3 259.1 1076.7 257 1100 255.1 C 1123.3 253.2 1146.7 251.7 1170 250.2 C 1193.3 248.7 1228.3 246.7 1240 246" stroke=#16a34a sw=1.9
 circle cx=890 cy=278.2 r=2.1 fill=#ffffff stroke=#16a34a sw=1.2
@@ -218,16 +218,16 @@ circle cx=1030 cy=271.2 r=2.1 fill=#ffffff stroke=#94a3b8 sw=1.2
 circle cx=1100 cy=267.7 r=2.1 fill=#ffffff stroke=#94a3b8 sw=1.2
 circle cx=1170 cy=265.6 r=2.1 fill=#ffffff stroke=#94a3b8 sw=1.2
 circle cx=1240 cy=264.2 r=2.1 fill=#ffffff stroke=#94a3b8 sw=1.2
-text x=890 y=311.1 size=6.8 align=start color=#64748b text="0"
-text x=1065 y=311.1 size=6.8 align=middle color=#64748b text="50"
-text x=1240 y=311.1 size=6.8 align=end color=#64748b text="100"
+text x=890 y=311.1 size=6.8 align=start color=#627288 text="0"
+text x=1065 y=311.1 size=6.8 align=middle color=#627288 text="50"
+text x=1240 y=311.1 size=6.8 align=end color=#627288 text="100"
 circle cx=1240 cy=246 r=3.1 fill=#16a34a stroke=#ffffff sw=1
-text x=1220 y=240 size=7.2 weight=bold align=middle color=#16a34a text="+26%"
+text x=1220 y=240 size=7.2 weight=bold align=middle color=#117a38 text="+26%"
 rect x=868 y=216.1 w=7 h=7 rx=1.5 fill=#16a34a stroke=none sw=0
 text x=878 y=223 size=7.2 color=#334155 text="Dual-Memory"
 rect x=933.1 y=216.1 w=7 h=7 rx=1.5 fill=#94a3b8 stroke=none sw=0
 text x=943.1 y=223 size=7.2 color=#334155 text="Baseline"
-text x=867 y=323.6 size=8 color=#64748b text="fewer interaction steps and fewer repeated failures"
+text x=867 y=323.6 size=8 color=#627288 text="fewer interaction steps and fewer repeated failures"
 math x=1056 y=347.6 size=10.2 align=middle color=#14532d expr="M_{T} ← M_{T} ⊕ Δ_{task},   M_{S} ← M_{S} ∪ {(s_{t}, a_{t}, r_{t})}"
 text x=867 y=371.6 size=9.4 weight=bold color=#14532d text="Memory usage over time (entries retrieved per step)"
 rect x=866.5 y=376.9 w=37 h=11 rx=1.5 fill=#ccf9dc stroke=#ffffff sw=0.6
@@ -250,7 +250,7 @@ rect x=1094.5 y=388.9 w=37 h=11 rx=1.5 fill=#61d68b stroke=#ffffff sw=0.6
 rect x=1132.5 y=388.9 w=37 h=11 rx=1.5 fill=#48c576 stroke=#ffffff sw=0.6
 rect x=1170.5 y=388.9 w=37 h=11 rx=1.5 fill=#2fb460 stroke=#ffffff sw=0.6
 rect x=1208.5 y=388.9 w=37 h=11 rx=1.5 fill=#16a34a stroke=#ffffff sw=0.6
-text x=867 y=411.4 size=8 color=#64748b text="early steps: mostly task memory; late steps: state memory dominates"
+text x=867 y=411.4 size=8 color=#627288 text="early steps: mostly task memory; late steps: state memory dominates"
 path d="M 426 245.2 L 443 245.2 L 443 245.2 L 460 245.2" stroke=#1e3a8a sw=1.7 arrow=end
 rect x=419.3 y=237.7 w=47.3 h=14 rx=4 fill=#ffffff stroke=#1e3a8a sw=0.7
 text x=443 y=247.8 size=7.8 weight=bold align=middle color=#1e3a8a text="M_T, M_S"

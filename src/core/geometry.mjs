@@ -3,80 +3,12 @@
 // expanded, in canvas coordinates), never from the source text, so containers and macros are
 // measured where they land. Pure functions, no DOM, no rasteriser.
 
+import { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast } from "./contrast.mjs";
+
+export { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast };
+
 const round = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const clamp01 = v => Math.max(0, Math.min(1, v));
-
-// ---------- colour ----------
-const NAMED = {
-  white: "#ffffff", black: "#000000", red: "#ff0000", green: "#008000", blue: "#0000ff",
-  gray: "#808080", grey: "#808080", none: null, transparent: null,
-};
-export function parseColor(value) {
-  if (value === undefined || value === null) return null;
-  const raw = String(value).trim().toLowerCase();
-  if (!raw || raw === "none" || raw === "transparent" || raw.startsWith("url(")) return null;
-  const named = NAMED[raw];
-  const hex = named !== undefined ? named : raw;
-  if (hex === null) return null;
-  let m = /^#([0-9a-f]{3,8})$/.exec(hex);
-  if (m) {
-    const h = m[1];
-    if (h.length === 3 || h.length === 4) {
-      const [r, g, b, a] = h.split("").map(c => parseInt(c + c, 16));
-      return { r, g, b, a: h.length === 4 ? a / 255 : 1 };
-    }
-    if (h.length === 6 || h.length === 8) {
-      return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1 };
-    }
-    return null;
-  }
-  m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)$/.exec(raw);
-  if (m) return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) };
-  return null;
-}
-const toHex = c => "#" + [c.r, c.g, c.b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
-const linear = v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-export function luminance(c) { return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b); }
-export function contrastRatio(fg, bg) {
-  const a = luminance(fg), b = luminance(bg);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-export function blend(fg, bg) {
-  const a = clamp01(fg.a ?? 1);
-  return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a), a: 1 };
-}
-// Chroma tells a semantic hue from a neutral ink or paper.
-export function isChromatic(c) {
-  const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b);
-  if (max - min < 18) return false;
-  const l = luminance(c);
-  return l > 0.02 && l < 0.9;
-}
-function rgbToLab(c) {
-  const r = linear(c.r), g = linear(c.g), b = linear(c.b);
-  const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
-  const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
-  const z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883;
-  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  const fx = f(x), fy = f(y), fz = f(z);
-  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
-}
-export function deltaE(a, b) {
-  const [l1, a1, b1] = rgbToLab(a), [l2, a2, b2] = rgbToLab(b);
-  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
-}
-// Machado et al. 2009, severity 1.0, applied in linear RGB.
-const CVD = {
-  protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
-  deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
-};
-export function simulateCvd(c, kind) {
-  const m = CVD[kind];
-  const r = linear(c.r), g = linear(c.g), b = linear(c.b);
-  const out = m.map(row => row[0] * r + row[1] * g + row[2] * b);
-  const enc = v => { const x = clamp01(v); return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055); };
-  return { r: enc(out[0]), g: enc(out[1]), b: enc(out[2]), a: 1 };
-}
 
 // ---------- boxes ----------
 const boxArea = b => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
@@ -158,9 +90,6 @@ export function segmentIntersection(p1, p2, q1, q2) {
 // ---------- analysis ----------
 const DEFAULT_INK = "#172033";
 const label = a => a.id || `${a.type}@${Math.round(a.box[0])},${Math.round(a.box[1])}`;
-// WCAG large text: 18pt, or 14pt bold. SVG font sizes are CSS pixels, so 18pt = 24px and
-// 14pt bold = 18.66px.
-const isLargeText = a => { const size = a.fontSize ?? 12; return size >= 24 || (size >= 18.66 && /bold|[6-9]00/i.test(String(a.fontWeight ?? ""))); };
 
 export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffffff", thresholds = {} }) {
   const W = Number(canvas?.width) || 1000, H = Number(canvas?.height) || 600;
@@ -301,7 +230,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
       const fgRaw = parseColor(run.fill ?? t.fill ?? DEFAULT_INK) || parseColor(DEFAULT_INK);
       const fg = blend({ ...fgRaw, a: (fgRaw.a ?? 1) * (t.alpha ?? 1) }, bgColor);
       const ratio = contrastRatio(fg, bgColor);
-      const required = isLargeText(t) ? 3 : 4.5;
+      const required = requiredContrast(t.fontSize, t.fontWeight);
       contrastItems.push({
         id: t.id || null, text: String(run.text ?? "").slice(0, 40), color: toHex(fgRaw), background: toHex(bgColor),
         ratio: round(ratio, 2), required, pass: ratio >= required - 1e-9,
@@ -322,7 +251,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   // 9) Colour-blind safety: two distinct semantic colours must not collapse under protanopia or
   //    deuteranopia (ΔE76 below the threshold means the hue channel alone carried the difference).
   const cvd = { protanopia: [], deuteranopia: [] };
-  for (const kind of Object.keys(CVD)) {
+  for (const kind of ["protanopia", "deuteranopia"]) {
     for (let i = 0; i < chromatic.length; i++) {
       for (let j = i + 1; j < chromatic.length; j++) {
         const a = simulateCvd(parseColor(chromatic[i].hex), kind), b = simulateCvd(parseColor(chromatic[j].hex), kind);

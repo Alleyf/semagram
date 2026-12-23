@@ -2,6 +2,17 @@
 
 本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
 
+## 2026-12-24 · 对比度感知的墨色解析：生成器与 Lint 共用一套颜色数学
+
+L1 几何报告发现 10 例对比度未达 AA。逐图改色只能修一次，所以把「文字落在什么底色上、最少改多少才能读」做成引擎能力：
+
+- 新增 `src/core/contrast.mjs`：WCAG 对比度、Lab ΔE、Machado 2009 色盲模拟，以及 `readableOn(background, preferred, {minRatio})`（沿黑/白方向按 1% 步进，取 Lab ΔE 最小的达标色，保留色相；返回的十六进制本身达标，不靠浮点余量）与 `readablePair(background, foreground)`（文字与填充谁动得少改谁）。`geometry.mjs` 改为从这里复用颜色数学。
+- 生成器接入：`mechanism.mjs` 的面板弱化文字、徽章、标签、热力图数值、链/合并/分层卡片的文字都按所在填充解析；`scripts/gen_architecture.py` 通过 `bin/contrast.mjs --json` 批量解析主题色块；`design.mjs` 的标题/说明墨色按模块填充解析。
+- Lint：`engine.js` 的 `runLint` 新增对比度检查（`对比度不足: "…" #fg on #bg 2.75:1 < 4.5:1`），按绘制顺序（back → mid → front）取文字背后最上层实心形状，半透明填充先与画布合成，`{#color:…}` 行内色段逐个检查；`build.mjs` 把 `contrast.mjs` 内联进 `engine.js` 与 Scene 包，保持零依赖单文件。
+- 几何适配器修正：DSL 画布 `bg=bg` 等主题名先解析再测（此前被当成透明画布跳过对比度）；行内色段 `{#0ea5e9:…}` 补回 `#`；DSL 原子按图层顺序排序，与渲染器一致。
+- 示例与预设：10 例失败示例与 `engine.js` 内置预设按解析结果改色（`fame_training_framework` 白字压 `#f57922` → 填充 `#ba5c1a`；`mer_tkgr_arch`/`transfir_v5` 的 `#94a3b8`、`#0ea5e9`、`#7ead62`、`#9d83be` 等按 `readableOn` 结果替换；`dual_memory_agent`/`wkm_mechanism`/`semagram_architecture` 由生成器重新生成）。
+- 实测：`docs/validation/geometry/report.json` 46/46 可编译示例全部过硬检查，对比度违规 0 处（原 60 处）；`npm run audit:gallery` 无新增告警；新增 `tests/contrast_tests.mjs` 并接入 `npm test`。
+
 ## 2026-12-23 · L1 几何报告：不依赖参考图的布局与可读性门禁
 
 复刻管线靠 `meanAbs` / `inkIoU` 对参考图打分，但无原图生成时没有参考图可对，且像素指标看不出重叠、标签碰撞与低对比度。新增 `src/core/geometry.mjs`（纯函数）+ `bin/geometry.mjs`（CLI），从渲染器实际画出的原子与路由后的连线计算九项指标：
