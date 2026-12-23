@@ -2,6 +2,23 @@
 
 本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
 
+## 2026-12-23 · 指标口径复核与 P0–P2 待办重排
+
+按外部评审报告逐条核对当前 `main`（`3effcb8`），结论写入 README 的「质量门禁与实测数据 / 指标口径」与「TODO」两节。
+
+- 复核成立的项：发布门禁 11 项阻塞、`originals` 10/19（HD 9/11）、`public_benchmark` 参考图 0 份导致 0/18、`R-0001` 实际状态为 `proposed`（证据随引擎指纹变化失效）、`ci.yml` 未接 12 个 `package.json` 脚本、`semagram_scene.html` 11.1 MiB、README 旧的 251 KB / 12.2 MB / 6 个测试 / 30+12 脚本计数过期、`design.mjs` 5 类 role 与固定 `bw=176/gx=26/gy=14`、`export_pptx.py` 拒绝 `clip-path`/`mask`/`filter` 与旋转渐变。
+- 需要更正的项：`registry/rsi_elements.json` 是 **6** 个原子而非 8 个；评测报告里 `innerHTML` / `document.write` 的「局部 XSS」用三类载荷未能复现（文字与属性均经 `esc()`），真实输入面是导入器与 `registry` 里原样注入的 `svg_template`；`HD08` 已由 #8 修到 13.84（19/19、均值 7.18），只是 A/B 报告未重跑。
+- README 更新：修正构建体积、测试与脚本计数、`bin/` 目录清单；新增「指标口径（三处数字为什么不一样）」；把未完成的 P0–P2 重排成带 L1/L2/L3 绑定与验收标准（DoD）的表格，历史条目改标「已完成」。
+
+## 2026-12-23 · 局部精修支持补上缺失对象
+
+复刻误差里有相当一部分不是「画歪了」而是「没画」（`residual_decompose` 显示 S01 有 65% 误差属于缺墨），而此前的补丁只能改已有对象，这类问题只能整图重做。现在「补上」也走同一条事务路径。
+
+- `src/core/patch.mjs` 新增 `add` 操作：`{target:"node"|"edge", op:"add", value, parent?, index?}`，可插到顶层任意层序或指定分组内（带 `layout` 的容器按插入位置重新排版）。守卫沿用同一套 fail-closed：新对象必须带字符串 `id`，路径不得与已有节点路径或连线 id 冲突（两者在编译器里共用一个命名空间），`parent` 必须是以 `group` 类型存在、索引越界拒绝，`add` 不得携带 `field`/`before`；编译后仍做诊断不回归检查与 design contract 检查（声明了 `designPlan` 的图不允许新增连线，因为拓扑是冻结的）。返回体新增 `added:{node,edge}` 计数。
+- 同一批次内「先 add 再 set」可用：每次 add 后重建索引，后续操作能直接指向新对象。
+- `iterate.mjs` 的闭合回路可以把「新增」当作一条假设：Scene 用 `{op:"add", value, parent, index}`，DSL 用 `{op:"insert", id|line, text, before}` 插入一行源码，仍由整图门禁裁决，退化即回滚。
+- 实测（`~/.capy/work/missing-demo`，420×160 夹具）：基线缺一个标签时渲染与参考图 `MAE 0.323`；一条 `add` 操作后 `MAE 0.000`，逐像素与参考图相同；`npm test` 全部 11 个套件通过。
+
 ## 2026-12-23 · 第四轮整改（提交 `c7fa2bd`）
 
 ### 摘要
