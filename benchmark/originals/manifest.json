@@ -294,6 +294,24 @@
       "image_file": "T01.webp"
     },
     {
+      "id": "T01",
+      "gallery_id": "iclr2025-0844",
+      "title": "GraphArena: Evaluating and Exploring Large Language Models on Graph Computation",
+      "pattern": "taxonomy",
+      "paper": null,
+      "pdf": null,
+      "size": [
+        480,
+        537
+      ],
+      "image_url": "https://r2.scifig.org/gallery/thumb/iclr2025-0844.webp",
+      "pptx_url": null,
+      "editability": "n",
+      "image_sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+      "legacy": true,
+      "image_file": "T01.webp"
+    },
+    {
       "id": "S01",
       "gallery_id": "icml2025-0857",
       "title": "Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing",
