@@ -103,7 +103,7 @@ function meta(id, category) {
 }
 
 const selected = report.cases.filter((c) => c.candidate_present && c.compile_ok && c.metrics);
-if (selected.length !== 19) throw new Error(`Expected 19 evaluated replicas, found ${selected.length}`);
+if (!selected.length) throw new Error("No evaluated replicas in docs/validation/originals/report.json");
 mkdirSync(assets, { recursive: true });
 
 const cases = [];
@@ -117,7 +117,7 @@ for (const c of selected) {
   const size = sceneBox(svg) || c.reference_size;
   const rendered = thumb(svg, c.id, size);
   const refThumb = join(root, "docs/gallery", `${c.id}.webp`);
-  if (!existsSync(refThumb)) throw new Error(`Missing reference thumbnail for ${c.id}`);
+  const hasReferenceThumb = existsSync(refThumb);
   cases.push({
     id: c.id,
     type: c.category,
@@ -133,11 +133,12 @@ for (const c of selected) {
     aspect: Number((size[0] / size[1]).toFixed(3)),
     metrics: { ssim: c.metrics.ssim, iou: c.metrics.foreground_iou, mae: c.metrics.mae },
     gate: c.pixel_gate === true,
+    structureGate: c.structure_gate !== false,
     gateStatus: c.status,
     metricsStale,
     humanReview: c.human_review,
     source: `benchmark/candidates/${c.id}.scene.json`,
-    reference: { thumb: `docs/gallery/${c.id}.webp`, size: c.reference_size },
+    reference: { thumb: hasReferenceThumb ? `docs/gallery/${c.id}.webp` : null, size: c.reference_size },
     replica: { svg: `docs/assets/benchmark/${c.id}.svg`, thumb: rendered.file.replace(/\\/g, "/").replace(`${root.replace(/\\/g, "/")}/`, ""), size: [rendered.width, rendered.height] },
     svgBytes: statSync(svg).size,
   });
@@ -154,32 +155,51 @@ writeFileSync(join(assets, "index.json"), JSON.stringify({
 }, null, 2) + "\n", "utf8");
 
 function card(c) {
-  const [refWidth, replicaWidth] = c.aspect >= 2.2 ? [20, 80] : c.aspect >= 1.55 ? [25, 75] : [30, 70];
+  const hasRef = Boolean(c.reference.thumb);
+  const [refWidth, replicaWidth] = !hasRef ? [0, 100] : c.aspect >= 2.2 ? [20, 80] : c.aspect >= 1.55 ? [25, 75] : [30, 70];
   const mode = c.mode === "mixed" ? `混合（${c.rasterImages} 张位图）` : "纯矢量";
-  const badge = c.gate ? "✅ 像素门禁通过 · 人工复核待定" : "△ 未达像素门禁";
-  const metrics = `SSIM ${c.metrics.ssim.toFixed(3)} / IoU ${c.metrics.iou.toFixed(3)} / MAE ${c.metrics.mae.toFixed(3)}${c.metricsStale ? "（候选已替换，指标待重评）" : ""}`;
+  const badge = !c.structureGate
+    ? "✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构"
+    : c.gate
+      ? "✅ 像素门禁通过 · 人工复核待定"
+      : "△ 未达像素门禁";
+  const structureNote = c.structureGate ? "" : "（结构门禁未过，不视作重建）";
+  const staleNote = c.metricsStale ? "（候选已替换，指标待重评）" : "";
+  const metrics = `SSIM ${c.metrics.ssim.toFixed(3)} / IoU ${c.metrics.iou.toFixed(3)} / MAE ${c.metrics.mae.toFixed(3)}${structureNote}${staleNote}`;
   const links = [`<a href="${c.source}">源码</a>`, c.paper ? `<a href="${c.paper}">论文</a>` : null].filter(Boolean).join(" · ");
+  const refNote = hasRef ? "" : " · 参考缩略未随包（锁哈希见 benchmark/reference-lock.json）";
+  const refCell = hasRef
+    ? `<td width="${refWidth}%" align="center" valign="middle"><a href="${c.reference.thumb}"><img src="${c.reference.thumb}" width="100%" alt="${c.id} 参考图：${c.title}"></a><br><sub>参考 · ${c.venue} ${c.year} · Fig. ${c.figure}</sub></td>`
+    : "";
   return [
     `<table width="100%">`,
     `<tr>`,
-    `<td width="${refWidth}%" align="center" valign="middle"><a href="${c.reference.thumb}"><img src="${c.reference.thumb}" width="100%" alt="${c.id} 参考图：${c.title}"></a><br><sub>参考 · ${c.venue} ${c.year} · Fig. ${c.figure}</sub></td>`,
+    refCell,
     `<td width="${replicaWidth}%" align="center" valign="middle"><a href="${c.replica.svg}"><img src="${c.replica.thumb}" width="100%" alt="${c.id} 复刻：${c.title}"></a><br><sub>复刻 · ${badge}</sub></td>`,
     `</tr>`,
-    `<tr><td colspan="2"><sub><b>${c.id}</b> ${c.title.replace(/\|/g, "\\|")} · ${mode} · ${metrics} · ${c.nodes} 节点 · ${links}</sub></td></tr>`,
+    `<tr><td colspan="2"><sub><b>${c.id}</b> ${c.title.replace(/\|/g, "\\|")} · ${mode} · ${metrics} · ${c.nodes} 节点 · ${links}${refNote}</sub></td></tr>`,
     `</table>`,
   ].join("\n");
 }
 
 const block = [];
-block.push(`> 左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论直接读自 [\`docs/validation/originals/report.json\`](docs/validation/originals/report.json)，案例清单见 [\`docs/assets/benchmark/index.json\`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。`);
-block.push(`>`);
-block.push(`> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，19 例独立人工复核均为 0 例通过。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。`);
-block.push(`>`);
-block.push(`> 卡片一律使用 \`report.json\` 的 SSIM / 前景 IoU / 归一化 MAE 口径（10/19 过门禁）。仓库另有一套基于 \`meanAbs\` 的基准记录（\`docs/validation/benchmark_ab/\`，\`candidate_sourcing.json\` 记录 18/19 通过、未过的是 HD08 14.45；main 的 #8 之后引擎侧为 19/19，但这两份 A/B 报告尚未重跑）；两套口径不可混读，也不可相加。`);
+const passed = cases.filter((c) => c.gate).length;
 const stale = cases.filter((c) => c.metricsStale);
+const byType = types
+  .map((t) => {
+    const group = cases.filter((c) => c.type === t.key);
+    return group.length ? `\`${t.key}\` ${group.length}` : null;
+  })
+  .filter(Boolean)
+  .join(" · ");
+block.push(`本页 **${cases.length} 例**（${byType}），全部由 \`.scene.json\` 源码编译、按原图尺寸出图；其中 **${passed} 例**通过像素门禁。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 [\`docs/validation/originals/report.json\`](docs/validation/originals/report.json)，机器可读清单见 [\`docs/assets/benchmark/index.json\`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。`);
+block.push(`>`);
+block.push(`> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，独立人工复核 0 例通过。结构门禁未过的案例（可编辑文本 / 图元数量不足，例如把整张位图当成画布）即使像素接近满分也判失败，卡片里单独标出。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。`);
+block.push(`>`);
+block.push(`> 本页只用 \`report.json\` 的 SSIM / 前景 IoU / 归一化 MAE 一套口径，重建命令 \`npm run gallery:benchmark\`。仓库另有 \`meanAbs\` 口径的 A/B 记录（\`docs/validation/benchmark_ab/\`），两套指标不可混读、不可相加。`);
 if (stale.length) {
   block.push(`>`);
-  block.push(`> 标注「候选已替换，指标待重评」的 ${stale.length} 例（${stale.map((c) => c.id).join(" · ")}）：这些源码在同步 main 时被替换成 PPTX 对象级转换版本，图上呈现的是新候选，而报告里的分数仍对应旧候选；在能访问锁定参考图的环境里重跑 \`npm run benchmark:originals\` 后会自动对齐。`);
+  block.push(`> 标注「候选已替换，指标待重评」的 ${stale.length} 例（${stale.map((c) => c.id).join(" · ")}）：这些源码被换成了 PPTX 对象级转换版本，图上呈现的是新候选，而报告里的分数仍对应旧候选；能访问锁定参考图的环境里重跑 \`npm run benchmark:originals\` 后会自行对齐。`);
 }
 for (const t of types) {
   const group = cases.filter((c) => c.type === t.key);

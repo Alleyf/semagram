@@ -1,8 +1,21 @@
 name: CI
-on: [push, pull_request]
+# Two tiers on purpose. The fast job guards every change; the heavy jobs install Inkscape,
+# LibreOffice, Playwright and ffmpeg and take tens of minutes, so they run on demand
+# (Actions -> CI -> Run workflow) and before a release instead of on every push.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 # Coverage note: scripts that need the non-redistributable gallery originals
 # (benchmark:originals, bench:ab, bench:ab:office, test:drawingml, baseline freeze) or a real
 # PowerPoint install cannot run here; they stay local and are recorded under docs/validation/.
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -39,6 +52,7 @@ jobs:
           name: gallery-audit
           path: /tmp/semagram-gallery/audit.json
   extended-scene:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,6 +85,7 @@ jobs:
       - name: Distributable skill packs
         run: npm run pack:skill
   release-gate:
+    if: github.event_name == 'workflow_dispatch'
     # Fail-closed qualification, reported but not blocking: the gate stays red until the pixel
     # gate, human reviews and capability sign-offs actually close.
     continue-on-error: true

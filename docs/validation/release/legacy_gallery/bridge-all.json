@@ -1,43 +1,43 @@
 {
   "scope": "Legacy SVG to Scene to SVG, Inkscape 96 dpi, no alignment. Not independent paper reconstruction.",
-  "total": 152,
-  "passed": 152,
+  "total": 164,
+  "passed": 160,
   "cases": [
     {
       "sample": "adatkg_arch.low.svg",
       "pass": true,
-      "nodes": 168,
+      "nodes": 166,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999890705368,
-      "mae": 3.523421909790159e-08
+      "ssim": 0.9999999920380197,
+      "mae": 4.69789611656779e-08
     },
     {
       "sample": "adatkg_arch.medium.svg",
       "pass": true,
-      "nodes": 168,
+      "nodes": 166,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999890705368,
-      "mae": 3.523421909790159e-08
+      "ssim": 0.9999999920380197,
+      "mae": 4.69789611656779e-08
     },
     {
       "sample": "adatkg_arch.high.svg",
       "pass": true,
-      "nodes": 168,
+      "nodes": 166,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999890705368,
-      "mae": 3.523421909790159e-08
+      "ssim": 0.9999999920380197,
+      "mae": 4.69789611656779e-08
     },
     {
       "sample": "adatkg_arch.ultra.svg",
       "pass": true,
-      "nodes": 168,
+      "nodes": 166,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999890705368,
-      "mae": 3.523421909790159e-08
+      "ssim": 0.9999999920380197,
+      "mae": 4.69789611656779e-08
     },
     {
       "sample": "adatkg_mech.low.svg",
@@ -225,8 +225,8 @@
       "nodes": 379,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999997429255519,
-      "mae": 8.434701044279791e-07
+      "ssim": 0.9999997427533768,
+      "mae": 8.585996624788095e-07
     },
     {
       "sample": "dual_memory_agent.medium.svg",
@@ -234,8 +234,8 @@
       "nodes": 379,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999997429255519,
-      "mae": 8.434701044279791e-07
+      "ssim": 0.9999997427533768,
+      "mae": 8.585996624788095e-07
     },
     {
       "sample": "dual_memory_agent.high.svg",
@@ -243,8 +243,8 @@
       "nodes": 379,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999997429255519,
-      "mae": 8.434701044279791e-07
+      "ssim": 0.9999997427533768,
+      "mae": 8.585996624788095e-07
     },
     {
       "sample": "dual_memory_agent.ultra.svg",
@@ -252,8 +252,44 @@
       "nodes": 379,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999997429255519,
-      "mae": 8.434701044279791e-07
+      "ssim": 0.9999997427533768,
+      "mae": 8.585996624788095e-07
+    },
+    {
+      "sample": "event_extraction_arch.low.svg",
+      "pass": true,
+      "nodes": 638,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "event_extraction_arch.medium.svg",
+      "pass": true,
+      "nodes": 638,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "event_extraction_arch.high.svg",
+      "pass": true,
+      "nodes": 638,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
+    },
+    {
+      "sample": "event_extraction_arch.ultra.svg",
+      "pass": true,
+      "nodes": 638,
+      "images": 0,
+      "edges": 0,
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "fame_training_framework.low.svg",
@@ -261,8 +297,8 @@
       "nodes": 373,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.9999999970142494,
+      "mae": 4.868649838840611e-08
     },
     {
       "sample": "fame_training_framework.medium.svg",
@@ -270,8 +306,8 @@
       "nodes": 373,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.9999999970142494,
+      "mae": 4.868649838840611e-08
     },
     {
       "sample": "fame_training_framework.high.svg",
@@ -279,8 +315,8 @@
       "nodes": 373,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.9999999970142494,
+      "mae": 4.868649838840611e-08
     },
     {
       "sample": "fame_training_framework.ultra.svg",
@@ -288,8 +324,8 @@
       "nodes": 373,
       "images": 0,
       "edges": 0,
-      "ssim": 1.0,
-      "mae": 0.0
+      "ssim": 0.9999999970142494,
+      "mae": 4.868649838840611e-08
     },
     {
       "sample": "five_types_showcase.low.svg",
@@ -546,7 +582,7 @@
     {
       "sample": "inspire_ultra.low.svg",
       "pass": true,
-      "nodes": 78,
+      "nodes": 80,
       "images": 0,
       "edges": 0,
       "ssim": 0.9999999991179811,
@@ -555,7 +591,7 @@
     {
       "sample": "inspire_ultra.medium.svg",
       "pass": true,
-      "nodes": 94,
+      "nodes": 96,
       "images": 0,
       "edges": 0,
       "ssim": 0.9999999963040885,
@@ -564,7 +600,7 @@
     {
       "sample": "inspire_ultra.high.svg",
       "pass": true,
-      "nodes": 104,
+      "nodes": 106,
       "images": 0,
       "edges": 0,
       "ssim": 0.9999999937516444,
@@ -573,7 +609,7 @@
     {
       "sample": "inspire_ultra.ultra.svg",
       "pass": true,
-      "nodes": 112,
+      "nodes": 114,
       "images": 0,
       "edges": 0,
       "ssim": 0.9999999862427996,
@@ -621,8 +657,8 @@
       "nodes": 384,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999948714282,
-      "mae": 3.838868423144959e-08
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "mer_tkgr.medium.svg",
@@ -630,8 +666,8 @@
       "nodes": 384,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999948714282,
-      "mae": 3.838868423144959e-08
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "mer_tkgr.high.svg",
@@ -639,8 +675,8 @@
       "nodes": 384,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999948714282,
-      "mae": 3.838868423144959e-08
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "mer_tkgr.ultra.svg",
@@ -648,8 +684,8 @@
       "nodes": 384,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999948714282,
-      "mae": 3.838868423144959e-08
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "mer_tkgr_arch.low.svg",
@@ -657,8 +693,8 @@
       "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999954050315,
-      "mae": 4.533455566502198e-08
+      "ssim": 0.9999999986214076,
+      "mae": 1.7810004138141267e-08
     },
     {
       "sample": "mer_tkgr_arch.medium.svg",
@@ -666,8 +702,8 @@
       "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999954050315,
-      "mae": 4.533455566502198e-08
+      "ssim": 0.9999999986214076,
+      "mae": 1.7810004138141267e-08
     },
     {
       "sample": "mer_tkgr_arch.high.svg",
@@ -675,8 +711,8 @@
       "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999954050315,
-      "mae": 4.533455566502198e-08
+      "ssim": 0.9999999986214076,
+      "mae": 1.7810004138141267e-08
     },
     {
       "sample": "mer_tkgr_arch.ultra.svg",
@@ -684,8 +720,8 @@
       "nodes": 656,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999954050315,
-      "mae": 4.533455566502198e-08
+      "ssim": 0.9999999986214076,
+      "mae": 1.7810004138141267e-08
     },
     {
       "sample": "nature_plot.low.svg",
@@ -729,8 +765,8 @@
       "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 0.999999995886523,
-      "mae": 1.728255405453183e-08
+      "ssim": 0.9999999962044042,
+      "mae": 2.9851683791548567e-08
     },
     {
       "sample": "semagram_architecture.medium.svg",
@@ -738,8 +774,8 @@
       "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 0.999999995886523,
-      "mae": 1.728255405453183e-08
+      "ssim": 0.9999999962044042,
+      "mae": 2.9851683791548567e-08
     },
     {
       "sample": "semagram_architecture.high.svg",
@@ -747,8 +783,8 @@
       "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 0.999999995886523,
-      "mae": 1.728255405453183e-08
+      "ssim": 0.9999999962044042,
+      "mae": 2.9851683791548567e-08
     },
     {
       "sample": "semagram_architecture.ultra.svg",
@@ -756,8 +792,8 @@
       "nodes": 872,
       "images": 0,
       "edges": 0,
-      "ssim": 0.999999995886523,
-      "mae": 1.728255405453183e-08
+      "ssim": 0.9999999962044042,
+      "mae": 2.9851683791548567e-08
     },
     {
       "sample": "semagram_cost_comparison.low.svg",
@@ -830,6 +866,78 @@
       "edges": 0,
       "ssim": 1.0,
       "mae": 0.0
+    },
+    {
+      "sample": "semagram_logo.low.svg",
+      "pass": false,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9685641349229394,
+      "mae": 0.008093560114502907
+    },
+    {
+      "sample": "semagram_logo.medium.svg",
+      "pass": false,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9685641349229394,
+      "mae": 0.008093560114502907
+    },
+    {
+      "sample": "semagram_logo.high.svg",
+      "pass": false,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9685641349229394,
+      "mae": 0.008093560114502907
+    },
+    {
+      "sample": "semagram_logo.ultra.svg",
+      "pass": false,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9685641349229394,
+      "mae": 0.008093560114502907
+    },
+    {
+      "sample": "semagram_logo_dark.low.svg",
+      "pass": true,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9823141439081634,
+      "mae": 0.0031020669266581535
+    },
+    {
+      "sample": "semagram_logo_dark.medium.svg",
+      "pass": true,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9823141439081634,
+      "mae": 0.0031020669266581535
+    },
+    {
+      "sample": "semagram_logo_dark.high.svg",
+      "pass": true,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9823141439081634,
+      "mae": 0.0031020669266581535
+    },
+    {
+      "sample": "semagram_logo_dark.ultra.svg",
+      "pass": true,
+      "nodes": 21,
+      "images": 0,
+      "edges": 0,
+      "ssim": 0.9823141439081634,
+      "mae": 0.0031020669266581535
     },
     {
       "sample": "semantic_zoom_demo.low.svg",
@@ -906,7 +1014,7 @@
     {
       "sample": "transfir_ultra.low.svg",
       "pass": true,
-      "nodes": 164,
+      "nodes": 168,
       "images": 0,
       "edges": 0,
       "ssim": 1.0,
@@ -915,7 +1023,7 @@
     {
       "sample": "transfir_ultra.medium.svg",
       "pass": true,
-      "nodes": 164,
+      "nodes": 168,
       "images": 0,
       "edges": 0,
       "ssim": 1.0,
@@ -924,7 +1032,7 @@
     {
       "sample": "transfir_ultra.high.svg",
       "pass": true,
-      "nodes": 164,
+      "nodes": 168,
       "images": 0,
       "edges": 0,
       "ssim": 1.0,
@@ -933,7 +1041,7 @@
     {
       "sample": "transfir_ultra.ultra.svg",
       "pass": true,
-      "nodes": 164,
+      "nodes": 168,
       "images": 0,
       "edges": 0,
       "ssim": 1.0,
@@ -945,8 +1053,8 @@
       "nodes": 476,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999998544903,
-      "mae": 1.811716332511537e-09
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "transfir_v5.medium.svg",
@@ -954,8 +1062,8 @@
       "nodes": 476,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999998544903,
-      "mae": 1.811716332511537e-09
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "transfir_v5.high.svg",
@@ -963,8 +1071,8 @@
       "nodes": 476,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999998544903,
-      "mae": 1.811716332511537e-09
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "transfir_v5.ultra.svg",
@@ -972,8 +1080,8 @@
       "nodes": 476,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999998544903,
-      "mae": 1.811716332511537e-09
+      "ssim": 1.0,
+      "mae": 0.0
     },
     {
       "sample": "transformer_ultra.low.svg",
@@ -1233,8 +1341,8 @@
       "nodes": 375,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999989571564246,
-      "mae": 1.5873649772402132e-06
+      "ssim": 0.9999990224611675,
+      "mae": 1.5263125305864378e-06
     },
     {
       "sample": "wkm_mechanism.medium.svg",
@@ -1242,8 +1350,8 @@
       "nodes": 375,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999989571564246,
-      "mae": 1.5873649772402132e-06
+      "ssim": 0.9999990224611675,
+      "mae": 1.5263125305864378e-06
     },
     {
       "sample": "wkm_mechanism.high.svg",
@@ -1251,8 +1359,8 @@
       "nodes": 375,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999989571564246,
-      "mae": 1.5873649772402132e-06
+      "ssim": 0.9999990224611675,
+      "mae": 1.5263125305864378e-06
     },
     {
       "sample": "wkm_mechanism.ultra.svg",
@@ -1260,44 +1368,44 @@
       "nodes": 375,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999989571564246,
-      "mae": 1.5873649772402132e-06
+      "ssim": 0.9999990224611675,
+      "mae": 1.5263125305864378e-06
     },
     {
       "sample": "zrllm_arch.low.svg",
       "pass": true,
-      "nodes": 163,
+      "nodes": 151,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999933409086,
-      "mae": 4.69789611656779e-08
+      "ssim": 0.9999999767581761,
+      "mae": 2.5544810000610596e-07
     },
     {
       "sample": "zrllm_arch.medium.svg",
       "pass": true,
-      "nodes": 163,
+      "nodes": 151,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999933409086,
-      "mae": 4.69789611656779e-08
+      "ssim": 0.9999999767581761,
+      "mae": 2.5544810000610596e-07
     },
     {
       "sample": "zrllm_arch.high.svg",
       "pass": true,
-      "nodes": 163,
+      "nodes": 151,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999933409086,
-      "mae": 4.69789611656779e-08
+      "ssim": 0.9999999767581761,
+      "mae": 2.5544810000610596e-07
     },
     {
       "sample": "zrllm_arch.ultra.svg",
       "pass": true,
-      "nodes": 163,
+      "nodes": 151,
       "images": 0,
       "edges": 0,
-      "ssim": 0.9999999933409086,
-      "mae": 4.69789611656779e-08
+      "ssim": 0.9999999767581761,
+      "mae": 2.5544810000610596e-07
     },
     {
       "sample": "zrllm_mech.low.svg",

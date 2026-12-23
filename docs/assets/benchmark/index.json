@@ -6,8 +6,8 @@
   ],
   "note": "Pixel gate pass is an engineering threshold, not scientific semantic approval. human_review pending unless recorded in the report.",
   "gate": {
-    "passed": 10,
-    "total": 19
+    "passed": 13,
+    "total": 20
   },
   "types": [
     {
@@ -15,7 +15,7 @@
       "zh": "模型结构",
       "gist": "编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。",
       "count": 4,
-      "passed": 2
+      "passed": 4
     },
     {
       "key": "framework",
@@ -42,7 +42,7 @@
       "key": "taxonomy",
       "zh": "综述与分类",
       "gist": "树状或矩阵分组，节点等宽、连接线规整，层级清晰。",
-      "count": 3,
+      "count": 4,
       "passed": 1
     },
     {
@@ -50,7 +50,7 @@
       "zh": "首页 teaser",
       "gist": "挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。",
       "count": 2,
-      "passed": 0
+      "passed": 1
     }
   ],
   "cases": [
@@ -73,6 +73,7 @@
         "mae": 0.018820758908987045
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -113,6 +114,7 @@
         "mae": 0.0306256003677845
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -135,46 +137,6 @@
       "svgBytes": 747817
     },
     {
-      "id": "A01",
-      "type": "architecture",
-      "title": "ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis",
-      "venue": "ACL",
-      "year": 2023,
-      "figure": 1,
-      "paper": "https://aclanthology.org/2023.acl-long.421/",
-      "split": "dev",
-      "mode": "mixed",
-      "rasterImages": 15,
-      "nodes": 378,
-      "aspect": 1.83,
-      "metrics": {
-        "ssim": 0.5638232231140137,
-        "iou": 0.8362069352485691,
-        "mae": 0.08554957807064056
-      },
-      "gate": false,
-      "gateStatus": "pixel_gate_failed",
-      "metricsStale": true,
-      "humanReview": "pending",
-      "source": "benchmark/candidates/A01.scene.json",
-      "reference": {
-        "thumb": "docs/gallery/A01.webp",
-        "size": [
-          877,
-          479
-        ]
-      },
-      "replica": {
-        "svg": "docs/assets/benchmark/A01.svg",
-        "thumb": "docs/assets/benchmark/A01.webp",
-        "size": [
-          760,
-          415
-        ]
-      },
-      "svgBytes": 267523
-    },
-    {
       "id": "A03",
       "type": "architecture",
       "title": "Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models",
@@ -184,17 +146,18 @@
       "paper": "https://aclanthology.org/2023.findings-acl.508/",
       "split": "reserved",
       "mode": "mixed",
-      "rasterImages": 9,
-      "nodes": 361,
+      "rasterImages": 19,
+      "nodes": 596,
       "aspect": 2.033,
       "metrics": {
-        "ssim": 0.524192750453949,
-        "iou": 0.6668332583035121,
-        "mae": 0.1482522189617157
+        "ssim": 0.9134227633476257,
+        "iou": 0.9739183044534566,
+        "mae": 0.024926001206040382
       },
-      "gate": false,
-      "gateStatus": "pixel_gate_failed",
-      "metricsStale": true,
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
       "humanReview": "pending",
       "source": "benchmark/candidates/A03.scene.json",
       "reference": {
@@ -215,6 +178,88 @@
       "svgBytes": 495943
     },
     {
+      "id": "A01",
+      "type": "architecture",
+      "title": "ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis",
+      "venue": "ACL",
+      "year": 2023,
+      "figure": 1,
+      "paper": "https://aclanthology.org/2023.acl-long.421/",
+      "split": "dev",
+      "mode": "mixed",
+      "rasterImages": 15,
+      "nodes": 544,
+      "aspect": 1.83,
+      "metrics": {
+        "ssim": 0.8990271687507629,
+        "iou": 0.9606301491443014,
+        "mae": 0.0266672782599926
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/A01.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/A01.webp",
+        "size": [
+          877,
+          479
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/A01.svg",
+        "thumb": "docs/assets/benchmark/A01.webp",
+        "size": [
+          760,
+          415
+        ]
+      },
+      "svgBytes": 267523
+    },
+    {
+      "id": "F01",
+      "type": "framework",
+      "title": "Agent Planning with World Knowledge Model",
+      "venue": "NeurIPS",
+      "year": 2024,
+      "figure": 1,
+      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html",
+      "split": "dev",
+      "mode": "mixed",
+      "rasterImages": 11,
+      "nodes": 332,
+      "aspect": 2.423,
+      "metrics": {
+        "ssim": 0.9367625713348389,
+        "iou": 0.9963284781983086,
+        "mae": 0.018381640315055847
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/F01.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/F01.webp",
+        "size": [
+          814,
+          336
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/F01.svg",
+        "thumb": "docs/assets/benchmark/F01.webp",
+        "size": [
+          760,
+          314
+        ]
+      },
+      "svgBytes": 3687371
+    },
+    {
       "id": "HD08",
       "type": "framework",
       "title": "ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates",
@@ -228,12 +273,13 @@
       "nodes": 570,
       "aspect": 1.459,
       "metrics": {
-        "ssim": 0.8507023453712463,
-        "iou": 0.8422046962999845,
-        "mae": 0.05449453368782997
+        "ssim": 0.8463833928108215,
+        "iou": 0.9014868264974628,
+        "mae": 0.05054336413741112
       },
-      "gate": true,
-      "gateStatus": "pixel_gate_pass_review_pending",
+      "gate": false,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
       "source": "benchmark/candidates/HD08.scene.json",
@@ -255,46 +301,6 @@
       "svgBytes": 533519
     },
     {
-      "id": "F01",
-      "type": "framework",
-      "title": "Agent Planning with World Knowledge Model",
-      "venue": "NeurIPS",
-      "year": 2024,
-      "figure": 1,
-      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html",
-      "split": "dev",
-      "mode": "vector",
-      "rasterImages": 0,
-      "nodes": 162,
-      "aspect": 2.423,
-      "metrics": {
-        "ssim": 0.4711174964904785,
-        "iou": 0.8905852194298985,
-        "mae": 0.13099604845046997
-      },
-      "gate": false,
-      "gateStatus": "pixel_gate_failed",
-      "metricsStale": true,
-      "humanReview": "pending",
-      "source": "benchmark/candidates/F01.scene.json",
-      "reference": {
-        "thumb": "docs/gallery/F01.webp",
-        "size": [
-          814,
-          336
-        ]
-      },
-      "replica": {
-        "svg": "docs/assets/benchmark/F01.svg",
-        "thumb": "docs/assets/benchmark/F01.webp",
-        "size": [
-          760,
-          314
-        ]
-      },
-      "svgBytes": 3687371
-    },
-    {
       "id": "HD15",
       "type": "pipeline",
       "title": "Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning",
@@ -313,6 +319,7 @@
         "mae": 0.011521085165441036
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -353,6 +360,7 @@
         "mae": 0.008972427807748318
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -393,6 +401,7 @@
         "mae": 0.016114616766572
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -433,6 +442,7 @@
         "mae": 0.024337109178304672
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -473,6 +483,7 @@
         "mae": 0.02202633023262024
       },
       "gate": false,
+      "structureGate": false,
       "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
@@ -508,11 +519,12 @@
       "nodes": 420,
       "aspect": 1.172,
       "metrics": {
-        "ssim": 0.9549043774604797,
-        "iou": 0.9588712104492285,
-        "mae": 0.013998224399983883
+        "ssim": 0.9816957116127014,
+        "iou": 0.9803493272156327,
+        "mae": 0.00532407034188509
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -548,11 +560,12 @@
       "nodes": 646,
       "aspect": 1.275,
       "metrics": {
-        "ssim": 0.8623107075691223,
-        "iou": 0.8376032303872181,
-        "mae": 0.0379737988114357
+        "ssim": 0.88592529296875,
+        "iou": 0.8596560674886438,
+        "mae": 0.03154398500919342
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -584,17 +597,18 @@
       "paper": "https://aclanthology.org/2026.findings-acl.1365/",
       "split": "dev",
       "mode": "mixed",
-      "rasterImages": 14,
-      "nodes": 480,
+      "rasterImages": 1,
+      "nodes": 4,
       "aspect": 2.315,
       "metrics": {
-        "ssim": 0.48828116059303284,
-        "iou": 0.42723117504458613,
-        "mae": 0.0942540317773819
+        "ssim": 0.9997568130493164,
+        "iou": 0.9996189243600805,
+        "mae": 0.00010330187069484964
       },
       "gate": false,
+      "structureGate": false,
       "gateStatus": "pixel_gate_failed",
-      "metricsStale": true,
+      "metricsStale": false,
       "humanReview": "pending",
       "source": "benchmark/candidates/C01.scene.json",
       "reference": {
@@ -628,11 +642,12 @@
       "nodes": 434,
       "aspect": 1.463,
       "metrics": {
-        "ssim": 0.9349068999290466,
-        "iou": 0.8048476053722468,
-        "mae": 0.020595209673047066
+        "ssim": 0.9351692199707031,
+        "iou": 0.8053015571610623,
+        "mae": 0.0205306988209486
       },
       "gate": true,
+      "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
@@ -668,11 +683,12 @@
       "nodes": 916,
       "aspect": 1.687,
       "metrics": {
-        "ssim": 0.8617427945137024,
-        "iou": 0.7569678355247489,
-        "mae": 0.0398227833211422
+        "ssim": 0.8719274997711182,
+        "iou": 0.7711558501889588,
+        "mae": 0.036500535905361176
       },
       "gate": false,
+      "structureGate": true,
       "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
@@ -708,11 +724,12 @@
       "nodes": 230,
       "aspect": 1.358,
       "metrics": {
-        "ssim": 0.480683296918869,
-        "iou": 0.8922793443024039,
-        "mae": 0.09822608530521393
+        "ssim": 0.4805459678173065,
+        "iou": 0.8922413545949232,
+        "mae": 0.09821425378322601
       },
       "gate": false,
+      "structureGate": true,
       "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
@@ -735,6 +752,88 @@
       "svgBytes": 320783
     },
     {
+      "id": "T01",
+      "type": "taxonomy",
+      "title": "GraphArena: Evaluating and Exploring Large Language Models on Graph Computation",
+      "venue": "ICLR",
+      "year": 2025,
+      "figure": 1,
+      "paper": null,
+      "split": "dev",
+      "mode": "vector",
+      "rasterImages": 0,
+      "nodes": 290,
+      "aspect": 0.894,
+      "metrics": {
+        "ssim": 0.26323506236076355,
+        "iou": 0.9186012118886597,
+        "mae": 0.13968725502490997
+      },
+      "gate": false,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/T01.scene.json",
+      "reference": {
+        "thumb": null,
+        "size": [
+          480,
+          537
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/T01.svg",
+        "thumb": "docs/assets/benchmark/T01.webp",
+        "size": [
+          760,
+          850
+        ]
+      },
+      "svgBytes": 82416
+    },
+    {
+      "id": "S01",
+      "type": "teaser",
+      "title": "Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing",
+      "venue": "ICML",
+      "year": 2025,
+      "figure": 1,
+      "paper": "https://proceedings.mlr.press/v267/zhang25aq.html",
+      "split": "dev",
+      "mode": "vector",
+      "rasterImages": 0,
+      "nodes": 240,
+      "aspect": 2.583,
+      "metrics": {
+        "ssim": 0.9703564643859863,
+        "iou": 0.9613401309296472,
+        "mae": 0.012331469915807247
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/S01.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/S01.webp",
+        "size": [
+          1196,
+          463
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/S01.svg",
+        "thumb": "docs/assets/benchmark/S01.webp",
+        "size": [
+          760,
+          294
+        ]
+      },
+      "svgBytes": 105245
+    },
+    {
       "id": "HD24",
       "type": "teaser",
       "title": "Efficient Numeracy in Language Models through Single-Token Number Encodings",
@@ -753,6 +852,7 @@
         "mae": 0.03603445366024971
       },
       "gate": false,
+      "structureGate": true,
       "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
@@ -773,46 +873,6 @@
         ]
       },
       "svgBytes": 155082
-    },
-    {
-      "id": "S01",
-      "type": "teaser",
-      "title": "Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing",
-      "venue": "ICML",
-      "year": 2025,
-      "figure": 1,
-      "paper": "https://proceedings.mlr.press/v267/zhang25aq.html",
-      "split": "dev",
-      "mode": "vector",
-      "rasterImages": 0,
-      "nodes": 45,
-      "aspect": 2.583,
-      "metrics": {
-        "ssim": 0.5208345055580139,
-        "iou": 0.41693692560617357,
-        "mae": 0.1525057554244995
-      },
-      "gate": false,
-      "gateStatus": "pixel_gate_failed",
-      "metricsStale": true,
-      "humanReview": "pending",
-      "source": "benchmark/candidates/S01.scene.json",
-      "reference": {
-        "thumb": "docs/gallery/S01.webp",
-        "size": [
-          1196,
-          463
-        ]
-      },
-      "replica": {
-        "svg": "docs/assets/benchmark/S01.svg",
-        "thumb": "docs/assets/benchmark/S01.webp",
-        "size": [
-          760,
-          294
-        ]
-      },
-      "svgBytes": 105245
     }
   ]
 }

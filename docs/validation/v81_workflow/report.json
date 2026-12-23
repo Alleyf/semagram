@@ -23,8 +23,8 @@
       "raster_objects": 0,
       "package_media_files": 0,
       "pixel_parity_gate": "strict",
-      "ssim": 0.987233830668646,
-      "mae": 0.006095223675925499,
+      "ssim": 0.981776743413281,
+      "mae": 0.007919528632671221,
       "renderer": "LibreOffice",
       "pass": true
     },
@@ -47,8 +47,8 @@
       "raster_objects": 0,
       "package_media_files": 0,
       "pixel_parity_gate": "strict",
-      "ssim": 0.9969246913431812,
-      "mae": 0.0019298437055981813,
+      "ssim": 0.99649111457061,
+      "mae": 0.002123833475419153,
       "renderer": "LibreOffice",
       "pass": true
     },

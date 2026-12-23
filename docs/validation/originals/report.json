@@ -1,9 +1,9 @@
 {
   "reviewed": 0,
   "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-  "manifest_sha256": "f451c10390cdceaa96655caea902acbb0dbe6cb20785c8db3da8bddd16e02a60",
-  "selected": 45,
-  "locked": 45,
+  "manifest_sha256": "940c883a8dbf539ac731937e9affdf2cd0f11b3308bfd5a6c15d71ac43dd5cae",
+  "selected": 48,
+  "locked": 48,
   "hd_count": 30,
   "hd_distribution": {
     "architecture": 5,
@@ -13,13 +13,9 @@
     "teaser": 5,
     "taxonomy": 5
   },
-  "missing_legacy": [
-    "F02",
-    "C03",
-    "T01"
-  ],
-  "evaluated": 19,
-  "pixel_pass": 10,
+  "missing_legacy": [],
+  "evaluated": 20,
+  "pixel_pass": 13,
   "release_pass": false,
   "cases": [
     {
@@ -27,37 +23,37 @@
       "category": "architecture",
       "split": "dev",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 378,
+          "nodes": 544,
           "images": 15,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 107,
-          "path": 237,
-          "rect": 1,
+          "text": 108,
+          "path": 56,
+          "rect": 74,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
-          "line": 0,
+          "line": 20,
           "image": 15,
-          "g": 379
+          "g": 545
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.5638232231140137,
-        "mae": 0.08554957807064056,
-        "foreground_iou": 0.8362069352485691
+        "ssim": 0.8990271687507629,
+        "mae": 0.0266672782599926,
+        "foreground_iou": 0.9606301491443014
       },
       "reference_size": [
         877,
@@ -68,6 +64,9 @@
         479
       ],
       "structure_gate": true,
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "e77c25a0cdcc22abc40809cd95f0fa6223a260bd618db543d72979e873cd188a",
+      "page": 1,
       "source_size": [
         877,
         479
@@ -79,7 +78,7 @@
       "id": "A02",
       "category": "architecture",
       "split": "validation",
-      "mode": "mixed",
+      "mode": "vector",
       "status": "missing_candidate",
       "pixel_gate": null,
       "human_review": "pending",
@@ -98,44 +97,37 @@
       "category": "architecture",
       "split": "reserved",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 361,
-          "images": 9,
+          "nodes": 596,
+          "images": 19,
           "edges": 0
         },
-        "diagnostics": [
-          {
-            "severity": "warning",
-            "code": "BOUNDS",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_10.import_11.import_12.import_13",
-            "message": "Declared bounds exceed canvas"
-          }
-        ],
+        "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 113,
-          "path": 226,
-          "rect": 1,
+          "text": 94,
+          "path": 99,
+          "rect": 74,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
-          "line": 0,
-          "image": 9,
-          "g": 362
+          "line": 9,
+          "image": 19,
+          "g": 597
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.524192750453949,
-        "mae": 0.1482522189617157,
-        "foreground_iou": 0.6668332583035121
+        "ssim": 0.9134227633476257,
+        "mae": 0.024926001206040382,
+        "foreground_iou": 0.9739183044534566
       },
       "reference_size": [
         1070,
@@ -146,6 +138,9 @@
         526
       ],
       "structure_gate": true,
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "dd7dfbb73b3657b4c79a4cd9bef1a390e30d2dacecb1a4e9b215f1b154ceda8f",
+      "page": 1,
       "source_size": [
         1070,
         526
@@ -157,38 +152,38 @@
       "id": "F01",
       "category": "framework",
       "split": "dev",
-      "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "mode": "mixed",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 162,
-          "images": 0,
+          "nodes": 332,
+          "images": 11,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 21,
-          "path": 0,
-          "rect": 15,
-          "ellipse": 63,
-          "polygon": 29,
+          "text": 24,
+          "path": 119,
+          "rect": 11,
+          "ellipse": 0,
+          "polygon": 0,
           "polyline": 0,
-          "line": 33,
-          "image": 0,
-          "g": 163
+          "line": 2,
+          "image": 11,
+          "g": 333
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.4711174964904785,
-        "mae": 0.13099604845046997,
-        "foreground_iou": 0.8905852194298985
+        "ssim": 0.9367625713348389,
+        "mae": 0.018381640315055847,
+        "foreground_iou": 0.9963284781983086
       },
       "reference_size": [
         814,
@@ -199,6 +194,9 @@
         336
       ],
       "structure_gate": true,
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "a9f5571badf1c6898ee05fc70a33397b8827019538e4a889d5244b9e3211a26a",
+      "page": 1,
       "source_size": [
         814,
         336
@@ -210,7 +208,7 @@
       "id": "F03",
       "category": "framework",
       "split": "reserved",
-      "mode": "mixed",
+      "mode": "vector",
       "status": "missing_candidate",
       "pixel_gate": null,
       "human_review": "pending",
@@ -223,6 +221,24 @@
       ],
       "source_sha256": "efc3e684a4bee551457c684479752f2228619d8e3a369c9c428578a2876c2981",
       "gallery_id": "iclr2025-1273"
+    },
+    {
+      "id": "F02",
+      "category": "framework",
+      "split": "validation",
+      "mode": "vector",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true,
+      "source_size": [
+        480,
+        266
+      ],
+      "source_sha256": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
+      "gallery_id": "iclr2026-0130"
     },
     {
       "id": "P01",
@@ -581,7 +597,7 @@
       "id": "P03",
       "category": "pipeline",
       "split": "reserved",
-      "mode": "mixed",
+      "mode": "vector",
       "status": "missing_candidate",
       "pixel_gate": null,
       "human_review": "pending",
@@ -608,210 +624,29 @@
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 480,
-          "images": 14,
+          "nodes": 4,
+          "images": 1,
           "edges": 0
         },
-        "diagnostics": [
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_29.import_30",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_31.import_32",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_33.import_34",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_35.import_36",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_39.import_40",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_41.import_42",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_43.import_44",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_138.import_139",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_140.import_141",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_142.import_143",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_144.import_145",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_148.import_149",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_150.import_151",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_152.import_153",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_252.import_253",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_254.import_255",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_256.import_257",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_258.import_259",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_262.import_263",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_264.import_265",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_266.import_267",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_398.import_399",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_398.import_400",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_398.import_401",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_405.import_406",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_405.import_407",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_405.import_408",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_464.import_465",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_464.import_466",
-            "message": "Estimated double-column font below 5pt"
-          },
-          {
-            "severity": "warning",
-            "code": "FONT_SMALL",
-            "id": "import_root.import_1.import_2.import_3.import_4.import_5.import_464.import_467",
-            "message": "Estimated double-column font below 5pt"
-          }
-        ],
+        "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 111,
-          "path": 294,
+          "text": 1,
+          "path": 0,
           "rect": 1,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
-          "image": 14,
-          "g": 481
+          "image": 1,
+          "g": 5
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.48828116059303284,
-        "mae": 0.0942540317773819,
-        "foreground_iou": 0.42723117504458613
+        "ssim": 0.9997568130493164,
+        "mae": 0.00010330187069484964,
+        "foreground_iou": 0.9996189243600805
       },
       "reference_size": [
         1148,
@@ -821,7 +656,10 @@
         1148,
         496
       ],
-      "structure_gate": true,
+      "structure_gate": false,
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "01943592d615a2e3bc1585fc9b091a67a8453d23221ba6ea38d6bab05edf553e",
+      "page": 1,
       "source_size": [
         1148,
         496
@@ -833,7 +671,7 @@
       "id": "C02",
       "category": "conceptual",
       "split": "validation",
-      "mode": "mixed",
+      "mode": "vector",
       "status": "missing_candidate",
       "pixel_gate": null,
       "human_review": "pending",
@@ -846,6 +684,24 @@
       ],
       "source_sha256": "de3c47bae285a0de3dadfbd3dede0218fd62becb6ff872e0cd9812ff04512098",
       "gallery_id": "icml2024-0243"
+    },
+    {
+      "id": "C03",
+      "category": "conceptual",
+      "split": "reserved",
+      "mode": "vector",
+      "status": "missing_candidate",
+      "pixel_gate": null,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": false,
+      "reference_locked": true,
+      "source_size": [
+        480,
+        196
+      ],
+      "source_sha256": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
+      "gallery_id": "iclr2026-0347"
     },
     {
       "id": "T02",
@@ -898,9 +754,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.480683296918869,
-        "mae": 0.09822608530521393,
-        "foreground_iou": 0.8922793443024039
+        "ssim": 0.4805459678173065,
+        "mae": 0.09821425378322601,
+        "foreground_iou": 0.8922413545949232
       },
       "reference_size": [
         928,
@@ -919,8 +775,8 @@
       "gallery_id": "acl2025-2025.findings-acl.1113"
     },
     {
-      "id": "S01",
-      "category": "teaser",
+      "id": "T01",
+      "category": "taxonomy",
       "split": "dev",
       "mode": "vector",
       "status": "pixel_gate_failed",
@@ -931,29 +787,89 @@
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 45,
+          "nodes": 290,
           "images": 0,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 22,
-          "path": 4,
-          "rect": 5,
-          "ellipse": 5,
-          "polygon": 3,
+          "text": 107,
+          "path": 0,
+          "rect": 21,
+          "ellipse": 66,
+          "polygon": 7,
           "polyline": 0,
-          "line": 7,
+          "line": 90,
           "image": 0,
-          "g": 46
+          "g": 291
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.5208345055580139,
-        "mae": 0.1525057554244995,
-        "foreground_iou": 0.41693692560617357
+        "ssim": 0.26323506236076355,
+        "mae": 0.13968725502490997,
+        "foreground_iou": 0.9186012118886597
+      },
+      "reference_size": [
+        480,
+        537
+      ],
+      "candidate_size": [
+        480,
+        537
+      ],
+      "structure_gate": true,
+      "source_size": [
+        480,
+        537
+      ],
+      "source_sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+      "gallery_id": "iclr2025-0844"
+    },
+    {
+      "id": "S01",
+      "category": "teaser",
+      "split": "dev",
+      "mode": "vector",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 240,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [
+          {
+            "severity": "warning",
+            "code": "BOUNDS",
+            "id": "ppt_2.ppt_2_0",
+            "message": "Declared bounds exceed canvas"
+          }
+        ],
+        "format": "svg",
+        "svg_counts": {
+          "text": 32,
+          "path": 61,
+          "rect": 23,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 5,
+          "image": 0,
+          "g": 241
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.9703564643859863,
+        "mae": 0.012331469915807247,
+        "foreground_iou": 0.9613401309296472
       },
       "reference_size": [
         1196,
@@ -964,6 +880,9 @@
         463
       ],
       "structure_gate": true,
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "1e4d2e5ff2d1c0731aa6f872ce675708a8c3a0dea683805a97c6a55b9eff2a63",
+      "page": 1,
       "source_size": [
         1196,
         463
@@ -975,7 +894,7 @@
       "id": "S02",
       "category": "teaser",
       "split": "validation",
-      "mode": "mixed",
+      "mode": "vector",
       "status": "missing_candidate",
       "pixel_gate": null,
       "human_review": "pending",
@@ -993,7 +912,7 @@
       "id": "S03",
       "category": "teaser",
       "split": "reserved",
-      "mode": "mixed",
+      "mode": "vector",
       "status": "missing_candidate",
       "pixel_gate": null,
       "human_review": "pending",
@@ -1219,7 +1138,7 @@
         1551,
         1470
       ],
-      "source_sha256": "6ebe934bf120c1a2281073e917b21e90778edb3674b8591194c7db56001402e2",
+      "source_sha256": "4436e2cd190e5628ee5bf546f35b2b57bb76e137529778aec3919eb5a8cd3969",
       "gallery_id": "iclr2027-arxiv261009125-fig2"
     },
     {
@@ -1227,8 +1146,8 @@
       "category": "framework",
       "split": "hd",
       "mode": "mixed",
-      "status": "pixel_gate_pass_review_pending",
-      "pixel_gate": true,
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -1255,9 +1174,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8507023453712463,
-        "mae": 0.05449453368782997,
-        "foreground_iou": 0.8422046962999845
+        "ssim": 0.8463833928108215,
+        "mae": 0.05054336413741112,
+        "foreground_iou": 0.9014868264974628
       },
       "reference_size": [
         1801,
@@ -1484,7 +1403,7 @@
         1551,
         1298
       ],
-      "source_sha256": "77cd3ee233b2fb23ebe441b240768bc08d3af88eeded102d090eb8a7b9d6d391",
+      "source_sha256": "2231d89554104cd61eea0fa333b448e879bfd837694581222e543a0e0874b0ab",
       "gallery_id": "neurips2026-arxiv261028821-fig2"
     },
     {
@@ -1576,9 +1495,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9549043774604797,
-        "mae": 0.013998224399983883,
-        "foreground_iou": 0.9588712104492285
+        "ssim": 0.9816957116127014,
+        "mae": 0.00532407034188509,
+        "foreground_iou": 0.9803493272156327
       },
       "reference_size": [
         1501,
@@ -1645,9 +1564,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8623107075691223,
-        "mae": 0.0379737988114357,
-        "foreground_iou": 0.8376032303872181
+        "ssim": 0.88592529296875,
+        "mae": 0.03154398500919342,
+        "foreground_iou": 0.8596560674886438
       },
       "reference_size": [
         1551,
@@ -2424,9 +2343,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8617427945137024,
-        "mae": 0.0398227833211422,
-        "foreground_iou": 0.7569678355247489
+        "ssim": 0.8719274997711182,
+        "mae": 0.036500535905361176,
+        "foreground_iou": 0.7711558501889588
       },
       "reference_size": [
         1551,
@@ -2487,9 +2406,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9349068999290466,
-        "mae": 0.020595209673047066,
-        "foreground_iou": 0.8048476053722468
+        "ssim": 0.9351692199707031,
+        "mae": 0.0205306988209486,
+        "foreground_iou": 0.8053015571610623
       },
       "reference_size": [
         1440,
@@ -2548,6 +2467,6 @@
     }
   ],
   "hd_evaluated": 11,
-  "hd_pixel_pass": 9,
-  "paired_pptx_pass": 10
+  "hd_pixel_pass": 8,
+  "paired_pptx_pass": 13
 }

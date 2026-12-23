@@ -55,20 +55,16 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
   <img src="docs/assets/semagram_architecture.svg" alt="Semagram 语义编译引擎架构原理图：四层编译流水线与验证闭环（由 Semagram 引擎自绘）" width="100%" />
 </p>
 
-### 19 例 benchmark 复刻
-
-19 例取自公开论文主图，全部由 `.scene.json` 源码编译、按原图尺寸出图，重建命令 `npm run gallery:benchmark`；同一图型内把过了像素门禁的排在前面。分布：`pipeline` 5 · `architecture` 4 · `conceptual` 3 · `taxonomy` 3 · `framework` 2 · `teaser` 2。
+### benchmark 复刻（按图型）
 
 <!-- bench-gallery:start -->
-> 左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论直接读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，案例清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
+本页 **20 例**（`architecture` 4 · `framework` 2 · `pipeline` 5 · `conceptual` 3 · `taxonomy` 4 · `teaser` 2），全部由 `.scene.json` 源码编译、按原图尺寸出图；其中 **13 例**通过像素门禁。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
 >
-> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，19 例独立人工复核均为 0 例通过。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
+> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，独立人工复核 0 例通过。结构门禁未过的案例（可编辑文本 / 图元数量不足，例如把整张位图当成画布）即使像素接近满分也判失败，卡片里单独标出。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
 >
-> 卡片一律使用 `report.json` 的 SSIM / 前景 IoU / 归一化 MAE 口径（10/19 过门禁）。仓库另有一套基于 `meanAbs` 的基准记录（`docs/validation/benchmark_ab/`，`candidate_sourcing.json` 记录 18/19 通过、未过的是 HD08 14.45；main 的 #8 之后引擎侧为 19/19，但这两份 A/B 报告尚未重跑）；两套口径不可混读，也不可相加。
->
-> 标注「候选已替换，指标待重评」的 5 例（A01 · A03 · F01 · C01 · S01）：这些源码在同步 main 时被替换成 PPTX 对象级转换版本，图上呈现的是新候选，而报告里的分数仍对应旧候选；在能访问锁定参考图的环境里重跑 `npm run benchmark:originals` 后会自动对齐。
+> 本页只用 `report.json` 的 SSIM / 前景 IoU / 归一化 MAE 一套口径，重建命令 `npm run gallery:benchmark`。仓库另有 `meanAbs` 口径的 A/B 记录（`docs/validation/benchmark_ab/`），两套指标不可混读、不可相加。
 
-#### architecture · 模型结构（4 例 · 门禁 2/4）
+#### architecture · 模型结构（4 例 · 门禁 4/4）
 
 编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。
 
@@ -90,18 +86,18 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 <table width="100%">
 <tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/A01.webp"><img src="docs/gallery/A01.webp" width="100%" alt="A01 参考图：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A01.svg"><img src="docs/assets/benchmark/A01.webp" width="100%" alt="A01 复刻：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>A01</b> ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis · 混合（15 张位图） · SSIM 0.564 / IoU 0.836 / MAE 0.086（候选已替换，指标待重评） · 378 节点 · <a href="benchmark/candidates/A01.scene.json">源码</a> · <a href="https://aclanthology.org/2023.acl-long.421/">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（19 张位图） · SSIM 0.913 / IoU 0.974 / MAE 0.025 · 596 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
 <tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/A01.webp"><img src="docs/gallery/A01.webp" width="100%" alt="A01 参考图：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A01.svg"><img src="docs/assets/benchmark/A01.webp" width="100%" alt="A01 复刻：ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（9 张位图） · SSIM 0.524 / IoU 0.667 / MAE 0.148（候选已替换，指标待重评） · 361 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>A01</b> ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis · 混合（15 张位图） · SSIM 0.899 / IoU 0.961 / MAE 0.027 · 544 节点 · <a href="benchmark/candidates/A01.scene.json">源码</a> · <a href="https://aclanthology.org/2023.acl-long.421/">论文</a></sub></td></tr>
 </table>
 
 #### framework · 方法框架（2 例 · 门禁 1/2）
@@ -110,18 +106,18 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 <table width="100%">
 <tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD08.webp"><img src="docs/gallery/HD08.webp" width="100%" alt="HD08 参考图：ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates"></a><br><sub>参考 · ICLR 2027 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD08.svg"><img src="docs/assets/benchmark/HD08.webp" width="100%" alt="HD08 复刻：ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>HD08</b> ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates · 混合（37 张位图） · SSIM 0.851 / IoU 0.842 / MAE 0.054 · 570 节点 · <a href="benchmark/candidates/HD08.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.29148">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 混合（11 张位图） · SSIM 0.937 / IoU 0.996 / MAE 0.018 · 332 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
 <tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD08.webp"><img src="docs/gallery/HD08.webp" width="100%" alt="HD08 参考图：ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates"></a><br><sub>参考 · ICLR 2027 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD08.svg"><img src="docs/assets/benchmark/HD08.webp" width="100%" alt="HD08 复刻：ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 纯矢量 · SSIM 0.471 / IoU 0.891 / MAE 0.131（候选已替换，指标待重评） · 162 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>HD08</b> ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates · 混合（37 张位图） · SSIM 0.846 / IoU 0.901 / MAE 0.051 · 570 节点 · <a href="benchmark/candidates/HD08.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.29148">论文</a></sub></td></tr>
 </table>
 
 #### pipeline · 多阶段流程（5 例 · 门禁 4/5）
@@ -163,9 +159,9 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <table width="100%">
 <tr>
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/P02.webp"><img src="docs/gallery/P02.webp" width="100%" alt="P02 参考图：Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation"></a><br><sub>参考 · ACL 2026 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/P02.svg"><img src="docs/assets/benchmark/P02.webp" width="100%" alt="P02 复刻：Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/P02.svg"><img src="docs/assets/benchmark/P02.webp" width="100%" alt="P02 复刻：Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation"></a><br><sub>复刻 · ✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>P02</b> Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation · 混合（2 张位图） · SSIM 0.880 / IoU 0.904 / MAE 0.022 · 1648 节点 · <a href="benchmark/candidates/P02.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1765/">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>P02</b> Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation · 混合（2 张位图） · SSIM 0.880 / IoU 0.904 / MAE 0.022（结构门禁未过，不视作重建） · 1648 节点 · <a href="benchmark/candidates/P02.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1765/">论文</a></sub></td></tr>
 </table>
 
 #### conceptual · 概念与动机（3 例 · 门禁 2/3）
@@ -177,7 +173,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="30%" align="center" valign="middle"><a href="docs/gallery/HD16.webp"><img src="docs/gallery/HD16.webp" width="100%" alt="HD16 参考图：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>参考 · ICML 2026 · Fig. 1</sub></td>
 <td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · SSIM 0.955 / IoU 0.959 / MAE 0.014 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · SSIM 0.982 / IoU 0.980 / MAE 0.005 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -185,18 +181,18 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="30%" align="center" valign="middle"><a href="docs/gallery/HD17.webp"><img src="docs/gallery/HD17.webp" width="100%" alt="HD17 参考图：DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
 <td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD17.svg"><img src="docs/assets/benchmark/HD17.webp" width="100%" alt="HD17 复刻：DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>HD17</b> DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction · 混合（8 张位图） · SSIM 0.862 / IoU 0.838 / MAE 0.038 · 646 节点 · <a href="benchmark/candidates/HD17.scene.json">源码</a> · <a href="https://openreview.net/forum?id=Y50NtC74B8">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>HD17</b> DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction · 混合（8 张位图） · SSIM 0.886 / IoU 0.860 / MAE 0.032 · 646 节点 · <a href="benchmark/candidates/HD17.scene.json">源码</a> · <a href="https://openreview.net/forum?id=Y50NtC74B8">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
 <tr>
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/C01.webp"><img src="docs/gallery/C01.webp" width="100%" alt="C01 参考图：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>参考 · ACL 2026 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C01.svg"><img src="docs/assets/benchmark/C01.webp" width="100%" alt="C01 复刻：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C01.svg"><img src="docs/assets/benchmark/C01.webp" width="100%" alt="C01 复刻：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>复刻 · ✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>C01</b> ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code · 混合（14 张位图） · SSIM 0.488 / IoU 0.427 / MAE 0.094（候选已替换，指标待重评） · 480 节点 · <a href="benchmark/candidates/C01.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1365/">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>C01</b> ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code · 混合（1 张位图） · SSIM 1.000 / IoU 1.000 / MAE 0.000（结构门禁未过，不视作重建） · 4 节点 · <a href="benchmark/candidates/C01.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1365/">论文</a></sub></td></tr>
 </table>
 
-#### taxonomy · 综述与分类（3 例 · 门禁 1/3）
+#### taxonomy · 综述与分类（4 例 · 门禁 1/4）
 
 树状或矩阵分组，节点等宽、连接线规整，层级清晰。
 
@@ -213,7 +209,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="25%" align="center" valign="middle"><a href="docs/gallery/HD27.webp"><img src="docs/gallery/HD27.webp" width="100%" alt="HD27 参考图：BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering"></a><br><sub>参考 · ICLR 2027 · Fig. 1</sub></td>
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD27.svg"><img src="docs/assets/benchmark/HD27.webp" width="100%" alt="HD27 复刻：BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>HD27</b> BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering · 混合（29 张位图） · SSIM 0.862 / IoU 0.757 / MAE 0.040 · 916 节点 · <a href="benchmark/candidates/HD27.scene.json">源码</a> · <a href="https://openreview.net/forum?id=8UJQWVJK2w">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>HD27</b> BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering · 混合（29 张位图） · SSIM 0.872 / IoU 0.771 / MAE 0.037 · 916 节点 · <a href="benchmark/candidates/HD27.scene.json">源码</a> · <a href="https://openreview.net/forum?id=8UJQWVJK2w">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -224,9 +220,25 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>T03</b> CRAB: Cross-environment Agent Benchmark for Multimodal Language Model Agents · 混合（10 张位图） · SSIM 0.481 / IoU 0.892 / MAE 0.098 · 230 节点 · <a href="benchmark/candidates/T03.scene.json">源码</a> · <a href="https://aclanthology.org/2025.findings-acl.1113/">论文</a></sub></td></tr>
 </table>
 
-#### teaser · 首页 teaser（2 例 · 门禁 0/2）
+<table width="100%">
+<tr>
+
+<td width="100%" align="center" valign="middle"><a href="docs/assets/benchmark/T01.svg"><img src="docs/assets/benchmark/T01.webp" width="100%" alt="T01 复刻：GraphArena: Evaluating and Exploring Large Language Models on Graph Computation"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>T01</b> GraphArena: Evaluating and Exploring Large Language Models on Graph Computation · 纯矢量 · SSIM 0.263 / IoU 0.919 / MAE 0.140 · 290 节点 · <a href="benchmark/candidates/T01.scene.json">源码</a> · 参考缩略未随包（锁哈希见 benchmark/reference-lock.json）</sub></td></tr>
+</table>
+
+#### teaser · 首页 teaser（2 例 · 门禁 1/2）
 
 挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.970 / IoU 0.961 / MAE 0.012 · 240 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
+</table>
 
 <table width="100%">
 <tr>
@@ -234,14 +246,6 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD24.svg"><img src="docs/assets/benchmark/HD24.webp" width="100%" alt="HD24 复刻：Efficient Numeracy in Language Models through Single-Token Number Encodings"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>HD24</b> Efficient Numeracy in Language Models through Single-Token Number Encodings · 混合（13 张位图） · SSIM 0.895 / IoU 0.736 / MAE 0.036 · 132 节点 · <a href="benchmark/candidates/HD24.scene.json">源码</a> · <a href="https://openreview.net/forum?id=Bh4Ubk80M8">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.521 / IoU 0.417 / MAE 0.153（候选已替换，指标待重评） · 45 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
 </table>
 
 <!-- bench-gallery:end -->
@@ -371,7 +375,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 | 章节 | 内容 |
 | :--- | :--- |
-| [🎨 自绘示例：按图型](#-自绘示例统一按图型归类) | 架构原理图、19 例 benchmark 复刻、12 张原创图、三档细节 |
+| [🎨 自绘示例：按图型](#-自绘示例统一按图型归类) | 架构原理图、benchmark 复刻、12 张原创图、三档细节 |
 | [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径 |
 | [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
 | [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |
@@ -535,7 +539,7 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 
 ## 🖼️ 顶会参考图库（按会议）
 
-这一节是**参考图库**，浏览轴是来源会议；上文[19 例 benchmark 复刻](#19-例-benchmark-复刻)的浏览轴是图型，两者不是同一套分类，勿混读。
+这一节是**参考图库**，浏览轴是来源会议；上文[benchmark 复刻](#benchmark-复刻按图型)的浏览轴是图型，两者不是同一套分类，勿混读。
 
 随包 **45 张**来自 NeurIPS / ICML / ICLR / ACL / AAAI / CVPR 的论文主图缩略图（`docs/gallery/`），用于**版式、配色与信息层级的参考设计**。
 
@@ -654,7 +658,7 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 
 **配色经验**：主色 2–3 个（如蓝=视觉/输入、橙/黄=方法模块、绿=正确/成功、红=失败/错误、紫=记忆/反馈），同一语义全图一致；面板底色低饱和（如 `#fffed8` / `#d5ecfe`），描边深色细线，正文 Arial / 宋体。
 
-这六类既是参考图库的标签，也是[19 例 benchmark 复刻](#19-例-benchmark-复刻)与[自绘原创示例](#-自绘示例统一按图型归类)的唯一分组轴；引擎另有两类不来自会议版式的图型：`stat`（数据统计图）与 `mechanism`（机制微图）。
+这六类既是参考图库的标签，也是[benchmark 复刻](#benchmark-复刻按图型)与[自绘原创示例](#-自绘示例统一按图型归类)的唯一分组轴；引擎另有两类不来自会议版式的图型：`stat`（数据统计图）与 `mechanism`（机制微图）。
 
 ---
 
@@ -786,7 +790,7 @@ semagram/
 ├── tests/                   # 11 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层
 ├── docs/
 │   ├── assets/
-│   │   ├── benchmark/       # 19 例复刻：全尺寸 SVG + README 用 WebP + index.json
+│   │   ├── benchmark/       # 复刻图：全尺寸 SVG + README 用 WebP + index.json
 │   │   ├── showcase/        # 12 张自绘原创示例
 │   │   ├── detail-levels/   # 4 组 × 3 档细节（original / mech / ultra）
 │   │   └── archive/         # 不再引用的主题变体（dark / nature / neurips 等）
@@ -892,9 +896,9 @@ semagram/
 
 | 编号 | 任务 | 绑定层 | 最小可行增量 | 验收（DoD） | 现状证据 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | `release/report.json` 停在 2026-12-22（11 项阻塞）；`originals` 10/19（HD 9/11）；`palette_pass` 2026-12-23 为 14/19；`candidate_sourcing` 18/19（HD08 14.45）；#8 后引擎侧 19/19 但报告未刷新；`rules.json` R-0001 现为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署），此前一轮曾因引擎指纹变化退回 `proposed` |
-| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地；把 `semagram_scene.html` 移出仓库（CI 构建 + Release 附件） | 除依赖原图/Office 的脚本外都有 CI run；仓库 HTML 体积下降 >10 MB，语言占比恢复真实 | 三个 job（`test` / `extended-scene` / `release-gate`），依赖原图与 Office 的脚本在 `ci.yml` 头部注明原因；`semagram_scene.html` 仍为 11.1 MiB、占 HTML 体积 91% |
-| **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | `benchmark/originals` 本地仍只有 `manifest.json`，`originals/report.json` 的 `missing_legacy` 仍列三例（报告未重跑）；`public_benchmark` 参考图 0 份、编译 3 例；`human_reviewed 0/18` |
+| **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | 2026-12-23T14:50Z 同批重跑了 `release:gate` 与 `benchmark:originals`：`release` 工程检查 **9/12**（`drawingml_import` 缺本地源 PPTX、`legacy_scene_parity` 字标、`live_originals` 工作台文案三项未过），`release_pass` 仍为 false（13 项资质阻塞，全部要求人工复核）；`originals` 锁定 48 例、评测 **20 例**、**13 例**过像素门禁（HD 11/8），其中 `C01` / `P02` 是结构门禁未过而非像素未过。README 与画廊数字现在只引用这份最新报告（由 `npm run gallery:benchmark` 生成）。**仍未闭合**：`palette_pass` / `candidate_sourcing` 是 2026-12-23 早间的 A/B 快照（18/19、HD08 14.45），仓库里没有生成脚本，需按 `benchmark_ab` 的流程人工重跑才能凑齐「三份报告同一时间戳」。`rules.json` R-0001 为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署）。 |
+| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地；把 `semagram_scene.html` 移出仓库（CI 构建 + Release 附件） | 除依赖原图/Office 的脚本外都有 CI run；仓库 HTML 体积下降 >10 MB，语言占比恢复真实 | 三个 job（`test` / `extended-scene` / `release-gate`）：`test` 在 push 到 `main` 与 PR 上跑并带 `concurrency` 取消旧 run，另两个装 Inkscape / LibreOffice / Playwright / ffmpeg 的重 job 改为 `workflow_dispatch` 手动触发；依赖原图与 Office 的脚本在 `ci.yml` 头部注明原因；`semagram_scene.html` 仍为 11.1 MiB、占 HTML 体积 91% |
+| **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 20 例评测 / 13 例过像素门禁（HD 11/8）；仍缺：`public_benchmark` 的 18 例参考图未落盘（参考图 0 份、编译 9 例）、`human_reviewed 0/18` |
 | **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
 | **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | `design.mjs` 5 类 role（input / method / output / loss / data）+ 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并；**尚无任何 L1 几何报告** |
 | **P1-3** | PPTX 导出兼容 | L2 | 旋转线性渐变做近似或在受控条件下光栅回退；`clip-path` 提供几何裁剪 | `test:drawingml` 覆盖渐变与裁剪；硬抛 `ValueError` 的用例减半 | `export_pptx.py`（332 行）L286 直接拒绝 `clip-path` / `mask` / `filter`，L53–54 只接受全跨度轴对齐线性渐变，L25 拒绝图案填充 |
@@ -949,7 +953,7 @@ flowchart LR
 - [x] **候选来自导入器，不是手绘**。benchmark 里 19 个候选有 7 个是手绘的（A01、A03、C01、F01、S01、T01、T03）。把每份源 PPTX 用 `scripts/import_pptx.py` 重新导入并和手绘版逐例对比后，四例的导入版远好于手绘版：`F01` 26.88→**5.66**、`S01` 37.46→**7.62**、`C01` 19.18→**3.65**、`A03` 13.72→**10.95**——也就是说之前的门禁在量我的重画，不是量引擎。四例已换用导入版（`HD08`/`HD17`/`T03` 保留原候选，导入版更差）；逐例对照见 [candidate_sourcing.json](docs/validation/benchmark_ab/candidate_sourcing.json)。配准同时支持放大与裁剪（此前画框被放大时 `pad` 失败、配准被静默跳过），修正后 19 例平均 `meanAbs` **7.22**，**18/19 过门禁**，唯一未过的是 `HD08` 14.45（见下一条）。
 - [x] **缺失字体的替身链**。Office 用内部字体名导出（`Aptos`、`PalatinoLTPro`、`Calisto`、`CMBX10`、`MicrosoftYaHei`），这些名字在本机常常没有，浏览器就回退到一个宽度不同的字面，字号一错、整段文字就挪位。渲染层现在给每类字面配「度量兼容替身链」（`Aptos → Calibri → Carlito`、`CMBX10 → Times New Roman → Liberation Serif` 等），并把 LaTeX 的 `CMBX/CMR/CMSS+数字` 归到 `Latin Modern Roman` 再走衬线替身。显式别名必须无条件生效、衬线链的兜底也必须是 `serif`——修正这两点后 `HD16` 4.63 → **1.55**、`HD17` 10.12 → **8.83**。`HD27` 的 15.82 → **9.90** 同样全部来自这一条，一个字都没改候选。
 - [x] **配色实测提案**。`iterate.mjs --propose palette`（Scene 输入）：按填充色与描边色分组，用候选渲染的像素位置在参考图上取样，得到每组颜色应该是什么，一组颜色作为一次裁决。两条守卫：把原本有墨迹的图元改成接近白色会直接拒绝并提示「这是位置问题，交给 `--propose align`」——变白是删除内容，不是改色。取样有全局分组与按图元局部两种口径：局部口径用元素框只统计该图元实际覆盖的像素（避免「本该淡蓝的面板」被整幅真白投票淹没），文字则按框内参考墨迹取色，因此「用背景色画的标签」也能被发现。配色改色调而非结构，因此该路径不以墨迹代理指标否决，改判整图 `meanAbs` 降幅与分区平衡，但墨迹重叠掉超过 0.03 仍拒绝。修正度量后重跑：19 例配对 `meanAbs 12.47 → 11.89`，5 例改善、0 例退化（`F01` 29.11→26.88、`C01` 21.61→19.18、`S01` 40.45→37.46、`HD08` 14.71→14.31、`HD17` 13.07→10.12）。先前一版（14.36→13.88）是在旧的画布框配准下算的，已作废并留痕；同一次里把 HD13 标题改成白色「提分」的做法也被守卫挡下。逐例数据见 [palette_pass.json](docs/validation/benchmark_ab/palette_pass.json)。
-- [x] **HD08 的配色修复**。`HD08` 是最后一个在门禁外的案例（14.45 / inkIoU 0.61），残差里 41% 落在两边都着色的区域，而背景类里最大一块是「原图米色、候选纯白」的 49,580 像素——不是缺结构，是五个填充值错了：转写面板里两个 chip 画成纯白、语料胶囊的填充与描边各浅两档、临床推理面板与它两行共用一个谁都不属于的蓝。五个值全部取自原图采样，几何与文字未动。`HD08` 14.45 → **13.84**，19 例平均 `meanAbs` **7.22 → 7.18**，**19/19 全部过门禁**。同期试过的全局文字基线平移与全局描边加深／加粗均无净收益，已放弃并记录。`docs/validation/benchmark_ab/svg_ab.json` 与 `office_ab.json` 是旧画布框配准下的历史快照（14.79 / 12-19、21.92 / 2-4），不代表当前结论。
+- [x] **HD08 的配色修复**。`HD08` 是最后一个在门禁外的案例（14.45 / inkIoU 0.61），残差里 41% 落在两边都着色的区域，而背景类里最大一块是「原图米色、候选纯白」的 49,580 像素——不是缺结构，是五个填充值错了：转写面板里两个 chip 画成纯白、语料胶囊的填充与描边各浅两档、临床推理面板与它两行共用一个谁都不属于的蓝。五个值全部取自原图采样，几何与文字未动。`HD08` 14.45 → **13.84**，19 例平均 `meanAbs` **7.22 → 7.18**，19/19 在 `meanAbs` 门禁内（这是 `#8` 后引擎侧的即时测量，`candidate_sourcing.json` 里留存的仍是修复前那一轮 18/19 的记录；另一套 SSIM / IoU / MAE 口径见 [质量门禁](#-质量门禁与实测数据)）。同期试过的全局文字基线平移与全局描边加深／加粗均无净收益，已放弃并记录。`docs/validation/benchmark_ab/svg_ab.json` 与 `office_ab.json` 是旧画布框配准下的历史快照（14.79 / 12-19、21.92 / 2-4），不代表当前结论。
 - [x] **剩余差距的分类**。`scripts/residual_decompose.mjs` 把每个候选的误差按类型拆开：缺墨（原图有、候选没画）、多墨、墨内色调、底色、细微明暗。那一轮 6 例未过门禁的构成很清楚（此后导入器候选与 HD08 修正已让 19 例全部进门槛，这条记录保留为方法示例）：`S01` 65% 是缺墨（复刻根本没画那些内容，引擎无从补），`F01` 28% 缺墨 / 42% 墨内色调，`HD27` 29% 多墨 / 20% 缺墨，`HD08` 41% 墨内色调（描边色提案无收益，差距在描边粗细与节点几何），下一批能真正降差距的工作是内容补齐与这几处结构性缺陷，而不是继续调色。
 - [x] **字体族解析**。`import_pptx.py` 写的是 Office 的内部字体名 `LiberationSerif`（无空格），浏览器解析不到这个名字，回退到一个宽约 22% 的衬线体，于是「刚好塞进占位框」的标题直接溢出画布——HD13 的 `meanAbs` 10、`inkIoU` 0.28 就是这么来的。渲染层现在恢复带空格的真实族名并为每个栈补上通用兜底（`Liberation Serif, serif`），HD13 变成 `meanAbs 3.09 / inkIoU 0.73` 直接过门禁，`SimSun`、`Calibri Light` 这类名字保持原样。加上配准与密度两条，当时 19 例在门禁内 14 例（原记录 13 例），仍失败 5 例：C01、F01、HD08、HD27、S01——这一批随后由候选来源、配准与配色三项修复全部带入门禁内。
 - [x] **闭合图稿迭代流程**。`skills/semagram-figure/scripts/iterate.mjs` 每轮只应用一条假设（位移 / 设属性 / 文字替换 / 新增缺失对象，或 `--propose align` 的量图提案），重渲染后由整图门禁裁决：无整图收益、墨迹重叠下降、差异墨迹增加或任一分区退化即回滚，并把原因、假设、前后 `meanAbs/inkIoU/diffInk` 写进 `report.json`。轮次/渲染预算用尽即停，输出残余热点（映射到行号/ID）与 `best.*`。受控夹具（参考图取该图自身渲染，只验证机制）：注入 10 处偏移后 `meanAbs 0.79 → 0.15`，7 条提案全部被门禁接受；真正对外的泛化证据来自 benchmark 留出集（见下方「验证跨图改进」），同时修复了 `align.mjs` 三处定位缺陷（见技术评审第六轮）。原创图仍由人工判断科学性与设计质量。
