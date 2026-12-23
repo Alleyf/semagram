@@ -18,7 +18,12 @@ circle cx=168 cy=82 r=6.5 fill=#111827 stroke=#a78bfa sw=2.4
 circle cx=76 cy=172 r=6.5 fill=#111827 stroke=#a78bfa sw=2.4
 
 # ===== wordmark =====
-text x=250 y=120 size=62 weight=bold color=#f8fafc text="Semagram"
+# Two runs so the morphemes read apart: sêma (meaning) in ink, -gram (the drawn
+# mark) in the accent violet of the anchors. x=394.65 is the exact Times New
+# Roman Bold advance of "Sema" at 62px, so the pair sets as one word with no
+# kerning gap.
+text x=250 y=120 size=62 weight=bold color=#f8fafc text="Sema"
+text x=394.65 y=120 size=62 weight=bold color=#a78bfa text="gram"
 path d="M 252 138 L 536 138" stroke=#334155 sw=1
 text x=252 y=162 size=15 font=sans color=#cbd5e1 text="语义成图，落笔为码"
 text x=252 y=186 size=10 font=sans color=#94a3b8 text="DIAGRAMS, DRAWN AS CODE"

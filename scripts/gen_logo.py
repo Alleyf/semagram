@@ -21,7 +21,8 @@ OUT_LIGHT = ROOT / "docs" / "assets" / "semagram_logo.svg"
 OUT_DARK = ROOT / "docs" / "assets" / "semagram_logo_dark.svg"
 
 # Ink / paper / accents for GitHub's dark colour scheme. Keep the accents
-# recognisable (violet anchors, teal semantic tokens) while lifting luminance.
+# recognisable (violet anchors, violet "-gram" wordmark half, teal semantic
+# tokens) while lifting luminance.
 DARK_COLORS = {
     "#18181b": "#f8fafc",  # frame stroke, S stroke, wordmark
     "#ffffff": "#111827",  # frame fill, halos, anchor interiors
