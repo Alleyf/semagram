@@ -77,12 +77,12 @@ text font=sans x=272 y=176 size=12.5 weight=bold align=middle text="Instance"
 text font=sans x=272 y=192 size=12.5 weight=bold align=middle text="Relation"
 
 # --- Temporal relation column: R_T boxes x=407..445 ---
-rect x=407 y=122 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+rect x=407 y=122 w=38 h=21 rx=3 fill=#ba5c1a stroke=#7c7c7c sw=1.2
 math x=426 y=137 size=14 weight=bold align=middle color=#ffffff expr="R_{T1}"
-rect x=407 y=152 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+rect x=407 y=152 w=38 h=21 rx=3 fill=#ba5c1a stroke=#7c7c7c sw=1.2
 math x=426 y=167 size=14 weight=bold align=middle color=#ffffff expr="R_{T2}"
 text font=sans x=426 y=188 size=13 weight=bold align=middle text="..."
-rect x=407 y=194 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+rect x=407 y=194 w=38 h=21 rx=3 fill=#ba5c1a stroke=#7c7c7c sw=1.2
 math x=426 y=209 size=14 weight=bold align=middle color=#ffffff expr="R_{TK}"
 text font=sans x=374 y=182 size=12.5 weight=bold align=middle text="Temporal"
 text font=sans x=374 y=203 size=12.5 weight=bold align=middle text="Relation"
@@ -99,14 +99,14 @@ text font=sans x=514 y=112 size=13 weight=bold align=middle text="Support set"
 # row 1 (y=131)
 circle cx=482 cy=131 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
 math x=482 y=135 size=9.5 align=middle expr="h_{1}"
-rect x=493 y=120 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+rect x=493 y=120 w=38 h=21 rx=3 fill=#ba5c1a stroke=#7c7c7c sw=1.2
 math x=512 y=135 size=13 weight=bold align=middle color=#ffffff expr="R_{T1}"
 circle cx=542 cy=131 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
 math x=542 y=135 size=9.5 align=middle expr="t_{1}"
 # row 2 (y=162)
 circle cx=482 cy=162 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
 math x=482 y=166 size=9.5 align=middle expr="h_{2}"
-rect x=493 y=151 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+rect x=493 y=151 w=38 h=21 rx=3 fill=#ba5c1a stroke=#7c7c7c sw=1.2
 math x=512 y=166 size=13 weight=bold align=middle color=#ffffff expr="R_{T2}"
 circle cx=542 cy=162 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
 math x=542 y=166 size=9.5 align=middle expr="t_{2}"
@@ -114,7 +114,7 @@ text font=sans x=512 y=188 size=13 weight=bold align=middle text="..."
 # row 3 (y=203)
 circle cx=482 cy=203 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
 math x=482 y=207 size=9.5 align=middle expr="h_{K}"
-rect x=493 y=193 w=38 h=21 rx=3 fill=#f57922 stroke=#7c7c7c sw=1.2
+rect x=493 y=193 w=38 h=21 rx=3 fill=#ba5c1a stroke=#7c7c7c sw=1.2
 math x=512 y=208 size=13 weight=bold align=middle color=#ffffff expr="R_{TK}"
 circle cx=542 cy=203 r=8 fill=#ffffff stroke=#1f2937 sw=1.4
 math x=542 y=207 size=9.5 align=middle expr="t_{K}"
@@ -123,7 +123,7 @@ math x=542 y=207 size=9.5 align=middle expr="t_{K}"
 path d="M 557 162.5 L 581 162.5 L 581 247.5 L 541 247.5" stroke=#1f2937 sw=1.6 arrow=end
 text font=sans x=512 y=253 size=13 weight=bold align=middle text="Score"
 path d="M 490 247.5 L 448 247.5" stroke=#1f2937 sw=1.6 dash=6,4 arrow=end
-rect x=407 y=236 w=39 h=22 rx=4 fill=#6d97c7 stroke=#3a4a5c sw=1.4
+rect x=407 y=236 w=39 h=22 rx=4 fill=#57799f stroke=#3a4a5c sw=1.4
 math x=426.5 y=251.5 size=12 weight=bold align=middle color=#ffffff expr="G"
 path d="M 407 247.5 L 335 247.5" stroke=#1f2937 sw=1.6 dash=6,4 arrow=end
 circle cx=321.5 cy=247 r=11 fill=#ffffff stroke=#1f2937 sw=1.4
@@ -320,9 +320,9 @@ path d="M 1071 239.5 L 1086.5 239.5" stroke=#1f2937 sw=1.5
 
 # --- Orange temporal relation stack: R_T1 (front, bottom-left) -> R_T2 -> R_TK (back, top-right) ---
 stack x=985 y=305 dx=22 dy=-13 dir=up-right front=first
-  rect w=35 h=18 rx=4 fill=#f57922 stroke=#7c7c7c sw=1.2
-  rect w=35 h=18 rx=4 fill=#f57922 stroke=#7c7c7c sw=1.2
-  rect w=35 h=18 rx=4 fill=#f57922 stroke=#7c7c7c sw=1.2
+  rect w=35 h=18 rx=4 fill=#ba5c1a stroke=#7c7c7c sw=1.2
+  rect w=35 h=18 rx=4 fill=#ba5c1a stroke=#7c7c7c sw=1.2
+  rect w=35 h=18 rx=4 fill=#ba5c1a stroke=#7c7c7c sw=1.2
 end
 math x=1046.5 y=293 size=12.5 align=middle color=#ffffff expr="R_{TK}"
 math x=1024.5 y=306 size=12.5 align=middle color=#ffffff expr="R_{T2}"

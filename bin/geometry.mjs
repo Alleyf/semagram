@@ -134,7 +134,7 @@ export function dslAtoms(engine, source, theme) {
     let last = 0, m;
     while ((m = re.exec(String(text ?? "")))) {
       if (m.index > last) out.push({ text: strip(text.slice(last, m.index)), fill: base });
-      out.push({ text: m[2], fill: m[1] });
+      out.push({ text: m[2], fill: m[1].startsWith("#") || /^rgb/i.test(m[1]) ? m[1] : "#" + m[1] });
       last = m.index + m[0].length;
     }
     if (last < String(text ?? "").length) out.push({ text: strip(text.slice(last)), fill: base });
@@ -142,7 +142,11 @@ export function dslAtoms(engine, source, theme) {
   };
   const num = (a, k, d) => (a[k] !== undefined && Number.isFinite(Number(a[k])) ? Number(a[k]) : d);
   const atoms = [];
-  for (const it of doc.items) {
+  // Paint order: back, then mid, then front — the same order the renderer emits, so the topmost
+  // solid behind a text run is the one the reader actually sees.
+  const layerRank = (it) => (it.attrs?.layer === "back" ? 0 : it.attrs?.layer === "front" ? 2 : 1);
+  const ordered = doc.items.map((it, i) => ({ it, i })).sort((p, q) => layerRank(p.it) - layerRank(q.it) || p.i - q.i).map(x => x.it);
+  for (const it of ordered) {
     const a = it.attrs || {};
     const type = it.type;
     let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null;
@@ -213,7 +217,7 @@ export function dslAtoms(engine, source, theme) {
     });
   }
   const edges = dslEdges(res.svg);
-  return { atoms, edges, background: res.canvas?.bg ?? THEME.bg, canvas: { width: res.canvas?.w, height: res.canvas?.h } };
+  return { atoms, edges, background: resolve(res.canvas?.bg, THEME.bg), canvas: { width: res.canvas?.w, height: res.canvas?.h } };
 }
 
 // Edges are read back from the compiled SVG: the DSL draws them as paths inside #layer_edges and

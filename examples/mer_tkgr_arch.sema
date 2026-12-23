@@ -3,7 +3,7 @@ zone id=z1 x=54 y=8 w=1092 h=182 rx=14 stroke=#1d4ed8 fill=#ffffff dash="7,4" sw
 banner id=bn1 target=z1 side=left w=34 label="Anchoring" fill=#1d4ed8
 text x=168 y=39 size=18 weight=700 align=middle color=#0f172a text="Textual Encoding"
 icon name=lock cx=112 cy=47 size=13 color=#0ea5e9
-text x=168 y=58 size=13.5 weight=700 align=middle text="({#0ea5e9:Frozen})"
+text x=168 y=58 size=13.5 weight=700 align=middle text="({#0b7db1:Frozen})"
 text x=332 y=39 size=18 weight=700 align=middle color=#0f172a text="Token States"
 text x=548 y=39 size=18 weight=700 align=middle color=#0f172a text="Anchor & Calibration"
 rect x=86 y=84 w=60 h=58 rx=4 fill=#ffffff stroke=#1e293b sw=1.4
@@ -187,8 +187,8 @@ rect x=706.5 y=330 w=6 h=16 rx=1 fill=#d97706 stroke=none
 rect x=721.5 y=326.5 w=6 h=19.5 rx=1 fill=#d97706 stroke=none
 rect x=736.5 y=322 w=6 h=24 rx=1 fill=#b45309 stroke=none
 rect x=751.5 y=316 w=6 h=30 rx=1 fill=#b45309 stroke=none
-math x=528 y=362 size=13.5 align=middle color=#94a3b8 expr="t_1"
-math x=756 y=362 size=13.5 align=end color=#94a3b8 expr="t_K"
+math x=528 y=362 size=13.5 align=middle color=#6c7786 expr="t_1"
+math x=756 y=362 size=13.5 align=end color=#6c7786 expr="t_K"
 op cx=796 cy=290 r=13 fill=#ffffff stroke=#b45309 sw=1.3 sym="Σ" size=13 color=#b45309
 path d="M 762 290 L 782 290" stroke=#b45309 sw=1.4 arrow=end
 path d="M 809 290 L 828 290" stroke=#b45309 sw=1.4 arrow=end

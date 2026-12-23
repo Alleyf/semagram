@@ -9,6 +9,10 @@
     dark:     { bg: "#0f172a", ink: "#f1f5f9", muted: "#94a3b8", known: "#38bdf8", emerging: "#facc15", query: "#c084fc", clsGreen: "#34d399", repBrown: "#fb923c", genBlue: "#60a5fa", accent: "#34d399" }
   };
 
+  // Colour maths (WCAG contrast, CVD simulation, contrast-aware ink resolution), inlined from
+  // src/core/contrast.mjs at build time so the engine stays a single dependency-free script.
+  /* __CONTRAST__ */
+
   // ===== Plugin Registry =====
   const _customPrimitives = Object.create(null);
   const _datasets = Object.create(null);
@@ -415,12 +419,12 @@ text x=735 y=142 size=15 weight=bold font=sans align=middle text="B. Civic & Par
 rect id=card_b x=612 y=154 w=246 h=68 rx=4 fill=#ffffff stroke=#475569 sw=1.05
 text x=622 y=174 size=12.5 weight=bold font=sans color=#1964a6 underline=1 text="1. Prime Minister (Romania)"
 text x=622 y=193 size=12.5 weight=bold font=sans color=#1964a6 text="2. Officials (Mexico)"
-text x=622 y=212 size=12.5 weight=bold font=sans color=#d64c4c underline=1 text="3. Presidential Candidate (Mexico)"
+text x=622 y=212 size=12.5 weight=bold font=sans color=#cd4949 underline=1 text="3. Presidential Candidate (Mexico)"
 
 text x=735 y=252 size=15 weight=bold font=sans align=middle text="C. Citizen"
 rect id=card_c x=612 y=264 w=246 h=66 rx=4 fill=#ffffff stroke=#475569 sw=1.05
 text x=622 y=284 size=12.5 weight=bold font=sans color=#1964a6 text="1. Citizen (Nigeria)"
-text x=622 y=303 size=12.5 weight=bold font=sans color=#d64c4c text="2. Student (Thailand)"
+text x=622 y=303 size=12.5 weight=bold font=sans color=#cd4949 text="2. Student (Thailand)"
 text x=622 y=322 size=12.5 weight=bold font=sans color=#1964a6 text="3. Children (Canada)"
 
 # Crisp red orthogonal arrows A, B, C -> cards (zero overlap with labels A/B/C)
@@ -449,7 +453,7 @@ text x=986 y=246 size=14 align=middle text="support"
 block_arrow x=1020 y=228 w=38 h=38 dir=down c0=#e6eefc c1=#8fb0ea
 
 # Bottom Prediction Row
-rect id=tp3l x=899 y=274 w=94 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="B3 Presidential\\nCandidate\\n(Mexico)" label_size=9.5 label_color=#d64c4c font=sans weight=bold
+rect id=tp3l x=899 y=274 w=94 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="B3 Presidential\\nCandidate\\n(Mexico)" label_size=9.5 label_color=#cd4949 font=sans weight=bold
 rect id=tp3r x=1085 y=274 w=72 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="?" label_size=18 label_color=#1964a6 font=sans weight=bold
 edge tp3l -> tp3r color=#2357a8 sw=1.35
 math x=1039 y=288 size=13.5 weight=bold align=middle expr="t_{q}"
@@ -471,7 +475,7 @@ banner id=bn_cls target=z_cls side=left w=34 label="Classification" fill=clsGree
 
 text x=212 y=33 size=14.5 weight=700 align=middle text="Textual Encoding"
 icon name=lock x=154 y=39 size=14 color=#0ea5e9
-text x=216 y=51 size=14 weight=700 align=middle text="({#0ea5e9:Frozen})"
+text x=216 y=51 size=14 weight=700 align=middle text="({#0b7db1:Frozen})"
 text x=608 y=33 size=14.5 weight=700 align=middle text="Codebook Quantize"
 icon name=flame x=544 y=39 size=14 color=#dc2626
 text x=612 y=51 size=14 weight=700 align=middle text="({#dc2626:Trainable})"
@@ -504,7 +508,7 @@ path d="M 588 86 L 732 86" stroke=ink sw=1.6 arrow=end
 block_arrow x=647 y=90 w=22 h=26 dir=up c0=#c9e1bc c1=#7ead62 stroke=#38761d
 rect id=cb_box x=594 y=118 w=134 h=70 rx=7 fill=#ffffff stroke=#6aa84f sw=1.15
 vec id=cb_left x=601 y=136 w=60 h=46 n=5 dir=h colors="#f7fbf5,#e3efdc,#cae2be,#a7ce93,#82b866" top_labels="1,2,3,4,5" top_weight=bold
-text x=676 y=162 size=15 weight=bold align=middle color=#7ead62 text="···"
+text x=676 y=162 size=15 weight=bold align=middle color=#5d8049 text="···"
 vec id=cb_right x=693 y=136 w=26 h=46 n=2 dir=h colors="#6ca652,#3d7723" top_labels=",K" top_weight=bold
 
 slab id=slab_idx x=cb_box.r+12 y=58 w=62 h=136 n=8 cap=13 tilt=0.22 label_pos=cap label_rot=-90 label_size=8.5 weight=bold colors="#ede4cc,#c4d3b8,#cfd2e6,#d1dec5,#f0e8d0,#9ea3a8,#c3e0eb,#dce8d6" labels="7,4,1,4,7,10,5,3"
@@ -692,7 +696,7 @@ edge eb1 -> est color=#64748b sw=1.1 dash="3,2" curve=-10 arrow=none
 edge est -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-14
 edge eb1 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-6
 edge eb2 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=12
-text x=754 y=566 size=12 align=middle color=query text="Transfer to"
+text x=754 y=566 size=12 align=middle color=#7f6a9a text="Transfer to"
 text x=734 y=600 size=13 align=middle text="Embedding Space"
 
 dot id=rq cx=924 cy=524 r=8.5 fill=query
@@ -1494,7 +1498,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
   }
 
   // ===== Geometry & Print Readability Linter =====
-  function runLint(doc) {
+  function runLint(doc, theme) {
     const warns = [];
     const { canvas, items, edges, byId } = doc;
     // Out-of-canvas check
@@ -1553,6 +1557,77 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         if (ox > 8 && oy > 5) warns.push(`文字可能重叠: "${A.lbl}" 与 "${B.lbl}"`);
       }
     }
+    if (theme) warns.push(...contrastLint(doc, theme));
+    return warns;
+  }
+
+  // Contrast lint: every text run must reach the WCAG ratio for its size against the fill it
+  // actually lands on — the topmost solid shape behind it in paint order, else the canvas.
+  function contrastLint(doc, theme) {
+    const warns = [];
+    const canvasBg = parseColor(resolveColor(doc.canvas.bg, theme, theme.bg));
+    if (!canvasBg) return warns;
+    const layerRank = (a) => (a.layer === "back" ? 0 : a.layer === "front" ? 2 : 1);
+    const shapeBox = (it) => {
+      const a = it.attrs || {}, t = it.type;
+      if (t === "circle" || t === "dot" || t === "star") { const r = num(a.r, 0); return [num(a.cx) - r, num(a.cy) - r, num(a.cx) + r, num(a.cy) + r]; }
+      if (t === "ellipse" || t === "op") { const rx = num(a.rx, 0), ry = num(a.ry, 0); return [num(a.cx) - rx, num(a.cy) - ry, num(a.cx) + rx, num(a.cy) + ry]; }
+      if (t === "poly") {
+        const pts = String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite));
+        if (pts.length < 3) return null;
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      }
+      if (t === "vec") { const n = num(a.n, 1), cw = num(a.cw, 12), ch = num(a.ch, 12); return [num(a.x), num(a.y), num(a.x) + (a.dir === "h" ? n * cw : cw), num(a.y) + (a.dir === "h" ? ch : n * ch)]; }
+      if (t === "vec_col") { const r = num(a.r, 5), gap = num(a.gap, 14), n = num(a.n, 1); return [num(a.x) - r, num(a.y) - r, num(a.x) + r, num(a.y) + (n - 1) * gap + r]; }
+      if (a.x !== undefined && a.y !== undefined && a.w !== undefined && a.h !== undefined) { const x = num(a.x), y = num(a.y); return [x, y, x + num(a.w), y + num(a.h)]; }
+      return null;
+    };
+    const shapes = [], texts = [];
+    doc.items.forEach((it, idx) => {
+      const a = it.attrs || {};
+      if (a.hidden === "1") return;
+      if (it.type === "text" || it.type === "math") { texts.push({ it, a }); return; }
+      if (it.type === "path" || it.type === "brace" || it.type === "line") return;
+      const fillAttr = it.type === "rsi_atom" ? (a.fill ?? a.color) : it.type === "icon" ? a.color : a.fill;
+      if (fillAttr === undefined || fillAttr === null || fillAttr === "") return;
+      const fill = parseColor(resolveColor(fillAttr, theme, null));
+      if (!fill) return;
+      const box = shapeBox(it);
+      if (box) shapes.push({ box, fill, alpha: num(a.opacity, 1), rank: layerRank(a), idx });
+    });
+    shapes.sort((p, q) => p.rank - q.rank || p.idx - q.idx);
+    const contains = (s, b) => s[0] <= b[0] + 0.5 && s[1] <= b[1] + 0.5 && s[2] >= b[2] - 0.5 && s[3] >= b[3] - 0.5;
+    const inside = (s, x, y) => x >= s[0] && x <= s[2] && y >= s[1] && y <= s[3];
+    for (const { it, a } of texts) {
+      const size = num(a.size, it.type === "math" ? 13 : 12.5);
+      const weight = parseWeight(a.weight, "400");
+      const required = requiredContrast(size, weight);
+      const raw = String(it.type === "math" ? a.expr ?? "" : a.text ?? "");
+      const plain = raw.replace(/\{#([^:}]+):([^}]*)\}/g, "$2").replace(/\$([^$]*)\$/g, "$1");
+      const lines = plain.split(/\\n|\n/);
+      const family = /sans|arial/i.test(a.font || "") ? FONT_SANS : MATH_FONT;
+      const tw = Math.max(1, ...lines.map(l => measureW(l, size, family, weight)));
+      const x = num(a.x), y = num(a.y);
+      const left = a.align === "middle" ? x - tw / 2 : a.align === "end" ? x - tw : x;
+      const box = [left, y - size, left + tw, y + (lines.length - 1) * size * 1.15 + size * 0.25];
+      const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+      let behind = null;
+      for (const s of shapes) if (contains(s.box, box) || inside(s.box, cx, cy)) behind = s;
+      const bg = behind ? blend({ ...behind.fill, a: (behind.fill.a ?? 1) * behind.alpha }, canvasBg) : canvasBg;
+      const inks = [resolveColor(a.color, theme, theme.ink)];
+      const re = /\{#([^:}]+):([^}]*)\}/g; let m;
+      while ((m = re.exec(raw))) inks.push(m[1].startsWith("#") || /^rgb/i.test(m[1]) ? m[1] : "#" + m[1]);
+      for (const ink of inks) {
+        const fg = parseColor(ink);
+        if (!fg) continue;
+        const ratio = contrastRatio(fg, bg);
+        if (ratio < required - 1e-9) {
+          warns.push(`对比度不足: "${plain.slice(0, 16)}" ${toHex(fg)} on ${toHex(bg)} ${ratio.toFixed(2)}:1 < ${required}:1`);
+          break;
+        }
+      }
+    }
     return warns;
   }
 
@@ -1588,7 +1663,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const detailName = String(opts.detail || doc.canvas.detail || "medium").toLowerCase();
     const activeDetailRank = DETAIL_RANK[detailName] || 2;
     solveConstraints(doc);
-    const preflightWarnings = runLint(doc);
+    const preflightWarnings = runLint(doc, theme);
     if (!(canvasValid(doc.canvas))) doc.errors.push("Invalid canvas dimensions (must be positive and <= 20000)");
     doc.items = doc.items.filter(it => it.attrs.hidden!=='1' && passesDetail(it.attrs, activeDetailRank));
     const visibleIds = new Set(doc.items.filter(it => it.id).map(it => it.id));
@@ -1602,7 +1677,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (a.font === "sans" || a.font === "arial" || canvasFont === "arial" || canvasFont === "sans") return FONT_SANS;
       return MATH_FONT;
     };
-    const lintWarnings = [...new Set([...preflightWarnings, ...runLint(doc)])];
+    const lintWarnings = [...new Set([...preflightWarnings, ...runLint(doc, theme)])];
     const missingAtoms = new Set();
 
     let defs = `
@@ -3273,7 +3348,7 @@ end`,
     mathToOmml: latexToOmml,
     parse: parseDSL,
     compile,
-    lint: (code) => { const d = parseDSL(code); solveConstraints(d); return [...d.errors, ...runLint(d)]; },
+    lint: (code, themeName) => { const d = parseDSL(code); solveConstraints(d); return [...d.errors, ...runLint(d, THEMES[themeName] || THEMES.original)]; },
     registerPrimitive: (name, fn) => { _customPrimitives[name] = fn; },
     registerTheme: (name, palette) => { THEMES[name] = { ...THEMES.original, ...palette }; },
     registerData: (name, rows) => { _datasets[name] = rows; },

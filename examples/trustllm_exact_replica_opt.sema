@@ -31,8 +31,8 @@ zone x=278 y=24 w=896 h=308 rx=4 fill=#ffffff stroke=#15803d dash=4,3 sw=1.15
 
 # --- Module 1: Metadata Curator ---
 text x=518 y=44 size=12.5 weight=bold font=serif align=middle color=#0f172a text="Module 1: Metadata Curator"
-circle cx=298 cy=59 r=5.5 fill=#0d9488 stroke=#0d9488 sw=0.8
-text x=307 y=63 size=9.8 font=serif weight=bold color=#0d9488 text="Web Browsing"
+circle cx=298 cy=59 r=5.5 fill=#0c857a stroke=#0c857a sw=0.8
+text x=307 y=63 size=9.8 font=serif weight=bold color=#0c857a text="Web Browsing"
 circle cx=390 cy=59 r=5.5 fill=#dc2626 stroke=#dc2626 sw=0.8
 text x=399 y=63 size=9.8 font=serif weight=bold color=#dc2626 text="Dataset Pool Maintainer"
 circle cx=530 cy=59 r=5.5 fill=#a16207 stroke=#a16207 sw=0.8

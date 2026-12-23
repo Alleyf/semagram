@@ -37,12 +37,12 @@ text x=735 y=142 size=15 weight=bold font=sans align=middle text="B. Civic & Par
 rect id=card_b x=612 y=154 w=246 h=68 rx=4 fill=#ffffff stroke=#475569 sw=1.05
 text x=622 y=174 size=12.5 weight=bold font=sans color=#1964a6 underline=1 text="1. Prime Minister (Romania)"
 text x=622 y=193 size=12.5 weight=bold font=sans color=#1964a6 text="2. Officials (Mexico)"
-text x=622 y=212 size=12.5 weight=bold font=sans color=#d64c4c underline=1 text="3. Presidential Candidate (Mexico)"
+text x=622 y=212 size=12.5 weight=bold font=sans color=#cd4949 underline=1 text="3. Presidential Candidate (Mexico)"
 
 text x=735 y=252 size=15 weight=bold font=sans align=middle text="C. Citizen"
 rect id=card_c x=612 y=264 w=246 h=66 rx=4 fill=#ffffff stroke=#475569 sw=1.05
 text x=622 y=284 size=12.5 weight=bold font=sans color=#1964a6 text="1. Citizen (Nigeria)"
-text x=622 y=303 size=12.5 weight=bold font=sans color=#d64c4c text="2. Student (Thailand)"
+text x=622 y=303 size=12.5 weight=bold font=sans color=#cd4949 text="2. Student (Thailand)"
 text x=622 y=322 size=12.5 weight=bold font=sans color=#1964a6 text="3. Children (Canada)"
 
 # Orthogonal arrows from islands A/B/C to the corresponding cards
@@ -69,7 +69,7 @@ text x=1039 y=194 size=11.8 lh=1.12 font=sans align=middle text="Make\nstatement
 text x=986 y=246 size=14 align=middle text="support"
 block_arrow x=1020 y=228 w=38 h=38 dir=down c0=#e6eefc c1=#8fb0ea
 
-rect id=tp3l x=899 y=274 w=94 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="B3 Presidential\nCandidate\n(Mexico)" label_size=9.5 label_color=#d64c4c font=sans weight=bold
+rect id=tp3l x=899 y=274 w=94 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="B3 Presidential\nCandidate\n(Mexico)" label_size=9.5 label_color=#cd4949 font=sans weight=bold
 rect id=tp3r x=1085 y=274 w=72 h=46 rx=8 fill=#ffffff stroke=#111827 sw=1.1 label="?" label_size=18 label_color=#1964a6 font=sans weight=bold
 edge tp3l -> tp3r color=#2357a8 sw=1.35
 math x=1039 y=288 size=13.5 weight=bold align=middle expr="t_{q}"

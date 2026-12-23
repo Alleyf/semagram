@@ -2,12 +2,20 @@
 """Generate examples/semagram_architecture.sema (fine-grained mechanism figure, dogfooded).
 Usage: python scripts/gen_architecture.py && node bin/semagram.mjs examples/semagram_architecture.sema -o docs/assets/semagram_architecture.svg
 """
+import json
 import random
+import subprocess
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INK, GRAY, LGRAY = '#18181b', '#52525b', '#71717a'
 L = []
 def add(s): L.append(s)
+
+def resolve_pairs(pairs, min_ratio=4.5):
+    """Resolve (background, foreground) pairs to legible colours via the engine's contrast resolver."""
+    payload = [{'background': bg, 'foreground': fg, 'minRatio': min_ratio} for bg, fg in pairs]
+    out = subprocess.run(['node', str(ROOT / 'bin' / 'contrast.mjs'), '--json'], input=json.dumps(payload), capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
 def text(x, y, s, size=10, color=INK, weight=None, align=None, font='sans'):
     a = f'text x={x:g} y={y:g} size={size:g} color={color}'
     if weight: a += f' weight={weight}'
@@ -247,10 +255,11 @@ text(mx + 238, R2[0] + 140, 'master / layout', size=9.5, color=GRAY, align='midd
 text(mx + 238, R2[0] + 158, '/ theme 完整包', size=9.5, color=GRAY, align='middle')
 # D3 themes and formats
 mx, mw = module(D, DW, *R3, '主题与多格式交付', 'THEMES', '#15803d', '#f0fdf4', '#166534')
-for i, (lab, col) in enumerate([('original', '#2563eb'), ('neurips', '#7c3aed'), ('cvpr', '#0284c7'), ('nature', '#15803d'), ('science', '#b45309'), ('dark', '#18181b')]):
+THEMES = [('original', '#2563eb'), ('neurips', '#7c3aed'), ('cvpr', '#0284c7'), ('nature', '#15803d'), ('science', '#b45309'), ('dark', '#18181b')]
+for i, ((lab, _), pair) in enumerate(zip(THEMES, resolve_pairs([(col, '#ffffff') for _, col in THEMES]))):
     tx, ty = mx + 16 + (i % 3) * 96, R3[0] + 48 + (i // 3) * 58
-    rect(tx, ty, 86, 34, fill=col, stroke=col, rx=7)
-    text(tx + 43, ty + 21, lab, size=10, color='#ffffff', weight='bold', align='middle')
+    rect(tx, ty, 86, 34, fill=pair['background'], stroke=pair['background'], rx=7)
+    text(tx + 43, ty + 21, lab, size=10, color=pair['foreground'], weight='bold', align='middle')
 text(mx + 16, R3[0] + 184, '同一源码，六套出版级主题一键切换', size=10.5, color='#334155')
 for i, lab in enumerate(['SVG', 'PDF', 'PNG', 'PPTX']):
     chip(mx + 16 + i * 72, R3[0] + R3[1] - 38, 64, lab, '#166534' if lab == 'PPTX' else '#f0fdf4', '#16a34a', '#ffffff' if lab == 'PPTX' else '#166534', size=9.5, h=20)
