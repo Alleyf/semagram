@@ -48,11 +48,12 @@ function shiftAtom(it, dx, dy) {
   const move = (k, d) => { if (a[k] !== undefined && Number.isFinite(Number(a[k]))) a[k] = round(Number(a[k]) + d); };
   if (a.d !== undefined) {
     if (/[aA]/.test(a.d)) throw new Error(`path with arc commands cannot be normalised (id ${it.id || "(none)"})`);
-    // Translating alternating operands is only valid for absolute move/line/close paths. Relative
-    // commands carry displacements and H/V carry a single axis, so both would be rewritten into a
-    // different shape rather than moved; reject them the same way arcs already are.
+    // Translating alternating operands is only valid for absolute commands whose operands are
+    // coordinate pairs: M, L, C, S, Q, T and Z. Relative commands carry displacements and H/V a
+    // single axis, so those would be redrawn rather than moved and are refused, as arcs already are.
     const commands = [...new Set(String(a.d).match(/[a-zA-Z]/g) || [])];
-    const unsupported = commands.filter(c => c === c.toLowerCase() || !["M", "L", "Z"].includes(c));
+    const supported = ["M", "L", "C", "S", "Q", "T", "Z"];
+    const unsupported = commands.filter(c => c === c.toLowerCase() || !supported.includes(c));
     if (unsupported.length) throw new Error(`path with ${unsupported.join("/")} commands cannot be normalised (id ${it.id || "(none)"})`);
     let pair = 0;
     a.d = a.d.replace(/-?\d+(\.\d+)?/g, m => (pair++ % 2 === 0 ? String(round(Number(m) + dx)) : String(round(Number(m) + dy))));

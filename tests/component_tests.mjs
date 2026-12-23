@@ -66,6 +66,12 @@ try {
   const rel = path.join(dir, "rel.sema");
   fs.writeFileSync(rel, 'canvas w=200 h=100\npath id=rel d="M 10 10 l 20 0 l 0 20 Z" stroke=#000\n', "utf8");
   assert.throws(() => extract({ _: ["extract", rel], name: "rel", select: "ids=rel", dir }), /commands cannot be normalised/);
+  // Absolute curves are all coordinate pairs, so the alternating translation is exact for them and
+  // they stay extractable: only relative and single-axis forms are refused.
+  const curve = path.join(dir, "curve.sema");
+  fs.writeFileSync(curve, "canvas w=200 h=100" + String.fromCharCode(10) + 'path id=cu d="M 10 10 C 20 10 30 20 40 30 Q 50 40 60 50 T 70 60 Z" stroke=#000' + String.fromCharCode(10), "utf8");
+  const curved = extract({ _: ["extract", curve], name: "curve", select: "ids=cu", dir });
+  assert.match(curved.component.source, /C 10 0 20 10 30 20/, "absolute control points move with the origin");
   const hv = path.join(dir, "hv.sema");
   fs.writeFileSync(hv, 'canvas w=200 h=100\npath id=hv d="M 10 10 H 40 V 40 Z" stroke=#000\n', "utf8");
   assert.throws(() => extract({ _: ["extract", hv], name: "hv", select: "ids=hv", dir }), /commands cannot be normalised/);
