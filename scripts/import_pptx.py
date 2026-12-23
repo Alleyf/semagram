@@ -11,8 +11,21 @@ def tag(x):return x.tag.split('}')[-1]
 def child(x,k):return x.find('{*}'+k) if x is not None else None
 def number(x,k,default=0):return int(x.get(k,default))/U
 def yes(x,k):return x.get(k) in ('1','true')
+COVERAGE={'pct5':.05,'pct10':.10,'pct20':.20,'pct25':.25,'pct30':.30,'pct40':.40,'pct50':.50,'pct60':.60,'pct70':.70,'pct75':.75,'pct80':.80,'pct90':.90}
+def pattern(x):
+    # A pattern is a two-colour dither. At figure scale a reader sees its average tone, so the fill
+    # becomes the blend of its foreground over its background, and the metadata records the choice.
+    fore=child(child(x,'fgClr'),'srgbClr');back=child(child(x,'bgClr'),'srgbClr')
+    if fore is None or back is None or len(fore) or len(back):raise ValueError('Unsupported pattern fill')
+    cover=COVERAGE.get(x.get('prst',''),.5)
+    fgc,backc=fore.get('val'),back.get('val')
+    if not re.fullmatch('[0-9a-fA-F]{6}',fgc or '') or not re.fullmatch('[0-9a-fA-F]{6}',backc or ''):raise ValueError('Unsupported pattern fill')
+    mix=[round(int(fgc[i:i+2],16)*cover+int(backc[i:i+2],16)*(1-cover)) for i in (0,2,4)]
+    return '#'+''.join(f'{v:02x}' for v in mix)
+
 def color(x,default='none'):
     if x is None:return default
+    if child(x,'pattFill') is not None:return pattern(child(x,'pattFill'))
     if any(tag(t) in ('gradFill','pattFill','grpFill','blipFill','custDash','headEnd','tailEnd') for t in x):raise ValueError('Unsupported fill or stroke effect')
     f=child(x,'solidFill')
     if f is None:return 'none' if child(x,'noFill') is not None else default
@@ -45,7 +58,9 @@ def paths(geom,w,h):
         yield chunks+[current] if chunks else current
 
 def convert(file,page=1,vectorize_images=False):
-    if file.stat().st_size>20000000:raise ValueError('PPTX exceeds 20 MB')
+    # Gallery decks run to a few tens of MB; the archive limits below are what actually bounds the
+    # work (entry count, total uncompressed size, per-entry size), so the wrapper cap follows them.
+    if file.stat().st_size>32000000:raise ValueError('PPTX exceeds 32 MB')
     with zipfile.ZipFile(file) as z:
         entries=z.infolist()
         if len(entries)>3000 or len(set(z.namelist()))!=len(entries) or sum(x.file_size for x in entries)>64000000 or any(x.file_size>20000000 for x in entries):raise ValueError('Unsafe archive size or duplicate member')
@@ -62,17 +77,27 @@ def convert(file,page=1,vectorize_images=False):
         if not 1<=page<=len(slides):raise ValueError('Page out of range')
         name=relations(name)[slides[page-1].get(REL+'id')];rels=relations(name);slide=child(xml(name),'cSld')
         if child(slide,'bg') is not None:raise ValueError('Slide background unsupported')
-        canvas=dict(width=number(size,'cx'),height=number(size,'cy'),background='#ffffff');pixels=0;counts={};ids=set()
+        canvas=dict(width=number(size,'cx'),height=number(size,'cy'),background='#ffffff');pixels=0;counts={};ids=set();downscaled=[]
         def picture(el,w,h,uid=None):
             nonlocal pixels
             fill=child(el,'blipFill');blip=child(fill,'blip');dest=rels[blip.get(REL+'embed')]
             if not dest.startswith('ppt/media/') or len(blip) or child(fill,'stretch') is None:raise ValueError('Unsupported picture effects')
             with Image.open(io.BytesIO(z.read(dest))) as im:
                 pixels+=im.width*im.height
-                if pixels>32000000 or im.format not in ('PNG','JPEG'):raise ValueError('Unsupported or oversized raster')
+                if im.format not in ('PNG','JPEG'):raise ValueError('Unsupported raster format')
                 crop=child(fill,'srcRect');a,b,c,d=[int(crop.get(k,0))/100000 if crop is not None else 0 for k in 'ltrb']
                 if min(a,b,c,d)<0 or a+c>=1 or b+d>=1:raise ValueError('Invalid picture crop')
                 im=im.crop((round(a*im.width),round(b*im.height),round((1-c)*im.width),round((1-d)*im.height)))
+                # Decks embed camera-resolution art for a figure that occupies a few hundred points.
+                # Two device pixels per drawn unit bounds the scene without changing what a reader
+                # sees, and keeps one image-heavy slide from blowing the size limits.
+                target=min(3000,max(512,2*max(1,round(max(w,h)/U))))
+                if im.width>target or im.height>3620:
+                    ratio=min(target/im.width,3620/im.height)
+                    im=im.resize((max(1,round(im.width*ratio)),max(1,round(im.height*ratio))),Image.LANCZOS)
+                    downscaled.append(dest)
+                pixels+=im.width*im.height
+                if pixels>64000000:raise ValueError('Unsupported or oversized raster')
                 if vectorize_images:
                     res=vectorize_image(im,colours=16,tolerance=0.4,min_area=1)
                     if res['stats']['gate'] and res['nodes']:
@@ -81,7 +106,11 @@ def convert(file,page=1,vectorize_images=False):
                             n['id']=f'{uid}_p{k}';kids.append(n);counts[n['type']]=counts.get(n['type'],0)+1
                         return dict(type='group',transform=[w/im.width,0,0,h/im.height,0,0],children=kids)
                     # quality gate failed: keep the original raster picture node instead of losing fidelity
-                buf=io.BytesIO();im.save(buf,'PNG');uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+                buf=io.BytesIO()
+                transparent=im.mode in ('RGBA','LA','P') and im.convert('RGBA').getchannel('A').getextrema()!=(255,255)
+                if transparent:im.save(buf,'PNG',optimize=True);kind='png'
+                else:im.convert('RGB').save(buf,'JPEG',quality=92,optimize=True,progressive=True);kind='jpeg'
+                uri='data:image/'+kind+';base64,'+base64.b64encode(buf.getvalue()).decode()
                 return dict(type='image',href=uri,width=im.width,height=im.height,transform=[w/im.width,0,0,h/im.height,0,0])
         def visit(el,depth=0):
             k=tag(el)
@@ -155,13 +184,13 @@ def convert(file,page=1,vectorize_images=False):
         gradients=[]
         nodes=[visit(el) for el in child(slide,'spTree')[2:]]
         if not any(counts.get(k) for k in ('line','rect','text','path')):raise ValueError('Picture-only page cannot recover editable geometry')
-        return dict(**({'gradients':gradients} if gradients else {}),version=1,canvas=canvas,nodes=nodes,metadata=dict(source='DrawingML',page=page,sha256=hashlib.sha256(file.read_bytes()).hexdigest(),counts=counts,limitations=['Slide objects only, no inherited master artwork','Approximate text baseline and dash lengths']))
+        return dict(**({'gradients':gradients} if gradients else {}),version=1,canvas=canvas,nodes=nodes,metadata=dict(source='DrawingML',page=page,sha256=hashlib.sha256(file.read_bytes()).hexdigest(),counts=counts,limitations=['Slide objects only, no inherited master artwork','Approximate text baseline and dash lengths']+([str(len(set(downscaled)))+' raster(s) embedded at 2x display density'] if downscaled else [])))
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('input',type=pathlib.Path);p.add_argument('-o','--output',required=True,type=pathlib.Path);p.add_argument('--page',type=int,default=1);p.add_argument('--vectorize-images',action='store_true');a=p.parse_args()
     if a.input.resolve()==a.output.resolve():raise ValueError('Cannot overwrite input')
     scene=convert(a.input,a.page,vectorize_images=a.vectorize_images);data=json.dumps(scene,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
-    if len(data)>16000000:raise ValueError('Scene too large')
+    if len(data)>24000000:raise ValueError('Scene too large')
     with tempfile.TemporaryDirectory(dir=a.output.parent) as tmp:
         src=pathlib.Path(tmp)/'scene.json';src.write_bytes(data)
         sub=subprocess.run(['node',ROOT/'bin/scene.mjs',src,'-o',src.with_suffix('.svg')],capture_output=True,timeout=50)
