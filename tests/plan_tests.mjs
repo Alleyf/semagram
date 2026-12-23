@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { compose, inspectPlan, itemBox, regionOf } from "../bin/compose.mjs";
+import { compose, inspectPlan, itemBox, paintOrder, regionOf } from "../bin/compose.mjs";
 import { loadEngine } from "../bin/semagram.mjs";
 import { inlineAssets } from "../skills/semagram-figure/scripts/compile.mjs";
 
@@ -44,6 +44,18 @@ const rejects = async (p, re) => await assert.rejects(compose(p, { jobs: 1, plan
   assert.equal(parallel.svg, composed.svg, "worker composition is byte-identical to in-process");
 }
 
+// 3) text boxes enclose the baseline instead of starting on it, and layers decide paint order
+{
+  const tb = itemBox({ type: "text", attrs: { x: 100, y: 200, size: 20, text: "Hg" } });
+  assert.equal(tb[1], 180, "one em of ascent sits above the baseline");
+  assert.ok(tb[3] > 200, "the descender stays inside the box");
+  const one = itemBox({ type: "text", attrs: { x: 0, y: 100, size: 10, text: "a" } });
+  const two = itemBox({ type: "text", attrs: { x: 0, y: 100, size: 10, text: "a" + String.fromCharCode(10) + "b" } });
+  assert.ok(two[3] - two[1] > one[3] - one[1], "extra lines grow the box");
+  const order = paintOrder([{ id: "front", layer: 3 }, { id: "back", layer: 0 }, { id: "mid", layer: 1 }, { id: "mid2", layer: 1 }]);
+  assert.deepEqual(order.map(x => x.id), ["back", "mid", "mid2", "front"], "lower layers paint first and ties keep plan order");
+}
+
 // 3) a plan that cannot be executed is rejected before any fragment is drawn
 {
   const cases = [
@@ -77,6 +89,7 @@ const rejects = async (p, re) => await assert.rejects(compose(p, { jobs: 1, plan
   const engine = loadEngine();
   const doc = engine.compile(legacy.canvas + "\n" + legacy.tasks[1].source).doc;
   assert.deepEqual(regionOf(doc), [180, 180, 40, 40]);
-  assert.deepEqual(itemBox({ type: "text", attrs: { x: "10", y: "20", size: "10", text: "ab" } }).slice(0, 2), [10, 20]);
+  // y is a baseline, so the box starts one em above it rather than on it.
+  assert.deepEqual(itemBox({ type: "text", attrs: { x: "10", y: "20", size: "10", text: "ab" } }).slice(0, 2), [10, 10]);
 }
 console.log("task manifest OK: land plan validates, composes identically, and rejects unusable plans");

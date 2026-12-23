@@ -27,6 +27,14 @@ try {
   assert.match(component.source, /\bx=0\b/);
   assert.ok(fs.existsSync(file));
 
+  // A standalone label keeps its ascenders: y is a baseline, so normalising the box to the origin
+  // pushes the baseline down by one em instead of leaving the glyphs above the canvas.
+  const labelFile = path.join(dir, "label.sema");
+  fs.writeFileSync(labelFile, "canvas w=200 h=100" + String.fromCharCode(10) + 'text id=t x=20 y=40 size=16 text="Hg"' + String.fromCharCode(10), "utf8");
+  const label = extract({ _: ["extract", labelFile], name: "label-only", select: "ids=t", dir });
+  assert.ok(label.component.bounds.h >= 16, "the box is an em tall, not a fraction of it");
+  assert.match(label.component.source, / x=0 y=16 size=16 /, "the baseline sits one em below the component origin");
+
   // 2) every instance compiles, renders and exports; edge cases are reported, not hidden
   const report = testComponent(component);
   assert.equal(report.pass, true, JSON.stringify(report.cases.filter(c => !c.pass)));
@@ -53,6 +61,14 @@ try {
   const arc = path.join(dir, "arc.sema");
   fs.writeFileSync(arc, 'canvas w=200 h=100\npath id=arc d="M 0 0 a 5 4 0 0 1 10 0" stroke=#000\n', "utf8");
   assert.throws(() => extract({ _: ["extract", arc], name: "arc", select: "ids=arc", dir }), /arc commands cannot be normalised/);
+  // Relative and single-axis path commands carry displacements, so translating alternating operands
+  // would redraw the shape instead of moving it: they are refused like arcs.
+  const rel = path.join(dir, "rel.sema");
+  fs.writeFileSync(rel, 'canvas w=200 h=100\npath id=rel d="M 10 10 l 20 0 l 0 20 Z" stroke=#000\n', "utf8");
+  assert.throws(() => extract({ _: ["extract", rel], name: "rel", select: "ids=rel", dir }), /commands cannot be normalised/);
+  const hv = path.join(dir, "hv.sema");
+  fs.writeFileSync(hv, 'canvas w=200 h=100\npath id=hv d="M 10 10 H 40 V 40 Z" stroke=#000\n', "utf8");
+  assert.throws(() => extract({ _: ["extract", hv], name: "hv", select: "ids=hv", dir }), /commands cannot be normalised/);
   assert.throws(() => extract({ _: ["extract", arc], name: "none", select: "ids=ghost", dir }), /unknown ids/);
   assert.throws(() => extract({ _: ["extract", arc], name: "g", select: "group=Nope", dir }), /no atoms in group/);
   assert.throws(() => extract({ _: ["extract", arc], name: "x", dir }), /needs --select/);

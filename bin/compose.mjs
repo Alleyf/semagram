@@ -25,10 +25,14 @@ export function itemBox(it){
     if(it.type==='brace')return box(n('x')-4,n('y'),8,n('h'));
     if(it.type==='vec'&&finite(a.n)&&finite(a.cw)&&finite(a.ch))return box(n('x'),n('y'),a.dir==='h'?n('n')*n('cw'):n('cw'),a.dir==='h'?n('ch'):n('n')*n('ch'));
     if(it.type==='text'||it.type==='math'){
+      // The renderer places a baseline at y, so the box spans one em above it and a quarter em below
+      // (the same ascent the engine's own text placement uses); further lines hang below the first.
       const size=n('size')||12, label=String(a.text??a.expr??'');
-      const w=estimateTextWidth(label,`${size}px ${/serif/i.test(a.font||'')?'Times New Roman':'Arial'}`)+size, h=size*1.6;
+      const lines=label.split('\n').length, ascent=size, descent=size*0.25;
+      const w=estimateTextWidth(label,`${size}px ${/serif/i.test(a.font||'')?'Times New Roman':'Arial'}`)+size;
+      const h=ascent+descent+(lines-1)*size*1.25;
       const left=a.align==='middle'?n('x')-w/2:a.align==='end'?n('x')-w:n('x');
-      return box(left,n('y'),w,h);
+      return box(left,n('y')-ascent,w,h);
     }
   }
   if(finite(a.cx)&&finite(a.cy)&&finite(a.r))return box(n('cx')-n('r'),n('cy')-n('r'),2*n('r'),2*n('r'));
@@ -242,11 +246,16 @@ export async function compose(plan,{jobs=2,cache=new Map(),timeout=30000,retries
   const failures=results.flatMap(t=>t.failures.map(s=>t.id+': '+s));
   if(failures.length)throw Object.assign(Error(failures.join('\n')),{results});
   if((plan.edges||[]).some(s=>!/^edge [^\r\n]+$/.test(s)))throw Error('expected edge declarations');
-  const source=[plan.canvas,...tasks.map(t=>inlineAssets(t.source,assetDirs)),...(plan.edges||[])].join('\n');
+  const source=[plan.canvas,...paintOrder(tasks).map(t=>inlineAssets(t.source,assetDirs)),...(plan.edges||[])].join('\n');
   const full=engine.compile(source);
   const errors=[...full.errors,...full.lintWarnings.filter(s=>/重复 ID|悬空连线|Missing asset/.test(s))];
   if(errors.length)throw Error(errors.join('\n'));
   return {source,svg:full.svg,results,lint:full.lintWarnings,manifest:manifest?{warnings:manifest.warnings,regions:Object.fromEntries(measured)}:null};
+}
+// Dependency order schedules the work; declared layers decide what is painted on top. The sort is
+// stable, so a plan that leaves every layer at its default keeps its previous output byte for byte.
+export function paintOrder(tasks){
+  return tasks.map((t,i)=>({t,i})).sort((a,b)=>((a.t.layer??0)-(b.t.layer??0))||(a.i-b.i)).map(x=>x.t);
 }
 // Validate a task manifest without drawing: regions, ports, outputs, budgets and gates.
 export function inspectPlan(plan,planDir='.'){
