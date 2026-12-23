@@ -1,5 +1,8 @@
 name: CI
 on: [push, pull_request]
+# Coverage note: scripts that need the non-redistributable gallery originals
+# (benchmark:originals, bench:ab, bench:ab:office, test:drawingml, baseline freeze) or a real
+# PowerPoint install cannot run here; they stay local and are recorded under docs/validation/.
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -22,6 +25,12 @@ jobs:
           node bin/scene.mjs examples/scene_research_method.scene.json -o /tmp/scene.svg --vector-only --check
           node bin/semagram.mjs examples/mer_tkgr.sema -o /tmp/mer_tkgr.pptx
           python3 scripts/verify_pptx.py /tmp/mer_tkgr.pptx
+      - name: Layer report is current
+        run: |
+          npm run verify:layers
+          git diff --exit-code -- docs/validation/layers
+      - name: Frozen replica baseline still holds
+        run: npm run baseline -- check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
       - name: Upload audit report
         uses: actions/upload-artifact@v4
         with:
@@ -45,5 +54,35 @@ jobs:
       - run: python scripts/verify_formats.py
       - run: python scripts/test_pdf_import.py
       - run: python scripts/benchmark.py
-
       - run: python scripts/test_workflow.py
+      - name: Native OMML equations from Scene math
+        run: npm run test:scene-omml
+      - name: Legacy DSL to Scene bridge parity
+        run: npm run verify:bridge
+      - name: Raster layer vectorisation
+        run: npm run test:vectorize
+      - name: Edits stay local
+        run: npm run edit-stability
+      - name: Distributable skill packs
+        run: npm run pack:skill
+  release-gate:
+    # Fail-closed qualification, reported but not blocking: the gate stays red until the pixel
+    # gate, human reviews and capability sign-offs actually close.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-validation.txt
+      - run: npm run release:gate
+      - name: Upload release gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gate
+          path: docs/validation/release/
