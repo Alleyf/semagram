@@ -340,6 +340,10 @@
       "edges": 0
     },
     "operations": 1,
+    "added": {
+      "node": 0,
+      "edge": 0
+    },
     "baseSha256": "9c16ef1af698f742a74792a71c47f5e909f37ad2e331b3c40b616f8131a33c4f",
     "candidateSha256": "1504f4c6be1258664db64e2755e04ffead6dc2ff5e65cb20aa83a4a31e166130"
   },

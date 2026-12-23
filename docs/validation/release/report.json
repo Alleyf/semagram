@@ -1,8 +1,8 @@
 {
   "version": "0.0.1",
-  "timestamp_utc": "2026-12-22T12:48:08.546084+00:00",
-  "source_sha256": "a5eda9269e056eb7530ef88b775ca94527a3028067657f11e8cf154a7a48069c",
-  "manifest_sha256": "757390a3bca5a210f6103e944dc15018cf1e6106a5e250d19ff8ca7cea9bbd29",
+  "timestamp_utc": "2026-12-23T14:50:45.848077+00:00",
+  "source_sha256": "4660afac185fbc0d198177211d4b2b9511c5327a80d4120984572caa2fbf3e76",
+  "manifest_sha256": "acac063eeda355546251154902e00c1f585732fa9e11a2b88bd9969acea3e89a",
   "engineering_checks": [
     {
       "name": "unit",
@@ -48,8 +48,8 @@
     },
     {
       "name": "drawingml_import",
-      "exit_code": 0,
-      "pass": true,
+      "exit_code": 1,
+      "pass": false,
       "log": "drawingml_import.log"
     },
     {
@@ -60,8 +60,8 @@
     },
     {
       "name": "legacy_scene_parity",
-      "exit_code": 0,
-      "pass": true,
+      "exit_code": 1,
+      "pass": false,
       "log": "legacy_scene_parity.log"
     },
     {
@@ -72,19 +72,19 @@
     },
     {
       "name": "live_originals",
-      "exit_code": 0,
-      "pass": true,
+      "exit_code": 1,
+      "pass": false,
       "log": "live_originals.log"
     }
   ],
-  "engineering_commands_passed": 12,
+  "engineering_commands_passed": 9,
   "engineering_commands_total": 12,
   "live_browser_status": "passed",
   "public": {
     "selected": 18,
-    "references_locked": 18,
-    "candidates_compiled": 7,
-    "pixel_evaluated": 7,
+    "references_locked": 0,
+    "candidates_compiled": 9,
+    "pixel_evaluated": 0,
     "pixel_pass": 0,
     "human_reviewed": 0,
     "case_blockers": {
@@ -117,9 +117,11 @@
     "cross_platform_local_app": "Cross-platform local app reliability and security review"
   },
   "blockers": [
-    "All evaluated HD originals must pass the pixel gate; selected: 45, evaluated: 11, passed: 9",
-    "Original files missing for F02, C03, T01",
+    "All evaluated HD originals must pass the pixel gate; selected: 48, evaluated: 11, passed: 8",
+    "One or more engineering/regression commands failed",
+    "Local gallery original loading failed",
     "Original-resolution scientific and visual reviews pending",
+    "Public reference files locked: 0/18",
     "Public pixel gate passed: 0/18",
     "Independent human reviews completed: 0/18",
     "Full-resolution original-paper reference qualification not qualified",
@@ -133,9 +135,9 @@
   "originals": {
     "reviewed": 0,
     "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-    "manifest_sha256": "f451c10390cdceaa96655caea902acbb0dbe6cb20785c8db3da8bddd16e02a60",
-    "selected": 45,
-    "locked": 45,
+    "manifest_sha256": "940c883a8dbf539ac731937e9affdf2cd0f11b3308bfd5a6c15d71ac43dd5cae",
+    "selected": 48,
+    "locked": 48,
     "hd_count": 30,
     "hd_distribution": {
       "architecture": 5,
@@ -145,16 +147,12 @@
       "teaser": 5,
       "taxonomy": 5
     },
-    "missing_legacy": [
-      "F02",
-      "C03",
-      "T01"
-    ],
-    "evaluated": 19,
-    "pixel_pass": 10,
+    "missing_legacy": [],
+    "evaluated": 20,
+    "pixel_pass": 13,
     "release_pass": false,
     "hd_evaluated": 11,
-    "hd_pixel_pass": 9,
-    "paired_pptx_pass": 10
+    "hd_pixel_pass": 8,
+    "paired_pptx_pass": 13
   }
 }

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "examples": 38,
-    "renders": 152,
-    "ok": 60,
+    "examples": 41,
+    "renders": 164,
+    "ok": 72,
     "warnings": 92,
     "errors": 0,
     "hybridRenders": 12
@@ -13,7 +13,7 @@
       "detail": "low",
       "status": "warning",
       "images": 0,
-      "bytes": 24830,
+      "bytes": 24516,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
     },
     {
@@ -21,7 +21,7 @@
       "detail": "medium",
       "status": "warning",
       "images": 0,
-      "bytes": 24830,
+      "bytes": 24516,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
     },
     {
@@ -29,7 +29,7 @@
       "detail": "high",
       "status": "warning",
       "images": 0,
-      "bytes": 24830,
+      "bytes": 24516,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
     },
     {
@@ -37,7 +37,7 @@
       "detail": "ultra",
       "status": "warning",
       "images": 0,
-      "bytes": 24830,
+      "bytes": 24516,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_e (static)\" 双栏仅 5.0pt',\n  '字号偏小: \"ω_e · c_{π(e\" 双栏仅 4.8pt',\n  '字号偏小: \"x_e^(τ) sign\" 双栏仅 4.8pt',\n  '字号偏小: \"Epoch Reset \" 双栏仅 4.8pt',\n  '字号偏小: \"Score\" 双栏仅 4.8pt',\n  '字号偏小: \"ICEWS14/18 E\" 双栏仅 4.5pt'\n]\n"
     },
     {
@@ -174,7 +174,7 @@
       "status": "warning",
       "images": 0,
       "bytes": 9507,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"L61 ICEWS14 +14.1%\" 与 \"L62 Zero-mask when\"'\n]\n"
     },
     {
       "file": "detail_levels_demo.sema",
@@ -182,7 +182,7 @@
       "status": "warning",
       "images": 0,
       "bytes": 12886,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"L61 ICEWS14 +14.1%\" 与 \"L62 Zero-mask when\"'\n]\n"
     },
     {
       "file": "detail_levels_demo.sema",
@@ -190,7 +190,7 @@
       "status": "warning",
       "images": 0,
       "bytes": 23213,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"L61 ICEWS14 +14.1%\" 与 \"L62 Zero-mask when\"'\n]\n"
     },
     {
       "file": "detail_levels_demo.sema",
@@ -198,14 +198,14 @@
       "status": "warning",
       "images": 0,
       "bytes": 24548,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"ICEWS14 +14.1%\" 与 \"Zero-mask when\"'\n]\n"
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Same .sema I\" 双栏仅 4.9pt',\n  '字号偏小: \"h_e ,  ω_e ·\" 双栏仅 4.4pt',\n  '字号偏小: \"m_e^{(τ)} = \" 双栏仅 4.9pt',\n  '字号偏小: \"g_e = σ(W_g \" 双栏仅 4.8pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 4.2pt',\n  '字号偏小: \"shared scala\" 双栏仅 4.0pt',\n  '字号偏小: \"Epoch reset:\" 双栏仅 4.0pt',\n  '字号偏小: \"ICEWS14 +14.\" 双栏仅 4.0pt',\n  '字号偏小: \"Zero-mask wh\" 双栏仅 3.9pt',\n  '文字可能重叠: \"L61 ICEWS14 +14.1%\" 与 \"L62 Zero-mask when\"'\n]\n"
     },
     {
       "file": "dual_memory_agent.sema",
       "detail": "low",
       "status": "warning",
       "images": 0,
-      "bytes": 57214,
+      "bytes": 57213,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Memory const\" 双栏仅 3.8pt',\n  '字号偏小: \"①\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory Const\" 双栏仅 4.3pt',\n  '字号偏小: \"Distill expe\" 双栏仅 3.2pt',\n  '字号偏小: \"Expert rollo\" 双栏仅 3.7pt',\n  '字号偏小: \"→\" 双栏仅 3.7pt',\n  '字号偏小: \"Self-sampled\" 双栏仅 3.7pt',\n  '字号偏小: \"Trajectory e\" 双栏仅 3.5pt',\n  '字号偏小: \"state · acti\" 双栏仅 2.7pt',\n  '字号偏小: \"Contrast & d\" 双栏仅 3.5pt',\n  '字号偏小: \"success vs f\" 双栏仅 2.7pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.5pt',\n  '字号偏小: \"two stores\" 双栏仅 2.7pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.0pt',\n  '字号偏小: \"Episodic mem\" 双栏仅 3.0pt',\n  '字号偏小: \"E ∈ ℝ^{N×d}\" 双栏仅 3.7pt',\n  '字号偏小: \"M_{T} = {κ_{\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory retri\" 双栏仅 3.7pt',\n  '字号偏小: \"q1\" 双栏仅 2.8pt',\n  '字号偏小: \"q2\" 双栏仅 2.8pt',\n  '字号偏小: \"q3\" 双栏仅 2.8pt',\n  '字号偏小: \"q4\" 双栏仅 2.8pt',\n  '字号偏小: \"m1\" 双栏仅 2.8pt',\n  '字号偏小: \"m2\" 双栏仅 2.8pt',\n  '字号偏小: \"m3\" 双栏仅 2.8pt',\n  '字号偏小: \"m4\" 双栏仅 2.8pt',\n  '字号偏小: \"m5\" 双栏仅 2.8pt',\n  '字号偏小: \"m6\" 双栏仅 2.8pt',\n  '字号偏小: \"1\" 双栏仅 2.5pt',\n  '字号偏小: \"0\" 双栏仅 2.5pt',\n  '字号偏小: \"top-k entrie\" 双栏仅 3.1pt',\n  '字号偏小: \"②\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory-Guide\" 双栏仅 4.3pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.2pt',\n  '字号偏小: \"Planner cont\" 双栏仅 3.7pt',\n  '字号偏小: \"retrieved ta\" 双栏仅 3.1pt',\n  '字号偏小: \"evidence\" 双栏仅 3.1pt',\n  '字号偏小: \"Global plan \" 双栏仅 3.7pt',\n  '字号偏小: \"Action distr\" 双栏仅 3.7pt',\n  '字号偏小: \"0.45\" 双栏仅 2.7pt',\n  '字号偏小: \"0.1\" 双栏仅 2.7pt',\n  '字号偏小: \"go\" 双栏仅 2.8pt',\n  '字号偏小: \"0.3\" 双栏仅 2.7pt',\n  '字号偏小: \"0.55\" 双栏仅 2.7pt',\n  '字号偏小: \"take\" 双栏仅 2.8pt',\n  '字号偏小: \"0.15\" 双栏仅 2.7pt',\n  '字号偏小: \"0.25\" 双栏仅 2.7pt',\n  '字号偏小: \"open\" 双栏仅 2.8pt',\n  '字号偏小: \"heat\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 2.8pt',\n  '字号偏小: \"P_memory\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 3.3pt',\n  '字号偏小: \"LLM policy h\" 双栏仅 2.7pt',\n  '字号偏小: \"γ\" 双栏仅 3.0pt',\n  '字号偏小: \"P_memory\" 双栏仅 3.3pt',\n  '字号偏小: \"retrieved pl\" 双栏仅 2.7pt',\n  '字号偏小: \"1−γ\" 双栏仅 3.0pt',\n  '字号偏小: \"next action\" 双栏仅 3.4pt',\n  '字号偏小: \"take egg 2\" 双栏仅 2.7pt',\n  '字号偏小: \"a_{t+1} = ar\" 双栏仅 4.0pt',\n  '字号偏小: \"③\" 双栏仅 3.7pt',\n  '字号偏小: \"Reflective M\" 双栏仅 4.3pt',\n  '字号偏小: \"Verifier com\" 双栏仅 3.2pt',\n  '字号偏小: \"Step outcome\" 双栏仅 3.7pt',\n  '字号偏小: \"Verifier\" 双栏仅 3.5pt',\n  '字号偏小: \"predicted vs\" 双栏仅 2.7pt',\n  '字号偏小: \"Reflection\" 双栏仅 3.5pt',\n  '字号偏小: \"what worked \" 双栏仅 2.7pt',\n  '字号偏小: \"Write back\" 双栏仅 3.5pt',\n  '字号偏小: \"update M_T +\" 双栏仅 2.7pt',\n  '字号偏小: \"Long-horizon\" 双栏仅 3.7pt',\n  '字号偏小: \"0\" 双栏仅 2.7pt',\n  '字号偏小: \"50\" 双栏仅 2.7pt',\n  '字号偏小: \"100\" 双栏仅 2.7pt',\n  '字号偏小: \"+26%\" 双栏仅 2.8pt',\n  '字号偏小: \"Dual-Memory\" 双栏仅 2.8pt',\n  '字号偏小: \"Baseline\" 双栏仅 2.8pt',\n  '字号偏小: \"fewer intera\" 双栏仅 3.1pt',\n  '字号偏小: \"M_{T} ← M_{T\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory usage\" 双栏仅 3.7pt',\n  '字号偏小: \"early steps:\" 双栏仅 3.1pt',\n  '字号偏小: \"M_T, M_S\" 双栏仅 3.1pt',\n  '字号偏小: \"τ\" 双栏仅 3.1pt',\n  '字号偏小: \"success / ve\" 双栏仅 3.1pt',\n  '字号偏小: \"failure / re\" 双栏仅 3.1pt',\n  '字号偏小: \"state memory\" 双栏仅 3.1pt',\n  '字号偏小: \"global task \" 双栏仅 3.1pt',\n  '字号偏小: \"Idea-only br\" 双栏仅 3.1pt'\n]\n"
     },
     {
@@ -213,7 +213,7 @@
       "detail": "medium",
       "status": "warning",
       "images": 0,
-      "bytes": 57214,
+      "bytes": 57213,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Memory const\" 双栏仅 3.8pt',\n  '字号偏小: \"①\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory Const\" 双栏仅 4.3pt',\n  '字号偏小: \"Distill expe\" 双栏仅 3.2pt',\n  '字号偏小: \"Expert rollo\" 双栏仅 3.7pt',\n  '字号偏小: \"→\" 双栏仅 3.7pt',\n  '字号偏小: \"Self-sampled\" 双栏仅 3.7pt',\n  '字号偏小: \"Trajectory e\" 双栏仅 3.5pt',\n  '字号偏小: \"state · acti\" 双栏仅 2.7pt',\n  '字号偏小: \"Contrast & d\" 双栏仅 3.5pt',\n  '字号偏小: \"success vs f\" 双栏仅 2.7pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.5pt',\n  '字号偏小: \"two stores\" 双栏仅 2.7pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.0pt',\n  '字号偏小: \"Episodic mem\" 双栏仅 3.0pt',\n  '字号偏小: \"E ∈ ℝ^{N×d}\" 双栏仅 3.7pt',\n  '字号偏小: \"M_{T} = {κ_{\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory retri\" 双栏仅 3.7pt',\n  '字号偏小: \"q1\" 双栏仅 2.8pt',\n  '字号偏小: \"q2\" 双栏仅 2.8pt',\n  '字号偏小: \"q3\" 双栏仅 2.8pt',\n  '字号偏小: \"q4\" 双栏仅 2.8pt',\n  '字号偏小: \"m1\" 双栏仅 2.8pt',\n  '字号偏小: \"m2\" 双栏仅 2.8pt',\n  '字号偏小: \"m3\" 双栏仅 2.8pt',\n  '字号偏小: \"m4\" 双栏仅 2.8pt',\n  '字号偏小: \"m5\" 双栏仅 2.8pt',\n  '字号偏小: \"m6\" 双栏仅 2.8pt',\n  '字号偏小: \"1\" 双栏仅 2.5pt',\n  '字号偏小: \"0\" 双栏仅 2.5pt',\n  '字号偏小: \"top-k entrie\" 双栏仅 3.1pt',\n  '字号偏小: \"②\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory-Guide\" 双栏仅 4.3pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.2pt',\n  '字号偏小: \"Planner cont\" 双栏仅 3.7pt',\n  '字号偏小: \"retrieved ta\" 双栏仅 3.1pt',\n  '字号偏小: \"evidence\" 双栏仅 3.1pt',\n  '字号偏小: \"Global plan \" 双栏仅 3.7pt',\n  '字号偏小: \"Action distr\" 双栏仅 3.7pt',\n  '字号偏小: \"0.45\" 双栏仅 2.7pt',\n  '字号偏小: \"0.1\" 双栏仅 2.7pt',\n  '字号偏小: \"go\" 双栏仅 2.8pt',\n  '字号偏小: \"0.3\" 双栏仅 2.7pt',\n  '字号偏小: \"0.55\" 双栏仅 2.7pt',\n  '字号偏小: \"take\" 双栏仅 2.8pt',\n  '字号偏小: \"0.15\" 双栏仅 2.7pt',\n  '字号偏小: \"0.25\" 双栏仅 2.7pt',\n  '字号偏小: \"open\" 双栏仅 2.8pt',\n  '字号偏小: \"heat\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 2.8pt',\n  '字号偏小: \"P_memory\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 3.3pt',\n  '字号偏小: \"LLM policy h\" 双栏仅 2.7pt',\n  '字号偏小: \"γ\" 双栏仅 3.0pt',\n  '字号偏小: \"P_memory\" 双栏仅 3.3pt',\n  '字号偏小: \"retrieved pl\" 双栏仅 2.7pt',\n  '字号偏小: \"1−γ\" 双栏仅 3.0pt',\n  '字号偏小: \"next action\" 双栏仅 3.4pt',\n  '字号偏小: \"take egg 2\" 双栏仅 2.7pt',\n  '字号偏小: \"a_{t+1} = ar\" 双栏仅 4.0pt',\n  '字号偏小: \"③\" 双栏仅 3.7pt',\n  '字号偏小: \"Reflective M\" 双栏仅 4.3pt',\n  '字号偏小: \"Verifier com\" 双栏仅 3.2pt',\n  '字号偏小: \"Step outcome\" 双栏仅 3.7pt',\n  '字号偏小: \"Verifier\" 双栏仅 3.5pt',\n  '字号偏小: \"predicted vs\" 双栏仅 2.7pt',\n  '字号偏小: \"Reflection\" 双栏仅 3.5pt',\n  '字号偏小: \"what worked \" 双栏仅 2.7pt',\n  '字号偏小: \"Write back\" 双栏仅 3.5pt',\n  '字号偏小: \"update M_T +\" 双栏仅 2.7pt',\n  '字号偏小: \"Long-horizon\" 双栏仅 3.7pt',\n  '字号偏小: \"0\" 双栏仅 2.7pt',\n  '字号偏小: \"50\" 双栏仅 2.7pt',\n  '字号偏小: \"100\" 双栏仅 2.7pt',\n  '字号偏小: \"+26%\" 双栏仅 2.8pt',\n  '字号偏小: \"Dual-Memory\" 双栏仅 2.8pt',\n  '字号偏小: \"Baseline\" 双栏仅 2.8pt',\n  '字号偏小: \"fewer intera\" 双栏仅 3.1pt',\n  '字号偏小: \"M_{T} ← M_{T\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory usage\" 双栏仅 3.7pt',\n  '字号偏小: \"early steps:\" 双栏仅 3.1pt',\n  '字号偏小: \"M_T, M_S\" 双栏仅 3.1pt',\n  '字号偏小: \"τ\" 双栏仅 3.1pt',\n  '字号偏小: \"success / ve\" 双栏仅 3.1pt',\n  '字号偏小: \"failure / re\" 双栏仅 3.1pt',\n  '字号偏小: \"state memory\" 双栏仅 3.1pt',\n  '字号偏小: \"global task \" 双栏仅 3.1pt',\n  '字号偏小: \"Idea-only br\" 双栏仅 3.1pt'\n]\n"
     },
     {
@@ -221,7 +221,7 @@
       "detail": "high",
       "status": "warning",
       "images": 0,
-      "bytes": 57214,
+      "bytes": 57213,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Memory const\" 双栏仅 3.8pt',\n  '字号偏小: \"①\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory Const\" 双栏仅 4.3pt',\n  '字号偏小: \"Distill expe\" 双栏仅 3.2pt',\n  '字号偏小: \"Expert rollo\" 双栏仅 3.7pt',\n  '字号偏小: \"→\" 双栏仅 3.7pt',\n  '字号偏小: \"Self-sampled\" 双栏仅 3.7pt',\n  '字号偏小: \"Trajectory e\" 双栏仅 3.5pt',\n  '字号偏小: \"state · acti\" 双栏仅 2.7pt',\n  '字号偏小: \"Contrast & d\" 双栏仅 3.5pt',\n  '字号偏小: \"success vs f\" 双栏仅 2.7pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.5pt',\n  '字号偏小: \"two stores\" 双栏仅 2.7pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.0pt',\n  '字号偏小: \"Episodic mem\" 双栏仅 3.0pt',\n  '字号偏小: \"E ∈ ℝ^{N×d}\" 双栏仅 3.7pt',\n  '字号偏小: \"M_{T} = {κ_{\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory retri\" 双栏仅 3.7pt',\n  '字号偏小: \"q1\" 双栏仅 2.8pt',\n  '字号偏小: \"q2\" 双栏仅 2.8pt',\n  '字号偏小: \"q3\" 双栏仅 2.8pt',\n  '字号偏小: \"q4\" 双栏仅 2.8pt',\n  '字号偏小: \"m1\" 双栏仅 2.8pt',\n  '字号偏小: \"m2\" 双栏仅 2.8pt',\n  '字号偏小: \"m3\" 双栏仅 2.8pt',\n  '字号偏小: \"m4\" 双栏仅 2.8pt',\n  '字号偏小: \"m5\" 双栏仅 2.8pt',\n  '字号偏小: \"m6\" 双栏仅 2.8pt',\n  '字号偏小: \"1\" 双栏仅 2.5pt',\n  '字号偏小: \"0\" 双栏仅 2.5pt',\n  '字号偏小: \"top-k entrie\" 双栏仅 3.1pt',\n  '字号偏小: \"②\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory-Guide\" 双栏仅 4.3pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.2pt',\n  '字号偏小: \"Planner cont\" 双栏仅 3.7pt',\n  '字号偏小: \"retrieved ta\" 双栏仅 3.1pt',\n  '字号偏小: \"evidence\" 双栏仅 3.1pt',\n  '字号偏小: \"Global plan \" 双栏仅 3.7pt',\n  '字号偏小: \"Action distr\" 双栏仅 3.7pt',\n  '字号偏小: \"0.45\" 双栏仅 2.7pt',\n  '字号偏小: \"0.1\" 双栏仅 2.7pt',\n  '字号偏小: \"go\" 双栏仅 2.8pt',\n  '字号偏小: \"0.3\" 双栏仅 2.7pt',\n  '字号偏小: \"0.55\" 双栏仅 2.7pt',\n  '字号偏小: \"take\" 双栏仅 2.8pt',\n  '字号偏小: \"0.15\" 双栏仅 2.7pt',\n  '字号偏小: \"0.25\" 双栏仅 2.7pt',\n  '字号偏小: \"open\" 双栏仅 2.8pt',\n  '字号偏小: \"heat\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 2.8pt',\n  '字号偏小: \"P_memory\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 3.3pt',\n  '字号偏小: \"LLM policy h\" 双栏仅 2.7pt',\n  '字号偏小: \"γ\" 双栏仅 3.0pt',\n  '字号偏小: \"P_memory\" 双栏仅 3.3pt',\n  '字号偏小: \"retrieved pl\" 双栏仅 2.7pt',\n  '字号偏小: \"1−γ\" 双栏仅 3.0pt',\n  '字号偏小: \"next action\" 双栏仅 3.4pt',\n  '字号偏小: \"take egg 2\" 双栏仅 2.7pt',\n  '字号偏小: \"a_{t+1} = ar\" 双栏仅 4.0pt',\n  '字号偏小: \"③\" 双栏仅 3.7pt',\n  '字号偏小: \"Reflective M\" 双栏仅 4.3pt',\n  '字号偏小: \"Verifier com\" 双栏仅 3.2pt',\n  '字号偏小: \"Step outcome\" 双栏仅 3.7pt',\n  '字号偏小: \"Verifier\" 双栏仅 3.5pt',\n  '字号偏小: \"predicted vs\" 双栏仅 2.7pt',\n  '字号偏小: \"Reflection\" 双栏仅 3.5pt',\n  '字号偏小: \"what worked \" 双栏仅 2.7pt',\n  '字号偏小: \"Write back\" 双栏仅 3.5pt',\n  '字号偏小: \"update M_T +\" 双栏仅 2.7pt',\n  '字号偏小: \"Long-horizon\" 双栏仅 3.7pt',\n  '字号偏小: \"0\" 双栏仅 2.7pt',\n  '字号偏小: \"50\" 双栏仅 2.7pt',\n  '字号偏小: \"100\" 双栏仅 2.7pt',\n  '字号偏小: \"+26%\" 双栏仅 2.8pt',\n  '字号偏小: \"Dual-Memory\" 双栏仅 2.8pt',\n  '字号偏小: \"Baseline\" 双栏仅 2.8pt',\n  '字号偏小: \"fewer intera\" 双栏仅 3.1pt',\n  '字号偏小: \"M_{T} ← M_{T\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory usage\" 双栏仅 3.7pt',\n  '字号偏小: \"early steps:\" 双栏仅 3.1pt',\n  '字号偏小: \"M_T, M_S\" 双栏仅 3.1pt',\n  '字号偏小: \"τ\" 双栏仅 3.1pt',\n  '字号偏小: \"success / ve\" 双栏仅 3.1pt',\n  '字号偏小: \"failure / re\" 双栏仅 3.1pt',\n  '字号偏小: \"state memory\" 双栏仅 3.1pt',\n  '字号偏小: \"global task \" 双栏仅 3.1pt',\n  '字号偏小: \"Idea-only br\" 双栏仅 3.1pt'\n]\n"
     },
     {
@@ -229,15 +229,47 @@
       "detail": "ultra",
       "status": "warning",
       "images": 0,
-      "bytes": 57214,
+      "bytes": 57213,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"Memory const\" 双栏仅 3.8pt',\n  '字号偏小: \"①\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory Const\" 双栏仅 4.3pt',\n  '字号偏小: \"Distill expe\" 双栏仅 3.2pt',\n  '字号偏小: \"Expert rollo\" 双栏仅 3.7pt',\n  '字号偏小: \"→\" 双栏仅 3.7pt',\n  '字号偏小: \"Self-sampled\" 双栏仅 3.7pt',\n  '字号偏小: \"Trajectory e\" 双栏仅 3.5pt',\n  '字号偏小: \"state · acti\" 双栏仅 2.7pt',\n  '字号偏小: \"Contrast & d\" 双栏仅 3.5pt',\n  '字号偏小: \"success vs f\" 双栏仅 2.7pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.5pt',\n  '字号偏小: \"two stores\" 双栏仅 2.7pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.0pt',\n  '字号偏小: \"Episodic mem\" 双栏仅 3.0pt',\n  '字号偏小: \"E ∈ ℝ^{N×d}\" 双栏仅 3.7pt',\n  '字号偏小: \"M_{T} = {κ_{\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory write\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory retri\" 双栏仅 3.7pt',\n  '字号偏小: \"q1\" 双栏仅 2.8pt',\n  '字号偏小: \"q2\" 双栏仅 2.8pt',\n  '字号偏小: \"q3\" 双栏仅 2.8pt',\n  '字号偏小: \"q4\" 双栏仅 2.8pt',\n  '字号偏小: \"m1\" 双栏仅 2.8pt',\n  '字号偏小: \"m2\" 双栏仅 2.8pt',\n  '字号偏小: \"m3\" 双栏仅 2.8pt',\n  '字号偏小: \"m4\" 双栏仅 2.8pt',\n  '字号偏小: \"m5\" 双栏仅 2.8pt',\n  '字号偏小: \"m6\" 双栏仅 2.8pt',\n  '字号偏小: \"1\" 双栏仅 2.5pt',\n  '字号偏小: \"0\" 双栏仅 2.5pt',\n  '字号偏小: \"top-k entrie\" 双栏仅 3.1pt',\n  '字号偏小: \"②\" 双栏仅 3.7pt',\n  '字号偏小: \"Memory-Guide\" 双栏仅 4.3pt',\n  '字号偏小: \"Task memory \" 双栏仅 3.2pt',\n  '字号偏小: \"Planner cont\" 双栏仅 3.7pt',\n  '字号偏小: \"retrieved ta\" 双栏仅 3.1pt',\n  '字号偏小: \"evidence\" 双栏仅 3.1pt',\n  '字号偏小: \"Global plan \" 双栏仅 3.7pt',\n  '字号偏小: \"Action distr\" 双栏仅 3.7pt',\n  '字号偏小: \"0.45\" 双栏仅 2.7pt',\n  '字号偏小: \"0.1\" 双栏仅 2.7pt',\n  '字号偏小: \"go\" 双栏仅 2.8pt',\n  '字号偏小: \"0.3\" 双栏仅 2.7pt',\n  '字号偏小: \"0.55\" 双栏仅 2.7pt',\n  '字号偏小: \"take\" 双栏仅 2.8pt',\n  '字号偏小: \"0.15\" 双栏仅 2.7pt',\n  '字号偏小: \"0.25\" 双栏仅 2.7pt',\n  '字号偏小: \"open\" 双栏仅 2.8pt',\n  '字号偏小: \"heat\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 2.8pt',\n  '字号偏小: \"P_memory\" 双栏仅 2.8pt',\n  '字号偏小: \"P_agent\" 双栏仅 3.3pt',\n  '字号偏小: \"LLM policy h\" 双栏仅 2.7pt',\n  '字号偏小: \"γ\" 双栏仅 3.0pt',\n  '字号偏小: \"P_memory\" 双栏仅 3.3pt',\n  '字号偏小: \"retrieved pl\" 双栏仅 2.7pt',\n  '字号偏小: \"1−γ\" 双栏仅 3.0pt',\n  '字号偏小: \"next action\" 双栏仅 3.4pt',\n  '字号偏小: \"take egg 2\" 双栏仅 2.7pt',\n  '字号偏小: \"a_{t+1} = ar\" 双栏仅 4.0pt',\n  '字号偏小: \"③\" 双栏仅 3.7pt',\n  '字号偏小: \"Reflective M\" 双栏仅 4.3pt',\n  '字号偏小: \"Verifier com\" 双栏仅 3.2pt',\n  '字号偏小: \"Step outcome\" 双栏仅 3.7pt',\n  '字号偏小: \"Verifier\" 双栏仅 3.5pt',\n  '字号偏小: \"predicted vs\" 双栏仅 2.7pt',\n  '字号偏小: \"Reflection\" 双栏仅 3.5pt',\n  '字号偏小: \"what worked \" 双栏仅 2.7pt',\n  '字号偏小: \"Write back\" 双栏仅 3.5pt',\n  '字号偏小: \"update M_T +\" 双栏仅 2.7pt',\n  '字号偏小: \"Long-horizon\" 双栏仅 3.7pt',\n  '字号偏小: \"0\" 双栏仅 2.7pt',\n  '字号偏小: \"50\" 双栏仅 2.7pt',\n  '字号偏小: \"100\" 双栏仅 2.7pt',\n  '字号偏小: \"+26%\" 双栏仅 2.8pt',\n  '字号偏小: \"Dual-Memory\" 双栏仅 2.8pt',\n  '字号偏小: \"Baseline\" 双栏仅 2.8pt',\n  '字号偏小: \"fewer intera\" 双栏仅 3.1pt',\n  '字号偏小: \"M_{T} ← M_{T\" 双栏仅 4.0pt',\n  '字号偏小: \"Memory usage\" 双栏仅 3.7pt',\n  '字号偏小: \"early steps:\" 双栏仅 3.1pt',\n  '字号偏小: \"M_T, M_S\" 双栏仅 3.1pt',\n  '字号偏小: \"τ\" 双栏仅 3.1pt',\n  '字号偏小: \"success / ve\" 双栏仅 3.1pt',\n  '字号偏小: \"failure / re\" 双栏仅 3.1pt',\n  '字号偏小: \"state memory\" 双栏仅 3.1pt',\n  '字号偏小: \"global task \" 双栏仅 3.1pt',\n  '字号偏小: \"Idea-only br\" 双栏仅 3.1pt'\n]\n"
+    },
+    {
+      "file": "event_extraction_arch.sema",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 68403,
+      "diagnostics": ""
+    },
+    {
+      "file": "event_extraction_arch.sema",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 68403,
+      "diagnostics": ""
+    },
+    {
+      "file": "event_extraction_arch.sema",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 68403,
+      "diagnostics": ""
+    },
+    {
+      "file": "event_extraction_arch.sema",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 68403,
+      "diagnostics": ""
     },
     {
       "file": "fame_training_framework.sema",
       "detail": "low",
       "status": "warning",
       "images": 0,
-      "bytes": 45154,
+      "bytes": 45152,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"?\" 双栏仅 4.9pt',\n  '字号偏小: \"h_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"...\" 双栏仅 4.9pt'\n]\n"
     },
     {
@@ -245,7 +277,7 @@
       "detail": "medium",
       "status": "warning",
       "images": 0,
-      "bytes": 45154,
+      "bytes": 45152,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"?\" 双栏仅 4.9pt',\n  '字号偏小: \"h_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"...\" 双栏仅 4.9pt'\n]\n"
     },
     {
@@ -253,7 +285,7 @@
       "detail": "high",
       "status": "warning",
       "images": 0,
-      "bytes": 45154,
+      "bytes": 45152,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"?\" 双栏仅 4.9pt',\n  '字号偏小: \"h_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"...\" 双栏仅 4.9pt'\n]\n"
     },
     {
@@ -261,7 +293,7 @@
       "detail": "ultra",
       "status": "warning",
       "images": 0,
-      "bytes": 45154,
+      "bytes": 45152,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"h_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.7pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.7pt',\n  '字号偏小: \"?\" 双栏仅 4.9pt',\n  '字号偏小: \"h_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{1}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{2}\" 双栏仅 4.2pt',\n  '字号偏小: \"h_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"t_{K}\" 双栏仅 4.2pt',\n  '字号偏小: \"...\" 双栏仅 4.9pt'\n]\n"
     },
     {
@@ -493,32 +525,32 @@
       "detail": "low",
       "status": "warning",
       "images": 0,
-      "bytes": 12724,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 12806,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt'\n]\n"
     },
     {
       "file": "inspire_ultra.sema",
       "detail": "medium",
       "status": "warning",
       "images": 0,
-      "bytes": 14224,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 14306,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt'\n]\n"
     },
     {
       "file": "inspire_ultra.sema",
       "detail": "high",
       "status": "warning",
       "images": 0,
-      "bytes": 15357,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 15439,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt'\n]\n"
     },
     {
       "file": "inspire_ultra.sema",
       "detail": "ultra",
       "status": "warning",
       "images": 0,
-      "bytes": 16285,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 16367,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Source: Fran\" 双栏仅 4.3pt',\n  '字号偏小: \"vs Strongest\" 双栏仅 3.7pt',\n  '字号偏小: \"Adapter Lift\" 双栏仅 3.7pt'\n]\n"
     },
     {
       "file": "macro_tkg.sema",
@@ -557,7 +589,7 @@
       "detail": "low",
       "status": "ok",
       "images": 0,
-      "bytes": 47563,
+      "bytes": 47562,
       "diagnostics": ""
     },
     {
@@ -565,7 +597,7 @@
       "detail": "medium",
       "status": "ok",
       "images": 0,
-      "bytes": 47563,
+      "bytes": 47562,
       "diagnostics": ""
     },
     {
@@ -573,7 +605,7 @@
       "detail": "high",
       "status": "ok",
       "images": 0,
-      "bytes": 47563,
+      "bytes": 47562,
       "diagnostics": ""
     },
     {
@@ -581,7 +613,7 @@
       "detail": "ultra",
       "status": "ok",
       "images": 0,
-      "bytes": 47563,
+      "bytes": 47562,
       "diagnostics": ""
     },
     {
@@ -589,7 +621,7 @@
       "detail": "low",
       "status": "ok",
       "images": 0,
-      "bytes": 82267,
+      "bytes": 82266,
       "diagnostics": ""
     },
     {
@@ -597,7 +629,7 @@
       "detail": "medium",
       "status": "ok",
       "images": 0,
-      "bytes": 82267,
+      "bytes": 82266,
       "diagnostics": ""
     },
     {
@@ -605,7 +637,7 @@
       "detail": "high",
       "status": "ok",
       "images": 0,
-      "bytes": 82267,
+      "bytes": 82266,
       "diagnostics": ""
     },
     {
@@ -613,7 +645,7 @@
       "detail": "ultra",
       "status": "ok",
       "images": 0,
-      "bytes": 82267,
+      "bytes": 82266,
       "diagnostics": ""
     },
     {
@@ -742,6 +774,70 @@
       "status": "ok",
       "images": 0,
       "bytes": 10841,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo.sema",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5242,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo.sema",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5242,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo.sema",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5242,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo.sema",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5242,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo_dark.sema",
+      "detail": "low",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5426,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo_dark.sema",
+      "detail": "medium",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5426,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo_dark.sema",
+      "detail": "high",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5426,
+      "diagnostics": ""
+    },
+    {
+      "file": "semagram_logo_dark.sema",
+      "detail": "ultra",
+      "status": "ok",
+      "images": 0,
+      "bytes": 5426,
       "diagnostics": ""
     },
     {
@@ -813,32 +909,32 @@
       "detail": "low",
       "status": "warning",
       "images": 0,
-      "bytes": 20891,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 21032,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt'\n]\n"
     },
     {
       "file": "transfir_ultra.sema",
       "detail": "medium",
       "status": "warning",
       "images": 0,
-      "bytes": 20891,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 21032,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt'\n]\n"
     },
     {
       "file": "transfir_ultra.sema",
       "detail": "high",
       "status": "warning",
       "images": 0,
-      "bytes": 20891,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 21032,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt'\n]\n"
     },
     {
       "file": "transfir_ultra.sema",
       "detail": "ultra",
       "status": "warning",
       "images": 0,
-      "bytes": 20891,
-      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt',\n  'Missing asset/atom: layer_norm',\n  'Missing asset/atom: loss_badge'\n]\n"
+      "bytes": 21032,
+      "diagnostics": "Lint warnings: [\n  '字号偏小: \"Combines ind\" 双栏仅 4.3pt',\n  '字号偏小: \"Transferable\" 双栏仅 3.9pt',\n  '字号偏小: \"Head 1\" 双栏仅 3.9pt',\n  '字号偏小: \"Head H\" 双栏仅 3.9pt',\n  '字号偏小: \"Attn(Q,K,V) \" 双栏仅 3.6pt',\n  '字号偏小: \"L = L_LP + ‖\" 双栏仅 4.2pt',\n  '字号偏小: \"Emerging MRR\" 双栏仅 3.8pt',\n  '字号偏小: \"Zero entity-\" 双栏仅 3.6pt'\n]\n"
     },
     {
       "file": "transfir_v5.sema",
@@ -1133,7 +1229,7 @@
       "detail": "low",
       "status": "warning",
       "images": 0,
-      "bytes": 25366,
+      "bytes": 23594,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
     },
     {
@@ -1141,7 +1237,7 @@
       "detail": "medium",
       "status": "warning",
       "images": 0,
-      "bytes": 25366,
+      "bytes": 23594,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
     },
     {
@@ -1149,7 +1245,7 @@
       "detail": "high",
       "status": "warning",
       "images": 0,
-      "bytes": 25366,
+      "bytes": 23594,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
     },
     {
@@ -1157,7 +1253,7 @@
       "detail": "ultra",
       "status": "warning",
       "images": 0,
-      "bytes": 25366,
+      "bytes": 23594,
       "diagnostics": "Lint warnings: [\n  '字号偏小: \"H̄_r ∈ ℝ^{L×\" 双栏仅 5.0pt',\n  '字号偏小: \"Zero-shot un\" 双栏仅 4.8pt',\n  '字号偏小: \"Aligned LM R\" 双栏仅 5.0pt',\n  '字号偏小: \"h̄_r^{(l)} =\" 双栏仅 5.0pt',\n  '字号偏小: \"\\\\mathcal{L}_\" 双栏仅 5.0pt',\n  '字号偏小: \"Evaluated on\" 双栏仅 4.5pt'\n]\n"
     },
     {
