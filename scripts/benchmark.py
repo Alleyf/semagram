@@ -2,7 +2,7 @@
 """Frozen public gallery benchmark: download/lock separately; evaluate missing cases honestly.
 Requires Node 18+, Inkscape (for browser-like SVG rasterization), Pillow, numpy, scikit-image.
 """
-import argparse, hashlib, json, pathlib, subprocess, tempfile, urllib.request, urllib.parse, io, sys, re
+import argparse, hashlib, json, math, pathlib, subprocess, tempfile, urllib.request, urllib.parse, io, sys, re
 import numpy as np
 from PIL import Image, ImageOps, ImageChops
 from skimage.metrics import structural_similarity
@@ -59,6 +59,56 @@ def lock_local(c,locks):
     if c['id'] in locks and locks[c['id']]['sha256']!=digest:raise ValueError('existing hash mismatch; create new benchmark revision')
     locks[c['id']]={'sha256':digest,'size':list(size),'format':fmt,'url':c['reference_url'],'provenance':'operator-supplied local reference; source correspondence not automatically verified'};save_locks(locks)
 
+def number_or_zero(v):
+    try:return float(str(v).rstrip('px%'))
+    except (TypeError,ValueError):return 0.0
+
+def compose(m,n):
+    a,b,c,d,e,f=m;A,B,C,D,E,F=n
+    return (a*A+c*B,b*A+d*B,a*C+c*D,b*C+d*D,a*E+c*F+e,b*E+d*F+f)
+
+def parse_transform(text):
+    m=(1.0,0.0,0.0,1.0,0.0,0.0)
+    for name,raw in re.findall(r'(\w+)\s*\(([^)]*)\)',text or ''):
+        v=[float(x) for x in re.findall(r'-?\d*\.?\d+(?:e-?\d+)?',raw)]
+        if name=='matrix' and len(v)==6:n=tuple(v)
+        elif name=='translate' and v:n=(1.0,0.0,0.0,1.0,v[0],v[1] if len(v)>1 else 0.0)
+        elif name=='scale' and v:n=(v[0],0.0,0.0,v[1] if len(v)>1 else v[0],0.0,0.0)
+        elif name=='rotate' and v:
+            r=math.radians(v[0]);cos,sin=math.cos(r),math.sin(r);n=(cos,sin,-sin,cos,0.0,0.0)
+            if len(v)==3:n=compose((1.0,0.0,0.0,1.0,v[1],v[2]),compose(n,(1.0,0.0,0.0,1.0,-v[1],-v[2])))
+        else:continue
+        m=compose(m,n)
+    return m
+
+def max_image_coverage(root,width,height):
+    """Largest single raster's share of the page, after ancestor transforms. A candidate that is one
+    page-sized picture has no editable structure no matter how many wrapper groups sit above it."""
+    if not width*height:return 0.0
+    best=0.0
+    def visit(el,m):
+        nonlocal best
+        m=compose(m,parse_transform(el.get('transform')))
+        if el.tag=='{%s}image'%NS['s']:
+            w=number_or_zero(el.get('width')) or (number_or_zero(el.get('height')) and 0.0)
+            h=number_or_zero(el.get('height'))
+            if w and h:
+                xs=[m[0]*px+m[2]*py+m[4] for px,py in ((0,0),(w,0),(0,h),(w,h))]
+                ys=[m[1]*px+m[3]*py+m[5] for px,py in ((0,0),(w,0),(0,h),(w,h))]
+                best=max(best,(max(xs)-min(xs))*(max(ys)-min(ys))/(width*height))
+        for child in el:visit(child,m)
+    visit(root,(1.0,0.0,0.0,1.0,0.0,0.0))
+    return best
+
+def structure_gate(counts,coverage,mode):
+    """Editable structure, not a raster shortcut. Decks exported from illustration tools carry text as
+    custom geometry, so a zero text-run count says nothing there; a dense path set is the evidence."""
+    geom=sum(int(counts.get(k,0)) for k in ('path','rect','ellipse','polygon','polyline','line','image'))
+    min_geom=3 if mode=='mixed' else 10
+    outlined=int(counts.get('path',0))>=20
+    page_raster=coverage>=0.9 and not outlined
+    return bool(geom>=min_geom and not page_raster and (int(counts.get('text',0))>=3 or outlined) and (mode!='vector' or int(counts.get('image',0))==0))
+
 def white(im):
     im=im.convert('RGBA');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);return bg.convert('RGB')
 
@@ -82,6 +132,7 @@ def compile_candidate(c,out):
     report['svg_counts']={tag:len(root.findall('.//s:'+tag,NS)) for tag in ['text','path','rect','ellipse','polygon','polyline','line','image','g']}
     # Raster size cap applies to reference and candidate; use an explicit bounded render width.
     dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,int(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)
+    report['max_image_coverage']=max_image_coverage(root,dim[2],dim[3])
     if height<1 or width*height>IMAGE_PIXELS:raise ValueError('candidate render exceeds size limit')
     size_arg=[f'--export-width={width}']+([f'--export-height={height}'] if c.get('render_height') else [])
     # Inkscape on Windows occasionally crashes with an access violation; retry a failed rasterisation.
@@ -114,7 +165,8 @@ def evaluate(c,m,locks,root):
         a=np.min(x,axis=2)<.92;b=np.min(y,axis=2)<.92;union=np.logical_or(a,b).sum()
         metrics={'ssim':float(structural_similarity(x,y,channel_axis=2,data_range=1.0)),'mae':float(np.abs(x-y).mean()),'foreground_iou':float(np.logical_and(a,b).sum()/union) if union else 1.0};row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
         refim.save(out/'reference.png');fit.save(out/'candidate_fit.png');Image.blend(refim,fit,.5).save(out/'overlay.png');ImageChops.difference(refim,fit).save(out/'difference.png')
-        t=m['thresholds'][mode];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if mode=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (mode!='vector' or sc['image']==0));row['structure_gate']=structure
+        t=m['thresholds'][mode];sc=row['compile']['svg_counts'];coverage=float(row['compile'].get('max_image_coverage',0.0));structure=structure_gate(sc,coverage,mode);row['structure_gate']=structure
+        row['structure_detail']=dict(text=int(sc.get('text',0)),path=int(sc.get('path',0)),max_image_coverage=round(coverage,3))
         row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
         row['status']='pixel_gate_pass_review_pending' if row['pixel_gate'] else 'pixel_gate_failed'
         return row

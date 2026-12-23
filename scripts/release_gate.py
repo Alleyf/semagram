@@ -12,7 +12,7 @@ def run(name,args,timeout):
 def main():
  if not __debug__:raise SystemExit('Optimized Python disables test assertions; release gate aborted')
  p=argparse.ArgumentParser();p.add_argument('--fetch',action='store_true',help='Try downloading frozen gallery thumbnails; never silently trust other bytes');a=p.parse_args();D.mkdir(parents=True,exist_ok=True)
- checks=[run('unit',[shutil.which('npm.cmd' if sys.platform=='win32' else 'npm') or 'npm','test'],120),run('legacy_gallery',['node','scripts/audit_gallery.mjs',D/'legacy_gallery'],300),run('browser_standalone',[sys.executable,'scripts/browser_smoke.py'],90),run('format_parity',[sys.executable,'scripts/verify_formats.py','--out',D/'format_parity'],180),run('pdf_import',[sys.executable,'scripts/test_pdf_import.py'],180),run('workflow',[sys.executable,'scripts/test_workflow.py'],240)]
+ checks=[run('unit',[shutil.which('npm.cmd' if sys.platform=='win32' else 'npm') or 'npm','test'],120),run('legacy_gallery',['node','scripts/audit_gallery.mjs',D/'legacy_gallery'],300),run('browser_standalone',[sys.executable,'scripts/browser_smoke.py'],90),run('format_parity',[sys.executable,'scripts/verify_formats.py','--out',D/'format_parity'],180),run('pdf_import',[sys.executable,'scripts/test_pdf_import.py'],180),run('workflow',[sys.executable,'scripts/test_workflow.py'],240),run('benchmark_gate',[sys.executable,'scripts/test_benchmark_gate.py'],60)]
  bench=run('public_benchmark',[sys.executable,'scripts/benchmark.py','--out',D/'public_benchmark']+(['--fetch'] if a.fetch else []),600)
  checks.append(bench);blockers=[]
  checks.append(run('drawingml_import',[sys.executable,'scripts/test_drawingml.py'],300))
