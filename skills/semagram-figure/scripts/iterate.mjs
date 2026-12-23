@@ -11,7 +11,9 @@
 //        [--rounds 5] [--render-budget 24] [--min-gain 0.005] [--outdir out] [--write] [--design] [--json]
 //
 // edits.json: { version: 1, edits: [ { reason, hypothesis, ops: [ {op:"shift", id|line, dx, dy}
-//              | {op:"set", id|line, attr, value} | {op:"replace", id|line, from, to} ] } ] }
+//              | {op:"set", id|line, attr, value} | {op:"replace", id|line, from, to}
+//              | {op:"insert", id|line, text, before}          -- DSL: draw something never drawn
+//              | {op:"add", value, parent, index} ] } ] }       -- Scene: same, as a real node
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +39,14 @@ function lineIndex(lines, edit) {
   return i;
 }
 function applyTextOp(lines, op) {
+  if (op.op === "insert") {
+    // Missing content is still one hypothesis: draw the absent primitive next to a known line and
+    // let the whole-image gate decide whether the reference actually wanted it there.
+    const text = typeof op.text === "string" ? op.text.trim() : "";
+    if (!text || /[\r\n]/.test(op.text)) throw new Error("insert needs one non-empty source line");
+    lines.splice(op.before ? lineIndex(lines, op) : lineIndex(lines, op) + 1, 0, text);
+    return;
+  }
   const i = lineIndex(lines, op), text = lines[i];
   if (op.op === "shift") {
     let next = text;
@@ -53,20 +63,20 @@ function applyTextOp(lines, op) {
     lines[i] = text.split(op.from).join(op.to);
   } else throw new Error(`unknown op ${op.op}`);
 }
-function applySceneOp(scene, op) {
+function resolveSceneNode(scene, id) {
   const walk = nodes => {
     for (const n of nodes || []) {
-      if (n.id === op.id) return n;
+      if (n.id === id) return n;
       const hit = walk(n.children);
       if (hit) return hit;
     }
     return null;
   };
+  let node = walk(scene.nodes);
   // Element ids from the compiled map are dotted paths ("group.child"); scene nodes carry only the
   // bare id, so resolve the path when a plain lookup misses.
-  let node = walk(scene.nodes);
-  if (!node && String(op.id).includes(".")) {
-    const parts = String(op.id).split(".");
+  if (!node && String(id).includes(".")) {
+    const parts = String(id).split(".");
     let level = scene.nodes;
     for (const part of parts) {
       const hit = (level || []).find(n => n.id === part);
@@ -74,6 +84,27 @@ function applySceneOp(scene, op) {
       node = hit; level = hit.children;
     }
   }
+  return node;
+}
+function applySceneOp(scene, op) {
+  if (op.op === "add") {
+    const value = structuredClone(op.value);
+    if (!value || typeof value !== "object" || typeof value.id !== "string" || !value.id) throw new Error("add needs a value with a string id");
+    if (resolveSceneNode(scene, value.id)) throw new Error(`scene already has an id="${value.id}"`);
+    let container = scene.nodes;
+    if (op.parent !== undefined) {
+      const parent = resolveSceneNode(scene, op.parent);
+      if (!parent || parent.type !== "group") throw new Error(`no group with id="${op.parent}"`);
+      parent.children = parent.children || [];
+      if (!Array.isArray(parent.children)) throw new Error(`group ${op.parent} has invalid children`);
+      container = parent.children;
+    }
+    const at = op.index === undefined ? container.length : op.index;
+    if (!Number.isInteger(at) || at < 0 || at > container.length) throw new Error(`insert index out of range: ${op.index}`);
+    container.splice(at, 0, value);
+    return;
+  }
+  const node = resolveSceneNode(scene, op.id);
   if (!node) throw new Error(`no scene node with id="${op.id}"`);
   if (op.op === "shift") {
     if (op.dx) node.x = round(Number(node.x || 0) + op.dx);

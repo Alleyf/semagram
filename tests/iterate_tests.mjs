@@ -26,6 +26,18 @@ const { reviewImages } = await import(pathToFileURL(path.join(S, "review.mjs")).
   const scene = { nodes: [{ id: "n1", type: "text", x: 10, y: 20, text: "A" }] };
   assert.equal(applyEdit("{}", { ops: [{ op: "shift", id: "n1", dx: 4, dy: -2 }] }, scene).scene.nodes[0].x, 14);
   assert.equal(applyEdit("{}", { ops: [{ op: "replace", id: "n1", from: "A", to: "B" }] }, scene).scene.nodes[0].text, "B");
+  // Missing content: the loop can propose drawing an absent object, not only nudge existing ones.
+  const inserted = applyEdit(dsl, { ops: [{ op: "insert", id: "l1", text: 'text id=l9 x=40 y=100 size=12 text="Beta"' }] }).text.split("\n");
+  assert.equal(inserted[2], 'text id=l9 x=40 y=100 size=12 text="Beta"');
+  assert.match(applyEdit(dsl, { ops: [{ op: "insert", id: "l1", before: true, text: "line x1=0 y1=0 x2=9 y2=9" }] }).text, /^canvas w=420 h=200\nline x1=0/);
+  assert.throws(() => applyEdit(dsl, { ops: [{ op: "insert", id: "l1", text: "   " }] }), /one non-empty source line/);
+  const grown = applyEdit("{}", { ops: [{ op: "add", value: { id: "n2", type: "text", x: 4, y: 5, text: "补上的标签" }, index: 0 }] }, scene).scene;
+  assert.equal(grown.nodes[0].id, "n2"); assert.equal(grown.nodes[1].id, "n1");
+  const grouped = applyEdit("{}", { ops: [{ op: "add", parent: "n1", value: { id: "c1", type: "text", x: 0, y: 0, text: "c" } }] }, { nodes: [{ id: "n1", type: "group", x: 0, y: 0, width: 40, height: 40, children: [] }] }).scene;
+  assert.equal(grouped.nodes[0].children[0].id, "c1");
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n1", type: "text", x: 1, y: 1 } }] }, scene), /already has an id/);
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n3", type: "text", x: 1, y: 1 }, index: 9 }] }, scene), /index out of range/);
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n3", type: "text", x: 1, y: 1 }, parent: "ghost" }] }, scene), /no group with id/);
 
   const tiles = n => Array.from({ length: 12 }, () => ({ mean: n }));
   const base = { meanAbs: 10, inkIoU: 0.7, diffInkPixels: 100, tiles: tiles(10) };
