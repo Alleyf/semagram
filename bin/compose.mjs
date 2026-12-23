@@ -27,9 +27,10 @@ export function itemBox(it){
     if(it.type==='text'||it.type==='math'){
       // The renderer places a baseline at y, so the box spans one em above it and a quarter em below
       // (the same ascent the engine's own text placement uses); further lines hang below the first.
-      const size=n('size')||12, label=String(a.text??a.expr??'');
-      const lines=label.split('\n').length, ascent=size, descent=size*0.25;
-      const w=estimateTextWidth(label,`${size}px ${/serif/i.test(a.font||'')?'Times New Roman':'Arial'}`)+size;
+      const size=n('size')||12, labelLines=String(a.text??a.expr??'').split('\n'), lines=labelLines.length;
+      const ascent=size, descent=size*0.25;
+      // Width comes from the widest line: measuring the whole label would count the newlines.
+      const w=Math.max(...labelLines.map(line=>estimateTextWidth(line,`${size}px ${/serif/i.test(a.font||'')?'Times New Roman':'Arial'}`)))+size;
       const h=ascent+descent+(lines-1)*size*1.25;
       const left=a.align==='middle'?n('x')-w/2:a.align==='end'?n('x')-w:n('x');
       return box(left,n('y')-ascent,w,h);
@@ -138,7 +139,9 @@ function measure(plan,tasks,assetDirs){
   for(const t of tasks){
     const doc=engine.compile(plan.canvas+'\n'+inlineAssets(t.source,assetDirs)).doc;
     const region=regionOf(doc);
-    out.set(t.id,{region:region&&canvas?clipToCanvas(region,canvas):region,items:doc.items.length,edges:doc.edges?.length||0});
+    out.set(t.id,{region:region&&canvas?clipToCanvas(region,canvas):region,items:doc.items.length,edges:doc.edges?.length||0,
+      // A task port is a coordinate, not an atom: an edge has to name the atom that carries it.
+      atoms:doc.items.filter(it=>it.id).map(it=>{const b=itemBox(it);return b?{id:it.id,box:b}:null;}).filter(Boolean)});
   }
   return out;
 }
@@ -246,11 +249,47 @@ export async function compose(plan,{jobs=2,cache=new Map(),timeout=30000,retries
   const failures=results.flatMap(t=>t.failures.map(s=>t.id+': '+s));
   if(failures.length)throw Object.assign(Error(failures.join('\n')),{results});
   if((plan.edges||[]).some(s=>!/^edge [^\r\n]+$/.test(s)))throw Error('expected edge declarations');
-  const source=[plan.canvas,...paintOrder(tasks).map(t=>inlineAssets(t.source,assetDirs)),...(plan.edges||[])].join('\n');
+  const edges=measured?resolveEdges(plan,measured):(plan.edges||[]);
+  const source=[plan.canvas,...paintOrder(tasks).map(t=>inlineAssets(t.source,assetDirs)),...edges].join('\n');
   const full=engine.compile(source);
   const errors=[...full.errors,...full.lintWarnings.filter(s=>/重复 ID|悬空连线|Missing asset/.test(s))];
   if(errors.length)throw Error(errors.join('\n'));
   return {source,svg:full.svg,results,lint:full.lintWarnings,manifest:manifest?{warnings:manifest.warnings,regions:Object.fromEntries(measured)}:null};
+}
+// A plan declares edges between task ports, but the DSL compiler only knows atom ids, so an
+// endpoint like "left_prompts.out" used to reach it verbatim and read as a dangling edge. Each
+// endpoint resolves to the atom of that fragment nearest the port it names.
+const nearPort = (atoms, x, y) => {
+  let best = null, bestD = Infinity;
+  for (const a of atoms) {
+    const dx = Math.max(a.box[0] - x, 0, x - a.box[2]), dy = Math.max(a.box[1] - y, 0, y - a.box[3]);
+    const d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = a; }
+  }
+  return best;
+};
+export function resolveEdges(plan, measured) {
+  const lines = [];
+  for (const raw of plan.edges || []) {
+    // Only the two endpoint tokens are replaced: everything after them (label, route, arrow style)
+    // belongs to the edge and must survive into the compiler.
+    const m = /^(\s*edge\s+)(\S+)(\s*->\s*)(\S+)([\s\S]*)$/.exec(String(raw));
+    if (!m) throw Error(`edge declaration not understood: ${raw}`);
+    const ends = [m[2], m[4]].map(end => {
+      const [taskId, portName] = end.split(".");
+      const entry = measured.get(taskId);
+      if (!entry) return end;
+      const task = plan.tasks.find(t => t.id === taskId);
+      const port = portName && (task.ports || []).find(p => p.name === portName);
+      if (!port) return end;
+      const atom = nearPort(entry.atoms, Number(port.x), Number(port.y));
+      if (!atom) throw Error(`edge ${m[2]} -> ${m[4]}: ${end} has no atom to anchor on`);
+      return atom.id;
+    });
+    if (ends[0] === ends[1]) throw Error(`edge ${m[2]} -> ${m[4]} resolves both ends to ${ends[0]}`);
+    lines.push(`${m[1]}${ends[0]}${m[3]}${ends[1]}${m[5]}`);
+  }
+  return lines;
 }
 // Dependency order schedules the work; declared layers decide what is painted on top. The sort is
 // stable, so a plan that leaves every layer at its default keeps its previous output byte for byte.

@@ -140,7 +140,24 @@ export function extract(opts) {
   const x0 = Math.min(...boxes.map(b => b[0])), y0 = Math.min(...boxes.map(b => b[1]));
   const x1 = Math.max(...boxes.map(b => b[2])), y1 = Math.max(...boxes.map(b => b[3]));
   const bounds = { w: round(x1 - x0), h: round(y1 - y0) };
-  const sourceLines = chosen.map(({ it }) => serialize({ type: it.type, id: it.id }, shiftAtom(it, -x0, -y0)));
+  // A component is written to the registry and compiled from there, so a relative image reference
+  // that resolved beside the source figure would silently become a missing-asset placeholder. Local
+  // images are embedded instead, and one that cannot be resolved refuses the extraction.
+  const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml" };
+  const embedAssets = (attrs, sourceDir) => {
+    const ref = attrs.src;
+    if (typeof ref !== "string" || !ref || /^(data:|https?:)/.test(ref)) return attrs;
+    const found = [path.resolve(sourceDir, ref), path.resolve(root, ref)].find(p => fs.existsSync(p));
+    if (!found) throw new Error(`missing asset ${ref}; a component cannot reference an image it does not carry`);
+    const mime = MIME[path.extname(found).toLowerCase()];
+    if (!mime) throw new Error(`unsupported asset ${ref}; expected png, jpeg, webp or svg`);
+    return { ...attrs, src: `data:${mime};base64,${fs.readFileSync(found).toString("base64")}` };
+  };
+  const sourceDir = path.dirname(source);
+  const sourceLines = chosen.map(({ it }) => {
+    const attrs = shiftAtom(it, -x0, -y0);
+    return serialize({ type: it.type, id: it.id }, attrs && attrs.src !== undefined ? embedAssets(attrs, sourceDir) : attrs);
+  });
 
   const params = { scale: { kind: "number", default: 1, min: 0.5, max: 2 } };
   for (const spec of opts.param || []) {
