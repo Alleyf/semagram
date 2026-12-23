@@ -10,6 +10,7 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const shell = readFileSync(join(root, "src/templates/shell.html"), "utf8");
 const registry = JSON.parse(readFileSync(join(root, "registry/rsi_elements.json"), "utf8"));
 const engine = readFileSync(join(root, "src/core/engine.js"), "utf8")
+  .replace("/* __NATIVE_GEOMETRY__ */", () => readFileSync(join(root, "src/core/native-geometry.js"), "utf8"))
   .replace("/* __SEMAGRAM_REGISTRY__ */ {}", () => JSON.stringify(registry).replace(/</g, "\\u003c"))
   .replaceAll("__SEMAGRAM_VERSION__", () => pkg.version);
 const marker = "/* __SEMAGRAM_ENGINE__ */";

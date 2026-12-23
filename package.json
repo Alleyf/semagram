@@ -21,7 +21,7 @@
     "boolean": "node scripts/runtime.mjs boolean.py",
     "build": "node scripts/build.mjs",
     "pack:skill": "node scripts/build.mjs && node scripts/pack_skill.mjs",
-    "test": "node scripts/build.mjs && node tests/run_tests.mjs && node tests/scene_tests.mjs && node tests/production_tests.mjs && node tests/workflow_tests.mjs && node tests/tooling_tests.mjs",
+    "test": "node scripts/build.mjs && node tests/run_tests.mjs && node tests/scene_tests.mjs && node tests/production_tests.mjs && node tests/workflow_tests.mjs && node tests/tooling_tests.mjs && node tests/native_coverage.mjs",
     "test:tooling": "node tests/tooling_tests.mjs",
     "verify:pptx": "node scripts/runtime.mjs verify_pptx.py",
     "audit:gallery": "node scripts/audit_gallery.mjs",

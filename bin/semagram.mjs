@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import {systemWidth,metricStatus} from './font-metrics.mjs';
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -29,21 +30,21 @@ export function estimateTextWidth(text, font = "") {
   const sans = /Arial|Helvetica|sans-serif/i.test(font);
   let w = 0;
   for (const ch of String(text)) {
-    let adv = ADV_TIMES[ch];
+    let adv = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff01-\uff60]/u.test(ch) ? 1000 : ADV_TIMES[ch];
     if (adv === undefined) adv = /[A-Z]/.test(ch) ? 660 : /[a-z]/.test(ch) ? 470 : /[0-9]/.test(ch) ? 500 : /[\u0370-\u03ff]/.test(ch) ? 520 : 520;
     w += adv;
   }
   return w * size / 1000 * (bold ? 1.04 : 1) * (sans ? 1.03 : 1);
 }
-export function loadEngine() {
-  const html = fs.readFileSync(htmlPath, "utf8");
+export function loadEngine(htmlFile) {
+  const html = fs.readFileSync(htmlFile || htmlPath, "utf8");
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
   if (!m) throw new Error("Cannot locate engine script inside semagram.html");
   const makeCtx = () => {
     let font = "";
     return {
       get font() { return font; }, set font(v) { font = String(v || ""); },
-      measureText: (s) => ({ width: estimateTextWidth(String(s), font) }),
+      measureText: (s) => ({ width: systemWidth(String(s), font, estimateTextWidth) }),
       scale(){}, drawImage(){}, fillRect(){}, createImageData(){ return { data: new Uint8ClampedArray(4) }; }, putImageData(){}, getImageData(){ return { data: new Uint8ClampedArray(4) }; }, setTransform(){}, save(){}, restore(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, fill(){}, arc(){}, closePath(){}
     };
   };
@@ -65,6 +66,7 @@ export function loadEngine() {
   };
   ctx.window = ctx;
   vm.runInNewContext(m[1], ctx);
+  ctx.Semagram.metricStatus=metricStatus;
   return ctx.Semagram;
 }
 
@@ -141,7 +143,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (opts.output.toLowerCase().endsWith(".pptx")) {
       if (!Semagram.exportNativePptx) throw new Error("Native PPTX exporter unavailable");
       console.warn("PPTX is an approximate legacy export; use SVG for visual fidelity. Complex components may be simplified or omitted.");
-      const out = Semagram.exportNativePptx(inlinedDsl, { theme: opts.theme, font: opts.font });
+      const out = Semagram.exportNativePptx(inlinedDsl, { theme: opts.theme, font: opts.font, detail: opts.detail });
+      if (out.issues?.length) {
+        for (const row of out.issues) console.warn(`L${row.line} ${row.type}: ${row.reason}`);
+        if (opts.check) throw Error('Incomplete PPTX export');
+      }
       const rawBytes = out.bytes instanceof Uint8Array ? Buffer.from(out.bytes) : Buffer.from(await out.bytes.arrayBuffer());
       fs.writeFileSync(opts.output, rawBytes);
       console.log(`Wrote native editable PPTX ${opts.output} (${rawBytes.length} bytes, ${out.shapeCount} shapes, font ${out.fonts?.latin || "Arial"} / ${out.fonts?.eastAsia || "宋体"})`);

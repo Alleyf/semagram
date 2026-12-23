@@ -100,7 +100,17 @@ export function pickReferences(brief, catalog, { k = 3, pattern = null, root = n
     matched: r.matched, reasons: r.reasons,
     size: r.size, preview: r.preview, image: r.image, image_url: r.image_url, paper: r.paper, pdf: r.pdf,
     designGuide: guidance[r.pattern] || "",
+    alternatives: visualEncodings(typeof brief==='string'?brief:JSON.stringify(brief)),
   }));
+}
+export function visualEncodings(brief) {
+  const rules=[
+    [/时间|时序|temporal|history|evolv/i,'时间演化','同轴快照序列','事件轨迹与局部放大','避免把相关性标成因果'],
+    [/聚合|汇聚|aggregat|fusion|merge/i,'聚合','多路汇聚图','输入与输出贡献矩阵','无定量依据时不要用线宽表达权重'],
+    [/筛选|排序|filter|rank|top.k/i,'筛选','候选集合逐步收缩','排名变化连线图','保留被过滤对象的去向'],
+    [/层级|hierarch|nested/i,'层级','嵌套包含','分层树','勿将包含关系误画为时间顺序']
+  ];
+  return rules.filter(([re])=>re.test(brief)).map(([,meaning,a,b,caution])=>({meaning,layouts:[a,b],caution}));
 }
 export function loadCatalog() {
   if (!fs.existsSync(catalogPath)) throw new Error("Venue catalog not found: " + catalogPath);

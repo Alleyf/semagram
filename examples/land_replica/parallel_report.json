@@ -1,0 +1,52 @@
+{
+  "plan": "plan.json",
+  "fragments": 10,
+  "runs": 5,
+  "cases": [
+    {
+      "jobs": 1,
+      "medianMs": 65,
+      "samplesMs": [
+        94,
+        61,
+        65,
+        60,
+        65
+      ],
+      "warmCacheMs": 60,
+      "cachedHits": 0,
+      "identicalToSerial": true,
+      "speedup": 1
+    },
+    {
+      "jobs": 2,
+      "medianMs": 118,
+      "samplesMs": [
+        122,
+        114,
+        118,
+        127,
+        115
+      ],
+      "warmCacheMs": 108,
+      "cachedHits": 0,
+      "identicalToSerial": true,
+      "speedup": 0.55
+    },
+    {
+      "jobs": 4,
+      "medianMs": 109,
+      "samplesMs": [
+        109,
+        107,
+        119,
+        112,
+        107
+      ],
+      "warmCacheMs": 113,
+      "cachedHits": 0,
+      "identicalToSerial": true,
+      "speedup": 0.6
+    }
+  ]
+}

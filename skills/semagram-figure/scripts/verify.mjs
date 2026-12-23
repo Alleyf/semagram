@@ -41,9 +41,15 @@ export async function verifyAll(opts) {
   }
 
   if (pptx && fs.existsSync(pptx)) {
-    const audit = auditPptx({ file: pptx, font: opts.font || "arial", open: !!opts.open });
+    const render = {file:path.join(outdir,base+'.office.png'),...comp.pngSize};
+    const audit = auditPptx({ file: pptx, render, trace: comp.nativeTrace, font: opts.font || "arial", open: !!opts.open });
     steps.push({ name: "pptx-audit", ok: audit.valid, detail: `shapes=${audit.shapes} equations=${audit.equations} fonts=${audit.fonts.latin.join("/")}${audit.powerpointOpen?.opened ? "; PowerPoint opened" : ""}${audit.problems.length ? "; " + audit.problems.join("; ") : ""}` });
     report.pptxAudit = audit;
+    if (audit.powerpointOpen?.opened && fs.existsSync(render.file)) {
+      report.officeParity = await reviewImages({ref:png,cand:render.file,out:path.join(outdir,'office-diff.png'),map:absInput});
+      const p=report.officeParity;
+      steps.push({name:'office-parity',ok:p.pass && !p.candidateScaled,detail:`release check MAE=${p.meanAbs} inkIoU=${p.inkIoU}`});
+    }
   } else {
     steps.push({ name: "pptx-audit", ok: null, detail: fast ? "skipped (--fast; not delivery-ready)" : "skipped (--no-pptx)" });
   }
@@ -59,7 +65,13 @@ export async function verifyAll(opts) {
     steps.push({ name: "review", ok: null, detail: "skipped (no --ref)" });
   }
 
-  if (opts.design) {
+  const screen=comp.profile==='screen';
+  if (opts.design && screen) {
+    const failures=comp.lint.filter(s=>/越界|重复 ID|悬空连线|未找到数据集/.test(s));
+    report.detailAudit={kind:'screen',pass:!failures.length,failures};
+    report.styleAudit={kind:'screen',warnings:comp.lint};
+    steps.push({name:'screen-layout',ok:!failures.length,detail:failures.join(', ')||'structural checks passed; inspect legibility at target screen size'});
+  } else if (opts.design) {
     if (opts["no-detail"]) steps.push({ name: "detail-audit", ok: null, detail: "skipped (--no-detail)" });
     else {
       const { auditFigure } = await import("./figure-audit.mjs");
@@ -84,7 +96,8 @@ export async function verifyAll(opts) {
   const reviewOk = !report.review || report.review.pass || !opts.strict || report.reviewMode === "design";
   const lintOk = !(opts.check && report.compile.lint?.length);
   const detailOk = !report.detailAudit || report.detailAudit.pass || report.detailAudit.skipped || !opts.strict;
-  report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk;
+  const parityOk = !report.officeParity || (report.officeParity.pass && !report.officeParity.candidateScaled);
+  report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk && (!opts.release || parityOk);
   report.strict = !!opts.strict;
   const r = report.review;
   const replica = !!r && !opts.design;
@@ -92,6 +105,8 @@ export async function verifyAll(opts) {
   if (!report.ok || !opts.strict || fast) blockers.push('full strict verification required');
   if (!report.pptxAudit?.valid) blockers.push('PPTX audit required');
   if (process.platform === 'win32' && !report.pptxAudit?.powerpointOpen?.opened) blockers.push('PowerPoint open test required');
+  if (process.platform === 'win32' && opts.open && !report.officeParity) blockers.push('Office render comparison missing');
+  if (report.officeParity && (report.officeParity.candidateScaled || !report.officeParity.pass)) blockers.push('Office render differs from SVG; review the exported slide');
   if (!replica && !opts.design) blockers.push('specify --ref or --design');
   if (replica && (r.candidateScaled || !r.mapped && r.hotspots.length || !r.pass || r.thresholds.maxMean > 14 || r.thresholds.minIoU < 0.45)) blockers.push('native size, mapped hotspots and default or stricter thresholds required');
   if (opts.design && (!report.detailAudit?.pass || report.detailAudit.skipped || !report.styleAudit)) blockers.push('complete design audits required');

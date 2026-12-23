@@ -32,10 +32,11 @@ export function readZip(file) {
   return files;
 }
 
-function powerPointOpen(file) {
+function powerPointOpen(file, render) {
   if (process.platform !== "win32") return { skipped: true, reason: "Windows only" };
   const esc = file.replace(/'/g, "''");
-  const ps = `$ErrorActionPreference='Stop';$app=$null;try{$app=New-Object -ComObject PowerPoint.Application;$p=$app.Presentations.Open('${esc}',$true,$false,$false);$n=$p.Slides.Count;$p.Close();Write-Output ('OK:'+$n)}catch{Write-Output ('FAIL:'+$_.Exception.Message)}finally{if($app){try{$app.Quit()}catch{}}}`;
+  const exportPng = render ? `$p.Slides.Item(1).Export('${render.file.replace(/'/g,"''")}','PNG',${Number(render.w)},${Number(render.h)});` : '';
+  const ps = `$ErrorActionPreference='Stop';$p=$null;try{$app=New-Object -ComObject PowerPoint.Application;$p=$app.Presentations.Open('${esc}',$true,$false,$false);$n=$p.Slides.Count;${exportPng}Write-Output ('OK:'+$n)}catch{Write-Output ('FAIL:'+$_.Exception.Message)}finally{if($p){$p.Close()};if($app){[void][Runtime.InteropServices.Marshal]::ReleaseComObject($app)}}`;
   const r = run("powershell", ["-NoProfile", "-NonInteractive", "-Command", ps], { timeout: 90000 });
   const out = String(r.stdout || "").trim();
   if (out.startsWith("OK:")) return { opened: true, slides: Number(out.slice(3)) };
@@ -74,6 +75,18 @@ export function auditPptx(opts) {
   const expected = /^times|serif/i.test(expectedRaw) ? "Times New Roman" : /^arial|sans/i.test(expectedRaw) ? "Arial" : expectedRaw;
   const nonMathLatin = latin.filter(f => f !== "Cambria Math");
   const problems = [];
+  if (opts.trace) {
+    const actual = new Set(ids.map(Number));
+    const expected = new Set();
+    for (const row of opts.trace) {
+      if (!row.shapeIds.length) problems.push(`L${row.line} ${row.type}: no native output`);
+      for (const id of row.shapeIds) {
+        if (!actual.has(id) || expected.has(id)) problems.push(`L${row.line} ${row.type}: missing or reused shape ${id}`);
+        expected.add(id);
+      }
+    }
+    for (const id of actual) if (id!==1 && !expected.has(id)) problems.push(`unmapped shape ${id}`);
+  }
   if (missing.length) problems.push("missing package parts: " + missing.join(", "));
   if (dupIds.length) problems.push("duplicate shape ids: " + dupIds.slice(0, 5).join(", "));
   if (textRunsMissingFont) problems.push(`${textRunsMissingFont}/${textRuns} text runs lack <a:latin>/<a:ea> font declarations`);
@@ -84,7 +97,7 @@ export function auditPptx(opts) {
   if (opts["expect-math"] !== undefined && equations !== Number(opts["expect-math"])) problems.push(`expected ${opts["expect-math"]} OMML equations, found ${equations}`);
   let pptOpen = null;
   if (opts.open) {
-    pptOpen = powerPointOpen(file);
+    pptOpen = powerPointOpen(file,opts.render);
     if (pptOpen.opened === false) problems.push("PowerPoint could not open file: " + pptOpen.error);
   }
   const valid = problems.length === 0;

@@ -55,6 +55,16 @@ with sync_playwright() as p:
  assert d.value.suggested_filename=='figure.png'
  page.locator('#btnFile').click();page.locator('#new').click()
  page.set_content((root/'semagram.html').read_text());page.locator('#viewport svg').wait_for();res=page.evaluate("Semagram.compile('rsi_atom name=attn_heatmap x=10 y=10 w=32 h=32').missingAtoms");assert res==[]
+ page.evaluate("""() => { const e=document.getElementById('dslInput');e.value='canvas w=300 h=180\\nrect id=test x=30 y=40 w=50 h=20';e.dispatchEvent(new Event('input')); }""")
+ page.locator('#viewport [data-source-line] rect').first.dispatch_event('dblclick')
+ assert page.locator('#dslInput').evaluate('(e)=>e.value.slice(e.selectionStart,e.selectionEnd)').startswith('rect id=test')
+ page.evaluate(r"""() => {const e=document.getElementById('dslInput');e.value='canvas w=300 h=180\nrect id=fixed locked=1 x=30 y=40 w=50 h=20\nrect id=ghost hidden=1 x=80 y=60 w=20 h=20\nedge fixed -> ghost';e.dispatchEvent(new Event('input'));}""")
+ fixed=page.locator('#viewport [data-id=fixed] rect').first
+ fixed.wait_for()
+ assert page.locator('#viewport [data-id=ghost],#layer_edges path').count()==0
+ fixed.dispatch_event('pointerdown',{'clientX':20,'clientY':20})
+ page.mouse.move(100,90);page.mouse.up()
+ assert 'locked=1 x=30 y=40' in page.locator('#dslInput').input_value()
  assert not errors,errors
  print('PASS Chromium: scene open, geometry, insertion, undo/redo, export, invalid-source recovery, reference overlay + pixel diff (heatmap/overlay/split/blink/hotspot), public benchmark selection, ellipse insert, PNG export, legacy registry')
  b.close()

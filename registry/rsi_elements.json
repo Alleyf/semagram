@@ -1,6 +1,18 @@
 {
   "version": "1.0.0",
   "installed": {
+    "layer_norm": {
+      "category": "transformer",
+      "description": "Mean/variance normalization glyph box",
+      "default": { "w": 56, "h": 24, "color": "#475569" },
+      "svg_template": "<g><rect x='{x}' y='{y}' width='56' height='24' rx='5' fill='#f1f5f9' stroke='{color}' stroke-width='1.1'/><text x='{x+28}' y='{y+15}' text-anchor='middle' font-size='8.5' font-weight='700' fill='{color}'>μ, σ LN</text></g>"
+    },
+    "loss_badge": {
+      "category": "training",
+      "description": "Compact objective/loss callout pill",
+      "default": { "w": 64, "h": 24, "color": "#dc2626" },
+      "svg_template": "<g><rect x='{x}' y='{y}' width='64' height='24' rx='12' fill='#fef2f2' stroke='{color}' stroke-width='1.1' stroke-dasharray='3,2'/><text x='{x+32}' y='{y+15}' text-anchor='middle' font-size='8.5' font-weight='700' fill='{color}'>ℒ Loss</text></g>"
+    },
     "attn_heatmap": {
       "category": "transformer",
       "description": "4x4 scaled dot-product attention weight matrix with colorbar tint",

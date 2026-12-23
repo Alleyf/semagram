@@ -1029,12 +1029,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (line.startsWith("canvas ")) {
         const a = parseAttrs(line.slice(7));
         canvas.w = num(a.w, canvas.w); canvas.h = num(a.h, canvas.h); canvas.bg = a.bg || canvas.bg; canvas.font = a.font || canvas.font || "";
+        if (a.profile) canvas.profile = a.profile;
+        if (a.detail) canvas.detail = a.detail;
         return;
       }
       if (line.startsWith("edge ")) {
         const m = line.match(/^edge\s+(\S+)\s*->\s*(\S+)(.*)$/);
         if (!m) { errors.push(`L${idx + 1}: 无法解析 edge`); return; }
-        edges.push({ from: m[1], to: m[2], attrs: parseAttrs(m[3] || "") });
+        edges.push({ line:idx+1, from: m[1], to: m[2], attrs: parseAttrs(m[3] || "") });
         return;
       }
       const sp = line.indexOf(" ");
@@ -1101,12 +1103,99 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           a.x = a.side === "right" ? String(num(t.attrs.x) + num(t.attrs.w) + 6) : String(num(t.attrs.x) - bw - 6);
         } else doc.errors.push(`L${it.line}: unknown banner target ${a.target}`);
       }
+      // Explicit opt-in for movable labels. Fixed coordinates and replica scenes are unchanged.
+      if (it.type==='text' && a.avoid==='1') {
+        const fixed=items.filter(t=>t!==it && ((t.type==='text' && t.attrs.avoid!=='1') || (t.type!=='text' && t.attrs.obstacle==='1')));
+        for (const obstacle of fixed) visit(obstacle);
+        const bounds=t=>{
+          const b=t.attrs,size=num(b.size,12.5),width=measureW(b.text||'',size,/sans|arial/i.test(b.font||doc.canvas.font)?FONT_SANS:FONT_SERIF,parseWeight(b.weight,'400'));
+          const x=num(b.x)-(b.align==='middle'?width/2:b.align==='end'?width:0);
+          return {x,r:x+width,y:num(b.y)-size,b:num(b.y)+size*.25};
+        };
+        const boxes=[...done].filter(t=>t.type==='text'||t.attrs.obstacle==='1').map(t=>{
+          if (t.type==='text')return bounds(t);
+          const {l,r,t:top,b}=getBox(t);return {x:l,r,y:top,b};
+        }),initial=num(a.y),gap=Math.max(0,num(a.gap,2));
+        const size=num(a.size,12.5), b=bounds(it);
+        const options=[initial,...boxes.flatMap(t=>[t.y-gap-size*.25,t.b+gap+size])].sort((u,v)=>Math.abs(u-initial)-Math.abs(v-initial));
+        const y=options.find(y=>b.x>=0 && b.r<=doc.canvas.w && y>=size && y+size*.25<=doc.canvas.h && boxes.every(t=>b.r<=t.x || b.x>=t.r || y-size>=t.b+gap || y+size*.25<=t.y-gap));
+        if(y===undefined)doc.errors.push(`L${it.line}: no feasible label position`);else a.y=y;
+      }
       visiting.delete(it); done.add(it);
     }
     items.forEach(visit);
   }
 
   // ===== Real Shape Boundary Intersection =====
+  // Search a rectilinear visibility grid. Preserve incoming direction to price bends.
+  function routeOrthogonal(source,target,blocks,canvas,pad,fromPort,toPort,prior=[]) {
+    const ports=(b,port)=>Object.entries({left:[b.l,b.cy],right:[b.r,b.cy],top:[b.cx,b.t],bottom:[b.cx,b.b]})
+      .filter(([k])=>!port||k===port).map(([,point])=>point);
+    const start=ports(source,fromPort),end=ports(target,toPort);
+    const boxes=[source,target,...blocks.map(b=>({l:b.l-pad,r:b.r+pad,t:b.t-pad,b:b.b+pad}))];
+    const outward=(b,n,p)=>n.x===b.l&&p.x<n.x||n.x===b.r&&p.x>n.x||n.y===b.t&&p.y<n.y||n.y===b.b&&p.y>n.y;
+    const axis=(values,max)=>[...new Set(values.filter(v=>v>=0&&v<=max))].sort((a,b)=>a-b);
+    const xs=axis(boxes.flatMap(b=>[b.l,b.r]).concat(source.cx,target.cx,source.l-pad,source.r+pad,target.l-pad,target.r+pad),canvas.w);
+    const ys=axis(boxes.flatMap(b=>[b.t,b.b]).concat(source.cy,target.cy,source.t-pad,source.b+pad,target.t-pad,target.b+pad),canvas.h);
+    const work=xs.length*ys.length*(boxes.length+prior.length);
+    if(work>8000000) return null;
+    // Add bypass lanes when the grid budget permits. Prior paths are soft costs.
+    if(prior.length){
+      const lanes=(coords,dir,max)=>axis(coords.concat(prior.filter(s=>s.dir===dir).flatMap(s=>[s.fixed-pad,s.fixed+pad])),max);
+      const xx=lanes(xs,2,canvas.w), yy=lanes(ys,1,canvas.h);
+      if(xx.length*yy.length*(boxes.length+prior.length)<=8000000){
+        xs.splice(0,xs.length,...xx); ys.splice(0,ys.length,...yy);
+      }
+    }
+    const graph=new Map(),columns=[];
+    const link=(a,b,dir)=>{
+      if(!a||boxes.some(o=>dir===1 ? a.y>o.t&&a.y<o.b&&a.x<o.r&&b.x>o.l : a.x>o.l&&a.x<o.r&&a.y<o.b&&b.y>o.t))return;
+      let cost=b.x-a.x+b.y-a.y;
+      const fixed=dir===1?a.y:a.x, lo=dir===1?a.x:a.y, hi=dir===1?b.x:b.y;
+      for(const s of prior){
+        if(dir===s.dir){
+          const overlap=Math.max(0,Math.min(hi,s.hi)-Math.max(lo,s.lo));
+          cost+=4*overlap*Math.max(0,1-Math.abs(fixed-s.fixed)/pad);
+        } else if(fixed>s.lo && fixed<s.hi && s.fixed>=lo && s.fixed<=hi){
+          // Two grid edges can meet exactly at one crossing.
+          cost+=pad*(s.fixed===lo || s.fixed===hi ? 10 : 20);
+        }
+      }
+      a.edges.push([b,dir,cost]); b.edges.push([a,dir,cost]);
+    };
+    for(const y of ys){
+      let prev;
+      for(const x of xs){
+        if(boxes.some(b=>x>b.l&&x<b.r&&y>b.t&&y<b.b))continue;
+        const node={x,y,edges:[],best:[]};graph.set(`${x},${y}`,node);
+        link(prev,node,1);link(columns[x],node,2);prev=columns[x]=node;
+      }
+    }
+    const queue=[];
+    function offer(node,dir,cost,parent){
+      if(!node||node.best[dir]<=cost)return;
+      node.best[dir]=cost;
+      let lo=0,hi=queue.length;
+      while(lo<hi){const mid=(lo+hi)>>1;if(queue[mid].cost>=cost)lo=mid+1;else hi=mid;}
+      queue.splice(lo,0,{node,dir,cost,parent});
+    }
+    for(const p of start)offer(graph.get(p.join(',')),0,0,null);
+    while(queue.length){
+      const state=queue.pop(),{node,dir,cost}=state;
+      if(cost!==node.best[dir])continue;
+      if(dir && end.some(([x,y])=>node.x===x&&node.y===y) && outward(target,node,state.parent.node)){
+        const points=[];let last=-1;
+        for(let s=state;s;s=s.parent){if(last!==s.dir)points.push([s.node.x,s.node.y]);last=s.dir;}
+        return points.reverse();
+      }
+      for(const [next,d,len] of node.edges){
+        if(!dir&&!outward(source,node,next))continue;
+        if(state.parent?.node===next)continue;
+        offer(next,d,cost+len+(dir&&dir!==d?pad*2:0),state);
+      }
+    }
+    return null;
+  }
   function getCenter(it) { const b = getBox(it); return { x: b.cx, y: b.cy }; }
   function clipToBoundary(it, target) {
     const c = getCenter(it);
@@ -1416,7 +1505,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         // Print readability check at single-column 240pt scale (~0.21..0.3 scale for wide figs)
         const sz = num(it.attrs.size, 12.5);
         const ptDouble = sz * (504 / canvas.w);
-        if (ptDouble < 5.0) warns.push(`字号偏小: "${(it.attrs.text || it.attrs.expr || "").slice(0,12)}" 双栏仅 ${ptDouble.toFixed(1)}pt`);
+        if (canvas.profile !== 'screen' && ptDouble < 5.0) warns.push(`字号偏小: "${(it.attrs.text || it.attrs.expr || "").slice(0,12)}" 双栏仅 ${ptDouble.toFixed(1)}pt`);
       }
     });
     // Duplicate ID check & missing dataset reference check
@@ -1454,7 +1543,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const tw = Math.max(12, vis.length * sz * (it.type === "math" ? 0.38 : 0.50));
       const ax = a.align === "middle" ? num(a.x) - tw / 2 : a.align === "end" ? num(a.x) - tw : num(a.x);
       const ay = num(a.y) - sz * 0.8;
-      boxes.push({ lbl: raw.slice(0, 14), x1: ax, y1: ay, x2: ax + tw, y2: ay + sz * 0.95 });
+      boxes.push({ lbl: `L${it.line} ${raw.slice(0,14)}`, x1: ax, y1: ay, x2: ax + tw, y2: ay + sz * 0.95 });
     });
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
@@ -1501,9 +1590,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     solveConstraints(doc);
     const preflightWarnings = runLint(doc);
     if (!(canvasValid(doc.canvas))) doc.errors.push("Invalid canvas dimensions (must be positive and <= 20000)");
-    doc.items = doc.items.filter(it => passesDetail(it.attrs, activeDetailRank));
+    doc.items = doc.items.filter(it => it.attrs.hidden!=='1' && passesDetail(it.attrs, activeDetailRank));
     const visibleIds = new Set(doc.items.filter(it => it.id).map(it => it.id));
-    doc.edges = doc.edges.filter(e => passesDetail(e.attrs, activeDetailRank) && visibleIds.has(e.from) && visibleIds.has(e.to));
+    doc.edges = doc.edges.filter(e => e.attrs.hidden!=='1' && passesDetail(e.attrs, activeDetailRank) && visibleIds.has(e.from) && visibleIds.has(e.to));
     doc.byId = new Map(doc.items.filter(it => it.id).map(it => [it.id, it]));
     const { canvas, items, edges, byId, errors } = doc;
     const bg = resolveColor(canvas.bg, theme, theme.bg);
@@ -1615,7 +1704,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "block_arrow": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 50), h = num(a.h, 34), dir = a.dir || "right";
-          const gid = `ba_${gradIdx++}`, c0 = resolveColor(a.c0, theme, "#d9ead3"), c1 = resolveColor(a.c1, theme, "#93c47d"), al = a.alpha !== undefined ? num(a.alpha) : 1;
+          const gid = `ba_${gradIdx++}`, c0 = resolveColor(a.c0 || a.fill, theme, "#d9ead3"), c1 = resolveColor(a.c1 || a.fill, theme, "#93c47d"), al = a.alpha !== undefined ? num(a.alpha) : 1;
           defs += `<linearGradient id="${gid}" x1="${dir==="left"?"100%":"0%"}" y1="${dir==="up"?"100%":"0%"}" x2="${dir==="right"?"100%":"0%"}" y2="${dir==="down"?"100%":"0%"}"><stop offset="0%" stop-color="${c0}" stop-opacity="${al}"/><stop offset="100%" stop-color="${c1}" stop-opacity="${al}"/></linearGradient>`;
           let pts = "";
           if (dir === "right") { const hx = x + w * 0.62, my = y + h / 2, sh = h * 0.26; pts = `${x},${my-sh} ${hx},${my-sh} ${hx},${y} ${x+w},${my} ${hx},${y+h} ${hx},${my+sh} ${x},${my+sh}`; }
@@ -2393,11 +2482,12 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         default: errors.push(`L${it.line}: unknown primitive ${it.type}`);
       }
-      if (s) layers[ly].push(it.id ? `<g${wrapId}>${s}</g>` : s);
+      if (opts.fragments) opts.fragments.set(it, s);
+      if (s) layers[ly].push(opts.sourceLinks ? `<g data-source-line="${it.line}"${wrapId}>${s}</g>` : it.id ? `<g${wrapId}>${s}</g>` : s);
     });
 
     // Edges with boundary intersection, optional white halo, and pill-backed labels
-    const edgeSvgs = [];
+    const edgeSvgs = [], routedSegments = [];
     edges.forEach((e) => {
       const f = byId.get(e.from), t = byId.get(e.to);
       if (!f || !t) return;
@@ -2407,7 +2497,21 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const mk = e.attrs.arrow === "none" ? "" : ` marker-end="url(#${mid})"`;
       const curve = num(e.attrs.curve, 0);
       let d = "", lx = (p1.x + p2.x) / 2, ly = (p1.y + p2.y) / 2;
-      if (e.attrs.route === "ortho") {
+      if (e.attrs.route === 'avoid') {
+        const pad=Math.max(0.01,sw,num(e.attrs.pad,6));
+        const obstacles=items.filter(o=>o!==f && o!==t && o.attrs.obstacle!=='0' && (o.attrs.obstacle==='1'||['rect','module','asset','photo','circle','box3d'].includes(o.type)));
+        const prior=e.attrs.avoid_edges==='1'?routedSegments:[];
+        const route=routeOrthogonal(getBox(f),getBox(t),obstacles.map(getBox),canvas,pad,e.attrs.from_port,e.attrs.to_port,prior);
+        if (!route) { errors.push(`L${e.line}: no feasible route ${e.from} -> ${e.to}`);return; }
+        d=route.map(([x,y],i)=>`${i?'L':'M'} ${x} ${y}`).join(' ');
+        let length=-1;
+        for(let i=1;i<route.length;i++){
+          const [x,y]=route[i-1],[u,v]=route[i],span=Math.abs(x-u)+Math.abs(y-v);
+          routedSegments.push(y===v ? {dir:1,fixed:y,lo:Math.min(x,u),hi:Math.max(x,u)}
+            : {dir:2,fixed:x,lo:Math.min(y,v),hi:Math.max(y,v)});
+          if(span>length){length=span;lx=(x+u)/2;ly=(y+v)/2;}
+        }
+      } else if (e.attrs.route === "ortho") {
         const ex = p1.x + (p2.x - p1.x) * num(e.attrs.elbow, 0.5);
         d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${ex.toFixed(1)} ${p1.y.toFixed(1)} L ${ex.toFixed(1)} ${p2.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
         lx = ex; ly = (p1.y + p2.y) / 2;
@@ -2428,12 +2532,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       } else {
         d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
       }
+      const edgeStart=edgeSvgs.length;
       if (e.attrs.halo) edgeSvgs.push(`<path d="${d}" fill="none" stroke="${bg}" stroke-width="${sw + 3.6}" stroke-linecap="round"/>`);
       edgeSvgs.push(`<path d="${d}" fill="none" stroke="${st}" stroke-width="${sw}"${dash}${mk} stroke-linecap="round"/>`);
       if (e.attrs.label) {
         const lw = measureW(e.attrs.label, 10.5, MATH_FONT) + 10;
         edgeSvgs.push(`<rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - 9).toFixed(1)}" width="${lw.toFixed(1)}" height="16" rx="4" fill="${bg}" fill-opacity="0.92" stroke="${st}" stroke-width="0.6"/><text x="${lx.toFixed(1)}" y="${(ly + 2.5).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="10.5" fill="${st}">${esc(e.attrs.label)}</text>`);
       }
+      if (opts.fragments) opts.fragments.set(e,edgeSvgs.slice(edgeStart).join(''));
     });
 
     let gridSvg = "";
@@ -2478,7 +2584,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
 
   function render(saveHistory = false) {
     if (saveHistory) pushHist(dslEl.value);
-    const res = compile(dslEl.value, { theme: themeEl.value, detail: (detailEl && detailEl.value) || "medium", grid: showGrid });
+    const res = compile(dslEl.value, { theme: themeEl.value, detail: (detailEl && detailEl.value) || "medium", grid: showGrid, sourceLinks:true });
     lastRes = res;
     vpEl.innerHTML = res.svg;
     statEl.textContent = `${res.count} atoms · ${res.canvas.w}×${res.canvas.h}`;
@@ -2516,6 +2622,22 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     if (btnViewCanvas) btnViewCanvas.classList.toggle("active", !open);
   }
   btnCodeEl.addEventListener("click", () => setEditorOpen(true));
+  vpEl.addEventListener('dblclick',event=>{
+    const line=Number(event.target.closest('[data-source-line]')?.dataset.sourceLine);
+    if(!line)return;
+    const source=dslEl.value,normalized=normalizeMultiline(source).code;
+    const expanded=expandLayoutContainers(expandMacros(normalized).split(/\r?\n/)).join('\n');
+    const lines=source.split('\n');
+    const target=expanded.split('\n')[line-1]?.trim();
+    let index=line-1;
+    if (source!==expanded) {
+      const matches=lines.flatMap((s,i)=>s.trim()===target?[i]:[]);
+      if(matches.length!==1)return showToast(`展开后第 ${line} 行，无法唯一定位源指令`);
+      index=matches[0];
+    }
+    const start=lines.slice(0,index).reduce((n,s)=>n+s.length+1,0);
+    setEditorOpen(true);dslEl.focus();dslEl.setSelectionRange(start,start+lines[index].length);
+  });
   if (btnViewCanvas) btnViewCanvas.addEventListener("click", () => setEditorOpen(false));
   const btnZoomIn = document.getElementById("btnZoomIn");
   const btnZoomOut = document.getElementById("btnZoomOut");
@@ -2642,9 +2764,11 @@ end`,
     }
     return out.subarray(0, p);
   }
+  /* __NATIVE_GEOMETRY__ */
   function buildNativePptx(dsl, theme) {
-    const doc = parseDSL(dsl);
-    solveConstraints(doc);
+    const fragments = new Map(), trace = [], issues = [];
+    const {doc} = compile(dsl, { ...(typeof theme === 'string' ? {theme} : theme), fragments });
+    if (doc.errors.length) throw Error(doc.errors.join('\n'));
     const themeKey = typeof theme === "string" ? theme : theme?.theme;
     const fontOpt = (typeof theme === "object" && theme && theme.font) || doc.canvas.font || "arial";
     theme = (typeof theme === "object" && theme && !theme.theme && theme.ink) ? theme : (THEMES[themeKey] || THEMES.original);
@@ -2653,6 +2777,9 @@ end`,
     const w = doc.canvas.w, h = doc.canvas.h;
     const emu = v => Math.round(v * 9525);
     const hex6 = c => {
+      const rgb=String(c).match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i);
+      if(rgb)return rgb.slice(1).map(v=>Math.min(255,+v).toString(16).padStart(2,'0')).join('').toUpperCase();
+      if(/^#[0-9a-f]{3}$/i.test(c))return c.slice(1).split('').map(v=>v+v).join('').toUpperCase();
       const r = resolveColor(c, theme, "#111827");
       const m = String(r).match(/^#([0-9a-fA-F]{6})$/);
       return m ? m[1].toUpperCase() : "111827";
@@ -2660,21 +2787,30 @@ end`,
     const xesc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     let spId = 2;
     const shapes = [];
-    const lnDashXml = (dash) => {
-      if (!dash) return "";
-      const s = String(dash);
-      if (s === "none" || s === "0") return "";
-      return `<a:prstDash val="dash"/>`;
+    const lnDashXml = (dash, widthPx) => {
+      if (!dash || dash === 'none' || dash === '0') return '';
+      // DrawingML expresses each dash and gap as 1/1000 percent of line width.
+      const parts = String(dash).trim().split(/[\s,]+/).map(Number);
+      if (!(widthPx > 0) || !parts.every(v=>Number.isFinite(v) && v>=0)) return '<a:prstDash val="dash"/>';
+      if (!parts.some(Boolean)) return '';
+      if (parts.length%2) parts.push(...parts);
+      const units = value => Math.min(2147483647,Math.round(value*100000/widthPx));
+      let xml='';
+      for(let i=0;i<parts.length;i+=2) xml+=`<a:ds d="${units(parts[i])}" sp="${units(parts[i+1])}"/>`;
+      return `<a:custDash>${xml}</a:custDash>`;
     };
-    const addBox = (name, x, y, bw, bh, fill, stroke, sw, prst, label, labelColor, lsz, bold, dash) => {
+    const addBox = (name, x, y, bw, bh, fill, stroke, sw, prst, label, labelColor, lsz, bold, dash, radius) => {
+      const shortSide=Math.min(bw,bh);
+      const adjustments=prst==='roundRect' && radius>0 && shortSide>0
+        ? `<a:avLst><a:gd name="adj" fmla="val ${Math.min(50000,Math.round(100000*radius/shortSide))}"/></a:avLst>` : '<a:avLst/>';
       const id = spId++;
       const fillXml = (!fill || fill === "none") ? `<a:noFill/>` : `<a:solidFill><a:srgbClr val="${hex6(fill)}"/></a:solidFill>`;
-      const lnXml = (!stroke || stroke === "none") ? `<a:ln><a:noFill/></a:ln>` : `<a:ln w="${Math.round(num(sw, 1.2) * 12700)}"><a:solidFill><a:srgbClr val="${hex6(stroke)}"/></a:solidFill>${lnDashXml(dash)}</a:ln>`;
+      const lnXml = (!stroke || stroke === "none") ? `<a:ln><a:noFill/></a:ln>` : `<a:ln w="${Math.round(num(sw, 1.2) * 12700)}"><a:solidFill><a:srgbClr val="${hex6(stroke)}"/></a:solidFill>${lnDashXml(dash,num(sw,1.2)/0.75)}</a:ln>`;
       const lines = label ? String(label).split(/\\n|\n/) : [];
       const txXml = lines.length ? `<p:txBody><a:bodyPr anchor="ctr" wrap="none" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>` +
         lines.map(l => `<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="${Math.round(num(lsz, 12) * 75)}" b="${bold ? 1 : 0}"><a:solidFill><a:srgbClr val="${hex6(labelColor || "#111827")}"/></a:solidFill><a:latin typeface="${latinFont}"/><a:ea typeface="${eaFont}"/><a:cs typeface="${latinFont}"/></a:rPr><a:t>${xesc(l)}</a:t></a:r></a:p>`).join("") +
         `</p:txBody>` : `<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody>`;
-      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${Math.max(1000, emu(bw))}" cy="${Math.max(1000, emu(bh))}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fillXml}${lnXml}</p:spPr>${txXml}</p:sp>`);
+      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${Math.max(1000, emu(bw))}" cy="${Math.max(1000, emu(bh))}"/></a:xfrm><a:prstGeom prst="${prst}">${adjustments}</a:prstGeom>${fillXml}${lnXml}</p:spPr>${txXml}</p:sp>`);
     };
     // Native equation: a text box whose paragraph carries an OMML (a14:m / m:oMathPara) object,
     // so PowerPoint treats it as a real editable formula rather than plain text.
@@ -2683,11 +2819,11 @@ end`,
       const visLen = String(expr).replace(/\\[a-zA-Z]+|[{}^_\s]/g, "").length || 4;
       const tw = Math.max(24, visLen * sz * 0.58);
       const center = align === "middle" || align === "center";
-      const bx = center ? x - tw : (align === "end" ? x - tw * 2 : x);
       const bw = center ? tw * 2 : tw * 1.2;
+      const bx = center ? x - bw / 2 : (align === 'end' ? x - bw : x);
       const jc = center ? "centerGroup" : (align === "end" ? "right" : "left");
       const omath = latexToOmml(expr, { sz, color: hex6(color), bold: !!bold });
-      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(bx)}" y="${emu(y - sz * 1.25)}"/><a:ext cx="${Math.max(1000, emu(bw))}" cy="${emu(sz * 2.5)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="${center ? "ctr" : align === "end" ? "r" : "l"}"/><a14:m><m:oMathPara><m:oMathParaPr><m:jc m:val="${jc}"/></m:oMathParaPr><m:oMath>${omath}</m:oMath></m:oMathPara></a14:m><a:endParaRPr lang="en-US" sz="${Math.round(sz * 75)}"/></a:p></p:txBody></p:sp>`);
+      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(bx)}" y="${emu(y - sz * 1.55)}"/><a:ext cx="${Math.max(1000, emu(bw))}" cy="${emu(sz * 2.5)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="${center ? "ctr" : align === "end" ? "r" : "l"}"/><a14:m><m:oMathPara><m:oMathParaPr><m:jc m:val="${jc}"/></m:oMathParaPr><m:oMath>${omath}</m:oMath></m:oMathPara></a14:m><a:endParaRPr lang="en-US" sz="${Math.round(sz * 75)}"/></a:p></p:txBody></p:sp>`);
     };
     const addPoly = (name, pts, fill, stroke, sw, closePath = true) => {
       if (!pts || pts.length < 2) return;
@@ -2732,49 +2868,109 @@ end`,
       shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${flipH}${flipV}><a:off x="${emu(lx)}" y="${emu(ly)}"/><a:ext cx="${lw}" cy="${lh}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${Math.round(num(sw, 1.3) * 12700)}"><a:solidFill><a:srgbClr val="${hex6(stroke)}"/></a:solidFill>${lnDashXml(dash)}${tailXml}</a:ln></p:spPr></p:cxnSp>`);
     };
 
-    doc.items.forEach(it => {
+    function mark(it, first, issue) {
+      const approximations=[];
+      if (!issue && first!==spId && /filter="url\(#f_soft\)"/.test(fragments.get(it)||'')) {
+        const last=shapes.at(-1), close=last.startsWith('<p:grpSp>')?'</p:grpSpPr>':'</p:spPr>';
+        const effect=`<a:effectLst><a:outerShdw blurRad="${emu(6)}" dist="${emu(2.5)}" dir="5400000" algn="ctr" rotWithShape="0"><a:srgbClr val="0F172A"><a:alpha val="10000"/></a:srgbClr></a:outerShdw></a:effectLst>`;
+        if (last.includes(close)) shapes[shapes.length-1]=last.replace(close,effect+close);
+        else approximations.push('shadow');
+      }
+      if(it.type==='ellipse')approximations.push(it.attrs.blur?'radial gradient and blur':'radial gradient');
+      if(it.type==='path' && /[aA]/.test(it.attrs.d||''))approximations.push('arc to cubic');
+      const row = {line:it.line, type:it.type || 'edge', id:it.id || null,approximations,svgFragment:!!fragments.get(it),
+        shapeIds:Array.from({length:spId-first},(_,i)=>first+i)};
+      trace.push(row);
+      if (issue || first===spId) issues.push({...row, reason:issue || 'no native geometry'});
+    }
+    function drawText(name,txt,x,y,size,align,color,bold,rotation=0) {
+      const tw=Math.max(1,measureW(txt,size,latinFont==='Arial'?FONT_SANS:FONT_SERIF,bold?'700':'400'));
+      const ax=x-(align==='middle'?tw/2:align==='end'?tw:0);
+      const rad=rotation*Math.PI/180,dx=ax+tw/2-x,dy=-size*.32;
+      const px=x+dx*Math.cos(rad)-dy*Math.sin(rad)-tw/2,py=y+dx*Math.sin(rad)+dy*Math.cos(rad)-size*.8;
+      addBox(name,px,py,tw,size*1.6,'none','none',0,'rect',txt,color,size,bold);
+      if(rotation) shapes[shapes.length-1]=shapes.at(-1).replace('<a:xfrm>',`<a:xfrm rot="${Math.round(rotation*60000)}">`);
+      const alignment=align==='middle'?'ctr':align==='end'?'r':'l';
+      shapes[shapes.length-1]=shapes.at(-1).replaceAll('algn="ctr"',`algn="${alignment}"`);
+    }
+    function drawFragment(it) {
+      const parts=nativeFragments(fragments.get(it) || '');
+      const base=it.id || `${it.type}_L${it.line}`;
+      const start=shapes.length;
+      for (const [index,p] of parts.entries()) {
+        const a=p.a, name=`${base}_${index}`, sw=num(a['stroke-width'],1)*p.k;
+        const stroke=a.stroke || 'none', fill=a.fill || 'none';
+        if (p.commands) {
+          const pts=p.commands.flatMap(c=>c[1]);
+          if (!pts.length || !pts.flat().every(Number.isFinite)) throw Error('invalid geometry');
+          const xs=pts.map(v=>v[0]), ys=pts.map(v=>v[1]);
+          const left=Math.min(...xs),top=Math.min(...ys),bw=Math.max(1,Math.max(...xs)-left),bh=Math.max(1,Math.max(...ys)-top);
+          const commands=p.commands.map(([op,coords])=>op==='close'?'<a:close/>':`<a:${op}>${coords.map(([u,v])=>`<a:pt x="${Math.round((u-left)*10000/bw)}" y="${Math.round((v-top)*10000/bh)}"/>`).join('')}</a:${op}>`).join('');
+          const ink=(c,alpha)=>`<a:srgbClr val="${hex6(c)}"><a:alpha val="${Math.round(100000*Math.max(0,Math.min(1,num(alpha,1))))}"/></a:srgbClr>`;
+          let paint=fill==='none'?'<a:noFill/>':`<a:solidFill>${ink(fill,a['fill-opacity'])}</a:solidFill>`;
+          if (it.type==='block_arrow') {
+            const b=it.attrs, angle=({up:270,left:180,down:90})[b.dir]||0;
+            paint=`<a:gradFill><a:gsLst><a:gs pos="0">${ink(b.c0||b.fill||'#d9ead3',b.alpha)}</a:gs><a:gs pos="100000">${ink(b.c1||b.fill||'#93c47d',b.alpha)}</a:gs></a:gsLst><a:lin ang="${angle*60000}" scaled="0"/></a:gradFill>`;
+          }
+          const ln=stroke==='none'?'<a:ln><a:noFill/></a:ln>':`<a:ln w="${emu(sw)}" cap="rnd"><a:solidFill>${ink(stroke,a['stroke-opacity'])}</a:solidFill>${lnDashXml(a['stroke-dasharray'],sw)}<a:round/>${a['marker-start']?'<a:headEnd type="triangle"/>':''}${a['marker-end']?'<a:tailEnd type="triangle"/>':''}</a:ln>`;
+          shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${spId++}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(left)}" y="${emu(top)}"/><a:ext cx="${emu(bw)}" cy="${emu(bh)}"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="10000" b="10000"/><a:pathLst><a:path w="10000" h="10000">${commands}</a:path></a:pathLst></a:custGeom>${paint}${ln}</p:spPr></p:sp>`);
+        } else if (p.box) {
+          if (!p.box.every(Number.isFinite)) throw Error('invalid box');
+          addBox(name,...p.box,fill,stroke,sw*.75,p.tag==='rect'?(+a.rx?'roundRect':'rect'):'ellipse','',null,0,false,a['stroke-dasharray'],+a.rx);
+          if(a['fill-opacity']!==undefined && fill!=='none') {
+            const alpha=Math.round(100000*Math.max(0,Math.min(1,num(a['fill-opacity'],1))));
+            shapes[shapes.length-1]=shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/,`<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
+          }
+          if (p.rotation) shapes[shapes.length-1]=shapes.at(-1).replace('<a:xfrm>',`<a:xfrm rot="${Math.round(p.rotation*60000)}">`);
+        } else if (p.text) drawText(name,p.text,...p.origin,num(a['font-size'],12)*p.k,a['text-anchor'],fill,+a['font-weight']>=600,p.rotation);
+      }
+      if (shapes.length-start>1) groupShapes(start,base);
+    }
+    function groupShapes(start,base) {
+        const children=shapes.splice(start).join('');
+        const boxes=[...children.matchAll(/<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/g)].map(m=>m.slice(1).map(Number));
+        const x=Math.min(...boxes.map(b=>b[0])),y=Math.min(...boxes.map(b=>b[1]));
+        const cx=Math.max(...boxes.map(b=>b[0]+b[2]))-x,cy=Math.max(...boxes.map(b=>b[1]+b[3]))-y;
+        const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
+        shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
+    }
+    const shared=new Set(['icon','block_arrow','brace','path','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble']);
+    const drawItem=it=>{
       const a = it.attrs;
+      const first=spId, before=shapes.length;
+      if (it.type==='rsi_atom' && !_customPrimitives[a.name]) return mark(it,first,'unregistered atom');
+      if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label) || (it.type==='rect' && (a.rot || a.sub))) {
+        try {drawFragment(it);mark(it,first);}
+        catch (err) {shapes.length=before;spId=first;mark(it,first,err.message);}
+        return;
+      }
       if (it.type === "rect" || it.type === "zone" || it.type === "banner") {
-        const dash = a.dash || (it.type === "zone" ? "6,4" : "");
-        addBox(it.id || it.type, num(a.x), num(a.y), num(a.w, 80), num(a.h, 40), a.fill || "#ffffff", a.stroke || "#111827", a.sw, num(a.rx, 0) > 2 ? "roundRect" : "rect", a.label, a.label_color || "#111827", a.label_size || 12, parseWeight(a.weight, "700") >= "600", dash);
+        const zone = it.type === 'zone', radius = num(a.rx,zone?12:8);
+        addBox(it.id || it.type, num(a.x), num(a.y), num(a.w,80), num(a.h,40),
+          resolveColor(a.fill,theme,theme.bg), resolveColor(a.stroke,theme,zone?theme.muted:theme.ink),
+          num(a.sw,zone?1.4:1.3)*0.75, radius>0?'roundRect':'rect', a.label, a.label_color || '#111827',
+          a.label_size || 12, parseWeight(a.weight,'700') >= '600', a.dash, radius);
       } else if (it.type === "asset" || it.type === "photo") {
         const ax = num(a.x), ay = num(a.y), aw = num(a.w, 120), ah = num(a.h, 90);
         const uri = String(a.src || "");
         if (!addPic(it.id || it.type, ax, ay, aw, ah, uri)) {
-          addBox(it.id || it.type, ax, ay, aw, ah, "#e2e8f0", "#94a3b8", 1, "rect", "", "#111827", 9, false, "4,3");
+          mark(it,first,'missing or unsupported image');
+          return;
         }
       } else if (it.type === "circle" || it.type === "dot") {
         const r = num(a.r, 12);
         addBox(it.id || it.type, num(a.cx) - r, num(a.cy) - r, r * 2, r * 2, a.fill || "#93c5fd", a.stroke || "#111827", a.sw, "ellipse", a.label, a.label_color || "#111827", a.label_size || 12, true);
       } else if (it.type === "ellipse") {
-        const rx = num(a.rx, 30), ry = num(a.ry, 20);
-        addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, a.fill || "#e0e7ff", a.stroke || "#6366f1", a.sw, "ellipse", "", "#111827", 11, false);
+        const rx = num(a.rx, 40), ry = num(a.ry, 30), c=hex6(a.fill||theme.query);
+        addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, 'none', a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
+        const stop=(pos,v)=>`<a:gs pos="${pos}"><a:srgbClr val="${c}"><a:alpha val="${Math.round(Math.min(1,Math.max(0,v))*100000)}"/></a:srgbClr></a:gs>`;
+        shapes[shapes.length-1]=shapes.at(-1).replace('<a:noFill/>',`<a:gradFill><a:gsLst>${stop(0,num(a.alpha,.45))}${stop(100000,.03)}</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`);
       } else if (it.type === "math") {
         const sz = num(a.size, 12.5);
         addMath(it.id || "math", a.expr || "", num(a.x), num(a.y), sz, a.color || theme.ink, parseWeight(a.weight, "400") >= "600", a.align);
       } else if (it.type === "text") {
         const txt = String(a.text || "");
-        const sz = num(a.size, 12.5), tw = Math.max(40, txt.length * sz * 0.62);
-        const ax = a.align === "middle" ? num(a.x) - tw / 2 : a.align === "end" ? num(a.x) - tw : num(a.x);
-        addBox(it.id || it.type, ax, num(a.y) - sz * 0.9, tw, sz * 1.6, "none", "none", 0, "rect", txt, a.color || theme.ink, sz, parseWeight(a.weight, "400") >= "600");
-      } else if (it.type === "slab") {
-        const x = num(a.x), y = num(a.y), sw = num(a.w, 28), sh = num(a.h, 88);
-        const tilt = Math.max(0, Math.min(0.55, num(a.tilt, 0.22)));
-        const dx = num(a.dx, 14), dy = sh * tilt;
-        const cTop = a.top || "#dbeafe", cSide = a.side || "#93c5fd", cFront = a.fill || "#bfdbfe", st = a.stroke || "#1e3a8a";
-        addPoly(`${it.id || "slab"}_top`, [[x, y], [x + dx, y - dy * 0.35], [x + dx + sw, y - dy * 0.35], [x + sw, y]], cTop, st, a.sw || 0.9, true);
-        addPoly(`${it.id || "slab"}_side`, [[x + sw, y], [x + dx + sw, y - dy * 0.35], [x + dx + sw, y + sh - dy * 0.35], [x + sw, y + sh]], cSide, st, a.sw || 0.9, true);
-        addBox(`${it.id || "slab"}_front`, x, y, sw, sh, cFront, st, a.sw || 1.0, "rect", a.label || "", "#111827", 9, false);
-      } else if (it.type === "vec") {
-        const x = num(a.x), y = num(a.y), n = Math.max(1, Math.round(num(a.n, 4)));
-        const dir = a.dir === "v" ? "v" : "h";
-        const cw = num(a.cw, dir === "v" ? 18 : 20), ch = num(a.ch, dir === "v" ? 18 : 20);
-        const cols = String(a.colors || a.palette || "#dbeafe,#93c5fd,#60a5fa,#3b82f6").split(",");
-        for (let k = 0; k < n; k++) {
-          const cx = dir === "v" ? x : x + k * cw;
-          const cy = dir === "v" ? y + k * ch : y;
-          addBox(`${it.id || "vec"}_${k}`, cx, cy, cw, ch, cols[k % cols.length].trim(), a.stroke || "#1e293b", a.sw || 0.85, "rect", "", "#111827", 8, false);
-        }
+        drawText(it.id || it.type,txt,num(a.x),num(a.y),num(a.size,12.5),a.align,a.color || theme.ink,parseWeight(a.weight,'400') >= '600',num(a.rot));
       } else if (it.type === "poly" && a.pts) {
         const pts = String(a.pts).trim().split(/\s+/).map(pair => pair.split(",").map(Number)).filter(p => p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]));
         addPoly(it.id || "poly", pts, a.fill || "#e0e7ff", a.stroke || "#111827", a.sw || 1.1, true);
@@ -2858,14 +3054,6 @@ end`,
         const h = (n - 1) * gap + r * 2 + 8, w = r * 2 + 8;
         addBox(it.id || "vcol", x - w / 2, y, w, h, "#f8fafc", a.stroke || "#1e293b", 1.1, "roundRect", "", "#111827", 8, false);
         for (let k = 0; k < n; k++) addBox(`${it.id || "vcol"}_${k}`, x - r, y + 4 + k * gap, r * 2, r * 2, a.fill || "#4ade80", a.stroke || "#1e293b", 0.8, "ellipse", "", "#111827", 7, false);
-      } else if (it.type === "hop_graph") {
-        const cx = num(a.cx, 120), cy = num(a.cy, 120), rings = Math.max(1, Math.round(num(a.rings, 2))), rStep = num(a.r_step, 40), nr = num(a.node_r, 8.5);
-        for (let ri = rings; ri >= 1; ri--) addBox(`${it.id || "hg"}_r${ri}`, cx - ri * rStep, cy - ri * rStep, ri * rStep * 2, ri * rStep * 2, "none", "#94a3b8", 0.8, "ellipse", "", "#111827", 8, false, "3,2.5");
-        addBox(`${it.id || "hg"}_c`, cx - nr, cy - nr, nr * 2, nr * 2, "#fda4af", "#1e293b", 1.1, "ellipse", a.center_label || "", "#1d4ed8", 9, true);
-      } else if (it.type === "module") {
-        addBox(it.id || "module", num(a.x), num(a.y), num(a.w, 220), num(a.h, 120), a.fill || "#f8fafc", a.stroke || "#2563eb", 1.4, "roundRect", a.label || a.kind || "Module", a.stroke || "#2563eb", 11, true);
-      } else if (it.type === "box3d") {
-        addBox(it.id || "box3d", num(a.x), num(a.y), num(a.w, 160), num(a.h, 46), a.fill || "#dbeafe", a.stroke || "#1f2937", 1.3, "rect", a.label || "", a.label_color || "#0f172a", a.label_size || 11.5, true);
       } else if (it.type === "radar") {
         const cx = num(a.cx), cy = num(a.cy), r = num(a.r, 56);
         const labels = String(a.labels || "A,B,C,D,E").split(",");
@@ -2888,24 +3076,38 @@ end`,
           addPoly(`${it.id || "radar"}_data`, dataPts, a.fill || "#dbeafe", a.stroke || "#2563eb", 1.5, true);
         }
       }
-    });
-    const centerOf = (it) => {
-      if (!it) return null;
-      const a = it.attrs;
-      if (it.type === "circle" || it.type === "dot" || it.type === "ellipse" || it.type === "star" || it.type === "radar" || it.type === "op" || it.type === "hop_graph") return { x: num(a.cx), y: num(a.cy) };
-      return { x: num(a.x) + num(a.w, 80) / 2, y: num(a.y) + num(a.h, 40) / 2 };
+      mark(it,first);
     };
-    (doc.edges || []).forEach((e, idx) => {
-      const p1 = centerOf(doc.byId.get(e.from)), p2 = centerOf(doc.byId.get(e.to));
-      if (p1 && p2) addLine(`edge_${e.from}_${e.to}_${idx}`, p1.x, p1.y, p2.x, p2.y, e.attrs.color || "#334155", e.attrs.sw || 1.3, e.attrs.arrow !== "none", e.attrs.dash);
-    });
-    doc.items.forEach((it, idx) => {
-      if (it.type !== "path" || !it.attrs.d) return;
-      const nums = [...String(it.attrs.d).matchAll(/[ML]\s*(-?[\d.]+)[,\s]+(-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
-      for (let k = 0; k < nums.length - 1; k++) {
-        addLine(`path_${idx}_${k}`, nums[k][0], nums[k][1], nums[k+1][0], nums[k+1][1], it.attrs.stroke || "#334155", it.attrs.sw || 1.25, (it.attrs.arrow === "end" && k === nums.length - 2), it.attrs.dash);
+    // Only join consecutive siblings. Regrouping across unrelated shapes would change z-order.
+    function drawLayer(layer) {
+      const entries=doc.items.filter(it=>(['front','back'].includes(it.attrs.layer)?it.attrs.layer:'mid')===layer);
+      const stack=[];
+      const close=()=>{
+        const {start,name,row}=stack.pop();
+        if(shapes.length===start)return;
+        const id=spId;
+        groupShapes(start,name);
+        trace[row].shapeIds.push(id);
+        for(let i=row;i<trace.length;i++) (trace[i].groups??=[]).unshift({name,id});
+      };
+      for(const item of entries){
+        const names=String(item.attrs.pptx_group||'').split('/').filter(Boolean);
+        if(names.length>12)throw Error(`L${item.line}: group nesting exceeds 12`);
+        let i=0;
+        while(i<stack.length && stack[i].name===names[i])i++;
+        while(stack.length>i)close();
+        for(;i<names.length;i++)stack.push({start:shapes.length,name:names[i],row:trace.length});
+        drawItem(item);
       }
+      while(stack.length)close();
+    }
+    for(const layer of ['back','mid'])drawLayer(layer);
+    doc.edges.forEach((e,idx)=>{
+      const item={...e,type:'edge',id:`edge_${e.from}_${e.to}_${idx}`};
+      fragments.set(item,fragments.get(e));
+      drawItem(item);
     });
+    drawLayer('front');
     const cxEmu = emu(w), cyEmu = emu(h);
     const hdr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`;
     const nsA = `xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"`;
@@ -2935,7 +3137,7 @@ end`,
       { name: "ppt/tableStyles.xml", data: tableStylesXml },
       ...mediaParts
     ];
-    return { bytes: makeZip(files), shapeCount: shapes.length, fonts: { latin: latinFont, eastAsia: eaFont } };
+    return { bytes: makeZip(files), trace, issues, shapeCount: spId-2, fonts: { latin: latinFont, eastAsia: eaFont } };
   }
   function makeZip(files) {
     const enc = new TextEncoder(), locals = [], centrals = [];
@@ -2960,6 +3162,7 @@ end`,
     if (!lastRes) return;
     try {
       const out = buildNativePptx(dslEl.value, { theme: themeEl.value });
+      if (out.issues.length) throw Error(out.issues.map(i=>`L${i.line} ${i.type} ${i.reason}`).join(', '));
       dl(URL.createObjectURL(out.bytes), "semagram_editable.pptx");
       showToast(`已导出原生矢量 PPTX（${out.shapeCount} 个可编辑对象）`);
     } catch (err) {
@@ -2983,7 +3186,10 @@ end`,
     const g = e.target.closest("[data-id]");
     if (g && lastRes) {
       const id = g.getAttribute("data-id"), item = lastRes.doc.byId.get(id);
+      if (item?.attrs.locked==='1') return;
       if (item && item.type !== "banner" && item.type !== "zone") {
+        const a=item.attrs,coords=a.cx!==undefined?[a.cx,a.cy]:[a.x,a.y];
+        if(coords.some(v=>!Number.isFinite(Number(v))) || a.avoid==='1')return;
         const svgEl = vpEl.querySelector("svg"), rect = svgEl.getBoundingClientRect();
         nodeDrag = { id, item, scaleX: lastRes.canvas.w / rect.width, scaleY: lastRes.canvas.h / rect.height, ox: e.clientX, oy: e.clientY, startX: num(item.attrs.x !== undefined ? item.attrs.x : item.attrs.cx), startY: num(item.attrs.y !== undefined ? item.attrs.y : item.attrs.cy), isCenter: item.attrs.cx !== undefined };
         return;

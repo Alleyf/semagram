@@ -46,6 +46,8 @@ export async function compileFigure(opts) {
     const res = Semagram.compile(dsl, themeObj);
     report.errors = res.errors || [];
     report.lint = Semagram.lint(dsl);
+    report.metrics = Semagram.metricStatus?.();
+    report.profile = res.canvas?.profile || 'paper';
     if (report.errors.length) {
       report.ok = false;
       return report;
@@ -57,6 +59,14 @@ export async function compileFigure(opts) {
       const bytes = out.bytes instanceof Uint8Array ? Buffer.from(out.bytes) : Buffer.from(await out.bytes.arrayBuffer());
       fs.writeFileSync(outPptx, bytes);
       report.pptxShapes = out.shapeCount;
+      report.metrics = Semagram.metricStatus?.();
+      report.nativeTrace = out.trace;
+      report.nativeIssues = out.issues;
+      if (out.issues?.length) {
+        report.errors.push(...out.issues.map(i=>`L${i.line} ${i.type}: ${i.reason}`));
+        report.ok = false;
+        return report;
+      }
       report.pptxFonts = out.fonts || { latin: /^times/i.test(font) ? "Times New Roman" : "Arial", eastAsia: "宋体" };
     }
   } else {

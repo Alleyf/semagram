@@ -15,6 +15,18 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 4. 复杂图迭代运行 `node scripts/rsi.mjs baseline.sema candidate.sema --ref original.png --outdir runs`（原创以 `--design` 代替 `--ref ...`）。每轮保留独立结果，查看 decision.json，按热点或审计意见提出一个可验证修改，保留旧稿。只有未退化且改善的候选才进入人工复核。无改善回退，遵守下文轮次上限。原创需人工判定创新性，不能用像素或告警数选冠军。
 5. 定稿单独跑 `verify.mjs ... --strict --open --release`，按模式加 `--ref` 或 `--design`。只认 deliveryReady 为机器通过，还须人工核对科学含义、编辑边界、缩印和实际导出效果。记录失败原因→修改→前后指标→反例。跨项目规则须在独立留出图上复测并人工确认后才写入技能，禁止自动放宽阈值或修改自身代码。
 
+## 工程复核补充
+
+- 独立矢量片段可用 `node bin/compose.mjs plan.json output.sema 2` 编排，使用包内引擎时从 runtime 运行。计划含 canvas 字符串、tasks 数组（id、source、dependsOn）和可选 edges 数组，可选 assetDirs 指向资源目录（片段内的 asset/photo 会在编译前内联为 data URI）。每段必须自包含，跨区连线留给 edges。合成后仍执行整图复核。
+- **并行不是提速手段**：整图编译只需约 20 ms，40 个样例合计 153 ms，而 worker 启动与模块加载要约 125 ms。实测 Land 拆 10 片段后，串行中位 65 ms，2 路 118 ms、4 路 109 ms，并行反而慢 0.55–0.6 倍，且输出与串行逐字节一致。分治的价值在于多智能体分工、局部返修与编辑边界，不在于墙钟时间。除非单个片段编译超过数百毫秒，否则用 `jobs=1`。
+- `verify --open` 在 Windows 上额外渲染 PowerPoint 第一页，查看 `officeParity` 和 `office-diff.png`。`compile.nativeTrace` 的行号按宏展开后计，缺失对象及未注册图元阻断导出。`canvas profile=screen` 只用于实际屏幕作品，按结构和目标屏幕可读性复核。论文图保留默认模式。
+- `refpick` 的 alternatives 提供候选编码与反例，需由作者根据语义取舍。RSI 可用 `--hypothesis` 记录修改假设，不自动修改基线或跨图规则。
+
+- `edge A -> B route=avoid from_port=right to_port=left pad=6` 按边界盒正交避障。端口可省略或选 left/right/top/bottom。普通矩形、模块、照片、圆与立体盒默认参与，可用 `obstacle=0` 排除背景。`obstacle=1` 也让 `text avoid=1` 避让该对象。无路时检查边界、间距和端口。复刻保留手工坐标。多条正交线时，先写主线，再在后续 `route=avoid` 边上加 `avoid_edges=1`，按源码顺序降低与已布正交避障线重叠或相交的概率。`pad` 控制候选绕行间距。布局受限时允许交叉，不处理手工路径或曲线，不保证全局最优。
+- 连续图元用 `pptx_group="Attention_Query"` 建立独立命名组。`/` 可写入最多 12 层 XML 分组，但实测 PowerPoint 打开时可能扁平化，需独立移动的模块优先使用不同的单层名称。跨图层、不连续的同名组分别保留，避免改变遮挡顺序。导出追踪中的 groups 列出父组名称及 ID。
+- `locked=1` 禁用工作台拖拽，`hidden=1` 从成图及原生导出中排除该对象与关联边，仍可用隐藏对象做坐标参照。锁定不限制源码编辑。
+- RSI 的 `--holdout manifest.json` 接收相对清单文件的 decision.json 路径数组。训练及留出轮各限一对，须同假设、不同参考图和不同源码摘要。输出 human-rule-review 仅允许提交人工复核。不得用同一图的裁剪或转码版本充当独立证据。
+
 ## 路径选择
 
 | 场景 | 路径 | 命令入口 |
@@ -35,6 +47,7 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
    - `inspect.mjs fig.sema` 列出图元与行号；`--type text,math`、`--grep 关键词`、`--id 子串`、`--near x,y` 精确过滤，输出通常 < 4 KB。
    - `inspect.mjs fig.scene.json --id label_2` 只取目标节点，不吐出 `outline`。
 2. **量图不写临时脚本**。`probe.mjs ref.png` 一次给出尺寸、底色、调色板包围盒、块/框/线连通域、文字行 bbox 与字号提示（约 2 KB、0.2 s）。不要再手写 ffmpeg/PIL 测量脚本，也不要目测坐标。
+   - 逐元素对齐用 `align.mjs src.sema --ref ref.png --cand cand.png`，它按行/列墨迹剖面给出每个文字与公式的位移建议。**局部像素误差与整图误差不同向**：批量套用会让整图变差，因此必须加 `--verify --greedy`，由整图门禁逐条决定是否采纳；不加 `--verify` 时只出报告、不改文件。它是收尾助手，不能替代前期量图。
 3. **迭代走快循环**：`verify.mjs <src> --ref ref.png --outdir out --fast --strict`（跳过 PPTX 导出/审计与 PowerPoint，约 0.7 s/轮）。快循环输出会带 `[FAST: PPTX audit skipped — not delivery-ready]` 且 `report.json` 中 `mode:"fast"`、`deliveryReady:false`，**不能当成交付结果**；`--fast` 与 `--open` 互斥。只有最终交付才去掉 `--fast` 并加 `--open`（约 3 s）。
 4. **热点直接定位到源码**：`verify`/`review` 默认把 hotspot 映射到节点 ID 或 DSL 行号（如 `hotspots: (720,128):2140→label_1@L29`）；按该行号/ID 定点 Edit，不全文重写。Scene 大文件用 `bin/patch.mjs` 事务补丁，不重新生成整份 JSON。
 5. **少看图**：先按热点坐标与映射修；只有坐标无法解释时才看 `diff.png`，不要每轮都贴参考图或截图。
@@ -83,6 +96,7 @@ S=.workbuddy/skills/semagram-figure/scripts
 
 node $S/doctor.mjs
 node $S/probe.mjs ref.png [--json] [--focus x,y,w,h] [--density] [--max 40]
+node $S/align.mjs fig.sema --ref ref.png --cand out/f.png [--shift 5] [--verify --greedy] [--out out/f.sema]
 node $S/paper_brief.mjs --pdf paper.pdf --out out/brief.json    # 或 --file idea.txt / --text "..."
 node $S/refpick.mjs --brief out/brief.json --k 3 [--pattern framework] [--json]
 node $S/ref_guide.mjs --ref ref.png --brief out/brief.json [--out out/ref_guide.json] [--json]
