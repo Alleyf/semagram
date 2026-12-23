@@ -19,9 +19,12 @@ assert.ok(compileScene(S([{type:'text',text:'<x>&'}])).svg.includes('&lt;x&gt;&a
 // a generic class so a missing face cannot silently fall back to a different width.
 {
   const spaced = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'Title',style:{fontFamily:'LiberationSerif',fontSize:18}}]}).svg;
-  assert.ok(spaced.includes('font-family="Liberation Serif, serif"'), spaced.match(/font-family="[^"]*"/)?.[0]);
+  assert.ok(spaced.includes('font-family="Liberation Serif, Times New Roman, serif"'), spaced.match(/font-family="[^"]*"/)?.[0]);
+  // A family the machine may not have degrades to a face of the same widths, not to anything.
+  const aptos = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'Title',style:{fontFamily:'Aptos',fontSize:18}}]}).svg;
+  assert.ok(aptos.includes('font-family="Aptos, Calibri, Carlito, sans-serif"'), aptos.match(/font-family="[^"]*"/)?.[0]);
   const named = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'Title',style:{fontFamily:'Calibri Light',fontSize:18}}]}).svg;
-  assert.ok(named.includes('font-family="Calibri Light, sans-serif"'), named.match(/font-family="[^"]*"/)?.[0]);
+  assert.ok(named.includes('font-family="Calibri Light, Calibri, Carlito, sans-serif"'), named.match(/font-family="[^"]*"/)?.[0]);
   const cjk = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'标题',style:{fontFamily:'SimSun',fontSize:18}}]}).svg;
   assert.ok(cjk.includes('font-family="SimSun, sans-serif"'), cjk.match(/font-family="[^"]*"/)?.[0]);
 }

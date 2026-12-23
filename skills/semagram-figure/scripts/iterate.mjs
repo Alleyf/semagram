@@ -110,6 +110,17 @@ export function applyEdit(source, edit, scene) {
   return { text: lines.join("\n") };
 }
 
+
+// Rebase relative asset references (src="assets/x.png") from the input's directory to the output's.
+function rebaseAssets(text, fromDir, toDir) {
+  return text.replace(/(src=")([^"]+)(")/g, (whole, head, ref, tail) => {
+    if (/^[a-z]+:/i.test(ref) || path.isAbsolute(ref)) return whole;
+    const abs = path.resolve(fromDir, ref);
+    const rel = path.relative(toDir, abs).split(path.sep).join("/");
+    return head + rel + tail;
+  });
+}
+
 // ---- gate -------------------------------------------------------------------------------
 // Only a strictly better whole image is kept; a local win that costs a region is rejected.
 export function decide(before, after, minGain = 0.005, profile = "geometry") {
@@ -161,7 +172,7 @@ const lumOfKey = k => 0.299 * (((k >> 10) & 31) << 3) + 0.587 * (((k >> 5) & 31)
 
 
 // Label colour: the reference's dominant ink colour inside a text element's box.
-function labelColourEdits({ scene, elements, ref, refSize, sx, sy, hex }) {
+function labelColourEdits({ scene, elements, ref, refSize, hex, toRef }) {
   if (!elements || !elements.length) return [];
   const canvas = { w: Number(scene.canvas?.width) || 0, h: Number(scene.canvas?.height) || 0 };
   const boxes = new Map(elements.filter(e => e.id && e.w > 2 && e.h > 2).map(e => [e.id, e]));
@@ -178,8 +189,9 @@ function labelColourEdits({ scene, elements, ref, refSize, sx, sy, hex }) {
     const box = boxes.get(n.id) || [...boxes.entries()].find(([id]) => id.endsWith("." + n.id))?.[1];
     if (!box || !canvas.w) continue;
     if (box.x < -8 || box.y < -8 || box.x + box.w > canvas.w + 8 || box.y + box.h > canvas.h + 8) continue;
-    const x0 = Math.max(0, Math.round(box.x * sx)), x1 = Math.min(refSize.w, Math.round((box.x + box.w) * sx));
-    const y0 = Math.max(0, Math.round(box.y * sy)), y1 = Math.min(refSize.h, Math.round((box.y + box.h) * sy));
+    const [qx0, qy0] = toRef(box.x, box.y), [qx1, qy1] = toRef(box.x + box.w, box.y + box.h);
+    const x0 = Math.max(0, Math.round(Math.min(qx0, qx1))), x1 = Math.min(refSize.w, Math.round(Math.max(qx0, qx1)));
+    const y0 = Math.max(0, Math.round(Math.min(qy0, qy1))), y1 = Math.min(refSize.h, Math.round(Math.max(qy0, qy1)));
     if (x1 - x0 < 3 || y1 - y0 < 3) continue;
     const counts = new Map();
     let ink = 0;
@@ -212,7 +224,7 @@ function labelColourEdits({ scene, elements, ref, refSize, sx, sy, hex }) {
 // Per-shape colour: the reference tone under the pixels a shape actually covers. Grouping by colour
 // alone averages across regions, so a white panel that should be pale blue is outvoted by genuinely
 // white areas; sampling inside the shape's own box keeps each decision local.
-function shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize, sx, sy, hex, keyOf, parseKey }) {
+function shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize, hex, keyOf, parseKey, toRef }) {
   if (!elements || !elements.length) return [];
   const canvas = { w: Number(scene.canvas?.width) || 0, h: Number(scene.canvas?.height) || 0 };
   if (!canvas.w || !canvas.h) return [];
@@ -243,7 +255,8 @@ function shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize, 
       const i = (y * cs.w + x) * 4;
       if (keyOf(cand[i], cand[i + 1], cand[i + 2]) !== cur) continue;
       covered++;
-      const rx = Math.min(refSize.w - 1, Math.round(x / px * sx)), ry = Math.min(refSize.h - 1, Math.round(y / py * sy));
+      const [fx, fy] = toRef(x / px, y / py);
+      const rx = Math.min(refSize.w - 1, Math.max(0, Math.round(fx))), ry = Math.min(refSize.h - 1, Math.max(0, Math.round(fy)));
       const j = (ry * refSize.w + rx) * 4;
       const k = keyOf(ref[j], ref[j + 1], ref[j + 2]);
       counts.set(k, (counts.get(k) || 0) + 1);
@@ -268,13 +281,14 @@ function shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize, 
 // Palette proposals: every fill keeps its role but takes the reference's colour underneath it.
 // Sampling runs on rendered pixels rather than node boxes, so nested group transforms and
 // clipping cannot put the sample in the wrong place; colour is measured, not guessed.
-function paletteEdits({ scene, candidatePng, refFile, elements, root }) {
+function paletteEdits({ scene, candidatePng, refFile, elements, fit, candidateSize }) {
   const ffmpeg = which("ffmpeg");
   if (!ffmpeg) throw new Error("ffmpeg required for --propose palette");
   const refSize = imageSize(refFile, ffmpeg);
   const ref = rawRgba(ffmpeg, refFile, refSize.w, refSize.h, false);
   const candSize = imageSize(candidatePng, ffmpeg);
   const cand = rawRgba(ffmpeg, candidatePng, candSize.w, candSize.h, false);
+  const canvasW = Number(scene.canvas?.width) || candSize.w, canvasH = Number(scene.canvas?.height) || candSize.h;
   const key = (r, g, b) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
   const hex = k => {
     const p = v => v.toString(16).padStart(2, "0");
@@ -342,13 +356,23 @@ function paletteEdits({ scene, candidatePng, refFile, elements, root }) {
   // A label drawn in the background's own colour is invisible to a colour-group sampler: its pixels
   // are the background. Sample the reference's ink inside the label's own box instead, so washed-out
   // text is corrected on measured evidence rather than by eye.
-  const labelEdits = labelColourEdits({ scene, elements, ref, refSize, sx, sy, hex });
+  // Canvas units -> reference pixels. Three transforms stack: the render scale, the frame fit and
+  // the ink registration, so sampling cannot use either raster ratio on its own.
+  const frame = fit || {};
+  const inkFit = frame.ink || { sx: 1, sy: 1, dx: 0, dy: 0 };
+  const s0 = Number(frame.scale || 1), dx0 = Number(frame.dx || 0), dy0 = Number(frame.dy || 0);
+  const px = candidateSize ? candidateSize.w / canvasW : 1, py = candidateSize ? candidateSize.h / canvasH : 1;
+  const toRef = (x, y) => [
+    (x * px * s0 + dx0) * Number(inkFit.sx || 1) + Number(inkFit.dx || 0),
+    (y * py * s0 + dy0) * Number(inkFit.sy || 1) + Number(inkFit.dy || 0),
+  ];
+  const labelEdits = labelColourEdits({ scene, elements, ref, refSize, hex, toRef });
   const parseKey = c => {
     const m = /^#?([\da-f]{6})$/i.exec(String(c || "").trim());
     return m ? key(parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)) : null;
   };
   const shapeEdits = elements
-    ? shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize: candSize, sx, sy, hex, keyOf: key, parseKey })
+    ? shapeColourEdits({ scene, elements, cand, ref, refSize, candidateSize: candSize, hex, keyOf: key, parseKey, toRef })
     : [];
   if (hidden) announce(`palette: ${hidden} colour group(s) sit over blank reference area — that is content placement, not colour, so they are left to --propose align`);
   return edits.concat(labelEdits, shapeEdits).sort((a, b) => b.area - a.area);
@@ -407,7 +431,8 @@ export async function iterate(opts) {
   if (opts.propose === "palette") {
     if (!isScene) throw new Error("--propose palette works on Scene inputs (fills are node styles)");
     const { elements } = await loadElements(input, root);
-    const proposals = paletteEdits({ scene: baseScene, candidatePng: baseline.png, refFile: ref, elements });
+    const proposals = paletteEdits({ scene: baseScene, candidatePng: baseline.png, refFile: ref, elements,
+      fit: baseline.review.candidateFit, candidateSize: baseline.review.candidateSize });
     // A palette is harmonised as one decision: colour shifts trade ink for tone, so they are
     // judged together instead of one colour at a time.
     edits = opts["batch-palette"] && proposals.length
@@ -475,7 +500,9 @@ export async function iterate(opts) {
     limitations: "The gate compares pixels to one reference; it cannot judge scientific meaning, and design figures still need a person.",
   };
   fs.writeFileSync(path.join(outdir, "report.json"), JSON.stringify(report, null, 1));
-  fs.writeFileSync(report.final.source, best.text, "utf8");
+  // The saved copy lives somewhere else than the input, so relative asset paths must be rebased or
+  // the figure that passed measurement will not compile from where it was saved.
+  fs.writeFileSync(report.final.source, rebaseAssets(best.text, path.dirname(input), outdir), "utf8");
   if (opts.write) fs.writeFileSync(input, best.text, "utf8");
   return report;
 }

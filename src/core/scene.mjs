@@ -1,13 +1,47 @@
 // Semagram scene compiler: portable JSON scene, no DOM or external dependencies.
-// A font family has to survive the trip from DrawingML to the browser. Office exports write the
-// family name as the font's internal name, often with the space dropped ("LiberationSerif"), which
-// no browser resolves: it falls back to a default that is a different width, and text that fitted
-// its placeholder then overflows. Restore the spaced name for known families and always append a
-// generic fallback so a missing font degrades to the right class of face instead of anything.
+// A font family has to survive the trip from DrawingML to the browser. Two things go wrong on the
+// way: Office writes the family as the font's internal name ("LiberationSerif", no space) and no
+// browser resolves that; and a family the machine does not have falls back to whatever the default
+// is, which can be 20% wider. Both show up as text that no longer fits the box the source gave it.
+// So: restore the spaced name for known families, and give each one a chain of metric-compatible
+// substitutes so a missing face degrades to a face of the same widths, not to anything at all.
 const FAMILY_ALIASES = new Map(Object.entries({
   liberation: 'Liberation', liberationmono: 'Liberation Mono', timesnewroman: 'Times New Roman',
   cour: 'Courier New', arialnarrow: 'Arial Narrow', calibri: 'Calibri', segoeui: 'Segoe UI',
   sourcehansanssc: 'Source Han Sans SC', pingfangsc: 'PingFang SC', msyh: 'Microsoft YaHei',
+  microsoftyahei: 'Microsoft YaHei', dejavusans: 'DejaVu Sans', palatinoltpro: 'Palatino Linotype',
+  calisto: 'Calisto MT', calismtbol: 'Calisto MT', simhei: 'SimHei',
+}));
+// LaTeX and Office export older faces by their file names (CMBX10, Calisto, PalatinoLTPro); name the
+// family they belong to so the substitute chain can do its job.
+function classify(name) {
+  if (/^cm(r|bx|ti|ss|sl|tt|mi|sy)?\d+$/i.test(name)) return 'Latin Modern Roman';
+  return name;
+}
+const METRIC_SUBSTITUTES = new Map(Object.entries({
+  aptos: ['Calibri', 'Carlito'],
+  'aptos display': ['Calibri', 'Carlito'],
+  calibri: ['Carlito'],
+  cambria: ['Caladea'],
+  carlito: ['Calibri'],
+  caladea: ['Cambria'],
+  'segoe ui': ['Selawik', 'Arial', 'Liberation Sans'],
+  'arial narrow': ['Liberation Sans Narrow', 'Arial'],
+  'courier new': ['Liberation Mono', 'Courier'],
+  consolas: ['Inconsolata', 'Liberation Mono'],
+  'times new roman': ['Liberation Serif'],
+  'liberation serif': ['Times New Roman'],
+  'liberation sans': ['Arial'],
+  'source han sans sc': ['Noto Sans CJK SC', 'Microsoft YaHei'],
+  'pingfang sc': ['Microsoft YaHei'],
+  'microsoft yahei': ['Noto Sans CJK SC', 'SimHei'],
+  'latin modern roman': ['Times New Roman', 'Liberation Serif'],
+  'palatino linotype': ['Book Antiqua', 'Liberation Serif'],
+  'calisto mt': ['Palatino Linotype', 'Liberation Serif'],
+  'cambria math': ['Cambria', 'Caladea', 'Times New Roman'],
+  'dejavu sans': ['Verdana', 'Liberation Sans'],
+  'calibri light': ['Calibri', 'Carlito'],
+  'aptos narrow': ['Calibri', 'Carlito'],
 }));
 function fontStack(raw) {
   const name = String(raw ?? '').trim();
@@ -16,11 +50,13 @@ function fontStack(raw) {
   const spaced = FAMILY_ALIASES.get(key)
     || (/^[^\s]+$/.test(name) ? name.replace(/([a-z])([A-Z])/g, '$1 $2') : name);
   // Only trust the camel-case split when it names a real family; "SimSun" must stay "SimSun".
-  const family = /Serif|Sans|Mono|Roman|Narrow|Light/.test(spaced) ? spaced : name;
+  const joined = /Serif|Sans|Mono|Roman|Narrow|Light/.test(spaced) ? spaced : name;
+  const family = classify(joined);
   if (/,\s*[a-z-]+$/i.test(family)) return family;
   const generic = /serif/i.test(family) && !/sans/i.test(family) ? 'serif'
     : /mono|courier/i.test(family) ? 'monospace' : 'sans-serif';
-  return `${family}, ${generic}`;
+  const substitutes = METRIC_SUBSTITUTES.get(family.toLowerCase()) || [];
+  return [family, ...substitutes, generic].join(', ');
 }
 const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udfff]/gu, '\ufffd').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const finite = (v,d=0) => v === undefined ? d : typeof v==='number' && Number.isFinite(v) ? v : (()=>{throw Error('Expected finite number: '+v)})();

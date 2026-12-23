@@ -6,7 +6,7 @@
    "title": "文字与公式位移提案按图元坐标换算并经整图门禁裁决",
    "statement": "位移提案必须把搜索结果换算回图元坐标、零位移基线取同尺寸窗口，且每条提案都必须经整图门禁逐条裁决；在未参与调优的 benchmark 原图（benchmark/originals）上，被采纳的提案不得使相对原图的整图误差上升。",
    "scope": "skills/semagram-figure/scripts/align.mjs, iterate.mjs",
-   "status": "adopted",
+   "status": "proposed",
    "check": {
     "script": "scripts/rule_holdout_align.mjs",
     "holdout": [
@@ -25,21 +25,21 @@
    ],
    "rollback": "回退 align.mjs 的 suggest/gainOf 与同尺寸背景改动；组件与迭代闭环不依赖旧行为",
    "evidence": {
-    "at": "2026-12-23T07:33:16.045Z",
-    "engine": "1562c521ef0fce66f2bca9c628c843105bde687251adfc56271a35593a733ec0",
-    "scriptSha": "c4b5db56dc4f4c39e904516654e9ed8240634047919e638d20c159dccc6677c6",
+    "at": "2026-12-23T09:10:31.527Z",
+    "engine": "01bc138b4b22ad5b4cf8338ca6732b90ee545790c1e8c29a7256c98a57651e4a",
+    "scriptSha": "40a147d49acc1ca9a396cf187c9b6657036a2c349cc98018737d6a302fb4c74f",
     "figures": 4,
-    "improved": 2,
+    "improved": 1,
     "regressed": 0,
     "broken": [],
     "cases": [
      {
       "figure": "F01",
       "ok": true,
-      "before": 26.18,
-      "after": 26.16,
-      "improved": true,
-      "counterexample": null,
+      "before": 5.66,
+      "after": 5.66,
+      "improved": false,
+      "counterexample": "no offset proposal on this reference",
       "reference": "benchmark/originals/F01.jpg",
       "referenceSha": "966256f5d3690dfdd2b1196a974cdd435464cd4f99099148f10ff84582944a30"
      },
@@ -66,8 +66,8 @@
      {
       "figure": "S01",
       "ok": true,
-      "before": 37.32,
-      "after": 36.98,
+      "before": 7.62,
+      "after": 7.56,
       "improved": true,
       "counterexample": null,
       "reference": "benchmark/originals/S01.jpg",
@@ -164,6 +164,27 @@
      "action": "validated",
      "figures": 4,
      "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T09:08:48.261Z",
+     "action": "validation-failed",
+     "figures": 4,
+     "improved": 1,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T09:09:58.305Z",
+     "action": "validation-failed",
+     "figures": 4,
+     "improved": 1,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T09:10:31.527Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 1,
      "regressed": 0
     }
    ],

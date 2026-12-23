@@ -41,17 +41,17 @@ function inkBox(buf, W, H) {
 // Register content on content: uniform-ish scale plus translation from ink extent to ink extent.
 function refitOnInk({ subject, ref, W, H, ffmpeg }) {
   const rb = inkBox(ref, W, H), cb = inkBox(rawRgba(ffmpeg, subject, W, H, false), W, H);
-  if (!rb || !cb) return null;
+  if (!rb || !cb) return { skipped: "no ink to register on" };
   const sx = rb.w / cb.w, sy = rb.h / cb.h;
-  if (!(sx > 0.4 && sx < 2.5 && sy > 0.4 && sy < 2.5)) return null;
+  if (!(sx > 0.4 && sx < 2.5 && sy > 0.4 && sy < 2.5)) return { skipped: `ink scale ${sx.toFixed(2)}x${sy.toFixed(2)} is outside the supported range` };
   const aspectDelta = Math.abs(sx / sy - 1);
-  if (aspectDelta > 0.08) return null;
+  if (aspectDelta > 0.08) return { skipped: "ink aspect differs by " + (aspectDelta * 100).toFixed(1) + "%; content registration refused rather than forcing a stretch" };
   const fw = Math.max(1, Math.round(W * sx)), fh = Math.max(1, Math.round(H * sy));
   const dx = Math.round(rb.x0 - cb.x0 * sx), dy = Math.round(rb.y0 - cb.y0 * sy);
   const out = path.join(tempDir("semagram-inkfit-"), "cand.png");
   const r = run(ffmpeg, ["-y", "-v", "error", "-i", subject, "-vf",
     `scale=${fw}:${fh}:flags=lanczos,pad=${W}:${H}:${dx}:${dy}:color=white`, "-frames:v", "1", out]);
-  if (r.status !== 0) return null;
+  if (r.status !== 0) return { skipped: "registration transform failed (frame would need cropping before padding)" };
   return {
     buf: rawRgba(ffmpeg, out, W, H, false),
     info: {
@@ -94,8 +94,10 @@ export async function reviewImages(opts) {
   // reports a layout error where the drawing actually agrees. Fit the candidate's ink extent onto
   // the reference's ink extent (near-uniform: a large aspect difference is refused, not forced),
   // then measure. Frame disagreement is still reported, as `candidateFit.ink.frameDelta`.
-  const inkInfo = opts["no-ink-fit"] ? null : refitOnInk({ subject, ref: A, W, H, ffmpeg });
-  if (inkInfo) { B = inkInfo.buf; fit = { ...(fit || {}), ink: inkInfo.info }; }
+  // Registration is reported when it is refused: a framing mismatch must not look like missing content.
+  const inkInfo = opts["no-ink-fit"] ? { skipped: "disabled by --no-ink-fit" } : refitOnInk({ subject, ref: A, W, H, ffmpeg });
+  if (inkInfo?.buf) { B = inkInfo.buf; fit = { ...(fit || {}), ink: inkInfo.info }; }
+  else if (inkInfo?.skipped) fit = { ...(fit || {}), ink: { skipped: inkInfo.skipped } };
   const grid = Math.max(4, Math.round(Number(opts.grid || 16)));
   const maxMean = Number(opts["max-mean"] || 14);
   const minIoU = Number(opts["min-iou"] || 0.45);

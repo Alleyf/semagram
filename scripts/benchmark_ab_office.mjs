@@ -33,9 +33,11 @@ function canvasOf(id) {
 }
 
 // One arm: export the PPTX with that engine, open it in PowerPoint and render slide 1.
-function office(arm, id) {
+function office(arm, id, tag) {
   const candidate = path.join(root, "benchmark", "candidates", `${id}.scene.json`);
-  const dir = path.join(work, path.basename(arm) + "-" + id);
+  // Two checkouts can share a basename (/one/semagram, /two/semagram); the arm tag keeps their
+  // artifacts apart so B never overwrites A before A is reviewed.
+  const dir = path.join(work, `${tag}-${id}`);
   fs.mkdirSync(dir, { recursive: true });
   const pptx = path.join(dir, `${id}.pptx`);
   fs.rmSync(pptx, { force: true });
@@ -57,7 +59,7 @@ for (const id of ids) {
   const original = entry?.image_file && path.join(originals, entry.image_file);
   const row = { id, original: original && fs.existsSync(original) ? path.relative(root, original) : null };
   if (!row.original) { row.skipped = "no original"; cases.push(row); continue; }
-  const a = office(armA, id), b = office(armB, id);
+  const a = office(armA, id, "a"), b = office(armB, id, "b");
   if (a.error || b.error) { row.skipped = `A=${a.error || "ok"} B=${b.error || "ok"}`; cases.push(row); continue; }
   const [ra, rb] = [await reviewImages({ ref: original, cand: a.png }), await reviewImages({ ref: original, cand: b.png })];
   row.A = { meanAbs: ra.meanAbs, inkIoU: ra.inkIoU, gate: ra.pass, shapes: a.shapes };

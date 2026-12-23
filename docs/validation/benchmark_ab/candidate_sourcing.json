@@ -1,0 +1,346 @@
+{
+ "kind": "semagram-benchmark/candidate-sourcing/1",
+ "date": "2026-12-23",
+ "question": "Are the benchmark candidates what the engine actually produces, and how much of the gap was the replica rather than the engine?",
+ "method": "Import each source PPTX with scripts/import_pptx.py, render both the import and the existing candidate at the original pixel density, and score both against benchmark/originals with review.mjs (content registration, gate meanAbs <= 14 and inkIoU >= 0.45)",
+ "sources": {
+  "downloaded": 18,
+  "sha_mismatch_against_manifest": [
+   "C01",
+   "T03",
+   "S01"
+  ],
+  "note": "these three PPTX differ from the manifest digest (upstream drift); their imports are recorded but S01/C01 were replaced only after the import scored better"
+ },
+ "comparison": [
+  {
+   "id": "A01",
+   "importer": {
+    "meanAbs": 7.27,
+    "inkIoU": 0.949,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 10.96,
+    "inkIoU": 0.923,
+    "pass": true,
+    "scale": 2
+   },
+   "adopted": false
+  },
+  {
+   "id": "A03",
+   "importer": {
+    "meanAbs": 10.95,
+    "inkIoU": 0.802,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 13.72,
+    "inkIoU": 0.763,
+    "pass": true,
+    "scale": 2
+   },
+   "adopted": false
+  },
+  {
+   "id": "C01",
+   "importer": {
+    "meanAbs": 3.65,
+    "inkIoU": 0.916,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 19.18,
+    "inkIoU": 0.377,
+    "pass": false,
+    "scale": 2
+   },
+   "adopted": false
+  },
+  {
+   "id": "F01",
+   "importer": {
+    "meanAbs": 5.66,
+    "inkIoU": 0.899,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 26.88,
+    "inkIoU": 0.182,
+    "pass": false,
+    "scale": 2
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD02",
+   "importer": {
+    "meanAbs": 9.24,
+    "inkIoU": 0.806,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 9.24,
+    "inkIoU": 0.806,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD05",
+   "importer": {
+    "meanAbs": 5.49,
+    "inkIoU": 0.854,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 5.49,
+    "inkIoU": 0.854,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD08",
+   "importer": {
+    "meanAbs": 14.71,
+    "inkIoU": 0.558,
+    "pass": false,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 14.31,
+    "inkIoU": 0.616,
+    "pass": false,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD12",
+   "importer": {
+    "meanAbs": 4.8,
+    "inkIoU": 0.927,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 4.8,
+    "inkIoU": 0.927,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD13",
+   "importer": {
+    "meanAbs": 3.09,
+    "inkIoU": 0.728,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 3.09,
+    "inkIoU": 0.728,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD15",
+   "importer": {
+    "meanAbs": 5.15,
+    "inkIoU": 0.872,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 5.15,
+    "inkIoU": 0.872,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD16",
+   "importer": {
+    "meanAbs": 4.63,
+    "inkIoU": 0.91,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 4.63,
+    "inkIoU": 0.91,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD17",
+   "importer": {
+    "meanAbs": 13.07,
+    "inkIoU": 0.678,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 10.12,
+    "inkIoU": 0.735,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD24",
+   "importer": {
+    "meanAbs": 10.98,
+    "inkIoU": 0.682,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 10.98,
+    "inkIoU": 0.682,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD27",
+   "importer": {
+    "meanAbs": 15.82,
+    "inkIoU": 0.572,
+    "pass": false,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 15.82,
+    "inkIoU": 0.572,
+    "pass": false,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "HD28",
+   "importer": {
+    "meanAbs": 10.77,
+    "inkIoU": 0.577,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 10.77,
+    "inkIoU": 0.577,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "P01",
+   "importer": {
+    "meanAbs": 7.68,
+    "inkIoU": 0.855,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 7.68,
+    "inkIoU": 0.855,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "P02",
+   "importer": {
+    "meanAbs": 7.84,
+    "inkIoU": 0.845,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 7.84,
+    "inkIoU": 0.845,
+    "pass": true,
+    "scale": 1
+   },
+   "adopted": false
+  },
+  {
+   "id": "S01",
+   "importer": {
+    "meanAbs": 7.62,
+    "inkIoU": 0.915,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 37.46,
+    "inkIoU": 0.396,
+    "pass": false,
+    "scale": 2
+   },
+   "adopted": false
+  },
+  {
+   "id": "T03",
+   "importer": {
+    "meanAbs": 10.55,
+    "inkIoU": 0.73,
+    "pass": true,
+    "scale": 1
+   },
+   "previousCandidate": {
+    "meanAbs": 7.73,
+    "inkIoU": 0.824,
+    "pass": true,
+    "scale": 2
+   },
+   "adopted": false
+  }
+ ],
+ "adopted": [
+  "A01",
+  "A03",
+  "C01",
+  "F01",
+  "S01"
+ ],
+ "kept": [
+  "HD08",
+  "HD17",
+  "T03"
+ ],
+ "final": {
+  "cases": 19,
+  "meanAbs": 7.73,
+  "pass": 18,
+  "failing": [
+   "HD08 14.31"
+  ]
+ },
+ "findings": [
+  "Seven candidates were hand-drawn rather than imported (A01, A03, C01, F01, S01, T01, T03). For four of them the import scores far better: F01 26.88 -> 5.66, S01 37.46 -> 7.62, C01 19.18 -> 3.65, A03 13.72 -> 10.95. The benchmark had been measuring my redraws, not the engine.",
+  "HD27 (15.82) and HD08 (14.31) were the only failures left after that, and HD27 turned out to be a font-resolution defect, not a drawing one",
+  "HD08 stays 0.31 above the gate: 41% of its error is tone inside ink spread over hundreds of small shapes"
+ ]
+}

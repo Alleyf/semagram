@@ -14,6 +14,8 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "../skills/semagram-figure/scripts/_lib.mjs";
 import { iterate } from "../skills/semagram-figure/scripts/iterate.mjs";
+import { compileFigure } from "../skills/semagram-figure/scripts/compile.mjs";
+import { reviewImages } from "../skills/semagram-figure/scripts/review.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const opts = parseArgs(process.argv.slice(2));
@@ -32,6 +34,16 @@ const originalOf = id => {
   return file && fs.existsSync(file) ? file : null;
 };
 
+
+// One measurement of the candidate as it stands: used when the loop has nothing to propose.
+async function measureOnly(candidate, reference, outdir) {
+  fs.mkdirSync(outdir, { recursive: true });
+  const png = path.join(outdir, "cand.png");
+  const comp = await compileFigure({ _: [candidate], o: path.join(outdir, "cand.svg"), png, raster: true });
+  if (!comp.ok) throw new Error(comp.errors.join("; "));
+  return reviewImages({ ref: reference, cand: png });
+}
+
 const cases = [];
 for (const id of figures) {
   const candidate = path.join(root, "benchmark", "candidates", `${id}.scene.json`);
@@ -45,7 +57,8 @@ for (const id of figures) {
     const rep = await iterate({
       _: [candidate], input: candidate, ref: reference,
       propose: "align", "align-shift": shift, rounds: Number(opts.rounds || 4), "render-budget": 10,
-      "allow-scaled": true, outdir: path.join(work, id),
+      // Benchmark candidates mix image nodes, and the comparison renders at the original's density.
+      raster: true, scale: "auto", "allow-scaled": true, outdir: path.join(work, id),
     });
     row.ok = true;
     row.before = rep.baseline.metrics.meanAbs;
@@ -58,9 +71,18 @@ for (const id of figures) {
     cases.push(row);
   } catch (e) {
     // "No proposal" is a measured outcome (this reference has no resolvable offset), not a crash.
+    // The case still needs its before/after numbers, or the rule register cannot tell a no-op from
+    // a run that never happened.
     if (/no edits/.test(e.message)) {
       row.ok = true;
       row.counterexample = "no offset proposal on this reference";
+      try {
+        const base = await measureOnly(candidate, reference, path.join(work, id + "-base"));
+        row.before = base.meanAbs; row.after = base.meanAbs; row.proposals = 0; row.accepted = 0;
+      } catch (err) {
+        row.ok = false;
+        row.counterexample = "baseline measurement failed: " + err.message.slice(0, 120);
+      }
     } else row.counterexample = e.message.slice(0, 160);
     cases.push(row);
   }
