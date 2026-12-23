@@ -6,7 +6,7 @@
    "title": "文字与公式位移提案按图元坐标换算并经整图门禁裁决",
    "statement": "位移提案必须把搜索结果换算回图元坐标、零位移基线取同尺寸窗口，且每条提案都必须经整图门禁逐条裁决；在未参与调优的 benchmark 原图（benchmark/originals）上，被采纳的提案不得使相对原图的整图误差上升。",
    "scope": "skills/semagram-figure/scripts/align.mjs, iterate.mjs",
-   "status": "proposed",
+   "status": "adopted",
    "check": {
     "script": "scripts/rule_holdout_align.mjs",
     "holdout": [
@@ -25,8 +25,8 @@
    ],
    "rollback": "回退 align.mjs 的 suggest/gainOf 与同尺寸背景改动；组件与迭代闭环不依赖旧行为",
    "evidence": {
-    "at": "2026-12-23T11:14:34.551Z",
-    "engine": "c2e453e1d5ba0ccc668ba7677035873ea025f4fb45b91693b6113e5829d16cd8",
+    "at": "2026-12-23T13:36:27.111Z",
+    "engine": "a0e1fa00dbf9752654bde6b4378020a64391792d68798f19d5ed924d9c96a34b",
     "scriptSha": "40a147d49acc1ca9a396cf187c9b6657036a2c349cc98018737d6a302fb4c74f",
     "figures": 4,
     "improved": 2,
@@ -200,12 +200,24 @@
      "figures": 4,
      "improved": 2,
      "regressed": 0
+    },
+    {
+     "at": "2026-12-23T13:36:27.111Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T13:36:49.136Z",
+     "action": "adopted",
+     "by": "Alleyf"
     }
    ],
    "adopted": {
-    "at": "2026-12-23T06:09:28.265Z",
+    "at": "2026-12-23T13:36:49.136Z",
     "by": "Alleyf",
-    "engine": "1562c521ef0fce66f2bca9c628c843105bde687251adfc56271a35593a733ec0",
+    "engine": "a0e1fa00dbf9752654bde6b4378020a64391792d68798f19d5ed924d9c96a34b",
     "figures": 4,
     "improved": 2,
     "regressed": 0
