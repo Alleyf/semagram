@@ -48,6 +48,16 @@ try {
   assert.equal(sceneAudit.report.layers.text, 1, "a scene's text node is audited as text");
   assert.equal(sceneAudit.report.total, 2, "group containers are not counted as atoms");
 
+  // A relative path carries displacements, so its box has to be walked: read naively it measures
+  // 1x1 and nine unrelated ticks all look like one repeated shape.
+  const relPaths = write("relative.json", JSON.stringify({
+    version: 1, canvas: { width: 240, height: 120 },
+    nodes: Array.from({ length: 9 }, (_, i) => ({ type: "path", id: `tick${i}`, x: 10 + i * 24, y: 20, d: "m0 0 l12 6", style: { stroke: "#334155", strokeWidth: 1 } })),
+  }));
+  const relAudit = audit(relPaths);
+  assert.ok(!relAudit.report.ungroupedRepeats.some(r => r.shape.startsWith("1x1")), JSON.stringify(relAudit.report.ungroupedRepeats));
+  assert.ok(relAudit.report.ungroupedRepeats.some(r => r.shape === "12x6"), "the tick's real extent is measured: " + JSON.stringify(relAudit.report.ungroupedRepeats));
+
   // Occlusion has to be judged on what the renderer drew: a named atom genuinely painted over
   // fails, the same atom under a translucent fill passes, and layout-resolved children are not
   // treated as stacked on each other just because their JSON carries no coordinates.

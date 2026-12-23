@@ -74,6 +74,35 @@ function classify(items) {
   return { layers, repeats };
 }
 
+// Bounding box of a path in its own frame. Control points are included, so the result is an upper
+// bound on the curve — enough to judge coverage and repeats, and exact for the line paths a scene
+// usually draws ticks and connectors with.
+const pathExtent = d => {
+  const tokens = String(d).match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
+  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+  let i = 0, cmd = null, cx = 0, cy = 0, sx = 0, sy = 0;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const mark = (x, y) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (cmd === null) return null;
+    if (cmd === "Z" || cmd === "z") { cx = sx; cy = sy; cmd = null; continue; }
+    const upper = cmd.toUpperCase(), rel = cmd !== upper, k = arity[upper];
+    if (k === undefined || i + k > tokens.length) return null;
+    const a = tokens.slice(i, i + k).map(Number);
+    i += k;
+    const pt = (ix) => [rel ? cx + a[ix] : a[ix], rel ? cy + a[ix + 1] : a[ix + 1]];
+    if (upper === "M") { [cx, cy] = pt(0); sx = cx; sy = cy; mark(cx, cy); cmd = rel ? "l" : "L"; }
+    else if (upper === "L" || upper === "T") { [cx, cy] = pt(0); mark(cx, cy); }
+    else if (upper === "H") { cx = rel ? cx + a[0] : a[0]; mark(cx, cy); }
+    else if (upper === "V") { cy = rel ? cy + a[0] : a[0]; mark(cx, cy); }
+    else if (upper === "C") { for (const ix of [0, 2, 4]) mark(...pt(ix)); [cx, cy] = pt(4); }
+    else if (upper === "S" || upper === "Q") { for (const ix of [0, 2]) mark(...pt(ix)); [cx, cy] = pt(2); }
+    else if (upper === "A") { [cx, cy] = pt(5); mark(cx, cy); }
+    else return null;
+  }
+  return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : null;
+};
 // A Scene is a JSON tree, not DSL text: compiling its bytes as sema yielded one opaque atom per
 // line, so the audit reported thousands of generic nodes and no text at all. The compiler is asked
 // for the atoms it actually drew instead — layout applied, components expanded, canvas coordinates —
@@ -103,12 +132,11 @@ function sceneAtoms(scene) {
       const xs = g.points.map(p => Number(p[0])), ys = g.points.map(p => Number(p[1]));
       return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     }
-    if (g?.d !== undefined && !/[a-z]/.test(String(g.d).replace(/e[-+]/g, ""))) {
-      const n = String(g.d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
-      if (n.length >= 4) {
-        const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
-        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-      }
+    if (g?.d !== undefined) {
+      // Relative commands carry displacements, so their extent has to be walked rather than read
+      // off the numbers: otherwise every relative path measures 1x1 and they all look alike.
+      const extent = pathExtent(g.d);
+      if (extent) return extent;
     }
     if (g?.x2 !== undefined) return [Math.min(0, Number(g.x2)), Math.min(0, Number(g.y2)), Math.max(0, Number(g.x2)), Math.max(0, Number(g.y2))];
     return itemBox({ type: a.type === "image" ? "asset" : a.type, attrs }) || [0, 0, Number(a.w) || 0, Number(a.h) || 0];
