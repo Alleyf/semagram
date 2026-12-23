@@ -28,7 +28,7 @@
 
 ## 启动、构建与复现
 
-桌面浏览器打开 `semagram_scene.html` 即可使用工作台（不需联网或 Node）。公开基准的参考链接打开外部网页，参考图需本地手工载入。`semagram.html` 为旧版 DSL 工作台。
+桌面浏览器打开 `npm run build` 生成的 `semagram_scene.html` 即可使用工作台（工作台本身不需联网或 Node；文件不入库，克隆后先构建）。公开基准的参考链接打开外部网页，参考图需本地手工载入。`semagram.html` 为旧版 DSL 工作台。
 
 ```bash
 # Node.js >= 18；PDF/PNG CLI 要求 Inkscape 已进入 PATH；Windows 可设置 INKSCAPE_PATH

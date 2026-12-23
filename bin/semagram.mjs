@@ -37,7 +37,10 @@ export function estimateTextWidth(text, font = "") {
   return w * size / 1000 * (bold ? 1.04 : 1) * (sans ? 1.03 : 1);
 }
 export function loadEngine(htmlFile) {
-  const html = fs.readFileSync(htmlFile || htmlPath, "utf8");
+  const file = htmlFile || htmlPath;
+  // The workbench is build output, not a tracked file: say so instead of raising ENOENT.
+  if (!fs.existsSync(file)) throw new Error(`Missing ${path.basename(file)} (a build artifact). Run "npm run build" first.`);
+  const html = fs.readFileSync(file, "utf8");
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
   if (!m) throw new Error("Cannot locate engine script inside semagram.html");
   const makeCtx = () => {

@@ -422,10 +422,10 @@ npm test             # 编译器 + Scene + 生产迭代 + 工作流 + 工具链�
 npm run studio       # 启动本地工作台 http://127.0.0.1:8765/
 ```
 
-`npm run build` 产出两个可离线双击打开的单文件：
+`npm run build` 产出两个可离线双击打开的单文件（**构建产物，不入库**：克隆后先跑一次 build，或从 CI 的 `workbench` artifact 下载）：
 
 - `semagram.html`（约 265 KB，实测 271,248 字节）— 旧版 DSL 工作台
-- `semagram_scene.html`（约 11.1 MB，内嵌基准候选资产；约占仓库 HTML 体积 91%）— Scene Studio
+- `semagram_scene.html`（约 11.1 MB，内嵌基准候选资产）— Scene Studio
 
 ### 三条出图路径
 
@@ -774,8 +774,7 @@ npm run pack:skill
 
 ```text
 semagram/
-├── semagram.html        # 构建产物：DSL 单文件离线工作台（零 CDN）
-├── semagram_scene.html        # 构建产物：Scene Studio 单文件工作台
+├── (semagram.html, semagram_scene.html)  # npm run build 的产物，不入库（CI 上传 artifact）
 ├── src/
 │   ├── core/
 │   │   ├── engine.js        # 旧 DSL 编译器：自动排版、数学解析、SVG/PPTX 渲染、Lint、API
@@ -897,7 +896,7 @@ semagram/
 | 编号 | 任务 | 绑定层 | 最小可行增量 | 验收（DoD） | 现状证据 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | 2026-12-23T14:50Z 同批重跑了 `release:gate` 与 `benchmark:originals`：`release` 工程检查 **9/12**（`drawingml_import` 缺本地源 PPTX、`legacy_scene_parity` 字标、`live_originals` 工作台文案三项未过），`release_pass` 仍为 false（13 项资质阻塞，全部要求人工复核）；`originals` 锁定 48 例、评测 **20 例**、**13 例**过像素门禁（HD 11/8），其中 `C01` / `P02` 是结构门禁未过而非像素未过。README 与画廊数字现在只引用这份最新报告（由 `npm run gallery:benchmark` 生成）。**仍未闭合**：`palette_pass` / `candidate_sourcing` 是 2026-12-23 早间的 A/B 快照（18/19、HD08 14.45），仓库里没有生成脚本，需按 `benchmark_ab` 的流程人工重跑才能凑齐「三份报告同一时间戳」。`rules.json` R-0001 为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署）。 |
-| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地；把 `semagram_scene.html` 移出仓库（CI 构建 + Release 附件） | 除依赖原图/Office 的脚本外都有 CI run；仓库 HTML 体积下降 >10 MB，语言占比恢复真实 | 三个 job（`test` / `extended-scene` / `release-gate`）：`test` 在 push 到 `main` 与 PR 上跑并带 `concurrency` 取消旧 run，另两个装 Inkscape / LibreOffice / Playwright / ffmpeg 的重 job 改为 `workflow_dispatch` 手动触发；依赖原图与 Office 的脚本在 `ci.yml` 头部注明原因；`semagram_scene.html` 仍为 11.1 MiB、占 HTML 体积 91% |
+| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；两个单文件工作台已改为构建产物（`.gitignore` 忽略 + CI 上传 `workbench` artifact）。剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地 | 除依赖原图/Office 的脚本外都有 CI run；工作区少 11.4 MiB，GitHub 语言占比回归真实 | 已完成：三个 job，`ci.yml` 头部注明留在本地的脚本与原因；`semagram.html` / `semagram_scene.html` 不再入库（`.git` pack 仍含历史 blob，132.8 MiB，未重写历史） |
 | **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 20 例评测 / 13 例过像素门禁（HD 11/8）；仍缺：`public_benchmark` 的 18 例参考图未落盘（参考图 0 份、编译 9 例）、`human_reviewed 0/18` |
 | **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
 | **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | `design.mjs` 5 类 role（input / method / output / loss / data）+ 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并；**尚无任何 L1 几何报告** |

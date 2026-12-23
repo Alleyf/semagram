@@ -43,7 +43,7 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 
 ## 效率与上下文纪律（先读；直接决定 token 成本、速度与质量）
 
-1. **不整份读文件**。禁止 Read：`semagram_scene.html`（8 MB）、`semagram.html`（250 KB）、`benchmark/candidates/*`（0.3–1.3 MB）、`dist/`、含 `outline` 的 Scene JSON（单个公式 15–30 KB）、`report.json`（读脚本汇总行即可）。定位源码一律用 `inspect.mjs`：
+1. **不整份读文件**。禁止 Read：`semagram_scene.html`（构建产物，11 MB）、`semagram.html`（构建产物，265 KB）、`benchmark/candidates/*`（0.3–1.3 MB）、`dist/`、含 `outline` 的 Scene JSON（单个公式 15–30 KB）、`report.json`（读脚本汇总行即可）。定位源码一律用 `inspect.mjs`：
    - `inspect.mjs fig.sema` 列出图元与行号；`--type text,math`、`--grep 关键词`、`--id 子串`、`--near x,y` 精确过滤，输出通常 < 4 KB。
    - `inspect.mjs fig.scene.json --id label_2` 只取目标节点，不吐出 `outline`。
    - 差距归因用 `scripts/residual_decompose.mjs --cases <ids>`：把误差拆成缺墨 / 多墨 / 墨内色调 / 底色 / 细微明暗，先判断该补内容还是该配色。

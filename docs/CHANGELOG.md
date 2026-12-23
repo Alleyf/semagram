@@ -2,6 +2,15 @@
 
 本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
 
+## 2026-12-23 · 工作台改为构建产物
+
+`semagram.html` 与 `semagram_scene.html` 原本有意入库（`.gitignore` 头部写着 clone-and-open）。代价是每次 `npm run build` 都产生一次 11 MiB 的提交，而仓库 HTML 体积的 91% 都来自后者这一份产物。
+
+- 两个文件移出索引并写入 `.gitignore`；`npm run build` 仍然生成它们，`npm run pack:skill` 仍然把它们打进技能包（该脚本先 build 再打包）。
+- CI 的 `test` job 在构建后上传 `workbench` artifact，不想本地构建的人可以直接下载。
+- README 的「构建与自检」「仓库结构」、`docs/RELEASE_READINESS.md`、`docs/SCENE_SPEC.md` 与技能说明同步为「克隆后先 build / 从 artifact 取」。
+- 说明边界：**克隆体积不会因此变小**——`.git` 的 pack 仍是 132.8 MiB，历史里已有这些 blob，除非重写历史（未做）。收益是工作区少 11.4 MiB、语言占比回归真实、diff 不再被构建产物淹没。
+
 ## 2026-12-23 · CI 接上剩下的回归脚本
 
 `ci.yml` 原来只覆盖 `npm test`、画廊审计、PPTX 结构、浏览器冒烟、格式与导入、公开基准与工作流七项，其余回归脚本只能靠人记得跑。补齐后：

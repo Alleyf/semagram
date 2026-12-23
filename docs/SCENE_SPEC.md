@@ -1,6 +1,6 @@
 # Scene JSON v1 — Semagram 7.9 Preview
 
-A scene is a JSON document, not executable SVG or JavaScript. Compile using `node bin/scene.mjs input.scene.json -o figure.svg --vector-only`; `--check` makes all compiler warnings fatal. Load `semagram_scene.html` locally to edit. This format is a new parallel format, not a lossless conversion of the legacy DSL. The legacy DSL remains available via `semagram.html` and `bin/semagram.mjs`.
+A scene is a JSON document, not executable SVG or JavaScript. Compile using `node bin/scene.mjs input.scene.json -o figure.svg --vector-only`; `--check` makes all compiler warnings fatal. Load the `semagram_scene.html` that `npm run build` produces to edit locally. This format is a new parallel format, not a lossless conversion of the legacy DSL. The legacy DSL remains available via `semagram.html` and `bin/semagram.mjs`.
 
 ## Root
 
