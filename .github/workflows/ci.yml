@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: sudo apt-get update && sudo apt-get install -y inkscape libreoffice-impress fontconfig fonts-liberation fonts-dejavu-core
+      - run: sudo apt-get update && sudo apt-get install -y inkscape libreoffice-impress fontconfig fonts-liberation fonts-dejavu-core ffmpeg
       - run: pip install -r requirements-validation.txt
       - run: python -m playwright install --with-deps chromium
       - run: npm test
