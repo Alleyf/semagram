@@ -110,6 +110,19 @@ else {
   assert.ok(stretched.meanAbs > registered.meanAbs + 2, `without content registration the same pair looks worse (${stretched.meanAbs} vs ${registered.meanAbs})`);
   assert.ok(stretched.inkIoU < registered.inkIoU - 0.3, "frame-only registration destroys ink overlap on a margined original");
 
+  // registration works in both directions: a candidate with tighter margins must be enlarged and
+  // cropped into the reference frame, not refused because pad alone cannot shrink a frame
+  const tight = path.join(dir, "cand-tight.png");
+  // Same canvas, but the drawing only fills 80% of it: the shape travels with content registration.
+  const tightRun = spawnSync(which("ffmpeg"), ["-y", "-v", "error", "-i", ref, "-vf",
+    "scale=iw*0.8:ih*0.8,pad=420:200:42:20:color=white", "-frames:v", "1", tight], { encoding: "utf8" });
+  assert.equal(tightRun.status, 0, "ffmpeg shrink for the enlargement case");
+  const enlarged = await reviewImages({ ref, cand: tight });
+  assert.ok(enlarged.candidateFit?.ink && !enlarged.candidateFit.ink.skipped,
+    `an enlarging registration is performed, not refused: ${JSON.stringify(enlarged.candidateFit?.ink)}`);
+  assert.ok(enlarged.candidateFit.ink.sx > 1, "the transform scales the candidate up");
+  assert.ok(enlarged.meanAbs < 12, `content matches after enlargement, got ${enlarged.meanAbs}`);
+
   // density: --scale renders the same vector content at a higher pixel ratio
   const hi = await compileFigure({ _: [path.join(dir, "clean.sema")], o: path.join(dir, "hi.svg"), png: path.join(dir, "hi.png"), scale: 2 });
   assert.equal(hi.ok, true, hi.errors.join("; "));

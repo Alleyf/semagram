@@ -25,11 +25,11 @@
    ],
    "rollback": "回退 align.mjs 的 suggest/gainOf 与同尺寸背景改动；组件与迭代闭环不依赖旧行为",
    "evidence": {
-    "at": "2026-12-23T09:10:31.527Z",
-    "engine": "01bc138b4b22ad5b4cf8338ca6732b90ee545790c1e8c29a7256c98a57651e4a",
+    "at": "2026-12-23T11:00:56.905Z",
+    "engine": "d905d85cffae80a2abbb2dc87c249e416b5e35e86c7a140cb841559bf2b4969f",
     "scriptSha": "40a147d49acc1ca9a396cf187c9b6657036a2c349cc98018737d6a302fb4c74f",
     "figures": 4,
-    "improved": 1,
+    "improved": 2,
     "regressed": 0,
     "broken": [],
     "cases": [
@@ -46,8 +46,8 @@
      {
       "figure": "HD05",
       "ok": true,
-      "before": 5.49,
-      "after": 5.49,
+      "before": 5.34,
+      "after": 5.34,
       "improved": false,
       "counterexample": "the whole-image gate rejected every proposal",
       "reference": "benchmark/originals/HD05.jpg",
@@ -56,10 +56,10 @@
      {
       "figure": "HD16",
       "ok": true,
-      "before": 4.63,
-      "after": 4.63,
-      "improved": false,
-      "counterexample": "the whole-image gate rejected every proposal",
+      "before": 1.66,
+      "after": 1.57,
+      "improved": true,
+      "counterexample": null,
       "reference": "benchmark/originals/HD16.jpg",
       "referenceSha": "102455ae7045d968a44bf78878ff2a59e1ef14ad14f5856783037d6b937131ae"
      },
@@ -185,6 +185,13 @@
      "action": "validated",
      "figures": 4,
      "improved": 1,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T11:00:56.905Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
      "regressed": 0
     }
    ],

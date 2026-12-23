@@ -59,6 +59,16 @@ try {
   reg = JSON.parse(fs.readFileSync(registry, "utf8"));
   assert.equal(reg.rules.find(x => x.id === "R-9002").status, "proposed");
 
+  // 4b) a check that reports only the figures it liked cannot pass the whole declared hold-out
+  fs.writeFileSync(check, `console.log(JSON.stringify({ cases: [{ figure: "a", ok: true, before: 3, after: 2 }] }));`, "utf8");
+  r = rules("validate", "R-9002");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /missing from the check output: b/);
+  fs.writeFileSync(check, `console.log(JSON.stringify({ cases: [{ figure: "a", ok: true, before: 3, after: 2 }, { figure: "c", ok: true, before: 3, after: 2 }] }));`, "utf8");
+  r = rules("validate", "R-9002");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /outside the declared hold-out: c/);
+
   // 5) retiring keeps the record
   r = rules("rollback", "R-9001", "--by", "reviewer", "--reason", "superseded");
   assert.equal(r.status, 0, r.stderr);

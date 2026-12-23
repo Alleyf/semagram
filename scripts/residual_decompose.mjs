@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseArgs, which, imageSize, rawRgba } from "../skills/semagram-figure/scripts/_lib.mjs";
 import { loadElements } from "../skills/semagram-figure/scripts/_elements.mjs";
-import { mapHotspots } from "../skills/semagram-figure/scripts/review.mjs";
+import { mapHotspots, fitPair } from "../skills/semagram-figure/scripts/review.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const opts = parseArgs(process.argv.slice(2));
@@ -36,19 +36,8 @@ function render(scene, scale) {
   return fs.existsSync(png) ? { png } : { error: String(r.stdout || r.stderr || "").slice(-200) };
 }
 
-// Same fit as review.mjs: aspect preserved, centred on white, so the numbers stay comparable.
-function fitTo(png, refSize) {
-  const cs = imageSize(png, ffmpeg);
-  if (cs.w === refSize.w && cs.h === refSize.h) return png;
-  const scale = Math.min(refSize.w / cs.w, refSize.h / cs.h);
-  const fw = Math.max(1, Math.round(cs.w * scale)), fh = Math.max(1, Math.round(cs.h * scale));
-  const dx = Math.round((refSize.w - fw) / 2), dy = Math.round((refSize.h - fh) / 2);
-  const out = path.join(path.dirname(png), "fitted.png");
-  const r = spawnSync(ffmpeg, ["-y", "-v", "error", "-i", png, "-vf",
-    `scale=${fw}:${fh}:flags=lanczos,pad=${refSize.w}:${refSize.h}:${dx}:${dy}:color=white`, "-frames:v", "1", out], { encoding: "utf8" });
-  if (r.status !== 0) throw new Error("ffmpeg fit failed: " + String(r.stderr || "").slice(0, 200));
-  return out;
-}
+// The gate's own transform: frame fit plus content registration, shared through fitPair so a case
+// is never described with different geometry from the one it was scored with.
 
 const INK = 215, WHITE = 235, TONE = 25, BG_TONE = 12;
 const results = [];
@@ -66,8 +55,7 @@ for (const id of cases) {
   if (cand.error) { results.push({ id, skipped: cand.error }); continue; }
   const rsz = refSize;
   const W = rsz.w, H = rsz.h;
-  const A = rawRgba(ffmpeg, original, W, H, false);
-  const B = rawRgba(ffmpeg, fitTo(cand.png, rsz), W, H, false);
+  const { A, B } = fitPair({ refFile: original, candFile: cand.png });
   const buckets = { missingInk: 0, extraInk: 0, toneInInk: 0, backgroundTone: 0, shade: 0 };
   const cells = new Map();
   const grid = 32;
