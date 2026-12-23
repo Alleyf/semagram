@@ -89,6 +89,15 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 | `examples/wkm_agent_planning.sema` | 旧版 PDF → 参考设计新图（纯文本框，`detail-audit FAIL` 反例） |
 | `examples/wkm_mechanism.spec.json` → `wkm_mechanism.sema` | **PDF + 给定参考图** → 机制级配图（19 微图 / 10 类型：tokens·tensor·heatmap·bars·chain·layers·db·graph·merge·formula，1280×552） |
 | `examples/dual_memory_agent.spec.json` → `dual_memory_agent.sema` | **idea 无参考** → `refpick` 选 F01 → 机制级配图（18 微图 / 10 类型，1280×540） |
+| `examples/event_extraction_arch.sema` | 事件抽取架构图纯矢量复刻（GLM-3-Turbo + BERT + Attention/Classifier + CRF 事件表 + top-K + DAG 论元抽取），PPTX 489 个原生形状 / 49 个原生公式 |
+
+### 事件抽取架构图复刻：原图 vs Semagram（839×542 逐像素重建）
+
+| 原图 | Semagram 复刻 |
+| :---: | :---: |
+| <img src="docs/assets/event_extraction_original.png" alt="事件抽取模型架构原图（GLM-3-Turbo / BERT / Attention / Classifier / CRF / top-K / DAG）" width="100%" /> | <img src="docs/assets/event_extraction_replica.png" alt="事件抽取模型架构 Semagram 复刻图" width="100%" /> |
+
+纯 `.sema` 显式像素坐标手写（源码 `examples/event_extraction_arch.sema`）：三层虚线分区、6 组三层向量堆叠、h^e / h^re 胶囊堆叠、6×5 事件表与 top-K 三行、DAG 论元图、0/1 位表 + 大括号；英文 Times New Roman、中文宋体加粗，公式全部为 `math` 原生 OMML。`verify --strict --open` 通过：PPTX 489 个原生形状 / 49 个公式，Office 渲染保真 MAE 6.92、inkIoU 0.849（像素复核 meanAbs 9.31、inkIoU 0.78）。
 
 
 
