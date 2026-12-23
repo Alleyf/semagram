@@ -4,7 +4,8 @@
  "measurement": {
   "registration": "review.mjs fits the candidate onto the reference by ink extent (near-uniform scale + translation), not by canvas frame; originals carry their own white margins",
   "density": "candidates render at the original pixel density (compile --scale, rounded, capped at 4x) so a vector replica is not penalised for the export resolution it happened to have",
-  "gate": "meanAbs <= 14 and inkIoU >= 0.45, unchanged"
+  "gate": "meanAbs <= 14 and inkIoU >= 0.45, unchanged",
+  "note": "numbers below were measured with the reverted candidate edits; treat them as history, not as this branch state"
  },
  "cases": {
   "paired": 19,
@@ -338,6 +339,10 @@
   {
    "what": "HD13 whitening of the title node (10.00 -> 2.87)",
    "why": "turning inked text white deletes content instead of correcting colour; a guard now refuses ink-to-white palette edits and reports them as placement problems"
+  },
+  {
+   "what": "candidate scenes edited by the palette pass (C01, F01, HD08, HD17, S01)",
+   "why": "review found the pass had turned readable labels near-white in several candidates: the gate scores that as a gain while a reader sees missing content, so the candidate edits are reverted and the palette numbers below no longer describe this branch. The engine fix (the guard that refuses ink-to-white) stays; fidelity evidence moves to the follow-up PR that sources candidates from the importer."
   }
  ],
  "findings": [
