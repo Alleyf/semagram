@@ -191,7 +191,17 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/acl2026-2026.findings-acl.1365.pptx?v=b2905dc28d0a",
       "editability": "t",
       "image_sha256": "8ae74c0975194e1395a5ccd2ca36ab973f5d5f66c4f7d059ae0708e4ed10499f",
-      "image_file": "C01.jpg"
+      "image_file": "C01.jpg",
+      "pptx_sha256": "01943592d615a2e3bc1585fc9b091a67a8453d23221ba6ea38d6bab05edf553e",
+      "pptx_file": "C01.pptx",
+      "pptx_drift": [
+        {
+          "recorded": null,
+          "at": "2026-12-23T14:00:00Z",
+          "note": "re-imported from the current gallery PPTX in #4; this records the bytes the candidate was built from"
+        }
+      ],
+      "slides": 2
     },
     {
       "id": "C02",
@@ -295,7 +305,17 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/icml2025-0857.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "b3d8e72ab50cbca778532d378e4675b0a211ea9903bada7069f693371336dfb1",
-      "image_file": "S01.jpg"
+      "image_file": "S01.jpg",
+      "pptx_sha256": "1e4d2e5ff2d1c0731aa6f872ce675708a8c3a0dea683805a97c6a55b9eff2a63",
+      "pptx_file": "S01.pptx",
+      "pptx_drift": [
+        {
+          "recorded": null,
+          "at": "2026-12-23T14:00:00Z",
+          "note": "re-imported from the current gallery PPTX in #4; this records the bytes the candidate was built from"
+        }
+      ],
+      "slides": 2
     },
     {
       "id": "S02",
