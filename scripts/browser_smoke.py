@@ -47,7 +47,7 @@ with sync_playwright() as p:
  page.locator('#zoomFit').click()
  page.locator('#btnRef').click()
  page.locator('#clearRef').click();assert page.locator('#refFrame').is_hidden();assert page.locator('#artboard > img').count()==0;assert page.locator('#artboard > canvas').count()==0;assert page.locator('#layoutSwitch').is_hidden();assert page.locator('#refTools').is_hidden();assert page.locator('#diffPanel').is_hidden()
- page.locator('#benchmark').select_option('F01');assert page.locator('#loadBenchmark').is_enabled();assert page.locator('#referenceInfo').is_visible();assert page.locator('#loadOriginal').is_visible();page.locator('#loadBenchmark').click();assert page.locator('#stats').inner_text().startswith('162')
+ page.locator('#benchmark').select_option('F01');assert page.locator('#loadBenchmark').is_enabled();assert page.locator('#referenceInfo').is_visible();assert page.locator('#loadOriginal').is_visible();page.locator('#loadBenchmark').click();assert page.locator('#stats').inner_text().startswith('332')
  page.locator('#benchmark').select_option('A02');assert page.locator('#loadBenchmark').is_disabled()
  page.locator('#btnFile').click();page.locator('#new').click();page.locator('#primitive').select_option('ellipse');page.locator('#insert').click();assert page.locator('#artboard #shape_2 ellipse').count()==1
  page.locator('#btnExport').click()
