@@ -168,7 +168,22 @@ node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 | :--- | :--- |
 | `npm run build` | 打包单文件工作台 |
 | `npm test` | 全量回归（含 `tests/tooling_tests.mjs` 工具链自检） |
-| `npm run test:tooling` | 仅跑 Skill 工具链测试 |
+| `npm run test:tooling` | 仅跑 Skill 工具链测试（含基线复核与编辑稳定性） |
+| `npm run test:plan` | 任务清单校验回归（接受 land 清单，拒绝不可执行计划） |
+| `npm run baseline -- check --baseline <json>` | 复核冻结的复刻基线（原图身份、色板、清单与门禁） |
+| `npm run edit-stability` | 复刻样例编辑稳定性：改一个公式 / 移动一组 / 换一张照片 |
+| `npm run test:iterate` | 迭代闭环回归：整图门禁、回滚、预算与残差 |
+| `npm run iterate -- <src> --ref <ref.png>` | 逐条假设的收尾闭环，产出 `best.*` 与 `report.json` |
+| `npm run component -- extract <src.sema> --name <slug> --select ids=a,b` | 从已验收图稿抽取带参数 / 端口 / 编辑边界的组件 |
+| `npm run component -- test <component.json>` | 组件入库测试：极端尺寸、长标签、PNG + 原生 PPTX |
+| `npm run test:component` | 组件抽取与入库测试回归（含 `registry/components/` 全量复测） |
+| `npm run rules -- validate <id\|all>` | 在留出图稿上验证候选规则，记录受益 / 退化样例 |
+| `npm run rules -- adopt <id> --by <name>` | 人工签署后把规则置为 `adopted`（需当前证据） |
+| `npm run rules -- rollback <id> --by <name>` | 退役规则，保留历史与证据 |
+| `npm run layers -- <src>` | 按编辑动作分层审计：原生对象 / 重复结构分组 / 遮挡声明 / 位图独立 |
+| `npm run layers -- --all` | 全示例分层审计，写 `docs/validation/layers/report.json` |
+| `npm run bench:ab -- --a <rootA> --b <rootB>` | 两版引擎在同一批 benchmark 候选上对比，逐例对原图算 MAE / IoU |
+| `npm run bench:ab:office -- --a <rootA> --b <rootB>` | 同上，但在 PowerPoint 渲染原生 PPTX 后对比 |
 | `npm run test:workflow` | 本地 HTTP、浏览器、矢量导入与导出集成测试 |
 | `npm run test:drawingml` | DrawingML 导入器 17 例图集验证 |
 | `npm run test:scene-omml` | Scene 公式原生 OMML 导出验证 |
@@ -439,6 +454,7 @@ node $S/inspect.mjs fig.sema [--type text,math] [--grep 词] [--id 子串] [--ne
 node $S/compile.mjs fig.sema -o out/f.svg --png out/f.png --pptx out/f.pptx --font arial
 node $S/review.mjs --ref ref.png --cand out/f.png --map fig.sema --out out/diff.png
 node $S/pptx-audit.mjs out/f.pptx --font arial --open   # 结构 / 字体 / OMML + PowerPoint 实测打开
+node $S/iterate.mjs fig.sema --ref ref.png --propose align --rounds 6          # 逐条假设 + 整图门禁 + 残差
 node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --fast --strict   # 复刻迭代
 node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --fast --design --strict  # 参考设计迭代（含 detail-audit）
 node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --open --strict  # 复刻交付
@@ -501,22 +517,24 @@ semagram/
 │   │   ├── design.mjs       # 结构化设计计划 → Scene
 │   │   └── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
 │   └── templates/           # 两个工作台的界面壳
-├── bin/                     # 五个 CLI 入口：semagram / scene / design / patch / mechanism
-├── scripts/                 # 26 个 Python 校验与导入脚本 + 5 个 Node 脚本
+├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / font-metrics
+├── scripts/                 # 30 个 Python 校验与导入脚本 + 12 个 Node 脚本（含基线、编辑稳定性、留出集）
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
-├── tests/                   # 5 个回归测试文件（含 fixtures）
+├── tests/                   # 6 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单
 ├── docs/
 │   ├── assets/              # README 与文档配图（SVG，引擎自绘）
 │   ├── gallery/             # 45 张顶会主图参考缩略图 + index.json
 │   ├── validation/          # 各阶段实测报告（report.json / 日志 / 对比图）
 │   ├── DSL_SPEC.md          # DSL 语法速查
+│   ├── TASK_MANIFEST.md     # 任务清单 v2：片段区域、端口、预算与验收契约
+│   ├── COMPONENT_SPEC.md    # 可复用组件 v1：参数、端口、编辑边界与入库测试
 │   ├── SCENE_SPEC.md        # Scene JSON v1 规范
 │   ├── DESIGN_THEORY.md     # 顶会 / 顶刊排版与色盲友好配色准则
 │   ├── AI_DESIGN_WORKFLOW.md# AI 辅助设计工作流与提示词
 │   ├── PRODUCTION_READINESS.md  # 生产就绪审计与发布门禁清单
 │   └── RELEASE_READINESS.md  # 交付与验收记录
 ├── benchmark/               # 公开图集基准：manifest、参考锁定、候选、评审模板
-├── registry/                # RSI 原子目录与元素库
+├── registry/                # RSI 原子目录、元素库、可复用组件与版本化规则登记（rules.json）
 ├── .workbuddy/skills/semagram-figure/  # 项目级 Skill（量图 / 检视 / 复核 / 审计 / 参考设计）
 ├── dist/                    # npm run pack:skill 产出的自包含 Skill 包
 ├── .github/workflows/ci.yml # GitHub Actions CI
@@ -614,10 +632,10 @@ flowchart LR
   H --> I
 ```
 
-- [ ] **定义任务清单**。为每个节点声明 `id`、`dependsOn`、输入版本、输出路径、负责区域、端口、层序、资源预算与验收条件。启动前拒绝环、缺失依赖、重复 ID 和输出冲突。
-- [ ] **固化复刻基线**。记录独立原图、原始尺寸、色板、字体度量、公式、关键端点及遮挡顺序。按原尺寸检查 `meanAbs ≤ 14`、`inkIoU ≥ 0.45`，另核对关键区域和标注。单独披露自定义阈值与未通过项。
-- [ ] **按编辑动作拆层**。文字、公式、节点、边和矩阵单元用原生对象，重复结构参数化成组。只需整体替换的插画优先保留独立 SVG，照片、噪声和实验像素场保留位图。检测框、标尺、引线与标签独立覆盖，标记无法恢复的遮挡内容。
-- [ ] **建立真实回归样例**。用 [land_replica](examples/land_replica/) 分离照片中的检测框与双图分隔线，复查字体和网格。验证改单个公式、移动一组、替换一张照片时其余内容保持稳定。
+- [x] **定义任务清单**。每个节点声明 `id`、`dependsOn`、输入版本（含 SHA256）、输出路径、负责区域、端口、层序、资源预算与验收条件；启动前拒绝环、缺失依赖、重复 ID、输出冲突、端口越界与放宽门槛，共 14 项拒绝用例。实现见 `bin/compose.mjs`（`version: 2`），规范见 [任务清单](docs/TASK_MANIFEST.md)。区域由几何实测标定，片段生长越界即报错；Land 清单 10 个片段合成后的 SVG 与单文件 `land_replica.sema` 逐字节相同。
+- [x] **固化复刻基线**。`scripts/baseline.mjs` 冻结原图与源码摘要、原尺寸、色板占比、公式清单摘要、位图与边计数、12 区误差、引擎指纹，按原尺寸判定 `meanAbs ≤ 14`、`inkIoU ≥ 0.45`。复核重合即 PASS；源码改动需显式接受，参考图身份锁死，指标退化或对象丢失即 FAIL。已冻结实例为 `zrllm_reference_reconstruction`（12.81 / 0.759），Land 需按本地原图另行冻结。
+- [x] **按编辑动作拆层**。`bin/layers.mjs` 按编辑动作给每个原子归类（文字 / 公式 / 节点 / 边 / 矩阵单元 / 位图 / 插画 / 覆盖层 / 参考线），并 fail-closed 检查四条：原生内容存在、同一尺寸与样式的重复原子（≥8）必须成组、具名原子被完全遮挡必须声明 `occluded=1`、位图必须独立。匿名装饰被遮挡记为提示而非失败。Land 复刻补上 5 类重复结构分组（ConceptTokens / TokenBars / TaskLearner_Checker·Hatch / ExpTokens_Checker·Hatch / NoiseTokens / FunnelBars），现在 970 个原子分层为 text 63 / math 56 / nodes 437 / grid 389 / photo 10 / overlay 6 / guide 9，SVG 与分组前逐字节相同（分组只作用于 PPTX）。另为 `semagram_architecture`（12 组 / 158 原子）、`mer_tkgr_arch`（2 组 / 24 原子）、`wkm_mechanism`（1 组 / 10 原子）补组，47 个示例全部通过。**限制**：SVG 插画目前被原生 PPTX 导出器明确拒绝（不静默压平），所以"插画保留独立 SVG"只对 SVG/PDF/PNG 目标成立。
+- [x] **建立真实回归样例**。`scripts/edit_stability.mjs` 用 [land_replica](examples/land_replica/) 在内存中做三种编辑：改一个公式（1/970 对象变动）、移动 64 单元一组、替换一张照片，未编辑对象逐字节不变，渲染差异 100% 落在被编辑对象区域内（域内占比 ≥ 0.99），检测框与双图分隔线的分层由结构审计复核。
 
 ### P1 · 实现并行绘制并验证收益
 
@@ -629,9 +647,13 @@ flowchart LR
 ### P2 · 原创设计与递归自我改进（RSI）
 
 - [ ] **探索模板外构图**。从科学命题、因果关系与读图顺序推导至少两种拓扑不同的候选。按机制能否准确读回、视觉层级、交叉线、信息密度、缩印可读性和原创性评审，保留取舍依据。
-- [ ] **积累可复用组件**。从已验收图稿提取带参数、端口和编辑边界的组件，为每个组件补充极端尺寸、长标签与多格式导出测试。
-- [ ] **闭合图稿迭代流程**。将差异热点和人工反馈定位到图元，记录原因、单项修改假设与前后指标。候选无改善或出现退化时保留基线，达到轮次或成本上限时输出残差。原创图由人工判断科学性与设计质量。
-- [ ] **验证跨图改进**。将重复出现的问题整理成候选规则或引擎补丁。在未参与调优的图稿上回归，记录受益样例、反例和适用范围。经人工审核后版本化发布，保留回滚路径。
+- [x] **积累可复用组件**。`bin/component.mjs` 从已验收图稿按 `ids` / `pptx_group` / 区域抽取原生对象组，坐标归一化并声明参数（文本 / 颜色 / `scale`）、端口与编辑边界；`test` 对 default、0.5×、2×、超长标签四类实例逐个编译、渲染 PNG、导出原生 PPTX，溢出如实记为 `overflow` 而不是静默裁切。`registry/components/` 现有 `pipeline-stage`（136×54，单 badge）与 `service-stack`（494×126，11 原子）两个组件，由 `npm test` 全量复测。规范见 [组件规范](docs/COMPONENT_SPEC.md)。
+- [x] **像素门禁先对齐内容，再对齐密度**。`review.mjs` 原来按画布框把候选拟合进原图，而论文原图自带白边（A03 的墨迹从 x=43 才开始，候选从 x=4 开始），整幅内容被错位 30–40 px，测出的 37.7 里有大半是配准误差——按**墨迹包围盒**配准后同一张图是 13.9。现在拟合分两步：画布框近似等比缩放居中，再用墨迹包围盒做近似等比（宽高比偏差 >8% 直接拒绝，不硬拉）平移对齐，参数写进 `candidateFit.ink`，`--no-ink-fit` 可退回旧行为。同时 `compile.mjs --scale` 让候选按**原图像素密度**渲染：候选画布只有原图一半大时，把 2× 向量渲染和把它放大到原图比较不是一回事（A01 14.36 → 8.38）。这两条一起让 A01（10.96）与 A03（13.72）回到门禁内——那是之前被度量误判的合格复刻。
+- [x] **配色实测提案**。`iterate.mjs --propose palette`（Scene 输入）：按填充色与描边色分组，用候选渲染的像素位置在参考图上取样，得到每组颜色应该是什么，一组颜色作为一次裁决。两条守卫：把原本有墨迹的图元改成接近白色会直接拒绝并提示「这是位置问题，交给 `--propose align`」——变白是删除内容，不是改色。取样有全局分组与按图元局部两种口径：局部口径用元素框只统计该图元实际覆盖的像素（避免「本该淡蓝的面板」被整幅真白投票淹没），文字则按框内参考墨迹取色，因此「用背景色画的标签」也能被发现。配色改色调而非结构，因此该路径不以墨迹代理指标否决，改判整图 `meanAbs` 降幅与分区平衡，但墨迹重叠掉超过 0.03 仍拒绝。修正度量后重跑：19 例配对 `meanAbs 12.47 → 11.89`，5 例改善、0 例退化（`F01` 29.11→26.88、`C01` 21.61→19.18、`S01` 40.45→37.46、`HD08` 14.71→14.31、`HD17` 13.07→10.12）。先前一版（14.36→13.88）是在旧的画布框配准下算的，已作废并留痕；同一次里把 HD13 标题改成白色「提分」的做法也被守卫挡下。逐例数据见 [palette_pass.json](docs/validation/benchmark_ab/palette_pass.json)。
+- [x] **剩余差距的分类**。`scripts/residual_decompose.mjs` 把每个候选的误差按类型拆开：缺墨（原图有、候选没画）、多墨、墨内色调、底色、细微明暗。当前 6 例未过门禁的构成很清楚：`S01` 65% 是缺墨（复刻根本没画那些内容，引擎无从补），`F01` 28% 缺墨 / 42% 墨内色调，`HD27` 29% 多墨 / 20% 缺墨，`HD08` 41% 墨内色调（描边色提案无收益，差距在描边粗细与节点几何），下一批能真正降差距的工作是内容补齐与这几处结构性缺陷，而不是继续调色。
+- [x] **字体族解析**。`import_pptx.py` 写的是 Office 的内部字体名 `LiberationSerif`（无空格），浏览器解析不到这个名字，回退到一个宽约 22% 的衬线体，于是「刚好塞进占位框」的标题直接溢出画布——HD13 的 `meanAbs` 10、`inkIoU` 0.28 就是这么来的。渲染层现在恢复带空格的真实族名并为每个栈补上通用兜底（`Liberation Serif, serif`），HD13 变成 `meanAbs 3.09 / inkIoU 0.73` 直接过门禁，`SimSun`、`Calibri Light` 这类名字保持原样。加上配准与密度两条，19 例 benchmark 目前在门禁内 14 例（原记录 13 例），仍失败 5 例：C01、F01、HD08、HD27、S01。
+- [x] **闭合图稿迭代流程**。`skills/semagram-figure/scripts/iterate.mjs` 每轮只应用一条假设（位移 / 设属性 / 文字替换，或 `--propose align` 的量图提案），重渲染后由整图门禁裁决：无整图收益、墨迹重叠下降、差异墨迹增加或任一分区退化即回滚，并把原因、假设、前后 `meanAbs/inkIoU/diffInk` 写进 `report.json`。轮次/渲染预算用尽即停，输出残余热点（映射到行号/ID）与 `best.*`。受控夹具（参考图取该图自身渲染，只验证机制）：注入 10 处偏移后 `meanAbs 0.79 → 0.15`，7 条提案全部被门禁接受；真正对外的泛化证据来自 benchmark 留出集（见下方「验证跨图改进」），同时修复了 `align.mjs` 三处定位缺陷（见技术评审第六轮）。原创图仍由人工判断科学性与设计质量。
+- [x] **验证跨图改进**。`bin/rules.mjs` + `registry/rules.json` 已实现版本化登记：规则以 `proposed` 入库，`validate` 在留出图稿上跑检查脚本、记录逐图前后指标与反例，`adopt` 必须由具名人工签署且证据须与当前引擎和检查脚本摘要一致（否则判为过期），`rollback` 只退役不删除。首个规则 R-0001（位移提案的坐标换算与整图门禁）的留出材料是 **benchmark 候选图对 `benchmark/originals` 原图**（`F01` 33.30→33.29、`S01` 39.10→38.68，`HD05`/`HD16` 的提案被门禁全数拒绝），2/4 改善、0 退化；原图由 `npm run gallery:originals` 取回并记录 SHA256，不入库。由 Alleyf 于 2026-12-23 签署采纳，证据绑定引擎 `1562c521` 与检查脚本摘要，变任意一项即需重新验证；更早两版（自身渲染、缩略图）证据均已撤回并留痕。
 
 ---
 

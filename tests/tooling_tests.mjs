@@ -140,7 +140,7 @@ if (has("ffmpeg")) {
   if (chromePath()) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-fast-"));
     const fv = run("verify.mjs", ["examples/fame_training_framework.sema", "--outdir", tmp, "--fast", "--strict"]);
-    assert.equal(fv.status, 0, fv.stderr);
+    assert.equal(fv.status, 0, fv.stderr + fv.stdout);
     assert.match(fv.stdout, /\[FAST: PPTX audit skipped/);
     const fr = JSON.parse(fs.readFileSync(path.join(tmp, "report.json"), "utf8"));
     assert.equal(fr.mode, "fast");
@@ -180,5 +180,58 @@ import { compare } from "../skills/semagram-figure/scripts/rsi.mjs";
   assert.equal(compare(a,b),'reject-global');
   b.pptxAudit.pictures++;
   assert.equal(compare(a,b),'inspect-editability');
+}
+// 6) frozen replica baseline and edit-stability regression (needs Chrome + ffmpeg)
+const { chromePath } = await import(pathToFileURL(path.join(S, "_lib.mjs")).href);
+if (has("ffmpeg") && chromePath()) {
+  const baselineScript = path.join(root, "scripts", "baseline.mjs");
+  const baseRun = args => spawnSync(process.execPath, [baselineScript, ...args], { cwd: root, encoding: "utf8", timeout: 120000 });
+  const baselineFile = path.join(root, "docs", "validation", "baselines", "zrllm_reference_reconstruction.json");
+  if (fs.existsSync(baselineFile)) {
+    const bc = baseRun(["check", "--baseline", baselineFile, "--json"]);
+    assert.equal(bc.status, 0, bc.stderr + bc.stdout);
+    const br = JSON.parse(bc.stdout);
+    assert.equal(br.pass, true);
+    assert.equal(br.problems.length, 0);
+    // a rewritten source is refused unless the drift is explicitly accepted
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-baseline-"));
+    fs.copyFileSync(path.join(root, "docs", "validation", "zrllm_reference_reconstruction", "reference.png"), path.join(tmp, "ref.png"));
+    const scene = JSON.parse(fs.readFileSync(path.join(root, "examples", "zrllm_reference_reconstruction.scene.json"), "utf8"));
+    fs.writeFileSync(path.join(tmp, "src.json"), JSON.stringify(scene), "utf8");
+    const local = JSON.parse(fs.readFileSync(baselineFile, "utf8"));
+    local.input = "src.json"; local.reference = "ref.png";
+    local.digests.input = "0".repeat(64);
+    fs.writeFileSync(path.join(tmp, "base.json"), JSON.stringify(local), "utf8");
+    const refused = baseRun(["check", "--baseline", path.join(tmp, "base.json")]);
+    assert.equal(refused.status, 1);
+    assert.match(refused.stdout, /source digest changed/);
+    const accepted = baseRun(["check", "--baseline", path.join(tmp, "base.json"), "--allow-source-change", "--json"]);
+    assert.equal(accepted.status, 0, accepted.stderr);
+    assert.ok(JSON.parse(accepted.stdout).changes.some(c => /source digest changed/.test(c)));
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } else console.log("skip baseline test (baseline not frozen)");
+  const { runEditStability } = await import(pathToFileURL(path.join(root, "scripts", "edit_stability.mjs")).href);
+  const es = await runEditStability(path.join(root, "examples", "land_replica", "land_replica.sema"));
+  assert.equal(es.pass, true, JSON.stringify(es.edits.filter(e => !e.pass)));
+  assert.deepEqual(es.edits.map(e => e.kind), ["formula", "group", "photo"]);
+  for (const e of es.edits) {
+    assert.equal(e.untouchedIdentical, true);
+    assert.ok(e.diffInsideRegion >= 0.99, `${e.kind} edit leaked outside its region`);
+  }
+  assert.equal(es.edits[0].changedItems, 1);
+  assert.equal(es.edits[1].changedItems, 64);
+  assert.equal(es.structure.pass, true);
+  fs.rmSync(es.artifacts, { recursive: true, force: true });
+} else console.log("skip baseline/edit-stability tests (ffmpeg and Chrome required)");
+// 7) mixed (raster) Scene candidates are evaluable only in raster mode; delivery stays vector-only
+{
+  const mixed = path.join(root, "benchmark", "candidates", "HD02.scene.json");
+  if (fs.existsSync(mixed)) {
+    const vector = run("compile.mjs", [mixed, "-o", path.join(os.tmpdir(), "semagram-mixed.svg")]);
+    assert.notEqual(vector.status, 0, "a Scene with image nodes must be refused in vector-only mode");
+    const raster = run("compile.mjs", [mixed, "-o", path.join(os.tmpdir(), "semagram-mixed.svg"), "--raster"]);
+    assert.equal(raster.status, 0, raster.stderr);
+    assert.match(raster.stdout, /OK scene/);
+  } else console.log("skip mixed-scene test (benchmark candidate missing)");
 }
 console.log("tooling tests OK");

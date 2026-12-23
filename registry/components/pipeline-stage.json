@@ -1,0 +1,54 @@
+{
+ "kind": "semagram-component/1",
+ "name": "pipeline-stage",
+ "provenance": {
+  "source": "examples/autolayout_demo.sema",
+  "sha256": "bdcd75c46c9ce3af487ce9f5f55d62d8d7609863d0d4bb8a872b472e06214b16",
+  "select": "ids=al_enc",
+  "engine": "1562c521ef0fce66f2bca9c628c843105bde687251adfc56271a35593a733ec0"
+ },
+ "bounds": {
+  "w": 136,
+  "h": 54
+ },
+ "params": {
+  "scale": {
+   "kind": "number",
+   "default": 1,
+   "min": 0.5,
+   "max": 2
+  },
+  "label": {
+   "kind": "text",
+   "id": "al_enc",
+   "attr": "label",
+   "default": "Semantic + Mem",
+   "maxWidth": 136
+  },
+  "fill": {
+   "kind": "color",
+   "id": "al_enc",
+   "attr": "fill",
+   "default": "#dcfce7"
+  }
+ },
+ "ports": {
+  "in": {
+   "x": 0,
+   "y": 27
+  },
+  "out": {
+   "x": 136,
+   "y": 27
+  }
+ },
+ "editBoundary": [
+  {
+   "id": "al_enc",
+   "type": "rect",
+   "attrs": 14
+  }
+ ],
+ "source": "rect id=\"al_enc\" w=136 h=54 rx=8 fill=#dcfce7 stroke=#4f8130 sw=1.4 label=\"Semantic + Mem\" label_size=12.5 label_color=#14532d font=\"sans\" weight=\"bold\" x=0 y=0",
+ "notes": "Atoms stay native and independently editable; text/fill parameters are substitutions, scale multiplies geometry without reflowing text."
+}

@@ -1,0 +1,82 @@
+// Task-manifest regression: a plan is rejected before drawing when it cannot be executed,
+// and the accepted land manifest composes back to the single-file source byte for byte.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { compose, inspectPlan, itemBox, regionOf } from "../bin/compose.mjs";
+import { loadEngine } from "../bin/semagram.mjs";
+import { inlineAssets } from "../skills/semagram-figure/scripts/compile.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const dir = path.join(root, "examples", "land_replica");
+const plan = () => JSON.parse(fs.readFileSync(path.join(dir, "plan.json"), "utf8"));
+const mutate = fn => { const p = plan(); fn(p); return p; };
+const rejects = async (p, re) => await assert.rejects(compose(p, { jobs: 1, planDir: dir }), re);
+
+// 1) the accepted manifest is complete: every task declares inputs, output, region, ports, layer, budget, gate
+{
+  const p = plan();
+  assert.equal(p.version, 2);
+  assert.ok(p.tasks.length >= 10);
+  const report = inspectPlan(p, dir);
+  assert.deepEqual(report.manifest.problems, []);
+  assert.ok(report.manifest.warnings.length <= 1, "overlap warnings are summarised, not enumerated");
+  for (const t of p.tasks) {
+    for (const key of ["inputs", "outputs", "region", "ports", "layer", "budget", "accept"]) assert.ok(key in t, `${t.id} declares ${key}`);
+    assert.ok(t.outputs.length && t.region.length === 4 && Number.isInteger(t.layer));
+  }
+  const outs = new Set(p.tasks.map(t => t.outputs[0]));
+  assert.equal(outs.size, p.tasks.length, "output paths are single-owner");
+  // Declared regions must match measured geometry, so a stale plan cannot pass silently.
+  for (const t of p.tasks) assert.deepEqual(t.region, report.measured.get(t.id).region, `${t.id} region is calibrated`);
+}
+
+// 2) composition reproduces the single-file replica: same SVG, same item order
+{
+  const p = plan();
+  const composed = await compose(p, { jobs: 1, planDir: dir });
+  const engine = loadEngine();
+  const single = engine.compile(inlineAssets(fs.readFileSync(path.join(dir, "land_replica.sema"), "utf8"), dir, root));
+  assert.equal(composed.svg, single.svg);
+  assert.equal(engine.compile(composed.source).doc.items.length, single.doc.items.length);
+  const parallel = await compose(plan(), { jobs: 2, planDir: dir });
+  assert.equal(parallel.svg, composed.svg, "worker composition is byte-identical to in-process");
+}
+
+// 3) a plan that cannot be executed is rejected before any fragment is drawn
+{
+  const cases = [
+    [mutate(p => { p.tasks[0].region = [0, 0, 80, 40]; }), /escapes declared region/],
+    [mutate(p => { p.tasks[1].outputs = p.tasks[0].outputs.slice(); }), /already owned/],
+    [mutate(p => { p.tasks[2].outputs = [p.output]; }), /already owned by plan.output/],
+    [mutate(p => { delete p.tasks[0].ports; }), /ports must be an array/],
+    [mutate(p => { p.tasks[0].ports = [{ name: "out", x: 9999, y: 0 }]; }), /port outside declared region/],
+    [mutate(p => { p.tasks[0].accept = { maxMean: 30, minIoU: 0.2 }; }), /accept.maxMean must be <= 14/],
+    [mutate(p => { p.tasks[0].accept = { maxMean: 10, minIoU: 0.2 }; }), /accept.minIoU must be >= 0.45/],
+    [mutate(p => { p.tasks[0].budget = { rounds: 0, timeoutMs: 100, retries: 9 }; }), /budget.rounds must be 1..8/],
+    [mutate(p => { p.tasks[0].layer = 1.5; }), /layer must be an integer/],
+    [mutate(p => { p.edges = ["edge left_prompts.out -> right_tail"]; }), /has no port out/],
+    [mutate(p => { p.tasks[0].dependsOn = ["ghost"]; }), /missing dependency/],
+    [mutate(p => { p.tasks[0].dependsOn = ["left_prompts"]; }), /cycle at/],
+    [mutate(p => { p.tasks.push({ ...p.tasks[0] }); }), /duplicate task/],
+    [mutate(p => { p.tasks[0].inputs = [{ path: "assets/x.png", sha256: "nope" }]; }), /sha256 must be 64 hex/],
+    [mutate(p => { p.version = 1; }), null],
+  ];
+  for (const [p, re] of cases) {
+    if (re) await rejects(p, re);
+  }
+}
+
+// 4) legacy plans without a manifest keep working, and geometry helpers stay pure
+{
+  const legacy = { canvas: "canvas w=420 h=300", tasks: [{ id: "a", source: "rect id=A x=10 y=20 w=50 h=40" }, { id: "b", dependsOn: ["a"], source: "circle cx=200 cy=200 r=20" }] };
+  const r = await compose(legacy, { jobs: 1 });
+  assert.equal(r.manifest, null);
+  assert.ok(r.svg.startsWith("<svg"));
+  const engine = loadEngine();
+  const doc = engine.compile(legacy.canvas + "\n" + legacy.tasks[1].source).doc;
+  assert.deepEqual(regionOf(doc), [180, 180, 40, 40]);
+  assert.deepEqual(itemBox({ type: "text", attrs: { x: "10", y: "20", size: "10", text: "ab" } }).slice(0, 2), [10, 20]);
+}
+console.log("task manifest OK: land plan validates, composes identically, and rejects unusable plans");

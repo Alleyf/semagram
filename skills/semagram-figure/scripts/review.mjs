@@ -27,6 +27,41 @@ export function mapHotspots(hotspots, elements, grid) {
   });
 }
 
+// Ink extent of one RGBA frame, on the same darkness threshold the gate itself uses.
+function inkBox(buf, W, H) {
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    const l = buf[i + 3] < 128 ? 255 : 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+    if (l < 215) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < x0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+// Register content on content: uniform-ish scale plus translation from ink extent to ink extent.
+function refitOnInk({ subject, ref, W, H, ffmpeg }) {
+  const rb = inkBox(ref, W, H), cb = inkBox(rawRgba(ffmpeg, subject, W, H, false), W, H);
+  if (!rb || !cb) return null;
+  const sx = rb.w / cb.w, sy = rb.h / cb.h;
+  if (!(sx > 0.4 && sx < 2.5 && sy > 0.4 && sy < 2.5)) return null;
+  const aspectDelta = Math.abs(sx / sy - 1);
+  if (aspectDelta > 0.08) return null;
+  const fw = Math.max(1, Math.round(W * sx)), fh = Math.max(1, Math.round(H * sy));
+  const dx = Math.round(rb.x0 - cb.x0 * sx), dy = Math.round(rb.y0 - cb.y0 * sy);
+  const out = path.join(tempDir("semagram-inkfit-"), "cand.png");
+  const r = run(ffmpeg, ["-y", "-v", "error", "-i", subject, "-vf",
+    `scale=${fw}:${fh}:flags=lanczos,pad=${W}:${H}:${dx}:${dy}:color=white`, "-frames:v", "1", out]);
+  if (r.status !== 0) return null;
+  return {
+    buf: rawRgba(ffmpeg, out, W, H, false),
+    info: {
+      sx: Number(sx.toFixed(4)), sy: Number(sy.toFixed(4)), dx, dy,
+      aspectDelta: Number(aspectDelta.toFixed(4)),
+      refBox: [rb.x0, rb.y0, rb.w, rb.h], candBox: [cb.x0, cb.y0, cb.w, cb.h],
+    },
+  };
+}
+
 export async function reviewImages(opts) {
   const ref = path.resolve(opts.ref || "");
   const cand = path.resolve(opts.cand || "");
@@ -37,7 +72,30 @@ export async function reviewImages(opts) {
   const rs = imageSize(ref, ffmpeg), cs = imageSize(cand, ffmpeg);
   const W = rs.w, H = rs.h;
   const A = rawRgba(ffmpeg, ref, W, H, false);
-  const B = rawRgba(ffmpeg, cand, W, H, cs.w !== W || cs.h !== H);
+  // A candidate at a different size is fitted with its aspect preserved and centred on white.
+  // Stretching it to the reference box would distort every stroke and understate nothing but
+  // its own layout: aspect ratio is part of the render, not a detail to normalise away.
+  let B, fit = null, subject = cand;
+  if (cs.w !== W || cs.h !== H) {
+    const scale = Math.min(W / cs.w, H / cs.h);
+    const fw = Math.max(1, Math.round(cs.w * scale)), fh = Math.max(1, Math.round(cs.h * scale));
+    const dx = Math.round((W - fw) / 2), dy = Math.round((H - fh) / 2);
+    fit = { scale: Number(scale.toFixed(4)), dx, dy, w: fw, h: fh, aspectDelta: Number((Math.abs(cs.w / cs.h - W / H) / (W / H)).toFixed(4)) };
+    const fitted = path.join(tempDir("semagram-fit-"), "cand.png");
+    const r = run(ffmpeg, ["-y", "-v", "error", "-i", cand, "-vf",
+      `scale=${fw}:${fh}:flags=lanczos,pad=${W}:${H}:${dx}:${dy}:color=white`,
+      "-frames:v", "1", fitted]);
+    if (r.status !== 0) throw new Error("ffmpeg failed to fit candidate: " + String(r.stderr || "").slice(0, 200));
+    subject = fitted;
+  }
+  B = rawRgba(ffmpeg, subject, W, H, false);
+  // Content registration. An original scanned or exported from a paper usually carries its own
+  // white margins, so a frame-to-frame fit compares content that sits tens of pixels apart and
+  // reports a layout error where the drawing actually agrees. Fit the candidate's ink extent onto
+  // the reference's ink extent (near-uniform: a large aspect difference is refused, not forced),
+  // then measure. Frame disagreement is still reported, as `candidateFit.ink.frameDelta`.
+  const inkInfo = opts["no-ink-fit"] ? null : refitOnInk({ subject, ref: A, W, H, ffmpeg });
+  if (inkInfo) { B = inkInfo.buf; fit = { ...(fit || {}), ink: inkInfo.info }; }
   const grid = Math.max(4, Math.round(Number(opts.grid || 16)));
   const maxMean = Number(opts["max-mean"] || 14);
   const minIoU = Number(opts["min-iou"] || 0.45);
@@ -105,6 +163,8 @@ export async function reviewImages(opts) {
   return {
     ref, cand, width: W, height: H,
     candidateScaled: cs.w !== W || cs.h !== H,
+    candidateSize: { w: cs.w, h: cs.h },
+    candidateFit: fit,
     meanAbs: Number(meanAbs.toFixed(2)),
     inkIoU: Number(inkIoU.toFixed(3)),
     inkRef, inkCand, diffInkPixels: diffInk,

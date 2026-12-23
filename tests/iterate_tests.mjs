@@ -1,0 +1,128 @@
+// Iteration-loop regression: one hypothesis per round, whole-image gate, rollback on regression.
+// Needs Chrome (render) and ffmpeg (pixel review); skipped with a note when either is missing.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const S = path.join(root, "skills", "semagram-figure", "scripts");
+const { which, chromePath } = await import(pathToFileURL(path.join(S, "_lib.mjs")).href);
+const { applyEdit, decide, iterate } = await import(pathToFileURL(path.join(S, "iterate.mjs")).href);
+const { compileFigure } = await import(pathToFileURL(path.join(S, "compile.mjs")).href);
+const { reviewImages } = await import(pathToFileURL(path.join(S, "review.mjs")).href);
+
+// 1) pure edit + gate logic
+{
+  const dsl = 'canvas w=420 h=200\ntext id=l1 x=40 y=60 size=20 text="Alpha"\nrect id="cell_3" x=10 y=10 w=20 h=20 fill=#fff';
+  assert.match(applyEdit(dsl, { ops: [{ op: "shift", id: "l1", dx: -6 }] }).text, /id=l1 x=34 y=60/);
+  assert.match(applyEdit(dsl, { ops: [{ op: "shift", id: "cell_3", dy: 5 }] }).text, /y=15 w=20/);
+  assert.match(applyEdit(dsl, { ops: [{ op: "set", id: "l1", attr: "size", value: 18 }] }).text, /size=18/);
+  assert.match(applyEdit(dsl, { ops: [{ op: "replace", id: "l1", from: "Alpha", to: "Beta" }] }).text, /text="Beta"/);
+  assert.throws(() => applyEdit(dsl, { ops: [{ op: "shift", id: "ghost", dx: 1 }] }), /no source line/);
+  assert.throws(() => applyEdit(dsl, { ops: [{ op: "set", id: "l1", attr: "weight", value: "bold" }] }), /has no weight/);
+  const scene = { nodes: [{ id: "n1", type: "text", x: 10, y: 20, text: "A" }] };
+  assert.equal(applyEdit("{}", { ops: [{ op: "shift", id: "n1", dx: 4, dy: -2 }] }, scene).scene.nodes[0].x, 14);
+  assert.equal(applyEdit("{}", { ops: [{ op: "replace", id: "n1", from: "A", to: "B" }] }, scene).scene.nodes[0].text, "B");
+
+  const tiles = n => Array.from({ length: 12 }, () => ({ mean: n }));
+  const base = { meanAbs: 10, inkIoU: 0.7, diffInkPixels: 100, tiles: tiles(10) };
+  assert.equal(decide(base, { ...base, meanAbs: 9.5 }).accept, true);
+  assert.equal(decide(base, { ...base, meanAbs: 10.002 }).reason, "no whole-image gain");
+  assert.equal(decide(base, { ...base, meanAbs: 9.5, inkIoU: 0.68 }).reason, "ink overlap dropped");
+  assert.equal(decide(base, { ...base, meanAbs: 9.5, diffInkPixels: 120 }).reason, "diff ink grew");
+  const local = { ...base, meanAbs: 9.5, tiles: tiles(10) }; local.tiles[4] = { mean: 11 };
+  assert.match(decide(base, local).reason, /tile 4 regressed/);
+
+  // A wide win may give back a quarter of its gain locally, never more.
+  const soft = { ...base, meanAbs: 8, tiles: tiles(10) }; soft.tiles[4] = { mean: 10.3 };
+  assert.equal(decide(base, soft).accept, true, "a 1.5-point win tolerates a 0.3-point tile cost");
+  soft.tiles[4] = { mean: 10.9 };
+  assert.match(decide(base, soft).reason, /tile 4 regressed/);
+
+  // Palette edits judge tone, so ink proxies are skipped — but the gain bar is higher.
+  const palette = { ...base, meanAbs: 9.5, inkIoU: 0.69, diffInkPixels: 900 };
+  assert.equal(decide(base, palette, 0.05, "palette").accept, true, "tone wins may cost a little ink overlap, not much");
+  assert.equal(decide(base, { ...palette, inkIoU: 0.6 }, 0.05, "palette").reason, "ink overlap dropped", "a palette change may not trade away structure");
+  assert.equal(decide(base, { ...palette, meanAbs: 9.98 }, 0.05, "palette").reason, "no whole-image gain");
+  assert.equal(decide(base, { ...palette, meanAbs: 9.98 }, 0.005, "geometry").reason, "ink overlap dropped",
+    "geometry edits still need the ink proxies a colour change is allowed to skip");
+}
+
+// 2) loop on a controlled replica
+if (!which("ffmpeg") || !chromePath()) console.log("skip iterate loop test (ffmpeg and Chrome required)");
+else {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-iterate-"));
+  const clean = 'canvas w=420 h=200 bg=#ffffff font=arial\ntext id=l1 x=40 y=60 size=20 text="Alpha"\ntext id=l2 x=220 y=60 size=20 text="Beta"\nrect id=box x=40 y=90 w=120 h=60 fill=#cfe3ff stroke=#1f3a5f sw=2\n';
+  const degraded = clean.replace("x=40 y=60", "x=50 y=60");
+  fs.writeFileSync(path.join(dir, "clean.sema"), clean, "utf8");
+  fs.writeFileSync(path.join(dir, "cand.sema"), degraded, "utf8");
+  const comp = await compileFigure({ _: [path.join(dir, "clean.sema")], o: path.join(dir, "ref.svg"), png: path.join(dir, "ref.png") });
+  assert.equal(comp.ok, true, comp.errors.join("; "));
+  const ref = path.join(dir, "ref.png");
+
+  const edits = path.join(dir, "edits.json");
+  fs.writeFileSync(edits, JSON.stringify({ version: 1, edits: [
+    { reason: "Alpha ink is offset", hypothesis: "restoring x aligns the glyph run", ops: [{ op: "shift", id: "l1", dx: -10 }] },
+    { reason: "probe", hypothesis: "moving Beta right reduces error", ops: [{ op: "shift", id: "l2", dx: 6 }] },
+  ] }), "utf8");
+  const rep = await iterate({ _: [path.join(dir, "cand.sema")], input: path.join(dir, "cand.sema"), ref, edits, outdir: path.join(dir, "out") });
+  assert.deepEqual(rep.rounds.map(r => r.decision), ["accept", "reject"]);
+  assert.equal(rep.accepted, 1);
+  assert.equal(rep.stoppedBy, "edits-exhausted");
+  assert.ok(rep.final.metrics.meanAbs < rep.baseline.metrics.meanAbs);
+  assert.equal(fs.readFileSync(rep.final.source, "utf8"), clean, "accepted rounds reproduce the clean source");
+  assert.equal(rep.final.residualHotspots.length, 0, "no residual hotspots once the figure matches");
+  assert.ok(rep.rounds[1].delta > 0, "the rejected round records its measured cost");
+
+  // measurement-based proposals: same loop driven by align.mjs
+  const rep2 = await iterate({ _: [path.join(dir, "cand.sema")], input: path.join(dir, "cand.sema"), ref, propose: "align", "align-shift": 12, outdir: path.join(dir, "out-align") });
+  assert.equal(rep2.rounds.every(r => r.decision === "accept"), true, JSON.stringify(rep2.rounds.map(r => r.reason)));
+  assert.equal(rep2.final.metrics.meanAbs, 0, "alignment proposals recover the reference exactly");
+
+  // palette proposals are measured from the reference render, and judged as colour decisions
+  const scene = fill => ({ version: 1, canvas: { width: 420, height: 200, background: "#ffffff" }, gradients: [],
+    nodes: [{ type: "rect", id: "panel", x: 40, y: 60, width: 240, height: 100, style: { fill, stroke: "none" } }] });
+  const refScene = path.join(dir, "ref.scene.json"), candScene = path.join(dir, "cand.scene.json");
+  fs.writeFileSync(refScene, JSON.stringify(scene("#cfe3ff")), "utf8");
+  fs.writeFileSync(candScene, JSON.stringify(scene("#e8e8e8")), "utf8");
+  const refComp = await compileFigure({ _: [refScene], o: path.join(dir, "scale.svg"), png: path.join(dir, "scale.png") });
+  assert.equal(refComp.ok, true, refComp.errors.join("; "));
+  const rep4 = await iterate({ _: [candScene], input: candScene, ref: path.join(dir, "scale.png"), propose: "palette", rounds: 4, "allow-scaled": true, outdir: path.join(dir, "out-palette") });
+  assert.ok(rep4.rounds.length > 0, "palette proposals are produced for a wrongly filled shape");
+  assert.equal(rep4.rounds[0].edit.source, "palette");
+  assert.equal(rep4.rounds[0].decision, "accept", rep4.rounds[0].reason);
+  assert.ok(rep4.final.metrics.meanAbs < rep4.baseline.metrics.meanAbs);
+  const hex = /"fill": "(#[0-9a-f]{6})"/i.exec(fs.readFileSync(rep4.final.source, "utf8"))[1];
+  const near = (a, b) => [0, 2, 4].every(o => Math.abs(parseInt(a.slice(o + 1, o + 3), 16) - parseInt(b.slice(o + 1, o + 3), 16)) <= 16);
+  assert.ok(near(hex, "#cfe3ff"), `sampled fill ${hex} lands on the reference tone`);
+
+  // content registration: an original with its own white margin must be compared content to content
+  const padded = path.join(dir, "ref-padded.png");
+  const padRun = spawnSync(which("ffmpeg"), ["-y", "-v", "error", "-i", ref, "-vf", "pad=iw+80:ih+80:40:40:color=white", "-frames:v", "1", padded], { encoding: "utf8" });
+  assert.equal(padRun.status, 0, "ffmpeg pad for the margin case");
+  const registered = await reviewImages({ ref: padded, cand: path.join(dir, "ref.png") });
+  assert.ok(registered.candidateFit?.ink, "a margined original is registered on its ink extent");
+  assert.ok(registered.meanAbs < 2, `registered comparison ignores the margin, got ${registered.meanAbs}`);
+  const stretched = await reviewImages({ ref: padded, cand: path.join(dir, "ref.png"), "no-ink-fit": true });
+  assert.ok(stretched.meanAbs > registered.meanAbs + 2, `without content registration the same pair looks worse (${stretched.meanAbs} vs ${registered.meanAbs})`);
+  assert.ok(stretched.inkIoU < registered.inkIoU - 0.3, "frame-only registration destroys ink overlap on a margined original");
+
+  // density: --scale renders the same vector content at a higher pixel ratio
+  const hi = await compileFigure({ _: [path.join(dir, "clean.sema")], o: path.join(dir, "hi.svg"), png: path.join(dir, "hi.png"), scale: 2 });
+  assert.equal(hi.ok, true, hi.errors.join("; "));
+  const lo = await compileFigure({ _: [path.join(dir, "clean.sema")], o: path.join(dir, "lo.svg"), png: path.join(dir, "lo.png") });
+  assert.ok(hi.pngSize.w >= lo.pngSize.w * 2 - 2, `--scale 2 doubles the raster (${hi.pngSize.w} vs ${lo.pngSize.w})`);
+
+  // round budget stops the loop and reports what is left
+  const rep3 = await iterate({ _: [path.join(dir, "cand.sema")], input: path.join(dir, "cand.sema"), ref, edits, rounds: 1, outdir: path.join(dir, "out-budget") });
+  assert.equal(rep3.stoppedBy, "round-budget");
+  assert.equal(rep3.rounds.length, 1);
+
+  // the input file is untouched unless --write is passed
+  assert.equal(fs.readFileSync(path.join(dir, "cand.sema"), "utf8"), degraded);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+console.log("iterate loop OK: gate, rollback, alignment proposals, budgets");

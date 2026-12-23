@@ -15,6 +15,16 @@ assert.throws(()=>compileScene(S([{type:'rect',style:{fill:'x" onclick="evil'}}]
 assert.throws(()=>compileScene(S([{type:'image',href:'data:image/png;base64,AAAA'}]),{vectorOnly:true}),/forbidden/);
 assert.throws(()=>compileScene({...S([{type:'instance',component:'foo'}]),components:{foo:{children:[{type:'instance',component:'foo'}]}}}),/Recursive/);
 assert.ok(compileScene(S([{type:'text',text:'<x>&'}])).svg.includes('&lt;x&gt;&amp;'));
+// A family name Office writes without spaces must still name a real font, and every stack ends in
+// a generic class so a missing face cannot silently fall back to a different width.
+{
+  const spaced = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'Title',style:{fontFamily:'LiberationSerif',fontSize:18}}]}).svg;
+  assert.ok(spaced.includes('font-family="Liberation Serif, serif"'), spaced.match(/font-family="[^"]*"/)?.[0]);
+  const named = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'Title',style:{fontFamily:'Calibri Light',fontSize:18}}]}).svg;
+  assert.ok(named.includes('font-family="Calibri Light, sans-serif"'), named.match(/font-family="[^"]*"/)?.[0]);
+  const cjk = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'标题',style:{fontFamily:'SimSun',fontSize:18}}]}).svg;
+  assert.ok(cjk.includes('font-family="SimSun, sans-serif"'), cjk.match(/font-family="[^"]*"/)?.[0]);
+}
 const unknown=A.compile('canvas w=100 h=100\nnot_a_shape x=1');assert.ok(unknown.errors.some(e=>e.includes('unknown primitive')));
 const anchor=A.compile('canvas w=300 h=100\nrect id=d x=c.r+1 y=0 w=10 h=10\nrect id=c x=b.r+1 y=0 w=10 h=10\nrect id=b x=a.r+1 y=0 w=10 h=10\nrect id=a x=10 y=0 w=10 h=10');assert.equal(Number(anchor.doc.byId.get('d').attrs.x),43);
 assert.ok(A.compile('rect id=a x=b.r y=0 w=10 h=10\nrect id=b x=a.r y=0 w=10 h=10').errors.some(e=>e.includes('cyclic')));

@@ -1,0 +1,392 @@
+{
+ "kind": "semagram-benchmark-ab/1",
+ "question": "Does engine B restore the original better than engine A on benchmark candidates?",
+ "material": "benchmark/candidates/<id>.scene.json rendered by each engine, compared to benchmark/originals/<id>.* (gallery originals, fetched locally).",
+ "summary": {
+  "engineA": "../../../work/wt_prev",
+  "engineB": "",
+  "cases": 20,
+  "measured": 19,
+  "skipped": 1,
+  "meanAbs": {
+   "A": 14.79,
+   "B": 14.79
+  },
+  "gatePass": {
+   "A": 12,
+   "B": 12
+  },
+  "improved": 0,
+  "regressed": 0,
+  "byteIdenticalSvg": 19
+ },
+ "cases": [
+  {
+   "id": "A01",
+   "original": "benchmark\\originals\\A01.jpg",
+   "A": {
+    "meanAbs": 21.91,
+    "inkIoU": 0.802,
+    "gate": false
+   },
+   "B": {
+    "meanAbs": 21.91,
+    "inkIoU": 0.802,
+    "gate": false
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "A03",
+   "original": "benchmark\\originals\\A03.jpg",
+   "A": {
+    "meanAbs": 38.23,
+    "inkIoU": 0.382,
+    "gate": false
+   },
+   "B": {
+    "meanAbs": 38.23,
+    "inkIoU": 0.382,
+    "gate": false
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "C01",
+   "original": "benchmark\\originals\\C01.jpg",
+   "A": {
+    "meanAbs": 24.28,
+    "inkIoU": 0.327,
+    "gate": false
+   },
+   "B": {
+    "meanAbs": 24.28,
+    "inkIoU": 0.327,
+    "gate": false
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "F01",
+   "original": "benchmark\\originals\\F01.jpg",
+   "A": {
+    "meanAbs": 33.3,
+    "inkIoU": 0.153,
+    "gate": false
+   },
+   "B": {
+    "meanAbs": 33.3,
+    "inkIoU": 0.153,
+    "gate": false
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD02",
+   "original": "benchmark\\originals\\HD02.jpg",
+   "A": {
+    "meanAbs": 9.57,
+    "inkIoU": 0.799,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 9.57,
+    "inkIoU": 0.799,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD05",
+   "original": "benchmark\\originals\\HD05.jpg",
+   "A": {
+    "meanAbs": 5.64,
+    "inkIoU": 0.847,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 5.64,
+    "inkIoU": 0.847,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD08",
+   "original": "benchmark\\originals\\HD08.jpg",
+   "A": {
+    "meanAbs": 14.69,
+    "inkIoU": 0.56,
+    "gate": false
+   },
+   "B": {
+    "meanAbs": 14.69,
+    "inkIoU": 0.56,
+    "gate": false
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD12",
+   "original": "benchmark\\originals\\HD12.jpg",
+   "A": {
+    "meanAbs": 4.52,
+    "inkIoU": 0.934,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 4.52,
+    "inkIoU": 0.934,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD13",
+   "original": "benchmark\\originals\\HD13.jpg",
+   "A": {
+    "meanAbs": 3.14,
+    "inkIoU": 0.749,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 3.14,
+    "inkIoU": 0.749,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD15",
+   "original": "benchmark\\originals\\HD15.jpg",
+   "A": {
+    "meanAbs": 3.9,
+    "inkIoU": 0.897,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 3.9,
+    "inkIoU": 0.897,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD16",
+   "original": "benchmark\\originals\\HD16.jpg",
+   "A": {
+    "meanAbs": 4.5,
+    "inkIoU": 0.917,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 4.5,
+    "inkIoU": 0.917,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD17",
+   "original": "benchmark\\originals\\HD17.jpg",
+   "A": {
+    "meanAbs": 10.45,
+    "inkIoU": 0.729,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 10.45,
+    "inkIoU": 0.729,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD24",
+   "original": "benchmark\\originals\\HD24.jpg",
+   "A": {
+    "meanAbs": 10.98,
+    "inkIoU": 0.682,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 10.98,
+    "inkIoU": 0.682,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD27",
+   "original": "benchmark\\originals\\HD27.jpg",
+   "A": {
+    "meanAbs": 10.85,
+    "inkIoU": 0.704,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 10.85,
+    "inkIoU": 0.704,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "HD28",
+   "original": "benchmark\\originals\\HD28.jpg",
+   "A": {
+    "meanAbs": 6.15,
+    "inkIoU": 0.733,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 6.15,
+    "inkIoU": 0.733,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "P01",
+   "original": "benchmark\\originals\\P01.jpg",
+   "A": {
+    "meanAbs": 7.68,
+    "inkIoU": 0.855,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 7.68,
+    "inkIoU": 0.855,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "P02",
+   "original": "benchmark\\originals\\P02.jpg",
+   "A": {
+    "meanAbs": 6.33,
+    "inkIoU": 0.879,
+    "gate": true
+   },
+   "B": {
+    "meanAbs": 6.33,
+    "inkIoU": 0.879,
+    "gate": true
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "S01",
+   "original": "benchmark\\originals\\S01.jpg",
+   "A": {
+    "meanAbs": 39.1,
+    "inkIoU": 0.42,
+    "gate": false
+   },
+   "B": {
+    "meanAbs": 39.1,
+    "inkIoU": 0.42,
+    "gate": false
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  },
+  {
+   "id": "T01",
+   "original": null,
+   "skipped": "no original"
+  },
+  {
+   "id": "T03",
+   "original": "benchmark\\originals\\T03.jpg",
+   "A": {
+    "meanAbs": 25.75,
+    "inkIoU": 0.291,
+    "gate": false
+   },
+   "B": {
+    "meanAbs": 25.75,
+    "inkIoU": 0.291,
+    "gate": false
+   },
+   "delta": {
+    "meanAbs": 0,
+    "inkIoU": 0
+   },
+   "identicalSvg": true
+  }
+ ],
+ "artifacts": "C:\\Users\\Administrator\\.capy\\work\\ab_prev_now"
+}
