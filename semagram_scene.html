@@ -444,15 +444,21 @@ function fontStack(raw) {
   const name = String(raw ?? '').trim();
   if (!name) return 'Arial, SimSun, 宋体, sans-serif';
   const key = name.replace(/\s+/g, '').toLowerCase();
-  const spaced = FAMILY_ALIASES.get(key)
-    || (/^[^\s]+$/.test(name) ? name.replace(/([a-z])([A-Z])/g, '$1 $2') : name);
-  // Only trust the camel-case split when it names a real family; "SimSun" must stay "SimSun".
-  const joined = /Serif|Sans|Mono|Roman|Narrow|Light/.test(spaced) ? spaced : name;
+  const aliased = FAMILY_ALIASES.get(key);
+  // An explicit alias is already a family the substitute table knows ("Calisto" -> "Calisto MT"),
+  // so it is final. Only the speculative camel-case split needs the keyword filter, which keeps
+  // "SimSun" from becoming "Sim Sun".
+  const spaced = aliased || (/^[^\s]+$/.test(name) ? name.replace(/([a-z])([A-Z])/g, '$1 $2') : name);
+  const joined = aliased || /Serif|Sans|Mono|Roman|Narrow|Light/.test(spaced) ? spaced : name;
   const family = classify(joined);
   if (/,\s*[a-z-]+$/i.test(family)) return family;
-  const generic = /serif/i.test(family) && !/sans/i.test(family) ? 'serif'
-    : /mono|courier/i.test(family) ? 'monospace' : 'sans-serif';
   const substitutes = METRIC_SUBSTITUTES.get(family.toLowerCase()) || [];
+  // The generic tail follows the whole chain: a serif family whose substitutes are serif must not
+  // end in sans-serif just because its own name does not say so.
+  const chain = [family, ...substitutes].join(" ");
+  const generic = /mono|courier|consol/i.test(chain) ? 'monospace'
+    : /serif|roman|cambria|palatino|calisto|caladea|georgia|times/i.test(chain) && !/sans/i.test(family) ? 'serif'
+    : 'sans-serif';
   return [family, ...substitutes, generic].join(', ');
 }
 const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udfff]/gu, '\ufffd').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));

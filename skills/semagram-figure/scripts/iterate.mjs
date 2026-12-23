@@ -113,7 +113,7 @@ export function applyEdit(source, edit, scene) {
 
 // Rebase relative asset references (src="assets/x.png") from the input's directory to the output's.
 function rebaseAssets(text, fromDir, toDir) {
-  return text.replace(/(src=")([^"]+)(")/g, (whole, head, ref, tail) => {
+  return text.replace(/([\s"]src=")([^"]+)(")/g, (whole, head, ref, tail) => {
     if (/^[a-z]+:/i.test(ref) || path.isAbsolute(ref)) return whole;
     const abs = path.resolve(fromDir, ref);
     const rel = path.relative(toDir, abs).split(path.sep).join("/");
