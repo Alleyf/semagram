@@ -35,6 +35,22 @@ try {
   assert.ok(label.component.bounds.h >= 16, "the box is an em tall, not a fraction of it");
   assert.match(label.component.source, / x=0 y=16 size=16 /, "the baseline sits one em below the component origin");
 
+  // An image atom must travel with its component: a relative reference resolves beside the source
+  // figure, but the registry file is compiled from elsewhere, so the bytes are embedded instead.
+  const assetDir = path.join(dir, "assets");
+  fs.mkdirSync(assetDir, { recursive: true });
+  const png = path.join(assetDir, "dot.png");
+  fs.writeFileSync(png, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+  const withImage = path.join(dir, "image.sema");
+  fs.writeFileSync(withImage, "canvas w=200 h=120" + String.fromCharCode(10) + "asset name=dot x=20 y=20 w=40 h=40 src=\"assets/dot.png\"" + String.fromCharCode(10), "utf8");
+  const imageComponent = extract({ _: ["extract", withImage], name: "dot", select: "bbox=10,10,80,80", dir: path.join(dir, "registry") });
+  assert.match(imageComponent.component.source, /src="data:image\/png;base64,/, "the image is embedded, not referenced");
+  const compileAgain = extract({ _: ["extract", withImage], name: "dot2", select: "bbox=10,10,80,80", dir: path.join(dir, "registry2") });
+  assert.ok(compileAgain.component.source.includes("base64"), "a second registry path gets the same bytes");
+  const missing = path.join(dir, "missing.sema");
+  fs.writeFileSync(missing, "canvas w=200 h=120" + String.fromCharCode(10) + "asset name=ghost x=20 y=20 w=40 h=40 src=\"assets/ghost.png\"" + String.fromCharCode(10), "utf8");
+  assert.throws(() => extract({ _: ["extract", missing], name: "ghost", select: "bbox=10,10,80,80", dir }), /missing asset/);
+
   // 2) every instance compiles, renders and exports; edge cases are reported, not hidden
   const report = testComponent(component);
   assert.equal(report.pass, true, JSON.stringify(report.cases.filter(c => !c.pass)));

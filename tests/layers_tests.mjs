@@ -30,6 +30,34 @@ try {
   assert.equal(groupedAudit.report.layers.grid, 8, "grid cells are counted as one grouped structure");
   assert.equal(groupedAudit.report.layers.text, 1);
 
+  // A Scene is JSON, not DSL: reading its bytes as sema produced one opaque atom per line and
+  // reported zero text, so a scene with real text now has to show it.
+  const scene = write("scene.json", JSON.stringify({
+    version: 1,
+    canvas: { width: 240, height: 140 },
+    nodes: [
+      { type: "group", id: "panel", x: 10, y: 10, width: 200, height: 80, children: [
+        { type: "rect", id: "bg", width: 200, height: 80, style: { fill: "#eef2ff", stroke: "#334155", strokeWidth: 1 } },
+        { type: "text", id: "caption", x: 12, y: 40, width: 120, height: 16, text: "Scene caption", style: { fontSize: 14, fill: "#0f172a" } },
+      ] },
+    ],
+  }, null, 1));
+  const sceneAudit = audit(scene);
+  assert.equal(sceneAudit.status, 0, JSON.stringify(sceneAudit.report.checks));
+  assert.equal(sceneAudit.report.kind, "scene");
+  assert.equal(sceneAudit.report.layers.text, 1, "a scene's text node is audited as text");
+  assert.equal(sceneAudit.report.total, 2, "group containers are not counted as atoms");
+
+  // An unusable scene fails the audit instead of returning a clean report over nothing.
+  const broken = write("broken.json", JSON.stringify({
+    version: 1,
+    canvas: { width: 200, height: 100 },
+    nodes: [{ type: "math", id: "f", x: 10, y: 40, expression: "x^2", fontSize: 16, outline: { expression: "x^2", fontSize: 12, d: "M0 0L1 1", advance: 10, ascent: 8, descent: 2 } }],
+  }));
+  const brokenRun = spawnSync(process.execPath, [bin, broken], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(brokenRun.status, 1, "a scene that cannot compile fails the audit");
+  assert.match(String(brokenRun.stderr), /does not compile|formula outline/i);
+
   // A named atom painted over cannot be lost silently; the declaration makes it a known choice.
   const hidden = write("hidden.sema", 'canvas w=200 h=100\nrect id=under x=10 y=10 w=60 h=30 fill=#bbf7d0\nrect x=8 y=8 w=70 h=40 fill=#ffffff\n');
   const hiddenAudit = audit(hidden);

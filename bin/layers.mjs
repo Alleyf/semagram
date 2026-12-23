@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "./semagram.mjs";
+import { compileScene } from "../src/core/scene.mjs";
 import { itemBox } from "./compose.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -70,11 +71,73 @@ function classify(items) {
   return { layers, repeats };
 }
 
+// A Scene is a JSON tree, not DSL text: compiling its bytes as sema yields one opaque atom per
+// line, so the audit reported thousands of generic nodes and no text at all. Scene nodes are read
+// through the Scene compiler instead, and an export the compiler rejects fails the audit.
+function sceneAtoms(scene) {
+  const { diagnostics } = compileScene(scene, {});
+  const errors = diagnostics.filter(d => d.severity === "error");
+  if (errors.length) throw Error(`scene does not compile: ${errors[0].code}${errors[0].id ? " " + errors[0].id : ""} — ${errors[0].message}`);
+  const atoms = [];
+  const pathBox = d => {
+    if (/[a-z]/.test(String(d).replace(/e[-+]/g, ""))) return null;
+    const n = String(d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+    if (n.length < 4) return null;
+    const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const mul = (m, n) => [
+    m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1],
+    m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5],
+  ];
+  const walk = (node, group, prefix, matrix = [1, 0, 0, 1, 0, 0]) => {
+    const id = node.id ? prefix + node.id : prefix.replace(/_$/, "");
+    const style = node.style || {};
+    const local = mul(matrix, mul([1, 0, 0, 1, Number(node.x) || 0, Number(node.y) || 0], node.transform || [1, 0, 0, 1, 0, 0]));
+    if (node.type === "group") {
+      const nested = node.id ? id : group;
+      for (const child of node.children || []) walk(child, nested, node.id ? "" : prefix, local);
+      return;
+    }
+    const attrs = {
+      ...(node.x !== undefined ? { x: node.x } : {}),
+      ...(node.y !== undefined ? { y: node.y } : {}),
+      ...(node.width !== undefined ? { w: node.width } : {}),
+      ...(node.height !== undefined ? { h: node.height } : {}),
+      ...(style.fill !== undefined ? { fill: style.fill } : {}),
+      ...(style.stroke !== undefined ? { stroke: style.stroke } : {}),
+      ...(style.strokeWidth !== undefined ? { sw: style.strokeWidth } : {}),
+      ...(style.radius !== undefined ? { rx: style.radius } : {}),
+      ...(node.text !== undefined ? { text: node.text } : {}),
+      ...(node.href !== undefined ? { src: node.href } : node.src !== undefined ? { src: node.src } : {}),
+      ...(group ? { pptx_group: group } : {}),
+    };
+    // A path carries its extent in its geometry; an absolute path gives that extent directly.
+    if (node.d !== undefined && attrs.w === undefined) {
+      const b = pathBox(node.d);
+      if (b) Object.assign(attrs, { x: b[0] + (Number(node.x) || 0), y: b[1] + (Number(node.y) || 0), w: b[2] - b[0], h: b[3] - b[1] });
+    }
+    const type = node.type === "image" ? "asset" : node.type;
+    // A nested atom is drawn under its groups' offsets, so its box is mapped into the canvas frame
+    // before occlusion is judged; a box left in local space would look covered by its own sibling.
+    const localBox = itemBox({ type, attrs });
+    if (localBox && (local[0] !== 1 || local[1] !== 0 || local[2] !== 0 || local[3] !== 1 || local[4] !== 0 || local[5] !== 0)) {
+      const corners = [[localBox[0], localBox[1]], [localBox[2], localBox[1]], [localBox[0], localBox[3]], [localBox[2], localBox[3]]]
+        .map(([x, y]) => [local[0] * x + local[2] * y + local[4], local[1] * x + local[3] * y + local[5]]);
+      const xs = corners.map(c => c[0]), ys = corners.map(c => c[1]);
+      Object.assign(attrs, { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) });
+    }
+    atoms.push({ type, id: id || null, attrs });
+  };
+  for (const node of scene.nodes || []) walk(node, null, "");
+  return atoms;
+}
+
 function auditFigure(input) {
   const engine = loadEngine();
   const isScene = /\.json$/i.test(input);
-  const doc = engine.compile(fs.readFileSync(input, "utf8")).doc;
-  const items = doc.items;
+  const items = isScene ? sceneAtoms(JSON.parse(fs.readFileSync(input, "utf8"))) : engine.compile(fs.readFileSync(input, "utf8")).doc.items;
   const { layers, repeats } = classify(items);
   const boxes = new Map(items.map(it => [it, itemBox(it)]));
 
@@ -155,19 +218,24 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   };
   try {
     if (opts.all) {
-      const rows = allExamples().map(auditFigure);
+      // One unusable example must not abort the sweep: it is reported as its own failure, which is
+      // what a figure that cannot compile deserves.
+      const rows = allExamples().map(file => {
+        try { return auditFigure(file); }
+        catch (e) { return { input: path.relative(root, file).split(String.fromCharCode(92)).join("/"), error: e.message, pass: false, checks: {}, layers: {}, ungroupedRepeats: [], occluded: [] }; }
+      });
       const report = {
         scope: "Edit-action layering over every example: native content, grouped repeats, declared occlusion, independent bitmaps.",
         examples: rows.length,
         pass: rows.filter(r => r.pass).length,
-        failures: rows.filter(r => !r.pass).map(r => ({ input: r.input, checks: r.checks, ungroupedRepeats: r.ungroupedRepeats, occluded: r.occluded.filter(c => !c.declared) })),
+        failures: rows.filter(r => !r.pass).map(r => ({ input: r.input, ...(r.error ? { error: r.error } : {}), checks: r.checks, ungroupedRepeats: r.ungroupedRepeats, occluded: r.occluded.filter(c => !c.declared) })),
         cases: rows,
       };
       const file = write(report);
       if (opts.json) console.log(JSON.stringify(report));
       else {
         console.log(`LAYERS ${report.pass}/${report.examples} pass  ${file ? "report: " + path.relative(root, file) : ""}`);
-        for (const r of rows) console.log(`  ${r.pass ? " ok " : "FAIL"} ${r.input}  native=${r.layers.text + r.layers.math + r.layers.nodes + r.layers.edges} grid=${r.layers.grid} photo=${r.layers.photo} overlay=${r.layers.overlay}${r.pass ? "" : "  " + JSON.stringify(r.checks)}`);
+        for (const r of rows) console.log(`  ${r.pass ? " ok " : "FAIL"} ${r.input}${r.error ? "  " + r.error : `  native=${r.layers.text + r.layers.math + r.layers.nodes + r.layers.edges} grid=${r.layers.grid} photo=${r.layers.photo} overlay=${r.layers.overlay}${r.pass ? "" : "  " + JSON.stringify(r.checks)}`}`);
       }
       if (rows.some(r => !r.pass)) process.exitCode = 1;
     } else {

@@ -1,7 +1,7 @@
 {
  "scope": "Edit-action layering over every example: native content, grouped repeats, declared occlusion, independent bitmaps.",
- "examples": 47,
- "pass": 47,
+ "examples": 48,
+ "pass": 48,
  "failures": [],
  "cases": [
   {
@@ -277,6 +277,66 @@
     }
    ],
    "occlusionAdvisories": 2,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/event_extraction_arch.sema",
+   "kind": "semagram",
+   "total": 488,
+   "layers": {
+    "text": 56,
+    "math": 49,
+    "nodes": 379,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 4
+   },
+   "groups": {},
+   "repeats": [
+    {
+     "shape": "20x68",
+     "atoms": 6,
+     "grouped": false
+    },
+    {
+     "shape": "20x68",
+     "atoms": 6,
+     "grouped": false
+    },
+    {
+     "shape": "20x68",
+     "atoms": 6,
+     "grouped": false
+    },
+    {
+     "shape": "84x18",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "66x23",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "29x41",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
    "checks": {
     "nativeContent": true,
     "groupedRepeats": true,
@@ -717,11 +777,11 @@
   {
    "input": "examples/math.prepared.scene.json",
    "kind": "scene",
-   "total": 56,
+   "total": 4,
    "layers": {
-    "text": 0,
-    "math": 0,
-    "nodes": 56,
+    "text": 1,
+    "math": 3,
+    "nodes": 0,
     "edges": 0,
     "grid": 0,
     "photo": 0,
@@ -746,11 +806,11 @@
   {
    "input": "examples/math.scene.json",
    "kind": "scene",
-   "total": 1,
+   "total": 4,
    "layers": {
-    "text": 0,
-    "math": 0,
-    "nodes": 1,
+    "text": 1,
+    "math": 3,
+    "nodes": 0,
     "edges": 0,
     "grid": 0,
     "photo": 0,
@@ -931,11 +991,11 @@
   {
    "input": "examples/relation_induction.scene.json",
    "kind": "scene",
-   "total": 345,
+   "total": 19,
    "layers": {
-    "text": 0,
+    "text": 13,
     "math": 0,
-    "nodes": 345,
+    "nodes": 6,
     "edges": 0,
     "grid": 0,
     "photo": 0,
@@ -943,7 +1003,14 @@
     "overlay": 0,
     "guide": 0
    },
-   "groups": {},
+   "groups": {
+    "m_query": 3,
+    "m_history": 3,
+    "m_encoder": 3,
+    "m_evidence": 3,
+    "m_match": 3,
+    "m_ranking": 3
+   },
    "repeats": [],
    "ungroupedRepeats": [],
    "occluded": [],
@@ -960,20 +1027,36 @@
   {
    "input": "examples/scene_research_method.scene.json",
    "kind": "scene",
-   "total": 484,
+   "total": 38,
    "layers": {
-    "text": 0,
+    "text": 15,
     "math": 0,
-    "nodes": 484,
+    "nodes": 16,
     "edges": 0,
-    "grid": 0,
+    "grid": 7,
     "photo": 0,
     "illustration": 0,
     "overlay": 0,
     "guide": 0
    },
-   "groups": {},
-   "repeats": [],
+   "groups": {
+    "events": 5,
+    "semantic": 5,
+    "fusion": 5,
+    "ranking": 5,
+    "input": 3,
+    "query": 3,
+    "model": 3,
+    "history": 3,
+    "output": 3
+   },
+   "repeats": [
+    {
+     "shape": "25x30",
+     "atoms": 7,
+     "grouped": true
+    }
+   ],
    "ungroupedRepeats": [],
    "occluded": [],
    "occlusionAdvisories": 0,
@@ -1888,11 +1971,11 @@
   {
    "input": "examples/zrllm_reference_reconstruction.scene.json",
    "kind": "scene",
-   "total": 1836,
+   "total": 180,
    "layers": {
-    "text": 0,
+    "text": 76,
     "math": 0,
-    "nodes": 1836,
+    "nodes": 104,
     "edges": 0,
     "grid": 0,
     "photo": 0,
@@ -1900,8 +1983,38 @@
     "overlay": 0,
     "guide": 0
    },
-   "groups": {},
-   "repeats": [],
+   "groups": {
+    "aggregator": 2,
+    "history_gru_early": 2,
+    "history_gru_late": 2,
+    "prediction": 2,
+    "history_gru": 2,
+    "rhl_score": 2,
+    "gpt": 2,
+    "t5": 2,
+    "forecast": 2,
+    "mse": 2,
+    "bce": 2,
+    "loss": 2,
+    "query_gpt": 2,
+    "query_t5": 2,
+    "query_pred": 2,
+    "query_gru": 2,
+    "query_score": 2,
+    "query_forecast": 2
+   },
+   "repeats": [
+    {
+     "shape": "10x10",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "7x7",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
    "ungroupedRepeats": [],
    "occluded": [],
    "occlusionAdvisories": 0,
@@ -1917,11 +2030,11 @@
   {
    "input": "examples/zrllm_refined.scene.json",
    "kind": "scene",
-   "total": 2004,
+   "total": 180,
    "layers": {
-    "text": 0,
-    "math": 0,
-    "nodes": 2004,
+    "text": 48,
+    "math": 28,
+    "nodes": 104,
     "edges": 0,
     "grid": 0,
     "photo": 0,
@@ -1929,8 +2042,38 @@
     "overlay": 0,
     "guide": 0
    },
-   "groups": {},
-   "repeats": [],
+   "groups": {
+    "aggregator": 2,
+    "history_gru_early": 2,
+    "history_gru_late": 2,
+    "prediction": 2,
+    "history_gru": 2,
+    "rhl_score": 2,
+    "gpt": 2,
+    "t5": 2,
+    "forecast": 2,
+    "mse": 2,
+    "bce": 2,
+    "loss": 2,
+    "query_gpt": 2,
+    "query_t5": 2,
+    "query_pred": 2,
+    "query_gru": 2,
+    "query_score": 2,
+    "query_forecast": 2
+   },
+   "repeats": [
+    {
+     "shape": "10x10",
+     "atoms": 4,
+     "grouped": false
+    },
+    {
+     "shape": "7x7",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
    "ungroupedRepeats": [],
    "occluded": [],
    "occlusionAdvisories": 0,
