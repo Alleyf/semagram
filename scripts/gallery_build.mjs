@@ -46,7 +46,7 @@ function sceneBox(svgPath) {
   const w = /width="([\d.]+)/.exec(head);
   const h = /height="([\d.]+)/.exec(head);
   if (vb) {
-    const [, , , vw, vh] = vb[1].trim().split(/\s+/).map(Number);
+    const [, , vw, vh] = vb[1].trim().split(/\s+/).map(Number);
     return [vw, vh];
   }
   if (w && h) return [Number(w[1]), Number(h[1])];
@@ -199,7 +199,7 @@ function indexPage() {
     const badge = c.built ? (c.gate ? `<b class="pass">✅ 像素门禁通过</b>` : `<b class="fail">△ 未达像素门禁</b>`) : `<b class="muted">候选图待构建</b>`;
     const metrics = c.metrics ? `<div class="metrics">SSIM ${c.metrics.ssim.toFixed(3)} · IoU ${c.metrics.foreground_iou.toFixed(3)} · MAE ${c.metrics.mae.toFixed(3)}</div>` : "";
     const images = c.built
-      ? `<div class="pair"><a href="${c.reference || "#"}"><img src="${c.reference || ""}" alt="${c.id} 参考图"></a><a href="${c.built.replica.svg}"><img src="../${c.built.replica.thumb}" alt="${c.id} 复刻"></a></div>`
+      ? `<div class="pair"><a href="${c.reference || "#"}"><img src="${c.reference || ""}" alt="${c.id} 参考图"></a><a href="../${c.built.replica.svg}"><img src="../${c.built.replica.thumb}" alt="${c.id} 复刻"></a></div>`
       : c.reference
         ? `<a href="${c.reference}"><img class="single" src="${c.reference}" alt="${c.id} 参考图（候选图待构建）"></a>`
         : `<div class="pending">参考图缺失</div>`;
