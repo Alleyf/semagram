@@ -48,6 +48,39 @@ try {
   assert.equal(sceneAudit.report.layers.text, 1, "a scene's text node is audited as text");
   assert.equal(sceneAudit.report.total, 2, "group containers are not counted as atoms");
 
+  // A formula's footprint comes from its outline; without it a prepared math node measures 1x1 and
+  // every occlusion or repeat decision about it is made on nothing.
+  const formula = write("formula.json", JSON.stringify({
+    version: 1, canvas: { width: 240, height: 120 },
+    nodes: [
+      { type: "math", id: "score", x: 20, y: 60, expression: "s=\langle z_h,z_o\rangle", fontSize: 24,
+        style: { fill: "#172033" },
+        outline: { expression: "s=\langle z_h,z_o\rangle", fontSize: 24, d: "M0 0L10 0L10 10Z", advance: 120, ascent: 18, descent: 6 } },
+      { type: "rect", id: "corner", x: 130, y: 58, width: 10, height: 10, style: { fill: "#ffffff" } },
+    ],
+  }));
+  const formulaAudit = audit(formula);
+  assert.equal(formulaAudit.status, 0, JSON.stringify(formulaAudit.report.checks));
+  assert.equal(formulaAudit.report.layers.math, 1);
+  // A 10x10 square at the formula's tail covers a 1x1 footprint completely; against the outline's
+  // 120x24 box it covers a sliver, so nothing is reported.
+  assert.equal(formulaAudit.report.occluded.length, 0, JSON.stringify(formulaAudit.report.occluded));
+
+  // An arc bulges off its chord: an endpoint-only extent reports a zero-height box.
+  const arc = write("arc.json", JSON.stringify({
+    version: 1, canvas: { width: 240, height: 120 },
+    nodes: [
+      { type: "rect", id: "tick", x: 26, y: 62, width: 4, height: 4, style: { fill: "#bbf7d0" } },
+      { type: "path", id: "semi", x: 20, y: 60, d: "M0 0 A10 10 0 0 1 20 0", style: { fill: "#ffffff", stroke: "#334155", strokeWidth: 1 } },
+    ],
+  }));
+  const arcAudit = audit(arc);
+  // The filled semicircle really does cover the tick; with an endpoint-only extent its box had zero
+  // area and the cover went unseen, so the audit passed a figure with hidden content.
+  assert.equal(arcAudit.report.occluded.length, 1, "the arc's bulge covers the tick: " + JSON.stringify(arcAudit.report.occluded));
+  assert.equal(arcAudit.report.occluded[0].atom.id, "tick");
+  assert.equal(arcAudit.status, 1, "hidden content fails the gate");
+
   // A relative path carries displacements, so its box has to be walked: read naively it measures
   // 1x1 and nine unrelated ticks all look like one repeated shape.
   const relPaths = write("relative.json", JSON.stringify({

@@ -98,10 +98,43 @@ const pathExtent = d => {
     else if (upper === "V") { cy = rel ? cy + a[0] : a[0]; mark(cx, cy); }
     else if (upper === "C") { for (const ix of [0, 2, 4]) mark(...pt(ix)); [cx, cy] = pt(4); }
     else if (upper === "S" || upper === "Q") { for (const ix of [0, 2]) mark(...pt(ix)); [cx, cy] = pt(2); }
-    else if (upper === "A") { [cx, cy] = pt(5); mark(cx, cy); }
+    else if (upper === "A") {
+      // The arc bulges off its chord, so the chord's own corners bound nothing: expand by the
+      // larger radius around the segment before the endpoint is marked.
+      const rx = Math.abs(a[0]), ry = Math.abs(a[1]);
+      mark(cx - rx, cy - ry); mark(cx + rx, cy + ry);
+      mark(a[5] - rx, a[6] - ry); mark(a[5] + rx, a[6] + ry);
+      [cx, cy] = pt(5);
+      mark(cx, cy);
+    }
     else return null;
   }
   return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : null;
+};
+// Final point of a path in its own frame, walking relative commands like pathExtent does.
+const pathTip = d => {
+  const tokens = String(d).match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
+  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+  let i = 0, cmd = null, cx = 0, cy = 0, sx = 0, sy = 0;
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (cmd === null) return null;
+    if (cmd === "Z" || cmd === "z") { cx = sx; cy = sy; cmd = null; continue; }
+    const upper = cmd.toUpperCase(), rel = cmd !== upper, k = arity[upper];
+    if (k === undefined || i + k > tokens.length) return null;
+    const a = tokens.slice(i, i + k).map(Number);
+    i += k;
+    if (upper === "H") cx = rel ? cx + a[0] : a[0];
+    else if (upper === "V") cy = rel ? cy + a[0] : a[0];
+    else if (upper === "A") { cx = rel ? cx + a[5] : a[5]; cy = rel ? cy + a[6] : a[6]; }
+    else {
+      const last = k - 2;
+      cx = rel ? cx + a[last] : a[last];
+      cy = rel ? cy + a[last + 1] : a[last + 1];
+      if (upper === "M") { sx = cx; sy = cy; cmd = rel ? "l" : "L"; }
+    }
+  }
+  return [cx, cy];
 };
 // A Scene is a JSON tree, not DSL text: compiling its bytes as sema yielded one opaque atom per
 // line, so the audit reported thousands of generic nodes and no text at all. The compiler is asked
@@ -114,8 +147,8 @@ function sceneAtoms(scene) {
   // Bounds of one atom in its own frame, before the renderer's matrix: text is measured from its
   // effective style and a formula from its outline, so neither is judged by a default 12px label.
   const localBox = a => {
-    if (a.type === "math" && a.style?.outline) {
-      const o = a.style.outline, align = a.style.align || "start";
+    if (a.type === "math" && a.outline) {
+      const o = a.outline, align = a.style?.align || "start";
       const dx = align === "middle" ? -o.advance / 2 : align === "end" ? -o.advance : 0;
       return [dx, -o.ascent, o.advance, o.ascent + o.descent];
     }
@@ -168,10 +201,11 @@ function sceneAtoms(scene) {
   };
   for (const a of atoms) {
     if (a.geometry?.x2 !== undefined) addTip(a, Number(a.geometry.x2), Number(a.geometry.y2));
-    // An edge is often a path: its final point is where the arrowhead sits.
-    else if (a.geometry?.d !== undefined && !/[a-z]/.test(String(a.geometry.d).replace(/e[-+]/g, ""))) {
-      const n = String(a.geometry.d).match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
-      if (n.length >= 4) addTip(a, n[n.length - 2], n[n.length - 1]);
+    // An edge is often a path: its final point is where the arrowhead sits, and a relative path
+    // ends somewhere its last two numbers do not say.
+    else if (a.geometry?.d !== undefined) {
+      const tip = pathTip(a.geometry.d);
+      if (tip) addTip(a, tip[0], tip[1]);
     }
   }
   for (const row of rows) {
