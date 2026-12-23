@@ -15,7 +15,7 @@
   },
   "missing_legacy": [],
   "evaluated": 45,
-  "pixel_pass": 35,
+  "pixel_pass": 36,
   "release_pass": false,
   "cases": [
     {
@@ -256,9 +256,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8017389178276062,
-        "mae": 0.04866368696093559,
-        "foreground_iou": 0.7739770915457826
+        "ssim": 0.8016645312309265,
+        "mae": 0.048717912286520004,
+        "foreground_iou": 0.7740003522987493
       },
       "reference_size": [
         956,
@@ -4339,8 +4339,8 @@
       "category": "teaser",
       "split": "hd",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -4375,9 +4375,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8333508968353271,
-        "mae": 0.03656848147511482,
-        "foreground_iou": 0.951690935477033
+        "ssim": 0.8521630167961121,
+        "mae": 0.03283333033323288,
+        "foreground_iou": 0.9593044995637542
       },
       "reference_size": [
         1501,
@@ -6037,6 +6037,6 @@
     }
   ],
   "hd_evaluated": 30,
-  "hd_pixel_pass": 24,
-  "paired_pptx_pass": 35
+  "hd_pixel_pass": 25,
+  "paired_pptx_pass": 36
 }

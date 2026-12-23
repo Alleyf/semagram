@@ -398,6 +398,8 @@ python -m venv .venv
 
 Inkscape 可装在系统，或把便携版放到 `.venv/inkscape/bin`。可用 `PYTHON_PATH` / `INKSCAPE_PATH` / `LIBREOFFICE_PATH` / `CHROMIUM_PATH` 指定可执行文件；部分校验脚本直接调用 `inkscape`，需在 `PATH` 中。
 
+像素校验的分数取决于渲染时能否取到字体：`src/core/scene.mjs` 的 `METRIC_SUBSTITUTES` 已把 Calibri 指向 Carlito、Times 指向 Liberation Serif 等，但这些替代字体本身不随仓库分发。缺字体时 Inkscape 回退到通用无衬线体，行宽随之变化，SSIM 会掉 1–3 个百分点（实测 HD23 装上 Lato 后 0.833 → 0.852）。做原图评测前请确认 `Carlito`、`Lato`、`Nunito`、`Mali` 已安装，否则不同机器的数字不可比。
+
 ### 构建与自检
 
 ```bash
