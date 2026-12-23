@@ -100,7 +100,7 @@ def main():
    assert status==200 and auto['accepted'] and auto['scene']==json.loads(correct.read_text()),str(auto)[:500]
    report['cases']['auto_position']={'synthetic':True,'before':auto['report']['before'],'after':auto['report']['after'],'pass':True}
    response=req('/api/export',{'source':design.read_text(),'format':'pdf'});assert response[0]==200 and base64.b64decode(response[1]['data']).startswith(b'%PDF-')
-   pdf=t/'importable.pdf';compile_scene(ROOT/'benchmark/candidates/F01.scene.json',pdf);response=req('/api/import',{'format':'pdf','page':1,'data':b64(pdf)});assert response[0]==200 and response[1]['scene']['nodes'],str(response)[:500]
+   pdf=t/'importable.pdf';compile_scene(ROOT/'benchmark/candidates/HD16.scene.json',pdf);response=req('/api/import',{'format':'pdf','page':1,'data':b64(pdf)});assert response[0]==200 and response[1]['scene']['nodes'],str(response)[:500]
    response=req('/api/refine',{'source':base.read_bytes().decode('utf8'),'patch':json.loads(patch.read_text()),'reference':b64(ref)})
    assert response[0]==200 and response[1]['accepted'] and response[1]['scene']==json.loads(revised.read_text()),str(response)[-1800:]
    with sync_playwright() as pw:
