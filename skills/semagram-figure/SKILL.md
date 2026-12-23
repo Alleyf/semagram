@@ -38,12 +38,13 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 | 人工拖拽微调、叠加参考图、像素差异分析 | 工作台 | `npm run studio` → `http://127.0.0.1:8765/` |
 | 从文字计划生成初稿 | Design plan | `bin/design.mjs plan.json -o scene.json` |
 | 增量修改已有 Scene（含补上缺失对象） | Patch | `bin/patch.mjs base.json patch.json -o candidate.json`：`set` / `remove` / `replaceMath` / `add` |
+| 无参考图时的布局与可读性自检（L1） | Geometry | `bin/geometry.mjs <src> [--check]`：重叠 / 交叉 / 标签碰撞 / 留白 / 对齐 / 字号层级 / WCAG 对比度 / 配色 / 色盲；`verify.mjs --geometry` 把它变成门禁步骤 |
 
 先读 `references/dsl-cheatsheet.md` 或 `references/scene-spec-digest.md`；**动笔前先过 `references/design-taste.md`（House Style 令牌：墨色描边/粉彩填充/≤4 色系/字号层级/名词短语，阈值见 `references/style-benchmark.md` 实测）**；复刻清单见 `references/replication-workflow.md`，PDF/idea 参考设计见 `references/paper-to-figure-workflow.md`，机制 spec 语法与微图块见 `references/mechanism-spec.md`，顶会参考图库与图型语法见 `references/venue-atlas.md`，格式与依赖见 `references/export-matrix.md`。
 
 ## 效率与上下文纪律（先读；直接决定 token 成本、速度与质量）
 
-1. **不整份读文件**。禁止 Read：`semagram_scene.html`（8 MB）、`semagram.html`（250 KB）、`benchmark/candidates/*`（0.3–1.3 MB）、`dist/`、含 `outline` 的 Scene JSON（单个公式 15–30 KB）、`report.json`（读脚本汇总行即可）。定位源码一律用 `inspect.mjs`：
+1. **不整份读文件**。禁止 Read：`semagram_scene.html`（构建产物，11 MB）、`semagram.html`（构建产物，265 KB）、`benchmark/candidates/*`（0.3–1.3 MB）、`dist/`、含 `outline` 的 Scene JSON（单个公式 15–30 KB）、`report.json`（读脚本汇总行即可）。定位源码一律用 `inspect.mjs`：
    - `inspect.mjs fig.sema` 列出图元与行号；`--type text,math`、`--grep 关键词`、`--id 子串`、`--near x,y` 精确过滤，输出通常 < 4 KB。
    - `inspect.mjs fig.scene.json --id label_2` 只取目标节点，不吐出 `outline`。
    - 差距归因用 `scripts/residual_decompose.mjs --cases <ids>`：把误差拆成缺墨 / 多墨 / 墨内色调 / 底色 / 细微明暗，先判断该补内容还是该配色。

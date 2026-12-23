@@ -46,11 +46,24 @@ jobs:
           git diff --exit-code -- docs/validation/layers
       - name: Frozen replica baseline still holds
         run: npm run baseline -- check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
+      - name: Geometry report is current
+        run: |
+          npm run geometry:all
+          git diff --exit-code -- docs/validation/geometry
       - name: Upload audit report
         uses: actions/upload-artifact@v4
         with:
           name: gallery-audit
           path: /tmp/semagram-gallery/audit.json
+      - name: Upload workbenches
+        # The single-file workbenches are build output, not tracked files: this artifact is how
+        # someone gets them without running npm run build.
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench
+          path: |
+            semagram.html
+            semagram_scene.html
   extended-scene:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

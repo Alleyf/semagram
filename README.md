@@ -58,13 +58,13 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 ### benchmark 复刻（按图型）
 
 <!-- bench-gallery:start -->
-本页 **26 例**（`architecture` 4 · `framework` 3 · `pipeline` 6 · `conceptual` 4 · `taxonomy` 5 · `teaser` 4），全部由 `.scene.json` 源码编译、按原图尺寸出图；其中 **18 例**通过像素门禁。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
+本页 **45 例**（`architecture` 7 · `framework` 7 · `pipeline` 8 · `conceptual` 7 · `taxonomy` 8 · `teaser` 8），全部由 `.scene.json` 源码编译、按原图尺寸出图；其中 **34 例**通过像素门禁。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
 >
 > **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，独立人工复核 0 例通过。结构门禁未过的案例（可编辑文本 / 图元数量不足，例如把整张位图当成画布）即使像素接近满分也判失败，卡片里单独标出。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
 >
 > 本页只用 `report.json` 的 SSIM / 前景 IoU / 归一化 MAE 一套口径，重建命令 `npm run gallery:benchmark`。仓库另有 `meanAbs` 口径的 A/B 记录（`docs/validation/benchmark_ab/`），两套指标不可混读、不可相加。
 
-#### architecture · 模型结构（4 例 · 门禁 4/4）
+#### architecture · 模型结构（7 例 · 门禁 7/7）
 
 编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。
 
@@ -86,10 +86,34 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 <table width="100%">
 <tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD01.webp"><img src="docs/gallery/HD01.webp" width="100%" alt="HD01 参考图：CanViT: Toward Active-Vision Foundation Models"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD01.svg"><img src="docs/assets/benchmark/HD01.webp" width="100%" alt="HD01 复刻：CanViT: Toward Active-Vision Foundation Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD01</b> CanViT: Toward Active-Vision Foundation Models · 混合（11 张位图） · SSIM 0.922 / IoU 0.892 / MAE 0.015 · 1384 节点 · <a href="benchmark/candidates/HD01.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/151128">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
 <td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（19 张位图） · SSIM 0.913 / IoU 0.974 / MAE 0.025 · 596 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD04.webp"><img src="docs/gallery/HD04.webp" width="100%" alt="HD04 参考图：FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models"></a><br><sub>参考 · AAAI 2027 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD04.svg"><img src="docs/assets/benchmark/HD04.webp" width="100%" alt="HD04 复刻：FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD04</b> FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models · 混合（29 张位图） · SSIM 0.905 / IoU 0.969 / MAE 0.025 · 558 节点 · <a href="benchmark/candidates/HD04.scene.json">源码</a> · <a href="https://arxiv.org/abs/2506.09638">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD03.webp"><img src="docs/gallery/HD03.webp" width="100%" alt="HD03 参考图：Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD03.svg"><img src="docs/assets/benchmark/HD03.webp" width="100%" alt="HD03 复刻：Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD03</b> Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation · 混合（18 张位图） · SSIM 0.899 / IoU 0.959 / MAE 0.026 · 636 节点 · <a href="benchmark/candidates/HD03.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/155906">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -100,9 +124,17 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>A01</b> ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis · 混合（15 张位图） · SSIM 0.899 / IoU 0.961 / MAE 0.027 · 544 节点 · <a href="benchmark/candidates/A01.scene.json">源码</a> · <a href="https://aclanthology.org/2023.acl-long.421/">论文</a></sub></td></tr>
 </table>
 
-#### framework · 方法框架（3 例 · 门禁 1/3）
+#### framework · 方法框架（7 例 · 门禁 2/7）
 
 输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD07.webp"><img src="docs/gallery/HD07.webp" width="100%" alt="HD07 参考图：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD07.svg"><img src="docs/assets/benchmark/HD07.webp" width="100%" alt="HD07 复刻：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD07</b> Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing · 混合（24 张位图） · SSIM 0.941 / IoU 0.964 / MAE 0.018 · 530 节点 · <a href="benchmark/candidates/HD07.scene.json">源码</a> · <a href="https://openreview.net/forum?id=C6kMhoBEeW">论文</a></sub></td></tr>
+</table>
 
 <table width="100%">
 <tr>
@@ -110,6 +142,22 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 混合（11 张位图） · SSIM 0.937 / IoU 0.996 / MAE 0.018 · 332 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD06.webp"><img src="docs/gallery/HD06.webp" width="100%" alt="HD06 参考图：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>参考 · AAAI 2027 · Fig. 3</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD06.svg"><img src="docs/assets/benchmark/HD06.webp" width="100%" alt="HD06 复刻：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>复刻 · ✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD06</b> StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning · 混合（29 张位图） · SSIM 0.932 / IoU 0.810 / MAE 0.024（结构门禁未过，不视作重建） · 2888 节点 · <a href="benchmark/candidates/HD06.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.18304">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD10.webp"><img src="docs/gallery/HD10.webp" width="100%" alt="HD10 参考图：From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation"></a><br><sub>参考 · AAAI 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD10.svg"><img src="docs/assets/benchmark/HD10.webp" width="100%" alt="HD10 复刻：From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation"></a><br><sub>复刻 · ✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD10</b> From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation · 混合（13 张位图） · SSIM 0.916 / IoU 0.800 / MAE 0.023（结构门禁未过，不视作重建） · 2072 节点 · <a href="benchmark/candidates/HD10.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.14750">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -128,7 +176,15 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>F03</b> MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models · 混合（66 张位图） · SSIM 0.802 / IoU 0.774 / MAE 0.049 · 518 节点 · <a href="benchmark/candidates/F03.scene.json">源码</a> · <a href="https://openreview.net/forum?id=sSC7ADZhaX">论文</a></sub></td></tr>
 </table>
 
-#### pipeline · 多阶段流程（6 例 · 门禁 5/6）
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD09.webp"><img src="docs/gallery/HD09.webp" width="100%" alt="HD09 参考图：When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD09.svg"><img src="docs/assets/benchmark/HD09.webp" width="100%" alt="HD09 复刻：When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD09</b> When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion · 混合（53 张位图） · SSIM 0.801 / IoU 0.588 / MAE 0.060 · 3004 节点 · <a href="benchmark/candidates/HD09.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/152371">论文</a></sub></td></tr>
+</table>
+
+#### pipeline · 多阶段流程（8 例 · 门禁 7/8）
 
 3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。
 
@@ -158,10 +214,26 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 <table width="100%">
 <tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD11.webp"><img src="docs/gallery/HD11.webp" width="100%" alt="HD11 参考图：OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents"></a><br><sub>参考 · NeurIPS 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD11.svg"><img src="docs/assets/benchmark/HD11.webp" width="100%" alt="HD11 复刻：OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD11</b> OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents · 混合（50 张位图） · SSIM 0.924 / IoU 0.846 / MAE 0.024 · 432 节点 · <a href="benchmark/candidates/HD11.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/152165">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
 <td width="25%" align="center" valign="middle"><a href="docs/gallery/P01.webp"><img src="docs/gallery/P01.webp" width="100%" alt="P01 参考图：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/P01.svg"><img src="docs/assets/benchmark/P01.webp" width="100%" alt="P01 复刻：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>P01</b> DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model · 混合（8 张位图） · SSIM 0.908 / IoU 0.931 / MAE 0.024 · 1390 节点 · <a href="benchmark/candidates/P01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD14.webp"><img src="docs/gallery/HD14.webp" width="100%" alt="HD14 参考图：Register Anything Model for Generalizable and Robust Point Cloud Registration"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD14.svg"><img src="docs/assets/benchmark/HD14.webp" width="100%" alt="HD14 复刻：Register Anything Model for Generalizable and Robust Point Cloud Registration"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD14</b> Register Anything Model for Generalizable and Robust Point Cloud Registration · 混合（294 张位图） · SSIM 0.891 / IoU 0.909 / MAE 0.025 · 996 节点 · <a href="benchmark/candidates/HD14.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/149369">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -180,7 +252,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>P02</b> Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation · 混合（2 张位图） · SSIM 0.880 / IoU 0.904 / MAE 0.022（结构门禁未过，不视作重建） · 1648 节点 · <a href="benchmark/candidates/P02.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1765/">论文</a></sub></td></tr>
 </table>
 
-#### conceptual · 概念与动机（4 例 · 门禁 3/4）
+#### conceptual · 概念与动机（7 例 · 门禁 6/7）
 
 左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。
 
@@ -190,6 +262,14 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · SSIM 0.982 / IoU 0.980 / MAE 0.005 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD20.webp"><img src="docs/gallery/HD20.webp" width="100%" alt="HD20 参考图：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD20.svg"><img src="docs/assets/benchmark/HD20.webp" width="100%" alt="HD20 复刻：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD20</b> Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics · 混合（25 张位图） · SSIM 0.943 / IoU 0.922 / MAE 0.017 · 584 节点 · <a href="benchmark/candidates/HD20.scene.json">源码</a> · <a href="https://openreview.net/forum?id=LxJOQDuVgh">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -210,13 +290,29 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 <table width="100%">
 <tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD19.webp"><img src="docs/gallery/HD19.webp" width="100%" alt="HD19 参考图：VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models"></a><br><sub>参考 · NeurIPS 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD19.svg"><img src="docs/assets/benchmark/HD19.webp" width="100%" alt="HD19 复刻：VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD19</b> VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models · 混合（17 张位图） · SSIM 0.874 / IoU 0.975 / MAE 0.026 · 218 节点 · <a href="benchmark/candidates/HD19.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/139765">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD18.webp"><img src="docs/gallery/HD18.webp" width="100%" alt="HD18 参考图：Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation"></a><br><sub>参考 · NeurIPS 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD18.svg"><img src="docs/assets/benchmark/HD18.webp" width="100%" alt="HD18 复刻：Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD18</b> Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation · 混合（52 张位图） · SSIM 0.872 / IoU 0.916 / MAE 0.032 · 676 节点 · <a href="benchmark/candidates/HD18.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/139488">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/C01.webp"><img src="docs/gallery/C01.webp" width="100%" alt="C01 参考图：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>参考 · ACL 2026 · Fig. 1</sub></td>
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C01.svg"><img src="docs/assets/benchmark/C01.webp" width="100%" alt="C01 复刻：ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code"></a><br><sub>复刻 · ✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>C01</b> ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code · 混合（1 张位图） · SSIM 1.000 / IoU 1.000 / MAE 0.000（结构门禁未过，不视作重建） · 4 节点 · <a href="benchmark/candidates/C01.scene.json">源码</a> · <a href="https://aclanthology.org/2026.findings-acl.1365/">论文</a></sub></td></tr>
 </table>
 
-#### taxonomy · 综述与分类（5 例 · 门禁 2/5）
+#### taxonomy · 综述与分类（8 例 · 门禁 5/8）
 
 树状或矩阵分组，节点等宽、连接线规整，层级清晰。
 
@@ -234,6 +330,30 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/T02.svg"><img src="docs/assets/benchmark/T02.webp" width="100%" alt="T02 复刻：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
 <tr><td colspan="2"><sub><b>T02</b> A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences · 混合（112 张位图） · SSIM 0.916 / IoU 0.986 / MAE 0.024 · 1890 节点 · <a href="benchmark/candidates/T02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD26.webp"><img src="docs/gallery/HD26.webp" width="100%" alt="HD26 参考图：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>参考 · NeurIPS 2025 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD26.svg"><img src="docs/assets/benchmark/HD26.webp" width="100%" alt="HD26 复刻：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD26</b> PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts · 混合（16 张位图） · SSIM 0.895 / IoU 0.997 / MAE 0.027 · 176 节点 · <a href="benchmark/candidates/HD26.scene.json">源码</a> · <a href="https://arxiv.org/abs/2504.18428">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD29.webp"><img src="docs/gallery/HD29.webp" width="100%" alt="HD29 参考图：UniG2U-Bench: Do Unified Models Advance Multimodal Understanding?"></a><br><sub>参考 · ICLR 2027 · Fig. 3</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD29.svg"><img src="docs/assets/benchmark/HD29.webp" width="100%" alt="HD29 复刻：UniG2U-Bench: Do Unified Models Advance Multimodal Understanding?"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD29</b> UniG2U-Bench: Do Unified Models Advance Multimodal Understanding? · 混合（16 张位图） · SSIM 0.893 / IoU 0.938 / MAE 0.032 · 430 节点 · <a href="benchmark/candidates/HD29.scene.json">源码</a> · <a href="https://openreview.net/forum?id=JtHSh9TrHJ">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD30.webp"><img src="docs/gallery/HD30.webp" width="100%" alt="HD30 参考图：RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy"></a><br><sub>参考 · ICLR 2027 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD30.svg"><img src="docs/assets/benchmark/HD30.webp" width="100%" alt="HD30 复刻：RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD30</b> RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy · 混合（179 张位图） · SSIM 0.855 / IoU 0.887 / MAE 0.032 · 3462 节点 · <a href="benchmark/candidates/HD30.scene.json">源码</a> · <a href="https://openreview.net/forum?id=eOJ0a5YRoZ">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -260,7 +380,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <tr><td colspan="2"><sub><b>T01</b> GraphArena: Evaluating and Exploring Large Language Models on Graph Computation · 纯矢量 · SSIM 0.263 / IoU 0.919 / MAE 0.140 · 290 节点 · <a href="benchmark/candidates/T01.scene.json">源码</a> · 参考缩略未随包（锁哈希见 benchmark/reference-lock.json）</sub></td></tr>
 </table>
 
-#### teaser · 首页 teaser（4 例 · 门禁 3/4）
+#### teaser · 首页 teaser（8 例 · 门禁 7/8）
 
 挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
 
@@ -277,7 +397,15 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="25%" align="center" valign="middle"><a href="docs/gallery/S03.webp"><img src="docs/gallery/S03.webp" width="100%" alt="S03 参考图：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S03.svg"><img src="docs/assets/benchmark/S03.webp" width="100%" alt="S03 复刻：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>S03</b> M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation · 混合（8 张位图） · SSIM 0.948 / IoU 0.956 / MAE 0.016 · 702 节点 · <a href="benchmark/candidates/S03.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25bb.html">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>S03</b> M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation · 混合（8 张位图） · SSIM 0.948 / IoU 0.958 / MAE 0.016 · 702 节点 · <a href="benchmark/candidates/S03.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25bb.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD21.webp"><img src="docs/gallery/HD21.webp" width="100%" alt="HD21 参考图：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>参考 · ICLR 2023 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD21.svg"><img src="docs/assets/benchmark/HD21.webp" width="100%" alt="HD21 复刻：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD21</b> DreamFusion: Text-to-3D using 2D Diffusion · 混合（21 张位图） · SSIM 0.934 / IoU 0.977 / MAE 0.018 · 90 节点 · <a href="benchmark/candidates/HD21.scene.json">源码</a> · <a href="https://openreview.net/forum?id=FjNys5c7VyY">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -285,7 +413,31 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="25%" align="center" valign="middle"><a href="docs/gallery/S02.webp"><img src="docs/gallery/S02.webp" width="100%" alt="S02 参考图：Task Me Anything"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
 <td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S02.svg"><img src="docs/assets/benchmark/S02.webp" width="100%" alt="S02 复刻：Task Me Anything"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>S02</b> Task Me Anything · 混合（26 张位图） · SSIM 0.923 / IoU 0.982 / MAE 0.021 · 486 节点 · <a href="benchmark/candidates/S02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/237ffa9a473eff1c66d085dba7f813ba-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>S02</b> Task Me Anything · 混合（26 张位图） · SSIM 0.925 / IoU 0.983 / MAE 0.020 · 486 节点 · <a href="benchmark/candidates/S02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/237ffa9a473eff1c66d085dba7f813ba-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD25.webp"><img src="docs/gallery/HD25.webp" width="100%" alt="HD25 参考图：GenEx: Generating an Explorable World"></a><br><sub>参考 · ICLR 2025 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD25.svg"><img src="docs/assets/benchmark/HD25.webp" width="100%" alt="HD25 复刻：GenEx: Generating an Explorable World"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD25</b> GenEx: Generating an Explorable World · 混合（54 张位图） · SSIM 0.902 / IoU 0.967 / MAE 0.025 · 196 节点 · <a href="benchmark/candidates/HD25.scene.json">源码</a> · <a href="https://openreview.net/forum?id=8NlUL0Cv1L">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD22.webp"><img src="docs/gallery/HD22.webp" width="100%" alt="HD22 参考图：Rethinking Direct Preference Optimization in Diffusion Models"></a><br><sub>参考 · AAAI 2026 · Fig. 3</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD22.svg"><img src="docs/assets/benchmark/HD22.webp" width="100%" alt="HD22 复刻：Rethinking Direct Preference Optimization in Diffusion Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD22</b> Rethinking Direct Preference Optimization in Diffusion Models · 混合（20 张位图） · SSIM 0.894 / IoU 0.983 / MAE 0.025 · 66 节点 · <a href="benchmark/candidates/HD22.scene.json">源码</a> · <a href="https://ojs.aaai.org/index.php/AAAI/article/view/37480">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD23.webp"><img src="docs/gallery/HD23.webp" width="100%" alt="HD23 参考图：Compass Control: Multi Object Orientation Control for Text-to-Image Generation"></a><br><sub>参考 · CVPR 2025 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD23.svg"><img src="docs/assets/benchmark/HD23.webp" width="100%" alt="HD23 复刻：Compass Control: Multi Object Orientation Control for Text-to-Image Generation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD23</b> Compass Control: Multi Object Orientation Control for Text-to-Image Generation · 混合（45 张位图） · SSIM 0.852 / IoU 0.959 / MAE 0.033 · 250 节点 · <a href="benchmark/candidates/HD23.scene.json">源码</a> · <a href="https://openaccess.thecvf.com/content/CVPR2025/html/Parihar_Compass_Control_Multi_Object_Orientation_Control_for_Text-to-Image_Generation_CVPR_2025_paper.html">论文</a></sub></td></tr>
 </table>
 
 <table width="100%">
@@ -882,7 +1034,7 @@ semagram/
 | 报告 | 范围 | 结果 |
 | :--- | :--- | :--- |
 | [`docs/validation/release/report.json`](docs/validation/release/report.json) | 全量发布门禁 | 10/12 工程命令通过（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过）；`release_pass: false`，剩余 12 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
-| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 48 份原图已锁定（HD 30 份，6 类 × 5，`missing_legacy` 为空）；已评测 26 例，像素通过 18 例（A01、A03、F01、P01、P03、C02、T02、S01、S02、S03、HD02、HD05、HD12、HD13、HD15、HD16、HD17、HD28）；HD 组评测 11 例、通过 8 例；配套 PPTX 通过 18 例 |
+| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 48 份原图已锁定（HD 30 份，6 类 × 5，`missing_legacy` 为空）；已评测 **45 例**，像素通过 **34 例**；HD 组 30 例全部评测、通过 24 例；配套 PPTX 通过 34 例；未过 11 例（F03、P02、C01、T03、T01、HD06、HD08、HD09、HD10、HD24、HD27），其中 P02 / HD06 / HD10 是源 PPTX 文本已转轮廓（0 个文本对象）、C01 是整张位图，四例均因结构门禁未过；缺候选 3 例（A02 纯图片页、F02 / C03 无源 PPTX） |
 | [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；12 例过像素门禁待人工复核，4 例未过（P02、HD02、HD24、HD27），1 例（A02 纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
 | [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
 | [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 18/18 已取回并锁哈希**；15 例有候选并编译评测，**9 例过像素门禁**（A01、A03、F01、P01、P03、C02、T02、S01、S03），6 例未过（F03、P02、C01、T01、T03、S02），3 例缺候选（A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX）；人工复核 0/18 |
@@ -891,7 +1043,7 @@ semagram/
 
 #### 指标口径（三处数字为什么不一样）
 
-- `release/report.json` 与 `originals/report.json` 是**发布门禁口径**：按「原图全部通过 + 人工复核完成 + 6 项能力资格签署」判定，所以 `release_pass: false`、12 项阻塞。两份报告在 2026-12-23T16:04Z 同批重跑：`originals` 26 例评测 / 18 例过像素门禁（HD 11/8），`release` 工程检查 10/12。
+- `release/report.json` 与 `originals/report.json` 是**发布门禁口径**：按「原图全部通过 + 人工复核完成 + 6 项能力资格签署」判定，所以 `release_pass: false`、12 项阻塞。两份报告在 2026-12-23T16:30Z 同批重跑：`originals` 45 例评测 / 34 例过像素门禁（HD 30/24），`release` 工程检查 10/12。
 - `benchmark_ab/*.json` 是 `meanAbs` 口径的 A/B 快照（`palette_pass` 14/19、`candidate_sourcing` 18/19、均值 7.22），仓库里没有生成脚本，尚未随本轮重跑；它们与 `originals` 的 SSIM / IoU / MAE 口径不可混读。
 - `public_benchmark/report.json` 的 18 例参考图已取回并锁哈希（`references_locked: 18`），15 例有候选、9 例过门禁；缺的 3 例里 A02 的源 PPTX 是纯图片页（导入器按设计拒绝），F02 / C03 没有源 PPTX。它的 `mode` 现在按候选实际内容判定（DrawingML 转换且含位图的按 `mixed` 阈值），与 `benchmark_originals.py` 同一规则。
 
@@ -944,9 +1096,9 @@ semagram/
 
 | 编号 | 任务 | 绑定层 | 最小可行增量 | 验收（DoD） | 现状证据 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | 2026-12-23T16:04Z 同批重跑了 `release:gate`、`benchmark:originals` 与 `public_benchmark`：`release` 工程检查 **10/12**（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过），`release_pass` 仍为 false（12 项资质阻塞，全部要求人工复核）；`originals` 锁定 48 例、评测 **26 例**、**18 例**过像素门禁（HD 11/8）；`public_benchmark` 参考图 18/18 落盘、评测 15 例、9 例过门禁。README 与画廊数字只引用这份最新报告（由 `npm run gallery:benchmark` 生成）。**仍未闭合**：`palette_pass` / `candidate_sourcing` 是 2026-12-23 早间的 A/B 快照（18/19、HD08 14.45），仓库里没有生成脚本，需按 `benchmark_ab` 的流程人工重跑才能凑齐「三份报告同一时间戳」。`rules.json` R-0001 为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署）。 |
-| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地；把 `semagram_scene.html` 移出仓库（CI 构建 + Release 附件） | 除依赖原图/Office 的脚本外都有 CI run；仓库 HTML 体积下降 >10 MB，语言占比恢复真实 | 三个 job（`test` / `extended-scene` / `release-gate`）：`test` 在 push 到 `main` 与 PR 上跑并带 `concurrency` 取消旧 run，另两个装 Inkscape / LibreOffice / Playwright / ffmpeg 的重 job 改为 `workflow_dispatch` 手动触发；依赖原图与 Office 的脚本在 `ci.yml` 头部注明原因；`semagram_scene.html` 仍为 11.1 MiB、占 HTML 体积 91% |
-| **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 26 例评测 / 18 例过像素门禁（HD 11/8）；`public_benchmark` 的 18 例参考图已落盘并锁哈希（`references_locked: 18`），用导入器补齐 6 例候选（F03、P03、C02、T02、S02、S03）后 15 例评测 / 9 例过门禁；仍缺：A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX，`human_reviewed 0/18` |
+| **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | 2026-12-23T16:30Z 同批重跑了 `release:gate`、`benchmark:originals` 与 `public_benchmark`：`release` 工程检查 **10/12**（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过），`release_pass` 仍为 false（12 项资质阻塞，全部要求人工复核）；`originals` 锁定 48 例、评测 **45 例**、**34 例**过像素门禁（HD 30/24）；`public_benchmark` 参考图 18/18 落盘、评测 15 例、9 例过门禁。README 与画廊数字只引用这份最新报告（由 `npm run gallery:benchmark` 生成）。**仍未闭合**：`palette_pass` / `candidate_sourcing` 是 2026-12-23 早间的 A/B 快照（18/19、HD08 14.45），仓库里没有生成脚本，需按 `benchmark_ab` 的流程人工重跑才能凑齐「三份报告同一时间戳」。`rules.json` R-0001 为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署）。 |
+| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；两个单文件工作台已改为构建产物（`.gitignore` 忽略 + CI 上传 `workbench` artifact）。剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地 | 除依赖原图/Office 的脚本外都有 CI run；工作区少 11.4 MiB，GitHub 语言占比回归真实 | 已完成：三个 job，`ci.yml` 头部注明留在本地的脚本与原因；`semagram.html` / `semagram_scene.html` 不再入库（`.git` pack 仍含历史 blob，132.8 MiB，未重写历史） |
+| **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 45 例评测 / 34 例过像素门禁（HD 30/24）；`public_benchmark` 的 18 例参考图已落盘并锁哈希（`references_locked: 18`），用导入器补齐 6 例候选（F03、P03、C02、T02、S02、S03）后 15 例评测 / 9 例过门禁；仍缺：A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX，`human_reviewed 0/18` |
 | **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
 | **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | `design.mjs` 5 类 role（input / method / output / loss / data）+ 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并；**尚无任何 L1 几何报告** |
 | **P1-3** | PPTX 导出兼容 | L2 | 旋转线性渐变做近似或在受控条件下光栅回退；`clip-path` 提供几何裁剪 | `test:drawingml` 覆盖渐变与裁剪；硬抛 `ValueError` 的用例减半 | `export_pptx.py`（332 行）L286 直接拒绝 `clip-path` / `mask` / `filter`，L53–54 只接受全跨度轴对齐线性渐变，L25 拒绝图案填充 |

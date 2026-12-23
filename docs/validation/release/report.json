@@ -1,7 +1,7 @@
 {
   "version": "0.0.1",
-  "timestamp_utc": "2026-12-23T16:04:29.377269+00:00",
-  "source_sha256": "c8f6b86a29d64a4f9ed7a680a12c36694c958033faaf7094cb94756143191ba7",
+  "timestamp_utc": "2026-12-23T16:40:58.092953+00:00",
+  "source_sha256": "c1b09bdfd55cd02d7edbc9281b418af0af4c794bc80273db03fcae69348cca43",
   "manifest_sha256": "acac063eeda355546251154902e00c1f585732fa9e11a2b88bd9969acea3e89a",
   "engineering_checks": [
     {
@@ -117,7 +117,7 @@
     "cross_platform_local_app": "Cross-platform local app reliability and security review"
   },
   "blockers": [
-    "All evaluated HD originals must pass the pixel gate; selected: 48, evaluated: 11, passed: 8",
+    "All evaluated HD originals must pass the pixel gate; selected: 48, evaluated: 30, passed: 24",
     "One or more engineering/regression commands failed",
     "Local gallery original loading failed",
     "Original-resolution scientific and visual reviews pending",
@@ -134,7 +134,7 @@
   "originals": {
     "reviewed": 0,
     "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-    "manifest_sha256": "d86a3e310c8566e589f5f9edc376ffcf3a067b87c76b21c1f69a2fca02e86d69",
+    "manifest_sha256": "1617580509ee66541f206cd745f6b39d7008945a08ecac70e32eb83fce7cb1d5",
     "selected": 48,
     "locked": 48,
     "hd_count": 30,
@@ -147,11 +147,11 @@
       "taxonomy": 5
     },
     "missing_legacy": [],
-    "evaluated": 26,
-    "pixel_pass": 18,
+    "evaluated": 45,
+    "pixel_pass": 34,
     "release_pass": false,
-    "hd_evaluated": 11,
-    "hd_pixel_pass": 8,
-    "paired_pptx_pass": 18
+    "hd_evaluated": 30,
+    "hd_pixel_pass": 24,
+    "paired_pptx_pass": 34
   }
 }

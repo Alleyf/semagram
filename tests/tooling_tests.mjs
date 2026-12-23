@@ -146,6 +146,7 @@ if (has("ffmpeg")) {
     assert.equal(fr.mode, "fast");
     assert.equal(fr.deliveryReady, false);
     assert.ok(fr.steps.some(s => s.name === "pptx-audit" && s.ok === null && /--fast/.test(s.detail)));
+    assert.ok(fr.steps.some(s => s.name === "geometry" && typeof s.ok === "boolean" && /overlap=/.test(s.detail)), "verify reports the L1 geometry step");
     // --design: reference-guided design keeps pixel review advisory, so --strict does not fail on replica thresholds;
     // the mechanism-detail audit must pass for generated figures.
     const dv = run("verify.mjs", ["examples/wkm_mechanism.sema", "--ref", "skills/semagram-figure/references/atlas/F01.webp", "--outdir", tmp, "--fast", "--design", "--strict"]);

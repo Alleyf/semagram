@@ -387,7 +387,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv260322570-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "587daeb3995b67b73b4477e256367ec15520e706567ec7b2459e6ab1d60b2265",
-      "image_file": "HD01.jpg"
+      "image_file": "HD01.jpg",
+      "slides": 2,
+      "pptx_sha256": "3f1a05c3916264116693b28be238411fe72c501299bf0825a6c26c6b77b1f316",
+      "pptx_file": "HD01.pptx"
     },
     {
       "id": "HD02",
@@ -424,7 +427,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv260526111-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "05b154403e3b85aa972a8fdb74012db802091a71c3b0904b2df1b9412af687ad",
-      "image_file": "HD03.jpg"
+      "image_file": "HD03.jpg",
+      "slides": 2,
+      "pptx_sha256": "85759f8f2a19887c79f73f3aedd65b1db1e554b6f6c4e5f2da1295b97854bd57",
+      "pptx_file": "HD03.pptx"
     },
     {
       "id": "HD04",
@@ -441,7 +447,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/aaai2027-arxiv250609638-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "7bc58b9a0273ad864d9465e5570cdabc162939b2afc6dc96874dee4b42e7bc14",
-      "image_file": "HD04.jpg"
+      "image_file": "HD04.jpg",
+      "slides": 2,
+      "pptx_sha256": "6a8903474a502e6f144c3e18000eeb7123a2917a1fd8c7cb81bd488ca2287ecb",
+      "pptx_file": "HD04.pptx"
     },
     {
       "id": "HD05",
@@ -478,7 +487,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/aaai2027-arxiv261218304-fig3.pptx?v=b2905dc28d0a",
       "editability": "v",
       "image_sha256": "a2da8bca7c8edca8b56c44f8f7591c01bad60ba364199278869f19ed250ec752",
-      "image_file": "HD06.jpg"
+      "image_file": "HD06.jpg",
+      "slides": 2,
+      "pptx_sha256": "14a0332aada1aabcaf1bf001920727c90b84989ee00f0110d8f7f78f39d86fb1",
+      "pptx_file": "HD06.pptx"
     },
     {
       "id": "HD07",
@@ -505,7 +517,10 @@
             1470
           ]
         }
-      ]
+      ],
+      "slides": 2,
+      "pptx_sha256": "94fe3c49f117b2eda4fd210ffc14a7c35058f91365e28cea8f4e7029fb5d2195",
+      "pptx_file": "HD07.pptx"
     },
     {
       "id": "HD08",
@@ -542,7 +557,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv260939004-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "4b239590ca3100b159ecc11a6efeb77fe06821adfc86d5d293b3d09d56b98061",
-      "image_file": "HD09.jpg"
+      "image_file": "HD09.jpg",
+      "slides": 2,
+      "pptx_sha256": "74ac69d3ea66e6f338220cc849ecb301a115f16a197617f2a10194b4707c24cc",
+      "pptx_file": "HD09.pptx"
     },
     {
       "id": "HD10",
@@ -559,7 +577,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/aaai2027-arxiv261214750-fig2.pptx?v=b2905dc28d0a",
       "editability": "v",
       "image_sha256": "9148b268d133db57b41adda07f00b91ec22834dcad846305517bf35127859812",
-      "image_file": "HD10.jpg"
+      "image_file": "HD10.jpg",
+      "slides": 2,
+      "pptx_sha256": "febe19b5524f03639389d3428e55b59a858aab511e123061a78eba200d7a3c0b",
+      "pptx_file": "HD10.pptx"
     },
     {
       "id": "HD11",
@@ -576,7 +597,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv260505185-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "eda3db3337be1a9145490039d5e55c097415517ebaf4591dd15c487e8875f1e3",
-      "image_file": "HD11.jpg"
+      "image_file": "HD11.jpg",
+      "slides": 2,
+      "pptx_sha256": "536e8bb43a624983a34890269e4405e81d4b6609ef90ffed979e09c967340118",
+      "pptx_file": "HD11.pptx"
     },
     {
       "id": "HD12",
@@ -643,7 +667,10 @@
             1298
           ]
         }
-      ]
+      ],
+      "slides": 2,
+      "pptx_sha256": "c91b21041adfd98dc3b7174f3c13dd1eb7551a6c2d20980974c7674f0f0ed211",
+      "pptx_file": "HD14.pptx"
     },
     {
       "id": "HD15",
@@ -720,7 +747,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv260902864-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "9d796b5ed3d78cb3b43a99f42e95aba802d1ce0bcd761519083a9184779520c4",
-      "image_file": "HD18.jpg"
+      "image_file": "HD18.jpg",
+      "slides": 2,
+      "pptx_sha256": "6010cb9c9ea409db9169f24df6fc01856e4b314c4bc80c3357b685209a918e0f",
+      "pptx_file": "HD18.pptx"
     },
     {
       "id": "HD19",
@@ -737,7 +767,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv260520774-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "ec5d4963b4495d0563ca7d9504f9c1a397986df0ed3c112588fbd35354d6268b",
-      "image_file": "HD19.jpg"
+      "image_file": "HD19.jpg",
+      "slides": 2,
+      "pptx_sha256": "872208d6a5f75c31a2c79fbc1fa8128260754f692208e6ca1f592623c188c167",
+      "pptx_file": "HD19.pptx"
     },
     {
       "id": "HD20",
@@ -754,7 +787,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2027-arxiv260936608-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "0cff11d42ef5c37a7950c7dbaa8d02213e2a1eb95ee1272a044340c88d0c6a9e",
-      "image_file": "HD20.jpg"
+      "image_file": "HD20.jpg",
+      "slides": 2,
+      "pptx_sha256": "c9b3133ae609e479db095cc9cc6a100d5014ecc9f1fd1a52bf615a96fd8137f9",
+      "pptx_file": "HD20.pptx"
     },
     {
       "id": "HD21",
@@ -771,7 +807,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2023-03.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "2c1bba83b42b81b817ff8f76e62a842f02c3e2ad567e9278054e4619d98fbd35",
-      "image_file": "HD21.jpg"
+      "image_file": "HD21.jpg",
+      "slides": 2,
+      "pptx_sha256": "7fe14e2b8b858fbc2373e803ebd3b54b048b5030a3db3ceea9109dc46d7eeece",
+      "pptx_file": "HD21.pptx"
     },
     {
       "id": "HD22",
@@ -788,7 +827,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/aaai2026-37480-fig3.pptx?v=b2905dc28d0a",
       "editability": "t",
       "image_sha256": "0624887b9bc6400bad625ae622fbc53fc08b35e4fa5822d65cc5677be9e31b89",
-      "image_file": "HD22.jpg"
+      "image_file": "HD22.jpg",
+      "slides": 2,
+      "pptx_sha256": "8d4f3ed8b58851d99616b7a74ad26af59831b5a503a503cdf550b9f26a964aa1",
+      "pptx_file": "HD22.pptx"
     },
     {
       "id": "HD23",
@@ -805,7 +847,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/cvpr2025-Parihar_Compass_Control_Multi_Object_Orientation_Control_for_Text-to-Image_Generation_CVPR_2025_paper-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "608c5624e9cfd07c6837bc041e91a2c23997475cf57b1d592b5b603bc33aab6d",
-      "image_file": "HD23.jpg"
+      "image_file": "HD23.jpg",
+      "slides": 2,
+      "pptx_sha256": "90da9b1602df605ab2302b837aa1065ce864ab886ca8ad4c9cbd1189c4da2375",
+      "pptx_file": "HD23.pptx"
     },
     {
       "id": "HD24",
@@ -842,7 +887,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2025-0812-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "0968c2f61cf3109a9b63d0a6a1b1331cccc6525f828b17b164d655e114b9b0ed",
-      "image_file": "HD25.jpg"
+      "image_file": "HD25.jpg",
+      "slides": 2,
+      "pptx_sha256": "c48dc00c11ea6687a45d5755db1c32fc3748f3a2a1fcbcc2b7a787429a1607ab",
+      "pptx_file": "HD25.pptx"
     },
     {
       "id": "HD26",
@@ -859,7 +907,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2025-1147-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "e83cdbdffb4d8d828ffdac7c4a730285f68eeeb1b9deae37f4d290de748eb3a3",
-      "image_file": "HD26.jpg"
+      "image_file": "HD26.jpg",
+      "slides": 2,
+      "pptx_sha256": "a183fbcb06a37d9de99bcfe189612ab83ac829e902373fdd1261fb33bfa81b7a",
+      "pptx_file": "HD26.pptx"
     },
     {
       "id": "HD27",
@@ -916,7 +967,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2027-arxiv260303241-fig3.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "4b489d8b485e5cca3f09c72a6e04b1e639fb3ee3b6aae338bdfd284fe8e7bf06",
-      "image_file": "HD29.jpg"
+      "image_file": "HD29.jpg",
+      "slides": 2,
+      "pptx_sha256": "10ade895be310c9a7cbf21d7dadc38ba3239009ebbabc34f4d87d4d3e115ac5e",
+      "pptx_file": "HD29.pptx"
     },
     {
       "id": "HD30",
@@ -933,7 +987,10 @@
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2027-arxiv260921371-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
       "image_sha256": "96333b459b4db14ae816608521991bf90cbf33d094ddfc9ee3d1c4e5a9bbc452",
-      "image_file": "HD30.jpg"
+      "image_file": "HD30.jpg",
+      "slides": 2,
+      "pptx_sha256": "067290dfe97be8f4bbc803ca0081651ee8a647d0cc7e014f7aef8ee3d7f3df08",
+      "pptx_file": "HD30.pptx"
     }
   ],
   "legacy_restored": [

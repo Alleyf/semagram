@@ -1,0 +1,156 @@
+// L1 geometry regression: the computed layout checks must pass good figures and fail real defects.
+// Pure analysis is tested directly; the CLI is exercised on a DSL fixture and a Scene fixture.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { analyzeGeometry, contrastRatio, parseColor, simulateCvd, deltaE, segmentIntersection, polygonIntersectionArea } from "../src/core/geometry.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const bin = path.join(root, "bin", "geometry.mjs");
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-geometry-"));
+const run = args => {
+  const r = spawnSync(process.execPath, [bin, ...args], { cwd: root, encoding: "utf8", timeout: 120000 });
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr };
+};
+const write = (name, body) => { const f = path.join(dir, name); fs.writeFileSync(f, body, "utf8"); return f; };
+
+const shape = (id, box, extra = {}) => ({ id, type: "rect", kind: "shape", box, fill: "#ffffff", stroke: "#111827", alpha: 1, ...extra });
+const text = (id, box, extra = {}) => ({ id, type: "text", kind: "text", box, fill: "#111827", fontSize: 12, fontWeight: "normal", ...extra });
+const base = { canvas: { width: 400, height: 200 } };
+
+try {
+  // 1) colour maths: WCAG contrast and colour-blind simulation
+  assert.equal(contrastRatio(parseColor("#000000"), parseColor("#ffffff")), 21);
+  assert.ok(Math.abs(contrastRatio(parseColor("#94a3b8"), parseColor("#ffffff")) - 2.56) < 0.02);
+  assert.equal(parseColor("none"), null);
+  assert.equal(parseColor("url(#g)"), null);
+  assert.deepEqual(parseColor("#abc"), { r: 0xaa, g: 0xbb, b: 0xcc, a: 1 });
+  // red and green differ for trichromats but not under deuteranopia
+  const red = parseColor("#d92027"), green = parseColor("#1a9641");
+  assert.ok(deltaE(red, green) > 40);
+  assert.ok(deltaE(simulateCvd(red, "deuteranopia"), simulateCvd(green, "deuteranopia")) < 25);
+  assert.ok(deltaE(simulateCvd(parseColor("#2563eb"), "deuteranopia"), simulateCvd(parseColor("#f59e0b"), "deuteranopia")) > 25);
+
+  // 2) segments and convex polygons
+  assert.deepEqual(segmentIntersection([0, 0], [10, 10], [0, 10], [10, 0]), [5, 5]);
+  assert.equal(segmentIntersection([0, 0], [1, 0], [2, 0], [3, 0]), null);
+  // two faces of a slab share an edge but not area
+  assert.equal(polygonIntersectionArea([[0, 9], [12, 0], [86, 0], [74, 9]], [[74, 9], [86, 0], [86, 46], [74, 55]]), 0);
+
+  // 3) overlaps: real collision flagged; containment, stack and translucency are layering
+  const collide = analyzeGeometry({ ...base, atoms: [shape("a", [10, 10, 110, 60]), shape("b", [60, 30, 160, 90])] });
+  assert.equal(collide.overlap.count, 1);
+  assert.equal(collide.pass, false);
+  const contained = analyzeGeometry({ ...base, atoms: [shape("panel", [0, 0, 400, 200]), shape("card", [20, 20, 120, 70])] });
+  assert.equal(contained.overlap.count, 0);
+  const stacked = analyzeGeometry({ ...base, atoms: [shape("s1", [10, 10, 90, 60]), shape("s2", [15, 15, 95, 65]), shape("s3", [20, 20, 100, 70])] });
+  assert.equal(stacked.overlap.count, 0);
+  const overlay = analyzeGeometry({ ...base, atoms: [shape("a", [10, 10, 110, 60], { alpha: 0.6 }), shape("b", [60, 30, 160, 90])] });
+  assert.equal(overlay.overlap.count, 0);
+  // a badge without text on a card is layering; a labelled card inside another labelled card collides
+  const badge = analyzeGeometry({ ...base, atoms: [shape("card", [10, 10, 110, 60]), shape("badge", [90, 2, 110, 22])] });
+  assert.equal(badge.overlap.count, 0);
+
+  // 4) edge crossings
+  const cross = analyzeGeometry({ ...base, atoms: [], edges: [{ id: "a", points: [[0, 0], [100, 100]] }, { id: "b", points: [[0, 100], [100, 0]] }] });
+  assert.equal(cross.crossings.count, 1);
+  assert.deepEqual(cross.crossings.pairs[0].at, [50, 50]);
+  const apart = analyzeGeometry({ ...base, atoms: [], edges: [{ id: "a", points: [[0, 0], [100, 0]] }, { id: "b", points: [[0, 50], [100, 50]] }] });
+  assert.equal(apart.crossings.count, 0);
+
+  // 5) edge label occlusion: over text or another label fails; over a panel is readable
+  const label = (text, box) => ({ text, box });
+  const labelOverText = analyzeGeometry({ ...base, atoms: [text("t", [40, 40, 120, 56])], edges: [{ id: "e", points: [[0, 48], [200, 48]], label: label("x", [50, 40, 90, 56]) }] });
+  assert.equal(labelOverText.labels.occluded, 1);
+  assert.equal(labelOverText.pass, false);
+  const labelOverPanel = analyzeGeometry({ ...base, atoms: [shape("panel", [0, 0, 200, 100])], edges: [{ id: "e", points: [[0, 48], [200, 48]], label: label("x", [50, 40, 90, 56]) }] });
+  assert.equal(labelOverPanel.labels.occluded, 0);
+  const labelPair = analyzeGeometry({ ...base, atoms: [], edges: [{ id: "e1", points: [[0, 0], [100, 0]], label: label("a", [30, 10, 70, 26]) }, { id: "e2", points: [[0, 100], [100, 100]], label: label("b", [35, 15, 75, 31]) }] });
+  assert.equal(labelPair.labels.occluded, 2);
+
+  // 6) contrast: normal and large text thresholds; background is the topmost shape behind the text
+  const faint = analyzeGeometry({ ...base, atoms: [text("t", [10, 10, 90, 26], { fill: "#94a3b8" })] });
+  assert.equal(faint.contrast.violations.length, 1);
+  assert.equal(faint.pass, false);
+  const large = analyzeGeometry({ ...base, atoms: [text("t", [10, 10, 190, 46], { fill: "#94a3b8", fontSize: 23, fontWeight: "bold" })] });
+  assert.equal(large.contrast.violations.length, 1); // 2.56 still below the 3.0 large-text floor
+  const okLarge = analyzeGeometry({ ...base, atoms: [text("t", [10, 10, 190, 46], { fill: "#767676", fontSize: 23, fontWeight: "bold" })] });
+  assert.equal(okLarge.contrast.violations.length, 0);
+  const onPanel = analyzeGeometry({ ...base, atoms: [shape("panel", [0, 0, 200, 100], { fill: "#111827" }), text("t", [10, 10, 90, 26], { fill: "#ffffff" })] });
+  assert.equal(onPanel.contrast.violations.length, 0);
+  const transparent = analyzeGeometry({ ...base, background: "none", atoms: [text("t", [10, 10, 90, 26], { fill: "#ffffff" })] });
+  assert.equal(transparent.contrast.skipped, "transparent canvas");
+  assert.equal(transparent.contrast.violations.length, 0);
+
+  // 7) hierarchy, whitespace, palette and colour-blind checks
+  const scale = analyzeGeometry({ ...base, atoms: [text("t", [10, 10, 90, 34], { fontSize: 24 }), text("b", [10, 60, 90, 76], { fontSize: 12 })] });
+  assert.equal(scale.hierarchy.monotone, true);
+  const flat = analyzeGeometry({ ...base, atoms: [text("t", [10, 10, 90, 34], { fontSize: 12 }), text("b", [10, 60, 90, 76], { fontSize: 11.5 })] });
+  assert.equal(flat.hierarchy.monotone, false);
+  const filled = analyzeGeometry({ ...base, atoms: [shape("a", [0, 0, 200, 100], { fill: "#eef2ff" })] });
+  assert.ok(Math.abs(filled.whitespace.coverage - 0.25) < 0.01);
+  const palette = analyzeGeometry({ ...base, atoms: [shape("a", [0, 0, 50, 50], { fill: "#f87171", stroke: "#4ade80" })] });
+  assert.equal(palette.palette.chromatic, 2);
+  assert.equal(palette.colorblind.deuteranopia.length, 1);
+  assert.equal(palette.advisories.colorblind, false);
+  assert.equal(palette.pass, true, "palette and colour-blind checks are advisory, not fatal");
+
+  // 8) CLI end to end: clean DSL passes, defects fail, --check exits non-zero
+  const clean = write("clean.sema", 'canvas w=400 h=200 bg=#ffffff\nrect x=20 y=20 w=120 h=44 rx=6 fill=#eef2ff stroke=#334155\nrect x=220 y=20 w=120 h=44 rx=6 fill=#eef2ff stroke=#334155\ntext x=40 y=40 size=12 color=#1e293b text="Alpha"\ntext x=240 y=40 size=12 color=#1e293b text="Beta"\n');
+  const cleanRun = run([clean, "--json"]);
+  assert.equal(cleanRun.status, 0);
+  const cleanReport = JSON.parse(cleanRun.stdout);
+  assert.equal(cleanReport.kind, "semagram-geometry/1");
+  assert.equal(cleanReport.pass, true);
+  assert.equal(cleanReport.counts.edges, 0);
+  assert.equal(cleanReport.overlap.count, 0);
+
+  const broken = write("broken.sema", 'canvas w=400 h=200 bg=#ffffff\nrect id="a" x=20 y=20 w=120 h=44 rx=6 fill=#eef2ff stroke=#334155\ntext x=40 y=40 size=12 color=#1e293b text="Alpha"\nrect id="b" x=80 y=30 w=120 h=44 rx=6 fill=#fef2f2 stroke=#334155\ntext x=100 y=50 size=12 color=#1e293b text="Beta"\ntext x=240 y=150 size=10 color=#cbd5e1 text="faint"\n');
+  const brokenRun = run([broken, "--json", "--check"]);
+  assert.equal(brokenRun.status, 1);
+  const brokenReport = JSON.parse(brokenRun.stdout);
+  assert.equal(brokenReport.overlap.count, 1);
+  assert.ok(brokenReport.contrast.violations.length >= 1);
+  assert.equal(brokenReport.checks.overlap, false);
+  assert.equal(brokenReport.pass, false);
+  const allow = run([broken]);
+  assert.equal(allow.status, 0, "report-only mode exits zero without --check");
+
+  // 9) CLI on a Scene figure: the audit path is the same one layers uses
+  const sceneFile = write("scene.scene.json", JSON.stringify({
+    version: 1, canvas: { width: 400, height: 200, background: "#ffffff" },
+    nodes: [
+      { type: "rect", id: "a", x: 20, y: 20, width: 120, height: 44, radius: 6, style: { fill: "#eef2ff", stroke: "#334155" } },
+      { type: "text", id: "la", x: 40, y: 46, text: "Alpha", style: { fontSize: 12, fill: "#1e293b" } },
+      { type: "rect", id: "b", x: 80, y: 30, width: 120, height: 44, radius: 6, style: { fill: "#fef2f2", stroke: "#334155" } },
+      { type: "text", id: "lb", x: 100, y: 56, text: "Beta", style: { fontSize: 12, fill: "#1e293b" } },
+    ],
+    edges: [{ id: "e1", from: { node: "a" }, to: { node: "b" }, route: "straight" }],
+  }));
+  const sceneRun = run([sceneFile, "--json"]);
+  assert.equal(sceneRun.status, 0);
+  const sceneReport = JSON.parse(sceneRun.stdout);
+  assert.equal(sceneReport.overlap.count, 1);
+  assert.equal(sceneReport.counts.edges, 1);
+  assert.equal(sceneReport.pass, false);
+
+  // 10) the committed report is reproducible: run --all into a temp dir and compare shape
+  const outDir = path.join(dir, "all");
+  const all = run(["--all", "--out", outDir]);
+  assert.equal(all.status, 0);
+  const report = JSON.parse(fs.readFileSync(path.join(outDir, "report.json"), "utf8"));
+  assert.equal(report.kind, "semagram-geometry/1");
+  assert.ok(report.examples >= 40);
+  assert.ok(report.measured >= 40);
+  assert.equal(report.cases.length, report.examples);
+  const logo = report.cases.find(c => c.input === "examples/semagram_logo.sema");
+  assert.equal(logo.pass, true, "the brand lockup passes the hard checks");
+  assert.equal(logo.contrast.skipped, "transparent canvas");
+  assert.ok(report.failures.every(f => Array.isArray(f.failed) && f.failed.length));
+  console.log("geometry report OK: overlap/crossing/label/contrast/hierarchy/palette/colour-blind checks and CLI");
+} finally {
+  fs.rmSync(dir, { recursive: true, force: true });
+}

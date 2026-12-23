@@ -6,51 +6,51 @@
   ],
   "note": "Pixel gate pass is an engineering threshold, not scientific semantic approval. human_review pending unless recorded in the report.",
   "gate": {
-    "passed": 18,
-    "total": 26
+    "passed": 34,
+    "total": 45
   },
   "types": [
     {
       "key": "architecture",
       "zh": "模型结构",
       "gist": "编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。",
-      "count": 4,
-      "passed": 4
+      "count": 7,
+      "passed": 7
     },
     {
       "key": "framework",
       "zh": "方法框架",
       "gist": "输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。",
-      "count": 3,
-      "passed": 1
+      "count": 7,
+      "passed": 2
     },
     {
       "key": "pipeline",
       "zh": "多阶段流程",
       "gist": "3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。",
-      "count": 6,
-      "passed": 5
+      "count": 8,
+      "passed": 7
     },
     {
       "key": "conceptual",
       "zh": "概念与动机",
       "gist": "左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。",
-      "count": 4,
-      "passed": 3
+      "count": 7,
+      "passed": 6
     },
     {
       "key": "taxonomy",
       "zh": "综述与分类",
       "gist": "树状或矩阵分组，节点等宽、连接线规整，层级清晰。",
-      "count": 5,
-      "passed": 2
+      "count": 8,
+      "passed": 5
     },
     {
       "key": "teaser",
       "zh": "首页 teaser",
       "gist": "挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。",
-      "count": 4,
-      "passed": 3
+      "count": 8,
+      "passed": 7
     }
   ],
   "cases": [
@@ -137,6 +137,47 @@
       "svgBytes": 747817
     },
     {
+      "id": "HD01",
+      "type": "architecture",
+      "title": "CanViT: Toward Active-Vision Foundation Models",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 2,
+      "paper": "https://neurips.cc/virtual/2026/poster/151128",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 11,
+      "nodes": 1384,
+      "aspect": 1.14,
+      "metrics": {
+        "ssim": 0.9218800663948059,
+        "iou": 0.8917117010115406,
+        "mae": 0.015261728316545486
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD01.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD01.webp",
+        "size": [
+          1551,
+          1360
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD01.svg",
+        "thumb": "docs/assets/benchmark/HD01.webp",
+        "size": [
+          760,
+          667
+        ]
+      },
+      "svgBytes": 461854
+    },
+    {
       "id": "A03",
       "type": "architecture",
       "title": "Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models",
@@ -176,6 +217,88 @@
         ]
       },
       "svgBytes": 495943
+    },
+    {
+      "id": "HD04",
+      "type": "architecture",
+      "title": "FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models",
+      "venue": "AAAI",
+      "year": 2027,
+      "figure": 1,
+      "paper": "https://arxiv.org/abs/2506.09638",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 29,
+      "nodes": 558,
+      "aspect": 1.399,
+      "metrics": {
+        "ssim": 0.9049644470214844,
+        "iou": 0.969393159429527,
+        "mae": 0.024719679728150368
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD04.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD04.webp",
+        "size": [
+          1551,
+          1109
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD04.svg",
+        "thumb": "docs/assets/benchmark/HD04.webp",
+        "size": [
+          760,
+          543
+        ]
+      },
+      "svgBytes": 854276
+    },
+    {
+      "id": "HD03",
+      "type": "architecture",
+      "title": "Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 2,
+      "paper": "https://neurips.cc/virtual/2026/poster/155906",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 18,
+      "nodes": 636,
+      "aspect": 1.394,
+      "metrics": {
+        "ssim": 0.8994758725166321,
+        "iou": 0.9587300909249671,
+        "mae": 0.0263101514428854
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD03.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD03.webp",
+        "size": [
+          1551,
+          1113
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD03.svg",
+        "thumb": "docs/assets/benchmark/HD03.webp",
+        "size": [
+          760,
+          545
+        ]
+      },
+      "svgBytes": 446442
     },
     {
       "id": "A01",
@@ -219,6 +342,47 @@
       "svgBytes": 267523
     },
     {
+      "id": "HD07",
+      "type": "framework",
+      "title": "Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing",
+      "venue": "ICLR",
+      "year": 2027,
+      "figure": 2,
+      "paper": "https://openreview.net/forum?id=C6kMhoBEeW",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 24,
+      "nodes": 530,
+      "aspect": 1.055,
+      "metrics": {
+        "ssim": 0.9406754374504089,
+        "iou": 0.9641649607608274,
+        "mae": 0.01750686764717102
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD07.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD07.webp",
+        "size": [
+          1551,
+          1470
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD07.svg",
+        "thumb": "docs/assets/benchmark/HD07.webp",
+        "size": [
+          760,
+          720
+        ]
+      },
+      "svgBytes": 1636361
+    },
+    {
       "id": "F01",
       "type": "framework",
       "title": "Agent Planning with World Knowledge Model",
@@ -258,6 +422,88 @@
         ]
       },
       "svgBytes": 3687371
+    },
+    {
+      "id": "HD06",
+      "type": "framework",
+      "title": "StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning",
+      "venue": "AAAI",
+      "year": 2027,
+      "figure": 3,
+      "paper": "https://arxiv.org/abs/2612.18304",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 29,
+      "nodes": 2888,
+      "aspect": 1.302,
+      "metrics": {
+        "ssim": 0.9320099949836731,
+        "iou": 0.8099568872164167,
+        "mae": 0.023973381146788597
+      },
+      "gate": false,
+      "structureGate": false,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD06.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD06.webp",
+        "size": [
+          1801,
+          1383
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD06.svg",
+        "thumb": "docs/assets/benchmark/HD06.webp",
+        "size": [
+          760,
+          584
+        ]
+      },
+      "svgBytes": 2793044
+    },
+    {
+      "id": "HD10",
+      "type": "framework",
+      "title": "From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation",
+      "venue": "AAAI",
+      "year": 2027,
+      "figure": 2,
+      "paper": "https://arxiv.org/abs/2612.14750",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 13,
+      "nodes": 2072,
+      "aspect": 1.133,
+      "metrics": {
+        "ssim": 0.9162327647209167,
+        "iou": 0.799928531422098,
+        "mae": 0.023042092099785805
+      },
+      "gate": false,
+      "structureGate": false,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD10.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD10.webp",
+        "size": [
+          1551,
+          1369
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD10.svg",
+        "thumb": "docs/assets/benchmark/HD10.webp",
+        "size": [
+          760,
+          671
+        ]
+      },
+      "svgBytes": 2444354
     },
     {
       "id": "HD08",
@@ -314,9 +560,9 @@
       "nodes": 518,
       "aspect": 1.967,
       "metrics": {
-        "ssim": 0.8015291094779968,
-        "iou": 0.7736056536273532,
-        "mae": 0.04877832531929016
+        "ssim": 0.8016645312309265,
+        "iou": 0.7740003522987493,
+        "mae": 0.048717912286520004
       },
       "gate": false,
       "structureGate": true,
@@ -339,7 +585,48 @@
           386
         ]
       },
-      "svgBytes": 1873396
+      "svgBytes": 1428276
+    },
+    {
+      "id": "HD09",
+      "type": "framework",
+      "title": "When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 2,
+      "paper": "https://neurips.cc/virtual/2026/poster/152371",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 53,
+      "nodes": 3004,
+      "aspect": 1.117,
+      "metrics": {
+        "ssim": 0.8009393215179443,
+        "iou": 0.5884938982793906,
+        "mae": 0.05951498821377754
+      },
+      "gate": false,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD09.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD09.webp",
+        "size": [
+          1551,
+          1389
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD09.svg",
+        "thumb": "docs/assets/benchmark/HD09.webp",
+        "size": [
+          760,
+          681
+        ]
+      },
+      "svgBytes": 3400320
     },
     {
       "id": "HD15",
@@ -465,6 +752,47 @@
       "svgBytes": 833511
     },
     {
+      "id": "HD11",
+      "type": "pipeline",
+      "title": "OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 1,
+      "paper": "https://neurips.cc/virtual/2026/poster/152165",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 50,
+      "nodes": 432,
+      "aspect": 1.049,
+      "metrics": {
+        "ssim": 0.9239991307258606,
+        "iou": 0.8461496093870483,
+        "mae": 0.02429828979074955
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD11.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD11.webp",
+        "size": [
+          1551,
+          1479
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD11.svg",
+        "thumb": "docs/assets/benchmark/HD11.webp",
+        "size": [
+          760,
+          725
+        ]
+      },
+      "svgBytes": 2294418
+    },
+    {
       "id": "P01",
       "type": "pipeline",
       "title": "DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model",
@@ -506,6 +834,47 @@
       "svgBytes": 758841
     },
     {
+      "id": "HD14",
+      "type": "pipeline",
+      "title": "Register Anything Model for Generalizable and Robust Point Cloud Registration",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 2,
+      "paper": "https://neurips.cc/virtual/2026/poster/149369",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 294,
+      "nodes": 996,
+      "aspect": 1.195,
+      "metrics": {
+        "ssim": 0.891094982624054,
+        "iou": 0.9090730963654329,
+        "mae": 0.025247076526284218
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD14.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD14.webp",
+        "size": [
+          1551,
+          1298
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD14.svg",
+        "thumb": "docs/assets/benchmark/HD14.webp",
+        "size": [
+          760,
+          636
+        ]
+      },
+      "svgBytes": 7079838
+    },
+    {
       "id": "P03",
       "type": "pipeline",
       "title": "Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling",
@@ -519,9 +888,9 @@
       "nodes": 220,
       "aspect": 1.868,
       "metrics": {
-        "ssim": 0.8876828551292419,
-        "iou": 0.9902492529974659,
-        "mae": 0.030727945268154144
+        "ssim": 0.8878019452095032,
+        "iou": 0.9903023028878764,
+        "mae": 0.030707014724612236
       },
       "gate": true,
       "structureGate": true,
@@ -544,7 +913,7 @@
           407
         ]
       },
-      "svgBytes": 1033295
+      "svgBytes": 308458
     },
     {
       "id": "P02",
@@ -629,6 +998,47 @@
       "svgBytes": 86860
     },
     {
+      "id": "HD20",
+      "type": "conceptual",
+      "title": "Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics",
+      "venue": "ICLR",
+      "year": 2027,
+      "figure": 2,
+      "paper": "https://openreview.net/forum?id=LxJOQDuVgh",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 25,
+      "nodes": 584,
+      "aspect": 1.438,
+      "metrics": {
+        "ssim": 0.9430599808692932,
+        "iou": 0.9215773935891224,
+        "mae": 0.01707354746758938
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD20.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD20.webp",
+        "size": [
+          1551,
+          1079
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD20.svg",
+        "thumb": "docs/assets/benchmark/HD20.webp",
+        "size": [
+          760,
+          529
+        ]
+      },
+      "svgBytes": 506916
+    },
+    {
       "id": "C02",
       "type": "conceptual",
       "title": "DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation",
@@ -642,9 +1052,9 @@
       "nodes": 948,
       "aspect": 2.508,
       "metrics": {
-        "ssim": 0.9321520924568176,
-        "iou": 0.9295236040770901,
-        "mae": 0.022905277088284492
+        "ssim": 0.9321792721748352,
+        "iou": 0.9295603404322077,
+        "mae": 0.022898923605680466
       },
       "gate": true,
       "structureGate": true,
@@ -667,7 +1077,7 @@
           303
         ]
       },
-      "svgBytes": 4418998
+      "svgBytes": 826165
     },
     {
       "id": "HD17",
@@ -709,6 +1119,88 @@
         ]
       },
       "svgBytes": 183330
+    },
+    {
+      "id": "HD19",
+      "type": "conceptual",
+      "title": "VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 1,
+      "paper": "https://neurips.cc/virtual/2026/poster/139765",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 17,
+      "nodes": 218,
+      "aspect": 1.38,
+      "metrics": {
+        "ssim": 0.8740952610969543,
+        "iou": 0.9745862726061089,
+        "mae": 0.026379646733403206
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD19.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD19.webp",
+        "size": [
+          1551,
+          1125
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD19.svg",
+        "thumb": "docs/assets/benchmark/HD19.webp",
+        "size": [
+          760,
+          551
+        ]
+      },
+      "svgBytes": 1596440
+    },
+    {
+      "id": "HD18",
+      "type": "conceptual",
+      "title": "Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 1,
+      "paper": "https://neurips.cc/virtual/2026/poster/139488",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 52,
+      "nodes": 676,
+      "aspect": 1.338,
+      "metrics": {
+        "ssim": 0.872471809387207,
+        "iou": 0.9164804245105216,
+        "mae": 0.031734343618154526
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD18.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD18.webp",
+        "size": [
+          1551,
+          1160
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD18.svg",
+        "thumb": "docs/assets/benchmark/HD18.webp",
+        "size": [
+          760,
+          568
+        ]
+      },
+      "svgBytes": 3235239
     },
     {
       "id": "C01",
@@ -806,9 +1298,9 @@
       "nodes": 1890,
       "aspect": 1.004,
       "metrics": {
-        "ssim": 0.9155109524726868,
+        "ssim": 0.9155099391937256,
         "iou": 0.9857879522218093,
-        "mae": 0.023598425090312958
+        "mae": 0.02359716221690178
       },
       "gate": true,
       "structureGate": true,
@@ -831,7 +1323,130 @@
           757
         ]
       },
-      "svgBytes": 5144693
+      "svgBytes": 5443481
+    },
+    {
+      "id": "HD26",
+      "type": "taxonomy",
+      "title": "PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts",
+      "venue": "NeurIPS",
+      "year": 2025,
+      "figure": 2,
+      "paper": "https://arxiv.org/abs/2504.18428",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 16,
+      "nodes": 176,
+      "aspect": 0.935,
+      "metrics": {
+        "ssim": 0.8946534991264343,
+        "iou": 0.9966581601652692,
+        "mae": 0.027296103537082672
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD26.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD26.webp",
+        "size": [
+          1404,
+          1501
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD26.svg",
+        "thumb": "docs/assets/benchmark/HD26.webp",
+        "size": [
+          760,
+          813
+        ]
+      },
+      "svgBytes": 1155307
+    },
+    {
+      "id": "HD29",
+      "type": "taxonomy",
+      "title": "UniG2U-Bench: Do Unified Models Advance Multimodal Understanding?",
+      "venue": "ICLR",
+      "year": 2027,
+      "figure": 3,
+      "paper": "https://openreview.net/forum?id=JtHSh9TrHJ",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 16,
+      "nodes": 430,
+      "aspect": 1.844,
+      "metrics": {
+        "ssim": 0.892711877822876,
+        "iou": 0.9378656981686114,
+        "mae": 0.03181836009025574
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD29.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD29.webp",
+        "size": [
+          1551,
+          842
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD29.svg",
+        "thumb": "docs/assets/benchmark/HD29.webp",
+        "size": [
+          760,
+          412
+        ]
+      },
+      "svgBytes": 2351867
+    },
+    {
+      "id": "HD30",
+      "type": "taxonomy",
+      "title": "RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy",
+      "venue": "ICLR",
+      "year": 2027,
+      "figure": 1,
+      "paper": "https://openreview.net/forum?id=eOJ0a5YRoZ",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 179,
+      "nodes": 3462,
+      "aspect": 1.88,
+      "metrics": {
+        "ssim": 0.8550410866737366,
+        "iou": 0.8871153087534946,
+        "mae": 0.032000791281461716
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD30.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD30.webp",
+        "size": [
+          1551,
+          826
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD30.svg",
+        "thumb": "docs/assets/benchmark/HD30.webp",
+        "size": [
+          760,
+          404
+        ]
+      },
+      "svgBytes": 2156692
     },
     {
       "id": "HD27",
@@ -1011,9 +1626,9 @@
       "nodes": 702,
       "aspect": 2.033,
       "metrics": {
-        "ssim": 0.9476630091667175,
-        "iou": 0.9563190653856086,
-        "mae": 0.016157230362296104
+        "ssim": 0.9484724998474121,
+        "iou": 0.957643864880502,
+        "mae": 0.015981053933501244
       },
       "gate": true,
       "structureGate": true,
@@ -1036,7 +1651,48 @@
           374
         ]
       },
-      "svgBytes": 1794448
+      "svgBytes": 575932
+    },
+    {
+      "id": "HD21",
+      "type": "teaser",
+      "title": "DreamFusion: Text-to-3D using 2D Diffusion",
+      "venue": "ICLR",
+      "year": 2023,
+      "figure": 1,
+      "paper": "https://openreview.net/forum?id=FjNys5c7VyY",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 21,
+      "nodes": 90,
+      "aspect": 0.961,
+      "metrics": {
+        "ssim": 0.9339559078216553,
+        "iou": 0.9768441533330111,
+        "mae": 0.01832282356917858
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD21.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD21.webp",
+        "size": [
+          1500,
+          1562
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD21.svg",
+        "thumb": "docs/assets/benchmark/HD21.webp",
+        "size": [
+          760,
+          791
+        ]
+      },
+      "svgBytes": 824330
     },
     {
       "id": "S02",
@@ -1052,9 +1708,9 @@
       "nodes": 486,
       "aspect": 1.842,
       "metrics": {
-        "ssim": 0.9230718612670898,
-        "iou": 0.9817994492041666,
-        "mae": 0.02075233682990074
+        "ssim": 0.9247278571128845,
+        "iou": 0.9830218385762627,
+        "mae": 0.02042505331337452
       },
       "gate": true,
       "structureGate": true,
@@ -1077,7 +1733,130 @@
           413
         ]
       },
-      "svgBytes": 14101424
+      "svgBytes": 2093992
+    },
+    {
+      "id": "HD25",
+      "type": "teaser",
+      "title": "GenEx: Generating an Explorable World",
+      "venue": "ICLR",
+      "year": 2025,
+      "figure": 1,
+      "paper": "https://openreview.net/forum?id=8NlUL0Cv1L",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 54,
+      "nodes": 196,
+      "aspect": 1.596,
+      "metrics": {
+        "ssim": 0.90202397108078,
+        "iou": 0.9673818572705946,
+        "mae": 0.025182070210576057
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD25.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD25.webp",
+        "size": [
+          1501,
+          941
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD25.svg",
+        "thumb": "docs/assets/benchmark/HD25.webp",
+        "size": [
+          760,
+          476
+        ]
+      },
+      "svgBytes": 4317732
+    },
+    {
+      "id": "HD22",
+      "type": "teaser",
+      "title": "Rethinking Direct Preference Optimization in Diffusion Models",
+      "venue": "AAAI",
+      "year": 2026,
+      "figure": 3,
+      "paper": "https://ojs.aaai.org/index.php/AAAI/article/view/37480",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 20,
+      "nodes": 66,
+      "aspect": 1.064,
+      "metrics": {
+        "ssim": 0.8942301869392395,
+        "iou": 0.9825034608103268,
+        "mae": 0.025115791708230972
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD22.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD22.webp",
+        "size": [
+          1501,
+          1410
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD22.svg",
+        "thumb": "docs/assets/benchmark/HD22.webp",
+        "size": [
+          760,
+          714
+        ]
+      },
+      "svgBytes": 1542214
+    },
+    {
+      "id": "HD23",
+      "type": "teaser",
+      "title": "Compass Control: Multi Object Orientation Control for Text-to-Image Generation",
+      "venue": "CVPR",
+      "year": 2025,
+      "figure": 1,
+      "paper": "https://openaccess.thecvf.com/content/CVPR2025/html/Parihar_Compass_Control_Multi_Object_Orientation_Control_for_Text-to-Image_Generation_CVPR_2025_paper.html",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 45,
+      "nodes": 250,
+      "aspect": 1.262,
+      "metrics": {
+        "ssim": 0.8521630167961121,
+        "iou": 0.9593044995637542,
+        "mae": 0.03283333033323288
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD23.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD23.webp",
+        "size": [
+          1501,
+          1190
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD23.svg",
+        "thumb": "docs/assets/benchmark/HD23.webp",
+        "size": [
+          760,
+          602
+        ]
+      },
+      "svgBytes": 2453104
     },
     {
       "id": "HD24",
