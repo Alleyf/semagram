@@ -107,7 +107,7 @@ def _coverage_estimate(idx, palette, min_area, max_nodes):
     return sum(areas[:max_nodes]) / total if total else 1.0
 
 
-def _exact_palette(im, colours):
+def _exact_palette(im, colours, merge=24):
     """Palette from the colours the drawing actually uses.
 
     A figure is painted in a handful of inks, so its colour histogram is nearly discrete while a
@@ -124,7 +124,7 @@ def _exact_palette(im, colours):
         if counts[k] < floor:
             break
         rgb = (int((uniq[k] >> 16) & 255), int((uniq[k] >> 8) & 255), int(uniq[k] & 255))
-        if all(sum(abs(x - y) for x, y in zip(rgb, p)) > 24 for p in palette):
+        if all(sum(abs(x - y) for x, y in zip(rgb, p)) > merge for p in palette):
             palette.append(rgb)
         if len(palette) >= colours:
             break
@@ -133,13 +133,13 @@ def _exact_palette(im, colours):
     return _nearest(np.asarray(im), palette), palette
 
 
-def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600):
+def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600, merge=24):
     """Pick the palette with the higher expected fidelity (recon SSIM x coverable ratio)."""
     base = _quantise(im, colours)
     if not flat:
         return base
     try:
-        candidates = [base, _flat_palette(im, colours), _exact_palette(im, colours)]
+        candidates = [base, _flat_palette(im, colours), _exact_palette(im, colours, merge)]
     except Exception:
         return base
     scored = []
@@ -152,7 +152,7 @@ def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600):
 
 
 def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
-                    flat=True, shapes=True, tile=0, feather=0.0):
+                    flat=True, shapes=True, tile=0, feather=0.0, palette_merge=24):
     """Decompose a PIL image into atomised nodes (pixel space of the image).
 
     `tile` merges traced atoms of one colour into a single path node per tile instead of one node
@@ -165,7 +165,7 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
     if max(W, H) > max_side:
         s = max_side / max(W, H)
         im = im.resize((max(1, round(W * s)), max(1, round(H * s))), Image.Resampling.LANCZOS)
-    idx, palette = _choose_quantisation(im, colours, flat, min_area, max_nodes)
+    idx, palette = _choose_quantisation(im, colours, flat, min_area, max_nodes, palette_merge)
     counts = np.bincount(idx.ravel(), minlength=len(palette))
     order = np.argsort(-counts)
     background_index = int(order[0]) if len(palette) and min(palette[int(order[0])]) >= 244 else None
@@ -276,11 +276,11 @@ def _merge_atoms(atoms, tile):
 
 
 def vectorize(path, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
-              flat=True, shapes=True, tile=0, feather=0.0):
+              flat=True, shapes=True, tile=0, feather=0.0, palette_merge=24):
     im = Image.open(path)
     res = vectorize_image(im, colours=colours, tolerance=tolerance, min_area=min_area,
                           max_nodes=max_nodes, max_side=max_side, flat=flat, shapes=shapes, tile=tile,
-                          feather=feather)
+                          feather=feather, palette_merge=palette_merge)
     return dict(version=1, canvas=dict(width=res['width'], height=res['height'], background='#ffffff'),
                 nodes=res['nodes'],
                 metadata=dict(source='raster-vectorization',
@@ -300,6 +300,8 @@ def main():
     p.add_argument('--no-flat', action='store_true')
     p.add_argument('--no-shapes', action='store_true')
     p.add_argument('--tile', type=int, default=None, help='merge same-colour paths into one node per N-pixel tile (0 = one node per atom)')
+    p.add_argument('--palette-merge', type=int, default=24,
+                   help='maximum sum-of-channel distance between two exact colours that count as one ink')
     p.add_argument('--feather', type=float, default=0.0,
                    help='stroke every traced shape in its own colour at this width to restore the anti-aliased edge ramp')
     p.add_argument('--page', action='store_true',
@@ -319,7 +321,7 @@ def main():
         raise SystemExit('Cannot overwrite input')
     scene = vectorize(a.input, colours=a.colors, tolerance=a.tolerance, min_area=a.min_area,
                       max_nodes=a.max_nodes, flat=not a.no_flat, shapes=not a.no_shapes, tile=a.tile or 0,
-                      feather=a.feather)
+                      feather=a.feather, palette_merge=a.palette_merge)
     a.output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
     print(json.dumps(scene['metadata'], ensure_ascii=False))
 
