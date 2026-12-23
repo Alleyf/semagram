@@ -112,9 +112,9 @@ def ASSET(name, x, y, w, h, src, fit="cover"):
     e(f'asset name="{name}" x={x} y={y} w={w} h={h} src="{src}" fit={fit}')
 
 # ---------------- patterns ----------------
-def hatch(x, y, w, h, color, sw=1.2, step=3.0, cross=False, bg="#ffffff", border="#1f2a4d"):
+def hatch(x, y, w, h, color, sw=1.2, step=3.0, cross=False, bg="#ffffff", border="#1f2a4d", group=None):
     """Diagonal (and optional cross) hatch clipped to the box."""
-    R(x, y, w, h, fill=bg, stroke=border, sw=1.4)
+    R(x, y, w, h, fill=bg, stroke=border, sw=1.4, **({"pptx_group": group} if group else {}))
     dirs = [(-1)] + ([1] if cross else [])
     for dy in dirs:
         k = -h
@@ -129,13 +129,14 @@ def hatch(x, y, w, h, color, sw=1.2, step=3.0, cross=False, bg="#ffffff", border
                 PATH(f"M {sx:.1f} {sy:.1f} L {ex:.1f} {ey:.1f}", stroke=color, sw=sw)
             k += step
 
-def checker(x, y, w, h, color, sw=1.0, n=4, border="#1f2a4d"):
-    R(x, y, w, h, fill="#ffffff", stroke=border, sw=1.4)
+def checker(x, y, w, h, color, sw=1.0, n=4, border="#1f2a4d", group=None):
+    g = f' pptx_group="{group}"' if group else ""
+    e(f'rect x={x} y={y} w={w} h={h} rx=0 fill="#ffffff" stroke={border} sw=1.4{g}')
     cw, ch = w / n, h / n
     for i in range(n):
         for j in range(n):
             if (i + j) % 2 == 0:
-                R(x + i * cw, y + j * ch, cw, ch, fill=color, stroke=color, sw=sw)
+                e(f'rect x={x + i * cw} y={y + j * ch} w={cw} h={ch} rx=0 fill={color} stroke={color} sw={sw}{g}')
 
 def bowtie(x, y, w, h, fill, stroke="#0f224d", sw=1.3):
     h1 = (h - 3.5) / 2
@@ -230,12 +231,12 @@ for ri, r in enumerate(ROWS):
     dy = (0,208.5,417.6)[ri]
     for i, (bx,by,bw,bh) in enumerate(BAR_SPECS):
         tx = bx+dx+bw/2
-        R(tx-9.2,44.8+dy,18.4,18,fill=r['toks'][i],stroke=NAVY,sw=1.6)
+        R(tx-9.2,44.8+dy,18.4,18,fill=r['toks'][i],stroke=NAVY,sw=1.6,pptx_group='ConceptTokens')
         PATH(f'M {tx:.1f} {62.8+dy:.1f} L {tx:.1f} {by+dy:.1f}', stroke=NAVY, sw=2.4, arrow='end')
     y1 = 175+dy
     P(' '.join(f'{x+dx},{y+dy}' for x,y in [(212.5,73.5),(306,94.5),(399.5,73.5),(399.5,175),(306,154),(212.5,175)]), fill=PEACH, stroke=NAVY, sw=1.65)
     for bx, by, bw, bh in BAR_SPECS:
-        R(bx+dx, by+dy, bw, bh, fill=BARBLUE, stroke=NAVY, sw=1.65)
+        R(bx+dx, by+dy, bw, bh, fill=BARBLUE, stroke=NAVY, sw=1.65, pptx_group='TokenBars')
     T(306.5+dx, (172,381,591)[ri], 15.6, 'LoRA', align='middle')
     for tx in (238.7,306,373.4):
         bowtie(tx+dx-12, y1+4, 24, 37, r['lora'], stroke=NAVY, sw=1.5)
@@ -252,9 +253,9 @@ for ri, r in enumerate(ROWS):
     T(456, r['tlTitleY'], 15.5, 'Task Learner')
     Z(449.5, r['sqY'] - 7, 102.5, 135, rx=6, fill='none', stroke=NAVY, sw=1.35, dash='4,2.3')
     sqy = r["sqY"]
-    hatch(457.5+dx, sqy, 18, 18, r['tl_line'], sw=1.1, step=3.5)
-    hatch(491+dx, sqy, 18, 18, r['tl_line'], sw=1.1, step=3.5, cross=True)
-    checker(524.5+dx, sqy, 18, 18, r['tl_line'], n=5)
+    hatch(457.5+dx, sqy, 18, 18, r['tl_line'], sw=1.1, step=3.5, group='TaskLearner_Hatch')
+    hatch(491+dx, sqy, 18, 18, r['tl_line'], sw=1.1, step=3.5, cross=True, group='TaskLearner_HatchX')
+    checker(524.5+dx, sqy, 18, 18, r['tl_line'], n=5, group='TaskLearner_Checker')
     M(500, r["sqY"] + 43, 14, "{ŷ^{l}_{%s}}^{L}_{l=1}" % r["sub"], align="middle")
     for tx in (454.5,521.5):
         bowtie(tx+dx,121+dy,24,37,r['tl_trap'],stroke=NAVY,sw=1.45)
@@ -298,11 +299,11 @@ MID_TOK = [(643,221,'#f20904'), (643,255,'#fab693'), (643,288,'#ee7d39'),
 FUNNEL_BARS = [(682,224,82,11.5), (689,255.5,68,12), (696,291.5,56,12),
                (689,325.5,68,11.5), (681,359,83,11.5)]
 for (tx, ty, c) in MID_TOK:
-    R(tx, ty, 20, 17, fill=c, stroke=NAVY, sw=1.2)
+    R(tx, ty, 20, 17, fill=c, stroke=NAVY, sw=1.2, pptx_group='NoiseTokens')
 snowflake(683, 188, 12)
 P('672.5,203.7 774,203.7 752.5,297 774,390.9 672.5,390.9 694,297', fill=GREEN, stroke=NAVY, sw=1.7)
 for (bx, by, bw, bh) in FUNNEL_BARS:
-    R(bx, by, bw, bh, fill=BARBLUE, stroke=NAVY, sw=1.4)
+    R(bx, by, bw, bh, fill=BARBLUE, stroke=NAVY, sw=1.4, pptx_group='FunnelBars')
 for (tx, ty, c), (bx, by, bw, bh) in zip(MID_TOK, FUNNEL_BARS):
     PATH(f"M {tx+20} {ty+8:.1f} L {bx} {by+bh/2:.1f}", stroke=NAVY, sw=2.0, arrow="end")
 M(768, 247, 15, "ε_{θ_{*}'}(·)")
@@ -314,8 +315,8 @@ TW(819, 59, 196, 'All Learned Concept Tokens', bold=False)
 T(917, 78, 16, 'of The l-th Layer', align='middle')
 EXP_TOK = [(821,84,'#67358c'),(883,84,'#21b48b'),(932,84,'#1f77b4'),(979,84,'#d62332')]
 for tx,ty,c in EXP_TOK:
-    if tx==883: hatch(tx,ty,18,18,c,sw=1.3,step=3,cross=True)
-    else: checker(tx,ty,18,18,c,n=5)
+    if tx==883: hatch(tx,ty,18,18,c,sw=1.3,step=3,cross=True,group='ExpTokens_Hatch')
+    else: checker(tx,ty,18,18,c,n=5,group='ExpTokens_Checker')
 for k in range(3):
     DOT(858 + k * 9, 100, 1.9, fill=INK)
 for (tx, ty, c), lab in zip(EXP_TOK, ["ŷ^{l}_{1}", "ŷ^{l}_{g-1}", "ŷ^{l}_{g}", "ŷ^{l}_{g+1}"]):
@@ -402,7 +403,7 @@ P('1225,193.5 1318,215 1411.7,193.5 1411.7,295.5 1318,274.5 1225,295.5', fill=GR
 RBARS = [(1245,203,11.8,83), (1278.3,210.5,11.8,68.5), (1312,217,11.8,56),
          (1348.2,210.5,11.8,68.5), (1379.8,203,11.8,83)]
 for (bx, by, bw, bh) in RBARS:
-    R(bx, by, bw, bh, fill=BARBLUE, stroke=NAVY, sw=1.4)
+    R(bx, by, bw, bh, fill=BARBLUE, stroke=NAVY, sw=1.4, pptx_group='FunnelBars')
 RT = [(1241, "#fbc300"), (1276, "#c10007"), (1310, "#01ae55"), (1344, "#fd0003"), (1376, "#92d24a")]
 for (tx, c) in RT:
     R(tx, 164, 19, 18, fill=c, stroke=NAVY, sw=1.2)

@@ -48,6 +48,21 @@ node .workbuddy/skills/semagram-figure/scripts/pptx-audit.mjs out/<name>.pptx --
 - `powerpointOpen.opened: true`。
 - 人工用 PowerPoint 打开看：文字不折行、公式为可编辑公式、色块/波形与 SVG 一致。
 
+## 4.1 收尾闭环（一条假设一轮）
+
+热点清到还剩一批“文字/公式差几像素”时，不要手工逐条试坐标，交给闭环：
+
+```bash
+node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.sema \
+  --ref ref.png --propose align --align-shift 8 --rounds 6 --render-budget 24
+# 配色偏移用实测提案（仅 Scene）：按填充色分组，取样参考图同位置的色调，逐组过整图门禁
+node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.scene.json   --ref ref.png --propose palette --rounds 20 --raster
+```
+
+- 每轮只应用一条位移（或 `--edits edits.json` 里的 `set` / `replace`），重渲染后由整图门禁裁决：`meanAbs` 有收益、`inkIoU` 不降、差异墨迹不增、12 区无单区退化，才接受；否则回滚。
+- 结果写在 `<outdir>/report.json`：每轮的原因、假设、前后 `meanAbs/inkIoU/diffInk` 与决策，以及结束时仍存在的残余热点（已映射到行号 / 节点 ID）。
+- 输入文件默认不改，确认后才加 `--write`；`best.*` 始终是当前最优版本。
+
 ## 5. 常见偏差与修法
 
 | 偏差 | 原因 | 修法 |

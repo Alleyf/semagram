@@ -1,0 +1,98 @@
+{
+ "kind": "semagram-component/1",
+ "name": "service-stack",
+ "provenance": {
+  "source": "examples/autolayout_demo.sema",
+  "sha256": "bdcd75c46c9ce3af487ce9f5f55d62d8d7609863d0d4bb8a872b472e06214b16",
+  "select": "bbox=40,180,700,150",
+  "engine": "1562c521ef0fce66f2bca9c628c843105bde687251adfc56271a35593a733ec0"
+ },
+ "bounds": {
+  "w": 494,
+  "h": 126
+ },
+ "params": {
+  "scale": {
+   "kind": "number",
+   "default": 1,
+   "min": 0.5,
+   "max": 2
+  },
+  "label": {
+   "kind": "text",
+   "id": "sys_db",
+   "attr": "label",
+   "default": "Event Store",
+   "maxWidth": 132
+  }
+ },
+ "ports": {
+  "in": {
+   "x": 0,
+   "y": 40
+  },
+  "out": {
+   "x": 440,
+   "y": 40
+  }
+ },
+ "editBoundary": [
+  {
+   "id": "sys_db",
+   "type": "rect",
+   "attrs": 13
+  },
+  {
+   "id": "sys_gpu",
+   "type": "rect",
+   "attrs": 13
+  },
+  {
+   "id": "sys_clk",
+   "type": "rect",
+   "attrs": 13
+  },
+  {
+   "id": null,
+   "type": "icon",
+   "attrs": 5
+  },
+  {
+   "id": null,
+   "type": "icon",
+   "attrs": 5
+  },
+  {
+   "id": null,
+   "type": "icon",
+   "attrs": 5
+  },
+  {
+   "id": null,
+   "type": "icon",
+   "attrs": 5
+  },
+  {
+   "id": null,
+   "type": "rect",
+   "attrs": 8
+  },
+  {
+   "id": null,
+   "type": "text",
+   "attrs": 8
+  },
+  {
+   "id": null,
+   "type": "text",
+   "attrs": 7
+  },
+  {
+   "id": null,
+   "type": "text",
+   "attrs": 7
+  }
+ ],
+ "source": "rect id=\"sys_db\" w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label=\"Event Store\" label_size=11.8 font=\"sans\" weight=\"bold\" x=0 y=0\nrect id=\"sys_gpu\" w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label=\"GPU Worker\" label_size=11.8 font=\"sans\" weight=\"bold\" x=0 y=46\nrect id=\"sys_clk\" w=132 h=34 rx=6 fill=#f8fafc stroke=#475569 sw=1.1 label=\"Time Mask\" label_size=11.8 font=\"sans\" weight=\"bold\" x=0 y=92\nicon name=\"db\" cx=174 cy=17 r=14 color=#2f62b5\nicon name=\"gpu\" cx=174 cy=63 r=14 color=#4f8130\nicon name=\"clock\" cx=174 cy=109 r=14 color=#b45309\nicon name=\"lock\" cx=226 cy=63 r=14 color=#b91c1c\nrect x=284 y=16 w=210 h=96 rx=10 fill=#f8fafc stroke=#cbd5e1 sw=1.1\ntext x=389 y=44 size=12 weight=\"bold\" font=\"sans\" align=\"middle\" color=#0f172a text=\"v7.0 New Capabilities\"\ntext x=389 y=68 size=11.8 font=\"sans\" align=\"middle\" color=#334155 text=\"row / col Auto-Layout\"\ntext x=389 y=90 size=11.8 font=\"sans\" align=\"middle\" color=#334155 text=\"Native Editable PPTX\"",
+ "notes": "Atoms stay native and independently editable; text/fill parameters are substitutions, scale multiplies geometry without reflowing text."
+}

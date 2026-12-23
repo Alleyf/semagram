@@ -1,4 +1,69 @@
 // Semagram scene compiler: portable JSON scene, no DOM or external dependencies.
+// A font family has to survive the trip from DrawingML to the browser. Two things go wrong on the
+// way: Office writes the family as the font's internal name ("LiberationSerif", no space) and no
+// browser resolves that; and a family the machine does not have falls back to whatever the default
+// is, which can be 20% wider. Both show up as text that no longer fits the box the source gave it.
+// So: restore the spaced name for known families, and give each one a chain of metric-compatible
+// substitutes so a missing face degrades to a face of the same widths, not to anything at all.
+const FAMILY_ALIASES = new Map(Object.entries({
+  liberation: 'Liberation', liberationmono: 'Liberation Mono', timesnewroman: 'Times New Roman',
+  cour: 'Courier New', arialnarrow: 'Arial Narrow', calibri: 'Calibri', segoeui: 'Segoe UI',
+  sourcehansanssc: 'Source Han Sans SC', pingfangsc: 'PingFang SC', msyh: 'Microsoft YaHei',
+  microsoftyahei: 'Microsoft YaHei', dejavusans: 'DejaVu Sans', palatinoltpro: 'Palatino Linotype',
+  calisto: 'Calisto MT', calismtbol: 'Calisto MT', simhei: 'SimHei',
+}));
+// LaTeX and Office export older faces by their file names (CMBX10, Calisto, PalatinoLTPro); name the
+// family they belong to so the substitute chain can do its job.
+function classify(name) {
+  if (/^cm(r|bx|ti|ss|sl|tt|mi|sy)?\d+$/i.test(name)) return 'Latin Modern Roman';
+  return name;
+}
+const METRIC_SUBSTITUTES = new Map(Object.entries({
+  aptos: ['Calibri', 'Carlito'],
+  'aptos display': ['Calibri', 'Carlito'],
+  calibri: ['Carlito'],
+  cambria: ['Caladea'],
+  carlito: ['Calibri'],
+  caladea: ['Cambria'],
+  'segoe ui': ['Selawik', 'Arial', 'Liberation Sans'],
+  'arial narrow': ['Liberation Sans Narrow', 'Arial'],
+  'courier new': ['Liberation Mono', 'Courier'],
+  consolas: ['Inconsolata', 'Liberation Mono'],
+  'times new roman': ['Liberation Serif'],
+  'liberation serif': ['Times New Roman'],
+  'liberation sans': ['Arial'],
+  'source han sans sc': ['Noto Sans CJK SC', 'Microsoft YaHei'],
+  'pingfang sc': ['Microsoft YaHei'],
+  'microsoft yahei': ['Noto Sans CJK SC', 'SimHei'],
+  'latin modern roman': ['Times New Roman', 'Liberation Serif'],
+  'palatino linotype': ['Book Antiqua', 'Liberation Serif'],
+  'calisto mt': ['Palatino Linotype', 'Liberation Serif'],
+  'cambria math': ['Cambria', 'Caladea', 'Times New Roman'],
+  'dejavu sans': ['Verdana', 'Liberation Sans'],
+  'calibri light': ['Calibri', 'Carlito'],
+  'aptos narrow': ['Calibri', 'Carlito'],
+}));
+function fontStack(raw) {
+  const name = String(raw ?? '').trim();
+  if (!name) return 'Arial, SimSun, 宋体, sans-serif';
+  const key = name.replace(/\s+/g, '').toLowerCase();
+  const aliased = FAMILY_ALIASES.get(key);
+  // An explicit alias is already a family the substitute table knows ("Calisto" -> "Calisto MT"),
+  // so it is final. Only the speculative camel-case split needs the keyword filter, which keeps
+  // "SimSun" from becoming "Sim Sun".
+  const spaced = aliased || (/^[^\s]+$/.test(name) ? name.replace(/([a-z])([A-Z])/g, '$1 $2') : name);
+  const joined = aliased || /Serif|Sans|Mono|Roman|Narrow|Light/.test(spaced) ? spaced : name;
+  const family = classify(joined);
+  if (/,\s*[a-z-]+$/i.test(family)) return family;
+  const substitutes = METRIC_SUBSTITUTES.get(family.toLowerCase()) || [];
+  // The generic tail follows the whole chain: a serif family whose substitutes are serif must not
+  // end in sans-serif just because its own name does not say so.
+  const chain = [family, ...substitutes].join(" ");
+  const generic = /mono|courier|consol/i.test(chain) ? 'monospace'
+    : /serif|roman|cambria|palatino|calisto|caladea|georgia|times/i.test(chain) && !/sans/i.test(family) ? 'serif'
+    : 'sans-serif';
+  return [family, ...substitutes, generic].join(', ');
+}
 const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udfff]/gu, '\ufffd').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const finite = (v,d=0) => v === undefined ? d : typeof v==='number' && Number.isFinite(v) ? v : (()=>{throw Error('Expected finite number: '+v)})();
 const positive=(v,d)=>{if(v===undefined&&d===undefined)throw Error('Expected positive dimension');const n=finite(v,d);if(!Number.isFinite(n)||n<=0)throw Error('Expected positive dimension');return n;};
@@ -131,7 +196,7 @@ export function compileScene(scene,{vectorOnly=false}={}){
   else if(n.type==='text'){const size=positive(style.fontSize,14),align=style.align||'start',leading=positive(style.lineHeight,size*1.25);if(!['start','middle','end'].includes(align))throw Error('Invalid text alignment');const value=String(n.text??''),lines=value.split('\n');let tspans;if(n.runs!==undefined){
    if(!Array.isArray(n.runs)||n.glyphPositions||n.runs.length>2000||n.runs.map(r=>r.text).join('')!==value)throw Error('Invalid or stale text runs');
    tspans=n.runs.map(r=>{if(typeof r.text!=='string')throw Error('Invalid run');const pos=r.x===undefined?'':` x="${finite(r.x)}" y="${finite(r.y)}"`;const ink=r.fill===undefined?'':` fill="${esc(paint(r.fill))}"`;return `<tspan${pos}${ink}${r.italic?' font-style="italic"':''}>${esc(r.text)}</tspan>`;}).join('');
-  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(style.fontFamily||'Arial, SimSun, 宋体, sans-serif')}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
+  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(fontStack(style.fontFamily))}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
   else if(n.type==='math'){const o=n.outline,size=positive(n.fontSize,16);if(!o||o.expression!==n.expression||o.fontSize!==size)throw Error('Missing or stale formula outline: run scripts/prepare_math.py');if(typeof n.expression!=='string'||n.expression.length>512)throw Error('Invalid formula expression');const align=style.align||'start';if(!['start','middle','end'].includes(align))throw Error('Invalid formula alignment');const advance=positive(o.advance),ascent=bounded(o.ascent,0,0,10000),descent=bounded(o.descent,0,0,10000);const dx=align==='middle'?-advance/2:align==='end'?-advance:0;body=`<g role="img" aria-label="${esc(n.expression)}" data-math="1" data-size="${size}" data-align="${align}" transform="translate(${dx} 0)"><title>${esc(n.expression)}</title><path d="${esc(pathData(o.d))}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}"/></g>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');const mb=worldBox(matrix,dx,-ascent,advance,ascent+descent);if(mb.x<0||mb.y<0||mb.x+mb.w>W||mb.y+mb.h>H)report('warning','MATH_BOUNDS',id,'Formula exceeds canvas');}
   else if(n.type==='image'){counts.images++;if(vectorOnly)throw Error('Image forbidden in vector-only mode');if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(n.href||''))throw Error('Only embedded raster images are allowed');const data=n.href.split(',')[1];if(data.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw Error('Malformed image base64');const sig=atob(data.slice(0,16));const valid=n.href.startsWith('data:image/png')?sig.startsWith('\x89PNG\r\n\x1a\n'):n.href.startsWith('data:image/jpeg')?sig.startsWith('\xff\xd8\xff'):sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP';if(!valid)throw Error('Image content does not match MIME type');body=`<image width="${w}" height="${h}" href="${esc(n.href)}" preserveAspectRatio="xMidYMid meet" opacity="${bounded(style.opacity,1,0,1)}"/>`;}
   outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');

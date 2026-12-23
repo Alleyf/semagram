@@ -366,60 +366,60 @@ text x=1104 y=188 size=10.5 color=#115e59 weight=bold font=sans text="Dijkstra"
 text x=1104 y=206 size=10 color=#52525b font=sans text="最短路 +"
 text x=1104 y=223 size=10 color=#52525b font=sans text="弯折代价"
 math x=1104 y=248 size=11 color=#115e59 expr="cost = L + \lambda B"
-rect x=856 y=286 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=875 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=894 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=913 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=932 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=951 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=970 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=989 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1008 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1027 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1046 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1065 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1084 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1103 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1122 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=1141 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=1160 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=1179 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=856 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=875 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=894 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=913 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=932 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=951 y=299 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=970 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=989 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1008 y=299 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1027 y=299 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1046 y=299 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5
-rect x=1065 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1084 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1103 y=299 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=1122 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=1141 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=1160 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=1179 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=856 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=875 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=894 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=913 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=932 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=951 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=970 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=989 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=1008 y=312 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1027 y=312 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1046 y=312 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5
-rect x=1065 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=1084 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5
-rect x=1103 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=1122 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5
-rect x=1141 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=1160 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
-rect x=1179 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5
+rect x=856 y=286 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=875 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=894 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=913 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=932 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=951 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=970 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=989 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1008 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1027 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1046 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1065 y=286 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1084 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1103 y=286 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1122 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=1141 y=286 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=1160 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=1179 y=286 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=856 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=875 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=894 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=913 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=932 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=951 y=299 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=970 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=989 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1008 y=299 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1027 y=299 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1046 y=299 w=17 h=11 rx=2 fill=#134e4a stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_5"
+rect x=1065 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1084 y=299 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1103 y=299 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=1122 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=1141 y=299 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=1160 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=1179 y=299 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=856 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=875 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=894 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=913 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=932 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=951 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=970 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=989 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=1008 y=312 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1027 y=312 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1046 y=312 w=17 h=11 rx=2 fill=#0f766e stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_4"
+rect x=1065 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=1084 y=312 w=17 h=11 rx=2 fill=#14b8a6 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_3"
+rect x=1103 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=1122 y=312 w=17 h=11 rx=2 fill=#99f6e4 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_2"
+rect x=1141 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=1160 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
+rect x=1179 y=312 w=17 h=11 rx=2 fill=#ccfbf1 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_17x11_1"
 text x=856 y=328 size=10 color=#71717a font=sans text="路由代价场 · 失败返回结构化诊断，绝不静默直线降级"
 rect x=838 y=348 w=376 h=196 rx=9 fill=#ffffff stroke=#0f766e sw=1.1
 text x=850 y=371 size=12.5 color=#115e59 weight=bold font=sans text="字形与公式度量"
@@ -454,50 +454,50 @@ slab x=886 y=614 w=20 h=104 tilt=0.22 fill=#5eead4 top=#99f6e4 side=#2dd4bf stro
 slab x=912 y=614 w=20 h=104 tilt=0.22 fill=#2dd4bf top=#5eead4 side=#14b8a6 stroke=#115e59
 text x=896 y=738 size=9 color=#52525b align=middle font=sans text="节点张量"
 text x=958 y=619 size=8.5 color=#52525b align=middle font=sans text="rect"
-rect x=988 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1015 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1042 y=606 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1069 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1096 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1123 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1150 y=606 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
-rect x=1177 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
+rect x=988 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1015 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1042 y=606 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1069 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1096 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1123 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1150 y=606 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
+rect x=1177 y=606 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
 text x=958 y=641 size=8.5 color=#52525b align=middle font=sans text="math"
-rect x=988 y=628 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
-rect x=1015 y=628 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
-rect x=1042 y=628 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
+rect x=988 y=628 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
+rect x=1015 y=628 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
+rect x=1042 y=628 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
 rect x=1069 y=628 w=24 h=18 rx=3 fill=#99f6e4 stroke=#ffffff sw=0.6
-rect x=1096 y=628 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
-rect x=1123 y=628 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1150 y=628 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
-rect x=1177 y=628 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
+rect x=1096 y=628 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
+rect x=1123 y=628 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1150 y=628 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
+rect x=1177 y=628 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
 text x=958 y=663 size=8.5 color=#52525b align=middle font=sans text="edge"
-rect x=988 y=650 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1015 y=650 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1042 y=650 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
-rect x=1069 y=650 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
-rect x=1096 y=650 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
-rect x=1123 y=650 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
-rect x=1150 y=650 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1177 y=650 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
+rect x=988 y=650 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1015 y=650 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1042 y=650 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
+rect x=1069 y=650 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
+rect x=1096 y=650 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
+rect x=1123 y=650 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
+rect x=1150 y=650 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1177 y=650 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
 text x=958 y=685 size=8.5 color=#52525b align=middle font=sans text="text"
-rect x=988 y=672 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
+rect x=988 y=672 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
 rect x=1015 y=672 w=24 h=18 rx=3 fill=#99f6e4 stroke=#ffffff sw=0.6
-rect x=1042 y=672 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6
-rect x=1069 y=672 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1096 y=672 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1123 y=672 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1150 y=672 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1177 y=672 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
+rect x=1042 y=672 w=24 h=18 rx=3 fill=#ccfbf1 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_8"
+rect x=1069 y=672 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1096 y=672 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1123 y=672 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1150 y=672 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1177 y=672 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
 text x=958 y=707 size=8.5 color=#52525b align=middle font=sans text="group"
-rect x=988 y=694 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
-rect x=1015 y=694 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
-rect x=1042 y=694 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6
+rect x=988 y=694 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
+rect x=1015 y=694 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
+rect x=1042 y=694 w=24 h=18 rx=3 fill=#14b8a6 stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_6"
 rect x=1069 y=694 w=24 h=18 rx=3 fill=#99f6e4 stroke=#ffffff sw=0.6
-rect x=1096 y=694 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1123 y=694 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1150 y=694 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6
-rect x=1177 y=694 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6
+rect x=1096 y=694 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1123 y=694 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1150 y=694 w=24 h=18 rx=3 fill=#134e4a stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_7"
+rect x=1177 y=694 w=24 h=18 rx=3 fill=#0f766e stroke=#ffffff sw=0.6 pptx_group="Rep_rect_24x18_9"
 text x=1000 y=598 size=8.5 color=#52525b align=middle font=sans text="x"
 text x=1027 y=598 size=8.5 color=#52525b align=middle font=sans text="y"
 text x=1054 y=598 size=8.5 color=#52525b align=middle font=sans text="w"
@@ -583,78 +583,78 @@ text x=110 y=948 size=10.5 color=#fef3c7 align=middle font=sans text="即阻断�
 icon kind=shield x=96 y=962 size=28 color=#fde68a
 rect x=220 y=828 w=420 h=140 rx=9 fill=#ffffff stroke=#d97706 sw=1.1
 text x=232 y=852 size=12 color=#92400e weight=bold font=sans text="像素复核 · 参考图 diff"
-rect x=236 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=253 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=270 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=287 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=304 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=321 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=338 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=355 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=372 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=389 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
+rect x=236 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=253 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=270 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=287 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=304 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=321 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=338 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=355 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=372 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=389 y=866 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
 rect x=406 y=866 w=15 h=13 rx=2 fill=#dc2626 stroke=#ffffff sw=0.5
-rect x=423 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=236 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=253 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=270 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=287 y=881 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=304 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=321 y=881 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=338 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=355 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=372 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=389 y=881 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=406 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=423 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=236 y=896 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=253 y=896 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=270 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=287 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=304 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=321 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=338 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=355 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=372 y=896 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=389 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=406 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=423 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=236 y=911 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=253 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=270 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=287 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
+rect x=423 y=866 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=236 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=253 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=270 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=287 y=881 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=304 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=321 y=881 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=338 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=355 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=372 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=389 y=881 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=406 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=423 y=881 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=236 y=896 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=253 y=896 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=270 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=287 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=304 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=321 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=338 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=355 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=372 y=896 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=389 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=406 y=896 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=423 y=896 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=236 y=911 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=253 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=270 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=287 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
 rect x=304 y=911 w=15 h=13 rx=2 fill=#dc2626 stroke=#ffffff sw=0.5
-rect x=321 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=338 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=355 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=372 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=389 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=406 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=423 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=236 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=253 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=270 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=287 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=304 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
+rect x=321 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=338 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=355 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=372 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=389 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=406 y=911 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=423 y=911 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=236 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=253 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=270 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=287 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=304 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
 rect x=321 y=926 w=15 h=13 rx=2 fill=#dc2626 stroke=#ffffff sw=0.5
-rect x=338 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=355 y=926 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=372 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
+rect x=338 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=355 y=926 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=372 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
 rect x=389 y=926 w=15 h=13 rx=2 fill=#dc2626 stroke=#ffffff sw=0.5
-rect x=406 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5
-rect x=423 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=236 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=253 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=270 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=287 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=304 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=321 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=338 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
+rect x=406 y=926 w=15 h=13 rx=2 fill=#f59e0b stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_12"
+rect x=423 y=926 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=236 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=253 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=270 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=287 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=304 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=321 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=338 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
 rect x=355 y=941 w=15 h=13 rx=2 fill=#dc2626 stroke=#ffffff sw=0.5
-rect x=372 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
-rect x=389 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=406 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5
-rect x=423 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5
+rect x=372 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
+rect x=389 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=406 y=941 w=15 h=13 rx=2 fill=#bbf7d0 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_11"
+rect x=423 y=941 w=15 h=13 rx=2 fill=#dcfce7 stroke=#ffffff sw=0.5 pptx_group="Rep_rect_15x13_10"
 bars x=460 y=866 w=150 h=62 values=0.97,0.89,0.99,0.93 colors="#16a34a,#d97706,#16a34a,#0f766e"
 text x=460 y=948 size=9.5 color=#52525b font=sans text="SSIM / MAE 双阈值门禁"
 text x=236 y=962 size=9.5 color=#71717a font=sans text="含公式场景分档门禁 · 公式仍须为可编辑 OMML"

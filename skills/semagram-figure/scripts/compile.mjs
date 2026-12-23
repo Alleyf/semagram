@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Compile a .sema DSL file or a .scene.json file to SVG / PNG / PPTX with diagnostics.
-// Usage: node compile.mjs <input.sema|input.scene.json> -o out.svg [--png out.png] [--pptx out.pptx]
-//        [--theme original|neurips|cvpr|nature|science|dark] [--font arial|times] [--check] [--json]
+// Usage: node compile.mjs <input.sema|input.scene.json> -o out.svg [--png out.png] [--pptx out.pptx] [--scale 2]
+//        [--theme original|neurips|cvpr|nature|science|dark] [--font arial|times] [--check] [--raster] [--json]
+// --raster lets a Scene keep its image nodes (mixed candidates, benchmark evaluation). Delivery stays
+// vector-only: the native PPTX exporter cannot carry scene images without dropping them.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -71,7 +73,8 @@ export async function compileFigure(opts) {
     }
   } else {
     report.format = "scene";
-    const args = [path.join(root, "bin", "scene.mjs"), input, "-o", outSvg, "--vector-only"];
+    const args = [path.join(root, "bin", "scene.mjs"), input, "-o", outSvg];
+    if (!opts.raster) args.push("--vector-only");
     if (opts.check) args.push("--check");
     const r = run(process.execPath, args, { cwd: root });
     let sceneInfo = null;
@@ -87,7 +90,9 @@ export async function compileFigure(opts) {
       report.ok = false; return report;
     }
     if (outPptx) {
-      const r2 = run(process.execPath, [path.join(root, "bin", "scene.mjs"), input, "-o", outPptx, "--vector-only"], { cwd: root });
+      const r2args = [path.join(root, "bin", "scene.mjs"), input, "-o", outPptx];
+      if (!opts.raster) r2args.push("--vector-only");
+      const r2 = run(process.execPath, r2args, { cwd: root });
       if (r2.status !== 0) { report.errors.push(String(r2.stderr || r2.stdout).trim()); report.ok = false; return report; }
     }
   }
@@ -99,9 +104,13 @@ export async function compileFigure(opts) {
     const m = /<svg[^>]*\bwidth="([\d.]+)"[^>]*\bheight="([\d.]+)"/.exec(svgText) || /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svgText);
     const w = Math.max(1, Math.round(Number(m?.[1] || 1200))), h = Math.max(1, Math.round(Number(m?.[2] || 600)));
     report.canvas = report.canvas || { w, h };
+    // --scale renders the raster at a higher device pixel ratio: same vector content, higher ink
+    // density. It matters when a replica is compared with a high-resolution original, whose glyph
+    // edges a 1x render can only approximate once upscaled.
+    const scale = Math.max(1, Number(opts.scale || 1));
     const r = run(chrome, [
       "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-      "--force-device-scale-factor=1", `--window-size=${w},${h}`,
+      `--force-device-scale-factor=${scale}`, `--window-size=${w},${h}`,
       `--screenshot=${outPng}`, pathToFileURL(outSvg).href,
     ]);
     if (r.status !== 0 || !fs.existsSync(outPng)) { report.errors.push("Chrome render failed: " + String(r.stderr || "").slice(0, 300)); report.ok = false; return report; }

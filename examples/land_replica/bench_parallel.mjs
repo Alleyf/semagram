@@ -19,7 +19,7 @@ function median(values) {
 
 async function timed(jobs, cache) {
   const t0 = performance.now();
-  const r = await compose(plan, { jobs, cache });
+  const r = await compose(plan, { jobs, cache, planDir: path.dirname(planFile) });
   return { ms: performance.now() - t0, svg: r.svg, results: r.results };
 }
 
