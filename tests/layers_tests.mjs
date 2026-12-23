@@ -81,6 +81,19 @@ try {
   assert.equal(boundedAudit.report.occluded.length, 1, JSON.stringify(boundedAudit.report.occluded));
   assert.equal(boundedAudit.report.occluded[0].atom.id, "f");
 
+  // SVG scales both radii up when they are too small for the chord, so an anisotropic arc bulges
+  // far past the radii as written: "A3 1" over a 10-unit chord is really a 15x5 half-ellipse.
+  const wide = write("wide-arc.json", JSON.stringify({
+    version: 1, canvas: { width: 200, height: 120 },
+    nodes: [
+      { type: "rect", id: "side", x: 111, y: 4, width: 2, height: 2, style: { fill: "#bbf7d0" } },
+      { type: "path", id: "ell", x: 100, y: 0, d: "M0 0 A3 1 0 0 1 0 10", style: { fill: "#ffffff", stroke: "#334155", strokeWidth: 1 } },
+    ],
+  }));
+  const wideAudit = audit(wide);
+  assert.equal(wideAudit.report.occluded.length, 1, "the scaled ellipse reaches the rect: " + JSON.stringify(wideAudit.report.occluded));
+  assert.equal(wideAudit.report.occluded[0].atom.id, "side");
+
   // An arc bulges off its chord: an endpoint-only extent reports a zero-height box.
   const arc = write("arc.json", JSON.stringify({
     version: 1, canvas: { width: 240, height: 120 },

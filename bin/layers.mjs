@@ -103,7 +103,21 @@ const pathExtent = d => {
       // bound is the endpoints widened by twice the effective radius: generous on purpose, since a
       // missed bulge hides real content and an over-wide box only makes coverage conservative.
       const [ex, ey] = pt(5);
-      const reach = Math.max(Math.abs(a[0]), Math.abs(a[1]), Math.hypot(ex - cx, ey - cy) / 2) * 2;
+      // SVG F.6.6 scales both radii by the same factor when they are too small for the chord, so the
+      // radii as written can be far smaller than the curve they describe. The bound uses the radii
+      // after that correction, in the ellipse's own frame, which also covers a rotated ellipse.
+      let rx = Math.abs(a[0]), ry = Math.abs(a[1]);
+      const rot = (Number(a[2]) || 0) * Math.PI / 180;
+      const hx = (ex - cx) / 2, hy = (ey - cy) / 2;
+      const hxp = Math.cos(rot) * hx + Math.sin(rot) * hy, hyp = -Math.sin(rot) * hx + Math.cos(rot) * hy;
+      if (rx > 0 && ry > 0) {
+        const lambda = (hxp * hxp) / (rx * rx) + (hyp * hyp) / (ry * ry);
+        if (lambda > 1) { const k = Math.sqrt(lambda); rx *= k; ry *= k; }
+      } else {
+        rx = Math.max(rx, Math.hypot(hx, hy));
+        ry = Math.max(ry, Math.hypot(hx, hy));
+      }
+      const reach = 2 * Math.max(rx, ry);
       for (const [px, py] of [[cx, cy], [ex, ey]]) { mark(px - reach, py - reach); mark(px + reach, py + reach); }
       cx = ex;
       cy = ey;
