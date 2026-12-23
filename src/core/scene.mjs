@@ -46,6 +46,10 @@ const METRIC_SUBSTITUTES = new Map(Object.entries({
 function fontStack(raw) {
   const name = String(raw ?? '').trim();
   if (!name) return 'Arial, SimSun, 宋体, sans-serif';
+  // PDF-derived decks carry synthetic face names ("Type3 (1090 0 R)", "font000000002c266634") that no
+  // browser resolves. Left alone they fall through to the platform default, which is a different
+  // width on Linux and Windows; pin them to one deterministic sans chain instead.
+  if (/^Type\s*[03]\b/i.test(name) || /^font[0-9a-f]{8,}$/i.test(name)) return 'Arial, Liberation Sans, sans-serif';
   const key = name.replace(/\s+/g, '').toLowerCase();
   const aliased = FAMILY_ALIASES.get(key);
   // An explicit alias is already a family the substitute table knows ("Calisto" -> "Calisto MT"),
