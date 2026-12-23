@@ -1,7 +1,7 @@
 {
   "reviewed": 0,
   "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-  "manifest_sha256": "b45b1c8b17aa8418e87fb7ab1f89dc897c944de8aca6c5d423641eed840178ca",
+  "manifest_sha256": "1617580509ee66541f206cd745f6b39d7008945a08ecac70e32eb83fce7cb1d5",
   "selected": 48,
   "locked": 48,
   "hd_count": 30,
@@ -14,8 +14,8 @@
     "taxonomy": 5
   },
   "missing_legacy": [],
-  "evaluated": 39,
-  "pixel_pass": 30,
+  "evaluated": 45,
+  "pixel_pass": 35,
   "release_pass": false,
   "cases": [
     {
@@ -226,13 +226,57 @@
       "id": "F03",
       "category": "framework",
       "split": "reserved",
-      "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 518,
+          "images": 66,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 71,
+          "path": 101,
+          "rect": 16,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 6,
+          "image": 66,
+          "g": 519
+        },
+        "max_image_coverage": 0.47083874282724114
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.8017389178276062,
+        "mae": 0.04866368696093559,
+        "foreground_iou": 0.7739770915457826
+      },
+      "reference_size": [
+        956,
+        486
+      ],
+      "candidate_size": [
+        956,
+        486
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 71,
+        "path": 101,
+        "max_image_coverage": 0.471
+      },
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "1207c74aac0205faebc060b6cc755cb44fd2b207efa97523baa4696c11e6d34a",
+      "page": 1,
       "source_size": [
         956,
         486
@@ -627,13 +671,57 @@
       "id": "P03",
       "category": "pipeline",
       "split": "reserved",
-      "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "mode": "mixed",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 220,
+          "images": 33,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 36,
+          "path": 23,
+          "rect": 18,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 1,
+          "image": 33,
+          "g": 221
+        },
+        "max_image_coverage": 0.612148207373561
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.8878019452095032,
+        "mae": 0.030707014724612236,
+        "foreground_iou": 0.9903023028878764
+      },
+      "reference_size": [
+        994,
+        532
+      ],
+      "candidate_size": [
+        994,
+        532
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 36,
+        "path": 23,
+        "max_image_coverage": 0.612
+      },
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "e2b033f77419fc9513fda89aa657a69e60ae49a953603665dba977c27151b6ae",
+      "page": 1,
       "source_size": [
         994,
         532
@@ -707,13 +795,57 @@
       "id": "C02",
       "category": "conceptual",
       "split": "validation",
-      "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "mode": "mixed",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 948,
+          "images": 18,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 203,
+          "path": 67,
+          "rect": 176,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 11,
+          "image": 18,
+          "g": 949
+        },
+        "max_image_coverage": 0.005792264333470008
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.9229385256767273,
+        "mae": 0.025198668241500854,
+        "foreground_iou": 0.9237568898792072
+      },
+      "reference_size": [
+        1224,
+        488
+      ],
+      "candidate_size": [
+        1224,
+        488
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 203,
+        "path": 67,
+        "max_image_coverage": 0.006
+      },
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "c796d21ab2367e58739a546a50012640d9bdc59a0289f5d35f3e2c3e97420e79",
+      "page": 1,
       "source_size": [
         1224,
         488
@@ -743,13 +875,496 @@
       "id": "T02",
       "category": "taxonomy",
       "split": "validation",
-      "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "mode": "mixed",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 1890,
+          "images": 112,
+          "edges": 0
+        },
+        "diagnostics": [
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_21.ppt_21_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_23.ppt_23_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_25.ppt_25_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_27.ppt_27_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_29.ppt_29_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_31.ppt_31_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_394.ppt_394_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_397.ppt_397_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_404.ppt_404_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_410.ppt_410_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_413.ppt_413_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_416.ppt_416_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_419.ppt_419_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_422.ppt_422_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_425.ppt_425_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_428.ppt_428_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_431.ppt_431_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_434.ppt_434_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_437.ppt_437_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_440.ppt_440_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_443.ppt_443_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_446.ppt_446_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_449.ppt_449_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_452.ppt_452_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_455.ppt_455_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_459.ppt_459_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_462.ppt_462_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_465.ppt_465_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_468.ppt_468_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_482.ppt_482_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_500.ppt_500_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_510.ppt_510_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_518.ppt_518_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_544.ppt_544_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_552.ppt_552_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_560.ppt_560_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_573.ppt_573_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_581.ppt_581_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_595.ppt_595_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_616.ppt_616_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_619.ppt_619_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_640.ppt_640_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_643.ppt_643_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_646.ppt_646_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_649.ppt_649_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_658.ppt_658_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_666.ppt_666_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_679.ppt_679_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_682.ppt_682_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_690.ppt_690_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_701.ppt_701_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_705.ppt_705_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_713.ppt_713_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_717.ppt_717_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_720.ppt_720_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_723.ppt_723_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_726.ppt_726_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_729.ppt_729_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_750.ppt_750_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_754.ppt_754_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_757.ppt_757_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_766.ppt_766_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_769.ppt_769_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_782.ppt_782_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_785.ppt_785_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_793.ppt_793_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_798.ppt_798_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_801.ppt_801_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_817.ppt_817_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_827.ppt_827_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_836.ppt_836_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_845.ppt_845_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_859.ppt_859_0",
+            "message": "Estimated double-column font below 5pt"
+          }
+        ],
+        "format": "svg",
+        "svg_counts": {
+          "text": 281,
+          "path": 552,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 112,
+          "g": 1891
+        },
+        "max_image_coverage": 0.005092223639029092
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.9161270260810852,
+        "mae": 0.023098362609744072,
+        "foreground_iou": 0.9859207288169711
+      },
+      "reference_size": [
+        962,
+        958
+      ],
+      "candidate_size": [
+        962,
+        958
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 281,
+        "path": 552,
+        "max_image_coverage": 0.005
+      },
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "225861c3daf7b89a542199330b4616bc8e1f29c5033213c3f76b0c214142887b",
+      "page": 1,
       "source_size": [
         962,
         958
@@ -948,13 +1563,370 @@
       "id": "S02",
       "category": "teaser",
       "split": "validation",
-      "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "mode": "mixed",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 486,
+          "images": 26,
+          "edges": 0
+        },
+        "diagnostics": [
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_110.ppt_110_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_111.ppt_111_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_115.ppt_115_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_116.ppt_116_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_118.ppt_118_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_122.ppt_122_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_123.ppt_123_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_124.ppt_124_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_128.ppt_128_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_130.ppt_130_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_131.ppt_131_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_134.ppt_134_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_135.ppt_135_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_136.ppt_136_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_137.ppt_137_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_138.ppt_138_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_142.ppt_142_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_143.ppt_143_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_145.ppt_145_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_146.ppt_146_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_149.ppt_149_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_150.ppt_150_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_151.ppt_151_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_155.ppt_155_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_156.ppt_156_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_157.ppt_157_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_158.ppt_158_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_159.ppt_159_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_160.ppt_160_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_161.ppt_161_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_163.ppt_163_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_164.ppt_164_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_165.ppt_165_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_166.ppt_166_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_169.ppt_169_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_170.ppt_170_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_174.ppt_174_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_175.ppt_175_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_176.ppt_176_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_178.ppt_178_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_179.ppt_179_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_183.ppt_183_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_184.ppt_184_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_188.ppt_188_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_189.ppt_189_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_190.ppt_190_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_191.ppt_191_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_192.ppt_192_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_193.ppt_193_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_194.ppt_194_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_196.ppt_196_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_197.ppt_197_0",
+            "message": "Estimated double-column font below 5pt"
+          }
+        ],
+        "format": "svg",
+        "svg_counts": {
+          "text": 97,
+          "path": 120,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 26,
+          "g": 487
+        },
+        "max_image_coverage": 0.050838469971099386
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.9275365471839905,
+        "mae": 0.019534971565008163,
+        "foreground_iou": 0.9834141792506799
+      },
+      "reference_size": [
+        912,
+        495
+      ],
+      "candidate_size": [
+        912,
+        495
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 97,
+        "path": 120,
+        "max_image_coverage": 0.051
+      },
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "9a7a5a5e2c90f1ac5a04fa1f712c8ebd5acf8757630da200da6413d1901fbf38",
+      "page": 1,
       "source_size": [
         912,
         495
@@ -966,13 +1938,70 @@
       "id": "S03",
       "category": "teaser",
       "split": "reserved",
-      "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "mode": "mixed",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 702,
+          "images": 8,
+          "edges": 0
+        },
+        "diagnostics": [
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_104.ppt_104_0",
+            "message": "Estimated double-column font below 5pt"
+          },
+          {
+            "severity": "warning",
+            "code": "FONT_SMALL",
+            "id": "ppt_258.ppt_258_0",
+            "message": "Estimated double-column font below 5pt"
+          }
+        ],
+        "format": "svg",
+        "svg_counts": {
+          "text": 17,
+          "path": 305,
+          "rect": 22,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 8,
+          "g": 703
+        },
+        "max_image_coverage": 0.0672001792309628
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.9484724998474121,
+        "mae": 0.015981053933501244,
+        "foreground_iou": 0.957643864880502
+      },
+      "reference_size": [
+        1185,
+        583
+      ],
+      "candidate_size": [
+        1185,
+        583
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 17,
+        "path": 305,
+        "max_image_coverage": 0.067
+      },
+      "method": "paired_pptx_conversion",
+      "pptx_sha256": "6be019aa2a8f5730f00147fdc87de6abb878fd887843f63674f7aca974ec72f5",
+      "page": 1,
       "source_size": [
         1185,
         583
@@ -5009,5 +6038,5 @@
   ],
   "hd_evaluated": 30,
   "hd_pixel_pass": 24,
-  "paired_pptx_pass": 30
+  "paired_pptx_pass": 35
 }
