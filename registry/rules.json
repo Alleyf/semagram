@@ -25,8 +25,8 @@
    ],
    "rollback": "回退 align.mjs 的 suggest/gainOf 与同尺寸背景改动；组件与迭代闭环不依赖旧行为",
    "evidence": {
-    "at": "2026-12-23T11:00:56.905Z",
-    "engine": "d905d85cffae80a2abbb2dc87c249e416b5e35e86c7a140cb841559bf2b4969f",
+    "at": "2026-12-23T11:14:34.551Z",
+    "engine": "c2e453e1d5ba0ccc668ba7677035873ea025f4fb45b91693b6113e5829d16cd8",
     "scriptSha": "40a147d49acc1ca9a396cf187c9b6657036a2c349cc98018737d6a302fb4c74f",
     "figures": 4,
     "improved": 2,
@@ -189,6 +189,13 @@
     },
     {
      "at": "2026-12-23T11:00:56.905Z",
+     "action": "validated",
+     "figures": 4,
+     "improved": 2,
+     "regressed": 0
+    },
+    {
+     "at": "2026-12-23T11:14:34.551Z",
      "action": "validated",
      "figures": 4,
      "improved": 2,
