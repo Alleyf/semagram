@@ -64,7 +64,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 >
 > **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，19 例独立人工复核均为 0 例通过。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
 >
-> 卡片一律使用 `report.json` 的 SSIM / 前景 IoU / 归一化 MAE 口径（10/19 过门禁）。仓库另有一套基于 `meanAbs` 的基准记录（`docs/validation/benchmark_ab/`，本轮记录为 19/19 在 meanAbs 门禁内）；两套指标不可混读，也不可相加。
+> 卡片一律使用 `report.json` 的 SSIM / 前景 IoU / 归一化 MAE 口径（10/19 过门禁）。仓库另有一套基于 `meanAbs` 的基准记录（`docs/validation/benchmark_ab/`，`candidate_sourcing.json` 记录 18/19 通过、未过的是 HD08 14.45；main 的 #8 之后引擎侧为 19/19，但这两份 A/B 报告尚未重跑）；两套口径不可混读，也不可相加。
 >
 > 标注「候选已替换，指标待重评」的 5 例（A01 · A03 · F01 · C01 · S01）：这些源码在同步 main 时被替换成 PPTX 对象级转换版本，图上呈现的是新候选，而报告里的分数仍对应旧候选；在能访问锁定参考图的环境里重跑 `npm run benchmark:originals` 后会自动对齐。
 
@@ -241,7 +241,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 <td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
 <td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · △ 未达像素门禁</sub></td>
 </tr>
-<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.521 / IoU 0.417 / MAE 0.153（候选已替换，指标待重评） · 45 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a></sub></td></tr>
+<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.521 / IoU 0.417 / MAE 0.153（候选已替换，指标待重评） · 45 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
 </table>
 
 <!-- bench-gallery:end -->
@@ -336,7 +336,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 #### 其他复刻（不计入 benchmark 集）
 
-事件抽取架构图：左为论文原图，右为纯 `.sema` 显式像素坐标手写的复刻，三层虚线分区、6 组三层向量堆叠、6×5 事件表与 top-K、DAG 论元图与 0/1 位表全部矢量；PPTX 489 个原生形状 / 49 个原生公式，Office 渲染保真 MAE 6.92、inkIoU 0.849。
+事件抽取架构图：左为论文原图，右为纯 `.sema` 显式像素坐标手写的复刻，三层虚线分区、6 组三层向量堆叠、6×5 事件表与 top-K、DAG 论元图与 0/1 位表全部矢量，公式为原生 OMML；源码 `examples/event_extraction_arch.sema`，导出命令 `node bin/semagram.mjs examples/event_extraction_arch.sema -o event_extraction.pptx`。
 
 <table width="100%">
 <tr>

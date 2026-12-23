@@ -781,7 +781,7 @@
       "venue": "ICML",
       "year": 2025,
       "figure": 1,
-      "paper": null,
+      "paper": "https://proceedings.mlr.press/v267/zhang25aq.html",
       "split": "dev",
       "mode": "vector",
       "rasterImages": 0,

@@ -80,7 +80,16 @@ function thumb(svgPath, outBase, [width, height]) {
 
 function meta(id, category) {
   const legacyCase = legacy.find((c) => c.id === id);
-  if (legacyCase) return { title: legacyCase.title, venue: legacyCase.venue, year: legacyCase.year, figure: legacyCase.figure_number, paper: legacyCase.paper_url };
+  if (legacyCase) {
+    const fallback = originals.find((c) => c.id === id);
+    return {
+      title: legacyCase.title,
+      venue: legacyCase.venue,
+      year: legacyCase.year,
+      figure: legacyCase.figure_number,
+      paper: legacyCase.paper_url || fallback?.paper || null,
+    };
+  }
   const hd = originals.find((c) => c.id === id);
   if (!hd) throw new Error(`No manifest entry for ${id}`);
   const match = /^([a-z]+)(\d{4})/.exec(hd.gallery_id || "");
@@ -166,7 +175,7 @@ block.push(`> 左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 
 block.push(`>`);
 block.push(`> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，19 例独立人工复核均为 0 例通过。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。`);
 block.push(`>`);
-block.push(`> 卡片一律使用 \`report.json\` 的 SSIM / 前景 IoU / 归一化 MAE 口径（10/19 过门禁）。仓库另有一套基于 \`meanAbs\` 的基准记录（\`docs/validation/benchmark_ab/\`，本轮记录为 19/19 在 meanAbs 门禁内）；两套指标不可混读，也不可相加。`);
+block.push(`> 卡片一律使用 \`report.json\` 的 SSIM / 前景 IoU / 归一化 MAE 口径（10/19 过门禁）。仓库另有一套基于 \`meanAbs\` 的基准记录（\`docs/validation/benchmark_ab/\`，\`candidate_sourcing.json\` 记录 18/19 通过、未过的是 HD08 14.45；main 的 #8 之后引擎侧为 19/19，但这两份 A/B 报告尚未重跑）；两套口径不可混读，也不可相加。`);
 const stale = cases.filter((c) => c.metricsStale);
 if (stale.length) {
   block.push(`>`);
