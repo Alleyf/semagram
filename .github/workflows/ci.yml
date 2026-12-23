@@ -1,10 +1,7 @@
 name: CI
-
-# Two tiers on purpose:
-#   test     — fast, zero third-party tooling, runs on every push to main and on PRs
-#   extended — Inkscape / LibreOffice / Playwright parity suite; manual only, because it
-#              installs hundreds of MB of binaries and runs far longer than the review loop
-#              it would inform. Run it locally before a release instead.
+# Two tiers on purpose. The fast job guards every change; the heavy jobs install Inkscape,
+# LibreOffice, Playwright and ffmpeg and take tens of minutes, so they run on demand
+# (Actions -> CI -> Run workflow) and before a release instead of on every push.
 on:
   push:
     branches: [main]
@@ -14,6 +11,10 @@ on:
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+# Coverage note: scripts that need the non-redistributable gallery originals
+# (benchmark:originals, bench:ab, bench:ab:office, test:drawingml, baseline freeze) or a real
+# PowerPoint install cannot run here; they stay local and are recorded under docs/validation/.
 
 jobs:
   test:
@@ -26,6 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Pixel tooling (ffmpeg backs every pixel review)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Build and unit tests
         run: npm test
       - name: Compile all gallery examples (quality warnings retained)
@@ -37,8 +40,18 @@ jobs:
           node bin/scene.mjs examples/scene_research_method.scene.json -o /tmp/scene.svg --vector-only --check
           node bin/semagram.mjs examples/mer_tkgr.sema -o /tmp/mer_tkgr.pptx
           python3 scripts/verify_pptx.py /tmp/mer_tkgr.pptx
-
-  extended:
+      - name: Layer report is current
+        run: |
+          npm run verify:layers
+          git diff --exit-code -- docs/validation/layers
+      - name: Frozen replica baseline still holds
+        run: npm run baseline -- check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery-audit
+          path: /tmp/semagram-gallery/audit.json
+  extended-scene:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -49,7 +62,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: sudo apt-get update && sudo apt-get install -y inkscape libreoffice-impress fontconfig fonts-liberation fonts-dejavu-core
+      - run: sudo apt-get update && sudo apt-get install -y inkscape libreoffice-impress fontconfig fonts-liberation fonts-dejavu-core ffmpeg
       - run: pip install -r requirements-validation.txt
       - run: python -m playwright install --with-deps chromium
       - run: npm test
@@ -58,3 +71,51 @@ jobs:
       - run: python scripts/test_pdf_import.py
       - run: python scripts/benchmark.py
       - run: python scripts/test_workflow.py
+      - name: Native OMML equations from Scene math
+        run: npm run test:scene-omml
+      - name: Legacy DSL to Scene bridge parity
+        # verify:bridge compares against the gallery renders audit_gallery writes, so build them first.
+        run: |
+          node scripts/audit_gallery.mjs docs/validation/release/legacy_gallery
+          npm run verify:bridge
+      - name: Raster layer vectorisation
+        run: npm run test:vectorize
+      - name: Edits stay local
+        run: npm run edit-stability
+      - name: Distributable skill packs
+        run: npm run pack:skill
+  release-gate:
+    if: github.event_name == 'workflow_dispatch'
+    # Fail-closed qualification, reported but not blocking: the gate stays red until the pixel
+    # gate, human reviews and capability sign-offs actually close.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-validation.txt
+      - name: Release gate (expected red until the pixel gate and reviews close)
+        continue-on-error: true
+        run: npm run release:gate
+      - name: Summarise the gate report
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          report = json.loads(pathlib.Path('docs/validation/release/report.json').read_text())
+          print('release_pass:', report['release_pass'])
+          print('engineering:', report['engineering_commands_passed'], '/', report['engineering_commands_total'])
+          for blocker in report['blockers']:
+              print(' -', blocker)
+          PY
+      - name: Upload release gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gate
+          path: docs/validation/release/
