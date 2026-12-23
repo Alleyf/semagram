@@ -420,8 +420,8 @@ npm run studio       # 启动本地工作台 http://127.0.0.1:8765/
 
 `npm run build` 产出两个可离线双击打开的单文件：
 
-- `semagram.html`（约 251 KB）— 旧版 DSL 工作台
-- `semagram_scene.html`（约 12.2 MB，内嵌基准候选资产）— Scene Studio
+- `semagram.html`（约 265 KB，实测 271,248 字节）— 旧版 DSL 工作台
+- `semagram_scene.html`（约 11.1 MB，内嵌基准候选资产；约占仓库 HTML 体积 91%）— Scene Studio
 
 ### 三条出图路径
 
@@ -526,7 +526,7 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 | 图元 | 11 种节点类型（`rect` / `ellipse` / `line` / `polygon` / `polyline` / `path` / `text` / `group` / `instance` / `image` / `math`） | 34 种正交图元 + `def` / `use` 宏 |
 | 公式 | `math` 节点，SVG 用 outline，PPTX 原生 OMML | `math` 图元，SVG 矢量排版，PPTX 原生 OMML |
 | 导入 | SVG / PDF / PPTX（DrawingML 对象级） | — |
-| 增量修改 | `bin/patch.mjs` 事务补丁（SHA256 前置校验） | 直接改源码 |
+| 增量修改 | `bin/patch.mjs` 事务补丁：`set` / `remove` / `replaceMath` / `add`（含缺失对象的新增，SHA256 前置校验） | 直接改源码 |
 | 编辑器 | `semagram_scene.html` | `semagram.html` |
 
 > **迁移方向是单向的**：`npm run bridge -- examples/adatkg_arch.sema -o scene.json --detail medium` 可把受信任的本地 DSL 编译为 Scene（保留原 DSL 与节点标识），但没有语义级反编译。旧 DSL 仅对**受信任项目**使用。
@@ -780,10 +780,10 @@ semagram/
 │   │   ├── design.mjs       # 结构化设计计划 → Scene
 │   │   └── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
 │   └── templates/           # 两个工作台的界面壳
-├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / layers / component / rules / font-metrics
-├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基准、编辑稳定性、留出集、画廊构建）
+├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / font-metrics
+├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基线、编辑稳定性、留出集、画廊构建）
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
-├── tests/                   # 11 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 方案 / 图层 / 组件 / 规则
+├── tests/                   # 11 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层
 ├── docs/
 │   ├── assets/
 │   │   ├── benchmark/       # 19 例复刻：全尺寸 SVG + README 用 WebP + index.json
@@ -833,7 +833,15 @@ semagram/
 | [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 45 份原图已锁定（HD 30 份，6 类 × 5）；已评测 19 例，像素通过 10 例（P01、HD02、HD05、HD08、HD12、HD13、HD15、HD16、HD17、HD28）；HD 组评测 11 例、通过 9 例；配套 PPTX 通过 10 例；F02 / C03 / T01 原文件缺失 |
 | [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；9 例过像素门禁待人工复核，7 例未过，1 例（纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
 | [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
-| [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定并锁定参考图；7 例候选编译并渲染；像素通过 0 例、人工复核 0 例 |
+| [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 0 份取回**（`references_present: 0`，`compiled: 3`），因此像素评测 0 例、人工复核 0 例 |
+| [`docs/validation/benchmark_ab/palette_pass.json`](docs/validation/benchmark_ab/palette_pass.json) | 19 例配对（配准 + 密度修正后） | 像素门禁 14/19，`meanAbs 12.47 → 11.89` |
+| [`docs/validation/benchmark_ab/candidate_sourcing.json`](docs/validation/benchmark_ab/candidate_sourcing.json) | 候选来源改为导入器后 | 19 例 `meanAbs 7.22`、**18/19** 过门禁，唯一未过 `HD08 14.45`（`main` 的 #8 已把该候选修到 13.84、19/19、均值 7.18，但这两份 A/B 报告尚未重跑） |
+
+#### 指标口径（三处数字为什么不一样）
+
+- `release/report.json`（2026-12-22）与 `originals/report.json` 是**发布门禁口径**：它们按「原图全部通过 + 人工复核完成 + 6 项能力资格签署」判定，所以 `release_pass: false`、11 项阻塞；它们**没有**随 12-23 的候选整改重跑，`originals` 里的 10/19（HD 9/11）是那之前的一版候选。
+- 12-23 的复刻整改以 `benchmark_ab/*.json` 为准：`palette_pass` 14/19、`candidate_sourcing` 18/19（均值 7.22）。`main` 的 #8 之后 HD08 候选已修（14.45 → 13.84），按提交记录 19 例全部进门槛、均值 7.18，但仓库内报告没有重跑——上表括号里的 13.84 / 7.18 来源是提交记录，不是报告文件。
+- `public_benchmark/report.json` 的 0/18 是**参考图没取回**（`references_present: 0`）造成的空集，不是画得差；它和 18 例公开基准的候选质量是两件事。
 
 ### 工程约定
 
@@ -878,9 +886,31 @@ semagram/
 
 参阅 [技术评审与整改记录](docs/TECHNICAL_REVIEW.md)，其中列出评审基线、各项验收条件、回归命令和未解决风险。
 
+> **复核基线（2026-12-23，`main` = `3effcb8`）**：下面的待办只保留在本仓库里能复现的条目，每条附现状证据。复核结论：外部评审报告的判断基本成立（复刻管线可用、无原图自由生成未达标、指标事实源存在分歧），但**两处需要更正**——① `registry/rsi_elements.json` 现有 **6** 个原子而非 8 个；② 「`innerHTML`/`document.write` 局部 XSS」未能复现：用 `<script>`、引号断开属性、`<img onerror>` 三类载荷测过，文字与属性值都被 `esc()` 转义、引号无法长出新的属性，真正需要盯的是**导入器（SVG / PDF / PPTX）与 `registry` 资产里原样注入的 `svg_template`**。
+
+### 待办清单（P0–P2，绑定 L1 / L2 / L3）
+
+| 编号 | 任务 | 绑定层 | 最小可行增量 | 验收（DoD） | 现状证据 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | `release/report.json` 停在 2026-12-22（11 项阻塞）；`originals` 10/19（HD 9/11）；`palette_pass` 2026-12-23 为 14/19；`candidate_sourcing` 18/19（HD08 14.45）；#8 后引擎侧 19/19 但报告未刷新；`rules.json` R-0001 为 `proposed` |
+| **P0-2** | CI 补齐与仓库瘦身 | L1 | `ci.yml` 接入 `release:gate`、`test:drawingml`、`test:scene-omml`、`verify:bridge`、`verify:layers`、`test:vectorize`、`bench:ab`、`bench:ab:office`、`baseline`、`edit-stability`、`benchmark:originals`、`pack:skill`；把 `semagram_scene.html` 移出仓库（CI 构建 + Release 附件） | 上述脚本都有 CI run；仓库 HTML 体积下降 >10 MB，语言占比恢复真实 | `ci.yml` 两个 job，只跑 `npm test`、`audit_gallery`、`verify_pptx`、`browser_smoke`、`verify_formats`、`test_pdf_import`、`benchmark`、`test_workflow`；`semagram_scene.html` 11.1 MiB、占 HTML 体积 91% |
+| **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图，重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | `originals` 缺 3 例原图；`public_benchmark` 参考图 0 份、编译 3 例；`human_reviewed 0/18` |
+| **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
+| **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | `design.mjs` 5 类 role（input / method / output / loss / data）+ 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并；**尚无任何 L1 几何报告** |
+| **P1-3** | PPTX 导出兼容 | L2 | 旋转线性渐变做近似或在受控条件下光栅回退；`clip-path` 提供几何裁剪 | `test:drawingml` 覆盖渐变与裁剪；硬抛 `ValueError` 的用例减半 | `export_pptx.py`（332 行）L286 直接拒绝 `clip-path` / `mask` / `filter`，L53–54 只接受全跨度轴对齐线性渐变，L25 拒绝图案填充 |
+| **P2-1** | 无原图生成的审校闭环 | L3 | 固定 prompt 的 VLM 四维 rubric（叙事动线 / 主次层次 / 信息密度 / 出版规范感）+ 先在公开基准抽 5–10 例做双盲成对比较（对顶刊标杆），记录首版 Elo | 人工评审 ≥10/18；有可复跑的 Pairwise Win Rate / Elo 基线 | `release/report.json` 阻塞项含「Independent paper/Idea-only design quality and semantic fidelity not qualified」；`human_reviewed 0/18` |
+
+### 三层指标（L1 / L2 / L3）
+
+- **L1 · 可计算硬门禁**（每次编译、零人工、可直接阻断回归）：节点重叠数 0、连线交叉数、边标签遮挡率、留白率、网格对齐偏差、字号层级单调性、前景/背景 WCAG 对比度、主色数收敛度、色盲安全（不靠红绿单通道区分）。现状：只有墨迹代理指标（`meanAbs` / `inkIoU`）与若干 lint 警告，这组几何与排版报告尚未实现——由 P1-2 交付。
+- **L2 · 生成后审校**（矢量一致性，辅助预警）：描边粗细层级、圆角半径、箭头样式与尺寸是否收敛到同一套 token；间距与留白的韵律是否均衡。NIMA / LAION Aesthetic / Q-Align 一类无参考美学模型偏向自然图像光影，对科学矢量图的严谨度区分度有限，只作异常预警，不作裁决。
+- **L3 · 发布回归**（出版级高级感，里程碑用）：固定 prompt 与版本的 VLM-as-a-Judge 四维 rubric，加小样本双盲成对比较，用 **Pairwise Win Rate / Elo** 作为长期北极星，而不是单次绝对分。
+
+以下 P0–P2 是**已完成**的历史记录（任务 DAG、并行实测、RSI 组件与规则登记），保留用于追溯；与上表编号无关。
+
 现有 [rsi.mjs](skills/semagram-figure/scripts/rsi.mjs) 支持两个工作进程并行验证整图候选，并比较全图与 4 × 3 分区误差。[verify.mjs](skills/semagram-figure/scripts/verify.mjs) 提供 `--release` 交付检查。以下待办聚焦**同一张复杂图的并行绘制**及后续质量改进。本文的任务 DAG 描述执行依赖，与画布上的 `dag` 布局图元用途不同。
 
-### P0 · 定义任务执行规范与质量基线
+### 已完成 · 任务执行规范与质量基线（原 P0）
 
 单轮绘制采用有向无环图（DAG）表达依赖。调度器只派发上游已通过的任务。外层状态机负责返修、回退和终止，每次返修创建新一轮，保留上一轮产物。
 
@@ -904,14 +934,14 @@ flowchart LR
 - [ ] **按编辑动作拆层**。文字、公式、节点、边和矩阵单元用原生对象，重复结构参数化成组。只需整体替换的插画优先保留独立 SVG，照片、噪声和实验像素场保留位图。检测框、标尺、引线与标签独立覆盖，标记无法恢复的遮挡内容。
 - [ ] **建立真实回归样例**。用 [land_replica](examples/land_replica/) 分离照片中的检测框与双图分隔线，复查字体和网格。验证改单个公式、移动一组、替换一张照片时其余内容保持稳定。
 
-### P1 · 实现并行绘制并验证收益
+### 已完成 · 并行绘制与收益实测（原 P1）
 
 - [x] **实现有界调度**。按就绪队列分派独立片段，允许本地进程或多个绘制智能体执行。限制并发、超时和重试次数，上游失败时阻断依赖分支，保留独立任务成果。`bin/compose.mjs` 已实现依赖排序、环检测、超时、重试、失败隔离与缓存。
 - [x] **实现确定性合成**。共享坐标系、字体、线宽和端口，分配独立 ID 前缀及写入目录。按层序合并，由合成任务统一布线，检查接缝、错位、遮挡、图例和断连。打乱任务完成顺序后渲染结果应一致。片段资源在编译前内联，跨区连线留在合成阶段。
 - [x] **支持增量返修**。按输入、样式、依赖及引擎版本计算缓存键。仅重算变化节点和受影响的下游，合成后始终重跑全图验收。缓存键含引擎指纹与依赖键。
 - [x] **实测并行收益**。结论与直觉相反，已实测并写入 [技术评审](docs/TECHNICAL_REVIEW.md)：整图编译约 20 ms，worker 启动约 125 ms，Land 拆 10 片段后串行中位 65 ms，2 路 118 ms、4 路 109 ms，**并行反而慢 0.55–0.6 倍**，且输出与串行逐字节一致。分治的价值在多智能体分工与局部返修，不在墙钟时间，因此默认 `jobs=1`。
 
-### P2 · 原创设计与递归自我改进（RSI）
+### 已完成 · 原创设计与递归自我改进（原 P2，仍有未勾选项）
 
 - [ ] **探索模板外构图**。从科学命题、因果关系与读图顺序推导至少两种拓扑不同的候选。按机制能否准确读回、视觉层级、交叉线、信息密度、缩印可读性和原创性评审，保留取舍依据。
 - [x] **积累可复用组件**。`bin/component.mjs` 从已验收图稿按 `ids` / `pptx_group` / 区域抽取原生对象组，坐标归一化并声明参数（文本 / 颜色 / `scale`）、端口与编辑边界；`test` 对 default、0.5×、2×、超长标签四类实例逐个编译、渲染 PNG、导出原生 PPTX，溢出如实记为 `overflow` 而不是静默裁切。`registry/components/` 现有 `pipeline-stage`（136×54，单 badge）与 `service-stack`（494×126，11 原子）两个组件，由 `npm test` 全量复测。规范见 [组件规范](docs/COMPONENT_SPEC.md)。
@@ -920,9 +950,9 @@ flowchart LR
 - [x] **缺失字体的替身链**。Office 用内部字体名导出（`Aptos`、`PalatinoLTPro`、`Calisto`、`CMBX10`、`MicrosoftYaHei`），这些名字在本机常常没有，浏览器就回退到一个宽度不同的字面，字号一错、整段文字就挪位。渲染层现在给每类字面配「度量兼容替身链」（`Aptos → Calibri → Carlito`、`CMBX10 → Times New Roman → Liberation Serif` 等），并把 LaTeX 的 `CMBX/CMR/CMSS+数字` 归到 `Latin Modern Roman` 再走衬线替身。显式别名必须无条件生效、衬线链的兜底也必须是 `serif`——修正这两点后 `HD16` 4.63 → **1.55**、`HD17` 10.12 → **8.83**。`HD27` 的 15.82 → **9.90** 同样全部来自这一条，一个字都没改候选。
 - [x] **配色实测提案**。`iterate.mjs --propose palette`（Scene 输入）：按填充色与描边色分组，用候选渲染的像素位置在参考图上取样，得到每组颜色应该是什么，一组颜色作为一次裁决。两条守卫：把原本有墨迹的图元改成接近白色会直接拒绝并提示「这是位置问题，交给 `--propose align`」——变白是删除内容，不是改色。取样有全局分组与按图元局部两种口径：局部口径用元素框只统计该图元实际覆盖的像素（避免「本该淡蓝的面板」被整幅真白投票淹没），文字则按框内参考墨迹取色，因此「用背景色画的标签」也能被发现。配色改色调而非结构，因此该路径不以墨迹代理指标否决，改判整图 `meanAbs` 降幅与分区平衡，但墨迹重叠掉超过 0.03 仍拒绝。修正度量后重跑：19 例配对 `meanAbs 12.47 → 11.89`，5 例改善、0 例退化（`F01` 29.11→26.88、`C01` 21.61→19.18、`S01` 40.45→37.46、`HD08` 14.71→14.31、`HD17` 13.07→10.12）。先前一版（14.36→13.88）是在旧的画布框配准下算的，已作废并留痕；同一次里把 HD13 标题改成白色「提分」的做法也被守卫挡下。逐例数据见 [palette_pass.json](docs/validation/benchmark_ab/palette_pass.json)。
 - [x] **HD08 的配色修复**。`HD08` 是最后一个在门禁外的案例（14.45 / inkIoU 0.61），残差里 41% 落在两边都着色的区域，而背景类里最大一块是「原图米色、候选纯白」的 49,580 像素——不是缺结构，是五个填充值错了：转写面板里两个 chip 画成纯白、语料胶囊的填充与描边各浅两档、临床推理面板与它两行共用一个谁都不属于的蓝。五个值全部取自原图采样，几何与文字未动。`HD08` 14.45 → **13.84**，19 例平均 `meanAbs` **7.22 → 7.18**，**19/19 全部过门禁**。同期试过的全局文字基线平移与全局描边加深／加粗均无净收益，已放弃并记录。`docs/validation/benchmark_ab/svg_ab.json` 与 `office_ab.json` 是旧画布框配准下的历史快照（14.79 / 12-19、21.92 / 2-4），不代表当前结论。
-- [x] **剩余差距的分类**。`scripts/residual_decompose.mjs` 把每个候选的误差按类型拆开：缺墨（原图有、候选没画）、多墨、墨内色调、底色、细微明暗。当前 6 例未过门禁的构成很清楚：`S01` 65% 是缺墨（复刻根本没画那些内容，引擎无从补），`F01` 28% 缺墨 / 42% 墨内色调，`HD27` 29% 多墨 / 20% 缺墨，`HD08` 41% 墨内色调（描边色提案无收益，差距在描边粗细与节点几何），下一批能真正降差距的工作是内容补齐与这几处结构性缺陷，而不是继续调色。
+- [x] **剩余差距的分类**。`scripts/residual_decompose.mjs` 把每个候选的误差按类型拆开：缺墨（原图有、候选没画）、多墨、墨内色调、底色、细微明暗。那一轮 6 例未过门禁的构成很清楚（此后导入器候选与 HD08 修正已让 19 例全部进门槛，这条记录保留为方法示例）：`S01` 65% 是缺墨（复刻根本没画那些内容，引擎无从补），`F01` 28% 缺墨 / 42% 墨内色调，`HD27` 29% 多墨 / 20% 缺墨，`HD08` 41% 墨内色调（描边色提案无收益，差距在描边粗细与节点几何），下一批能真正降差距的工作是内容补齐与这几处结构性缺陷，而不是继续调色。
 - [x] **字体族解析**。`import_pptx.py` 写的是 Office 的内部字体名 `LiberationSerif`（无空格），浏览器解析不到这个名字，回退到一个宽约 22% 的衬线体，于是「刚好塞进占位框」的标题直接溢出画布——HD13 的 `meanAbs` 10、`inkIoU` 0.28 就是这么来的。渲染层现在恢复带空格的真实族名并为每个栈补上通用兜底（`Liberation Serif, serif`），HD13 变成 `meanAbs 3.09 / inkIoU 0.73` 直接过门禁，`SimSun`、`Calibri Light` 这类名字保持原样。加上配准与密度两条，当时 19 例在门禁内 14 例（原记录 13 例），仍失败 5 例：C01、F01、HD08、HD27、S01——这一批随后由候选来源、配准与配色三项修复全部带入门禁内。
-- [x] **闭合图稿迭代流程**。`skills/semagram-figure/scripts/iterate.mjs` 每轮只应用一条假设（位移 / 设属性 / 文字替换，或 `--propose align` 的量图提案），重渲染后由整图门禁裁决：无整图收益、墨迹重叠下降、差异墨迹增加或任一分区退化即回滚，并把原因、假设、前后 `meanAbs/inkIoU/diffInk` 写进 `report.json`。轮次/渲染预算用尽即停，输出残余热点（映射到行号/ID）与 `best.*`。受控夹具（参考图取该图自身渲染，只验证机制）：注入 10 处偏移后 `meanAbs 0.79 → 0.15`，7 条提案全部被门禁接受；真正对外的泛化证据来自 benchmark 留出集（见下方「验证跨图改进」），同时修复了 `align.mjs` 三处定位缺陷（见技术评审第六轮）。原创图仍由人工判断科学性与设计质量。
+- [x] **闭合图稿迭代流程**。`skills/semagram-figure/scripts/iterate.mjs` 每轮只应用一条假设（位移 / 设属性 / 文字替换 / 新增缺失对象，或 `--propose align` 的量图提案），重渲染后由整图门禁裁决：无整图收益、墨迹重叠下降、差异墨迹增加或任一分区退化即回滚，并把原因、假设、前后 `meanAbs/inkIoU/diffInk` 写进 `report.json`。轮次/渲染预算用尽即停，输出残余热点（映射到行号/ID）与 `best.*`。受控夹具（参考图取该图自身渲染，只验证机制）：注入 10 处偏移后 `meanAbs 0.79 → 0.15`，7 条提案全部被门禁接受；真正对外的泛化证据来自 benchmark 留出集（见下方「验证跨图改进」），同时修复了 `align.mjs` 三处定位缺陷（见技术评审第六轮）。原创图仍由人工判断科学性与设计质量。
 - [x] **验证跨图改进**。`bin/rules.mjs` + `registry/rules.json` 已实现版本化登记：规则以 `proposed` 入库，`validate` 在留出图稿上跑检查脚本、记录逐图前后指标与反例，`adopt` 必须由具名人工签署且证据须与当前引擎和检查脚本摘要一致（否则判为过期），`rollback` 只退役不删除。首个规则 R-0001（位移提案的坐标换算与整图门禁）的留出材料是 **benchmark 候选图对 `benchmark/originals` 原图**（`F01` 33.30→33.29、`S01` 39.10→38.68，`HD05`/`HD16` 的提案被门禁全数拒绝），2/4 改善、0 退化；原图由 `npm run gallery:originals` 取回并记录 SHA256，不入库。由 Alleyf 于 2026-12-23 签署采纳，证据绑定当轮引擎摘要与检查脚本摘要，变任意一项即需重新验证；`src/core/scene.mjs` 的审计改动后摘要变为 `a0e1fa00`，已重跑 `validate`（2/4 改善、0 退化）并由 Alleyf 重新签署；更早两版（自身渲染、缩略图）证据均已撤回并留痕。
 
 ---

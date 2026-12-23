@@ -26,6 +26,32 @@ const { reviewImages } = await import(pathToFileURL(path.join(S, "review.mjs")).
   const scene = { nodes: [{ id: "n1", type: "text", x: 10, y: 20, text: "A" }] };
   assert.equal(applyEdit("{}", { ops: [{ op: "shift", id: "n1", dx: 4, dy: -2 }] }, scene).scene.nodes[0].x, 14);
   assert.equal(applyEdit("{}", { ops: [{ op: "replace", id: "n1", from: "A", to: "B" }] }, scene).scene.nodes[0].text, "B");
+  // Missing content: the loop can propose drawing an absent object, not only nudge existing ones.
+  const inserted = applyEdit(dsl, { ops: [{ op: "insert", id: "l1", text: 'text id=l9 x=40 y=100 size=12 text="Beta"' }] }).text.split("\n");
+  assert.equal(inserted[2], 'text id=l9 x=40 y=100 size=12 text="Beta"');
+  assert.match(applyEdit(dsl, { ops: [{ op: "insert", id: "l1", before: true, text: "line x1=0 y1=0 x2=9 y2=9" }] }).text, /^canvas w=420 h=200\nline x1=0/);
+  assert.throws(() => applyEdit(dsl, { ops: [{ op: "insert", id: "l1", text: "   " }] }), /one non-empty source line/);
+  const grown = applyEdit("{}", { ops: [{ op: "add", value: { id: "n2", type: "text", x: 4, y: 5, text: "补上的标签" }, index: 0 }] }, scene).scene;
+  assert.equal(grown.nodes[0].id, "n2"); assert.equal(grown.nodes[1].id, "n1");
+  const grouped = applyEdit("{}", { ops: [{ op: "add", parent: "n1", value: { id: "c1", type: "text", x: 0, y: 0, text: "c" } }] }, { nodes: [{ id: "n1", type: "group", x: 0, y: 0, width: 40, height: 40, children: [] }] }).scene;
+  assert.equal(grouped.nodes[0].children[0].id, "c1");
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n1", type: "text", x: 1, y: 1 } }] }, scene), /already has an id/);
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n3", type: "text", x: 1, y: 1 }, index: 9 }] }, scene), /index out of range/);
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n3", type: "text", x: 1, y: 1 }, parent: "ghost" }] }, scene), /no group with id/);
+  // Child ids are group-qualified: the same bare id may exist in another group, but not in the same one.
+  const twoGroups = { nodes: [
+    { id: "a", type: "group", x: 0, y: 0, width: 10, height: 10, children: [{ id: "label", type: "text", x: 0, y: 0, text: "one" }] },
+    { id: "b", type: "group", x: 20, y: 0, width: 10, height: 10, children: [] }
+  ] };
+  const sibling = applyEdit("{}", { ops: [{ op: "add", parent: "b", value: { id: "label", type: "text", x: 1, y: 1, text: "two" } }] }, twoGroups).scene;
+  assert.equal(sibling.nodes[1].children[0].id, "label");
+  assert.equal(sibling.nodes[0].children[0].text, "one");
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", parent: "a", value: { id: "label", type: "text", x: 1, y: 1 } }] }, twoGroups), /already has an id="a.label"/);
+  // A dotted parent must resolve end to end instead of falling back to an ancestor.
+  const nested = { nodes: [{ id: "outer", type: "group", x: 0, y: 0, width: 10, height: 10, children: [{ id: "inner", type: "group", x: 0, y: 0, width: 10, height: 10, children: [] }] }] };
+  assert.equal(applyEdit("{}", { ops: [{ op: "add", parent: "outer.inner", value: { id: "leaf", type: "text", x: 0, y: 0, text: "x" } }] }, nested).scene.nodes[0].children[0].children[0].id, "leaf");
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", parent: "outer.missing", value: { id: "leaf2", type: "text", x: 0, y: 0 } }] }, nested), /no group with id="outer.missing"/);
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "shift", id: "outer.missing", dx: 1 }] }, nested), /no scene node with id="outer.missing"/);
 
   const tiles = n => Array.from({ length: 12 }, () => ({ mean: n }));
   const base = { meanAbs: 10, inkIoU: 0.7, diffInkPixels: 100, tiles: tiles(10) };
