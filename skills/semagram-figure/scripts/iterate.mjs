@@ -74,23 +74,45 @@ function resolveSceneNode(scene, id) {
   };
   let node = walk(scene.nodes);
   // Element ids from the compiled map are dotted paths ("group.child"); scene nodes carry only the
-  // bare id, so resolve the path when a plain lookup misses.
+  // bare id, so resolve the path when a plain lookup misses. Every segment must resolve: a partial
+  // match would silently retarget an ancestor.
   if (!node && String(id).includes(".")) {
     const parts = String(id).split(".");
     let level = scene.nodes;
+    node = null;
     for (const part of parts) {
       const hit = (level || []).find(n => n.id === part);
-      if (!hit) { level = null; break; }
+      if (!hit) return null;
       node = hit; level = hit.children;
     }
   }
   return node;
 }
+// Child ids are qualified by their group, so "a.label" and "b.label" are distinct objects. A new
+// node is only a duplicate when its own qualified path is taken.
+function sceneIdSet(scene) {
+  const out = new Set();
+  const walk = (nodes, prefix = "") => {
+    for (const n of nodes || []) {
+      const own = typeof n?.id === "string" && n.id;
+      if (own) out.add(prefix + n.id);
+      if (n?.type === "group") walk(n.children, own ? prefix + n.id + "." : prefix);
+    }
+  };
+  walk(scene.nodes);
+  for (const e of scene.edges || []) if (typeof e?.id === "string" && e.id) out.add(e.id);
+  return out;
+}
+function subtreePaths(node, prefix = "") {
+  const own = typeof node?.id === "string" && node.id;
+  const out = own ? [prefix + node.id] : [];
+  if (node?.type === "group") for (const c of node.children || []) out.push(...subtreePaths(c, own ? prefix + node.id + "." : prefix));
+  return out;
+}
 function applySceneOp(scene, op) {
   if (op.op === "add") {
     const value = structuredClone(op.value);
     if (!value || typeof value !== "object" || typeof value.id !== "string" || !value.id) throw new Error("add needs a value with a string id");
-    if (resolveSceneNode(scene, value.id)) throw new Error(`scene already has an id="${value.id}"`);
     let container = scene.nodes;
     if (op.parent !== undefined) {
       const parent = resolveSceneNode(scene, op.parent);
@@ -99,6 +121,9 @@ function applySceneOp(scene, op) {
       if (!Array.isArray(parent.children)) throw new Error(`group ${op.parent} has invalid children`);
       container = parent.children;
     }
+    const prefix = op.parent === undefined ? "" : op.parent + ".";
+    const taken = sceneIdSet(scene);
+    for (const path of subtreePaths(value, prefix)) if (taken.has(path)) throw new Error(`scene already has an id="${path}"`);
     const at = op.index === undefined ? container.length : op.index;
     if (!Number.isInteger(at) || at < 0 || at > container.length) throw new Error(`insert index out of range: ${op.index}`);
     container.splice(at, 0, value);

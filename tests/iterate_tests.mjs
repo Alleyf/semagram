@@ -38,6 +38,20 @@ const { reviewImages } = await import(pathToFileURL(path.join(S, "review.mjs")).
   assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n1", type: "text", x: 1, y: 1 } }] }, scene), /already has an id/);
   assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n3", type: "text", x: 1, y: 1 }, index: 9 }] }, scene), /index out of range/);
   assert.throws(() => applyEdit("{}", { ops: [{ op: "add", value: { id: "n3", type: "text", x: 1, y: 1 }, parent: "ghost" }] }, scene), /no group with id/);
+  // Child ids are group-qualified: the same bare id may exist in another group, but not in the same one.
+  const twoGroups = { nodes: [
+    { id: "a", type: "group", x: 0, y: 0, width: 10, height: 10, children: [{ id: "label", type: "text", x: 0, y: 0, text: "one" }] },
+    { id: "b", type: "group", x: 20, y: 0, width: 10, height: 10, children: [] }
+  ] };
+  const sibling = applyEdit("{}", { ops: [{ op: "add", parent: "b", value: { id: "label", type: "text", x: 1, y: 1, text: "two" } }] }, twoGroups).scene;
+  assert.equal(sibling.nodes[1].children[0].id, "label");
+  assert.equal(sibling.nodes[0].children[0].text, "one");
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", parent: "a", value: { id: "label", type: "text", x: 1, y: 1 } }] }, twoGroups), /already has an id="a.label"/);
+  // A dotted parent must resolve end to end instead of falling back to an ancestor.
+  const nested = { nodes: [{ id: "outer", type: "group", x: 0, y: 0, width: 10, height: 10, children: [{ id: "inner", type: "group", x: 0, y: 0, width: 10, height: 10, children: [] }] }] };
+  assert.equal(applyEdit("{}", { ops: [{ op: "add", parent: "outer.inner", value: { id: "leaf", type: "text", x: 0, y: 0, text: "x" } }] }, nested).scene.nodes[0].children[0].children[0].id, "leaf");
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "add", parent: "outer.missing", value: { id: "leaf2", type: "text", x: 0, y: 0 } }] }, nested), /no group with id="outer.missing"/);
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "shift", id: "outer.missing", dx: 1 }] }, nested), /no scene node with id="outer.missing"/);
 
   const tiles = n => Array.from({ length: 12 }, () => ({ mean: n }));
   const base = { meanAbs: 10, inkIoU: 0.7, diffInkPixels: 100, tiles: tiles(10) };
