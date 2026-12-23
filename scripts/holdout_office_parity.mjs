@@ -14,7 +14,8 @@ import { parseArgs, which, rawRgba, imageSize, chromePath, run } from "../skills
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const opts = parseArgs(process.argv.slice(2));
 const baselineHtml = path.resolve(opts.baseline || "");
-if (!baselineHtml || !fs.existsSync(baselineHtml)) throw new Error("--baseline <semagram.html> is required");
+if (!opts.baseline) throw new Error("Usage: holdout_office_parity.mjs --baseline <baseline semagram.html> [--out output/holdout_office] [--limit 12]");
+if (!fs.existsSync(baselineHtml)) throw new Error("--baseline file not found: " + baselineHtml);
 const outDir = path.resolve(opts.out || path.join(root, "output/holdout_office"));
 fs.mkdirSync(outDir, { recursive: true });
 const limit = Number(opts.limit || 12);

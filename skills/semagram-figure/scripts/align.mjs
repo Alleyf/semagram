@@ -101,8 +101,11 @@ function bestShift(candProfile, refProfile, refStart, maxShift) {
 
 export async function alignSource(opts) {
   const root = findRoot();
-  const source = path.resolve(opts._[0] || opts.file || "");
-  if (!source || !fs.existsSync(source)) throw new Error("Source not found: " + (source || "(missing)"));
+  const raw = opts._[0] || opts.file || "";
+  if (!raw) throw new Error("Usage: align.mjs <source.sema|source.scene.json> --ref ref.png --cand cand.png [--shift 5] [--min-gain 0.35] [--verify] [--greedy] [--out out.sema] [--json]");
+  const source = path.resolve(raw);
+  if (!fs.existsSync(source)) throw new Error("Source not found: " + source);
+  if (fs.statSync(source).isDirectory()) throw new Error("Source is a directory, not a file: " + source);
   const refFile = path.resolve(opts.ref || "");
   const candFile = path.resolve(opts.cand || "");
   if (!fs.existsSync(refFile)) throw new Error("--ref image not found: " + refFile);

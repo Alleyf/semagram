@@ -1,0 +1,130 @@
+# 变更说明
+
+本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
+
+## 2026-12-23 · 第四轮整改（提交 `c7fa2bd`）
+
+### 摘要
+
+本轮把路线图中的三项落地：文字对齐自动化、并行收益实测、跨图留出验证。两项结论与预设相反，已据实测结果改写实现、README 与技能说明。
+
+| 方向 | 结论 |
+| --- | --- |
+| 文字对齐 | 新增 `align.mjs`；**局部像素误差与整图误差不同向**，回写必须经整图门禁 |
+| 并行绘制 | 新增 `compose.mjs`；**并行不是提速手段**，2 路与 4 路反而更慢 |
+| 跨图泛化 | 新增四个留出脚本；导出层改动在 10 个未调优图稿上全部改善 |
+
+### 引擎改动
+
+- 新增 `src/core/native-geometry.js`：SVG 到原生图元的共享几何转换层，覆盖曲线、转角、边界、箭头、图层与细节级别。
+- PPTX 导出层修正五处：
+  - 圆角按矩形短边计算 `a:gd name="adj"` 调整值，此前所有圆角都被渲染成默认半径。
+  - 虚线以线宽为单位输出 `a:custDash`，此前一律退化为 `a:prstDash val="dash"`，自定义虚线节奏全部丢失。
+  - 矩形描边宽度按 0.75 换算为 `a:ln w`。
+  - OMML 公式垂直位置从 `y − 1.25 × size` 改为 `y − 1.55 × size`，公式不再偏上。
+  - 右对齐公式的文本框宽度与起点修正，`align=end` 不再溢出。
+- `route=avoid` 新增 `avoid_edges=1`：后续正交连线对已布路径的重合长度与交叉计入代价，并在先前路径旁生成候选通道。默认行为不变，按源码顺序贪心布线，不保证全局最优。
+
+### 新增工具
+
+| 文件 | 用途 |
+| --- | --- |
+| `bin/compose.mjs` | DAG 分片编排：依赖排序、环检测、有界并发、超时、重试、失败隔离、缓存、资源内联 |
+| `bin/font-metrics.mjs` | 读取 TrueType/TTC 的 `hmtx`，缺字回退估算 |
+| `skills/semagram-figure/scripts/align.mjs` | 逐元素文字与公式对齐建议，按行/列墨迹剖面定位 |
+| `scripts/holdout_regression.mjs` | 全部样例的编译与 PPTX 审计健康度 |
+| `scripts/holdout_parity.mjs` | 当前引擎与基线引擎的 SVG 渲染像素对比 |
+| `scripts/holdout_pptx_parity.mjs` | 当前引擎与基线引擎的 PPTX 包结构对比 |
+| `scripts/holdout_office_parity.mjs` | PowerPoint 实测渲染对比，复用单次 COM 会话 |
+
+### 用法变更
+
+```text
+# 分片编排：计划含 canvas、tasks、可选 assetDirs 与 edges
+node bin/compose.mjs plan.json output.sema [jobs]
+
+# 逐元素对齐：不加 --verify 只出报告，不改文件
+node skills/semagram-figure/scripts/align.mjs fig.sema --ref ref.png --cand out.png
+node skills/semagram-figure/scripts/align.mjs fig.sema --ref ref.png --cand out.png --verify --greedy --out patched.sema
+
+# 多条正交连线避让
+edge A -> B route=avoid from_port=right to_port=left
+edge C -> D route=avoid avoid_edges=1
+```
+
+### 实测数据
+
+Land 复刻按 1611 × 644 原图校准，生成器与提交的 `.sema` 逐字节一致。
+
+| 指标 | 初版 | 上一轮 | 本轮 |
+| --- | ---: | ---: | ---: |
+| 原图 MAE | 26.52 | 17.29 | **13.74** |
+| 墨迹 IoU | 0.621 | 0.755 | **0.813** |
+| 墨迹差异像素 | 160,661 | 97,270 | **72,792** |
+| 12 分区最差 MAE | 39.08 | 25.74 | **20.01** |
+| Office 对 SVG MAE | 11.30 | 12.28 | 12.38 |
+| 审计对象 / 原生公式 / 位图 | 947 / 56 / 9 | 975 / 56 / 10 | 978 / 56 / 10 |
+
+**并行收益实测**（Land 拆 10 个可独立编译片段）：
+
+| 并发 | 中位耗时 | 相对串行 | 输出一致 |
+| --- | ---: | ---: | --- |
+| 1 路 | 65 ms | 1.00 | 基准 |
+| 2 路 | 118 ms | 0.55 | 逐字节一致 |
+| 4 路 | 109 ms | 0.60 | 逐字节一致 |
+
+根因：整图编译约 20 ms（40 个样例合计 153 ms），worker 启动与模块加载约 125 ms。`jobs=1` 因此改为进程内编译，不再付启动开销。分治的价值在多智能体分工、局部返修与编辑边界，不在墙钟时间。
+
+**留出验证**（以「回退本轮三处引擎改动」的引擎为基线）：
+
+| 图稿 | 基线 MAE | 当前 MAE | 变化 |
+| --- | ---: | ---: | ---: |
+| adatkg_arch | 8.913 | 8.781 | −0.132 |
+| adatkg_mech | 6.556 | 6.017 | −0.539 |
+| adatkg_ultra | 8.195 | 7.708 | −0.487 |
+| autolayout_demo | 5.041 | 4.859 | −0.182 |
+| dag_boxplot_demo | 3.817 | 3.688 | −0.129 |
+| detail_levels_demo | 6.776 | 6.019 | −0.757 |
+| dual_memory_agent | 8.061 | 7.731 | −0.330 |
+| fame_training_framework | 10.857 | 9.685 | −1.172 |
+| five_types_showcase | 8.906 | 7.992 | −0.914 |
+| gallery_blip2 | 7.513 | 6.768 | −0.745 |
+
+10 个样例全部改善、0 例退化，平均 −0.539，且 10 个样例的 SVG 渲染逐字节一致，证明改动只作用于导出层。
+
+### 回归
+
+`npm test`（41 例、33 类、4,626 源对象映射）、`npm run test:workflow`、Chromium 冒烟、`doctor.mjs` 均通过。技能源目录与本地安装副本逐字节一致，离线包 `dist/semagram-figure-skill-0.0.1.zip` 已同步。
+
+### 破坏性变更
+
+无。`route=avoid` 的旧默认行为保留，`compose.mjs` 的 `jobs=1` 语义未变，DSL 语法无新增必填项。
+
+### 已知限制
+
+- Land 仍保留 101 条「双栏字号偏小」提示，复刻按原图字号，需按物理尺寸检查缩印。
+- `align.mjs` 只处理文字与公式，不处理路径、矩阵网格与照片位置。
+- 留出集只有 10 例且只覆盖导出层；公式数学等价仍未自动验证，图片在 PowerPoint 中的色彩管理未复核。
+- 统一几何与语义 IR、全局布局优化、真正的多智能体并行绘制、跨样本 RSI 闭环、Linux/macOS 验证仍开放。
+
+### 踩坑记录
+
+以下问题在实现中实际发生并已修复，记录以便复用：
+
+1. Chrome `--screenshot` 必须用绝对路径，相对路径静默失败，只在 stderr 报「系统找不到指定的路径」。
+2. SVG 不能用 ffprobe 取尺寸，`imageSize()` 返回无效值导致 `--window-size` 报错，须解析 `width`/`height` 属性。
+3. PowerPoint COM 逐文件启动极慢（10 例超过 10 分钟），必须单次会话批量导出。
+4. 脚本内 `fs.rmSync` 会触发工作区 safe-delete 守卫，临时目录留在原地不删。
+5. 生成器依赖 Pillow，但默认 `python` 指向的 3.13 环境没有该包；本机需用 `C:/Python311/python.exe`。
+
+## 2026-12-23 · 第三轮整改
+
+Land 复刻首次通过默认复刻门槛（MAE 13.74 ≤ 14，墨迹 IoU 0.813 ≥ 0.45），`deliveryReady=true`，经 Windows PowerPoint 实测打开。修复圆角、虚线与公式基线，新增多线避让的初版。
+
+## 2026-12-23 · 第二轮整改
+
+Land 复刻引入检测框分离、照片估补、独立命名组与嵌套组展平问题修复；Office 实际打开改为只读导出第一页比较。引入 `route=avoid` 正交避障、`obstacle`、`hidden`、`locked` 属性与宋体 TTC 度量。
+
+## 2026-12-23 · 第一轮整改
+
+建立 [技术评审与整改记录](TECHNICAL_REVIEW.md)，完成 41 例、33 类、4,600 个源对象到原生 PPTX 的映射审计，补齐字体度量、导出问题检查与源码定位。

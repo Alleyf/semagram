@@ -14,7 +14,8 @@ import { parseArgs } from "../skills/semagram-figure/scripts/_lib.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const opts = parseArgs(process.argv.slice(2));
 const baselineHtml = path.resolve(opts.baseline || "");
-if (!baselineHtml || !fs.existsSync(baselineHtml)) throw new Error("--baseline <semagram.html> is required");
+if (!opts.baseline) throw new Error("Usage: holdout_pptx_parity.mjs --baseline <baseline semagram.html> [--out output/holdout_pptx]");
+if (!fs.existsSync(baselineHtml)) throw new Error("--baseline file not found: " + baselineHtml);
 const outDir = path.resolve(opts.out || path.join(root, "output/holdout_pptx"));
 fs.mkdirSync(outDir, { recursive: true });
 

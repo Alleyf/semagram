@@ -110,6 +110,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 | [🔧 能力矩阵](#-能力矩阵) | 功能 × 路径支持情况 |
 | [📦 仓库结构](#-仓库结构) | 目录与文件职责 |
 | [🧪 质量门禁与实测数据](#-质量门禁与实测数据) | fail-closed 门禁与各报告实测值 |
+| [📋 变更说明](docs/CHANGELOG.md) | 逐轮改动的用法、实测数据与已知限制（外部文件） |
 | [⚠️ 已知边界](#️-已知边界) | 当前**不成立**的能力 |
 | [TODO · 复杂科研图绘制路线图](#figure-roadmap) | 任务 DAG、语义分层、精准复刻、原创设计与 RSI |
 | [📌 引用](#-引用) | BibTeX |
@@ -529,6 +530,8 @@ semagram/
 ## 🧪 质量门禁与实测数据
 
 发布门禁 `npm run release:gate` 是 **fail-closed** 的：任一工程命令失败、像素门禁未过、或人工复核未完成，`release_pass` 恒为 `false`，退出码为 2。完整结果在 [`docs/validation/release/report.json`](docs/validation/release/report.json)。
+
+逐轮改动的用法、实测数据与已知限制见 [变更说明](docs/CHANGELOG.md)；评审基线、整改顺序与复现命令见 [技术评审与整改记录](docs/TECHNICAL_REVIEW.md)。
 
 ### 门禁构成
 
