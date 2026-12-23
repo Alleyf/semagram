@@ -51,6 +51,15 @@ jobs:
         with:
           name: gallery-audit
           path: /tmp/semagram-gallery/audit.json
+      - name: Upload workbenches
+        # The single-file workbenches are build output, not tracked files: this artifact is how
+        # someone gets them without running npm run build.
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench
+          path: |
+            semagram.html
+            semagram_scene.html
   extended-scene:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
