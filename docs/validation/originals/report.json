@@ -15,7 +15,7 @@
   },
   "missing_legacy": [],
   "evaluated": 45,
-  "pixel_pass": 36,
+  "pixel_pass": 37,
   "release_pass": false,
   "cases": [
     {
@@ -256,9 +256,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8015780448913574,
-        "mae": 0.04873200133442879,
-        "foreground_iou": 0.7740334979033229
+        "ssim": 0.8016645312309265,
+        "mae": 0.048717912286520004,
+        "foreground_iou": 0.7740003522987493
       },
       "reference_size": [
         956,
@@ -734,38 +734,38 @@
       "category": "conceptual",
       "split": "dev",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 4,
-          "images": 1,
+          "nodes": 65,
+          "images": 0,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 1,
-          "path": 0,
-          "rect": 1,
-          "ellipse": 0,
+          "text": 0,
+          "path": 23,
+          "rect": 11,
+          "ellipse": 32,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
-          "image": 1,
-          "g": 5
+          "image": 0,
+          "g": 66
         },
-        "max_image_coverage": 1.0
+        "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9997568130493164,
-        "mae": 0.00010330187069484964,
-        "foreground_iou": 0.9996189243600805
+        "ssim": 0.8999905586242676,
+        "mae": 0.02684030681848526,
+        "foreground_iou": 0.8410020584820015
       },
       "reference_size": [
         1148,
@@ -775,15 +775,12 @@
         1148,
         496
       ],
-      "structure_gate": false,
+      "structure_gate": true,
       "structure_detail": {
-        "text": 1,
-        "path": 0,
-        "max_image_coverage": 1.0
+        "text": 0,
+        "path": 23,
+        "max_image_coverage": 0.0
       },
-      "method": "paired_pptx_conversion",
-      "pptx_sha256": "01943592d615a2e3bc1585fc9b091a67a8453d23221ba6ea38d6bab05edf553e",
-      "page": 1,
       "source_size": [
         1148,
         496

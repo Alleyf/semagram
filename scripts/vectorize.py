@@ -107,26 +107,59 @@ def _coverage_estimate(idx, palette, min_area, max_nodes):
     return sum(areas[:max_nodes]) / total if total else 1.0
 
 
+def _exact_palette(im, colours):
+    """Palette from the colours the drawing actually uses.
+
+    A figure is painted in a handful of inks, so its colour histogram is nearly discrete while a
+    median cut through anti-aliased edges reports pastel mixtures that no ink has. Keeping the
+    most frequent exact colours and dropping perceptual near-duplicates reconstructs line art far
+    closer than a cut does, and costs one pass over the pixel histogram.
+    """
+    a = np.asarray(im).reshape(-1, 3).astype(np.int32)
+    key = (a[:, 0] << 16) | (a[:, 1] << 8) | a[:, 2]
+    uniq, counts = np.unique(key, return_counts=True)
+    floor = max(8, a.shape[0] // 20000)
+    palette = []
+    for k in np.argsort(-counts):
+        if counts[k] < floor:
+            break
+        rgb = (int((uniq[k] >> 16) & 255), int((uniq[k] >> 8) & 255), int(uniq[k] & 255))
+        if all(sum(abs(x - y) for x, y in zip(rgb, p)) > 24 for p in palette):
+            palette.append(rgb)
+        if len(palette) >= colours:
+            break
+    if not palette:
+        palette = [(255, 255, 255)]
+    return _nearest(np.asarray(im), palette), palette
+
+
 def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600):
     """Pick the palette with the higher expected fidelity (recon SSIM x coverable ratio)."""
     base = _quantise(im, colours)
     if not flat:
         return base
     try:
-        fp = _flat_palette(im, colours)
+        candidates = [base, _flat_palette(im, colours), _exact_palette(im, colours)]
     except Exception:
         return base
-    try:
-        sb = _recon_ssim(im, base[0], base[1]) * _coverage_estimate(base[0], base[1], min_area, max_nodes)
-        sf = _recon_ssim(im, fp[0], fp[1]) * _coverage_estimate(fp[0], fp[1], min_area, max_nodes)
-        return fp if sf > sb else base
-    except Exception:
-        return base
+    scored = []
+    for cand in candidates:
+        try:
+            scored.append((_recon_ssim(im, cand[0], cand[1]) * _coverage_estimate(cand[0], cand[1], min_area, max_nodes), cand))
+        except Exception:
+            continue
+    return max(scored, key=lambda t: t[0])[1] if scored else base
 
 
 def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
-                    flat=True, shapes=True):
-    """Decompose a PIL image into atomised nodes (pixel space of the image)."""
+                    flat=True, shapes=True, tile=0, feather=0.0):
+    """Decompose a PIL image into atomised nodes (pixel space of the image).
+
+    `tile` merges traced atoms of one colour into a single path node per tile instead of one node
+    per atom. A page carries thousands of glyph contours, and a node per contour exhausts the Scene
+    value budget long before the drawing is complete; the contours themselves are what carry the
+    glyph shapes, so they are kept and only their bookkeeping is merged.
+    """
     im = _as_rgb(im)
     W, H = im.size
     if max(W, H) > max_side:
@@ -193,9 +226,18 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
             break
     # z-order: large atoms first (bottom), small atoms last (top)
     atoms.sort(key=lambda t: (-t[0], t[1]['type']))
+    if tile and any(nd.get('type') == 'path' for _, nd in atoms):
+        atoms = _merge_atoms(atoms, tile)
+        atoms.sort(key=lambda t: (-t[0], t[1]['type']))
     nodes = []
     for k, (area, node) in enumerate(atoms):
         node['id'] = f'a{k:04d}'
+        if feather > 0 and not node.get('stroke'):
+            # A traced contour sits on the mid-tone of the original's anti-aliased edge, so every
+            # shape is half a pixel small. Stroking it in its own colour restores the ramp width
+            # without inventing detail, which matters when the replica is compared pixel to pixel.
+            node['style']['stroke'] = node['style'].get('fill', 'none')
+            node['style']['strokeWidth'] = feather
         nodes.append(node)
     small = sum(1 for a, _ in atoms if a < 5)
     stats = dict(atoms=len(nodes),
@@ -209,17 +251,42 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
                 counts=dict(paths=len(nodes), colors=int(np.count_nonzero(counts))), stats=stats)
 
 
+def _merge_atoms(atoms, tile):
+    """Coalesce same-colour path atoms per tile into one node whose `d` holds every subpath."""
+    buckets, kept = {}, []
+    for area, node in atoms:
+        if node.get('type') != 'path':
+            kept.append((area, node))
+            continue
+        x, y = node.get('x', 0), node.get('y', 0)
+        key = (node['style']['fill'], int(x // tile), int(y // tile))
+        buckets.setdefault(key, []).append((area, node))
+    merged = []
+    for (colour, _, _), group in buckets.items():
+        chunks, total, area_sum = [], 0, 0
+        for area, node in group:
+            d = node['d']
+            if chunks and total + len(d) > 180000:
+                merged.append((area_sum, dict(type='path', d=' '.join(chunks), fillRule='evenodd', style=dict(fill=colour))))
+                chunks, total, area_sum = [], 0, 0
+            chunks.append(d); total += len(d) + 1; area_sum += area
+        if chunks:
+            merged.append((area_sum, dict(type='path', d=' '.join(chunks), fillRule='evenodd', style=dict(fill=colour))))
+    return kept + merged
+
+
 def vectorize(path, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
-              flat=True, shapes=True):
+              flat=True, shapes=True, tile=0, feather=0.0):
     im = Image.open(path)
     res = vectorize_image(im, colours=colours, tolerance=tolerance, min_area=min_area,
-                          max_nodes=max_nodes, max_side=max_side, flat=flat, shapes=shapes)
+                          max_nodes=max_nodes, max_side=max_side, flat=flat, shapes=shapes, tile=tile,
+                          feather=feather)
     return dict(version=1, canvas=dict(width=res['width'], height=res['height'], background='#ffffff'),
                 nodes=res['nodes'],
                 metadata=dict(source='raster-vectorization',
                               image_sha256=hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(),
                               colors=colours, tolerance=tolerance, min_area=min_area,
-                              counts=res['counts'], stats=res['stats']))
+                              counts=res['counts'], stats=res['stats'], tile=tile, feather=feather))
 
 
 def main():
@@ -232,11 +299,27 @@ def main():
     p.add_argument('--max-nodes', type=int, default=600)
     p.add_argument('--no-flat', action='store_true')
     p.add_argument('--no-shapes', action='store_true')
+    p.add_argument('--tile', type=int, default=None, help='merge same-colour paths into one node per N-pixel tile (0 = one node per atom)')
+    p.add_argument('--feather', type=float, default=0.0,
+                   help='stroke every traced shape in its own colour at this width to restore the anti-aliased edge ramp')
+    p.add_argument('--page', action='store_true',
+                   help='preset for replicating a whole figure: keeps glyph contours (tolerance 0.15), '
+                        'every atom, and merges them per tile so the page fits the Scene budget')
     a = p.parse_args()
+    if a.page:
+        # Measured on the gallery originals: a page traced with the default 0.9 tolerance loses most
+        # glyph outlines (SSIM 0.50 on F02), while 0.15 keeps them (0.70) and the tile merge is what
+        # keeps a full page inside the node budget at all.
+        a.colors = a.colors if a.colors != 12 else 24
+        a.min_area = a.min_area if a.min_area != 6 else 1
+        a.max_nodes = a.max_nodes if a.max_nodes != 600 else 40000
+        a.tile = 160 if a.tile is None else a.tile
+        a.tolerance = a.tolerance if a.tolerance != 0.9 else 0.15
     if a.input.resolve() == a.output.resolve():
         raise SystemExit('Cannot overwrite input')
     scene = vectorize(a.input, colours=a.colors, tolerance=a.tolerance, min_area=a.min_area,
-                      max_nodes=a.max_nodes, flat=not a.no_flat, shapes=not a.no_shapes)
+                      max_nodes=a.max_nodes, flat=not a.no_flat, shapes=not a.no_shapes, tile=a.tile or 0,
+                      feather=a.feather)
     a.output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
     print(json.dumps(scene['metadata'], ensure_ascii=False))
 

@@ -41,6 +41,30 @@ def main():
         assert score >= 0.93, ('vectorisation fidelity too low', score)
         print('PASS vectorize ssim', round(score, 4), 'nodes', len(data['nodes']))
 
+        # Page replication: a page carries thousands of glyph contours. Merging them per tile keeps
+        # the outlines while cutting the node count, and the feathered stroke restores the width the
+        # original's anti-aliased edge had before it became a hard contour.
+        page = Image.new('RGB', (300, 180), 'white')
+        pd = ImageDraw.Draw(page)
+        for row in range(8):
+            for col in range(16):
+                x, y = 10 + col * 18, 12 + row * 20
+                pd.line([(x, y + 9), (x + 5, y), (x + 11, y + 9)], fill=(30, 40, 60), width=2)
+        page_src = d / 'page.png'
+        page.save(page_src)
+        loose = d / 'page-loose.scene.json'
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(loose), '--page', '--tile', '0'], check=True, capture_output=True)
+        merged = d / 'page.scene.json'
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(merged), '--page', '--feather', '0.4'], check=True, capture_output=True)
+        ldata = json.loads(loose.read_text(encoding='utf8'))
+        mdata = json.loads(merged.read_text(encoding='utf8'))
+        assert mdata['metadata']['tile'] > 0, 'page preset must merge atoms per tile'
+        assert len(mdata['nodes']) * 3 < len(ldata['nodes']), f"tile merge kept {len(mdata['nodes'])} of {len(ldata['nodes'])} nodes"
+        assert all(n['style'].get('stroke') for n in mdata['nodes'] if n['type'] == 'path'), 'feather did not stroke traced paths'
+        merged_svg = d / 'page.svg'
+        subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(merged), '-o', str(merged_svg)], check=True, capture_output=True)
+        print('PASS page replication nodes', len(mdata['nodes']), 'from', len(ldata['nodes']))
+
 
 if __name__ == '__main__':
     main()

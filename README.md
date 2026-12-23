@@ -859,6 +859,8 @@ semagram/
 `npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`。管线：合成白底 → **抗锯齿感知调色板**（可选平坦色板：只取拥有平坦像素的颜色，自动与中位切分比较「重建相似度×可覆盖比例」择优）→ 逐颜色连通域 → **形状识别**（实心矩形→`rect`、椭圆→`ellipse`，其余走亚像素轮廓追踪 + RDP 简化 → `path`）→ **按面积降序 z-order 叠放**。
 输出元数据含 `stats`：`atoms / coverage / small_atom_ratio / max_atom_share / shapes / capped / gate`。`gate=false` 表示被节点预算截断或覆盖不足。
 `npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：嵌入图片逐张矢量化，`stats.gate` 通过才替换为原子组，未通过自动回退保留原图片节点。
+
+整页复刻走 `--page` 预设：`npm run vectorize -- page.png -o scene.json --page [--feather 0.4]`。它把容差从 0.9 收到 0.15（默认容差会把字号级别的字形轮廓简化掉，实测 F02 的 SSIM 只有 0.50，收到 0.15 后 0.70）、`min-area` 放到 1、调色板改走「精确色直方图」分支（图稿用色本来就离散，中位切分会把抗锯齿边缘的粉色调当成墨色）、并用 `--tile` 把同色路径按区块合并成一条多子路径的节点——整页上千个字形轮廓按节点记会直接撞穿 Scene 的取值预算，轮廓本身保留、只合并记账。`--feather` 给每个轮廓加同色描边，补回抗锯齿边缘那半个像素。实测 C01 从 0.66 提到 0.900 并通过门禁。
 `npm run test:vectorize`：合成图形回归（rect/ellipse 识别、SSIM ≥0.93、覆盖率 1.0、确定性）。
 
 ## ⚠️ 已知边界
