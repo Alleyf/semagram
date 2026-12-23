@@ -1,0 +1,362 @@
+#!/usr/bin/env node
+// L1 geometry report: the computable layout and legibility checks a compiled figure can be held to
+// without a reference image. Reads what the renderer actually drew (layout-resolved atoms and
+// routed edges) for both Scene JSON and the legacy DSL, and reports overlaps, edge crossings, edge
+// label occlusion, whitespace, grid alignment, type hierarchy, WCAG contrast, palette size and
+// colour-blind collisions.
+//
+// Usage:
+//   node bin/geometry.mjs <src.sema|.scene.json> [--json] [--out file] [--check] [--theme original]
+//   node bin/geometry.mjs --all [--out docs/validation/geometry] [--json]
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadEngine, estimateTextWidth } from "./semagram.mjs";
+import { compileScene } from "../src/core/scene.mjs";
+import { analyzeGeometry } from "../src/core/geometry.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const round = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
+
+// Theme names the DSL resolves at render time (original palette, the CLI default).
+const THEME = { ink: "#111827", bg: "#ffffff", muted: "#475569", known: "#4a86c5", emerging: "#fce588", query: "#9d83be", clsGreen: "#4f7c3c", repBrown: "#7c3008", genBlue: "#2f578e", accent: "#7c3aed" };
+const EXTRA = { blue: "#3b82c4", cyan: "#0ea5e9", red: "#dc2626", violet: "#7c3aed", emerald: "#16a34a", amber: "#d97706", slate: "#475569" };
+const resolve = (v, fallback) => {
+  if (v === undefined || v === null || v === "") return fallback;
+  const s = String(v);
+  if (s === "none" || s === "transparent") return null;
+  if (Object.hasOwn(THEME, s)) return THEME[s];
+  if (Object.hasOwn(EXTRA, s)) return EXTRA[s];
+  return s;
+};
+
+// ---------- path extent (control points included: an upper bound on the curve) ----------
+function pathExtent(d) {
+  const tokens = String(d).match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
+  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+  let i = 0, cmd = null, cx = 0, cy = 0, sx = 0, sy = 0;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const mark = (x, y) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (cmd === null) break;
+    if (cmd === "Z" || cmd === "z") { cx = sx; cy = sy; cmd = null; continue; }
+    const upper = cmd.toUpperCase(), rel = cmd !== upper, k = arity[upper];
+    if (k === undefined || i + k > tokens.length) break;
+    const a = tokens.slice(i, i + k).map(Number);
+    i += k;
+    const pt = ix => [rel ? cx + a[ix] : a[ix], rel ? cy + a[ix + 1] : a[ix + 1]];
+    if (upper === "M") { [cx, cy] = pt(0); sx = cx; sy = cy; mark(cx, cy); cmd = rel ? "l" : "L"; }
+    else if (upper === "L" || upper === "T") { [cx, cy] = pt(0); mark(cx, cy); }
+    else if (upper === "H") { cx = rel ? cx + a[0] : a[0]; mark(cx, cy); }
+    else if (upper === "V") { cy = rel ? cy + a[0] : a[0]; mark(cx, cy); }
+    else if (upper === "C") { for (const ix of [0, 2, 4]) mark(...pt(ix)); [cx, cy] = pt(4); }
+    else if (upper === "S" || upper === "Q") { for (const ix of [0, 2]) mark(...pt(ix)); [cx, cy] = pt(2); }
+    else if (upper === "A") { const [ex, ey] = pt(5); const r = Math.max(Math.abs(a[0]), Math.abs(a[1]), Math.hypot(ex - cx, ey - cy) / 2); mark(cx - r, cy - r); mark(cx + r, cy + r); mark(ex, ey); cx = ex; cy = ey; }
+  }
+  return Number.isFinite(x0) ? [x0, y0, x1, y1] : null;
+}
+
+// ---------- Scene JSON ----------
+function sceneAtoms(scene) {
+  const { atoms, edges, diagnostics } = compileScene(scene, { audit: true });
+  const errors = diagnostics.filter(d => d.severity === "error");
+  if (errors.length) throw Error(`scene does not compile: ${errors[0].code}${errors[0].id ? " " + errors[0].id : ""} — ${errors[0].message}`);
+  const worldBox = (matrix, local) => {
+    const [a, b, c, d, e, f] = matrix;
+    const pts = [[local[0], local[1]], [local[2], local[1]], [local[0], local[3]], [local[2], local[3]]].map(([x, y]) => [a * x + c * y + e, b * x + d * y + f]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const localBox = a => {
+    const style = a.style || {};
+    if (a.type === "text") {
+      const size = Number(style.fontSize) || 14, align = style.align || "start", leading = Number(style.lineHeight) || size * 1.25;
+      const lines = String(a.text ?? "").split("\n");
+      const w = Math.max(1, ...lines.map(l => estimateTextWidth(l, `${style.fontWeight || "normal"} ${size}px ${style.fontFamily || "Arial"}`)));
+      const left = align === "middle" ? -w / 2 : align === "end" ? -w : 0;
+      return [left, -size, left + w, (lines.length - 1) * leading + size * 0.25];
+    }
+    if (a.type === "math" && a.outline) {
+      const o = a.outline, align = style.align || "start";
+      const dx = align === "middle" ? -o.advance / 2 : align === "end" ? -o.advance : 0;
+      return [dx, -o.ascent, dx + o.advance, o.descent];
+    }
+    if (a.type === "line") return [Math.min(0, a.geometry?.x2 ?? 0), Math.min(0, a.geometry?.y2 ?? 0), Math.max(0, a.geometry?.x2 ?? 0), Math.max(0, a.geometry?.y2 ?? 0)];
+    if (a.geometry?.points) {
+      const xs = a.geometry.points.map(p => Number(p[0])), ys = a.geometry.points.map(p => Number(p[1]));
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    }
+    if (a.geometry?.d !== undefined) {
+      const ext = pathExtent(Array.isArray(a.geometry.d) ? a.geometry.d.join(" ") : a.geometry.d);
+      if (ext) return ext;
+    }
+    return [0, 0, a.w, a.h];
+  };
+  const worldPoints = (matrix, pts) => {
+    const [a, b, c, d, e, f] = matrix;
+    return pts.map(([x, y]) => [a * x + c * y + e, b * x + d * y + f]);
+  };
+  const out = atoms.map(a => {
+    const style = a.style || {};
+    const kind = a.type === "text" || a.type === "math" ? "text" : a.type === "image" ? "image" : a.type === "path" || a.type === "polyline" || a.type === "line" ? "stroke" : "shape";
+    const poly = a.type === "polygon" && a.geometry?.points ? worldPoints(a.matrix, a.geometry.points.map(p => [Number(p[0]), Number(p[1])])) : null;
+    return {
+      id: a.id, type: a.type, kind, box: worldBox(a.matrix, localBox(a)), poly,
+      fill: style.fill && style.fill !== "none" ? style.fill : null, stroke: style.stroke && style.stroke !== "none" ? style.stroke : null,
+      strokeWidth: Number(style.strokeWidth) || 1, alpha: a.alpha ?? 1,
+      text: a.text ?? null, fontSize: Number(style.fontSize) || (a.type === "math" ? Number(a.fontSize) || 16 : 12),
+      fontWeight: style.fontWeight || "normal", fontFamily: style.fontFamily || "Arial", align: style.align || "start",
+    };
+  });
+  const edgeOut = edges.map(e => ({
+    id: e.id, points: e.points, stroke: e.style?.stroke, strokeWidth: e.style?.strokeWidth,
+    label: e.label ? { text: e.label.text, box: labelBox(e.label.text, e.label.x, e.label.y, e.label.size, "Times New Roman") } : null,
+  }));
+  return { atoms: out, edges: edgeOut, background: scene.canvas?.background || "#ffffff", canvas: { width: scene.canvas?.width, height: scene.canvas?.height } };
+}
+
+// A label's box from its anchor and baseline: the renderer centres the run on x and sits the
+// baseline at y, so the box spans one em above the baseline and a quarter em below it.
+function labelBox(text, x, y, size, family) {
+  const w = estimateTextWidth(text, `${size}px ${family}`);
+  return [x - w / 2, y - size, x + w / 2, y + size * 0.25];
+}
+
+// ---------- legacy DSL ----------
+export function dslAtoms(engine, source, theme) {
+  const res = engine.compile(source, { theme });
+  const doc = res.doc;
+  const strip = s => String(s ?? "").replace(/\{#([^:}]+):([^}]*)\}/g, "$2").replace(/\$([^$]*)\$/g, "$1");
+  const runsOf = (text, base) => {
+    const out = [];
+    const re = /\{#([^:}]+):([^}]*)\}/g;
+    let last = 0, m;
+    while ((m = re.exec(String(text ?? "")))) {
+      if (m.index > last) out.push({ text: strip(text.slice(last, m.index)), fill: base });
+      out.push({ text: m[2], fill: m[1] });
+      last = m.index + m[0].length;
+    }
+    if (last < String(text ?? "").length) out.push({ text: strip(text.slice(last)), fill: base });
+    return out.length ? out : [{ text: strip(text), fill: base }];
+  };
+  const num = (a, k, d) => (a[k] !== undefined && Number.isFinite(Number(a[k])) ? Number(a[k]) : d);
+  const atoms = [];
+  for (const it of doc.items) {
+    const a = it.attrs || {};
+    const type = it.type;
+    let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null;
+    if (type === "text") {
+      kind = "text";
+      const size = num(a, "size", 12), lines = strip(a.text).split("\n");
+      const family = /sans/i.test(a.font || "") ? "Arial" : "Times New Roman";
+      const w = Math.max(1, ...lines.map(l => estimateTextWidth(l, `${a.weight || "normal"} ${size}px ${family}`)));
+      const x = num(a, "x", 0), y = num(a, "y", 0);
+      const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
+      box = [left, y - size, left + w, y + (lines.length - 1) * size * 1.25 + size * 0.25];
+      fill = resolve(a.color, THEME.ink); text = strip(a.text); fontSize = size; fontWeight = a.weight || "normal"; fontFamily = family; align = a.align || "start";
+      runs = runsOf(a.text, fill);
+    } else if (type === "math") {
+      kind = "text";
+      const size = num(a, "size", 12), expr = String(a.expr ?? "");
+      const w = estimateTextWidth(expr, `${size}px Times New Roman`), x = num(a, "x", 0), y = num(a, "y", 0);
+      const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
+      box = [left, y - size, left + w, y + size * 0.25];
+      fill = resolve(a.color, THEME.ink); text = expr; fontSize = size; fontFamily = "Times New Roman"; align = a.align || "start";
+      runs = [{ text: expr, fill }];
+    } else if (type === "circle" || type === "dot") {
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0);
+      box = [cx - r, cy - r, cx + r, cy + r]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "ellipse") {
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), rx = num(a, "rx", 0), ry = num(a, "ry", 0);
+      box = [cx - rx, cy - ry, cx + rx, cy + ry]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "path") {
+      kind = "stroke"; box = pathExtent(a.d); stroke = resolve(a.stroke, null);
+    } else if (type === "brace") {
+      kind = "stroke"; const x = num(a, "x", 0), y = num(a, "y", 0), h = num(a, "h", 0); box = [x - 4, y, x + 4, y + h]; stroke = resolve(a.stroke, null);
+    } else if (type === "poly") {
+      const pts = String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite));
+      if (pts.length) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+      fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "asset" || type === "photo") {
+      kind = "image"; const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h];
+    } else if (type === "icon") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", 16); box = [x, y, x + s * 1.2, y + s * 1.2]; fill = resolve(a.color, null);
+    } else if (type === "vec") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), n = num(a, "n", 1), cw = num(a, "cw", 12), ch = num(a, "ch", 12);
+      box = [x, y, x + (a.dir === "h" ? n * cw : cw), y + (a.dir === "h" ? ch : n * ch)]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "vec_col") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), n = num(a, "n", 1), r = num(a, "r", 5), gap = num(a, "gap", 14);
+      box = [x - r, y - r, x + r, y + (n - 1) * gap + r]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "star") {
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0); box = [cx - r, cy - r, cx + r, cy + r]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "op") {
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), rx = num(a, "rx", 0), ry = num(a, "ry", 0); box = [cx - rx, cy - ry, cx + rx, cy + ry]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "wave") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+    } else if (type === "curve") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h]; fill = resolve(a.fill, null); stroke = resolve(a.c ?? a.stroke, null);
+    } else if (type === "hop_graph") {
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), rings = num(a, "rings", 1), step = num(a, "r_step", 30), r = num(a, "node_r", 6);
+      const reach = rings * step + r; box = [cx - reach, cy - reach, cx + reach, cy + reach];
+    } else if (type === "radar") {
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0); box = [cx - r, cy - r, cx + r, cy + r];
+    } else if (a.x !== undefined && a.y !== undefined && a.w !== undefined && a.h !== undefined) {
+      const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h];
+      fill = resolve(a.fill, type === "rsi_atom" ? a.color : null); stroke = resolve(a.stroke, null);
+    }
+    if (!box || !box.every(Number.isFinite)) continue;
+    const poly = type === "poly" ? String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite)) : null;
+    atoms.push({
+      id: it.id || null, type, kind, box, poly: poly && poly.length >= 3 ? poly : null, fill, stroke, strokeWidth: num(a, "sw", 1), alpha: num(a, "opacity", 1),
+      text, fontSize, fontWeight, fontFamily, align, runs,
+    });
+  }
+  const edges = dslEdges(res.svg);
+  return { atoms, edges, background: res.canvas?.bg ?? THEME.bg, canvas: { width: res.canvas?.w, height: res.canvas?.h } };
+}
+
+// Edges are read back from the compiled SVG: the DSL draws them as paths inside #layer_edges and
+// puts each label in a pill right after its path.
+function dslEdges(svg) {
+  const group = /<g id="layer_edges">([\s\S]*?)<\/g>/.exec(svg || "");
+  if (!group) return [];
+  const body = group[1];
+  const out = [];
+  const re = /<path\b[^>]*\bd="([^"]+)"[^>]*>|<text\b([^>]*)>([^<]*)<\/text>/g;
+  let m, current = null;
+  while ((m = re.exec(body))) {
+    if (m[1] !== undefined) {
+      const points = samplePath(m[1]);
+      if (points.length >= 2) { current = { id: null, points, label: null }; out.push(current); }
+    } else if (current && m[3]) {
+      const attrs = m[2];
+      const x = Number((/\bx="([-\d.]+)"/.exec(attrs) || [])[1] || 0), y = Number((/\by="([-\d.]+)"/.exec(attrs) || [])[1] || 0);
+      const text = m[3].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+      const w = estimateTextWidth(text, "10.5px Times New Roman") + 10;
+      current.label = { text, box: [x - w / 2, y - 9, x + w / 2, y + 7] };
+    }
+  }
+  return out;
+}
+// Sample a path into a polyline: line segments keep their endpoints, curves are sampled so a
+// crossing test sees the curve rather than its chord.
+function samplePath(d) {
+  const tokens = String(d).match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
+  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+  const pts = [];
+  let i = 0, cmd = null, cx = 0, cy = 0, sx = 0, sy = 0;
+  const push = (x, y) => { if (!pts.length || Math.hypot(x - pts[pts.length - 1][0], y - pts[pts.length - 1][1]) > 1e-6) pts.push([x, y]); };
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (cmd === null) break;
+    if (cmd === "Z" || cmd === "z") { cx = sx; cy = sy; cmd = null; continue; }
+    const upper = cmd.toUpperCase(), rel = cmd !== upper, k = arity[upper];
+    if (k === undefined || i + k > tokens.length) break;
+    const a = tokens.slice(i, i + k).map(Number);
+    i += k;
+    const pt = ix => [rel ? cx + a[ix] : a[ix], rel ? cy + a[ix + 1] : a[ix + 1]];
+    if (upper === "M") { [cx, cy] = pt(0); sx = cx; sy = cy; push(cx, cy); cmd = rel ? "l" : "L"; }
+    else if (upper === "L" || upper === "T") { [cx, cy] = pt(0); push(cx, cy); }
+    else if (upper === "H") { cx = rel ? cx + a[0] : a[0]; push(cx, cy); }
+    else if (upper === "V") { cy = rel ? cy + a[0] : a[0]; push(cx, cy); }
+    else if (upper === "Q") {
+      const [x1, y1] = pt(0), [x2, y2] = pt(2);
+      for (let t = 0.25; t < 1; t += 0.25) { const u = 1 - t; push(u * u * cx + 2 * u * t * x1 + t * t * x2, u * u * cy + 2 * u * t * y1 + t * t * y2); }
+      cx = x2; cy = y2; push(cx, cy);
+    } else if (upper === "C") {
+      const [x1, y1] = pt(0), [x2, y2] = pt(2), [x3, y3] = pt(4);
+      for (let t = 0.25; t < 1; t += 0.25) { const u = 1 - t; push(u ** 3 * cx + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * x3, u ** 3 * cy + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y3); }
+      cx = x3; cy = y3; push(cx, cy);
+    } else if (upper === "S") { const [x2, y2] = pt(2); cx = x2; cy = y2; push(cx, cy); }
+    else if (upper === "A") { const [ex, ey] = pt(5); cx = ex; cy = ey; push(cx, cy); }
+  }
+  return pts;
+}
+
+// ---------- CLI ----------
+function parseArgs(argv) {
+  const opts = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) opts[a.slice(2)] = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : true;
+    else opts._.push(a);
+  }
+  return opts;
+}
+
+export function geometryOf(input, { theme = "original", engine } = {}) {
+  const isScene = /\.json$/i.test(input);
+  const data = isScene ? sceneAtoms(JSON.parse(fs.readFileSync(input, "utf8"))) : dslAtoms(engine || loadEngine(), fs.readFileSync(input, "utf8"), theme);
+  const report = analyzeGeometry(data);
+  return { kind: "semagram-geometry/1", input: path.relative(root, path.resolve(input)).split(String.fromCharCode(92)).join("/"), ...report };
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.all) {
+    const outDir = typeof opts.out === "string" ? opts.out : path.join(root, "docs/validation/geometry");
+    const engine = loadEngine();
+    const files = [
+      ...fs.readdirSync(path.join(root, "examples")).filter(f => f.endsWith(".sema")).map(f => path.join(root, "examples", f)),
+      ...fs.readdirSync(path.join(root, "examples")).filter(f => f.endsWith(".scene.json")).map(f => path.join(root, "examples", f)),
+    ].sort();
+    const cases = [];
+    for (const f of files) {
+      try { cases.push(geometryOf(f, { engine })); }
+      catch (e) { cases.push({ kind: "semagram-geometry/1", input: path.relative(root, f).split(String.fromCharCode(92)).join("/"), error: e.message }); }
+    }
+    const measured = cases.filter(c => !c.error);
+    const report = {
+      kind: "semagram-geometry/1",
+      scope: "examples/*.sema + examples/*.scene.json",
+      examples: cases.length,
+      measured: measured.length,
+      pass: measured.filter(c => c.pass).length,
+      clean: measured.filter(c => c.clean).length,
+      failures: measured.filter(c => !c.pass).map(c => ({ input: c.input, failed: Object.entries(c.checks).filter(([, ok]) => !ok).map(([k]) => k) })),
+      totals: {
+        overlaps: measured.reduce((s, c) => s + c.overlap.count, 0),
+        crossings: measured.reduce((s, c) => s + c.crossings.count, 0),
+        occludedLabels: measured.reduce((s, c) => s + c.labels.occluded, 0),
+        contrastViolations: measured.reduce((s, c) => s + c.contrast.violations.length, 0),
+      },
+      cases,
+    };
+    fs.mkdirSync(outDir, { recursive: true });
+    const file = path.join(outDir, "report.json");
+    fs.writeFileSync(file, JSON.stringify(report, null, 2) + "\n", "utf8");
+    if (opts.json) console.log(JSON.stringify(report, null, 2));
+    else {
+      console.log(`geometry report: ${measured.length}/${cases.length} measured, ${report.pass} pass`);
+      for (const c of measured) {
+        const bad = Object.entries(c.checks).filter(([, ok]) => !ok).map(([k]) => k);
+        const warn = Object.entries(c.advisories).filter(([, ok]) => !ok).map(([k]) => k);
+        console.log(`  ${bad.length ? "FAIL" : "ok  "} ${c.input}  overlap=${c.overlap.count} cross=${c.crossings.count} labels=${c.labels.occluded}/${c.labels.total} contrast=${c.contrast.min ?? "-"}${bad.length ? "  [" + bad.join(",") + "]" : ""}${warn.length ? "  (" + warn.join(",") + ")" : ""}`);
+      }
+      console.log(`wrote ${path.relative(root, file)}`);
+    }
+    return;
+  }
+  const input = opts._[0];
+  if (!input) { console.error("Usage: node bin/geometry.mjs <src.sema|.scene.json> [--json] [--out file] [--check] | --all [--out dir]"); process.exitCode = 2; return; }
+  const report = geometryOf(input, { theme: opts.theme || "original" });
+  if (typeof opts.out === "string") { fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true }); fs.writeFileSync(opts.out, JSON.stringify(report, null, 2) + "\n", "utf8"); }
+  if (opts.json) console.log(JSON.stringify(report, null, 2));
+  else {
+    console.log(`${report.input}: ${report.pass ? "PASS" : "FAIL"}`);
+    console.log(`  atoms=${report.counts.atoms} text=${report.counts.text} shapes=${report.counts.shapes} edges=${report.counts.edges}`);
+    console.log(`  overlap=${report.overlap.count} crossings=${report.crossings.count} labelOcclusion=${report.labels.occluded}/${report.labels.total} whitespace=${report.whitespace.whitespace}`);
+    console.log(`  alignment: within ${report.alignment.tolerance}px of ${report.alignment.gridStep}px grid=${report.alignment.withinTolerance} sharedEdges=${report.alignment.sharedEdgeFraction}`);
+    console.log(`  hierarchy: sizes=[${report.hierarchy.sizes.join(", ")}] monotone=${report.hierarchy.monotone}`);
+    console.log(`  contrast: min=${report.contrast.min ?? "-"} violations=${report.contrast.violations.length}`);
+    console.log(`  palette: chromatic=${report.palette.chromatic} neutral=${report.palette.neutral} colorblind=${report.colorblind.protanopia.length + report.colorblind.deuteranopia.length}`);
+    const bad = Object.entries(report.checks).filter(([, ok]) => !ok).map(([k]) => k);
+    const warn = Object.entries(report.advisories).filter(([, ok]) => !ok).map(([k]) => k);
+    if (bad.length) console.log(`  failed checks: ${bad.join(", ")}`);
+    if (warn.length) console.log(`  advisories: ${warn.join(", ")}`);
+  }
+  if (opts.check && !report.pass) process.exitCode = 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

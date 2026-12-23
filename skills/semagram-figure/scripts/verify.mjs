@@ -7,11 +7,14 @@
 //           reported but not gated by replication thresholds; mechanism-detail audit gates text-box-heavy
 //           generated figures under --strict (disable with --no-detail). Omit --design for pixel replication.
 // Usage: node verify.mjs <input.sema|input.scene.json> [--ref ref.png] [--outdir out]
-//        [--font arial|times] [--theme original|...] [--open] [--strict] [--no-pptx] [--fast] [--no-map] [--design] [--json]
+//        [--font arial|times] [--theme original|...] [--open] [--strict] [--no-pptx] [--fast] [--no-map] [--design] [--geometry] [--json]
+// --geometry: make the L1 geometry report (overlap, label collision, WCAG contrast) a gating step;
+//             it is always reported, but only fails the run when this flag is given.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs, ensureDir } from "./_lib.mjs";
+import { pathToFileURL } from "node:url";
+import { parseArgs, ensureDir, findRoot } from "./_lib.mjs";
 import { compileFigure } from "./compile.mjs";
 import { auditPptx } from "./pptx-audit.mjs";
 import { reviewImages, hotspotText } from "./review.mjs";
@@ -91,13 +94,28 @@ export async function verifyAll(opts) {
     }
   }
 
+  // L1 geometry: computed from the compiled atoms and routed edges, so it needs no reference image.
+  try {
+    const { geometryOf } = await import(pathToFileURL(path.join(findRoot(), "bin", "geometry.mjs")).href);
+    const geo = geometryOf(absInput, { theme: opts.theme || "original" });
+    const advisories = Object.entries(geo.advisories).filter(([, ok]) => !ok).map(([k]) => k);
+    steps.push({
+      name: "geometry", ok: geo.pass,
+      detail: `overlap=${geo.overlap.count} crossings=${geo.crossings.count} labels=${geo.labels.occluded}/${geo.labels.total} contrast=${geo.contrast.min ?? "-"}${geo.contrast.skipped ? " (skipped: " + geo.contrast.skipped + ")" : ""}${advisories.length ? "; advisory: " + advisories.join(",") : ""}`,
+    });
+    report.geometry = geo;
+  } catch (e) {
+    steps.push({ name: "geometry", ok: null, detail: `skipped (${e.message})` });
+  }
+
   const compileOk = report.compile.ok;
   const pptxOk = !report.pptxAudit || report.pptxAudit.valid;
   const reviewOk = !report.review || report.review.pass || !opts.strict || report.reviewMode === "design";
   const lintOk = !(opts.check && report.compile.lint?.length);
   const detailOk = !report.detailAudit || report.detailAudit.pass || report.detailAudit.skipped || !opts.strict;
   const parityOk = !report.officeParity || (report.officeParity.pass && !report.officeParity.candidateScaled);
-  report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk && (!opts.release || parityOk);
+  const geometryOk = !report.geometry || report.geometry.pass || !opts.geometry;
+  report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk && geometryOk && (!opts.release || parityOk);
   report.strict = !!opts.strict;
   const r = report.review;
   const replica = !!r && !opts.design;

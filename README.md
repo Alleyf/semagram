@@ -452,6 +452,8 @@ node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 | `npm run test:scene-omml` | Scene 公式原生 OMML 导出验证 |
 | `npm run verify:pptx` | 原生 OOXML PPTX 结构与零位图校验 |
 | `npm run verify:formats` | 同源跨格式一致性校验 |
+| `npm run geometry -- <src>` | L1 几何报告：重叠 / 交叉 / 标签碰撞 / 留白 / 对齐 / 字号层级 / WCAG 对比度 / 配色 / 色盲（`--check` 让硬检查致命） |
+| `npm run geometry:all` | 对全部示例生成 `docs/validation/geometry/report.json` |
 | `npm run audit:gallery` | 全示例 × 4 粒度画廊审计 |
 | `npm run gallery:benchmark` | 渲染 19 例复刻图（SVG + WebP）并按图型重写 README 画廊块 |
 | `npm run gallery:originals` | 下载并锁定公开图集原图 |
@@ -781,12 +783,13 @@ semagram/
 │   │   ├── scene.mjs        # Scene 编译器：组件、约束、正交路由、结构化诊断
 │   │   ├── mechanism.mjs    # 机制 spec v1 → 机制微图 .sema（tokens/tensor/heatmap/bars/curve/graph/chain/merge/layers/vec/db/formula）
 │   │   ├── design.mjs       # 结构化设计计划 → Scene
-│   │   └── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
+│   │   ├── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
+│   │   └── geometry.mjs     # L1 几何报告：重叠 / 交叉 / 标签 / 对比度 / 配色 / 色盲的纯函数实现
 │   └── templates/           # 两个工作台的界面壳
-├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / font-metrics
+├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / geometry / font-metrics
 ├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基线、编辑稳定性、留出集、画廊构建）
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
-├── tests/                   # 11 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层
+├── tests/                   # 12 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层 / 几何
 ├── docs/
 │   ├── assets/
 │   │   ├── benchmark/       # 复刻图：全尺寸 SVG + README 用 WebP + index.json
@@ -839,6 +842,7 @@ semagram/
 | [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 0 份取回**（`references_present: 0`，`compiled: 3`），因此像素评测 0 例、人工复核 0 例 |
 | [`docs/validation/benchmark_ab/palette_pass.json`](docs/validation/benchmark_ab/palette_pass.json) | 19 例配对（配准 + 密度修正后） | 像素门禁 14/19，`meanAbs 12.47 → 11.89` |
 | [`docs/validation/benchmark_ab/candidate_sourcing.json`](docs/validation/benchmark_ab/candidate_sourcing.json) | 候选来源改为导入器后 | 19 例 `meanAbs 7.22`、**18/19** 过门禁，唯一未过 `HD08 14.45`（`main` 的 #8 已把该候选修到 13.84、19/19、均值 7.18，但这两份 A/B 报告尚未重跑） |
+| [`docs/validation/geometry/report.json`](docs/validation/geometry/report.json) | L1 几何报告（全部示例） | 47 例中 46 例可编译（`math.scene.json` 需先 `prepare_math.py`）；**36 例过硬检查**，10 例为对比度未达 AA；重叠 0、标签碰撞 0、交叉 0；对比度违规 60 处 |
 
 #### 指标口径（三处数字为什么不一样）
 
@@ -899,13 +903,17 @@ semagram/
 | **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；两个单文件工作台已改为构建产物（`.gitignore` 忽略 + CI 上传 `workbench` artifact）。剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地 | 除依赖原图/Office 的脚本外都有 CI run；工作区少 11.4 MiB，GitHub 语言占比回归真实 | 已完成：三个 job，`ci.yml` 头部注明留在本地的脚本与原因；`semagram.html` / `semagram_scene.html` 不再入库（`.git` pack 仍含历史 blob，132.8 MiB，未重写历史） |
 | **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 20 例评测 / 13 例过像素门禁（HD 11/8）；仍缺：`public_benchmark` 的 18 例参考图未落盘（参考图 0 份、编译 9 例）、`human_reviewed 0/18` |
 | **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
-| **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | `design.mjs` 5 类 role（input / method / output / loss / data）+ 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并；**尚无任何 L1 几何报告** |
+| **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | **L1 报告已交付**（`bin/geometry.mjs` + `docs/validation/geometry/report.json`，CI 断言报告不过期）；剩余：`design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；对比度与留白达标 | L1 报告已落地：46 例可编译示例 36 例过硬检查，10 例为真实对比度缺陷（未修，如实记录）；`design.mjs` 仍是 5 类 role + 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并 |
 | **P1-3** | PPTX 导出兼容 | L2 | 旋转线性渐变做近似或在受控条件下光栅回退；`clip-path` 提供几何裁剪 | `test:drawingml` 覆盖渐变与裁剪；硬抛 `ValueError` 的用例减半 | `export_pptx.py`（332 行）L286 直接拒绝 `clip-path` / `mask` / `filter`，L53–54 只接受全跨度轴对齐线性渐变，L25 拒绝图案填充 |
 | **P2-1** | 无原图生成的审校闭环 | L3 | 固定 prompt 的 VLM 四维 rubric（叙事动线 / 主次层次 / 信息密度 / 出版规范感）+ 先在公开基准抽 5–10 例做双盲成对比较（对顶刊标杆），记录首版 Elo | 人工评审 ≥10/18；有可复跑的 Pairwise Win Rate / Elo 基线 | `release/report.json` 阻塞项含「Independent paper/Idea-only design quality and semantic fidelity not qualified」；`human_reviewed 0/18` |
 
 ### 三层指标（L1 / L2 / L3）
 
-- **L1 · 可计算硬门禁**（每次编译、零人工、可直接阻断回归）：节点重叠数 0、连线交叉数、边标签遮挡率、留白率、网格对齐偏差、字号层级单调性、前景/背景 WCAG 对比度、主色数收敛度、色盲安全（不靠红绿单通道区分）。现状：只有墨迹代理指标（`meanAbs` / `inkIoU`）与若干 lint 警告，这组几何与排版报告尚未实现——由 P1-2 交付。
+- **L1 · 可计算硬门禁**（每次编译、零人工、可直接阻断回归）：`bin/geometry.mjs` 已实现，读渲染器实际画出的原子与路由后的连线（Scene 走 `compileScene({audit:true})`，DSL 读 `doc.items` 与 SVG 的 `layer_edges`），不依赖参考图。
+  - **硬检查**（决定 `pass`）：节点重叠（同尺寸错位的卡片堆、半透明叠加、圆-圆维恩、包含关系、无文字徽章都按分层放行）、边标签与文字/其他标签碰撞、WCAG 对比度（正文 4.5、大字 3.0，大字按 24px / 18.66px 粗体；透明画布跳过）。
+  - **建议项**（只报告不判死）：连线交叉数、留白率、4px 网格对齐偏差与共享边比例、字号层级单调性（≤6 档且相邻 ≥1.1×）、主色数（≤8 个有彩色）、色盲安全（Machado 2009 模拟下 ΔE76 < 10 视为塌缩）。
+  - 用法：`npm run geometry -- <src> [--check]`；`npm run geometry:all` 写 `docs/validation/geometry/report.json`；`verify.mjs --geometry` 把它作为门禁步骤，`verify.mjs` 默认只报告。
+  - 当前实测（46 个可编译示例）：**36 通过**，10 例因对比度未达 AA 失败（如 `fame_training_framework` 白字压 `#f57922` 为 2.75、`mer_tkgr_arch` 的 `#94a3b8` 为 2.56）；重叠、标签碰撞、交叉数全为 0。
 - **L2 · 生成后审校**（矢量一致性，辅助预警）：描边粗细层级、圆角半径、箭头样式与尺寸是否收敛到同一套 token；间距与留白的韵律是否均衡。NIMA / LAION Aesthetic / Q-Align 一类无参考美学模型偏向自然图像光影，对科学矢量图的严谨度区分度有限，只作异常预警，不作裁决。
 - **L3 · 发布回归**（出版级高级感，里程碑用）：固定 prompt 与版本的 VLM-as-a-Judge 四维 rubric，加小样本双盲成对比较，用 **Pairwise Win Rate / Elo** 作为长期北极星，而不是单次绝对分。
 

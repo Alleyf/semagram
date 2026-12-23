@@ -148,7 +148,7 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
  const diagnostics=[], nodes=new Map(), defs=[], components=scene.components||{}, counts={nodes:0,images:0,edges:0}, fragments=[], ids=new Set(['scene_edges']);let routeWork=0, outputChars=0;const paintRefs=new Set();
  // A layering audit needs what the renderer actually drew — layout-resolved, component-expanded, in
  // canvas coordinates — not a second interpretation of the raw JSON tree.
- const drawnAtoms=audit?[]:null;
+ const drawnAtoms=audit?[]:null;const drawnEdges=audit?[]:null;
  function claim(id){if(!idOK(id)||ids.has(id)||id.startsWith('edge_arrow_')||id.startsWith('scene_internal_'))throw Error('Duplicate ID or invalid/reserved ID: '+id);ids.add(id);}
  const report=(severity,code,id,message)=>diagnostics.push({severity,code,id,message});
  function render(n,parentMatrix=identity,prefix='',stack=[],parentStyle={},parentAlpha=1){
@@ -284,11 +284,12 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
   const marker=`edge_arrow_${counts.edges}`;
   defs.push(`<marker id="${marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${esc(color)}"/></marker>`);
   edges.push(`<polyline${e.id?` id="${esc(e.id)}"`:''} points="${points.map(p=>`${fmt(p.x)},${fmt(p.y)}`).join(' ')}" fill="none" stroke="${esc(color)}" stroke-width="${sw}" stroke-linejoin="round"${e.style?.dash?` stroke-dasharray="${e.style.dash.map(v=>positive(v)).join(' ')}"`:''}${e.arrow===false?'':` marker-end="url(#${marker})"`}${e.arrow==='both'?` marker-start="url(#${marker})"`:''}/>`);
-  if(e.label){let best=0,p=points[0];for(let i=1;i<points.length;i++){const len=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);if(len>best){best=len;p=pt((points[i].x+points[i-1].x)/2,(points[i].y+points[i-1].y)/2);}}edges.push(`<text x="${p.x}" y="${p.y-6}" text-anchor="middle" font-size="12" fill="${esc(color)}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${esc(e.label)}</text>`);}
+  let labelAt=null;if(e.label){let best=0,p=points[0];for(let i=1;i<points.length;i++){const len=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);if(len>best){best=len;p=pt((points[i].x+points[i-1].x)/2,(points[i].y+points[i-1].y)/2);}}labelAt=p;edges.push(`<text x="${p.x}" y="${p.y-6}" text-anchor="middle" font-size="12" fill="${esc(color)}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${esc(e.label)}</text>`);}
+  if(drawnEdges)drawnEdges.push({id:e.id||null,points:points.map(p=>[p.x,p.y]),label:e.label?{text:String(e.label),x:labelAt.x,y:labelAt.y-6,size:12}:null,style:{stroke:color,strokeWidth:sw},arrow:e.arrow===undefined?true:e.arrow});
   outputChars+=edges.at(-1).length+points.length*40+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
  }
 
  for(const ref of paintRefs)if(!gradientIds.has(ref))throw Error('Unknown paint reference: '+ref);
  if(typeof scene.canvas?.background==='string'&&scene.canvas.background.startsWith('url(#')&&!gradientIds.has(scene.canvas.background.slice(5,-1)))throw Error('Unknown canvas paint reference');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>LIMITS.outputChars)throw Error('Scene output size limit exceeded');return audit?{svg,diagnostics,counts,atoms:drawnAtoms}:{svg,diagnostics,counts};
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>LIMITS.outputChars)throw Error('Scene output size limit exceeded');return audit?{svg,diagnostics,counts,atoms:drawnAtoms,edges:drawnEdges}:{svg,diagnostics,counts};
 }
