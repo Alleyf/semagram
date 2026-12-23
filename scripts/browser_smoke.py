@@ -5,6 +5,9 @@ root=Path(__file__).resolve().parent.parent
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium') or None,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  page=b.new_page(viewport={'width':1536,'height':900},accept_downloads=True)
+ # A benchmark candidate that carries raster images asks before switching the viewer to mixed
+ # mode; the smoke run wants that load to happen, so accept every dialog it raises.
+ page.on('dialog',lambda d:d.accept())
  errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
  page.set_content((root/'semagram_scene.html').read_text());page.locator('#artboard svg').wait_for()
  assert page.locator('#stats').inner_text().startswith('78'), page.locator('#status').inner_text()
