@@ -8,7 +8,7 @@ banner id=bn_cls target=z_cls side=left w=34 label="Classification" fill=clsGree
 
 text x=212 y=33 size=14.5 weight=700 align=middle text="Textual Encoding"
 icon name=lock x=154 y=39 size=14 color=#0ea5e9
-text x=216 y=51 size=14 weight=700 align=middle text="({#0ea5e9:Frozen})"
+text x=216 y=51 size=14 weight=700 align=middle text="({#0b7db1:Frozen})"
 text x=608 y=33 size=14.5 weight=700 align=middle text="Codebook Quantize"
 icon name=flame x=544 y=39 size=14 color=#dc2626
 text x=612 y=51 size=14 weight=700 align=middle text="({#dc2626:Trainable})"
@@ -41,7 +41,7 @@ path d="M 588 86 L 732 86" stroke=ink sw=1.6 arrow=end
 block_arrow x=647 y=90 w=22 h=26 dir=up c0=#c9e1bc c1=#7ead62 stroke=#38761d
 rect id=cb_box x=594 y=118 w=134 h=70 rx=7 fill=#ffffff stroke=#6aa84f sw=1.15
 vec id=cb_left x=601 y=136 w=60 h=46 n=5 dir=h colors="#f7fbf5,#e3efdc,#cae2be,#a7ce93,#82b866" top_labels="1,2,3,4,5" top_weight=bold
-text x=676 y=162 size=15 weight=bold align=middle color=#7ead62 text="···"
+text x=676 y=162 size=15 weight=bold align=middle color=#5d8049 text="···"
 vec id=cb_right x=693 y=136 w=26 h=46 n=2 dir=h colors="#6ca652,#3d7723" top_labels=",K" top_weight=bold
 
 slab id=slab_idx x=cb_box.r+12 y=58 w=62 h=136 n=8 cap=13 tilt=0.22 label_pos=cap label_rot=-90 label_size=8.5 weight=bold colors="#ede4cc,#c4d3b8,#cfd2e6,#d1dec5,#f0e8d0,#9ea3a8,#c3e0eb,#dce8d6" labels="7,4,1,4,7,10,5,3"
@@ -229,7 +229,7 @@ edge eb1 -> est color=#64748b sw=1.1 dash="3,2" curve=-10 arrow=none
 edge est -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-14
 edge eb1 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=-6
 edge eb2 -> ey1 color=#7c3aed sw=1.3 dash="3,2" curve=12
-text x=754 y=566 size=12 align=middle color=query text="Transfer to"
+text x=754 y=566 size=12 align=middle color=#7f6a9a text="Transfer to"
 text x=734 y=600 size=13 align=middle text="Embedding Space"
 
 dot id=rq cx=924 cy=524 r=8.5 fill=query

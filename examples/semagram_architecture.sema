@@ -557,7 +557,7 @@ rect x=1274 y=604 w=86 h=34 rx=7 fill=#2563eb stroke=#2563eb sw=1
 text x=1317 y=625 size=10 color=#ffffff weight=bold align=middle font=sans text="original"
 rect x=1370 y=604 w=86 h=34 rx=7 fill=#7c3aed stroke=#7c3aed sw=1
 text x=1413 y=625 size=10 color=#ffffff weight=bold align=middle font=sans text="neurips"
-rect x=1466 y=604 w=86 h=34 rx=7 fill=#0284c7 stroke=#0284c7 sw=1
+rect x=1466 y=604 w=86 h=34 rx=7 fill=#027cbb stroke=#027cbb sw=1
 text x=1509 y=625 size=10 color=#ffffff weight=bold align=middle font=sans text="cvpr"
 rect x=1274 y=662 w=86 h=34 rx=7 fill=#15803d stroke=#15803d sw=1
 text x=1317 y=683 size=10 color=#ffffff weight=bold align=middle font=sans text="nature"

@@ -454,6 +454,7 @@ node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 | `npm run verify:formats` | 同源跨格式一致性校验 |
 | `npm run geometry -- <src>` | L1 几何报告：重叠 / 交叉 / 标签碰撞 / 留白 / 对齐 / 字号层级 / WCAG 对比度 / 配色 / 色盲（`--check` 让硬检查致命） |
 | `npm run geometry:all` | 对全部示例生成 `docs/validation/geometry/report.json` |
+| `node bin/contrast.mjs on\|pair <bg> <fg> [min]` | 对比度感知墨色解析：给出在指定底色上仍达 WCAG 的最小改动颜色（`--json` 批量，供 Python 生成器调用） |
 | `npm run audit:gallery` | 全示例 × 4 粒度画廊审计 |
 | `npm run gallery:benchmark` | 渲染 19 例复刻图（SVG + WebP）并按图型重写 README 画廊块 |
 | `npm run gallery:originals` | 下载并锁定公开图集原图 |
@@ -734,7 +735,7 @@ node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --desi
 
 **硬门禁**（不满足不得交付）：
 
-1. 编译零 error，lint 告警逐条确认；
+1. 编译零 error，lint 告警逐条确认（含 `对比度不足`：正文 4.5、大字 3.0，按文字背后最上层实心填充计算）；
 2. `pptx-audit` 返回 `valid: true`，Windows 上最终加 `--open` 用 PowerPoint COM 实测打开；
 3. 有参考图必须产出 `diff.png` / `meanAbs` / `inkIoU` / `hotspots`，热点必须回到源码修，不得靠阈值放水（复刻为硬门禁；参考设计加 `--design` 后为咨询项）；
 4. 非复刻图必须过 `detail-audit`（微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`），禁止 `card` / 文字块堆砌原理说明；
@@ -784,9 +785,10 @@ semagram/
 │   │   ├── mechanism.mjs    # 机制 spec v1 → 机制微图 .sema（tokens/tensor/heatmap/bars/curve/graph/chain/merge/layers/vec/db/formula）
 │   │   ├── design.mjs       # 结构化设计计划 → Scene
 │   │   ├── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
+│   │   ├── contrast.mjs     # 颜色数学：WCAG 对比度 / 色盲模拟 / 对比度感知墨色解析（readableOn / readablePair）
 │   │   └── geometry.mjs     # L1 几何报告：重叠 / 交叉 / 标签 / 对比度 / 配色 / 色盲的纯函数实现
 │   └── templates/           # 两个工作台的界面壳
-├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / geometry / font-metrics
+├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / geometry / contrast / font-metrics
 ├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基线、编辑稳定性、留出集、画廊构建）
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
 ├── tests/                   # 12 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层 / 几何
@@ -842,7 +844,7 @@ semagram/
 | [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 0 份取回**（`references_present: 0`，`compiled: 3`），因此像素评测 0 例、人工复核 0 例 |
 | [`docs/validation/benchmark_ab/palette_pass.json`](docs/validation/benchmark_ab/palette_pass.json) | 19 例配对（配准 + 密度修正后） | 像素门禁 14/19，`meanAbs 12.47 → 11.89` |
 | [`docs/validation/benchmark_ab/candidate_sourcing.json`](docs/validation/benchmark_ab/candidate_sourcing.json) | 候选来源改为导入器后 | 19 例 `meanAbs 7.22`、**18/19** 过门禁，唯一未过 `HD08 14.45`（`main` 的 #8 已把该候选修到 13.84、19/19、均值 7.18，但这两份 A/B 报告尚未重跑） |
-| [`docs/validation/geometry/report.json`](docs/validation/geometry/report.json) | L1 几何报告（全部示例） | 47 例中 46 例可编译（`math.scene.json` 需先 `prepare_math.py`）；**36 例过硬检查**，10 例为对比度未达 AA；重叠 0、标签碰撞 0、交叉 0；对比度违规 60 处 |
+| [`docs/validation/geometry/report.json`](docs/validation/geometry/report.json) | L1 几何报告（全部示例） | 47 例中 46 例可编译（`math.scene.json` 需先 `prepare_math.py`）；**46 例全部过硬检查**；重叠 0、标签碰撞 0、交叉 0；对比度违规 0 处 |
 
 #### 指标口径（三处数字为什么不一样）
 
@@ -913,7 +915,8 @@ semagram/
   - **硬检查**（决定 `pass`）：节点重叠（同尺寸错位的卡片堆、半透明叠加、圆-圆维恩、包含关系、无文字徽章都按分层放行）、边标签与文字/其他标签碰撞、WCAG 对比度（正文 4.5、大字 3.0，大字按 24px / 18.66px 粗体；透明画布跳过）。
   - **建议项**（只报告不判死）：连线交叉数、留白率、4px 网格对齐偏差与共享边比例、字号层级单调性（≤6 档且相邻 ≥1.1×）、主色数（≤8 个有彩色）、色盲安全（Machado 2009 模拟下 ΔE76 < 10 视为塌缩）。
   - 用法：`npm run geometry -- <src> [--check]`；`npm run geometry:all` 写 `docs/validation/geometry/report.json`；`verify.mjs --geometry` 把它作为门禁步骤，`verify.mjs` 默认只报告。
-  - 当前实测（46 个可编译示例）：**36 通过**，10 例因对比度未达 AA 失败（如 `fame_training_framework` 白字压 `#f57922` 为 2.75、`mer_tkgr_arch` 的 `#94a3b8` 为 2.56）；重叠、标签碰撞、交叉数全为 0。
+  - 当前实测（46 个可编译示例）：**46 例全部通过**，对比度违规 0 处；重叠、标签碰撞、交叉数全为 0。
+  - 对比度修复走通用能力而非逐图调色：`src/core/contrast.mjs` 提供 `readableOn` / `readablePair`（沿黑/白方向取 Lab ΔE 最小的达标色，保留色相），`mechanism.mjs`、`design.mjs`、`scripts/gen_architecture.py`（经 `bin/contrast.mjs --json`）在生成时按文字实际落点的填充解析墨色；`engine.js` 的 lint 按绘制顺序取文字背后最上层实心形状，对未达标的文字给出 `对比度不足` 告警。
 - **L2 · 生成后审校**（矢量一致性，辅助预警）：描边粗细层级、圆角半径、箭头样式与尺寸是否收敛到同一套 token；间距与留白的韵律是否均衡。NIMA / LAION Aesthetic / Q-Align 一类无参考美学模型偏向自然图像光影，对科学矢量图的严谨度区分度有限，只作异常预警，不作裁决。
 - **L3 · 发布回归**（出版级高级感，里程碑用）：固定 prompt 与版本的 VLM-as-a-Judge 四维 rubric，加小样本双盲成对比较，用 **Pairwise Win Rate / Elo** 作为长期北极星，而不是单次绝对分。
 

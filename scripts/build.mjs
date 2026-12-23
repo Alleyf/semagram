@@ -9,7 +9,9 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const shell = readFileSync(join(root, "src/templates/shell.html"), "utf8");
 const registry = JSON.parse(readFileSync(join(root, "registry/rsi_elements.json"), "utf8"));
+const contrastCore = readFileSync(join(root, "src/core/contrast.mjs"), "utf8").replace(/^export /gm, "");
 const engine = readFileSync(join(root, "src/core/engine.js"), "utf8")
+  .replace("/* __CONTRAST__ */", () => contrastCore)
   .replace("/* __NATIVE_GEOMETRY__ */", () => readFileSync(join(root, "src/core/native-geometry.js"), "utf8"))
   .replace("/* __SEMAGRAM_REGISTRY__ */ {}", () => JSON.stringify(registry).replace(/</g, "\\u003c"))
   .replaceAll("__SEMAGRAM_VERSION__", () => pkg.version);
@@ -42,7 +44,7 @@ const benchmarks = allCases.map(c => {
   if(original&&!GALLERY_HOSTS.some(h=>original.image_url.startsWith(h)))throw Error('Unexpected gallery URL');
   return {id:c.id,title:c.title,venue:c.venue,year:c.year,mode:c.mode,reference_url:original?.image_url??c.reference_url,size:original?.size,candidate};
 });
-const sceneOut = sceneShell.replace("/* __SCENE_CORE__ */", () => sceneCore+"\nconst compileDesign=(()=>{\n"+designCore+"\nreturn compileDesign;})();\n").replace("/* __PLAN_EXAMPLE__ */{}",()=>planExample).replace("/* __MATH_EXAMPLE__ */{}",()=>mathExample).replace("/* __SCENE_EXAMPLE__ */{}", () => sceneExample).replace("/* __SCENE_BENCHMARKS__ */[]", () => JSON.stringify(benchmarks).replace(/</g,"\\u003c")).replaceAll("__SEMAGRAM_VERSION__", () => pkg.version);
+const sceneOut = sceneShell.replace("/* __SCENE_CORE__ */", () => contrastCore+"\n"+sceneCore+"\nconst compileDesign=(()=>{\n"+designCore+"\nreturn compileDesign;})();\n").replace("/* __PLAN_EXAMPLE__ */{}",()=>planExample).replace("/* __MATH_EXAMPLE__ */{}",()=>mathExample).replace("/* __SCENE_EXAMPLE__ */{}", () => sceneExample).replace("/* __SCENE_BENCHMARKS__ */[]", () => JSON.stringify(benchmarks).replace(/</g,"\\u003c")).replaceAll("__SEMAGRAM_VERSION__", () => pkg.version);
 new Script(sceneOut.match(/<script>([\s\S]*)<\/script>/)[1], {filename:"semagram_scene.inline.js"});
 writeFileSync(join(root, "semagram_scene.html"), sceneOut, "utf8");
 console.log("Built semagram_scene.html");

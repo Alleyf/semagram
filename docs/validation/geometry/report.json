@@ -3,75 +3,14 @@
   "scope": "examples/*.sema + examples/*.scene.json",
   "examples": 47,
   "measured": 46,
-  "pass": 36,
+  "pass": 46,
   "clean": 1,
-  "failures": [
-    {
-      "input": "examples/dual_memory_agent.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/fame_training_framework.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/mer_tkgr_arch.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/semagram_architecture.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/semagram_hero_banner.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/trustllm_exact_replica.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/trustllm_exact_replica_opt.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/tsne_case.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/tsne_case_reference_replica.sema",
-      "failed": [
-        "contrast"
-      ]
-    },
-    {
-      "input": "examples/wkm_mechanism.sema",
-      "failed": [
-        "contrast"
-      ]
-    }
-  ],
+  "failures": [],
   "totals": {
     "overlaps": 0,
     "crossings": 0,
     "occludedLabels": 0,
-    "contrastViolations": 60
+    "contrastViolations": 0
   },
   "cases": [
     {
@@ -1282,193 +1221,12 @@
       },
       "contrast": {
         "checked": 100,
-        "min": 3.06,
+        "min": 4.51,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "success vs failure",
-            "color": "#64748b",
-            "background": "#eff6ff",
-            "ratio": 4.37,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "two stores",
-            "color": "#64748b",
-            "background": "#faf5ff",
-            "ratio": 4.43,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "q1",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "q2",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "q3",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "q4",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "m1",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "m2",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "m3",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "m4",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "m5",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "m6",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "1",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "0",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "top-k entries become task-level prior + ",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
-        "chromatic": 46,
+        "chromatic": 51,
         "neutral": 13,
         "colors": [
           {
@@ -1477,13 +1235,8 @@
             "chromatic": false
           },
           {
-            "hex": "#64748b",
-            "count": 43,
-            "chromatic": true
-          },
-          {
             "hex": "#16a34a",
-            "count": 34,
+            "count": 31,
             "chromatic": true
           },
           {
@@ -1493,6 +1246,11 @@
           },
           {
             "hex": "#475569",
+            "count": 18,
+            "chromatic": true
+          },
+          {
+            "hex": "#606f85",
             "count": 18,
             "chromatic": true
           },
@@ -1522,9 +1280,19 @@
             "chromatic": true
           },
           {
+            "hex": "#627288",
+            "count": 11,
+            "chromatic": true
+          },
+          {
             "hex": "#0f172a",
             "count": 10,
             "chromatic": false
+          },
+          {
+            "hex": "#64748b",
+            "count": 10,
+            "chromatic": true
           },
           {
             "hex": "#6ea4f7",
@@ -1540,26 +1308,11 @@
             "hex": "#7c3aed",
             "count": 7,
             "chromatic": true
-          },
-          {
-            "hex": "#aed3fd",
-            "count": 7,
-            "chromatic": true
-          },
-          {
-            "hex": "#dcebfe",
-            "count": 7,
-            "chromatic": true
           }
         ]
       },
       "colorblind": {
         "protanopia": [
-          {
-            "a": "#64748b",
-            "b": "#606a78",
-            "deltaE": 6.7
-          },
           {
             "a": "#16a34a",
             "b": "#2fb460",
@@ -1576,9 +1329,54 @@
             "deltaE": 9.4
           },
           {
+            "a": "#606f85",
+            "b": "#627288",
+            "deltaE": 1.2
+          },
+          {
+            "a": "#606f85",
+            "b": "#64748b",
+            "deltaE": 2.1
+          },
+          {
+            "a": "#606f85",
+            "b": "#63738a",
+            "deltaE": 1.7
+          },
+          {
+            "a": "#606f85",
+            "b": "#606a78",
+            "deltaE": 5.2
+          },
+          {
             "a": "#92400e",
             "b": "#dc2626",
             "deltaE": 9.2
+          },
+          {
+            "a": "#627288",
+            "b": "#64748b",
+            "deltaE": 1
+          },
+          {
+            "a": "#627288",
+            "b": "#63738a",
+            "deltaE": 0.7
+          },
+          {
+            "a": "#627288",
+            "b": "#606a78",
+            "deltaE": 5.8
+          },
+          {
+            "a": "#64748b",
+            "b": "#63738a",
+            "deltaE": 0.4
+          },
+          {
+            "a": "#64748b",
+            "b": "#606a78",
+            "deltaE": 6.7
           },
           {
             "a": "#dc2626",
@@ -1614,54 +1412,9 @@
             "a": "#aed3fd",
             "b": "#c0dcfe",
             "deltaE": 5.8
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#e9d5ff",
-            "deltaE": 10
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#e9f3fe",
-            "deltaE": 5
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#c0dcfe",
-            "deltaE": 9.4
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#d2e6fe",
-            "deltaE": 3.2
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#e4effe",
-            "deltaE": 2.6
-          },
-          {
-            "a": "#14532d",
-            "b": "#a51d1d",
-            "deltaE": 5.6
-          },
-          {
-            "a": "#0e6a30",
-            "b": "#117a38",
-            "deltaE": 6.9
-          },
-          {
-            "a": "#bbf7d0",
-            "b": "#ccf9dc",
-            "deltaE": 4.7
           }
         ],
         "deuteranopia": [
-          {
-            "a": "#64748b",
-            "b": "#606a78",
-            "deltaE": 6.8
-          },
           {
             "a": "#16a34a",
             "b": "#2fb460",
@@ -1678,6 +1431,26 @@
             "deltaE": 10
           },
           {
+            "a": "#606f85",
+            "b": "#627288",
+            "deltaE": 1.1
+          },
+          {
+            "a": "#606f85",
+            "b": "#64748b",
+            "deltaE": 2
+          },
+          {
+            "a": "#606f85",
+            "b": "#63738a",
+            "deltaE": 1.7
+          },
+          {
+            "a": "#606f85",
+            "b": "#606a78",
+            "deltaE": 5.4
+          },
+          {
             "a": "#92400e",
             "b": "#a51d1d",
             "deltaE": 4
@@ -1686,6 +1459,36 @@
             "a": "#2563eb",
             "b": "#7c3aed",
             "deltaE": 1.7
+          },
+          {
+            "a": "#627288",
+            "b": "#64748b",
+            "deltaE": 1
+          },
+          {
+            "a": "#627288",
+            "b": "#63738a",
+            "deltaE": 0.7
+          },
+          {
+            "a": "#627288",
+            "b": "#606a78",
+            "deltaE": 6
+          },
+          {
+            "a": "#64748b",
+            "b": "#63738a",
+            "deltaE": 0.4
+          },
+          {
+            "a": "#64748b",
+            "b": "#606a78",
+            "deltaE": 6.8
+          },
+          {
+            "a": "#dc2626",
+            "b": "#b26205",
+            "deltaE": 4.7
           },
           {
             "a": "#dc2626",
@@ -1711,58 +1514,13 @@
             "a": "#aed3fd",
             "b": "#c0dcfe",
             "deltaE": 6.5
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#e9d5ff",
-            "deltaE": 7
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#e9f3fe",
-            "deltaE": 5.6
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#d2e6fe",
-            "deltaE": 3.8
-          },
-          {
-            "a": "#dcebfe",
-            "b": "#e4effe",
-            "deltaE": 3
-          },
-          {
-            "a": "#0e6a30",
-            "b": "#7f1d1d",
-            "deltaE": 9.6
-          },
-          {
-            "a": "#0e6a30",
-            "b": "#117a38",
-            "deltaE": 6.2
-          },
-          {
-            "a": "#bbf7d0",
-            "b": "#fecaca",
-            "deltaE": 4.6
-          },
-          {
-            "a": "#bbf7d0",
-            "b": "#ccf9dc",
-            "deltaE": 3.6
-          },
-          {
-            "a": "#bbf7d0",
-            "b": "#bcf7d1",
-            "deltaE": 0.4
           }
         ]
       },
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -1772,7 +1530,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -2251,100 +2009,9 @@
       },
       "contrast": {
         "checked": 78,
-        "min": 2.75,
+        "min": 4.53,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "R_{T1}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{T2}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{TK}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{T1}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{T2}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{TK}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "G",
-            "color": "#ffffff",
-            "background": "#6d97c7",
-            "ratio": 3.04,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{TK}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{T2}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "R_{T1}",
-            "color": "#ffffff",
-            "background": "#f57922",
-            "ratio": 2.75,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
         "chromatic": 17,
@@ -2371,7 +2038,7 @@
             "chromatic": false
           },
           {
-            "hex": "#f57922",
+            "hex": "#ba5c1a",
             "count": 9,
             "chromatic": true
           },
@@ -2435,9 +2102,9 @@
       "colorblind": {
         "protanopia": [
           {
-            "a": "#f57922",
-            "b": "#f57b21",
-            "deltaE": 1.2
+            "a": "#ba5c1a",
+            "b": "#4a752f",
+            "deltaE": 9.2
           },
           {
             "a": "#ffcbcc",
@@ -2468,19 +2135,9 @@
             "a": "#f1ddcf",
             "b": "#f0c8b0",
             "deltaE": 9.7
-          },
-          {
-            "a": "#6d97c7",
-            "b": "#7c9fd5",
-            "deltaE": 4.3
           }
         ],
         "deuteranopia": [
-          {
-            "a": "#f57922",
-            "b": "#f57b21",
-            "deltaE": 0.6
-          },
           {
             "a": "#ffcbcc",
             "b": "#ffe2d2",
@@ -2495,18 +2152,13 @@
             "a": "#ffe2d2",
             "b": "#f1ddcf",
             "deltaE": 3.6
-          },
-          {
-            "a": "#6d97c7",
-            "b": "#7c9fd5",
-            "deltaE": 4.2
           }
         ]
       },
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -2516,7 +2168,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -4321,9 +3973,9 @@
         "monotone": false
       },
       "contrast": {
-        "checked": 0,
-        "min": null,
-        "skipped": "transparent canvas",
+        "checked": 5,
+        "min": 7.58,
+        "skipped": null,
         "violations": []
       },
       "palette": {
@@ -4579,12 +4231,12 @@
             "chromatic": true
           },
           {
-            "hex": "#f5d76e",
+            "hex": "#8c3d15",
             "count": 9,
             "chromatic": true
           },
           {
-            "hex": "#8c3d15",
+            "hex": "#f5d76e",
             "count": 9,
             "chromatic": true
           },
@@ -4663,14 +4315,14 @@
             "deltaE": 5.2
           },
           {
-            "a": "#f5d76e",
-            "b": "#fde68a",
-            "deltaE": 9.5
-          },
-          {
             "a": "#8c3d15",
             "b": "#78350f",
             "deltaE": 5
+          },
+          {
+            "a": "#f5d76e",
+            "b": "#fde68a",
+            "deltaE": 9.5
           },
           {
             "a": "#3b82b6",
@@ -4738,8 +4390,8 @@
             "deltaE": 9.3
           },
           {
-            "a": "#2f62b5",
-            "b": "#2c5aa0",
+            "a": "#2c5aa0",
+            "b": "#2f62b5",
             "deltaE": 7.5
           },
           {
@@ -4760,11 +4412,6 @@
             "deltaE": 9.9
           },
           {
-            "a": "#f5d76e",
-            "b": "#fde68a",
-            "deltaE": 8.5
-          },
-          {
             "a": "#8c3d15",
             "b": "#991b1b",
             "deltaE": 2.8
@@ -4773,6 +4420,11 @@
             "a": "#8c3d15",
             "b": "#78350f",
             "deltaE": 6.5
+          },
+          {
+            "a": "#f5d76e",
+            "b": "#fde68a",
+            "deltaE": 8.5
           },
           {
             "a": "#3b82b6",
@@ -4820,8 +4472,8 @@
             "deltaE": 9.3
           },
           {
-            "a": "#2f62b5",
-            "b": "#2c5aa0",
+            "a": "#2c5aa0",
+            "b": "#2f62b5",
             "deltaE": 7.7
           },
           {
@@ -4929,31 +4581,12 @@
       },
       "contrast": {
         "checked": 82,
-        "min": 2.56,
+        "min": 4.54,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "t_1",
-            "color": "#94a3b8",
-            "background": "#ffffff",
-            "ratio": 2.56,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "t_K",
-            "color": "#94a3b8",
-            "background": "#ffffff",
-            "ratio": 2.56,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
-        "chromatic": 32,
+        "chromatic": 33,
         "neutral": 10,
         "colors": [
           {
@@ -5017,11 +4650,6 @@
             "chromatic": true
           },
           {
-            "hex": "#94a3b8",
-            "count": 7,
-            "chromatic": true
-          },
-          {
             "hex": "#fb7185",
             "count": 7,
             "chromatic": true
@@ -5033,6 +4661,11 @@
           },
           {
             "hex": "#334155",
+            "count": 6,
+            "chromatic": true
+          },
+          {
+            "hex": "#2dd4bf",
             "count": 6,
             "chromatic": true
           }
@@ -5163,6 +4796,11 @@
             "deltaE": 4.3
           },
           {
+            "a": "#0f766e",
+            "b": "#6c7786",
+            "deltaE": 7.5
+          },
+          {
             "a": "#dbeafe",
             "b": "#99f6e4",
             "deltaE": 9.4
@@ -5171,11 +4809,6 @@
             "a": "#dbeafe",
             "b": "#cbd5e1",
             "deltaE": 8.4
-          },
-          {
-            "a": "#94a3b8",
-            "b": "#14b8a6",
-            "deltaE": 7.8
           },
           {
             "a": "#2dd4bf",
@@ -5191,6 +4824,11 @@
             "a": "#f59e0b",
             "b": "#fbbf24",
             "deltaE": 7.9
+          },
+          {
+            "a": "#94a3b8",
+            "b": "#14b8a6",
+            "deltaE": 7.8
           },
           {
             "a": "#99f6e4",
@@ -5232,7 +4870,7 @@
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -5242,7 +4880,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -5298,9 +4936,9 @@
         "monotone": true
       },
       "contrast": {
-        "checked": 0,
-        "min": null,
-        "skipped": "transparent canvas",
+        "checked": 4,
+        "min": 7.58,
+        "skipped": null,
         "violations": []
       },
       "palette": {
@@ -5929,19 +5567,9 @@
       },
       "contrast": {
         "checked": 187,
-        "min": 4.1,
+        "min": 4.56,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "cvpr",
-            "color": "#ffffff",
-            "background": "#0284c7",
-            "ratio": 4.1,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
         "chromatic": 37,
@@ -6238,7 +5866,7 @@
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -6248,7 +5876,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -6509,19 +6137,9 @@
       },
       "contrast": {
         "checked": 16,
-        "min": 4.37,
+        "min": 4.51,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "自动排版 · 正交避障路由",
-            "color": "#64748b",
-            "background": "#eff6ff",
-            "ratio": 4.37,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
         "chromatic": 10,
@@ -6568,7 +6186,7 @@
             "chromatic": true
           },
           {
-            "hex": "#64748b",
+            "hex": "#627288",
             "count": 2,
             "chromatic": true
           },
@@ -6616,7 +6234,7 @@
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -6626,7 +6244,7 @@
         "palette": false,
         "colorblind": true
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -7482,13 +7100,13 @@
         "monotone": false
       },
       "contrast": {
-        "checked": 0,
-        "min": null,
-        "skipped": "transparent canvas",
+        "checked": 51,
+        "min": 4.52,
+        "skipped": null,
         "violations": []
       },
       "palette": {
-        "chromatic": 24,
+        "chromatic": 25,
         "neutral": 6,
         "colors": [
           {
@@ -7503,7 +7121,7 @@
           },
           {
             "hex": "#9d83be",
-            "count": 20,
+            "count": 19,
             "chromatic": true
           },
           {
@@ -7522,11 +7140,6 @@
             "chromatic": true
           },
           {
-            "hex": "#dc2626",
-            "count": 3,
-            "chromatic": true
-          },
-          {
             "hex": "#7c3008",
             "count": 3,
             "chromatic": true
@@ -7537,7 +7150,17 @@
             "chromatic": true
           },
           {
+            "hex": "#dc2626",
+            "count": 3,
+            "chromatic": true
+          },
+          {
             "hex": "#4f7c3c",
+            "count": 2,
+            "chromatic": true
+          },
+          {
+            "hex": "#2f578e",
             "count": 2,
             "chromatic": true
           },
@@ -7565,11 +7188,6 @@
             "hex": "#16a34a",
             "count": 2,
             "chromatic": true
-          },
-          {
-            "hex": "#2f578e",
-            "count": 2,
-            "chromatic": true
           }
         ]
       },
@@ -7587,8 +7205,18 @@
           },
           {
             "a": "#4f7c3c",
+            "b": "#5d8049",
+            "deltaE": 5.5
+          },
+          {
+            "a": "#4f7c3c",
             "b": "#5c8544",
             "deltaE": 3.6
+          },
+          {
+            "a": "#6b8e57",
+            "b": "#5d8049",
+            "deltaE": 5.5
           },
           {
             "a": "#6b8e57",
@@ -7606,26 +7234,36 @@
             "deltaE": 3.3
           },
           {
-            "a": "#16a34a",
-            "b": "#7ead62",
-            "deltaE": 8.4
-          },
-          {
             "a": "#deedf6",
             "b": "#ede9fe",
             "deltaE": 4.8
           },
           {
-            "a": "#6aa84f",
-            "b": "#7ead62",
-            "deltaE": 7.9
+            "a": "#5d8049",
+            "b": "#5c8544",
+            "deltaE": 5.6
+          },
+          {
+            "a": "#7c6aa5",
+            "b": "#7f6a9a",
+            "deltaE": 6
           }
         ],
         "deuteranopia": [
           {
+            "a": "#64748b",
+            "b": "#7f6a9a",
+            "deltaE": 7.2
+          },
+          {
             "a": "#4f7c3c",
             "b": "#6b8e57",
             "deltaE": 8.8
+          },
+          {
+            "a": "#4f7c3c",
+            "b": "#5d8049",
+            "deltaE": 4.3
           },
           {
             "a": "#4f7c3c",
@@ -7636,6 +7274,11 @@
             "a": "#6b8e57",
             "b": "#16a34a",
             "deltaE": 8.6
+          },
+          {
+            "a": "#6b8e57",
+            "b": "#5d8049",
+            "deltaE": 5.5
           },
           {
             "a": "#6b8e57",
@@ -7654,11 +7297,6 @@
           },
           {
             "a": "#16a34a",
-            "b": "#7ead62",
-            "deltaE": 8.2
-          },
-          {
-            "a": "#16a34a",
             "b": "#5c8544",
             "deltaE": 7.5
           },
@@ -7668,9 +7306,14 @@
             "deltaE": 3
           },
           {
-            "a": "#6aa84f",
-            "b": "#7ead62",
-            "deltaE": 6
+            "a": "#5d8049",
+            "b": "#5c8544",
+            "deltaE": 4.4
+          },
+          {
+            "a": "#7c6aa5",
+            "b": "#7f6a9a",
+            "deltaE": 6.5
           }
         ]
       },
@@ -8079,9 +7722,9 @@
         "monotone": false
       },
       "contrast": {
-        "checked": 0,
-        "min": null,
-        "skipped": "transparent canvas",
+        "checked": 9,
+        "min": 5.17,
+        "skipped": null,
         "violations": []
       },
       "palette": {
@@ -8104,6 +7747,11 @@
             "chromatic": false
           },
           {
+            "hex": "#7c3aed",
+            "count": 1,
+            "chromatic": true
+          },
+          {
             "hex": "#4338ca",
             "count": 1,
             "chromatic": true
@@ -8122,11 +7770,6 @@
             "hex": "#dcfce7",
             "count": 1,
             "chromatic": false
-          },
-          {
-            "hex": "#7c3aed",
-            "count": 1,
-            "chromatic": true
           },
           {
             "hex": "#475569",
@@ -8229,19 +7872,9 @@
       },
       "contrast": {
         "checked": 65,
-        "min": 3.74,
+        "min": 4.51,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "Web Browsing",
-            "color": "#0d9488",
-            "background": "#ffffff",
-            "ratio": 3.74,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
         "chromatic": 26,
@@ -8293,7 +7926,7 @@
             "chromatic": true
           },
           {
-            "hex": "#0d9488",
+            "hex": "#0c857a",
             "count": 3,
             "chromatic": true
           },
@@ -8367,6 +8000,11 @@
             "deltaE": 3.3
           },
           {
+            "a": "#0c857a",
+            "b": "#0f766e",
+            "deltaE": 5.7
+          },
+          {
             "a": "#4f46e5",
             "b": "#4338ca",
             "deltaE": 8.3
@@ -8429,6 +8067,11 @@
             "deltaE": 1.9
           },
           {
+            "a": "#0c857a",
+            "b": "#0f766e",
+            "deltaE": 5.2
+          },
+          {
             "a": "#4f46e5",
             "b": "#4338ca",
             "deltaE": 8.3
@@ -8463,7 +8106,7 @@
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -8473,7 +8116,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -8552,19 +8195,9 @@
       },
       "contrast": {
         "checked": 65,
-        "min": 3.74,
+        "min": 4.51,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "Web Browsing",
-            "color": "#0d9488",
-            "background": "#ffffff",
-            "ratio": 3.74,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
         "chromatic": 26,
@@ -8616,7 +8249,7 @@
             "chromatic": true
           },
           {
-            "hex": "#0d9488",
+            "hex": "#0c857a",
             "count": 3,
             "chromatic": true
           },
@@ -8690,6 +8323,11 @@
             "deltaE": 3.3
           },
           {
+            "a": "#0c857a",
+            "b": "#0f766e",
+            "deltaE": 5.7
+          },
+          {
             "a": "#4f46e5",
             "b": "#4338ca",
             "deltaE": 8.3
@@ -8752,6 +8390,11 @@
             "deltaE": 1.9
           },
           {
+            "a": "#0c857a",
+            "b": "#0f766e",
+            "deltaE": 5.2
+          },
+          {
             "a": "#4f46e5",
             "b": "#4338ca",
             "deltaE": 8.3
@@ -8786,7 +8429,7 @@
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -8796,7 +8439,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -8867,28 +8510,9 @@
       },
       "contrast": {
         "checked": 29,
-        "min": 4.2,
+        "min": 4.52,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "3. Presidential Candidate (Mexico)",
-            "color": "#d64c4c",
-            "background": "#ffffff",
-            "ratio": 4.2,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "2. Student (Thailand)",
-            "color": "#d64c4c",
-            "background": "#ffffff",
-            "ratio": 4.2,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
         "chromatic": 9,
@@ -8925,7 +8549,7 @@
             "chromatic": true
           },
           {
-            "hex": "#d64c4c",
+            "hex": "#cd4949",
             "count": 2,
             "chromatic": true
           },
@@ -8964,9 +8588,9 @@
             "deltaE": 3.3
           },
           {
-            "a": "#d64c4c",
+            "a": "#cd4949",
             "b": "#d9534f",
-            "deltaE": 2.2
+            "deltaE": 4.1
           }
         ],
         "deuteranopia": [
@@ -8981,16 +8605,16 @@
             "deltaE": 3.1
           },
           {
-            "a": "#d64c4c",
+            "a": "#cd4949",
             "b": "#d9534f",
-            "deltaE": 1.6
+            "deltaE": 4.1
           }
         ]
       },
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -9000,7 +8624,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -9071,28 +8695,9 @@
       },
       "contrast": {
         "checked": 29,
-        "min": 4.2,
+        "min": 4.52,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "3. Presidential Candidate (Mexico)",
-            "color": "#d64c4c",
-            "background": "#ffffff",
-            "ratio": 4.2,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "2. Student (Thailand)",
-            "color": "#d64c4c",
-            "background": "#ffffff",
-            "ratio": 4.2,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
         "chromatic": 9,
@@ -9129,7 +8734,7 @@
             "chromatic": true
           },
           {
-            "hex": "#d64c4c",
+            "hex": "#cd4949",
             "count": 2,
             "chromatic": true
           },
@@ -9168,9 +8773,9 @@
             "deltaE": 3.3
           },
           {
-            "a": "#d64c4c",
+            "a": "#cd4949",
             "b": "#d9534f",
-            "deltaE": 2.2
+            "deltaE": 4.1
           }
         ],
         "deuteranopia": [
@@ -9185,16 +8790,16 @@
             "deltaE": 3.1
           },
           {
-            "a": "#d64c4c",
+            "a": "#cd4949",
             "b": "#d9534f",
-            "deltaE": 1.6
+            "deltaE": 4.1
           }
         ]
       },
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -9204,7 +8809,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
@@ -9600,208 +9205,17 @@
       },
       "contrast": {
         "checked": 110,
-        "min": 3.19,
+        "min": 4.51,
         "skipped": null,
-        "violations": [
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "→",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "self-synthesize",
-            "color": "#64748b",
-            "background": "#eff6ff",
-            "ratio": 4.37,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "state knowledge summarization",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "s1",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "s2",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "s3",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "b1",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "b2",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "b3",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "b4",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "b5",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "b6",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "1",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "0",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "top-N neighbors → next-action votes p_kn",
-            "color": "#64748b",
-            "background": "#e9f3fe",
-            "ratio": 4.24,
-            "required": 4.5,
-            "pass": false
-          },
-          {
-            "id": null,
-            "text": "②",
-            "color": "#ffffff",
-            "background": "#d97706",
-            "ratio": 3.19,
-            "required": 4.5,
-            "pass": false
-          }
-        ]
+        "violations": []
       },
       "palette": {
-        "chromatic": 39,
+        "chromatic": 44,
         "neutral": 14,
         "colors": [
           {
-            "hex": "#64748b",
-            "count": 43,
-            "chromatic": true
-          },
-          {
             "hex": "#334155",
             "count": 31,
-            "chromatic": true
-          },
-          {
-            "hex": "#16a34a",
-            "count": 28,
             "chromatic": true
           },
           {
@@ -9810,8 +9224,18 @@
             "chromatic": false
           },
           {
+            "hex": "#16a34a",
+            "count": 26,
+            "chromatic": true
+          },
+          {
             "hex": "#475569",
             "count": 26,
+            "chromatic": true
+          },
+          {
+            "hex": "#606f85",
+            "count": 18,
             "chromatic": true
           },
           {
@@ -9822,6 +9246,11 @@
           {
             "hex": "#2563eb",
             "count": 15,
+            "chromatic": true
+          },
+          {
+            "hex": "#64748b",
+            "count": 14,
             "chromatic": true
           },
           {
@@ -9840,11 +9269,6 @@
             "chromatic": true
           },
           {
-            "hex": "#d97706",
-            "count": 10,
-            "chromatic": true
-          },
-          {
             "hex": "#f6fef8",
             "count": 10,
             "chromatic": false
@@ -9855,29 +9279,24 @@
             "chromatic": true
           },
           {
+            "hex": "#d97706",
+            "count": 8,
+            "chromatic": true
+          },
+          {
             "hex": "#92400e",
             "count": 8,
             "chromatic": true
           },
           {
-            "hex": "#dc2626",
-            "count": 6,
+            "hex": "#627288",
+            "count": 7,
             "chromatic": true
-          },
-          {
-            "hex": "#fef7f7",
-            "count": 5,
-            "chromatic": false
           }
         ]
       },
       "colorblind": {
         "protanopia": [
-          {
-            "a": "#64748b",
-            "b": "#606a78",
-            "deltaE": 6.7
-          },
           {
             "a": "#334155",
             "b": "#475569",
@@ -9887,6 +9306,41 @@
             "a": "#475569",
             "b": "#606a78",
             "deltaE": 9.4
+          },
+          {
+            "a": "#606f85",
+            "b": "#64748b",
+            "deltaE": 2.1
+          },
+          {
+            "a": "#606f85",
+            "b": "#627288",
+            "deltaE": 1.2
+          },
+          {
+            "a": "#606f85",
+            "b": "#63738a",
+            "deltaE": 1.7
+          },
+          {
+            "a": "#606f85",
+            "b": "#606a78",
+            "deltaE": 5.2
+          },
+          {
+            "a": "#64748b",
+            "b": "#627288",
+            "deltaE": 1
+          },
+          {
+            "a": "#64748b",
+            "b": "#63738a",
+            "deltaE": 0.4
+          },
+          {
+            "a": "#64748b",
+            "b": "#606a78",
+            "deltaE": 6.7
           },
           {
             "a": "#14532d",
@@ -9934,52 +9388,17 @@
             "deltaE": 5.1
           },
           {
-            "a": "#dc2626",
-            "b": "#0e6a30",
-            "deltaE": 3.1
+            "a": "#627288",
+            "b": "#63738a",
+            "deltaE": 0.7
           },
           {
-            "a": "#dc2626",
-            "b": "#117a38",
-            "deltaE": 9.4
-          },
-          {
-            "a": "#93c5fd",
-            "b": "#9ccafd",
-            "deltaE": 3.1
-          },
-          {
-            "a": "#93c5fd",
-            "b": "#a9d1fd",
-            "deltaE": 7.5
-          },
-          {
-            "a": "#93c5fd",
-            "b": "#87bafb",
-            "deltaE": 6.1
-          },
-          {
-            "a": "#93c5fd",
-            "b": "#aed3fd",
-            "deltaE": 8.8
-          },
-          {
-            "a": "#8d4d04",
-            "b": "#a35905",
-            "deltaE": 7.2
-          },
-          {
-            "a": "#cbd5e1",
-            "b": "#d2e6fe",
-            "deltaE": 8.8
+            "a": "#627288",
+            "b": "#606a78",
+            "deltaE": 5.8
           }
         ],
         "deuteranopia": [
-          {
-            "a": "#64748b",
-            "b": "#606a78",
-            "deltaE": 6.8
-          },
           {
             "a": "#334155",
             "b": "#475569",
@@ -9991,9 +9410,44 @@
             "deltaE": 10
           },
           {
+            "a": "#606f85",
+            "b": "#64748b",
+            "deltaE": 2
+          },
+          {
+            "a": "#606f85",
+            "b": "#627288",
+            "deltaE": 1.1
+          },
+          {
+            "a": "#606f85",
+            "b": "#63738a",
+            "deltaE": 1.7
+          },
+          {
+            "a": "#606f85",
+            "b": "#606a78",
+            "deltaE": 5.4
+          },
+          {
             "a": "#2563eb",
             "b": "#7c3aed",
             "deltaE": 1.7
+          },
+          {
+            "a": "#64748b",
+            "b": "#627288",
+            "deltaE": 1
+          },
+          {
+            "a": "#64748b",
+            "b": "#63738a",
+            "deltaE": 0.4
+          },
+          {
+            "a": "#64748b",
+            "b": "#606a78",
+            "deltaE": 6.8
           },
           {
             "a": "#dcebfe",
@@ -10031,56 +9485,26 @@
             "deltaE": 4
           },
           {
+            "a": "#627288",
+            "b": "#63738a",
+            "deltaE": 0.7
+          },
+          {
+            "a": "#627288",
+            "b": "#606a78",
+            "deltaE": 6
+          },
+          {
             "a": "#dc2626",
-            "b": "#a35905",
-            "deltaE": 5.3
-          },
-          {
-            "a": "#93c5fd",
-            "b": "#9ccafd",
-            "deltaE": 3.6
-          },
-          {
-            "a": "#93c5fd",
-            "b": "#a9d1fd",
-            "deltaE": 8.8
-          },
-          {
-            "a": "#93c5fd",
-            "b": "#87bafb",
-            "deltaE": 6.2
-          },
-          {
-            "a": "#8d4d04",
-            "b": "#a51d1d",
-            "deltaE": 7.1
-          },
-          {
-            "a": "#8d4d04",
-            "b": "#a35905",
-            "deltaE": 8.3
-          },
-          {
-            "a": "#cbd5e1",
-            "b": "#d2e6fe",
-            "deltaE": 9
-          },
-          {
-            "a": "#cbd5e1",
-            "b": "#e4effe",
-            "deltaE": 9.3
-          },
-          {
-            "a": "#0e6a30",
-            "b": "#7f1d1d",
-            "deltaE": 9.6
+            "b": "#b26205",
+            "deltaE": 4.7
           }
         ]
       },
       "checks": {
         "overlap": true,
         "labelOcclusion": true,
-        "contrast": false
+        "contrast": true
       },
       "advisories": {
         "crossings": true,
@@ -10090,7 +9514,7 @@
         "palette": false,
         "colorblind": false
       },
-      "pass": false,
+      "pass": true,
       "clean": false
     },
     {
