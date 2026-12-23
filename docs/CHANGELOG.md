@@ -2,6 +2,16 @@
 
 本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
 
+## 2026-12-23 · L1 几何报告：不依赖参考图的布局与可读性门禁
+
+复刻管线靠 `meanAbs` / `inkIoU` 对参考图打分，但无原图生成时没有参考图可对，且像素指标看不出重叠、标签碰撞与低对比度。新增 `src/core/geometry.mjs`（纯函数）+ `bin/geometry.mjs`（CLI），从渲染器实际画出的原子与路由后的连线计算九项指标：
+
+- **硬检查**（决定 `pass`）：节点重叠（同尺寸错位堆叠、半透明叠加、圆-圆维恩、包含关系、无文字徽章按分层放行）、边标签与文字/其他标签碰撞、WCAG 对比度（正文 4.5、大字 3.0；大字按 24px / 18.66px 粗体；透明画布跳过）。
+- **建议项**（只报告）：连线交叉数、留白率、4px 网格对齐偏差与共享边比例、字号层级单调性（≤6 档且相邻 ≥1.1×）、主色数（≤8 有彩色）、色盲安全（Machado 2009 模拟，ΔE76 < 10 视为塌缩）。
+- 数据来源：Scene 走 `compileScene({audit:true})`（本次为 audit 补上路由后的边与标签位置）；DSL 读 `doc.items` 与 SVG `layer_edges`（路径采样成折线，标签取药丸矩形）。
+- 接入：`npm run geometry -- <src> [--check]`、`npm run geometry:all`（写 `docs/validation/geometry/report.json`）、`verify.mjs --geometry`（默认只报告，加 flag 才判死）、CI 断言报告不过期、`tests/geometry_tests.mjs` 进 `npm test`。
+- 实测（46 个可编译示例）：36 例过硬检查；10 例因对比度未达 AA 失败（`fame_training_framework` 白字压 `#f57922` 2.75、`mer_tkgr_arch` `#94a3b8` 2.56、`semagram_architecture` 白字压 `#0284c7` 4.1、`trustllm_exact_replica` `#0d9488` 3.74、`tsne_case` `#d64c4c` 4.2、`dual_memory_agent` / `wkm_mechanism` `#64748b` 压 `#e9f3fe` 4.24、`semagram_hero_banner` 4.37）；重叠 0、标签碰撞 0、交叉 0。这些是真实缺陷，未顺手改示例，如实记录在报告里。
+
 ## 2026-12-23 · 工作台改为构建产物
 
 `semagram.html` 与 `semagram_scene.html` 原本有意入库（`.gitignore` 头部写着 clone-and-open）。代价是每次 `npm run build` 都产生一次 11 MiB 的提交，而仓库 HTML 体积的 91% 都来自后者这一份产物。

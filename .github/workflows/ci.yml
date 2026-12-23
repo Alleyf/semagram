@@ -46,6 +46,10 @@ jobs:
           git diff --exit-code -- docs/validation/layers
       - name: Frozen replica baseline still holds
         run: npm run baseline -- check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
+      - name: Geometry report is current
+        run: |
+          npm run geometry:all
+          git diff --exit-code -- docs/validation/geometry
       - name: Upload audit report
         uses: actions/upload-artifact@v4
         with:
