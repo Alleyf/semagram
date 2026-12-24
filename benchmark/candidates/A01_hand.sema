@@ -1,0 +1,207 @@
+# Semantic hand-drawn replica of A01 (conceptual): multimodal sentiment pipeline
+# (BERT / Vision / Audio encoders -> projectors -> T/V/A features -> MLP / Unimodal MLP / NT-Xent Loss).
+# Measured from benchmark/originals/A01.jpg (877x479) with probe.mjs; all coordinates in reference pixels.
+canvas w=877 h=479 bg=#ffffff font=times
+
+# --- macros -------------------------------------------------------------------
+# stacked card: pink behind, blue middle, coloured front (explicit behind origins/sizes)
+def card3 x=0 y=0 w=100 h=40 rx=4 fill=#9cba63 bx=4 by=4 bw=100 bh=40 px=8 py=8 pw=100 ph=40
+  rect x=${px} y=${py} w=${pw} h=${ph} rx=${rx} fill=#dc928a stroke=#1f1f1f sw=1.3
+  rect x=${bx} y=${by} w=${bw} h=${bh} rx=${rx} fill=#4aacc6 stroke=#1f1f1f sw=1.3
+  rect x=${x} y=${y} w=${w} h=${h} rx=${rx} fill=${fill} stroke=#1f1f1f sw=1.5
+
+# rounded pill with centred bold serif label (no outline)
+def pill x=0 y=0 w=100 h=26 rx=13 fill=#4aacc6 label="" tx=0 by=0 size=14.5
+  rect x=${x} y=${y} w=${w} h=${h} rx=${rx} fill=${fill} stroke=none
+  text x=${tx} y=${by} size=${size} weight=bold align=middle color=#000000 text="${label}"
+
+# letter + lowered subscript label (bold upright serif, e.g. T_s)
+def sub x=0 y=0 main="T" sub="s" size=15 ssize=8 sx=0 sy=0
+  text x=${x} y=${y} size=${size} weight=bold align=middle color=#000000 text="${main}"
+  text x=${sx} y=${sy} size=${ssize} weight=bold align=middle color=#000000 text="${sub}"
+
+# small white-bordered feature box with subscript label inside the contrast panels
+def cbox x=0 y=0 w=27 fill=#4aacc6 main="T" sub="s" mx=0 my=0 sx=0 sy=0
+  rect x=${x} y=${y} w=${w} h=14 rx=1 fill=${fill} stroke=#ffffff sw=1.4
+  text x=${mx} y=${my} size=12.5 weight=bold align=middle color=#000000 text="${main}"
+  text x=${sx} y=${sy} size=8 weight=bold align=middle color=#000000 text="${sub}"
+
+# --- top: multimodal input card ----------------------------------------------
+rect id=top_dash x=191 y=10.5 w=488 h=95.5 rx=10 fill=none stroke=#1f1f1f sw=1.2 dash="10,6"
+use card3 id=topcard x=200.5 y=18.5 w=457 h=69 rx=8 fill=#9cba63 bx=211 by=29 bw=453 bh=64.5 px=220 py=33 pw=450.5 ph=66.5
+
+rect id=quote_bg x=214 y=28 w=183 h=50.5 rx=0 fill=#d8d8d8 stroke=none
+text id=quote1 x=223 y=49 size=15.1 weight=bold color=#000000 text="I have no idea how to heal"
+text id=quote2 x=226 y=66.5 size=15.2 weight=bold color=#000000 text="the hurt I’ve caused you."
+
+# photo thumbnail (native primitives approximation of the dark portrait frame)
+rect id=photo_bg x=415 y=28 w=90 h=48 rx=0 fill=#121a16 stroke=none
+rect id=photo_win1 x=489 y=28 w=4 h=48 rx=0 fill=#a8c4bc stroke=none
+rect id=photo_win2 x=495 y=28 w=4 h=48 rx=0 fill=#bcd8d0 stroke=none
+rect id=photo_win3 x=501 y=28 w=4 h=48 rx=0 fill=#a8c4bc stroke=none
+rect id=photo_bar1 x=493 y=28 w=2 h=48 rx=0 fill=#1a2a2e stroke=none
+rect id=photo_bar2 x=499 y=28 w=2 h=48 rx=0 fill=#1a2a2e stroke=none
+rect id=photo_dot x=466 y=36 w=4 h=12 rx=0 fill=#9ab8b0 stroke=none
+ellipse id=photo_blob cx=474 cy=68 rx=16 ry=12 fill=#14181a
+ellipse id=photo_hair cx=436 cy=38 rx=28 ry=14 fill=#0c1214
+ellipse id=photo_hair2 cx=420 cy=52 rx=12 ry=20 fill=#0c1214
+ellipse id=photo_face cx=449 cy=60 rx=14 ry=11 fill=#5a665a
+ellipse id=photo_lit cx=451 cy=61 rx=8 ry=7 fill=#8a9684
+ellipse id=photo_hi cx=450 cy=61 rx=4 ry=4 fill=#b2bca8
+ellipse id=photo_shadow cx=434 cy=58 rx=12 ry=20 fill=#1a2422
+ellipse id=photo_neck cx=435 cy=78 rx=22 ry=8 fill=#0c1214
+ellipse id=photo_blob2 cx=480 cy=70 rx=14 ry=10 fill=#0c1416
+
+# audio waveform (filled envelope approximated with a native poly)
+rect id=wave_box x=521 y=42 w=127 h=22 rx=0 fill=#ffffff stroke=#1f1f1f sw=1.2
+path id=wave_base d="M 524 53 L 648 53" stroke=#2b7bb9 sw=1.2
+poly id=wave_env pts="529,52 530,51 531,50 532,45 533,44 534,44 535,44 536,45 537,45 538,48 539,48 540,48 541,48 542,48 543,48 544,48 545,48 546,47 547,46 548,46 549,44 550,44 551,46 552,46 553,47 554,47 555,46 556,46 557,46 558,46 559,46 560,47 561,47 562,47 563,50 564,51 565,50 566,47 567,46 568,46 569,46 570,47 571,48 572,49 573,49 574,50 575,50 576,50 577,51 578,51 579,51 580,49 581,48 582,48 583,48 584,47 585,47 586,47 587,46 588,46 589,46 590,46 591,46 592,47 593,47 594,48 595,48 596,49 597,48 598,48 599,48 600,49 601,49 602,49 603,48 604,48 605,49 606,49 607,49 608,49 609,50 610,50 611,49 612,49 613,50 614,51 615,51 616,50 617,46 618,45 619,45 620,46 621,49 622,50 623,47 624,47 625,47 626,48 627,51 628,52 629,51 630,47 631,46 632,45 633,46 634,47 635,49 636,50 637,49 638,47 639,47 640,48 641,49 642,49 643,49 644,49 645,50 646,50 647,49 647,55 646,55 645,55 644,56 643,56 642,56 641,56 640,57 639,58 638,58 637,56 636,55 635,56 634,58 633,59 632,60 631,59 630,58 629,54 628,53 627,54 626,57 625,58 624,58 623,57 622,55 621,56 620,59 619,60 618,60 617,59 616,55 615,54 614,54 613,55 612,55 611,55 610,55 609,55 608,56 607,56 606,56 605,56 604,56 603,56 602,56 601,56 600,56 599,56 598,57 597,57 596,56 595,57 594,57 593,57 592,58 591,58 590,59 589,59 588,59 587,59 586,58 585,58 584,58 583,57 582,57 581,56 580,55 579,54 578,53 577,54 576,55 575,55 574,55 573,55 572,56 571,57 570,58 569,58 568,59 567,59 566,58 565,55 564,54 563,55 562,58 561,58 560,58 559,59 558,59 557,59 556,59 555,59 554,58 553,58 552,59 551,59 550,61 549,61 548,59 547,59 546,58 545,57 544,57 543,57 542,57 541,57 540,57 539,57 538,57 537,60 536,60 535,61 534,61 533,61 532,59 531,55 530,53 529,53" fill=#2b7bb9 stroke=none
+
+# --- bracket from input card to the three encoders ----------------------------
+path id=bracket d="M 435 106 L 435 115 M 149 115 L 720 115 M 149 115 L 149 122 M 720 115 L 720 122" stroke=#1f1f1f sw=1.4
+
+# --- encoders -----------------------------------------------------------------
+use pill id=enc_t x=18 y=122.5 w=263 h=27 rx=13 fill=#4aacc6 label="BERT" tx=150 by=141 size=14.9
+use pill id=enc_v x=302 y=122.5 w=265 h=27 rx=13 fill=#f59d55 label="Vision Encoder" tx=436 by=141 size=15.1
+use pill id=enc_a x=587 y=122.5 w=265 h=27 rx=13 fill=#aa99bc label="Audio Encoder" tx=721 by=141 size=15.1
+
+path id=arr_enc_t d="M 150 149 L 150 167" stroke=#1f1f1f sw=1.4 arrow=end
+text id=lbl_cls x=157 y=164 size=11 weight=bold color=#000000 text="[CLS]"
+path id=arr_enc_v d="M 435 149 L 435 167" stroke=#1f1f1f sw=1.4 arrow=end
+text id=lbl_mean_v x=448 y=163 size=10 weight=bold color=#000000 text="Mean"
+path id=arr_enc_a d="M 720 149 L 720 167" stroke=#1f1f1f sw=1.4 arrow=end
+text id=lbl_mean_a x=737 y=163 size=10 weight=bold color=#000000 text="Mean"
+
+# --- pooled features T / V / A ------------------------------------------------
+rect id=bar_t x=73 y=167.5 w=154 h=22.5 rx=0 fill=#4aacc6 stroke=none
+text id=lbl_t x=150 y=184 size=16 weight=bold align=middle color=#000000 text="T"
+rect id=bar_v x=358 y=167.5 w=153 h=22.5 rx=0 fill=#f59d55 stroke=none
+text id=lbl_v x=436 y=184 size=15 weight=bold align=middle color=#000000 text="V"
+rect id=bar_a x=643 y=167.5 w=155 h=22.5 rx=0 fill=#aa99bc stroke=none
+text id=lbl_a x=721 y=184 size=15 weight=bold align=middle color=#000000 text="A"
+
+# split arrows bar -> projectors
+path id=split_t d="M 150 189 L 150 196 M 79 196 L 221 196" stroke=#1f1f1f sw=1.4
+path id=split_t1 d="M 79 196 L 79 205" stroke=#1f1f1f sw=1.4 arrow=end
+path id=split_t2 d="M 221 196 L 221 205" stroke=#1f1f1f sw=1.4 arrow=end
+path id=split_v d="M 434 189 L 434 196 M 363 196 L 506 196" stroke=#1f1f1f sw=1.4
+path id=split_v1 d="M 363 196 L 363 205" stroke=#1f1f1f sw=1.4 arrow=end
+path id=split_v2 d="M 506 196 L 506 205" stroke=#1f1f1f sw=1.4 arrow=end
+path id=split_a d="M 720 189 L 720 196 M 648 196 L 790 196" stroke=#1f1f1f sw=1.4
+path id=split_a1 d="M 648 196 L 648 205" stroke=#1f1f1f sw=1.4 arrow=end
+path id=split_a2 d="M 790 196 L 790 205" stroke=#1f1f1f sw=1.4 arrow=end
+
+# --- projectors ---------------------------------------------------------------
+use pill id=proj_t1 x=17 y=205.5 w=124 h=29.5 rx=14 fill=#4aacc6 label="T simi. Projector" tx=78 by=225 size=12.9
+use pill id=proj_t2 x=159 y=205.5 w=124 h=29.5 rx=14 fill=#4aacc6 label="T dissimi. Projector" tx=221 by=225 size=12.9
+use pill id=proj_v1 x=301 y=205.5 w=124 h=29.5 rx=14 fill=#f59d55 label="V simi. Projector" tx=364 by=225 size=12.7
+use pill id=proj_v2 x=444 y=205.5 w=124 h=29.5 rx=14 fill=#f59d55 label="V dissimi. Projector" tx=507 by=225 size=12.8
+use pill id=proj_a1 x=586 y=204.5 w=125 h=30.5 rx=14.5 fill=#aa99bc label="A simi. Projector" tx=650 by=225 size=12.7
+use pill id=proj_a2 x=728 y=204.5 w=125 h=30.5 rx=14.5 fill=#aa99bc label="A dissimi. Projector" tx=792 by=225 size=12.65
+
+path id=arr_p1 d="M 79 234 L 79 250" stroke=#1f1f1f sw=1.4 arrow=end
+path id=arr_p2 d="M 221 234 L 221 250" stroke=#1f1f1f sw=1.4 arrow=end
+path id=arr_p3 d="M 363 234 L 363 250" stroke=#1f1f1f sw=1.4 arrow=end
+path id=arr_p4 d="M 506 234 L 506 250" stroke=#1f1f1f sw=1.4 arrow=end
+path id=arr_p5 d="M 648 234 L 648 250" stroke=#1f1f1f sw=1.4 arrow=end
+path id=arr_p6 d="M 790 234 L 790 250" stroke=#1f1f1f sw=1.4 arrow=end
+
+# --- feature container --------------------------------------------------------
+use card3 id=container x=11.5 y=250.5 w=846 h=36.5 rx=4 fill=#9cba63 bx=15.5 by=254.5 bw=846 bh=36.5 px=19.5 py=259 pw=846.5 ph=36
+rect id=feat_ts x=19 y=258 w=118 h=24 rx=0 fill=#4aacc6 stroke=#ffffff sw=1.5
+use sub id=lbl_ts x=76 y=275 main="T" sub="s" size=15 ssize=8 sx=85 sy=278
+rect id=feat_td x=162 y=258 w=117 h=24 rx=0 fill=#4aacc6 stroke=#ffffff sw=1.5
+use sub id=lbl_td x=218 y=275 main="T" sub="d" size=15 ssize=8 sx=227 sy=278
+rect id=feat_vs x=304 y=258 w=119 h=24 rx=0 fill=#f59d55 stroke=#ffffff sw=1.5
+use sub id=lbl_vs x=362.5 y=275 main="V" sub="s" size=15 ssize=8 sx=370.5 sy=278
+rect id=feat_vd x=447 y=258 w=118 h=24 rx=0 fill=#f59d55 stroke=#ffffff sw=1.5
+use sub id=lbl_vd x=504.5 y=275 main="V" sub="d" size=15 ssize=8 sx=512.5 sy=278
+rect id=feat_as x=589 y=258 w=119 h=24 rx=0 fill=#aa99bc stroke=#ffffff sw=1.5
+use sub id=lbl_as x=647.5 y=275 main="A" sub="s" size=15 ssize=8 sx=656.5 sy=278
+rect id=feat_ad x=732 y=258 w=119 h=24 rx=0 fill=#aa99bc stroke=#ffffff sw=1.5
+use sub id=lbl_ad x=789 y=275 main="A" sub="d" size=15 ssize=8 sx=798 sy=278
+
+# --- container -> three branches ----------------------------------------------
+path id=arr_concat d="M 115 294 L 115 340" stroke=#1f1f1f sw=1.4 arrow=end
+text id=lbl_concat x=119 y=320 size=11.65 weight=bold color=#000000 text="Concatenate"
+path id=arr_stack d="M 379 294 L 379 337" stroke=#1f1f1f sw=1.4 arrow=end
+path id=arr_contrast d="M 683 294 L 683 305" stroke=#1f1f1f sw=1.4 arrow=end
+
+# --- left branch: concatenate -> MLP -> prediction loss -----------------------
+use card3 id=concat x=11 y=340 w=203 h=29.5 rx=3 fill=#9cba63 bx=14 by=343.5 bw=203 bh=29 px=18 py=346.5 pw=203 ph=29
+rect id=cat_t x=15 y=344 w=62 h=21 rx=0 fill=#4aacc6 stroke=none
+rect id=cat_v x=81 y=344 w=63 h=21 rx=0 fill=#f59d55 stroke=none
+rect id=cat_a x=146 y=344 w=64 h=21 rx=0 fill=#aa99bc stroke=none
+use sub id=cat_ts x=29 y=360 main="T" sub="s" size=14 ssize=8 sx=36.5 sy=362.5
+use sub id=cat_td x=60 y=360 main="T" sub="d" size=14 ssize=8 sx=67.5 sy=362.5
+use sub id=cat_vs x=95 y=360 main="V" sub="s" size=14 ssize=8 sx=102.5 sy=362.5
+use sub id=cat_vd x=126 y=360 main="V" sub="d" size=14 ssize=8 sx=133.5 sy=362.5
+use sub id=cat_as x=159 y=360 main="A" sub="s" size=14 ssize=8 sx=167 sy=362.5
+use sub id=cat_ad x=191 y=360 main="A" sub="d" size=14 ssize=8 sx=199 sy=362.5
+
+path id=arr_mlp d="M 115 376 L 115 408" stroke=#1f1f1f sw=1.4 arrow=end
+use pill id=mlp x=11 y=408.5 w=207 h=23 rx=11 fill=#9cba63 label="MLP" tx=115 by=426 size=15
+path id=arr_yhat d="M 40 431 L 40 445" stroke=#1f1f1f sw=1.4 arrow=end
+path id=arr_pred d="M 140 431 L 140 445" stroke=#1f1f1f sw=1.4 arrow=end
+rect id=yhat_box x=32 y=445.5 w=19 h=23 rx=0 fill=#9cba63 stroke=none
+text id=lbl_yhat x=41.5 y=463 size=15 weight=bold align=middle color=#000000 text="ŷ"
+rect id=pred_box x=80 y=445.5 w=119 h=23 rx=0 fill=#9cba63 stroke=none
+text id=lbl_pred x=140.5 y=463 size=15.3 weight=bold align=middle color=#000000 text="Prediction Loss"
+
+# --- middle branch: T_s stack -> unimodal MLP -> unimodal prediction loss -----
+use card3 id=stack x=310 y=337 w=139 h=50 rx=3 fill=#9cba63 bx=314 by=341 bw=139 bh=49 px=318 py=346 pw=139 ph=48
+rect id=st_purple2 x=333 y=362 w=102 h=19 rx=0 fill=#aa99bc stroke=#ffffff sw=1.5
+rect id=st_purple x=329 y=358 w=103 h=20 rx=0 fill=#aa99bc stroke=#ffffff sw=1.5
+rect id=st_orange2 x=326 y=354 w=102 h=20 rx=0 fill=#f59d55 stroke=#ffffff sw=1.5
+rect id=st_orange x=322 y=350 w=103 h=21 rx=0 fill=#f59d55 stroke=#ffffff sw=1.5
+rect id=st_cyan x=319 y=343 w=102 h=21 rx=0 fill=#4aacc6 stroke=#ffffff sw=1.5
+use sub id=lbl_st x=367 y=359 main="T" sub="s" size=15.5 ssize=8.5 sx=375 sy=362
+
+path id=arr_umlp d="M 379 394 L 379 411" stroke=#1f1f1f sw=1.4 arrow=end
+use pill id=umlp x=276 y=412 w=204 h=21 rx=10.5 fill=#9cba63 label="Unimodal MLP" tx=380 by=428 size=15.2
+path id=arr_upred d="M 378 433 L 378 448" stroke=#1f1f1f sw=1.4 arrow=end
+rect id=upred_box x=282 y=448.5 w=194 h=22 rx=0 fill=#9cba63 stroke=none
+text id=lbl_upred x=379.5 y=465 size=15.25 weight=bold align=middle color=#000000 text="Unimodal Prediction Loss"
+
+# --- right branch: inter-sample contrast -> NT-Xent loss ----------------------
+rect id=contrast_dash x=505 y=306 w=356 h=94 rx=10 fill=none stroke=#1f1f1f sw=1.5 dash="10,6"
+text id=lbl_inter x=509 y=317 size=12.1 weight=bold color=#000000 text="Inter-sample contrast"
+
+# left intra-sample panel (green front, blue + pink behind)
+rect id=panel_l_blue x=533 y=333 w=151 h=58 rx=2 fill=#4aacc6 stroke=#1f1f1f sw=1.3
+rect id=panel_l x=525 y=321.5 w=146 h=57.5 rx=2 fill=#9cba63 stroke=#1f1f1f sw=1.2
+rect id=lrow1 x=540 y=332 w=103 h=19 rx=5 fill=none stroke=#1f1f1f sw=1.2 dash="10,5"
+text id=lbl_intra_l x=528 y=329.5 size=11.2 weight=bold color=#000000 text="Intra-sample contrast"
+text id=lp1 x=535.5 y=344 size=14 weight=normal align=middle color=#000000 text="("
+use cbox id=lb1 x=545 y=335 w=27 fill=#4aacc6 main="T" sub="s" mx=556.5 my=346 sx=564 sy=348.5
+use cbox id=lb2 x=578 y=335 w=27 fill=#f59d55 main="V" sub="s" mx=589.5 my=346 sx=597 sy=348.5
+use cbox id=lb3 x=611 y=335 w=28 fill=#aa99bc main="A" sub="s" mx=622.5 my=346 sx=630 sy=348.5
+text id=lp2 x=650 y=347 size=14 weight=normal align=middle color=#000000 text=")"
+rect id=lrow2 x=556 y=355 w=102 h=19 rx=5 fill=none stroke=#1f1f1f sw=1.2 dash="10,5"
+text id=lp3 x=551.5 y=368 size=14 weight=normal align=middle color=#000000 text="("
+use cbox id=lb4 x=562 y=358 w=27 fill=#4aacc6 main="T" sub="d" mx=573.5 my=369 sx=581 sy=371.5
+use cbox id=lb5 x=595 y=358 w=27 fill=#f59d55 main="V" sub="d" mx=606.5 my=369 sx=614 sy=371.5
+use cbox id=lb6 x=628 y=358 w=27 fill=#aa99bc main="A" sub="d" mx=639.5 my=369 sx=647 sy=371.5
+text id=lp4 x=667 y=370 size=14 weight=normal align=middle color=#000000 text=")"
+
+# right intra-sample panel (pink front)
+rect id=panel_r x=699 y=325.5 w=146 h=57.5 rx=2 fill=#dc928a stroke=#1f1f1f sw=1.2
+rect id=rrow1 x=714 y=336 w=108 h=18 rx=5 fill=none stroke=#1f1f1f sw=1.2 dash="10,5"
+text id=lbl_intra_r x=704 y=335.5 size=11.6 weight=bold color=#000000 text="Intra-sample contrast"
+text id=rp1 x=709.5 y=348 size=14 weight=normal align=middle color=#000000 text="("
+use cbox id=rb1 x=719 y=338 w=27 fill=#4aacc6 main="T" sub="s" mx=730.5 my=349.5 sx=738 sy=352
+use cbox id=rb2 x=753 y=338 w=27 fill=#f59d55 main="V" sub="s" mx=764.5 my=349.5 sx=772 sy=352
+use cbox id=rb3 x=786 y=338 w=27 fill=#aa99bc main="A" sub="s" mx=797.5 my=349.5 sx=805 sy=352
+text id=rp2 x=825.5 y=351 size=14 weight=normal align=middle color=#000000 text=")"
+rect id=rrow2 x=730 y=359 w=110 h=18 rx=5 fill=none stroke=#1f1f1f sw=1.2 dash="10,5"
+text id=rp3 x=725.5 y=373 size=14 weight=normal align=middle color=#000000 text="("
+use cbox id=rb4 x=736 y=362 w=27 fill=#4aacc6 main="T" sub="d" mx=747.5 my=372.5 sx=755 sy=375
+use cbox id=rb5 x=769 y=362 w=27 fill=#f59d55 main="V" sub="d" mx=780.5 my=372.5 sx=788 sy=375
+use cbox id=rb6 x=802 y=362 w=27 fill=#aa99bc main="A" sub="d" mx=813.5 my=372.5 sx=821 sy=375
+text id=rp4 x=839 y=375 size=14 weight=normal align=middle color=#000000 text=")"
+
+path id=arr_ntxent d="M 683 400 L 683 411" stroke=#1f1f1f sw=1.4 arrow=end
+use pill id=ntxent x=580 y=412 w=207 h=21 rx=10.5 fill=#9cba63 label="NT-Xent Loss" tx=684.5 by=428 size=15.5
+path id=arr_closs d="M 683 433 L 683 448" stroke=#1f1f1f sw=1.4 arrow=end
+rect id=closs_box x=617 y=448.5 w=132 h=22 rx=0 fill=#9cba63 stroke=none
+text id=lbl_closs x=684.5 y=465 size=15.25 weight=bold align=middle color=#000000 text="Contrastive Loss"
