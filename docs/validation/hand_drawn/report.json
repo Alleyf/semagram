@@ -1,0 +1,674 @@
+{
+  "scope": "Semantic hand-drawn candidates only; PPTX/PDF imports are excluded from the pass count.",
+  "originals": 48,
+  "hand_drawn": 1,
+  "hand_drawn_evaluated": 1,
+  "hand_drawn_pass": 0,
+  "imported": 38,
+  "imported_pass": 13,
+  "missing": 9,
+  "by_pattern": {
+    "taxonomy": 1
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "pattern": "conceptual",
+      "size": [
+        877,
+        479
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.8990271687507629,
+        "mae": 0.0266672782599926,
+        "foreground_iou": 0.9606301491443014
+      }
+    },
+    {
+      "id": "A02",
+      "pattern": "architecture",
+      "size": [
+        1005,
+        405
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "A03",
+      "pattern": "architecture",
+      "size": [
+        1070,
+        526
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9134227633476257,
+        "mae": 0.024926001206040382,
+        "foreground_iou": 0.9739183044534566
+      }
+    },
+    {
+      "id": "F01",
+      "pattern": "framework",
+      "size": [
+        814,
+        336
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9367625713348389,
+        "mae": 0.018381640315055847,
+        "foreground_iou": 0.9963284781983086
+      }
+    },
+    {
+      "id": "F03",
+      "pattern": "framework",
+      "size": [
+        956,
+        486
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "F02",
+      "pattern": "framework",
+      "size": [
+        480,
+        266
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "P01",
+      "pattern": "pipeline",
+      "size": [
+        1010,
+        576
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9075976014137268,
+        "mae": 0.024337109178304672,
+        "foreground_iou": 0.9311533030451866
+      }
+    },
+    {
+      "id": "P02",
+      "pattern": "teaser",
+      "size": [
+        1155,
+        395
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": false,
+      "metrics": {
+        "ssim": 0.8800937533378601,
+        "mae": 0.02202633023262024,
+        "foreground_iou": 0.904019343088614
+      }
+    },
+    {
+      "id": "P03",
+      "pattern": "pipeline",
+      "size": [
+        994,
+        532
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "C01",
+      "pattern": "conceptual",
+      "size": [
+        1148,
+        496
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": false,
+      "metrics": {
+        "ssim": 0.9997568130493164,
+        "mae": 0.00010330187069484964,
+        "foreground_iou": 0.9996189243600805
+      }
+    },
+    {
+      "id": "C02",
+      "pattern": "conceptual",
+      "size": [
+        1224,
+        488
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "C03",
+      "pattern": "conceptual",
+      "size": [
+        480,
+        196
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "T02",
+      "pattern": "taxonomy",
+      "size": [
+        962,
+        958
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "T03",
+      "pattern": "taxonomy",
+      "size": [
+        928,
+        686
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": false,
+      "metrics": {
+        "ssim": 0.4805459678173065,
+        "mae": 0.09821425378322601,
+        "foreground_iou": 0.8922413545949232
+      }
+    },
+    {
+      "id": "T01",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "metrics": {
+        "ssim": 0.26323506236076355,
+        "mae": 0.13968725502490997,
+        "foreground_iou": 0.9186012118886597
+      },
+      "note": "reference bytes absent from this checkout; score carried from the last locked run",
+      "pattern": "taxonomy",
+      "provenance": "hand-drawn",
+      "source_size": [
+        480,
+        537
+      ],
+      "source_sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+      "gallery_id": "iclr2025-0844"
+    },
+    {
+      "id": "S01",
+      "pattern": "teaser",
+      "size": [
+        1196,
+        463
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9703564643859863,
+        "mae": 0.012331469915807247,
+        "foreground_iou": 0.9613401309296472
+      }
+    },
+    {
+      "id": "S02",
+      "pattern": "teaser",
+      "size": [
+        912,
+        495
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "S03",
+      "pattern": "teaser",
+      "size": [
+        1185,
+        583
+      ],
+      "provenance": "missing",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD01",
+      "pattern": "architecture",
+      "size": [
+        1551,
+        1360
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD02",
+      "pattern": "architecture",
+      "size": [
+        1800,
+        1022
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.929164469242096,
+        "mae": 0.0306256003677845,
+        "foreground_iou": 0.8194061728574785
+      }
+    },
+    {
+      "id": "HD03",
+      "pattern": "architecture",
+      "size": [
+        1551,
+        1113
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD04",
+      "pattern": "architecture",
+      "size": [
+        1551,
+        1109
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD05",
+      "pattern": "architecture",
+      "size": [
+        1501,
+        1144
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9452535510063171,
+        "mae": 0.018820758908987045,
+        "foreground_iou": 0.9753022518116115
+      }
+    },
+    {
+      "id": "HD06",
+      "pattern": "framework",
+      "size": [
+        1801,
+        1383
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD07",
+      "pattern": "framework",
+      "size": [
+        1551,
+        1470
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD08",
+      "pattern": "framework",
+      "size": [
+        1801,
+        1235
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": false,
+      "metrics": {
+        "ssim": 0.8463833928108215,
+        "mae": 0.05054336413741112,
+        "foreground_iou": 0.9014868264974628
+      }
+    },
+    {
+      "id": "HD09",
+      "pattern": "framework",
+      "size": [
+        1551,
+        1389
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD10",
+      "pattern": "framework",
+      "size": [
+        1551,
+        1369
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD11",
+      "pattern": "pipeline",
+      "size": [
+        1551,
+        1479
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD12",
+      "pattern": "pipeline",
+      "size": [
+        1801,
+        1152
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9376311302185059,
+        "mae": 0.016114616766572,
+        "foreground_iou": 0.9706285257900803
+      }
+    },
+    {
+      "id": "HD13",
+      "pattern": "pipeline",
+      "size": [
+        1551,
+        1305
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9582284092903137,
+        "mae": 0.008972427807748318,
+        "foreground_iou": 0.8611172935677721
+      }
+    },
+    {
+      "id": "HD14",
+      "pattern": "pipeline",
+      "size": [
+        1551,
+        1298
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD15",
+      "pattern": "pipeline",
+      "size": [
+        1501,
+        1333
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9667283892631531,
+        "mae": 0.011521085165441036,
+        "foreground_iou": 0.8069354919688408
+      }
+    },
+    {
+      "id": "HD16",
+      "pattern": "conceptual",
+      "size": [
+        1501,
+        1282
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9816957116127014,
+        "mae": 0.00532407034188509,
+        "foreground_iou": 0.9803493272156327
+      }
+    },
+    {
+      "id": "HD17",
+      "pattern": "conceptual",
+      "size": [
+        1551,
+        1217
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.88592529296875,
+        "mae": 0.03154398500919342,
+        "foreground_iou": 0.8596560674886438
+      }
+    },
+    {
+      "id": "HD18",
+      "pattern": "conceptual",
+      "size": [
+        1551,
+        1160
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD19",
+      "pattern": "conceptual",
+      "size": [
+        1551,
+        1125
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD20",
+      "pattern": "conceptual",
+      "size": [
+        1551,
+        1079
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD21",
+      "pattern": "teaser",
+      "size": [
+        1500,
+        1562
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD22",
+      "pattern": "teaser",
+      "size": [
+        1501,
+        1410
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD23",
+      "pattern": "teaser",
+      "size": [
+        1501,
+        1190
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD24",
+      "pattern": "teaser",
+      "size": [
+        1501,
+        965
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": false,
+      "metrics": {
+        "ssim": 0.8947086930274963,
+        "mae": 0.03603445366024971,
+        "foreground_iou": 0.735744801045087
+      }
+    },
+    {
+      "id": "HD25",
+      "pattern": "teaser",
+      "size": [
+        1501,
+        941
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD26",
+      "pattern": "taxonomy",
+      "size": [
+        1404,
+        1501
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD27",
+      "pattern": "taxonomy",
+      "size": [
+        1551,
+        920
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": false,
+      "metrics": {
+        "ssim": 0.8719274997711182,
+        "mae": 0.036500535905361176,
+        "foreground_iou": 0.7711558501889588
+      }
+    },
+    {
+      "id": "HD28",
+      "pattern": "taxonomy",
+      "size": [
+        1440,
+        984
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": true,
+      "metrics": {
+        "ssim": 0.9351692199707031,
+        "mae": 0.0205306988209486,
+        "foreground_iou": 0.8053015571610623
+      }
+    },
+    {
+      "id": "HD29",
+      "pattern": "taxonomy",
+      "size": [
+        1551,
+        842
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    },
+    {
+      "id": "HD30",
+      "pattern": "taxonomy",
+      "size": [
+        1551,
+        826
+      ],
+      "provenance": "imported",
+      "status": "not_hand_drawn",
+      "pixel_gate": null,
+      "metrics": null
+    }
+  ]
+}

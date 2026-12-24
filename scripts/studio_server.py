@@ -50,8 +50,8 @@ def call_api(route,req):
             write_scene(src,req['source']);run([NODE,ROOT/'bin/design.mjs',src,'-o',out]);return {'scene':json.loads(out.read_text())}
         if route=='/api/import':
             fmt=req.get('format');
-            if fmt not in ('svg','pdf','pptx','image'):raise ValueError('Unsupported import format')
-            f=d/('source.'+('png' if fmt=='image' else fmt));f.write_bytes(decode(req['data'],20_000_000));cmd=[PY,ROOT/'scripts'/(('vectorize.py') if fmt=='image' else ('import_'+fmt+'.py')),f,'-o',out]
+            if fmt not in ('svg','pdf','pptx'):raise ValueError('Unsupported import format')
+            f=d/('source.'+fmt);f.write_bytes(decode(req['data'],20_000_000));cmd=[PY,ROOT/'scripts'/('import_'+fmt+'.py'),f,'-o',out]
             if fmt=='pptx':
                 page=req.get('page',1)
                 if type(page)!=int or not 1<=page<=10000:raise ValueError('Invalid slide number')

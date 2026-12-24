@@ -1,5 +1,9 @@
 # 参考图复刻工作流（测量 → 编写 → 复核）
 
+> **唯一路线：语义手画。** 参考图只用来量图，候选必须由 `.sema` 原生图元手写而成。
+> 栅格描摹（vectorize）已移除；PPTX/PDF 导入的几何不能当作复刻候选（`scripts/benchmark_handdrawn.py`
+> 会把它们排除在通过数之外）。
+
 ## 1. 量图（用 probe，不写临时脚本）
 
 ```bash
@@ -62,6 +66,16 @@ node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.scene.json   --re
 - 每轮只应用一条位移（或 `--edits edits.json` 里的 `set` / `replace`），重渲染后由整图门禁裁决：`meanAbs` 有收益、`inkIoU` 不降、差异墨迹不增、12 区无单区退化，才接受；否则回滚。
 - 结果写在 `<outdir>/report.json`：每轮的原因、假设、前后 `meanAbs/inkIoU/diffInk` 与决策，以及结束时仍存在的残余热点（已映射到行号 / 节点 ID）。
 - 输入文件默认不改，确认后才加 `--write`；`best.*` 始终是当前最优版本。
+
+## 4.2 手画覆盖率
+
+```bash
+python scripts/benchmark_handdrawn.py
+```
+
+只统计 metadata 里没有 `source: DrawingML` / `import: PDF display list` 的候选，输出
+`docs/validation/hand_drawn/report.json`：`originals / hand_drawn / hand_drawn_pass / imported / missing`。
+当前基线（e27d98d2）：48 张原图里手画候选 1 张（T01），通过 0 张；其余 38 张是导入、9 张缺候选。
 
 ## 5. 常见偏差与修法
 

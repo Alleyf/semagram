@@ -1,7 +1,6 @@
 """Import explicit DrawingML geometry from a slide, without executing Office or resolving external resources."""
 import argparse,base64,hashlib,io,json,math,pathlib,posixpath,re,subprocess,tempfile,zipfile
 from defusedxml.ElementTree import fromstring
-from vectorize import vectorize_image
 from PIL import Image
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 REL='{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
@@ -57,7 +56,7 @@ def paths(geom,w,h):
         if not parts or not parts[0].startswith('M'):raise ValueError('Invalid custom path')
         yield chunks+[current] if chunks else current
 
-def convert(file,page=1,vectorize_images=False):
+def convert(file,page=1):
     # Gallery decks run to a few tens of MB; the archive limits below are what actually bounds the
     # work (entry count, total uncompressed size, per-entry size), so the wrapper cap follows them.
     if file.stat().st_size>32000000:raise ValueError('PPTX exceeds 32 MB')
@@ -98,14 +97,6 @@ def convert(file,page=1,vectorize_images=False):
                     downscaled.append(dest)
                 pixels+=im.width*im.height
                 if pixels>64000000:raise ValueError('Unsupported or oversized raster')
-                if vectorize_images:
-                    res=vectorize_image(im,colours=16,tolerance=0.4,min_area=1)
-                    if res['stats']['gate'] and res['nodes']:
-                        kids=[]
-                        for k,n in enumerate(res['nodes']):
-                            n['id']=f'{uid}_p{k}';kids.append(n);counts[n['type']]=counts.get(n['type'],0)+1
-                        return dict(type='group',transform=[w/im.width,0,0,h/im.height,0,0],children=kids)
-                    # quality gate failed: keep the original raster picture node instead of losing fidelity
                 buf=io.BytesIO()
                 transparent=im.mode in ('RGBA','LA','P') and im.convert('RGBA').getchannel('A').getextrema()!=(255,255)
                 if transparent:im.save(buf,'PNG',optimize=True);kind='png'
@@ -187,9 +178,9 @@ def convert(file,page=1,vectorize_images=False):
         return dict(**({'gradients':gradients} if gradients else {}),version=1,canvas=canvas,nodes=nodes,metadata=dict(source='DrawingML',page=page,sha256=hashlib.sha256(file.read_bytes()).hexdigest(),counts=counts,limitations=['Slide objects only, no inherited master artwork','Approximate text baseline and dash lengths']+([str(len(set(downscaled)))+' raster(s) embedded at 2x display density'] if downscaled else [])))
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('input',type=pathlib.Path);p.add_argument('-o','--output',required=True,type=pathlib.Path);p.add_argument('--page',type=int,default=1);p.add_argument('--vectorize-images',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('input',type=pathlib.Path);p.add_argument('-o','--output',required=True,type=pathlib.Path);p.add_argument('--page',type=int,default=1);a=p.parse_args()
     if a.input.resolve()==a.output.resolve():raise ValueError('Cannot overwrite input')
-    scene=convert(a.input,a.page,vectorize_images=a.vectorize_images);data=json.dumps(scene,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
+    scene=convert(a.input,a.page);data=json.dumps(scene,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
     if len(data)>24000000:raise ValueError('Scene too large')
     with tempfile.TemporaryDirectory(dir=a.output.parent) as tmp:
         src=pathlib.Path(tmp)/'scene.json';src.write_bytes(data)
