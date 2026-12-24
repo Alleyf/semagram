@@ -61,6 +61,7 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 5. **少看图**：先按热点坐标与映射修；只有坐标无法解释时才看 `diff.png`，不要每轮都贴参考图或截图。
 6. **停止规则**：`review` 过阈值且 top-3 hotspot 已修或可解释即停；最多 2 轮返修，仍不过则如实交付残差与热点清单，不无限循环。`--strict` 用于最终门禁。需要连续多条单点修正时用 `iterate.mjs`，由轮次/渲染预算与整图门禁共同决定停点，被回滚的假设连同其指标一起写进 `report.json`。
 7. **回复不贴整份源码**：只给文件路径、指标与改动行号/ID。
+8. **手画复刻与回归门**：手画候选写到 `benchmark/candidates/<id>_hand.sema`（手写 `.sema` 原生图元，禁止位图/导入），`python scripts/benchmark_handdrawn.py` 统计 `hand_drawn_pass`；引擎改动后先跑 `node scripts/regression_gate.mjs`（手画基线，漂移阈值 meanAbs 0.25 / inkIoU 0.01 / tile 1.0 / diffInk 10%），再跑 `npm test`。原子图元与宏见 `docs/ATOM_CATALOG.md`，完整流程见 `docs/REPLICATION_PLAYBOOK.md`。
 
 ## 硬门禁（不满足不得交付）
 
