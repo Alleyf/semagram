@@ -9,6 +9,11 @@ const points=routeOrthogonal({x:0,y:50},{x:100,y:50},[{x:40,y:20,w:20,h:60}]);as
 assert.throws(()=>routeOrthogonal({x:50,y:50},{x:100,y:50},[{x:40,y:20,w:20,h:60}]),/No obstacle/);
 const S=nodes=>({version:1,canvas:{width:100,height:100},nodes});
 assert.throws(()=>compileScene(S([{type:'bad'}])),/Unknown node/);
+// Outlined type: a text node may carry a stroke, and the paint is validated like any other.
+const outlined=compileScene(S([{type:'text',id:'t',x:5,y:20,text:'Hi',style:{fontSize:14,fill:'#000',stroke:'#123456',strokeWidth:0.6}}]));
+assert.ok(outlined.svg.includes('stroke="#123456"'),'text stroke reaches the SVG');
+assert.throws(()=>compileScene(S([{type:'text',id:'t',x:5,y:20,text:'Hi',style:{fontSize:14,stroke:'url(javascript:1)'}}])),/Invalid paint/);
+
 assert.throws(()=>compileScene(S([{type:'rect',id:'a'},{type:'rect',id:'a'}])),/Duplicate ID/);
 assert.throws(()=>compileScene(S([{type:'rect',width:-1}])),/positive/);
 assert.throws(()=>compileScene(S([{type:'rect',style:{fill:'x" onclick="evil'}}])),/Invalid paint/);
