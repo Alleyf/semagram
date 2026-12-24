@@ -87,6 +87,18 @@ def main():
         assert sb >= sa - 1e-6, ('residual pass made the page worse', sa, sb)
         print('PASS residual pass ssim', round(sa, 4), '->', round(sb, 4))
 
+        # Palette quantisation: anti-aliasing tones differing only in the last bits share a node,
+        # which is what keeps a traced page at a few thousand paths instead of a hundred thousand.
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        from vectorize_vtracer import group_paths
+        tiny = d / 'tiny.svg'
+        tiny.write_text('<svg xmlns="http://www.w3.org/2000/svg">'
+                        '<path fill="#112233" d="M0 0h4v4z"/><path fill="#112235" d="M4 0h4v4z"/>'
+                        '<path fill="#445566" d="M8 0h4v4z"/></svg>', encoding='utf8')
+        assert len(group_paths(tiny)) == 3
+        assert len(group_paths(tiny, quantize=5)) == 2
+        print('PASS palette quantisation collapses near-identical tones to 2 of 3 nodes')
+
 
 if __name__ == '__main__':
     main()

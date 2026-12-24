@@ -89,6 +89,56 @@
     ],
     "url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2025-1273.jpg"
   },
+  "HD08": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 4, crop [105.6, 87.36, 382.56, 259.92]",
+    "sha256": "b4a244d165be4e29a9cc8edf961f08495fdd0828891d98231f41b274931392fe",
+    "size": [
+      1400,
+      951
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv261229148-fig1.jpg"
+  },
+  "HD09": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 4, crop [110.16, 73.44, 392.64, 348.96]",
+    "sha256": "e3ae584421cebd17b55acb4e490473da796f3c00feeffd9f357b6e90cbc06e60",
+    "size": [
+      1400,
+      1244
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260939004-fig2.jpg"
+  },
+  "HD10": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 4, crop [61.92, 54.0, 488.64, 429.84]",
+    "sha256": "87cf0cb42d8eb0ddfe419e2b1d7f293452beaa72838de811018fe62a13c7e67b",
+    "size": [
+      1400,
+      1232
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2027-arxiv261214750-fig2.jpg"
+  },
+  "HD24": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 1, crop [320.4, 208.56, 214.8, 151.92]",
+    "sha256": "cff5da302efa4fe901255139f3c1506849ed11c6bb0f5b8bce68be3ae73eadb2",
+    "size": [
+      1500,
+      1061
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2026-0250-fig1.jpg"
+  },
+  "HD27": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [112.8, 91.2, 393.6, 219.6]",
+    "sha256": "a388bbeea65606205c038602ff47e93e888c5b6f99001128712d58dd641509f4",
+    "size": [
+      1400,
+      781
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260931939-fig1.jpg"
+  },
   "P01": {
     "format": "WEBP",
     "provenance": "downloaded from gallery thumbnail URL",

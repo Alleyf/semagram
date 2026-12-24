@@ -50,13 +50,14 @@ def main():
     p.add_argument('--page', type=int, required=True)
     p.add_argument('--box', required=True, help='figure crop in PDF points: x,y,w,h')
     p.add_argument('--width', type=int, default=1600, help='width of the reference raster')
+    p.add_argument('--dpi', type=int, default=300, help='page rasterisation dpi; raise it for figures that are small on the page')
     p.add_argument('--out', type=pathlib.Path, default=None)
     a = p.parse_args()
     box = [float(v) for v in a.box.split(',')]
     if len(box) != 4:
         raise SystemExit('--box needs four numbers')
     out = a.out or ORIGINALS / f'{a.case}.png'
-    size = crop_page(a.pdf, a.page, box, out, width=a.width)
+    size = crop_page(a.pdf, a.page, box, out, width=a.width, dpi=a.dpi)
     data = out.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     manifest = json.loads(MANIFEST.read_bytes())
@@ -67,7 +68,7 @@ def main():
     row['size'] = [size[0], size[1]]
     row['image_sha256'] = digest
     row['reference_provenance'] = dict(source='paper_pdf_vector', pdf=a.pdf.name, page=a.page, crop=box,
-                                       renderer='pdftoppm 300dpi + Pillow crop', width=size[0],
+                                       renderer=f'pdftoppm {a.dpi}dpi + Pillow crop', width=size[0],
                                        pdf_sha256=hashlib.sha256(a.pdf.read_bytes()).hexdigest())
     row['image_url'] = row.get('image_url')
     MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf8')

@@ -141,9 +141,14 @@ def compile_candidate(c,out):
     last=''
     for _attempt in range(3):
         try:
+            if png.exists():png.unlink()
             p=subprocess.run(['inkscape',str(svg),'--export-area-page']+size_arg+[f'--export-filename={png}'],capture_output=True,text=True,timeout=90)
-            if p.returncode==0 and png.exists():return png,report
-            last=p.stderr[-1000:]
+            if p.returncode==0 and png.exists():
+                try:
+                    with Image.open(png) as probe:probe.load()
+                    return png,report
+                except Exception as e:last=f'truncated raster: {e}'
+            else:last=p.stderr[-1000:]
         except subprocess.TimeoutExpired:last='inkscape timeout'
     raise ValueError('render failed after 3 attempts: '+last)
 

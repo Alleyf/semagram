@@ -13,7 +13,16 @@ LIMIT_PATH = 180000
 SVG = 'http://www.w3.org/2000/svg'
 
 
-def group_paths(svg_path, limit=LIMIT_PATH):
+def quantize_hex(fill, bits):
+    """Snap one #rrggbb to a coarse palette so neighbouring anti-aliasing tones share a bucket."""
+    if not bits or bits >= 8:
+        return fill
+    levels = (1 << bits) - 1
+    step = lambda v: round(round(v / 255 * levels) / levels * 255)
+    return '#%02x%02x%02x' % tuple(step(int(fill[i:i + 2], 16)) for i in (1, 3, 5))
+
+
+def group_paths(svg_path, limit=LIMIT_PATH, quantize=0):
     root = ET.parse(svg_path).getroot()
     buckets = {}
     for el in root.iter(f'{{{SVG}}}path'):
@@ -22,7 +31,7 @@ def group_paths(svg_path, limit=LIMIT_PATH):
         if not fill.startswith('#') or not d:
             continue
         rule = el.get('fill-rule') or 'nonzero'
-        buckets.setdefault((fill, rule), []).append(d)
+        buckets.setdefault((quantize_hex(fill, quantize), rule), []).append(d)
     nodes = []
     for (fill, rule), paths in buckets.items():
         chunk, size = [], 0
@@ -46,7 +55,7 @@ def convert(source, output, **opts):
         svg = pathlib.Path(tmp) / 'trace.svg'
         vtracer.convert_file(str(source), str(svg), cfg)
         size = ET.parse(svg).getroot()
-        nodes = group_paths(svg)
+        nodes = group_paths(svg, quantize=opts.get('quantize', 0))
     width = float(size.get('width') or 0) or 1.0
     height = float(size.get('height') or 0) or 1.0
     for i, node in enumerate(nodes):
@@ -56,6 +65,7 @@ def convert(source, output, **opts):
                                image_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                                colors=opts.get('colors', 8), difference=opts.get('difference', 2),
                                speckle=opts.get('speckle', 0), precision=opts.get('precision', 2),
+                               quantize=opts.get('quantize', 0),
                                counts=dict(paths=len(nodes)),
                                stats=dict(merged_from='path groups', chunks=len(nodes))))
     output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
@@ -70,10 +80,14 @@ def main():
     p.add_argument('--difference', type=int, default=2, help='layer difference; lower separates closer tones')
     p.add_argument('--speckle', type=int, default=0, help='drop regions smaller than N pixels')
     p.add_argument('--precision', type=int, default=2, help='decimal digits kept on path coordinates')
+    p.add_argument('--quantize', type=int, default=0,
+                   help='snap traced colours to N bits per channel (0 keeps the trace palette); '
+                        'merges near-identical anti-aliasing tones into shared paths and cuts node count by an order of magnitude')
     a = p.parse_args()
     if a.input.resolve() == a.output.resolve():
         raise SystemExit('Cannot overwrite input')
-    scene = convert(a.input, a.output, colors=a.colors, difference=a.difference, speckle=a.speckle, precision=a.precision)
+    scene = convert(a.input, a.output, colors=a.colors, difference=a.difference, speckle=a.speckle, precision=a.precision,
+                    quantize=a.quantize)
     print(json.dumps(scene['metadata'], ensure_ascii=False))
 
 
