@@ -1,7 +1,7 @@
 {
   "kind": "semagram-regression-baseline/1",
-  "createdAt": "2026-12-24T02:56:09.029Z",
-  "engineDigest": "46ad456d89f282bef85f8aee89742ad470d7b21447daaec9c8db1e0e4f281af4",
+  "createdAt": "2026-12-24T04:57:06.386Z",
+  "engineDigest": "d17da691b96581472f6c1448bd03e63fb3fda4d6e3124f0246ee78fd424c80f0",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -20,24 +20,24 @@
         "added": 0,
         "errors": 0,
         "meanAbs": {
-          "A": 8.8326,
-          "B": 8.8326
+          "A": 8.8488,
+          "B": 8.8488
         },
         "inkIoU": {
-          "A": 0.82879,
-          "B": 0.82879
+          "A": 0.82771,
+          "B": 0.82771
         },
         "ssim": {
-          "A": 0.863682,
-          "B": 0.863682
+          "A": 0.863181,
+          "B": 0.863181
         },
         "mae": {
-          "A": 0.034638,
-          "B": 0.034638
+          "A": 0.034701,
+          "B": 0.034701
         },
         "foregroundIoU": {
-          "A": 0.87813,
-          "B": 0.87813
+          "A": 0.87585,
+          "B": 0.87585
         },
         "gatePass": {
           "A": 43,
@@ -164,13 +164,13 @@
             "sha256": "498761f2bcc161296df3f7fbd1be91b742787725a808b85382a57afe49b943ee"
           },
           "metrics": {
-            "meanAbs": 5.4489,
-            "inkIoU": 0.88467,
-            "ssim": 0.891118,
-            "mae": 0.021368,
-            "foregroundIoU": 0.85721,
-            "diffInkPixels": 6684,
-            "worstTileMean": 8.548,
+            "meanAbs": 13.5138,
+            "inkIoU": 0.65167,
+            "ssim": 0.662679,
+            "mae": 0.052995,
+            "foregroundIoU": 0.6666,
+            "diffInkPixels": 23005,
+            "worstTileMean": 23.926,
             "gate": true
           }
         },
@@ -722,13 +722,13 @@
             "sha256": "f3ca1f518c30ffd65c042088ff9b50b686de014a3f2854990445ff7d9c283490"
           },
           "metrics": {
-            "meanAbs": 13.3958,
-            "inkIoU": 0.71489,
-            "ssim": 0.657734,
-            "mae": 0.052533,
-            "foregroundIoU": 0.79363,
-            "diffInkPixels": 8894,
-            "worstTileMean": 25.61,
+            "meanAbs": 6.0426,
+            "inkIoU": 0.90074,
+            "ssim": 0.864125,
+            "mae": 0.023697,
+            "foregroundIoU": 0.88414,
+            "diffInkPixels": 2733,
+            "worstTileMean": 9.245,
             "gate": true
           }
         },
@@ -846,12 +846,12 @@
       "summary": {
         "cases": 48,
         "compileMs": {
-          "A": 194.858,
-          "B": 194.858
+          "A": 139.561,
+          "B": 139.561
         },
         "svgBytes": {
-          "A": 2425248,
-          "B": 2425248
+          "A": 2424566,
+          "B": 2424566
         },
         "nodes": {
           "A": 4496,
@@ -870,8 +870,8 @@
           "B": 645
         },
         "pptxMs": {
-          "A": 936.35,
-          "B": 936.35
+          "A": 751.86,
+          "B": 751.86
         },
         "pptxBytes": {
           "A": 9577733,
@@ -902,13 +902,13 @@
         {
           "id": "adatkg_arch",
           "kind": "dsl",
-          "compileMs": 1.966,
+          "compileMs": 1.256,
           "svgBytes": 24516,
           "nodes": 43,
           "edges": 7,
           "errors": 0,
           "lintWarnings": 6,
-          "pptxMs": 6.458,
+          "pptxMs": 6.256,
           "pptxBytes": 77384,
           "pptxShapes": 88,
           "pptxEquations": 3,
@@ -919,13 +919,13 @@
         {
           "id": "adatkg_mech",
           "kind": "dsl",
-          "compileMs": 0.369,
+          "compileMs": 0.385,
           "svgBytes": 14094,
           "nodes": 13,
           "edges": 4,
           "errors": 0,
           "lintWarnings": 2,
-          "pptxMs": 6.619,
+          "pptxMs": 3.822,
           "pptxBytes": 55685,
           "pptxShapes": 81,
           "pptxEquations": 0,
@@ -936,13 +936,13 @@
         {
           "id": "adatkg_ultra",
           "kind": "dsl",
-          "compileMs": 1.221,
-          "svgBytes": 20685,
+          "compileMs": 0.936,
+          "svgBytes": 20575,
           "nodes": 29,
           "edges": 6,
           "errors": 0,
           "lintWarnings": 6,
-          "pptxMs": 6.841,
+          "pptxMs": 5.385,
           "pptxBytes": 75927,
           "pptxShapes": 104,
           "pptxEquations": 1,
@@ -953,13 +953,13 @@
         {
           "id": "autolayout_demo",
           "kind": "dsl",
-          "compileMs": 0.75,
+          "compileMs": 0.48,
           "svgBytes": 11659,
           "nodes": 19,
           "edges": 3,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 5.31,
+          "pptxMs": 3.037,
           "pptxBytes": 45457,
           "pptxShapes": 58,
           "pptxEquations": 0,
@@ -970,13 +970,13 @@
         {
           "id": "dag_boxplot_demo",
           "kind": "dsl",
-          "compileMs": 0.516,
+          "compileMs": 0.194,
           "svgBytes": 8054,
           "nodes": 8,
           "edges": 5,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 3.43,
+          "pptxMs": 2.1,
           "pptxBytes": 33936,
           "pptxShapes": 36,
           "pptxEquations": 0,
@@ -987,13 +987,13 @@
         {
           "id": "detail_levels_demo",
           "kind": "dsl",
-          "compileMs": 1.2,
-          "svgBytes": 12886,
+          "compileMs": 0.624,
+          "svgBytes": 12888,
           "nodes": 18,
           "edges": 10,
           "errors": 0,
           "lintWarnings": 10,
-          "pptxMs": 5.725,
+          "pptxMs": 3.321,
           "pptxBytes": 46883,
           "pptxShapes": 54,
           "pptxEquations": 0,
@@ -1004,13 +1004,13 @@
         {
           "id": "dual_memory_agent",
           "kind": "dsl",
-          "compileMs": 8.588,
-          "svgBytes": 55556,
+          "compileMs": 6.977,
+          "svgBytes": 55510,
           "nodes": 262,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 89,
-          "pptxMs": 22.157,
+          "pptxMs": 18.942,
           "pptxBytes": 189236,
           "pptxShapes": 290,
           "pptxEquations": 4,
@@ -1021,13 +1021,13 @@
         {
           "id": "event_extraction_arch",
           "kind": "dsl",
-          "compileMs": 10.228,
+          "compileMs": 8.573,
           "svgBytes": 68403,
           "nodes": 488,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 37.658,
+          "pptxMs": 23.886,
           "pptxBytes": 265351,
           "pptxShapes": 489,
           "pptxEquations": 49,
@@ -1038,13 +1038,13 @@
         {
           "id": "fame_training_framework",
           "kind": "dsl",
-          "compileMs": 7.255,
+          "compileMs": 4.619,
           "svgBytes": 45152,
           "nodes": 230,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 14,
-          "pptxMs": 20.542,
+          "pptxMs": 14.046,
           "pptxBytes": 169809,
           "pptxShapes": 232,
           "pptxEquations": 42,
@@ -1055,13 +1055,13 @@
         {
           "id": "five_types_showcase",
           "kind": "dsl",
-          "compileMs": 1.317,
-          "svgBytes": 36042,
+          "compileMs": 1.041,
+          "svgBytes": 35979,
           "nodes": 49,
           "edges": 23,
           "errors": 0,
           "lintWarnings": 2,
-          "pptxMs": 11.453,
+          "pptxMs": 9.466,
           "pptxBytes": 140432,
           "pptxShapes": 220,
           "pptxEquations": 0,
@@ -1072,13 +1072,13 @@
         {
           "id": "gallery_blip2",
           "kind": "dsl",
-          "compileMs": 0.419,
+          "compileMs": 0.327,
           "svgBytes": 16132,
           "nodes": 15,
           "edges": 6,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 5.512,
+          "pptxMs": 4.649,
           "pptxBytes": 68039,
           "pptxShapes": 102,
           "pptxEquations": 0,
@@ -1089,13 +1089,13 @@
         {
           "id": "gallery_dpo",
           "kind": "dsl",
-          "compileMs": 0.543,
-          "svgBytes": 11034,
+          "compileMs": 0.339,
+          "svgBytes": 11036,
           "nodes": 17,
           "edges": 9,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 3.352,
+          "pptxMs": 2.816,
           "pptxBytes": 36808,
           "pptxShapes": 34,
           "pptxEquations": 0,
@@ -1106,13 +1106,13 @@
         {
           "id": "gallery_hugginggpt",
           "kind": "dsl",
-          "compileMs": 0.595,
+          "compileMs": 0.328,
           "svgBytes": 9963,
           "nodes": 15,
           "edges": 7,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 2.59,
+          "pptxMs": 2.654,
           "pptxBytes": 34187,
           "pptxShapes": 33,
           "pptxEquations": 0,
@@ -1123,13 +1123,13 @@
         {
           "id": "hybrid_ultra_showcase",
           "kind": "dsl",
-          "compileMs": 1.117,
+          "compileMs": 0.708,
           "svgBytes": 24325,
           "nodes": 43,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 5,
-          "pptxMs": 8.601,
+          "pptxMs": 6.942,
           "pptxBytes": 101752,
           "pptxShapes": 154,
           "pptxEquations": 0,
@@ -1140,13 +1140,13 @@
         {
           "id": "inspire_arch",
           "kind": "dsl",
-          "compileMs": 1.641,
+          "compileMs": 0.88,
           "svgBytes": 18774,
           "nodes": 47,
           "edges": 5,
           "errors": 0,
           "lintWarnings": 12,
-          "pptxMs": 6.621,
+          "pptxMs": 5.385,
           "pptxBytes": 73570,
           "pptxShapes": 101,
           "pptxEquations": 0,
@@ -1157,13 +1157,13 @@
         {
           "id": "inspire_mech",
           "kind": "dsl",
-          "compileMs": 0.575,
-          "svgBytes": 13687,
+          "compileMs": 0.458,
+          "svgBytes": 13643,
           "nodes": 20,
           "edges": 5,
           "errors": 0,
           "lintWarnings": 4,
-          "pptxMs": 4.654,
+          "pptxMs": 3.868,
           "pptxBytes": 54979,
           "pptxShapes": 69,
           "pptxEquations": 0,
@@ -1174,13 +1174,13 @@
         {
           "id": "inspire_ultra",
           "kind": "dsl",
-          "compileMs": 0.663,
+          "compileMs": 0.356,
           "svgBytes": 14306,
           "nodes": 17,
           "edges": 1,
           "errors": 0,
           "lintWarnings": 3,
-          "pptxMs": 6.804,
+          "pptxMs": 4.019,
           "pptxBytes": 59916,
           "pptxShapes": 82,
           "pptxEquations": 0,
@@ -1191,13 +1191,13 @@
         {
           "id": "macro_tkg",
           "kind": "dsl",
-          "compileMs": 0.698,
+          "compileMs": 0.483,
           "svgBytes": 8168,
           "nodes": 21,
           "edges": 6,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 3.253,
+          "pptxMs": 2.454,
           "pptxBytes": 29334,
           "pptxShapes": 30,
           "pptxEquations": 0,
@@ -1208,13 +1208,13 @@
         {
           "id": "mer_tkgr",
           "kind": "dsl",
-          "compileMs": 6.217,
+          "compileMs": 3.542,
           "svgBytes": 47562,
           "nodes": 158,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 23.483,
+          "pptxMs": 13.634,
           "pptxBytes": 167138,
           "pptxShapes": 262,
           "pptxEquations": 15,
@@ -1225,13 +1225,13 @@
         {
           "id": "mer_tkgr_arch",
           "kind": "dsl",
-          "compileMs": 8.746,
-          "svgBytes": 82266,
+          "compileMs": 5.994,
+          "svgBytes": 82144,
           "nodes": 310,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 26.041,
+          "pptxMs": 21.92,
           "pptxBytes": 263981,
           "pptxShapes": 386,
           "pptxEquations": 40,
@@ -1242,13 +1242,13 @@
         {
           "id": "nature_plot",
           "kind": "dsl",
-          "compileMs": 0.237,
+          "compileMs": 0.222,
           "svgBytes": 11708,
           "nodes": 10,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 4.935,
+          "pptxMs": 3.73,
           "pptxBytes": 59518,
           "pptxShapes": 93,
           "pptxEquations": 0,
@@ -1259,13 +1259,13 @@
         {
           "id": "semagram_architecture",
           "kind": "dsl",
-          "compileMs": 56.581,
+          "compileMs": 40.111,
           "svgBytes": 108738,
           "nodes": 710,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 161,
-          "pptxMs": 80.481,
+          "pptxMs": 69.047,
           "pptxBytes": 470103,
           "pptxShapes": 916,
           "pptxEquations": 6,
@@ -1276,13 +1276,13 @@
         {
           "id": "semagram_cost_comparison",
           "kind": "dsl",
-          "compileMs": 1.19,
+          "compileMs": 1.135,
           "svgBytes": 11928,
           "nodes": 53,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 4.133,
+          "pptxMs": 4.035,
           "pptxBytes": 44189,
           "pptxShapes": 54,
           "pptxEquations": 0,
@@ -1293,13 +1293,13 @@
         {
           "id": "semagram_hero_banner",
           "kind": "dsl",
-          "compileMs": 0.685,
+          "compileMs": 0.467,
           "svgBytes": 10841,
           "nodes": 27,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 3.27,
+          "pptxMs": 3.42,
           "pptxBytes": 41797,
           "pptxShapes": 49,
           "pptxEquations": 0,
@@ -1316,7 +1316,7 @@
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 1.754,
+          "pptxMs": 1.706,
           "pptxBytes": 20662,
           "pptxShapes": 16,
           "pptxEquations": 0,
@@ -1327,13 +1327,13 @@
         {
           "id": "semagram_logo_dark",
           "kind": "dsl",
-          "compileMs": 0.202,
+          "compileMs": 0.113,
           "svgBytes": 5426,
           "nodes": 15,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 1.559,
+          "pptxMs": 1.667,
           "pptxBytes": 20662,
           "pptxShapes": 16,
           "pptxEquations": 0,
@@ -1344,13 +1344,13 @@
         {
           "id": "semantic_zoom_demo",
           "kind": "dsl",
-          "compileMs": 0.18,
+          "compileMs": 0.168,
           "svgBytes": 11638,
           "nodes": 6,
           "edges": 3,
           "errors": 0,
           "lintWarnings": 1,
-          "pptxMs": 3.741,
+          "pptxMs": 3.448,
           "pptxBytes": 47973,
           "pptxShapes": 68,
           "pptxEquations": 0,
@@ -1361,13 +1361,13 @@
         {
           "id": "transfir_mech",
           "kind": "dsl",
-          "compileMs": 0.5,
-          "svgBytes": 23205,
+          "compileMs": 0.519,
+          "svgBytes": 23161,
           "nodes": 21,
           "edges": 3,
           "errors": 0,
           "lintWarnings": 6,
-          "pptxMs": 7.58,
+          "pptxMs": 6.851,
           "pptxBytes": 95687,
           "pptxShapes": 148,
           "pptxEquations": 0,
@@ -1378,13 +1378,13 @@
         {
           "id": "transfir_ultra",
           "kind": "dsl",
-          "compileMs": 1.275,
+          "compileMs": 0.693,
           "svgBytes": 21032,
           "nodes": 46,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 8,
-          "pptxMs": 9.834,
+          "pptxMs": 6.838,
           "pptxBytes": 90457,
           "pptxShapes": 143,
           "pptxEquations": 1,
@@ -1395,13 +1395,13 @@
         {
           "id": "transfir_v5",
           "kind": "dsl",
-          "compileMs": 13.673,
+          "compileMs": 8.8,
           "svgBytes": 56568,
           "nodes": 176,
           "edges": 36,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 23.208,
+          "pptxMs": 20.659,
           "pptxBytes": 201817,
           "pptxShapes": 317,
           "pptxEquations": 11,
@@ -1412,13 +1412,13 @@
         {
           "id": "transformer_ultra",
           "kind": "dsl",
-          "compileMs": 2.255,
-          "svgBytes": 30970,
+          "compileMs": 2.056,
+          "svgBytes": 30928,
           "nodes": 152,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 20,
-          "pptxMs": 10.203,
+          "pptxMs": 8.973,
           "pptxBytes": 114429,
           "pptxShapes": 154,
           "pptxEquations": 0,
@@ -1429,13 +1429,13 @@
         {
           "id": "transformer_v5",
           "kind": "dsl",
-          "compileMs": 0.364,
+          "compileMs": 0.372,
           "svgBytes": 11681,
           "nodes": 18,
           "edges": 1,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 3.135,
+          "pptxMs": 3.082,
           "pptxBytes": 42152,
           "pptxShapes": 50,
           "pptxEquations": 1,
@@ -1446,13 +1446,13 @@
         {
           "id": "trustllm_exact_replica",
           "kind": "dsl",
-          "compileMs": 3.913,
+          "compileMs": 2.839,
           "svgBytes": 29691,
           "nodes": 122,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 59,
-          "pptxMs": 12.695,
+          "pptxMs": 10.542,
           "pptxBytes": 124452,
           "pptxShapes": 185,
           "pptxEquations": 0,
@@ -1463,13 +1463,13 @@
         {
           "id": "trustllm_exact_replica_opt",
           "kind": "dsl",
-          "compileMs": 2.971,
+          "compileMs": 2.756,
           "svgBytes": 29949,
           "nodes": 124,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 59,
-          "pptxMs": 12.159,
+          "pptxMs": 10.551,
           "pptxBytes": 124452,
           "pptxShapes": 185,
           "pptxEquations": 0,
@@ -1480,13 +1480,13 @@
         {
           "id": "tsne_case",
           "kind": "dsl",
-          "compileMs": 14.046,
+          "compileMs": 10.045,
           "svgBytes": 442731,
           "nodes": 54,
           "edges": 3,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 200.987,
+          "pptxMs": 161.476,
           "pptxBytes": 2332778,
           "pptxShapes": 5766,
           "pptxEquations": 3,
@@ -1497,13 +1497,13 @@
         {
           "id": "tsne_case_reference_replica",
           "kind": "dsl",
-          "compileMs": 17.99,
+          "compileMs": 13.676,
           "svgBytes": 622330,
           "nodes": 54,
           "edges": 3,
           "errors": 0,
           "lintWarnings": 0,
-          "pptxMs": 292.303,
+          "pptxMs": 238.506,
           "pptxBytes": 3293571,
           "pptxShapes": 8167,
           "pptxEquations": 3,
@@ -1514,13 +1514,13 @@
         {
           "id": "wkm_agent_planning",
           "kind": "dsl",
-          "compileMs": 2.34,
+          "compileMs": 1.849,
           "svgBytes": 26135,
           "nodes": 190,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 2,
-          "pptxMs": 10.507,
+          "pptxMs": 8.782,
           "pptxBytes": 112728,
           "pptxShapes": 191,
           "pptxEquations": 0,
@@ -1531,13 +1531,13 @@
         {
           "id": "wkm_mechanism",
           "kind": "dsl",
-          "compileMs": 8.982,
-          "svgBytes": 56094,
+          "compileMs": 6.795,
+          "svgBytes": 56050,
           "nodes": 251,
           "edges": 0,
           "errors": 0,
           "lintWarnings": 95,
-          "pptxMs": 19.929,
+          "pptxMs": 17.633,
           "pptxBytes": 184805,
           "pptxShapes": 267,
           "pptxEquations": 5,
@@ -1548,13 +1548,13 @@
         {
           "id": "zrllm_arch",
           "kind": "dsl",
-          "compileMs": 1.079,
+          "compileMs": 0.829,
           "svgBytes": 23594,
           "nodes": 35,
           "edges": 8,
           "errors": 0,
           "lintWarnings": 6,
-          "pptxMs": 7.396,
+          "pptxMs": 4.994,
           "pptxBytes": 67146,
           "pptxShapes": 72,
           "pptxEquations": 3,
@@ -1565,13 +1565,13 @@
         {
           "id": "zrllm_mech",
           "kind": "dsl",
-          "compileMs": 0.901,
-          "svgBytes": 12467,
+          "compileMs": 0.491,
+          "svgBytes": 12427,
           "nodes": 21,
           "edges": 15,
           "errors": 0,
           "lintWarnings": 1,
-          "pptxMs": 3.752,
+          "pptxMs": 3.193,
           "pptxBytes": 40431,
           "pptxShapes": 40,
           "pptxEquations": 0,
@@ -1582,13 +1582,13 @@
         {
           "id": "zrllm_ultra",
           "kind": "dsl",
-          "compileMs": 0.645,
-          "svgBytes": 17055,
+          "compileMs": 0.61,
+          "svgBytes": 16924,
           "nodes": 26,
           "edges": 21,
           "errors": 0,
           "lintWarnings": 1,
-          "pptxMs": 5.685,
+          "pptxMs": 4.125,
           "pptxBytes": 58120,
           "pptxShapes": 69,
           "pptxEquations": 0,
@@ -1599,7 +1599,7 @@
         {
           "id": "math.prepared",
           "kind": "scene",
-          "compileMs": 1.394,
+          "compileMs": 0.749,
           "svgBytes": 53525,
           "nodes": 4,
           "edges": 0,
@@ -1610,7 +1610,7 @@
         {
           "id": "panel_grouping",
           "kind": "scene",
-          "compileMs": 1.267,
+          "compileMs": 0.611,
           "svgBytes": 13903,
           "nodes": 45,
           "edges": 9,
@@ -1621,7 +1621,7 @@
         {
           "id": "relation_induction",
           "kind": "scene",
-          "compileMs": 0.562,
+          "compileMs": 0.368,
           "svgBytes": 8215,
           "nodes": 25,
           "edges": 5,
@@ -1632,7 +1632,7 @@
         {
           "id": "scene_research_method",
           "kind": "scene",
-          "compileMs": 1.292,
+          "compileMs": 0.597,
           "svgBytes": 19031,
           "nodes": 78,
           "edges": 5,
@@ -1643,7 +1643,7 @@
         {
           "id": "zrllm_reference_reconstruction",
           "kind": "scene",
-          "compileMs": 1.897,
+          "compileMs": 1.265,
           "svgBytes": 52451,
           "nodes": 198,
           "edges": 0,
@@ -1654,7 +1654,7 @@
         {
           "id": "zrllm_refined",
           "kind": "scene",
-          "compileMs": 3.699,
+          "compileMs": 2.811,
           "svgBytes": 165836,
           "nodes": 198,
           "edges": 0,
@@ -3030,7 +3030,7 @@
           "errors": 0,
           "hybridRenders": 12
         },
-        "totalBytes": 71756987,
+        "totalBytes": 71754259,
         "rows": [
           {
             "file": "adatkg_arch.sema",
@@ -3093,28 +3093,28 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 20685
+            "bytes": 20575
           },
           {
             "file": "adatkg_ultra.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 20685
+            "bytes": 20575
           },
           {
             "file": "adatkg_ultra.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 20685
+            "bytes": 20575
           },
           {
             "file": "adatkg_ultra.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 20685
+            "bytes": 20575
           },
           {
             "file": "autolayout_demo.sema",
@@ -3177,56 +3177,56 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 9507
+            "bytes": 9509
           },
           {
             "file": "detail_levels_demo.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 12886
+            "bytes": 12888
           },
           {
             "file": "detail_levels_demo.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 23213
+            "bytes": 23215
           },
           {
             "file": "detail_levels_demo.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 24548
+            "bytes": 24550
           },
           {
             "file": "dual_memory_agent.sema",
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 55556
+            "bytes": 55510
           },
           {
             "file": "dual_memory_agent.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 55556
+            "bytes": 55510
           },
           {
             "file": "dual_memory_agent.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 55556
+            "bytes": 55510
           },
           {
             "file": "dual_memory_agent.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 55556
+            "bytes": 55510
           },
           {
             "file": "event_extraction_arch.sema",
@@ -3289,28 +3289,28 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 36042
+            "bytes": 35979
           },
           {
             "file": "five_types_showcase.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 36042
+            "bytes": 35979
           },
           {
             "file": "five_types_showcase.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 36042
+            "bytes": 35979
           },
           {
             "file": "five_types_showcase.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 36042
+            "bytes": 35979
           },
           {
             "file": "gallery_blip2.sema",
@@ -3345,28 +3345,28 @@
             "detail": "low",
             "status": "ok",
             "images": 0,
-            "bytes": 11034
+            "bytes": 11036
           },
           {
             "file": "gallery_dpo.sema",
             "detail": "medium",
             "status": "ok",
             "images": 0,
-            "bytes": 11034
+            "bytes": 11036
           },
           {
             "file": "gallery_dpo.sema",
             "detail": "high",
             "status": "ok",
             "images": 0,
-            "bytes": 11034
+            "bytes": 11036
           },
           {
             "file": "gallery_dpo.sema",
             "detail": "ultra",
             "status": "ok",
             "images": 0,
-            "bytes": 11034
+            "bytes": 11036
           },
           {
             "file": "gallery_hugginggpt.sema",
@@ -3457,28 +3457,28 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 13687
+            "bytes": 13643
           },
           {
             "file": "inspire_mech.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 13687
+            "bytes": 13643
           },
           {
             "file": "inspire_mech.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 13687
+            "bytes": 13643
           },
           {
             "file": "inspire_mech.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 13687
+            "bytes": 13643
           },
           {
             "file": "inspire_ultra.sema",
@@ -3569,28 +3569,28 @@
             "detail": "low",
             "status": "ok",
             "images": 0,
-            "bytes": 82266
+            "bytes": 82144
           },
           {
             "file": "mer_tkgr_arch.sema",
             "detail": "medium",
             "status": "ok",
             "images": 0,
-            "bytes": 82266
+            "bytes": 82144
           },
           {
             "file": "mer_tkgr_arch.sema",
             "detail": "high",
             "status": "ok",
             "images": 0,
-            "bytes": 82266
+            "bytes": 82144
           },
           {
             "file": "mer_tkgr_arch.sema",
             "detail": "ultra",
             "status": "ok",
             "images": 0,
-            "bytes": 82266
+            "bytes": 82144
           },
           {
             "file": "nature_plot.sema",
@@ -3793,28 +3793,28 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 21915
+            "bytes": 21871
           },
           {
             "file": "transfir_mech.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 23205
+            "bytes": 23161
           },
           {
             "file": "transfir_mech.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 26597
+            "bytes": 26553
           },
           {
             "file": "transfir_mech.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 28912
+            "bytes": 28868
           },
           {
             "file": "transfir_ultra.sema",
@@ -3877,28 +3877,28 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 30970
+            "bytes": 30928
           },
           {
             "file": "transformer_ultra.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 30970
+            "bytes": 30928
           },
           {
             "file": "transformer_ultra.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 30970
+            "bytes": 30928
           },
           {
             "file": "transformer_ultra.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 30970
+            "bytes": 30928
           },
           {
             "file": "transformer_v5.sema",
@@ -4073,28 +4073,28 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 56094
+            "bytes": 56050
           },
           {
             "file": "wkm_mechanism.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 56094
+            "bytes": 56050
           },
           {
             "file": "wkm_mechanism.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 56094
+            "bytes": 56050
           },
           {
             "file": "wkm_mechanism.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 56094
+            "bytes": 56050
           },
           {
             "file": "zrllm_arch.sema",
@@ -4129,56 +4129,56 @@
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 12467
+            "bytes": 12427
           },
           {
             "file": "zrllm_mech.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 12467
+            "bytes": 12427
           },
           {
             "file": "zrllm_mech.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 12467
+            "bytes": 12427
           },
           {
             "file": "zrllm_mech.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 12467
+            "bytes": 12427
           },
           {
             "file": "zrllm_ultra.sema",
             "detail": "low",
             "status": "warning",
             "images": 0,
-            "bytes": 17055
+            "bytes": 16924
           },
           {
             "file": "zrllm_ultra.sema",
             "detail": "medium",
             "status": "warning",
             "images": 0,
-            "bytes": 17055
+            "bytes": 16924
           },
           {
             "file": "zrllm_ultra.sema",
             "detail": "high",
             "status": "warning",
             "images": 0,
-            "bytes": 17055
+            "bytes": 16924
           },
           {
             "file": "zrllm_ultra.sema",
             "detail": "ultra",
             "status": "warning",
             "images": 0,
-            "bytes": 17055
+            "bytes": 16924
           }
         ]
       },
@@ -4570,11 +4570,11 @@
         "pictures": 0,
         "shapes": 547,
         "bytes": 197522,
-        "ms": 4604.603,
+        "ms": 4610.336,
         "cases": [
           {
             "id": "math.prepared",
-            "ms": 461.075,
+            "ms": 829.899,
             "valid": true,
             "problems": 0,
             "equations": 3,
@@ -4584,12 +4584,12 @@
           },
           {
             "id": "math",
-            "ms": 52.895,
+            "ms": 60.329,
             "error": "Missing or stale formula outline: run scripts/prepare_math.py"
           },
           {
             "id": "panel_grouping",
-            "ms": 772.423,
+            "ms": 743.585,
             "valid": true,
             "problems": 0,
             "equations": 0,
@@ -4599,7 +4599,7 @@
           },
           {
             "id": "relation_induction",
-            "ms": 746.829,
+            "ms": 716.084,
             "valid": true,
             "problems": 0,
             "equations": 0,
@@ -4609,7 +4609,7 @@
           },
           {
             "id": "scene_research_method",
-            "ms": 833.512,
+            "ms": 738.716,
             "valid": true,
             "problems": 0,
             "equations": 0,
@@ -4619,7 +4619,7 @@
           },
           {
             "id": "zrllm_reference_reconstruction",
-            "ms": 914.682,
+            "ms": 781.297,
             "valid": false,
             "problems": 1,
             "equations": 0,
@@ -4629,7 +4629,7 @@
           },
           {
             "id": "zrllm_refined",
-            "ms": 876.082,
+            "ms": 800.755,
             "valid": false,
             "problems": 1,
             "equations": 28,
@@ -4703,12 +4703,12 @@
         "pass": true,
         "problems": [],
         "changes": [
-          "engine 0.0.1@1562c521 -> 0.0.1@be77294a"
+          "engine 0.0.1@1562c521 -> 0.0.1@fabc9159"
         ],
         "metrics": {
-          "meanAbs": 12.81,
-          "inkIoU": 0.759,
-          "diffInkPixels": 17725,
+          "meanAbs": 11.55,
+          "inkIoU": 0.765,
+          "diffInkPixels": 17583,
           "gate": true
         },
         "baselineMetrics": {
