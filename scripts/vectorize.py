@@ -314,8 +314,8 @@ def scene_error(scene, source):
     return float(np.abs(rendered - target).mean())
 
 
-def residual_pass(scene, source, tile=96, threshold=10.0, colours=32, tolerance=0.15, feather=0.4, margin=8):
-    """Trace again where the first pass is still wrong, and draw the patches on top.
+def residual_tiles(scene, source, tile=96, threshold=10.0, colours=32, tolerance=0.15, feather=0.4, margin=8):
+    """Trace the tiles this scene still renders wrong; returns [(x0, y0, x1, y1, nodes)] in page space.
 
     The first pass lays down the large flat regions; the places it misses are glyphs and ramps,
     which are local. Re-tracing only those tiles at a finer palette adds detail without asking one
@@ -331,7 +331,7 @@ def residual_pass(scene, source, tile=96, threshold=10.0, colours=32, tolerance=
         rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
     target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
     error = np.abs(rendered - target).mean(axis=2)
-    added, index = 0, len(scene['nodes'])
+    patches, index = [], 0
     for ty in range(0, error.shape[0], tile):
         for tx in range(0, error.shape[1], tile):
             if error[ty:ty + tile, tx:tx + tile].mean() < threshold:
@@ -350,9 +350,54 @@ def residual_pass(scene, source, tile=96, threshold=10.0, colours=32, tolerance=
                         node[key] = round(node[key] + (x0 if key == 'x' else y0), 3)
                 if node['type'] == 'path':
                     node['d'] = _offset_path(node['d'], x0, y0)
-                scene['nodes'].append(node)
-                added += 1
-    return added
+            patches.append((tx, ty, min(error.shape[1], tx + tile), min(error.shape[0], ty + tile), traced['nodes']))
+    return patches
+
+
+def residual_pass(scene, source, tile=96, threshold=10.0, colours=32, tolerance=0.15, feather=0.4, margin=8):
+    """Add the patches, then drop any tile whose patch made that tile worse.
+
+    A patch is drawn over what the first pass had there, so it can trade one region for another.
+    Rendering twice per pass - once with every patch, once after dropping the tiles that lost -
+    keeps the pass honest without a render per tile.
+    """
+    patches = residual_tiles(scene, source, tile=tile, threshold=threshold, colours=colours,
+                             tolerance=tolerance, feather=feather, margin=margin)
+    if not patches:
+        return 0
+    width, height = scene['canvas']['width'], scene['canvas']['height']
+    target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
+    base = len(scene['nodes'])
+    before = _render_error(scene, width, height, target)
+    for _, _, _, _, nodes in patches:
+        scene['nodes'].extend(nodes)
+    after = _render_error(scene, width, height, target)
+    if after is None:
+        # The patched page no longer fits the Scene limits, so the patches are not deliverable.
+        del scene['nodes'][base:]
+        return 0
+    keep, dropped = [], 0
+    for tx, ty, bx, by, nodes in patches:
+        if after[ty:by, tx:bx].mean() < before[ty:by, tx:bx].mean():
+            keep.append(nodes)
+        else:
+            dropped += len(nodes)
+    scene['nodes'][base:] = [n for nodes in keep for n in nodes]
+    return len(scene['nodes']) - base
+
+
+def _render_error(scene, width, height, target):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        scene_path = tmp / 'pass.scene.json'
+        scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
+        png = tmp / 'pass.png'
+        try:
+            render_scene(scene_path, png, int(round(width)), int(round(height)))
+            rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
+        except Exception:
+            return None
+    return np.abs(rendered - target).mean(axis=2)
 
 
 def _offset_path(d, dx, dy):
