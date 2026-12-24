@@ -77,4 +77,6 @@ cross、graph、doc…），整体使用、不再拆。
 - `verify --fast --strict`：`meanAbs ≤ 14`、`inkIoU ≥ 0.45`（复刻基线）。
 - benchmark：vector 门 `SSIM ≥ 0.90`、`IoU ≥ 0.85`、`MAE ≤ 0.05`，结构门（text ≥ 3、几何 ≥ 10、无位图）。
 
-当前基线（e27d98d2）：48 张原图，手画候选 1 张（T01），通过 0 张；38 张导入（13 通过）；9 张缺候选。
+当前基线（阶段 2 之后）：48 张原图，手画候选 7 张（A01 / A03 / F01 / P01 / S01 / T01 / T03），
+`hand_drawn_pass` 1 张（S01：SSIM 0.924 / IoU 0.915 / MAE 0.027）；其余 6 张全部通过 `verify --fast --strict`
+（meanAbs 7.87–12.64、inkIoU 0.677–0.920），benchmark 门只差 SSIM（0.744–0.831，门 0.85）。

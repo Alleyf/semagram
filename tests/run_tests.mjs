@@ -131,8 +131,8 @@ assert.equal(stackPos(stDef), JSON.stringify([["d1", 20, 80], ["d2", 26, 84.5]])
 const fontDsl = `canvas w=260 h=90 bg=#ffffff\ntext x=12 y=28 size=13 font=sans text="Encoder 编码"\nmath x=12 y=62 size=13 expr="R_{N1}"`;
 const fontSvg = Semagram.compile(fontDsl, Semagram.themes.original).svg;
 assert.ok(fontSvg.includes("Arial") && fontSvg.includes("SimSun") && fontSvg.includes("Times New Roman"), "SVG must use Arial/Times New Roman with SimSun fallback");
-const timesSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff font=times\ntext x=12 y=28 size=13 font=sans text="Encoder"`, Semagram.themes.original).svg;
-assert.ok(!/font-family="Arial/.test(timesSvg) && timesSvg.includes("Times New Roman"), "canvas font=times must switch text to Times New Roman");
+const timesSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff font=times\ntext x=12 y=28 size=13 text="Encoder"\ntext x=12 y=52 size=13 font=sans text="Encoder"`, Semagram.themes.original).svg;
+assert.ok(timesSvg.includes("Times New Roman") && /font-family="Arial[^"]*"[^>]*>Encoder/.test(timesSvg), "canvas font=times sets the default face while a per-element font=sans overrides it");
 
 // 13. native PPTX: complete OOXML package, declared fonts, and OMML equations (never plain text)
 const ommlSub = Semagram.mathToOmml("R_{N1}", { sz: 13, color: "111827", bold: true });
@@ -187,5 +187,37 @@ const timesSlide = readZip(tmpTimes).get("ppt/slides/slide1.xml").toString("utf8
 assert.ok(timesSlide.includes('typeface="Times New Roman"') && !timesSlide.includes('typeface="Arial"'), "font=times must emit Times New Roman for latin text");
 assert.equal(timesOut.fonts.latin, "Times New Roman");
 fs.rmSync(tmpPptx, { force: true }); fs.rmSync(tmpTimes, { force: true });
+
+// 13. base primitives and attributes added for hand-drawn replication
+const primDsl = `canvas w=320 h=200 bg=#ffffff font=times
+line id=ln x1=10 y1=20 x2=90 y2=20 stroke=#1f2937 sw=2 dash="6,3" dashoffset=2 arrow=end arrow_size=10
+path id=pa d="M 10 40 L 90 40" stroke=#dc2626 sw=2 arrow=end arrow_size=8
+rect id=rc x=10 y=60 w=80 h=30 rx=0 fill=#ffffff stroke=#1f2937 sw=1 dash="5,3" dashoffset=1.5
+ellipse id=el cx=150 cy=80 rx=20 ry=12 fill=#93c5fd solid=1 opacity=0.8 stroke=#1f2937 sw=1
+text id=tx x=10 y=120 size=14 font=sans letter_spacing=1.5 text="Tracking"
+text id=ty x=10 y=150 size=14 font=sans text="Sans override"
+brace id=br x=120 y=140 w=80 h=16 dir=up stroke=#1f2937 sw=1.5
+icon id=ic kind=tools x=240 y=20 size=24 color=#1f2937 accent=#dc2626
+icon id=ic2 kind=search x=270 y=20 size=24 color=#1f2937
+icon id=ic3 kind=pin x=240 y=60 size=24 color=#1f2937
+def badge x=0 y=0 w=20 h=10 fill=#fde68a
+  rect id=box x=\${x} y=\${y} w=\${w} h=\${h} rx=0 fill=\${fill} stroke=none
+end
+use badge id=b1 x=200 y=150`;
+const primRes = Semagram.compile(primDsl, Semagram.themes.original);
+assert.equal(primRes.errors.length, 0, `primitive compile errors: ${primRes.errors.join("; ")}`);
+const psvg = primRes.svg;
+assert.ok(/<line x1="10" y1="20" x2="90" y2="20" stroke="#1f2937" stroke-width="2" stroke-dasharray="6,3" stroke-dashoffset="2" marker-end="url\(#arr_1f2937_10\)"/.test(psvg), "line primitive must emit a native <line> with dash offset and sized arrowhead");
+assert.ok(psvg.includes('markerWidth="10"') && psvg.includes('markerWidth="8"'), "arrow_size must size the marker independently of stroke width");
+assert.ok(/<rect x="10" y="60" width="80" height="30" rx="0"[^>]*stroke-dashoffset="1.5"/.test(psvg), "rect must carry dashoffset");
+assert.ok(/<ellipse cx="150" cy="80" rx="20" ry="12" fill="#93c5fd" fill-opacity="0.8"/.test(psvg), "ellipse solid=1 must render a solid fill instead of a radial gradient");
+assert.ok(/letter-spacing="1.5"/.test(psvg), "text letter_spacing must reach the SVG");
+assert.ok(/font-family="Arial[^"]*"[^>]*>Sans override/.test(psvg), "per-element font=sans must override a canvas font=times");
+assert.ok(psvg.includes('M 120 140 Q 120 129.6 140 129.6 Q 160 129.6 160 124'), "brace dir=up must draw a horizontal brace");
+assert.ok(psvg.includes('id="node_ic"') && psvg.includes('stroke="#dc2626"'), "icon accent must colour the secondary stroke");
+assert.ok(psvg.includes('id="node_ic2"') && psvg.includes('id="node_ic3"'), "search and pin icons must render");
+assert.ok(psvg.includes('id="node_b1_box"'), "def/use with an explicit end terminator must expand");
+const primPptx = Semagram.exportNativePptx(primDsl, Semagram.themes.original);
+assert.ok(primPptx && primPptx.shapeCount > 0, "new primitives must export to native PPTX shapes");
 
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
