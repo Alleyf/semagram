@@ -24,8 +24,6 @@ Coordinates are CSS pixels in the local parent frame. x/y are translations. IDs 
 | `rect` | `x,y,width,height,radius` |
 | `ellipse` | `x,y,width,height` (bounding rectangle) |
 | `line` | `x,y,x2,y2`, from local origin to endpoint |
-| `arrow` | `x,y,x2,y2`, line plus arrowhead centred on the line direction; style `headWidth` (default 15), `headLength` (default 14), `fill` for the head |
-| `op` | `x,y,width,height,sym`, operator badge: circle/ellipse with a geometric inner symbol — `plus` (`+`, `⊕`), `mul` (`×`, `⊗`), `dot` (`·`, `⊙`) or a text glyph; arms stop at the circle's inner edge (`strokeWidth`), `symbolWidth` overrides the arm thickness. A `sym` starting with `\` is a MathText expression (e.g. `\sigma`) prepared into an `outline` by `scripts/prepare_math.py`; text and formula symbols are auto-centred on the badge and fitted to `symbolScale` (default 0.55) of the inner diameter |
 | `polygon`, `polyline` | `x,y,points:[[x,y],...]`, local coordinates |
 | `path` | `x,y,d` (SVG path commands; currently character-level validation, not complete SVG grammar) |
 | `text` | `x,y,text`, baseline origin; `\n` line breaks; style font properties |
@@ -53,11 +51,7 @@ Layout direction `row|column|grid|stack`; grid accepts integer `columns`; stack 
 {"id":"e1","from":{"node":"panel.a","port":"right"},"to":{"node":"panel.b","port":"left"},"style":{"stroke":"#475569","strokeWidth":1.5},"clearance":8,"arrow":true}
 ```
 
-Built-in ports: `left|right|top|bottom|center`. Custom ports on a node: `"ports":{"output":[1,0.3]}` with normalized fractions of declared size. Automatic edges use an orthogonal visibility grid with Dijkstra length/bend cost, obstacles and endpoint stubs. Obstacles are marked explicitly. Failure is a structured diagnostic, never silent straight-line fallback. `route:"straight"` or `points:[[x,y],...]` explicitly bypass automatic routing; use for intentionally fixed reference geometry. Arrow may be `false`, `true`, or `"both"`; optional `style.dash`. Edge geometry is rendered over scene nodes.
-
-- **Bus routing**: `route:"bus"` with a shared `bus:"<id>"` routes every edge in the group onto one trunk line between the two sides (vertical for left/right ports, horizontal for top/bottom ports), with a branch from each endpoint. If the trunk or any branch would cross an obstacle, or the ports do not share an orientation, the group falls back to independent orthogonal routing. A bus edge without a valid `bus` id is a `ROUTE` diagnostic.
-- **Edge labels**: the label sits at the midpoint of the longest segment by default. When that spot would cover text, another label or a solid shape, it slides along its own route to the first clear position, and it never sits on a shared bus trunk. `labelPosition` (0–1) pins the label at that fraction of the route length instead.
-- No global edge crossing minimization, rotated obstacles or curves yet. For precise reference curves use local `path` plus polygon arrowheads (as demonstrated by zrLLM reference reconstruction); these are editable primitives but not live-linked connectors.
+Built-in ports: `left|right|top|bottom|center`. Custom ports on a node: `"ports":{"output":[1,0.3]}` with normalized fractions of declared size. Automatic edges use an orthogonal visibility grid with Dijkstra length/bend cost, obstacles and endpoint stubs. Obstacles are marked explicitly. Failure is a structured diagnostic, never silent straight-line fallback. `route:"straight"` or `points:[[x,y],...]` explicitly bypass automatic routing; use for intentionally fixed reference geometry. Arrow may be `false`, `true`, or `"both"`; labels use longest segment midpoint; optional `style.dash`. Edge geometry is rendered over scene nodes. No global edge crossing minimization, rotated obstacles, curves, or automatic edge-label collision solving yet. For precise reference curves use local `path` plus polygon arrowheads (as demonstrated by zrLLM reference reconstruction); these are editable primitives but not live-linked connectors.
 
 ## Quality / resources
 

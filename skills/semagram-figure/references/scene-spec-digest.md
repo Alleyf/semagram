@@ -58,8 +58,6 @@
 
 - 端口：`left|right|top|bottom|center`；自定义 `ports:{"out":[1,0.3]}`（归一化）。
 - 自动路由基于正交可见性网格 + Dijkstra；需要固定几何时用 `route:"straight"` 或 `points:[[x,y],...]`。
-- 总线式布线：`route:"bus"` + 同组共享的 `bus:"<id>"`，组内连线共用一条主干（左右端口走竖干、上下端口走横干），各自只画分支；主干或分支被障碍挡住、或端口朝向不一致时自动退回独立正交路由。
-- 边标签默认落在最长段中点；压到文字、别的标签或实心形状时沿自身路径滑到第一个空位，且不会落在共享主干上。`labelPosition`（0–1）按路径长度比例固定标签位置。
 - `arrow`: `false | true | "both"`。
 
 ## 文本、字体与公式
@@ -76,19 +74,6 @@ node bin/scene.mjs input.scene.json -o out.svg --vector-only --check
 - 编译器返回 `{svg, diagnostics, counts}`；诊断项 `{severity, code, id, message}`。
 - `--check` 把 warning 也视为失败。
 - 限制：画布 ≤20000px、展开节点 ≤10000、深度 ≤32、边 ≤5000。
-
-## 设计计划（Design plan）
-
-```json
-{"version":1,"title":"…","modules":[{"id":"enc","label":"Encoder","role":"method","detail":"…","panel":"Front end","cluster":"Sensing"}],
- "flows":[{"from":"query","to":"enc","kind":"data","weight":"main"}]}
-```
-
-- `role`：`input | method | output | loss | data`；数据流必须无环（训练/反馈边用 `kind:"training" | "feedback"` 显式标注），且至少一个 input 与一个 output，output 必须从 input 可达。
-- 列宽按层内最长标签/说明在 140–200px 间取值（4px 网格，受 10000px 画布预算约束），模块高度随换行变化；`bin/design.mjs plan.json -o scene.json` 生成可编辑 Scene。
-- 主/支路：最长输入→输出链自动为主路（流描边 2 / 分支 1.25，模块描边 1.5 / 1）；`flow.weight` 可给 `"main"` / `"branch"` 或 0.5–4 的数值。
-- `panel` / `cluster`：生成两层嵌套背景容器（标题 + 圆角框，画在模块之前）；成员在版面上必须连续，cluster 只能属于一个 panel 且落在其 panel 内，标题放不下或容器重叠直接报错。
-- 同一对层之间 ≥3 条前向流自动走总线（`route:"bus"`）。
 
 ## 工作台
 

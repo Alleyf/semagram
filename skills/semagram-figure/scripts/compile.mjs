@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
-import { findRoot, run, which, chromePath, parseArgs, readPngSize, ensureDir } from "./_lib.mjs";
+import { findRoot, run, chromePath, parseArgs, readPngSize, ensureDir } from "./_lib.mjs";
 
 // Inline local raster/vector assets (asset/photo atoms) as base64 data URIs so the
 // exported SVG/PPTX is self-contained (same behaviour as bin/semagram.mjs CLI).
@@ -108,31 +108,12 @@ export async function compileFigure(opts) {
     // density. It matters when a replica is compared with a high-resolution original, whose glyph
     // edges a 1x render can only approximate once upscaled.
     const scale = Math.max(1, Number(opts.scale || 1));
-    // Supersample: render at a higher device pixel ratio and downsample to the target size.
-    // Glyph and line edges land on subpixel positions, so a 1x raster can only approximate their
-    // coverage; the supersampled frame is the same vector content with better edge coverage.
-    // --supersample 1 disables it; the default is 2.
-    const ss = opts.supersample === undefined ? 2 : Math.max(1, Math.min(4, Math.round(Number(opts.supersample) || 1)));
-    const renderScale = scale * ss;
-    const rawPng = ss > 1 ? path.join(path.dirname(outPng), `.${path.basename(outPng)}.${process.pid}.ss.png`) : outPng;
     const r = run(chrome, [
       "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-      `--force-device-scale-factor=${renderScale}`, `--window-size=${w},${h}`,
-      `--screenshot=${rawPng}`, pathToFileURL(outSvg).href,
+      `--force-device-scale-factor=${scale}`, `--window-size=${w},${h}`,
+      `--screenshot=${outPng}`, pathToFileURL(outSvg).href,
     ]);
-    if (r.status !== 0 || !fs.existsSync(rawPng)) { report.errors.push("Chrome render failed: " + String(r.stderr || "").slice(0, 300)); report.ok = false; return report; }
-    if (ss > 1) {
-      const ffmpeg = which("ffmpeg");
-      const tw = Math.round(w * scale), th = Math.round(h * scale);
-      let down = false;
-      if (ffmpeg) {
-        const d = run(ffmpeg, ["-y", "-v", "error", "-i", rawPng, "-vf", `scale=${tw}:${th}:flags=bilinear`, "-frames:v", "1", outPng]);
-        down = d.status === 0 && fs.existsSync(outPng);
-      }
-      if (down) fs.rmSync(rawPng, { force: true });
-      else fs.renameSync(rawPng, outPng);
-      report.supersample = down ? ss : 1;
-    }
+    if (r.status !== 0 || !fs.existsSync(outPng)) { report.errors.push("Chrome render failed: " + String(r.stderr || "").slice(0, 300)); report.ok = false; return report; }
     report.pngSize = readPngSize(outPng);
   }
   if (report.lint.length && opts.check) { report.ok = false; report.errors.push("lint --check failed: " + report.lint.join("; ")); }

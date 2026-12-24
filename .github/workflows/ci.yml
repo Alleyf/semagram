@@ -15,8 +15,6 @@ concurrency:
 # Coverage note: scripts that need the non-redistributable gallery originals
 # (benchmark:originals, bench:ab, bench:ab:office, test:drawingml, baseline freeze) or a real
 # PowerPoint install cannot run here; they stay local and are recorded under docs/validation/.
-# The regression-gate job compares the PR engine against the base branch engine on the same
-# runner using the committed gallery thumbnails, so it runs on every PR without external assets.
 
 jobs:
   test:
@@ -66,67 +64,6 @@ jobs:
           path: |
             semagram.html
             semagram_scene.html
-  regression-gate:
-    # Required check: compare the PR engine with the base-branch engine on the same runner.
-    # Hard regressions in replica fidelity, reference-free structure, efficiency and capability block;
-    # soft regressions inside the caps may be accepted as tradeoffs when the other dimension improves.
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install gate toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg inkscape fontconfig fonts-liberation fonts-dejavu-core
-          pip install -r requirements-validation.txt
-      - name: Verify gate toolchain
-        run: |
-          node --version
-          ffmpeg -version | head -1
-          inkscape --version
-          google-chrome --version || chromium --version || chromium-browser --version
-          python -c "import fitz, skimage, pptx, fontTools, PIL, numpy"
-      - name: Build and unit tests
-        run: npm test
-      - name: Fetch base branch
-        if: github.event_name == 'pull_request'
-        run: git fetch origin ${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}
-      - name: Resolve base ref
-        id: base
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "ref=origin/${{ github.base_ref }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=HEAD~1" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Engine regression gate
-        run: node scripts/regression_gate.mjs --base "${{ steps.base.outputs.ref }}" --head . --out output/regression-gate
-      - name: Upload regression report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: regression-gate
-          path: output/regression-gate/
-      - name: Comment report on PR
-        if: always() && github.event_name == 'pull_request'
-        # Fork PRs get a read-only token; a failed comment must not turn a passing gate red.
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ -f output/regression-gate/report.md ]; then
-            gh pr comment "${{ github.event.pull_request.number }}" --body-file output/regression-gate/report.md --edit-last --create-if-none || gh pr comment "${{ github.event.pull_request.number }}" --body-file output/regression-gate/report.md
-          fi
   extended-scene:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

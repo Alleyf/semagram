@@ -46,10 +46,6 @@ const METRIC_SUBSTITUTES = new Map(Object.entries({
 function fontStack(raw) {
   const name = String(raw ?? '').trim();
   if (!name) return 'Arial, SimSun, 宋体, sans-serif';
-  // PDF-derived decks carry synthetic face names ("Type3 (1090 0 R)", "font000000002c266634") that no
-  // browser resolves. Left alone they fall through to the platform default, which is a different
-  // width on Linux and Windows; pin them to one deterministic sans chain instead.
-  if (/^Type\s*[03]\b/i.test(name) || /^font[0-9a-f]{8,}$/i.test(name)) return 'Arial, Liberation Sans, sans-serif';
   const key = name.replace(/\s+/g, '').toLowerCase();
   const aliased = FAMILY_ALIASES.get(key);
   // An explicit alias is already a family the substitute table knows ("Calisto" -> "Calisto MT"),
@@ -98,24 +94,6 @@ function pathData(d){
  while(i<ts.length){if(/^[A-Za-z]$/.test(ts[i])){cmd=ts[i++].toUpperCase();if(cmd==='Z'){cmd=null;continue;}}if(!cmd)throw Error('Missing SVG path command');const k=arity[cmd];if(i+k>ts.length||ts.slice(i,i+k).some(t=>!Number.isFinite(Number(t))||Math.abs(Number(t))>1e8))throw Error('Invalid SVG path parameters');if(cmd==='A'&&(!['0','1'].includes(ts[i+3])||!['0','1'].includes(ts[i+4])||Number(ts[i])<0||Number(ts[i+1])<0))throw Error('Invalid SVG arc');i+=k;if(cmd==='M')cmd='L';}
  return d;
 }
-// Ink bounds of an absolute M/L/Q/C/Z outline path, sampled along curves. Used to centre and fit
-// formula glyphs inside operator badges without trusting font metrics.
-function outlineBounds(d){
- const ts=d.match(/[MLQCZ]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g)||[];
- let i=0,cmd=null,x=0,y=0,sx=0,sy=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
- const add=(px,py)=>{if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py;};
- while(i<ts.length){
-  if(/^[A-Za-z]$/.test(ts[i])){cmd=ts[i++];if(cmd==='Z'){x=sx;y=sy;continue;}}
-  const n=Number(ts[i]);
-  if(cmd==='M'){x=n;y=Number(ts[i+1]);sx=x;sy=y;add(x,y);i+=2;cmd='L';}
-  else if(cmd==='L'){x=n;y=Number(ts[i+1]);add(x,y);i+=2;}
-  else if(cmd==='Q'){const c1x=n,c1y=Number(ts[i+1]),ex=Number(ts[i+2]),ey=Number(ts[i+3]);for(let t=1;t<=8;t++){const u=t/8,v=1-u;add(v*v*x+2*v*u*c1x+u*u*ex,v*v*y+2*v*u*c1y+u*u*ey);}x=ex;y=ey;i+=4;}
-  else if(cmd==='C'){const c1x=n,c1y=Number(ts[i+1]),c2x=Number(ts[i+2]),c2y=Number(ts[i+3]),ex=Number(ts[i+4]),ey=Number(ts[i+5]);for(let t=1;t<=8;t++){const u=t/8,v=1-u;add(v*v*v*x+3*v*v*u*c1x+3*v*u*u*c2x+u*u*u*ex,v*v*v*y+3*v*v*u*c1y+3*v*u*u*c2y+u*u*u*ey);}x=ex;y=ey;i+=6;}
-  else throw Error('Unsupported outline path command');
- }
- if(!(maxX>=minX))throw Error('Empty outline path');
- return {x:minX,y:minY,w:maxX-minX,h:maxY-minY};
-}
 // Declarative sibling constraints. All anchors are local to the current container;
 // relative placement is independent of document order. No eval or string substitution.
 function resolvePositions(children){
@@ -147,7 +125,7 @@ function instantiate(component,params={}){
   if(Array.isArray(v))return v.map(x=>walk(x,depth+1));return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,depth+1)]));}return v;};
  return walk(component.children||[]);
 }
-const types=new Set(['group','rect','ellipse','line','arrow','path','polygon','polyline','text','instance','image','math','op']);
+const types=new Set(['group','rect','ellipse','line','path','polygon','polyline','text','instance','image','math']);
 const idOK=id=>typeof id==='string'&&id.length<=160&&/^[A-Za-z_][\w.-]*$/.test(id);
 const pt=(x,y)=>({x,y});
 const inside=(p,b)=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
@@ -171,17 +149,6 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
  // A layering audit needs what the renderer actually drew — layout-resolved, component-expanded, in
  // canvas coordinates — not a second interpretation of the raw JSON tree.
  const drawnAtoms=audit?[]:null;const drawnEdges=audit?[]:null;
- // Label placement and bus routing read the boxes the renderer actually laid out. A coarse grid
- // keeps the search local so a scene with thousands of edges stays near-linear.
- const textWidth=(text,size)=>Array.from(String(text)).reduce((s,c)=>s+size*(/[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff01-\uff60]/u.test(c)?1:/[A-Z]/.test(c)?.68:/[a-z0-9]/.test(c)?.52:.6),0);
- const boxHit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
- const segHitBox=(a,b,box)=>Math.min(a.x,b.x)<box[2]&&Math.max(a.x,b.x)>box[0]&&Math.min(a.y,b.y)<box[3]&&Math.max(a.y,b.y)>box[1];
- const stub=(p,d,box,pad)=>pt(d[0]<0?box.x-pad:d[0]>0?box.x+box.w+pad:p.x,d[1]<0?box.y-pad:d[1]>0?box.y+box.h+pad:p.y);
- const inflate=(v,pad)=>({x:v.x-pad,y:v.y-pad,w:v.w+2*pad,h:v.h+2*pad});
- const CELL=64,cellGrid=new Map(),bigBoxes=[];
- const cellsOf=box=>{const x0=Math.floor(box[0]/CELL),x1=Math.floor(box[2]/CELL),y0=Math.floor(box[1]/CELL),y1=Math.floor(box[3]/CELL);return (x1-x0+1)*(y1-y0+1)<=64?{x0,x1,y0,y1}:null;};
- const indexBox=(box,kind,seg)=>{const c=cellsOf(box),entry={box,kind,seg};if(!c){bigBoxes.push(entry);return;}for(let x=c.x0;x<=c.x1;x++)for(let y=c.y0;y<=c.y1;y++){const k=x+','+y;let a=cellGrid.get(k);if(!a)cellGrid.set(k,a=[]);a.push(entry);}};
- const nearby=box=>{const out=[],seen=new Set(),c=cellsOf(box),add=a=>{for(const e of a)if(!seen.has(e)){seen.add(e);out.push(e);}};if(c)for(let x=c.x0;x<=c.x1;x++)for(let y=c.y0;y<=c.y1;y++){const a=cellGrid.get(x+','+y);if(a)add(a);}add(bigBoxes);return out;};
  function claim(id){if(!idOK(id)||ids.has(id)||id.startsWith('edge_arrow_')||id.startsWith('scene_internal_'))throw Error('Duplicate ID or invalid/reserved ID: '+id);ids.add(id);}
  const report=(severity,code,id,message)=>diagnostics.push({severity,code,id,message});
  function render(n,parentMatrix=identity,prefix='',stack=[],parentStyle={},parentAlpha=1){
@@ -191,7 +158,6 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
   if(w>1e6||h>1e6)throw Error('Node dimension limit exceeded');
   const transform=affine(n.transform),matrix=multiply(parentMatrix,multiply([1,0,0,1,x,y],transform));if(matrix.some(v=>!Number.isFinite(v)||Math.abs(v)>1e9))throw Error('World transform limit exceeded');
   const b={...worldBox(matrix,0,0,w,h),matrix,localW:w,localH:h,obstacle:n.obstacle===true,ports:n.ports||{}};if(id)nodes.set(id,b);
-  if(n.width!==undefined&&n.height!==undefined&&['rect','ellipse','image','polygon','op'].includes(n.type))indexBox([b.x,b.y,b.x+b.w,b.y+b.h],'solid');
   if(n.width!==undefined&&n.height!==undefined&&(b.x<0||b.y<0||b.x+b.w>W||b.y+b.h>H))report('warning','BOUNDS',id,'Declared bounds exceed canvas');
   const cap=style.lineCap??'round',join=style.lineJoin??'round';if(!['round','butt','square'].includes(cap)||!['round','miter','bevel'].includes(join))throw Error('Invalid stroke cap/join');
   const s=` fill="${esc(paint(style.fill??'none'))}" stroke="${esc(paint(style.stroke??'none'))}" stroke-width="${bounded(style.strokeWidth,1,0,1000)}" opacity="${bounded(style.opacity,1,0,1)}" fill-opacity="${bounded(style.fillOpacity,1,0,1)}" stroke-opacity="${bounded(style.strokeOpacity,1,0,1)}" stroke-linejoin="${join}" stroke-linecap="${cap}" stroke-miterlimit="${bounded(style.miterLimit,4,1,1000)}" stroke-dashoffset="${finite(style.dashOffset)}"${style.dash?` stroke-dasharray="${esc(style.dash.map(v=>positive(v)).join(' '))}"`:''}`;
@@ -227,19 +193,17 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
    for(const c of placed)body+=render(c,matrix,id?id+'.':prefix,[...stack,name??'group'],childStyle,parentAlpha*bounded(style.opacity,1,0,1));
   }else if(n.type==='rect')body=`<rect width="${w}" height="${h}" rx="${bounded(n.radius,0,0,20000)}"${s}/>`;
   else if(n.type==='ellipse')body=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2}" ry="${h/2}"${s}/>`;
-  else if(n.type==='op'){const sw=bounded(style.strokeWidth,1,0,1000),sym=String(n.sym??n.symbol??'plus').trim();const rx=w/2,ry=h/2,cx=rx,cy=ry,inner=Math.max(0,Math.min(rx,ry)-sw/2);const col=paint(style.color??style.stroke??'#052434'),symSw=positive(style.symbolWidth,sw||1);const kind=/^(plus|\+|⊕)$/.test(sym)?'plus':/^(mul|times|cross|×|⊗)$/.test(sym)?'mul':/^(dot|cdot|·|⊙)$/.test(sym)?'dot':null;let mark='';if(kind==='plus'){const a=inner;mark=`<path d="M${fmt(cx-a)} ${fmt(cy)}H${fmt(cx+a)}M${fmt(cx)} ${fmt(cy-a)}V${fmt(cy+a)}" fill="none" stroke="${esc(col)}" stroke-width="${symSw}" stroke-linecap="butt"/>`;}else if(kind==='mul'){const a=inner/Math.SQRT2;mark=`<path d="M${fmt(cx-a)} ${fmt(cy-a)}L${fmt(cx+a)} ${fmt(cy+a)}M${fmt(cx+a)} ${fmt(cy-a)}L${fmt(cx-a)} ${fmt(cy+a)}" fill="none" stroke="${esc(col)}" stroke-width="${symSw}" stroke-linecap="butt"/>`;}else if(kind==='dot'){mark=`<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(inner*0.42)}" fill="${esc(col)}"/>`;}else{const scale=bounded(style.symbolScale,0.55,0.05,1),target=2*inner*scale;if(sym.startsWith('\\')){const o=n.outline;if(!o||o.expression!==sym)throw Error('Missing or stale operator symbol outline: run scripts/prepare_math.py');const b=outlineBounds(pathData(o.d)),k=target/Math.max(b.w,b.h,1e-6);mark=`<path d="${esc(o.d)}" fill="${esc(col)}" transform="translate(${fmt(cx-k*(b.x+b.w/2))} ${fmt(cy-k*(b.y+b.h/2))}) scale(${fmt(k)})"/>`;}else{const tall=/[A-Z0-9()[\]{}+\-=×÷±ΣΔΩΦΠΛΘΞΨ√∫]/.test(sym),glyphH=tall?0.72:0.48;let fs=positive(style.fontSize,target/glyphH);if(sym.length>1){const tw=textWidth(sym,fs);if(tw>target)fs*=target/tw;}const inkH=fs*glyphH;mark=`<text x="${fmt(cx)}" y="${fmt(cy+inkH/2)}" text-anchor="middle" font-family="${esc(fontStack(style.fontFamily))}" font-size="${fmt(fs)}" font-weight="${esc(style.fontWeight||'normal')}" fill="${esc(col)}">${esc(sym)}</text>`;}}body=`<ellipse cx="${fmt(cx)}" cy="${fmt(cy)}" rx="${fmt(rx)}" ry="${fmt(ry)}"${s}/>${mark}`;}
   else if(n.type==='line')body=`<line x1="0" y1="0" x2="${finite(n.x2)}" y2="${finite(n.y2)}"${s}/>`;
-  else if(n.type==='arrow'){const x2=finite(n.x2),y2=finite(n.y2),len=Math.hypot(x2,y2),hw=positive(style.headWidth,15),hl=Math.min(len,positive(style.headLength,14));const ux=len?x2/len:1,uy=len?y2/len:0,bx=x2-ux*hl,by=y2-uy*hl,px=-uy*hw/2,py=ux*hw/2;const headFill=paint(style.fill??style.stroke??'#000000');body=`<line x1="0" y1="0" x2="${fmt(bx+ux*0.5)}" y2="${fmt(by+uy*0.5)}"${s}/><polygon points="${fmt(x2)},${fmt(y2)} ${fmt(bx+px)},${fmt(by+py)} ${fmt(bx-px)},${fmt(by-py)}" fill="${esc(headFill)}" stroke="none"/>`;}
   else if(n.type==='path'){let d;if(Array.isArray(n.d)){if(!n.d.length||n.d.length>8||n.d.some(p=>typeof p!=='string'||!p.startsWith('M')))throw Error('Invalid compound path');d=n.d.map(p=>pathData(p)).join(' ');}else d=pathData(n.d);body=`<path d="${esc(d)}"${s} fill-rule="${n.fillRule==='evenodd'?'evenodd':'nonzero'}"/>`;}
   else if(n.type==='polygon'||n.type==='polyline'){if(!Array.isArray(n.points)||n.points.length<(n.type==='polygon'?3:2)||n.points.length>LIMITS.points||n.points.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid points');body=`<${n.type} points="${n.points.map(p=>`${finite(p[0])},${finite(p[1])}`).join(' ')}"${s}/>`;}
   else if(n.type==='text'){const size=positive(style.fontSize,14),align=style.align||'start',leading=positive(style.lineHeight,size*1.25);if(!['start','middle','end'].includes(align))throw Error('Invalid text alignment');const value=String(n.text??''),lines=value.split('\n');let tspans;if(n.runs!==undefined){
    if(!Array.isArray(n.runs)||n.glyphPositions||n.runs.length>2000||n.runs.map(r=>r.text).join('')!==value)throw Error('Invalid or stale text runs');
    tspans=n.runs.map(r=>{if(typeof r.text!=='string')throw Error('Invalid run');const pos=r.x===undefined?'':` x="${finite(r.x)}" y="${finite(r.y)}"`;const ink=r.fill===undefined?'':` fill="${esc(paint(r.fill))}"`;return `<tspan${pos}${ink}${r.italic?' font-style="italic"':''}>${esc(r.text)}</tspan>`;}).join('');
-  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');const tw=Math.max(1,...lines.map(l=>textWidth(l,size))),left=align==='middle'?-tw/2:align==='end'?-tw:0;{const tb=worldBox(matrix,left,-size,tw,size+(lines.length-1)*leading+size*0.25);indexBox([tb.x,tb.y,tb.x+tb.w,tb.y+tb.h],'text');}body=`<text font-family="${esc(fontStack(style.fontFamily))}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
-  else if(n.type==='math'){const o=n.outline,size=positive(n.fontSize,16);if(!o||o.expression!==n.expression||o.fontSize!==size)throw Error('Missing or stale formula outline: run scripts/prepare_math.py');if(typeof n.expression!=='string'||n.expression.length>512)throw Error('Invalid formula expression');const align=style.align||'start';if(!['start','middle','end'].includes(align))throw Error('Invalid formula alignment');const advance=positive(o.advance),ascent=bounded(o.ascent,0,0,10000),descent=bounded(o.descent,0,0,10000);const dx=align==='middle'?-advance/2:align==='end'?-advance:0;body=`<g role="img" aria-label="${esc(n.expression)}" data-math="1" data-size="${size}" data-align="${align}" transform="translate(${dx} 0)"><title>${esc(n.expression)}</title><path d="${esc(pathData(o.d))}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}"/></g>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');const mb=worldBox(matrix,dx,-ascent,advance,ascent+descent);indexBox([mb.x,mb.y,mb.x+mb.w,mb.y+mb.h],'text');if(mb.x<0||mb.y<0||mb.x+mb.w>W||mb.y+mb.h>H)report('warning','MATH_BOUNDS',id,'Formula exceeds canvas');}
+  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(fontStack(style.fontFamily))}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
+  else if(n.type==='math'){const o=n.outline,size=positive(n.fontSize,16);if(!o||o.expression!==n.expression||o.fontSize!==size)throw Error('Missing or stale formula outline: run scripts/prepare_math.py');if(typeof n.expression!=='string'||n.expression.length>512)throw Error('Invalid formula expression');const align=style.align||'start';if(!['start','middle','end'].includes(align))throw Error('Invalid formula alignment');const advance=positive(o.advance),ascent=bounded(o.ascent,0,0,10000),descent=bounded(o.descent,0,0,10000);const dx=align==='middle'?-advance/2:align==='end'?-advance:0;body=`<g role="img" aria-label="${esc(n.expression)}" data-math="1" data-size="${size}" data-align="${align}" transform="translate(${dx} 0)"><title>${esc(n.expression)}</title><path d="${esc(pathData(o.d))}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}"/></g>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');const mb=worldBox(matrix,dx,-ascent,advance,ascent+descent);if(mb.x<0||mb.y<0||mb.x+mb.w>W||mb.y+mb.h>H)report('warning','MATH_BOUNDS',id,'Formula exceeds canvas');}
   else if(n.type==='image'){counts.images++;if(vectorOnly)throw Error('Image forbidden in vector-only mode');if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(n.href||''))throw Error('Only embedded raster images are allowed');const data=n.href.split(',')[1];if(data.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw Error('Malformed image base64');const sig=atob(data.slice(0,16));const valid=n.href.startsWith('data:image/png')?sig.startsWith('\x89PNG\r\n\x1a\n'):n.href.startsWith('data:image/jpeg')?sig.startsWith('\xff\xd8\xff'):sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP';if(!valid)throw Error('Image content does not match MIME type');body=`<image width="${w}" height="${h}" href="${esc(n.href)}" preserveAspectRatio="xMidYMid meet" opacity="${bounded(style.opacity,1,0,1)}"/>`;}
   if(drawnAtoms&&n.type!=='group'&&n.type!=='instance'){
-   drawnAtoms.push({id:id||null,type:n.type,matrix:[...matrix],w,h,text:n.text??null,src:n.href??null,group:prefix?prefix.replace(/\.$/,''):null,geometry:n.d!==undefined?{d:Array.isArray(n.d)?n.d.join(' '):n.d}:n.points!==undefined?{points:n.points}:(n.type==='line'||n.type==='arrow')?{x2:n.x2,y2:n.y2}:null,outline:n.outline??null,
+   drawnAtoms.push({id:id||null,type:n.type,matrix:[...matrix],w,h,text:n.text??null,src:n.href??null,group:prefix?prefix.replace(/\.$/,''):null,geometry:n.d!==undefined?{d:Array.isArray(n.d)?n.d.join(' '):n.d}:n.points!==undefined?{points:n.points}:n.type==='line'?{x2:n.x2,y2:n.y2}:null,outline:n.outline??null,
     style:{...style},alpha:parentAlpha*bounded(style.opacity,1,0,1)*bounded(style.fillOpacity,1,0,1)});
   }
   outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
@@ -294,61 +258,25 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
  for(const n of roots)fragments.push(render(n));
  const edges=[];
  function port(ref){const box=nodes.get(ref.node);if(!box)throw Error('Unknown endpoint '+ref.node);const defaults={left:[0,.5],right:[1,.5],top:[.5,0],bottom:[.5,1],center:[.5,.5]};const name=ref.port||'center', p=Object.hasOwn(box.ports,name)?box.ports[name]:Object.hasOwn(defaults,name)?defaults[name]:null;if(!Array.isArray(p)||p.length!==2)throw Error('Unknown or invalid port '+name);const px=bounded(p[0],0,0,1),py=bounded(p[1],0,0,1);const normal=px===0?[-1,0]:px===1?[1,0]:py===0?[0,-1]:py===1?[0,1]:[0,0];const m=box.matrix,det=m[0]*m[3]-m[1]*m[2];const nx=(m[3]*normal[0]-m[1]*normal[1])/det,ny=(-m[2]*normal[0]+m[0]*normal[1])/det;const direction=nx===0&&ny===0?[0,0]:Math.abs(nx)>=Math.abs(ny)?[Math.sign(nx),0]:[0,Math.sign(ny)];return {point:applyMatrix(m,px*box.localW,py*box.localH),direction,box};}
- // A bus is a shared trunk: every edge in the group leaves its port, runs to one common line
- // between the two sides, travels along it, and branches off to its own target. When the trunk or
- // a branch would cross an obstacle the group falls back to independent orthogonal routing.
- const busCache=new Map();
- function busTrunk(busId){
-  if(busCache.has(busId))return busCache.get(busId);
-  let trunk=null;
-  try{
-   const members=(scene.edges||[]).filter(x=>x.route==='bus'&&x.bus===busId&&!x.points);
-   const pad=Math.max(8,...members.map(m=>bounded(m.clearance,8,0,1000)));
-   const info=members.map(m=>{const f=port(m.from),t=port(m.to),a=f.point,b=t.point;return {m,f,t,a,b,as:stub(a,f.direction,f.box,pad),bs:stub(b,t.direction,t.box,pad)};});
-   const horiz=info.length>0&&info.every(x=>x.f.direction[0]!==0&&x.t.direction[0]!==0),vert=info.length>0&&info.every(x=>x.f.direction[1]!==0&&x.t.direction[1]!==0);
-   if(horiz||vert){
-    const axis=horiz?'x':'y',maxA=Math.max(...info.map(x=>x.as[axis])),minB=Math.min(...info.map(x=>x.bs[axis]));
-    if(maxA<minB){
-     const at=(maxA+minB)/2,ends=new Set();for(const x of info){ends.add(x.m.from.node);ends.add(x.m.to.node);}
-     const excluded=id=>[...ends].some(e=>e===id||e.startsWith(id+'.')||id.startsWith(e+'.'));
-     const obs=[...nodes].filter(([id,v])=>v.obstacle&&!excluded(id)).map(([,v])=>inflate(v,pad));
-     const ok=info.every(x=>{
-      const p1=axis==='x'?pt(x.as.x,at):pt(at,x.as.y),p2=axis==='x'?pt(x.bs.x,at):pt(at,x.bs.y);
-      return segmentClear(x.a,x.as,obs)&&segmentClear(x.bs,x.b,obs)&&segmentClear(x.as,p1,obs)&&segmentClear(p2,x.bs,obs)&&segmentClear(p1,p2,obs);
-     });
-     if(ok)trunk={axis,at};
-    }
-   }
-  }catch(err){trunk=null;}
-  busCache.set(busId,trunk);return trunk;
- }
  for(const e of scene.edges||[]){
   counts.edges++;if(e.id)claim(e.id);if(counts.edges>5000)throw Error('Edge limit exceeded');
   const from=port(e.from),to=port(e.to),a=from.point,b=to.point,color=paint(e.style?.stroke||'#475569'),sw=positive(e.style?.strokeWidth,1.5),pad=bounded(e.clearance,8,0,1000);
   const excluded=id=>id===e.from.node||id===e.to.node||e.from.node.startsWith(id+'.')||e.to.node.startsWith(id+'.');
-  const obs=[...nodes].filter(([id,v])=>v.obstacle&&!excluded(id)).map(([,v])=>inflate(v,pad));
-  let points,labelHint,shared=new Set();
+  const inflate=v=>({x:v.x-pad,y:v.y-pad,w:v.w+2*pad,h:v.h+2*pad});
+  const obs=[...nodes].filter(([id,v])=>v.obstacle&&!excluded(id)).map(([,v])=>inflate(v));
+  let points;
   try{
-   if(e.route!==undefined&&!['straight','orthogonal','bus'].includes(e.route))throw Error('Unknown edge routing mode');
-   if(e.labelPosition!==undefined){if(typeof e.labelPosition!=='number'||!Number.isFinite(e.labelPosition)||e.labelPosition<0||e.labelPosition>1)throw Error('Invalid label position');labelHint=e.labelPosition;}
+   if(e.route!==undefined&&!['straight','orthogonal'].includes(e.route))throw Error('Unknown edge routing mode');
    if(e.points){if(!Array.isArray(e.points)||e.points.length>LIMITS.points||e.points.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid edge points');points=[a,...e.points.map(p=>pt(finite(p[0]),finite(p[1]))),b];}
    else if(e.route==='straight')points=[a,b];
    else{
     // Exit/enter an explicit boundary port normally instead of following the node border.
-    const as=stub(a,from.direction,from.box,pad),bs=stub(b,to.direction,to.box,pad);
-    if(e.route==='bus'&&(typeof e.bus!=='string'||!/^[A-Za-z_][\w.-]{0,63}$/.test(e.bus)))throw Error('Bus edges require a bus id');
-    const trunk=e.route==='bus'?busTrunk(e.bus):null;
-    if(trunk){
-     const mid=trunk.axis==='x'?[pt(trunk.at,as.y),pt(trunk.at,bs.y)]:[pt(as.x,trunk.at),pt(bs.x,trunk.at)];
-     const raw=[a,as,mid[0],mid[1],bs,b];points=raw.filter((p,i)=>i===0||p.x!==raw[i-1].x||p.y!==raw[i-1].y);
-     for(let i=1;i<points.length;i++)if(trunk.axis==='x'?points[i-1].x===trunk.at&&points[i].x===trunk.at:points[i-1].y===trunk.at&&points[i].y===trunk.at)shared.add(i-1);
-    }else{
-     if(!segmentClear(a,as,obs)||!segmentClear(bs,b,obs))throw Error('Port stub crosses obstacle');
-     const all=[...obs];if(from.direction.some(Boolean))all.push(inflate(from.box,pad));if(to.direction.some(Boolean)&&from.box!==to.box)all.push(inflate(to.box,pad));
-     routeWork+=(2+2*all.length)**2*Math.max(1,all.length);if(routeWork>LIMITS.routeWork)throw Error('Cumulative routing complexity limit exceeded');
-     points=[a,...routeOrthogonal(as,bs,all,{bounds:{x:0,y:0,w:W,h:H}}),b];
-     points=points.filter((p,i)=>i===0||p.x!==points[i-1].x||p.y!==points[i-1].y);
-    }
+    const stub=(p,d,box)=>pt(d[0]<0?box.x-pad:d[0]>0?box.x+box.w+pad:p.x,d[1]<0?box.y-pad:d[1]>0?box.y+box.h+pad:p.y),as=stub(a,from.direction,from.box),bs=stub(b,to.direction,to.box);
+    if(!segmentClear(a,as,obs)||!segmentClear(bs,b,obs))throw Error('Port stub crosses obstacle');
+    const all=[...obs];if(from.direction.some(Boolean))all.push(inflate(from.box));if(to.direction.some(Boolean)&&from.box!==to.box)all.push(inflate(to.box));
+    routeWork+=(2+2*all.length)**2*Math.max(1,all.length);if(routeWork>LIMITS.routeWork)throw Error('Cumulative routing complexity limit exceeded');
+    points=[a,...routeOrthogonal(as,bs,all,{bounds:{x:0,y:0,w:W,h:H}}),b];
+    points=points.filter((p,i)=>i===0||p.x!==points[i-1].x||p.y!==points[i-1].y);
    }
   }catch(err){report('error','ROUTE',e.id,err.message);continue;}
   if(points.some(p=>p.x<0||p.x>W||p.y<0||p.y>H))report('warning','EDGE_BOUNDS',e.id,'Connector extends beyond canvas');
@@ -356,26 +284,7 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
   const marker=`edge_arrow_${counts.edges}`;
   defs.push(`<marker id="${marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${esc(color)}"/></marker>`);
   edges.push(`<polyline${e.id?` id="${esc(e.id)}"`:''} points="${points.map(p=>`${fmt(p.x)},${fmt(p.y)}`).join(' ')}" fill="none" stroke="${esc(color)}" stroke-width="${sw}" stroke-linejoin="round"${e.style?.dash?` stroke-dasharray="${e.style.dash.map(v=>positive(v)).join(' ')}"`:''}${e.arrow===false?'':` marker-end="url(#${marker})"`}${e.arrow==='both'?` marker-start="url(#${marker})"`:''}/>`);
-  let labelAt=null;
-  if(e.label){
-   // The midpoint of the longest segment stays the default; a label only slides along its own
-   // route when that spot would cover text, another label or a solid shape, and never onto a
-   // shared bus trunk.
-   const text=String(e.label),size=12,w=textWidth(text,size),segs=[];let total=0;
-   for(let i=1;i<points.length;i++){const len=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);if(len>0){segs.push({a:points[i-1],b:points[i],len,shared:shared.has(i-1)});total+=len;}}
-   const at=t=>{let d=t*total;for(let i=0;i<segs.length;i++){const s=segs[i];if(d<=s.len||i===segs.length-1){const f=s.len?Math.min(1,d/s.len):0;return {p:pt(s.a.x+(s.b.x-s.a.x)*f,s.a.y+(s.b.y-s.a.y)*f),shared:s.shared};}d-=s.len;}return {p:points[0],shared:false};};
-   const cands=[];
-   if(labelHint!==undefined)cands.push(at(labelHint));
-   else if(segs.length){let best=segs[0];for(const s of segs)if(s.len>best.len)best=s;cands.push({p:pt((best.a.x+best.b.x)/2,(best.a.y+best.b.y)/2),shared:best.shared});for(const t of [0.5,0.4,0.6,0.3,0.7,0.2,0.8,0.1,0.9])cands.push(at(t));}
-   else cands.push({p:points[0],shared:false});
-   const boxOf=p=>[p.x-w/2,p.y-6-size,p.x+w/2,p.y-6+size*0.25];
-   const score=c=>{const box=boxOf(c.p);let s=c.shared?1000:0;for(const e of nearby(box)){if(e.kind==='edge'){if(segHitBox(e.seg.a,e.seg.b,box))s+=5;}else if(boxHit(box,e.box))s+=e.kind==='solid'?20:100;}return s;};
-   let pick=cands[0],bestScore=score(pick);
-   for(const c of cands.slice(1)){const s=score(c);if(s<bestScore){bestScore=s;pick=c;}}
-   labelAt=pick.p;indexBox(boxOf(pick.p),'label');
-   edges.push(`<text x="${pick.p.x}" y="${pick.p.y-6}" text-anchor="middle" font-size="12" fill="${esc(color)}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${esc(text)}</text>`);
-  }
-  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];indexBox([Math.min(a.x,b.x),Math.min(a.y,b.y),Math.max(a.x,b.x),Math.max(a.y,b.y)],'edge',{a,b});}
+  let labelAt=null;if(e.label){let best=0,p=points[0];for(let i=1;i<points.length;i++){const len=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);if(len>best){best=len;p=pt((points[i].x+points[i-1].x)/2,(points[i].y+points[i-1].y)/2);}}labelAt=p;edges.push(`<text x="${p.x}" y="${p.y-6}" text-anchor="middle" font-size="12" fill="${esc(color)}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${esc(e.label)}</text>`);}
   if(drawnEdges)drawnEdges.push({id:e.id||null,points:points.map(p=>[p.x,p.y]),label:e.label?{text:String(e.label),x:labelAt.x,y:labelAt.y-6,size:12}:null,style:{stroke:color,strokeWidth:sw},arrow:e.arrow===undefined?true:e.arrow});
   outputChars+=edges.at(-1).length+points.length*40+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
  }

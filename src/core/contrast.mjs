@@ -42,37 +42,12 @@ export function blend(fg, bg) {
   const a = clamp01(fg.a ?? 1);
   return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a), a: 1 };
 }
-// Chroma tells a semantic hue from a neutral ink or paper. Slate text inks (#334155, #64748b)
-// and near-white paper tints (#eff6ff, #dbeafe) carry a slight blue cast but are neutrals: their
-// channel spread stays under ~19% of full scale, while a semantic accent is far more saturated.
+// Chroma tells a semantic hue from a neutral ink or paper.
 export function isChromatic(c) {
   const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b);
-  if (max - min < 48) return false;
+  if (max - min < 18) return false;
   const l = luminance(c);
   return l > 0.02 && l < 0.9;
-}
-export function chroma(c) { return Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b); }
-// Hue angle in degrees, or null for an achromatic colour.
-export function hueOf(c) {
-  const r = c.r / 255, g = c.g / 255, b = c.b / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-  if (!d) return null;
-  let h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return (h * 60 + 360) % 360;
-}
-// Named hue family: shades, tints and deep tones of one hue share a family, so a palette is
-// counted in hue families (色系) rather than in hex values.
-export function hueFamily(c) {
-  const h = hueOf(c);
-  if (h === null) return null;
-  if (h < 15 || h >= 345) return "red";
-  if (h < 45) return "orange";
-  if (h < 70) return "yellow";
-  if (h < 165) return "green";
-  if (h < 200) return "cyan";
-  if (h < 250) return "blue";
-  if (h < 290) return "purple";
-  return "magenta";
 }
 function rgbToLab(c) {
   const r = linear(c.r), g = linear(c.g), b = linear(c.b);

@@ -2,48 +2,6 @@
 
 本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
 
-## 2026-12-24 · 引擎回归门禁：指标退化即阻断 PR 合并
-
-引擎每次迭代后，复刻能力是否比上一版更好，此前只能靠零散的 A/B 快照与人工记忆。新增 `scripts/regression_gate.mjs`，在**同一台 runner** 上把 PR 引擎与 base 分支引擎做 A/B，覆盖复刻质量、无参考结构质量、效率与能力覆盖；硬阻断或未被补偿的退化即非零退出，配合分支保护阻止合并。
-
-- **同机 A/B**：用 `git worktree` 检出 base 分支并构建，base 与 head 两个引擎处理同一批候选图、示例与参考图。环境因素在两侧抵消，剩下的才是引擎改动。参考图优先用本地 `benchmark/originals/` 全分辨率原图，CI 默认用仓库内 `docs/gallery/*.webp` 缩略图；两侧始终用同一张参考图，参考图被改动直接阻断。
-- **复刻质量**：`meanAbs`、`inkIoU`、SSIM（7×7 均匀窗口）、MAE、前景 IoU、差异墨迹、最差分区、像素门禁通过数；逐例与聚合双重容差。候选图本身被修改时同时给出 engine-only 与 end-to-end 两组对比。
-- **无参考结构质量**：L1 几何报告（重叠 / 交叉 / 标签遮挡 / 对比度 / 建议项）、图层报告、画廊审计（错误 / 告警 / 混合渲染 / 字节数）、原生 PPTX（有效数 / 公式 / 位图 / 形状）、跨格式一致性（SSIM / MAE / PDF 位图 / 可提取文字）、编辑稳定性、冻结复刻基线。
-- **效率**：DSL + Scene 编译耗时、原生 PPTX 导出耗时（同进程交错测量取中位数）、SVG / PPTX 字节数、节点 / 边数、Lint 告警。
-- **能力覆盖**：复刻评测数、几何通过 / clean 数、图层通过数、审计 ok 数、PPTX 有效数与公式数、跨格式通过数、编辑稳定性与冻结基线状态；任一计数减少即阻断。
-- **允许的权衡**：区分硬阻断与可补偿的软退化。结构/能力/内容完整性、`gate` 通过丢失、缺失案例、编译/渲染失败、参考图变化与超出软上限的退化始终阻断；软上限内的质量退化可由编译/PPTX 导出提速 ≥20% 或 SVG/PPTX 体积缩小 ≥10% 补偿，效率软退化可由质量显著提升（`meanAbs` ≥0.5 或相对 3%、`inkIoU` ≥0.02、SSIM ≥0.01、`gate` 通过 +1）补偿。被接受的权衡写入报告 `Accepted tradeoffs` 与 PR 评论；`--no-tradeoffs` 可切回严格模式。
-- **CI 与分支保护**：`.github/workflows/ci.yml` 新增 `regression-gate` job，在每次 PR 与 push 到 `main` 时运行；上传报告 artifact、写入 job summary，并在 PR 上创建/更新一条带指标表的评论。`docs/REGRESSION_GATE.md` 给出把 `test` 与 `regression-gate` 设为 `main` 必需状态检查的 `gh api` 命令。
-- **冻结基线与守卫**：`npm run regression:freeze` 写入 `docs/validation/regression/baseline.json`；PR 修改基线时要求 `engineDigest` 与 PR 构建一致、环境指纹一致时不得变差、删除直接阻断。基线守卫复用同一套 tradeoff 规则。基线未改动时不会因「过期」阻断，A/B 门禁仍是权威。
-- **测试**：新增 `tests/regression_tests.mjs`（像素指标、复刻/效率/结构/能力比较、容差边界、tradeoff 接受/拒绝/硬阻断、CLI 冒烟）并接入 `npm test`。
-- **实测（本机 Windows，缩略图参考，base = head = `4600dd5`）**：复刻 44/44 例可测、44 例 SVG 逐字节一致，`meanAbs 8.8326`、`inkIoU 0.8288`、SSIM `0.8637`、门禁通过 43/44；编译 163.5 ms、PPTX 导出 834.8 ms、SVG 2,425,248 字节、PPTX 9,577,733 字节；几何 47/47 通过（10 clean）、图层 48/48、画廊审计 72 ok / 92 warning / 0 error / 12 hybrid、PPTX DSL 41/41 有效（187 公式）、Scene 4/7 有效（31 公式）、跨格式 2/2、编辑稳定性通过、冻结基线通过；全量门禁约 1 分 50 秒。故意把 Scene 字号缩到 0.9× 后，A01/HD05 两例即触发 15 条阻断（`meanAbs`、`inkIoU`、SSIM、MAE、前景 IoU、差异墨迹、最差分区与聚合项），验证门禁能抓住真实退化。tradeoff 验证：构造基线 `meanAbs` 比当前好 0.35、编译/PPTX 耗时慢约 47% 的场景，门禁 PASS 并列出 45 条 accepted tradeoffs；`--no-tradeoffs` 下同一场景 FAIL（45 条阻断）；把 `meanAbs` 差距扩大到 0.7（超出软上限）后，即使提速约 47% 仍 FAIL（45 条硬阻断、0 tradeoff）。
-
-## 2026-12-24 · 构图与路由：动态列宽、主/支路权重、panel/cluster 分组、边标签避障与总线布线
-
-路线图 P1-2 的剩余能力。逐图调坐标不能泛化，所以把「模块怎么排、线怎么走、标签放哪」做成编译器行为：
-
-- **`design.mjs` 动态尺寸**：列宽按该层最长标签/说明在 140–200px 间取值（4px 网格，并受 10000px 画布预算约束），模块高度随换行变化；短标签不再浪费宽度，长标签不再挤成多行。
-- **主/支路权重**：按数据流求最长输入→输出链作为主路，主路流描边 2、分支 1.25，主路模块描边 1.5、其余 1；`flow.weight` 可显式给 `"main"` / `"branch"` 或 0.5–4 的数值覆盖。
-- **`panel` / `cluster` 分组**：模块可声明所属 panel 与 cluster，生成两层嵌套的背景容器（标题 + 圆角框，画在模块之前）。成员在版面上必须连续、cluster 必须属于唯一 panel 且落在其 panel 内、容器标题放不下或容器互相重叠都直接报错，不静默画错。
-- **自动总线**：同一对层之间 ≥3 条前向流自动走 `route:"bus"`，共用一条主干。
-- **`scene.mjs` 总线式布线**：`route:"bus"` + 同组共享的 `bus` id，组内连线共用一条主干（左右端口走竖干、上下端口走横干），各自只画分支；主干或分支被障碍挡住、端口朝向不一致时整组退回独立正交路由；缺 `bus` id 报 `ROUTE` 诊断。
-- **`scene.mjs` 边标签避障**：默认仍是「最长段中点」，只有压到文字、别的标签或实心形状时才沿自身路径滑到第一个空位，且不会落在共享主干上；`labelPosition`（0–1）按路径长度比例固定标签位置。无冲突的既有示例输出逐字节不变（`docs/validation/geometry/report.json` 除 `relation_induction` 外无差异）。
-- **示例与报告**：`examples/relation_induction.scene.json` 由 plan 重新生成（892×224，列宽 200/200/200/200/168，主路 2px）；新增 `examples/panel_grouping.plan.json` + `.scene.json`（两层 panel/cluster + 4 条总线边，1104×260，几何全绿）；`docs/validation/geometry/report.json` 与 `docs/validation/layers/report.json` 刷新。
-- **实测**：47/47 可编译示例过硬检查，`clean` 9→**10** 例（新增 `panel_grouping`）；80 模块 8×10 计划 0 行文字溢出、70 条总线边 0 交叉、0 重叠、0 标签遮挡；带 panel/cluster 的 6 模块计划几何全绿。新增 `tests/routing_tests.mjs`（总线主干/回退/缺 id、标签避障/固定位置、动态列宽、主支路权重、panel/cluster 校验与几何、80 模块溢出与交叉）并接入 `npm test`。
-
-## 2026-12-24 · 生成器的版式纪律：字号阶梯、色盲安全色板、4px 网格与色系口径
-
-硬门禁全绿之后，建议项里仍有三类大面积未达标：字号层级 30/46 不单调、主色数 35/46 超 8、色盲安全 39/46 有塌缩对、4px 网格对齐 40/46 偏低。逐图调参不能泛化，所以把版式纪律做进生成器，并把三个度量口径改成它们本来要测的东西：
-
-- **度量口径修正**（`src/core/contrast.mjs` + `src/core/geometry.mjs`）：
-  - `isChromatic` 的彩度阈值从 18 提到 48：石板灰文字（`#334155`、`#64748b`，彩度 34–39）与纸色底（`#eff6ff`、`#dbeafe`，彩度 10–35）是中性色，不再算「有彩色」。
-  - 主色数按**色系**计：新增 `hueOf` / `hueFamily`，同一色相的深浅、淡色、深色归为一个色系；报告同时给出 `palette.hues`（色系数，决定建议项）与 `palette.chromatic`（十六进制个数，仅作信息）。
-  - 色盲安全改为比较**色系代表色**（每个色系里最饱和的非纸色成员），同色相深浅不再互相误报；蓝 `#2563eb` 与紫 `#7c3aed` 在红绿色盲下 ΔE 1.7 的塌缩仍会被抓出。
-  - 网格对齐只量**形状边**：文字框宽度由字体度量决定，不是版式决策，不再拉低对齐率。
-- **`mechanism.mjs`**：6 档字号阶梯（16 / 11 / 9.5 / 8.2 / 7 / 6，相邻 ≥1.1×，动态字号用 `snapSize` / `fitSize` 落到阶梯上）；8 个色相在 protanopia / deuteranopia 下两两 ΔE ≥ 15（琥珀 `#f59e0b`、紫 `#6b21a8` 替换原来的 `#d97706` / `#7c3aed`）；面板、块、卡片、图表坐标与间距统一吸附 4px 网格；≥4 个同形同色的矩形自动打 `pptx_group`，PowerPoint 里可整组移动、图层报告读作 grid。
-- **`design.mjs`**：模块尺寸、间距、标题与说明基线吸附 4px 网格。
-- **示例与报告**：`dual_memory_agent`、`wkm_mechanism` 由 spec 重新生成（spec 图例色同步到新色板），`relation_induction.scene.json` 由 plan 重新生成；`docs/validation/geometry/report.json` 与 `docs/validation/layers/report.json` 刷新。
-- **实测**：46/46 过硬检查不变；建议项失败数 alignment 40→27、hierarchy 30→28、palette 35→**0**、colorblind 39→16；`clean` 1→**9**，三张生成图全部 clean。新增 `tests/layout_tests.mjs`（色系口径、色盲代表色、形状边对齐、生成器字号/网格/色板/分组、提交报告断言）并接入 `npm test`。
-
 ## 2026-12-24 · 对比度感知的墨色解析：生成器与 Lint 共用一套颜色数学
 
 L1 几何报告发现 10 例对比度未达 AA。逐图改色只能修一次，所以把「文字落在什么底色上、最少改多少才能读」做成引擎能力：

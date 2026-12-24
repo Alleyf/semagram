@@ -41,7 +41,7 @@ node $S/verify.mjs examples/fig.sema --ref ref.png --outdir out/deliver --font a
 ```
 
 - 画布宽度 `canvas.width`（默认 1200，640–2400）；高度按内容自动计算。面板横向排布，宽度按 `flex` 比例分配，高度自动取最高面板；`panelHeight` 可统一指定。
-- `tone`：`blue | yellow | green | purple | rose | orange | cyan | slate`；可用 `fill/line/deep/tint/mid` 覆盖颜色（对齐参考图取色）。八个 tone 的描边色在红绿色盲（protanopia / deuteranopia）下两两 ΔE ≥ 15，自定义 `line` 时请保持同样的可分性。
+- `tone`：`blue | yellow | green | purple | rose | orange | cyan | slate`；可用 `fill/line/deep/tint/mid` 覆盖颜色（对齐参考图取色）。
 - 面板 `badge` 默认序号；`links` 在面板间画正交箭头（标签带白底胶囊）；`legend` 在底部居中，自动换行。
 - 面板内 `blocks` 纵向堆叠；`{"type":"row","blocks":[...],"weights":[1,1],"gap":8}` 可并排。
 - 每个 block 支持 `title`（块标题）、`note`（脚注）、`tone`（覆盖面板色）。
@@ -72,7 +72,7 @@ node $S/verify.mjs examples/fig.sema --ref ref.png --outdir out/deliver --font a
 2. **内容来自论文/idea 的机制，不是版式填充**：先读 `brief.mechanism.sections / equations / contributions / results`，把方法拆成「输入 → 变换 → 表示 → 训练目标 → 推理决策 → 反馈」；每个环节选最合适的微图表达。
 3. **参考图只借设计语言**：面板数与色调（`guide.layout.columns` / `guide.tones`）、语义色（绿=正确/成功、红=失败、紫=状态/记忆、橙=训练/方法）、图例写法、标题层级；**不得复制参考图文字/图标/插画，不得嵌入参考图**。
 4. **公式用 `formula`**：多字符下标用花括号；避免 SVG 数学不支持的 LaTeX 命令（用 Unicode 符号，如 `∈ ℝ × ∼ ← ⊕ ∪`）。
-5. **颜色语义全图一致**：同一含义同一色；面板底色低饱和（参考图取色），描边深色细线。字号由生成器统一落到 6 档阶梯（16 / 11 / 9.5 / 8.2 / 7 / 6），坐标与间距吸附 4px 网格，≥4 个同形同色矩形自动打 `pptx_group`；`npm run geometry -- <src>` 的 `hierarchy` / `alignment` / `palette` / `colorblind` 建议项应全绿。
+5. **颜色语义全图一致**：同一含义同一色；面板底色低饱和（参考图取色），描边深色细线，正文 8–9px，标题 10–11px。
 6. **显式机制细节**：张量标注形状、热图标出 query/key、概率条标出被检索/加权的动作、图中标出失败分支（✗）与成功终点（✓）、公式标出训练/推理阶段。
 7. 需要更细的纹理/图标时可手改生成的 `.sema`（加 `icon`、`rsi_atom`、`box3d`、`wave` 等），但保留 `# mechanism-stats` 行或重新从 spec 生成。
 

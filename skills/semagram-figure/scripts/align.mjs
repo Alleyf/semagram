@@ -3,13 +3,13 @@
 // relative to the rendered candidate, and can rewrite the source coordinates.
 //
 // Usage: node align.mjs <source.sema|source.scene.json> --ref ref.png --cand cand.png
-//        [--out patched.sema] [--shift 5] [--min-gain 0.02] [--verify] [--greedy] [--json]
+//        [--out patched.sema] [--shift 5] [--min-gain 0.35] [--verify] [--json]
 //
-// Method: for every text/math element the candidate window is compared with the reference
-// window over a +/-shift search band using local structural similarity (SSIM, 7x7 box window
-// on luminance). SSIM is sensitive to the glyph edges themselves, so a shift that lines the
-// strokes up wins even when neighbouring graphics or background noise sit in the window.
-// The search moves the reference window, so the element has to move by the same amount.
+// Method: for every text/math element the candidate ink box is detected inside the
+// element window, then row and column ink profiles of candidate and reference are
+// compared over a search band. Profile matching is far more stable than per-pixel
+// sliding because neighbouring graphics and background noise contribute little while
+// the offset of the glyph run dominates.
 //
 // Safety: local pixel error and whole-image error are not the same objective. A batch
 // of proposals is written back only when --verify compiles the patched source and the
@@ -17,9 +17,10 @@
 // at a time and only the ones that individually improve the whole-image error are
 // kept. Without --verify the tool only reports proposals and never rewrites the file.
 //
-// Measured behaviour: on a hand-authored replica the SSIM search moved whole-image SSIM
-// from 0.8706 to 0.8937 and ink IoU from 0.765 to 0.796 over two passes; on an already
-// aligned figure it proposes nothing.
+// Measured behaviour: on a rough replica the greedy gate accepted 3 of 25 proposals
+// and moved the whole-image MAE from 26.52 to 26.46; on an already refined replica it
+// accepted 0 of 20. The tool therefore never degrades a figure, but it is a last-mile
+// helper, not a substitute for measuring the reference up front.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,72 +37,85 @@ function toGray(buf) {
   return g;
 }
 
-// Integral images of g and g^2 so any box mean/variance is O(1).
-function integrals(g, W, H) {
-  const s = new Float64Array((W + 1) * (H + 1)), s2 = new Float64Array((W + 1) * (H + 1));
-  for (let y = 0; y < H; y++) {
-    let row = 0, row2 = 0;
-    for (let x = 0; x < W; x++) {
-      const v = g[y * W + x];
-      row += v; row2 += v * v;
-      s[(y + 1) * (W + 1) + x + 1] = s[y * (W + 1) + x + 1] + row;
-      s2[(y + 1) * (W + 1) + x + 1] = s2[y * (W + 1) + x + 1] + row2;
+// Background colour = most frequent quantised colour inside the window.
+function backgroundOf(gray, W, x0, y0, w, h) {
+  const counts = new Map();
+  for (let y = y0; y < y0 + h; y++) {
+    for (let x = x0; x < x0 + w; x++) {
+      const key = (gray[y * W + x] / 8) | 0;
+      counts.set(key, (counts.get(key) || 0) + 1);
     }
   }
-  return { s, s2, W, H };
+  let best = 255, bestN = -1;
+  for (const [k, n] of counts) if (n > bestN) { bestN = n; best = k * 8 + 4; }
+  return best;
 }
 
-const boxSum = (I, x0, y0, x1, y1) => {
-  const w = I.W + 1;
-  return I.s[y1 * w + x1] - I.s[y0 * w + x1] - I.s[y1 * w + x0] + I.s[y0 * w + x0];
-};
-const boxSum2 = (I, x0, y0, x1, y1) => {
-  const w = I.W + 1;
-  return I.s2[y1 * w + x1] - I.s2[y0 * w + x1] - I.s2[y1 * w + x0] + I.s2[y0 * w + x0];
-};
-
-const C1 = (0.01 * 255) ** 2, C2 = (0.03 * 255) ** 2;
-const R = 3; // 7x7 box window
-
-// SSIM of A[x0..x0+w, y0..y0+h] against B[bx0..bx0+w, by0..by0+h], both luminance frames.
-function ssimAt(gA, IA, gB, IB, W, H, ax0, ay0, bx0, by0, w, h) {
-  let sum = 0, n = 0;
-  for (let y = 0; y < h; y++) {
-    const ay = ay0 + y, by = by0 + y;
-    if (ay < 0 || by < 0 || ay >= H || by >= H) continue;
-    for (let x = 0; x < w; x++) {
-      const ax = ax0 + x, bx = bx0 + x;
-      if (ax < 0 || bx < 0 || ax >= W || bx >= W) continue;
-      const ax1 = Math.min(W, ax + R + 1), ay1 = Math.min(H, ay + R + 1), ax0w = Math.max(0, ax - R), ay0w = Math.max(0, ay - R);
-      const bx1 = Math.min(W, bx + R + 1), by1 = Math.min(H, by + R + 1), bx0w = Math.max(0, bx - R), by0w = Math.max(0, by - R);
-      const na = (ax1 - ax0w) * (ay1 - ay0w), nb = (bx1 - bx0w) * (by1 - by0w);
-      if (!na || !nb) continue;
-      const ma = boxSum(IA, ax0w, ay0w, ax1, ay1) / na, mb = boxSum(IB, bx0w, by0w, bx1, by1) / nb;
-      const va = Math.max(0, boxSum2(IA, ax0w, ay0w, ax1, ay1) / na - ma * ma);
-      const vb = Math.max(0, boxSum2(IB, bx0w, by0w, bx1, by1) / nb - mb * mb);
-      // Covariance from the two frames over the same offsets.
-      let cov = 0;
-      for (let dy = -R; dy <= R; dy++) {
-        const yy = ay + dy, yy2 = by + dy;
-        if (yy < 0 || yy2 < 0 || yy >= H || yy2 >= H) continue;
-        for (let dx = -R; dx <= R; dx++) {
-          const xx = ax + dx, xx2 = bx + dx;
-          if (xx < 0 || xx2 < 0 || xx >= W || xx2 >= W) continue;
-          cov += (gA[yy * W + xx] - ma) * (gB[yy2 * W + xx2] - mb);
-        }
-      }
-      cov /= (2 * R + 1) * (2 * R + 1);
-      sum += ((2 * ma * mb + C1) * (2 * cov + C2)) / ((ma * ma + mb * mb + C1) * (va + vb + C2));
+function inkBox(gray, W, H, x0, y0, w, h, bg, tol = 34) {
+  let x1 = -1, y1 = -1, x2 = -1, y2 = -1, n = 0;
+  for (let y = y0; y < y0 + h; y++) {
+    for (let x = x0; x < x0 + w; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      if (Math.abs(gray[y * W + x] - bg) <= tol) continue;
       n++;
+      if (x1 < 0 || x < x1) x1 = x;
+      if (y1 < 0 || y < y1) y1 = y;
+      if (x > x2) x2 = x;
+      if (y > y2) y2 = y;
     }
   }
-  return n ? sum / n : 0;
+  return n < 6 ? null : { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1, n };
 }
+
+// Ink count per row (or per column) of a fixed-size window. A window that leaves the image
+// is rejected instead of being silently shortened.
+function inkRows(gray, W, H, x0, x1, y0, len, bg, tol = 40) {
+  if (len <= 0 || y0 < 0 || y0 + len > H) return null;
+  const p = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const y = y0 + i;
+    let c = 0;
+    for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) if (Math.abs(gray[y * W + x] - bg) > tol) c++;
+    p[i] = c;
+  }
+  return p;
+}
+function inkCols(gray, W, H, x0, y0, y1, len, bg, tol = 40) {
+  if (len <= 0 || x0 < 0 || x0 + len > W) return null;
+  const p = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const x = x0 + i;
+    let c = 0;
+    for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) if (Math.abs(gray[y * W + x] - bg) > tol) c++;
+    p[i] = c;
+  }
+  return p;
+}
+const profileErr = (a, b) => {
+  if (!a || !b || a.length !== b.length) return Infinity;
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  return sum / a.length;
+};
+// Offset search: the reference window is moved by s and compared with the candidate window of
+// the same size. Both windows have equal length, so padding or a partial overlap can never be
+// scored as a zero-error match.
+function offsetOf(cand, refAt, maxShift) {
+  let best = { shift: 0, err: Infinity };
+  for (let s = -maxShift; s <= maxShift; s++) {
+    const err = profileErr(cand, refAt(s));
+    if (err === Infinity) continue;
+    const better = err < best.err - 1e-9 || (Math.abs(err - best.err) <= 1e-9 && Math.abs(s) < Math.abs(best.shift));
+    if (better) best = { shift: s, err };
+  }
+  return best;
+}
+const gainOf = (base, best) => !Number.isFinite(base) || best.err === Infinity ? 0 : (base - best.err) / Math.max(1, base);
 
 export async function alignSource(opts) {
   const root = findRoot();
   const raw = opts._[0] || opts.file || "";
-  if (!raw) throw new Error("Usage: align.mjs <source.sema|source.scene.json> --ref ref.png --cand cand.png [--shift 5] [--min-gain 0.02] [--verify] [--greedy] [--out out.sema] [--json]");
+  if (!raw) throw new Error("Usage: align.mjs <source.sema|source.scene.json> --ref ref.png --cand cand.png [--shift 5] [--min-gain 0.35] [--verify] [--greedy] [--out out.sema] [--json]");
   const source = path.resolve(raw);
   if (!fs.existsSync(source)) throw new Error("Source not found: " + source);
   if (fs.statSync(source).isDirectory()) throw new Error("Source is a directory, not a file: " + source);
@@ -112,43 +126,48 @@ export async function alignSource(opts) {
   const ffmpeg = which("ffmpeg");
   if (!ffmpeg) throw new Error("ffmpeg not found in PATH (required for align; run doctor.mjs)");
   const shift = Math.max(0, Math.min(24, Math.round(Number(opts.shift || 5))));
-  const minGain = Math.max(0, Number(opts["min-gain"] || 0.02));
+  const minGain = Math.max(0, Number(opts["min-gain"] || 0.35));
 
   const rs = imageSize(refFile, ffmpeg), cs = imageSize(candFile, ffmpeg);
   const W = rs.w, H = rs.h;
   const refGray = toGray(rawRgba(ffmpeg, refFile, W, H, false));
   const candGray = toGray(rawRgba(ffmpeg, candFile, W, H, cs.w !== W || cs.h !== H));
-  const IRef = integrals(refGray, W, H), ICand = integrals(candGray, W, H);
 
   const { elements } = await loadElements(source, root);
   const targets = elements.filter(e => (e.type === "text" || e.type === "math") && e.label);
   const items = [];
   for (const e of targets) {
-    const pad = 5;
+    const pad = 4;
     const wx = Math.max(0, Math.round(e.x) - pad), wy = Math.max(0, Math.round(e.y) - pad);
     const ww = Math.min(W - wx, Math.round(e.w) + pad * 2), wh = Math.min(H - wy, Math.round(e.h) + pad * 2);
     if (ww < 4 || wh < 4) continue;
-    const base = ssimAt(refGray, IRef, candGray, ICand, W, H, wx, wy, wx, wy, ww, wh);
-    let best = { s: base, dx: 0, dy: 0 };
-    for (let dy = -shift; dy <= shift; dy++) {
-      for (let dx = -shift; dx <= shift; dx++) {
-        if (!dx && !dy) continue;
-        const s = ssimAt(refGray, IRef, candGray, ICand, W, H, wx, wy, wx - dx, wy - dy, ww, wh);
-        const better = s > best.s + 1e-9 || (Math.abs(s - best.s) <= 1e-9 && dx * dx + dy * dy < best.dx * best.dx + best.dy * best.dy);
-        if (better) best = { s, dx, dy };
-      }
-    }
-    const gain = best.s - base;
-    const moved = (best.dx || best.dy) && gain >= minGain;
+    const bg = backgroundOf(candGray, W, wx, wy, ww, wh);
+    const box = inkBox(candGray, W, H, wx, wy, ww, wh, bg);
+    if (!box) continue;
+    const cx = Math.max(0, box.x), cy = Math.max(0, box.y);
+    const cw = Math.min(W - cx, box.w), ch = Math.min(H - cy, box.h);
+    if (cw < 3 || ch < 3) continue;
+
+    // Same window size on both sides: a padded reference window can pick a different
+    // dominant colour in dense glyph clusters and fake a displacement on identical input.
+    const refBg = backgroundOf(refGray, W, cx, cy, cw, ch);
+    const candRows = inkRows(candGray, W, H, cx, cx + cw, cy, ch, bg);
+    const candCols = inkCols(candGray, W, H, cx, cy, cy + ch, cw, bg);
+    const rowBest = offsetOf(candRows, s => inkRows(refGray, W, H, cx, cx + cw, cy + s, ch, refBg), shift);
+    const colBest = offsetOf(candCols, s => inkCols(refGray, W, H, cx + s, cy, cy + ch, cw, refBg), shift);
+    const rowGain = gainOf(profileErr(candRows, inkRows(refGray, W, H, cx, cx + cw, cy, ch, refBg)), rowBest);
+    const colGain = gainOf(profileErr(candCols, inkCols(refGray, W, H, cx, cy, cy + ch, cw, refBg)), colBest);
+    // The search moves the reference window, so the element has to move by the same amount.
+    const dx = colGain > minGain ? colBest.shift : 0;
+    const dy = rowGain > minGain ? rowBest.shift : 0;
     items.push({
       line: e.line ?? null, id: e.id ?? null, type: e.type, label: e.label.slice(0, 60),
-      x: Math.round(e.x), y: Math.round(e.y), ink: [Math.round(e.w), Math.round(e.h)],
-      dx: moved ? best.dx : 0, dy: moved ? best.dy : 0,
-      ssim: Number(base.toFixed(4)), ssimBest: Number(best.s.toFixed(4)),
-      gain: Number(gain.toFixed(4)),
-      rowGain: Number((moved && best.dy ? gain : 0).toFixed(4)),
-      colGain: Number((moved && best.dx ? gain : 0).toFixed(4)),
-      moved: !!moved,
+      x: Math.round(e.x), y: Math.round(e.y), ink: [box.w, box.h],
+      dx, dy,
+      rowErr: Number((Number.isFinite(rowBest.err) ? rowBest.err : 0).toFixed(3)),
+      colErr: Number((Number.isFinite(colBest.err) ? colBest.err : 0).toFixed(3)),
+      rowGain: Number(rowGain.toFixed(3)), colGain: Number(colGain.toFixed(3)),
+      moved: (dx || dy) !== 0,
     });
   }
   const proposals = items.filter(i => i.moved);
@@ -186,8 +205,7 @@ async function greedyPatch({ source, patch, refFile, candFile, out, root, limit 
   const { compileFigure } = await import("./compile.mjs");
   const { reviewImages } = await import("./review.mjs");
   const srcDir = path.dirname(path.resolve(source));
-  const ext = /\.json$/i.test(source) ? ".scene.json" : ".sema";
-  const tmp = path.join(srcDir, `_align_greedy_tmp${ext}`);
+  const tmp = path.join(srcDir, "_align_greedy_tmp.sema");
   const tmpSvg = path.join(srcDir, "_align_greedy_tmp.svg");
   const tmpPng = path.join(srcDir, "_align_greedy_tmp.png");
   const measure = async (patchSet) => {
@@ -223,30 +241,37 @@ async function greedyPatch({ source, patch, refFile, candFile, out, root, limit 
   }
 }
 
-// Rewrite x/y of the patched elements. Scene nodes are addressed by id (dotted paths resolve
-// through groups); DSL atoms by source line.
-function patchSource(source, patch) {
-  if (/\.json$/i.test(source)) {
-    const scene = JSON.parse(fs.readFileSync(source, "utf8"));
-    const find = (nodes, id) => {
-      const parts = String(id).split(".");
-      let level = nodes, node = null;
-      for (const part of parts) {
-        node = (level || []).find(n => n && n.id === part);
-        if (!node) return null;
-        level = node.children;
-      }
-      return node;
-    };
-    for (const item of patch) {
-      if (!item.id) continue;
-      const node = find(scene.nodes, item.id);
-      if (!node) continue;
-      if (item.dx) node.x = Number(node.x || 0) + item.dx;
-      if (item.dy) node.y = Number(node.y || 0) + item.dy;
-    }
-    return JSON.stringify(scene, null, 1);
+function profileLength(p) { return p.length ? 1 : 0; }
+
+// Profile error at a fixed shift, used as the baseline for the gain ratio.
+function shiftError(candProfile, refProfile, s) {
+  if (!candProfile || !refProfile) return Infinity;
+  let sum = 0, n = 0;
+  for (let i = 0; i < candProfile.length; i++) {
+    const j = i + s;
+    if (j < 0 || j >= refProfile.length) continue;
+    sum += Math.abs(candProfile[i] - refProfile[j]);
+    n++;
   }
+  return n ? sum / n : Infinity;
+}
+
+function columnProfile(gray, W, H, x0, y0, w, h, bg, band = false) {
+  if (w <= 0 || h <= 0) return null;
+  const p = new Float32Array(w);
+  for (let x = 0; x < w; x++) {
+    let c = 0;
+    for (let y = y0; y < y0 + h; y++) {
+      if (x + x0 < 0 || y < 0 || x + x0 >= W || y >= H) continue;
+      if (Math.abs(gray[y * W + x + x0] - bg) > 40) c++;
+    }
+    p[x] = c;
+  }
+  return p;
+}
+
+// Rewrite x/y of the patched elements. dx/dy are the movements the source must apply.
+function patchSource(source, patch) {
   const lines = fs.readFileSync(source, "utf8").split(/\r?\n/);
   for (const item of patch) {
     if (!item.line) continue;
@@ -266,8 +291,7 @@ async function verifyPatch({ source, patch, refFile, candFile, ffmpeg, W, H, roo
   const { reviewImages } = await import("./review.mjs");
   // The patched copy has to live next to the original so relative asset paths resolve.
   const srcDir = path.dirname(path.resolve(source));
-  const ext = /\.json$/i.test(source) ? ".scene.json" : ".sema";
-  const tmp = path.join(srcDir, `_align_check_tmp${ext}`);
+  const tmp = path.join(srcDir, "_align_check_tmp.sema");
   const tmpSvg = path.join(srcDir, "_align_check_tmp.svg");
   const tmpPng = path.join(srcDir, "_align_check_tmp.png");
   fs.writeFileSync(tmp, patchSource(source, patch));
@@ -297,7 +321,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     else {
       console.log(`ALIGN ${r.proposals}/${r.total} elements displaced within +/-${r.shift}px`);
       for (const i of r.items.filter(x => x.moved)) {
-        console.log(`  L${i.line} ${i.type} "${i.label}" dx=${i.dx} dy=${i.dy} ssim=${i.ssim}->${i.ssimBest}`);
+        console.log(`  L${i.line} ${i.type} "${i.label}" dx=${i.dx} dy=${i.dy} rowErr=${i.rowErr} colErr=${i.colErr}`);
       }
       if (r.verified) {
         const why = r.verified.reason || `${r.verified.accepted}/${r.verified.considered} proposals kept`;

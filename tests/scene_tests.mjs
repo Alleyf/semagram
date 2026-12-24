@@ -27,12 +27,6 @@ assert.ok(compileScene(S([{type:'text',text:'<x>&'}])).svg.includes('&lt;x&gt;&a
   assert.ok(named.includes('font-family="Calibri Light, Calibri, Carlito, sans-serif"'), named.match(/font-family="[^"]*"/)?.[0]);
   const cjk = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'标题',style:{fontFamily:'SimSun',fontSize:18}}]}).svg;
   assert.ok(cjk.includes('font-family="SimSun, sans-serif"'), cjk.match(/font-family="[^"]*"/)?.[0]);
-  // PDF-derived decks name faces no browser resolves ("Type3 (1090 0 R)", "font000000002c266634").
-  // They must land on one deterministic chain, not on whatever the platform calls sans-serif.
-  for (const synthetic of ['Type3 (1090 0 R)', 'font000000002c266634']) {
-    const out = compileScene({version:1,canvas:{width:200,height:80},nodes:[{type:'text',id:'t',x:10,y:30,text:'Title',style:{fontFamily:synthetic,fontSize:18}}]}).svg;
-    assert.ok(out.includes('font-family="Arial, Liberation Sans, sans-serif"'), out.match(/font-family="[^"]*"/)?.[0]);
-  }
 }
 const unknown=A.compile('canvas w=100 h=100\nnot_a_shape x=1');assert.ok(unknown.errors.some(e=>e.includes('unknown primitive')));
 const anchor=A.compile('canvas w=300 h=100\nrect id=d x=c.r+1 y=0 w=10 h=10\nrect id=c x=b.r+1 y=0 w=10 h=10\nrect id=b x=a.r+1 y=0 w=10 h=10\nrect id=a x=10 y=0 w=10 h=10');assert.equal(Number(anchor.doc.byId.get('d').attrs.x),43);

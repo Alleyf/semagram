@@ -82,7 +82,7 @@ function sceneAtoms(scene) {
       const dx = align === "middle" ? -o.advance / 2 : align === "end" ? -o.advance : 0;
       return [dx, -o.ascent, dx + o.advance, o.descent];
     }
-    if (a.type === "line" || a.type === "arrow") return [Math.min(0, a.geometry?.x2 ?? 0), Math.min(0, a.geometry?.y2 ?? 0), Math.max(0, a.geometry?.x2 ?? 0), Math.max(0, a.geometry?.y2 ?? 0)];
+    if (a.type === "line") return [Math.min(0, a.geometry?.x2 ?? 0), Math.min(0, a.geometry?.y2 ?? 0), Math.max(0, a.geometry?.x2 ?? 0), Math.max(0, a.geometry?.y2 ?? 0)];
     if (a.geometry?.points) {
       const xs = a.geometry.points.map(p => Number(p[0])), ys = a.geometry.points.map(p => Number(p[1]));
       return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
@@ -99,12 +99,10 @@ function sceneAtoms(scene) {
   };
   const out = atoms.map(a => {
     const style = a.style || {};
-    const kind = a.type === "text" || a.type === "math" ? "text" : a.type === "image" ? "image" : a.type === "path" || a.type === "polyline" || a.type === "line" || a.type === "arrow" ? "stroke" : "shape";
+    const kind = a.type === "text" || a.type === "math" ? "text" : a.type === "image" ? "image" : a.type === "path" || a.type === "polyline" || a.type === "line" ? "stroke" : "shape";
     const poly = a.type === "polygon" && a.geometry?.points ? worldPoints(a.matrix, a.geometry.points.map(p => [Number(p[0]), Number(p[1])])) : null;
-    const strokePts = a.type === "line" || a.type === "arrow" ? [[0, 0], [Number(a.geometry?.x2) || 0, Number(a.geometry?.y2) || 0]]
-      : a.type === "polyline" && a.geometry?.points ? a.geometry.points.map(p => [Number(p[0]), Number(p[1])]) : null;
     return {
-      id: a.id, type: a.type, kind, box: worldBox(a.matrix, localBox(a)), poly, points: strokePts ? worldPoints(a.matrix, strokePts) : null,
+      id: a.id, type: a.type, kind, box: worldBox(a.matrix, localBox(a)), poly,
       fill: style.fill && style.fill !== "none" ? style.fill : null, stroke: style.stroke && style.stroke !== "none" ? style.stroke : null,
       strokeWidth: Number(style.strokeWidth) || 1, alpha: a.alpha ?? 1,
       text: a.text ?? null, fontSize: Number(style.fontSize) || (a.type === "math" ? Number(a.fontSize) || 16 : 12),
@@ -356,7 +354,7 @@ function main() {
     console.log(`  alignment: within ${report.alignment.tolerance}px of ${report.alignment.gridStep}px grid=${report.alignment.withinTolerance} sharedEdges=${report.alignment.sharedEdgeFraction}`);
     console.log(`  hierarchy: sizes=[${report.hierarchy.sizes.join(", ")}] monotone=${report.hierarchy.monotone}`);
     console.log(`  contrast: min=${report.contrast.min ?? "-"} violations=${report.contrast.violations.length}`);
-    console.log(`  palette: hues=${report.palette.hues} chromatic=${report.palette.chromatic} neutral=${report.palette.neutral} colorblind=${report.colorblind.protanopia.length + report.colorblind.deuteranopia.length}`);
+    console.log(`  palette: chromatic=${report.palette.chromatic} neutral=${report.palette.neutral} colorblind=${report.colorblind.protanopia.length + report.colorblind.deuteranopia.length}`);
     const bad = Object.entries(report.checks).filter(([, ok]) => !ok).map(([k]) => k);
     const warn = Object.entries(report.advisories).filter(([, ok]) => !ok).map(([k]) => k);
     if (bad.length) console.log(`  failed checks: ${bad.join(", ")}`);

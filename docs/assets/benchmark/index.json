@@ -4,58 +4,53 @@
     "benchmark/manifest.json",
     "benchmark/originals/manifest.json"
   ],
-  "note": "Pixel gate pass is an engineering threshold, not scientific semantic approval. human_review pending unless recorded in the report. The gallery shows up to three representatives per figure type; the full evaluation lives in docs/validation/originals/report.json.",
-  "totals": {
-    "evaluated": 45,
-    "passed": 34,
-    "shown": 18
-  },
+  "note": "Pixel gate pass is an engineering threshold, not scientific semantic approval. human_review pending unless recorded in the report.",
   "gate": {
-    "passed": 17,
-    "total": 18
+    "passed": 13,
+    "total": 20
   },
   "types": [
     {
       "key": "architecture",
       "zh": "模型结构",
       "gist": "编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。",
-      "count": 3,
-      "passed": 3
+      "count": 4,
+      "passed": 4
     },
     {
       "key": "framework",
       "zh": "方法框架",
       "gist": "输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。",
-      "count": 3,
-      "passed": 2
+      "count": 2,
+      "passed": 1
     },
     {
       "key": "pipeline",
       "zh": "多阶段流程",
       "gist": "3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。",
-      "count": 3,
-      "passed": 3
+      "count": 5,
+      "passed": 4
     },
     {
       "key": "conceptual",
       "zh": "概念与动机",
       "gist": "左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。",
       "count": 3,
-      "passed": 3
+      "passed": 2
     },
     {
       "key": "taxonomy",
       "zh": "综述与分类",
       "gist": "树状或矩阵分组，节点等宽、连接线规整，层级清晰。",
-      "count": 3,
-      "passed": 3
+      "count": 4,
+      "passed": 1
     },
     {
       "key": "teaser",
       "zh": "首页 teaser",
       "gist": "挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。",
-      "count": 3,
-      "passed": 3
+      "count": 2,
+      "passed": 1
     }
   ],
   "cases": [
@@ -183,45 +178,45 @@
       "svgBytes": 495943
     },
     {
-      "id": "HD07",
-      "type": "framework",
-      "title": "Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing",
-      "venue": "ICLR",
-      "year": 2027,
-      "figure": 2,
-      "paper": "https://openreview.net/forum?id=C6kMhoBEeW",
-      "split": "hd",
+      "id": "A01",
+      "type": "architecture",
+      "title": "ConFEDE: Contrastive Feature Decomposition for Multimodal Sentiment Analysis",
+      "venue": "ACL",
+      "year": 2023,
+      "figure": 1,
+      "paper": "https://aclanthology.org/2023.acl-long.421/",
+      "split": "dev",
       "mode": "mixed",
-      "rasterImages": 24,
-      "nodes": 530,
-      "aspect": 1.055,
+      "rasterImages": 15,
+      "nodes": 544,
+      "aspect": 1.83,
       "metrics": {
-        "ssim": 0.9406754374504089,
-        "iou": 0.9641649607608274,
-        "mae": 0.01750686764717102
+        "ssim": 0.8990271687507629,
+        "iou": 0.9606301491443014,
+        "mae": 0.0266672782599926
       },
       "gate": true,
       "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
-      "source": "benchmark/candidates/HD07.scene.json",
+      "source": "benchmark/candidates/A01.scene.json",
       "reference": {
-        "thumb": "docs/gallery/HD07.webp",
+        "thumb": "docs/gallery/A01.webp",
         "size": [
-          1551,
-          1470
+          877,
+          479
         ]
       },
       "replica": {
-        "svg": "docs/assets/benchmark/HD07.svg",
-        "thumb": "docs/assets/benchmark/HD07.webp",
+        "svg": "docs/assets/benchmark/A01.svg",
+        "thumb": "docs/assets/benchmark/A01.webp",
         "size": [
           760,
-          720
+          415
         ]
       },
-      "svgBytes": 1636361
+      "svgBytes": 267523
     },
     {
       "id": "F01",
@@ -265,45 +260,45 @@
       "svgBytes": 3687371
     },
     {
-      "id": "HD06",
+      "id": "HD08",
       "type": "framework",
-      "title": "StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning",
-      "venue": "AAAI",
+      "title": "ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates",
+      "venue": "ICLR",
       "year": 2027,
-      "figure": 3,
-      "paper": "https://arxiv.org/abs/2612.18304",
+      "figure": 1,
+      "paper": "https://arxiv.org/abs/2612.29148",
       "split": "hd",
       "mode": "mixed",
-      "rasterImages": 29,
-      "nodes": 2888,
-      "aspect": 1.302,
+      "rasterImages": 37,
+      "nodes": 570,
+      "aspect": 1.459,
       "metrics": {
-        "ssim": 0.9320099949836731,
-        "iou": 0.8099568872164167,
-        "mae": 0.023973381146788597
+        "ssim": 0.8463833928108215,
+        "iou": 0.9014868264974628,
+        "mae": 0.05054336413741112
       },
       "gate": false,
-      "structureGate": false,
+      "structureGate": true,
       "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
-      "source": "benchmark/candidates/HD06.scene.json",
+      "source": "benchmark/candidates/HD08.scene.json",
       "reference": {
-        "thumb": "docs/gallery/HD06.webp",
+        "thumb": "docs/gallery/HD08.webp",
         "size": [
           1801,
-          1383
+          1235
         ]
       },
       "replica": {
-        "svg": "docs/assets/benchmark/HD06.svg",
-        "thumb": "docs/assets/benchmark/HD06.webp",
+        "svg": "docs/assets/benchmark/HD08.svg",
+        "thumb": "docs/assets/benchmark/HD08.webp",
         "size": [
           760,
-          584
+          521
         ]
       },
-      "svgBytes": 2793044
+      "svgBytes": 533519
     },
     {
       "id": "HD15",
@@ -388,6 +383,47 @@
       "svgBytes": 937864
     },
     {
+      "id": "HD12",
+      "type": "pipeline",
+      "title": "Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation",
+      "venue": "NeurIPS",
+      "year": 2026,
+      "figure": 4,
+      "paper": "https://neurips.cc/virtual/2026/poster/151199",
+      "split": "hd",
+      "mode": "mixed",
+      "rasterImages": 9,
+      "nodes": 414,
+      "aspect": 1.564,
+      "metrics": {
+        "ssim": 0.9376311302185059,
+        "iou": 0.9706285257900803,
+        "mae": 0.016114616766572
+      },
+      "gate": true,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_pass_review_pending",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/HD12.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/HD12.webp",
+        "size": [
+          1801,
+          1152
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/HD12.svg",
+        "thumb": "docs/assets/benchmark/HD12.webp",
+        "size": [
+          760,
+          486
+        ]
+      },
+      "svgBytes": 833511
+    },
+    {
       "id": "P01",
       "type": "pipeline",
       "title": "DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model",
@@ -427,6 +463,47 @@
         ]
       },
       "svgBytes": 758841
+    },
+    {
+      "id": "P02",
+      "type": "pipeline",
+      "title": "Assessing Y-Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation",
+      "venue": "ACL",
+      "year": 2026,
+      "figure": 1,
+      "paper": "https://aclanthology.org/2026.findings-acl.1765/",
+      "split": "validation",
+      "mode": "mixed",
+      "rasterImages": 2,
+      "nodes": 1648,
+      "aspect": 2.923,
+      "metrics": {
+        "ssim": 0.8800937533378601,
+        "iou": 0.904019343088614,
+        "mae": 0.02202633023262024
+      },
+      "gate": false,
+      "structureGate": false,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/P02.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/P02.webp",
+        "size": [
+          1155,
+          395
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/P02.svg",
+        "thumb": "docs/assets/benchmark/P02.webp",
+        "size": [
+          760,
+          260
+        ]
+      },
+      "svgBytes": 760694
     },
     {
       "id": "HD16",
@@ -470,86 +547,86 @@
       "svgBytes": 86860
     },
     {
-      "id": "HD20",
+      "id": "HD17",
       "type": "conceptual",
-      "title": "Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics",
+      "title": "DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction",
       "venue": "ICLR",
       "year": 2027,
       "figure": 2,
-      "paper": "https://openreview.net/forum?id=LxJOQDuVgh",
+      "paper": "https://openreview.net/forum?id=Y50NtC74B8",
       "split": "hd",
       "mode": "mixed",
-      "rasterImages": 25,
-      "nodes": 584,
-      "aspect": 1.438,
+      "rasterImages": 8,
+      "nodes": 646,
+      "aspect": 1.275,
       "metrics": {
-        "ssim": 0.9430599808692932,
-        "iou": 0.9215773935891224,
-        "mae": 0.01707354746758938
+        "ssim": 0.88592529296875,
+        "iou": 0.8596560674886438,
+        "mae": 0.03154398500919342
       },
       "gate": true,
       "structureGate": true,
       "gateStatus": "pixel_gate_pass_review_pending",
       "metricsStale": false,
       "humanReview": "pending",
-      "source": "benchmark/candidates/HD20.scene.json",
+      "source": "benchmark/candidates/HD17.scene.json",
       "reference": {
-        "thumb": "docs/gallery/HD20.webp",
+        "thumb": "docs/gallery/HD17.webp",
         "size": [
           1551,
-          1079
+          1217
         ]
       },
       "replica": {
-        "svg": "docs/assets/benchmark/HD20.svg",
-        "thumb": "docs/assets/benchmark/HD20.webp",
+        "svg": "docs/assets/benchmark/HD17.svg",
+        "thumb": "docs/assets/benchmark/HD17.webp",
         "size": [
           760,
-          529
+          596
         ]
       },
-      "svgBytes": 506916
+      "svgBytes": 183330
     },
     {
-      "id": "C02",
+      "id": "C01",
       "type": "conceptual",
-      "title": "DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation",
-      "venue": "ICML",
-      "year": 2024,
+      "title": "ARM2: Adaptive Reasoning Model with Vision Understanding and Executable Code",
+      "venue": "ACL",
+      "year": 2026,
       "figure": 1,
-      "paper": "https://proceedings.mlr.press/v235/zang24a.html",
-      "split": "validation",
+      "paper": "https://aclanthology.org/2026.findings-acl.1365/",
+      "split": "dev",
       "mode": "mixed",
-      "rasterImages": 18,
-      "nodes": 948,
-      "aspect": 2.508,
+      "rasterImages": 1,
+      "nodes": 4,
+      "aspect": 2.315,
       "metrics": {
-        "ssim": 0.9321792721748352,
-        "iou": 0.9295603404322077,
-        "mae": 0.022898923605680466
+        "ssim": 0.9997568130493164,
+        "iou": 0.9996189243600805,
+        "mae": 0.00010330187069484964
       },
-      "gate": true,
-      "structureGate": true,
-      "gateStatus": "pixel_gate_pass_review_pending",
+      "gate": false,
+      "structureGate": false,
+      "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
-      "source": "benchmark/candidates/C02.scene.json",
+      "source": "benchmark/candidates/C01.scene.json",
       "reference": {
-        "thumb": "docs/gallery/C02.webp",
+        "thumb": "docs/gallery/C01.webp",
         "size": [
-          1224,
-          488
+          1148,
+          496
         ]
       },
       "replica": {
-        "svg": "docs/assets/benchmark/C02.svg",
-        "thumb": "docs/assets/benchmark/C02.webp",
+        "svg": "docs/assets/benchmark/C01.svg",
+        "thumb": "docs/assets/benchmark/C01.webp",
         "size": [
           760,
-          303
+          328
         ]
       },
-      "svgBytes": 826165
+      "svgBytes": 648508
     },
     {
       "id": "HD28",
@@ -593,86 +670,127 @@
       "svgBytes": 421097
     },
     {
-      "id": "T02",
+      "id": "HD27",
       "type": "taxonomy",
-      "title": "A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences",
-      "venue": "NeurIPS",
-      "year": 2024,
+      "title": "BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering",
+      "venue": "ICLR",
+      "year": 2027,
       "figure": 1,
-      "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html",
-      "split": "validation",
-      "mode": "mixed",
-      "rasterImages": 112,
-      "nodes": 1890,
-      "aspect": 1.004,
-      "metrics": {
-        "ssim": 0.9155099391937256,
-        "iou": 0.9857879522218093,
-        "mae": 0.02359716221690178
-      },
-      "gate": true,
-      "structureGate": true,
-      "gateStatus": "pixel_gate_pass_review_pending",
-      "metricsStale": false,
-      "humanReview": "pending",
-      "source": "benchmark/candidates/T02.scene.json",
-      "reference": {
-        "thumb": "docs/gallery/T02.webp",
-        "size": [
-          962,
-          958
-        ]
-      },
-      "replica": {
-        "svg": "docs/assets/benchmark/T02.svg",
-        "thumb": "docs/assets/benchmark/T02.webp",
-        "size": [
-          760,
-          757
-        ]
-      },
-      "svgBytes": 5443481
-    },
-    {
-      "id": "HD26",
-      "type": "taxonomy",
-      "title": "PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts",
-      "venue": "NeurIPS",
-      "year": 2025,
-      "figure": 2,
-      "paper": "https://arxiv.org/abs/2504.18428",
+      "paper": "https://openreview.net/forum?id=8UJQWVJK2w",
       "split": "hd",
       "mode": "mixed",
-      "rasterImages": 16,
-      "nodes": 176,
-      "aspect": 0.935,
+      "rasterImages": 29,
+      "nodes": 916,
+      "aspect": 1.687,
       "metrics": {
-        "ssim": 0.8946534991264343,
-        "iou": 0.9966581601652692,
-        "mae": 0.027296103537082672
+        "ssim": 0.8719274997711182,
+        "iou": 0.7711558501889588,
+        "mae": 0.036500535905361176
       },
-      "gate": true,
+      "gate": false,
       "structureGate": true,
-      "gateStatus": "pixel_gate_pass_review_pending",
+      "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
-      "source": "benchmark/candidates/HD26.scene.json",
+      "source": "benchmark/candidates/HD27.scene.json",
       "reference": {
-        "thumb": "docs/gallery/HD26.webp",
+        "thumb": "docs/gallery/HD27.webp",
         "size": [
-          1404,
-          1501
+          1551,
+          920
         ]
       },
       "replica": {
-        "svg": "docs/assets/benchmark/HD26.svg",
-        "thumb": "docs/assets/benchmark/HD26.webp",
+        "svg": "docs/assets/benchmark/HD27.svg",
+        "thumb": "docs/assets/benchmark/HD27.webp",
         "size": [
           760,
-          813
+          451
         ]
       },
-      "svgBytes": 1155307
+      "svgBytes": 540752
+    },
+    {
+      "id": "T03",
+      "type": "taxonomy",
+      "title": "CRAB: Cross-environment Agent Benchmark for Multimodal Language Model Agents",
+      "venue": "ACL",
+      "year": 2025,
+      "figure": 1,
+      "paper": "https://aclanthology.org/2025.findings-acl.1113/",
+      "split": "reserved",
+      "mode": "mixed",
+      "rasterImages": 10,
+      "nodes": 230,
+      "aspect": 1.358,
+      "metrics": {
+        "ssim": 0.4805459678173065,
+        "iou": 0.8922413545949232,
+        "mae": 0.09821425378322601
+      },
+      "gate": false,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/T03.scene.json",
+      "reference": {
+        "thumb": "docs/gallery/T03.webp",
+        "size": [
+          928,
+          686
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/T03.svg",
+        "thumb": "docs/assets/benchmark/T03.webp",
+        "size": [
+          760,
+          560
+        ]
+      },
+      "svgBytes": 320783
+    },
+    {
+      "id": "T01",
+      "type": "taxonomy",
+      "title": "GraphArena: Evaluating and Exploring Large Language Models on Graph Computation",
+      "venue": "ICLR",
+      "year": 2025,
+      "figure": 1,
+      "paper": null,
+      "split": "dev",
+      "mode": "vector",
+      "rasterImages": 0,
+      "nodes": 290,
+      "aspect": 0.894,
+      "metrics": {
+        "ssim": 0.26323506236076355,
+        "iou": 0.9186012118886597,
+        "mae": 0.13968725502490997
+      },
+      "gate": false,
+      "structureGate": true,
+      "gateStatus": "pixel_gate_failed",
+      "metricsStale": false,
+      "humanReview": "pending",
+      "source": "benchmark/candidates/T01.scene.json",
+      "reference": {
+        "thumb": null,
+        "size": [
+          480,
+          537
+        ]
+      },
+      "replica": {
+        "svg": "docs/assets/benchmark/T01.svg",
+        "thumb": "docs/assets/benchmark/T01.webp",
+        "size": [
+          760,
+          850
+        ]
+      },
+      "svgBytes": 82416
     },
     {
       "id": "S01",
@@ -716,86 +834,45 @@
       "svgBytes": 105245
     },
     {
-      "id": "S03",
+      "id": "HD24",
       "type": "teaser",
-      "title": "M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation",
+      "title": "Efficient Numeracy in Language Models through Single-Token Number Encodings",
       "venue": "ICML",
-      "year": 2025,
+      "year": 2026,
       "figure": 1,
-      "paper": "https://proceedings.mlr.press/v267/zhang25bb.html",
-      "split": "reserved",
-      "mode": "mixed",
-      "rasterImages": 8,
-      "nodes": 702,
-      "aspect": 2.033,
-      "metrics": {
-        "ssim": 0.9484724998474121,
-        "iou": 0.957643864880502,
-        "mae": 0.015981053933501244
-      },
-      "gate": true,
-      "structureGate": true,
-      "gateStatus": "pixel_gate_pass_review_pending",
-      "metricsStale": false,
-      "humanReview": "pending",
-      "source": "benchmark/candidates/S03.scene.json",
-      "reference": {
-        "thumb": "docs/gallery/S03.webp",
-        "size": [
-          1185,
-          583
-        ]
-      },
-      "replica": {
-        "svg": "docs/assets/benchmark/S03.svg",
-        "thumb": "docs/assets/benchmark/S03.webp",
-        "size": [
-          760,
-          374
-        ]
-      },
-      "svgBytes": 575932
-    },
-    {
-      "id": "HD21",
-      "type": "teaser",
-      "title": "DreamFusion: Text-to-3D using 2D Diffusion",
-      "venue": "ICLR",
-      "year": 2023,
-      "figure": 1,
-      "paper": "https://openreview.net/forum?id=FjNys5c7VyY",
+      "paper": "https://openreview.net/forum?id=Bh4Ubk80M8",
       "split": "hd",
       "mode": "mixed",
-      "rasterImages": 21,
-      "nodes": 90,
-      "aspect": 0.961,
+      "rasterImages": 13,
+      "nodes": 132,
+      "aspect": 1.555,
       "metrics": {
-        "ssim": 0.9339559078216553,
-        "iou": 0.9768441533330111,
-        "mae": 0.01832282356917858
+        "ssim": 0.8947086930274963,
+        "iou": 0.735744801045087,
+        "mae": 0.03603445366024971
       },
-      "gate": true,
+      "gate": false,
       "structureGate": true,
-      "gateStatus": "pixel_gate_pass_review_pending",
+      "gateStatus": "pixel_gate_failed",
       "metricsStale": false,
       "humanReview": "pending",
-      "source": "benchmark/candidates/HD21.scene.json",
+      "source": "benchmark/candidates/HD24.scene.json",
       "reference": {
-        "thumb": "docs/gallery/HD21.webp",
+        "thumb": "docs/gallery/HD24.webp",
         "size": [
-          1500,
-          1562
+          1501,
+          965
         ]
       },
       "replica": {
-        "svg": "docs/assets/benchmark/HD21.svg",
-        "thumb": "docs/assets/benchmark/HD21.webp",
+        "svg": "docs/assets/benchmark/HD24.svg",
+        "thumb": "docs/assets/benchmark/HD24.webp",
         "size": [
           760,
-          791
+          489
         ]
       },
-      "svgBytes": 824330
+      "svgBytes": 155082
     }
   ]
 }

@@ -8,15 +8,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextPath
 from matplotlib.path import Path
 import matplotlib
-from matplotlib import _mathtext
 matplotlib.use('Agg')
-
-# Reference figures set fractions with a visible gap between the numerator or
-# denominator and the bar. Matplotlib's STIX constants clamp that clearance to
-# the rule thickness, which reads as cramped at figure sizes, so raise the
-# text-style shifts until the clearance is about a fifth of the font size.
-_mathtext.STIXFontConstants.num2=1.5
-_mathtext.STIXFontConstants.denom2=1.4
 
 def outline(expr,size):
     if not isinstance(expr,str) or not 0<len(expr)<=512 or '$' in expr or '\n' in expr or expr.count('{')>80: raise ValueError('Expected bounded single MathText expression without dollar delimiters')
@@ -44,10 +36,6 @@ def prepare(scene):
                 count+=1
                 if count>100:raise ValueError('Formula count limit exceeded')
                 size=v.get('fontSize',16);v['outline']=outline(v['expression'],size)
-            elif v.get('type')=='op' and isinstance(v.get('sym'),str) and v['sym'].strip().startswith('\\'):
-                count+=1
-                if count>100:raise ValueError('Formula count limit exceeded')
-                sym=v['sym'].strip();v['outline']=outline(sym,v.get('fontSize',100))
             for k,x in list(v.items()):
                 if k!='outline':walk(x)
     walk(scene);return count
