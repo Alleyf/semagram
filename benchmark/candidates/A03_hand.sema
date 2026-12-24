@@ -4,8 +4,8 @@ canvas w=1070 h=526 bg=#ffffff font=times
 
 # --- reusable lock icon (2 instances in panel a) ------------------------------
 def lock ox=0 oy=0
-  rect x=${ox} y=${oy+8} w=13 h=10 rx=1 fill=#1f1f1f stroke=#1f1f1f sw=1
-  path d="M ${ox+3} ${oy+8} L ${ox+3} ${oy+4} C ${ox+3} ${oy-1} ${ox+10} ${oy-1} ${ox+10} ${oy+4} L ${ox+10} ${oy+8}" stroke=#1f1f1f sw=2.2
+  rect x=${ox} y=${oy+8} w=15 h=10 rx=1 fill=#1f1f1f stroke=#1f1f1f sw=1
+  path d="M ${ox+7} ${oy+8} L ${ox+7} ${oy+4} C ${ox+7} ${oy-1} ${ox+15} ${oy-1} ${ox+15} ${oy+4} L ${ox+15} ${oy+8}" stroke=#1f1f1f sw=2.2
 
 # =============================================================================
 # (a) Prosody-MAE  (left panel)
@@ -18,27 +18,27 @@ math x=332 y=30 size=29 align=middle expr="ℒ_p" color=#1f1f1f
 math x=440 y=31 size=29 align=middle expr="ℒ_e" color=#1f1f1f
 
 # --- four prediction heads ----------------------------------------------------
-rect x=84 y=53 w=72 h=33 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
+rect x=83.5 y=52 w=72 h=35 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=119 y=76 size=18 align=middle text="Head" color=#1f1f1f
-rect x=190 y=53 w=72 h=33 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
+rect x=190 y=52 w=72 h=35 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=226 y=77 size=18 align=middle text="Head" color=#1f1f1f
-rect x=298 y=53 w=72 h=33 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
+rect x=298 y=52 w=72 h=35 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=334 y=76 size=18 align=middle text="Head" color=#1f1f1f
-rect x=406 y=53 w=72 h=33 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
+rect x=405.5 y=52 w=72 h=35 rx=6 fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=441 y=76 size=18 align=middle text="Head" color=#1f1f1f
 
 # arrows head -> loss and decoder -> head
-path d="M 120 53 L 120 41" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 226 53 L 226 41" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 334 53 L 334 41" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 442 53 L 442 41" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 120 101 L 120 89" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 226 101 L 226 89" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 334 101 L 334 89" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 442 101 L 442 89" stroke=#1f1f1f sw=2.2 arrow=end
+path d="M 117.5 53 L 117.5 39" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
+path d="M 224.5 53 L 224.5 39" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
+path d="M 333 53 L 333 39" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
+path d="M 440 53 L 440 39" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
+path d="M 119 101 L 119 89" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
+path d="M 225 101 L 225 89" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
+path d="M 333 101 L 333 89" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
+path d="M 440 101 L 440 89" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
 
 # --- transformer decoder ------------------------------------------------------
-rect x=81 y=101 w=387 h=37 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.2
+rect x=81 y=102 w=387 h=36 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=275 y=127 size=19 align=middle text="Transformer Decoder" color=#1f1f1f
 
 # --- plus node and bracket ----------------------------------------------------
@@ -51,9 +51,9 @@ path d="M 415 163 L 297 163" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 285 174 L 285 181" stroke=#1f1f1f sw=2.2
 
 # --- token row ----------------------------------------------------------------
-rect x=55 y=177 w=27 h=22 rx=0 fill=#a6a6a6 stroke=#7a7a7a sw=1.5
-rect x=144 y=177 w=27 h=22 rx=0 fill=#a6a6a6 stroke=#7a7a7a sw=1.5
-rect x=177.5 y=177 w=27 h=23 rx=0 fill=#a6a6a6 stroke=#7a7a7a sw=1.5
+rect x=56 y=178 w=27 h=22 rx=0 fill=#a6a6a6 stroke=#7a7a7a sw=1.5
+rect x=145 y=178 w=27 h=22 rx=0 fill=#a6a6a6 stroke=#7a7a7a sw=1.5
+rect x=178.5 y=178 w=27 h=22 rx=0 fill=#a6a6a6 stroke=#7a7a7a sw=1.5
 text x=57 y=196 size=21 weight=bold text="m" color=#1f1f1f
 text x=76 y=197 size=15 weight=bold text="1" color=#1f1f1f
 text x=145 y=194 size=17 weight=bold text="m" color=#1f1f1f
@@ -61,16 +61,16 @@ text x=159 y=197 size=13 weight=bold text="10" color=#1f1f1f
 text x=179 y=193 size=17 weight=bold text="m" color=#1f1f1f
 text x=190 y=198 size=13 weight=bold text="20" color=#1f1f1f
 
-rect x=91 y=178 w=27 h=23 rx=0 fill=#f6872c stroke=#050505 sw=1.8
+rect x=92 y=178 w=27 h=22 rx=0 fill=#f6872c stroke=#050505 sw=1.8
 text x=93 y=194 size=22 weight=bold text="p" color=#1f1f1f
 text x=108 y=197 size=15 weight=bold text="2" color=#1f1f1f
 rect x=124 y=190 w=3 h=3 rx=0 fill=#1f1f1f stroke=#1f1f1f sw=0.5
 rect x=129 y=190 w=3 h=3 rx=0 fill=#1f1f1f stroke=#1f1f1f sw=0.5
 
-rect x=215.5 y=177 w=28.5 h=23 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
-rect x=247.5 y=177 w=27.5 h=23 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
-rect x=297.5 y=177.5 w=27.5 h=22.5 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
-rect x=327.5 y=177.5 w=28 h=23 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
+rect x=216.5 y=178 w=27.5 h=22 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
+rect x=247.5 y=178 w=27.5 h=22 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
+rect x=297.5 y=178 w=27.5 h=22 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
+rect x=328.5 y=178 w=27.5 h=22 rx=0 fill=#fdfd03 stroke=#050505 sw=1.8
 text x=237 y=199 size=20 weight=bold align=middle text="1" color=#1f1f1f
 text x=269 y=200 size=20 weight=bold align=middle text="2" color=#1f1f1f
 text x=310 y=201 size=23 weight=bold align=middle text="19" color=#1f1f1f
@@ -78,13 +78,13 @@ text x=347 y=197 size=16 weight=bold align=middle text="20" color=#1f1f1f
 rect x=282 y=190 w=3 h=3 rx=0 fill=#1f1f1f stroke=#1f1f1f sw=0.5
 rect x=287 y=190 w=3 h=3 rx=0 fill=#1f1f1f stroke=#1f1f1f sw=0.5
 
-rect x=404 y=175 w=19 h=23 rx=0 fill=#01aef2 stroke=#050505 sw=1.8
+rect x=405 y=176 w=19.5 h=22 rx=0 fill=#01aef2 stroke=#050505 sw=1.8
 
 # --- prosody tokens (bottom orange row) ---------------------------------------
-rect x=61 y=208 w=27 h=23 rx=0 fill=#f6872c stroke=#050505 sw=1.8
-rect x=95 y=208 w=27 h=23 rx=0 fill=#f6872c stroke=#050505 sw=1.8
-rect x=137 y=208 w=27 h=23 rx=0 fill=#f6872c stroke=#050505 sw=1.8
-rect x=172 y=208 w=27 h=23 rx=0 fill=#f6872c stroke=#050505 sw=1.8
+rect x=61 y=209 w=27 h=22 rx=0 fill=#f6872c stroke=#050505 sw=1.8
+rect x=96 y=209 w=27 h=22 rx=0 fill=#f6872c stroke=#050505 sw=1.8
+rect x=138 y=209 w=27 h=22 rx=0 fill=#f6872c stroke=#050505 sw=1.8
+rect x=173 y=209 w=27 h=22 rx=0 fill=#f6872c stroke=#050505 sw=1.8
 text x=62 y=225 size=24 weight=bold text="p" color=#1f1f1f
 text x=77 y=228 size=15 weight=bold text="2" color=#1f1f1f
 text x=96 y=224 size=24 weight=bold text="p" color=#1f1f1f
@@ -95,18 +95,18 @@ text x=173 y=224 size=22 weight=bold text="p" color=#1f1f1f
 text x=185 y=227 size=15 weight=bold text="18" color=#1f1f1f
 
 # --- encoders -----------------------------------------------------------------
-poly pts="65,250 194,250 198,283.5 58,283.5" fill=#f1dcf4 stroke=#1f1f1f sw=2.2
+poly pts="66,250.5 193,250.5 202,285 57,285" fill=#f1dcf4 stroke=#1f1f1f sw=2.2
 text x=128 y=274 size=18 align=middle text="Prosody Encoder" color=#1f1f1f
 
 poly pts="239,224.5 334,224.5 346,276.5 226,276.5" fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=286 y=247 size=19 align=middle text="Linguistic" color=#1f1f1f
 text x=285 y=270 size=18 align=middle text="Encoder" color=#1f1f1f
-use lock ox=328 oy=258
+use lock ox=323 oy=255
 
 poly pts="370,224.5 464,224.5 476,276.5 357,276.5" fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=416 y=248 size=19 align=middle text="Speaker" color=#1f1f1f
 text x=416 y=271 size=18 align=middle text="Encoder" color=#1f1f1f
-use lock ox=458 oy=258
+use lock ox=456 oy=256
 
 # arrows encoders -> tokens
 path d="M 131 250 L 131 234" stroke=#1f1f1f sw=2.2 arrow=end
@@ -231,7 +231,7 @@ path d="M 287 340 L 287 278" stroke=#1f1f1f sw=2.4 arrow=end
 path d="M 414 422 L 414 278" stroke=#1f1f1f sw=2.4 arrow=end
 path d="M 287 340 L 414 340" stroke=#1f1f1f sw=2.2
 text x=348 y=333 size=19 align=middle text="Information" color=#1f1f1f
-text x=348 y=356 size=18 align=middle text="Perturbation" color=#1f1f1f
+text x=348 y=356 size=18 ls=0.5 align=middle text="Perturbation" color=#1f1f1f
 
 text x=254 y=496 size=26 align=middle text="(a) Prosody-MAE" color=#1f1f1f
 
@@ -240,7 +240,7 @@ text x=254 y=496 size=26 align=middle text="(a) Prosody-MAE" color=#1f1f1f
 # =============================================================================
 
 # --- dashed input box with spectrogram + prosody encoder ----------------------
-rect x=523 y=64 w=208 h=92 rx=10 fill=#fef2cb stroke=#1f1f1f sw=2.2 dash="7,2.5"
+rect x=524 y=65 w=206.5 h=90.5 rx=12 fill=#fef2cb stroke=#1f1f1f sw=2.2 dash="7,2.5"
 rect x=534 y=74 w=86 h=72 rx=0 fill=#279e82 stroke=#1f1f1f sw=1.2
 rect x=534 y=74 w=14 h=12 rx=0 fill=#3d9e88 stroke=none
 rect x=548 y=74 w=15 h=12 rx=0 fill=#34918f stroke=none
@@ -282,34 +282,34 @@ rect x=560 y=74 w=3 h=72 rx=0 fill=#1c8a87 stroke=none
 rect x=598 y=74 w=3 h=72 rx=0 fill=#1c8a87 stroke=none
 rect x=618 y=74 w=2 h=72 rx=0 fill=#1c8a87 stroke=none
 
-path d="M 622 108 L 648 108" stroke=#1f1f1f sw=2.2 arrow=end
+path d="M 622 112.5 L 644 112.5" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
 
-poly pts="651,70 719,82 719,138 651,150" fill=#f1dcf4 stroke=#1f1f1f sw=2.2
-text x=685 y=108 size=19 align=middle text="Prosody" color=#1f1f1f
+poly pts="651,73 719,90 719,132 651,149" fill=#f1dcf4 stroke=#1f1f1f sw=2.2
+text x=685 y=107 size=19 align=middle text="Prosody" color=#1f1f1f
 text x=685 y=131 size=19 align=middle text="Encoder" color=#1f1f1f
 
-path d="M 720 110 L 743 110" stroke=#1f1f1f sw=2.2 arrow=end
+path d="M 724 112.5 L 741 112.5" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
 
 # --- generative modeling box --------------------------------------------------
-rect x=744 y=59 w=285 h=214 rx=12 fill=#fef2cb stroke=#1f1f1f sw=2.4
-text x=909 y=76 size=23 align=middle text="Generative Modeling" color=#1f1f1f
+rect x=744 y=59 w=286 h=215 rx=12 fill=#fef2cb stroke=#1f1f1f sw=2.4
+text x=894 y=76 size=19.4 align=middle text="Generative Modeling" color=#1f1f1f
 
 # top z0 -> zT
-rect x=763 y=80 w=14 h=65 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
-rect x=1005 y=80 w=14 h=65 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
-math x=768 y=75 size=20 weight=bold align=middle expr="z_0" color=#1f1f1f
+rect x=764 y=81 w=12 h=64 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
+rect x=1007 y=81 w=11 h=63 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
+math x=768 y=74 size=21 weight=bold align=middle expr="z_0" color=#1f1f1f
 math x=1010 y=75 size=20 weight=bold align=middle expr="z_T" color=#1f1f1f
 math x=895 y=103 size=21 weight=bold align=middle expr="q( z_t | z_{t-1} )" color=#1f1f1f
-path d="M 779 112 L 1001 112" stroke=#1f1f1f sw=2.2 arrow=end
+path d="M 786 112 L 983 112" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
 
 # bottom z bars + prosody generator
 text x=917 y=172 size=17 align=middle text="Prosody Generator" color=#1f1f1f
-math x=768 y=167 size=20 weight=bold align=middle expr="z_0" color=#1f1f1f
-math x=819 y=166 size=21 weight=bold align=middle expr="z_{T-1}" color=#1f1f1f
+math x=768 y=165 size=21 weight=bold align=middle expr="z_0" color=#1f1f1f
+math x=814 y=164 size=21 weight=bold align=middle expr="z_{T-1}" color=#1f1f1f
 math x=1010 y=169 size=20 weight=bold align=middle expr="z_T" color=#1f1f1f
-rect x=763 y=174 w=14 h=64 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
-rect x=811 y=172 w=15 h=64 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
-rect x=1005 y=178 w=14 h=66 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
+rect x=764 y=174 w=11 h=64 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
+rect x=813 y=172 w=12 h=63 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
+rect x=1007 y=179 w=11 h=64 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
 
 poly pts="854,178 908,192 908,230 854,242" fill=#01aef2 stroke=#1f1f1f sw=1.8
 poly pts="916,192 974,178 974,242 916,230" fill=#01aef2 stroke=#1f1f1f sw=1.8
@@ -317,18 +317,19 @@ poly pts="916,192 974,178 974,242 916,230" fill=#01aef2 stroke=#1f1f1f sw=1.8
 path d="M 852 208 L 829 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 809 208 L 779 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 1003 208 L 976 208" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 770 238 C 770 258 818 258 818 240" stroke=#1f1f1f sw=2.2 arrow=end
-math x=793 y=262 size=16 weight=bold align=middle expr="p_{\\theta}( z_t | z_{t-1} )" color=#1f1f1f
+path d="M 770 238 C 780 256 808 256 818 238" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=4
+math x=798 y=262 size=17 weight=bold align=middle expr="p_{\\theta}( z_t | z_{t-1} )" color=#1f1f1f
 
 # curved arrows from length regulator into generator
-path d="M 909 286 C 909 274 880 278 880 244" stroke=#1f1f1f sw=2.2 arrow=end
-path d="M 909 286 C 909 274 940 278 940 244" stroke=#1f1f1f sw=2.2 arrow=end
+path d="M 909 285 L 909 272" stroke=#1f1f1f sw=2.2
+path d="M 909 285 L 909 272 Q 900 264 890 261 Q 883 258 883 240" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=4
+path d="M 909 285 L 909 272 Q 918 264 928 261 Q 940 258 944 240" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=4
 
 # --- mel decoder + plus node --------------------------------------------------
 rect x=546 y=173 w=72 h=74 rx=10 fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=580 y=203 size=18 align=middle text="Mel" color=#1f1f1f
 text x=583 y=226 size=18 align=middle text="Decoder" color=#1f1f1f
-path d="M 543 211 L 519 211" stroke=#1f1f1f sw=2.2 arrow=end
+path d="M 541 209 L 517 209" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
 
 circle cx=646 cy=209 r=8 fill=#ffffff stroke=#1f1f1f sw=2.2
 path d="M 638 209 L 654 209 M 646 201 L 646 217" stroke=#1f1f1f sw=2.2
@@ -337,29 +338,29 @@ path d="M 672 209 L 656 209" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 828 302 L 646 302 L 646 219" stroke=#1f1f1f sw=2.2 arrow=end
 
 # --- quantized stack ----------------------------------------------------------
-rect x=673 y=164 w=21 h=21 rx=0 fill=#fb0203 stroke=#1f1f1f sw=1.6
-rect x=673 y=185 w=21 h=21 rx=0 fill=#fb0203 stroke=#1f1f1f sw=1.6
-rect x=673 y=206 w=21 h=20 rx=0 fill=#fbc402 stroke=#1f1f1f sw=1.6
-rect x=673 y=226 w=21 h=28 rx=0 fill=#04a955 stroke=#1f1f1f sw=1.6
-text x=683 y=181 size=14 align=middle text="3" color=#1f1f1f
-text x=683 y=202 size=14 align=middle text="3" color=#1f1f1f
-text x=683 y=221 size=14 align=middle text="..." color=#1f1f1f
-text x=683 y=247 size=14 align=middle text="68" color=#1f1f1f
+rect x=673 y=163 w=21 h=22 rx=0 fill=#fb0203 stroke=#1f1f1f sw=1.6
+rect x=673 y=185 w=21 h=22 rx=0 fill=#fb0203 stroke=#1f1f1f sw=1.6
+rect x=673 y=207.5 w=21 h=24 rx=0 fill=#ffc200 stroke=#1f1f1f sw=1.6
+rect x=673 y=232 w=21 h=23 rx=0 fill=#04a955 stroke=#1f1f1f sw=1.6
+text x=683 y=181 size=18 align=middle text="3" color=#1f1f1f
+text x=683 y=204 size=18 align=middle text="3" color=#1f1f1f
+text x=682 y=222 size=13 align=middle text="..." color=#1f1f1f
+text x=683 y=250 size=18 align=middle text="68" color=#1f1f1f
 
 # --- VQ layer 3D block --------------------------------------------------------
 poly pts="581,357 618,321 651,321 614,357" fill=#fb3333 stroke=#1f1f1f sw=1.6
 poly pts="614,357 651,321 684,321 647,357" fill=#fb3333 stroke=#1f1f1f sw=1.6
-poly pts="647,357 684,321 718,321 681,357" fill=#fbc402 stroke=#1f1f1f sw=1.6
+poly pts="647,357 684,321 718,321 681,357" fill=#ffc200 stroke=#1f1f1f sw=1.6
 poly pts="681,357 718,321 754,321 718,357" fill=#30b168 stroke=#1f1f1f sw=1.6
 poly pts="718,357 754,321 754,363 718,397" fill=#028b3e stroke=#1f1f1f sw=1.6
 rect x=581 y=357 w=33 h=40 rx=0 fill=#fb0102 stroke=#1f1f1f sw=1.6
 rect x=614 y=357 w=33 h=40 rx=0 fill=#fb0102 stroke=#1f1f1f sw=1.6
-rect x=647 y=357 w=34 h=40 rx=0 fill=#fbc202 stroke=#1f1f1f sw=1.6
+rect x=647 y=357 w=34 h=40 rx=0 fill=#ffc200 stroke=#1f1f1f sw=1.6
 rect x=681 y=357 w=37 h=40 rx=0 fill=#069746 stroke=#1f1f1f sw=1.6
-text x=597 y=391 size=22 align=middle text="3" color=#1f1f1f
-text x=630 y=391 size=22 align=middle text="3" color=#1f1f1f
-text x=664 y=387 size=22 align=middle text="..." color=#1f1f1f
-text x=699 y=391 size=22 align=middle text="68" color=#1f1f1f
+text x=598 y=386 size=24 align=middle text="3" color=#1f1f1f
+text x=633 y=386 size=24 align=middle text="3" color=#1f1f1f
+text x=665 y=380 size=24 ls=3.5 align=middle text="..." color=#1f1f1f
+text x=700.5 y=386 size=24 align=middle text="68" color=#1f1f1f
 text x=650 y=417 size=19 align=middle text="VQ Layer" color=#1f1f1f
 
 path d="M 672 254 L 618 321" stroke=#1f1f1f sw=2.2 dash="6,2"
@@ -368,8 +369,8 @@ path d="M 695 254 L 754 321" stroke=#1f1f1f sw=2.2 dash="6,2"
 # --- length regulator + transformer encoder -----------------------------------
 rect x=828 y=286 w=161 h=36 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.4
 text x=909 y=308 size=19 align=middle text="Length Regulator" color=#1f1f1f
-rect x=828 y=339 w=161 h=37 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.4
-text x=907 y=364 size=19 align=middle text="Transformer Encoder" color=#1f1f1f
+rect x=828 y=340 w=161 h=36 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.4
+text x=907 y=364 size=18.5 align=middle text="Transformer Encoder" color=#1f1f1f
 path d="M 909 339 L 909 324" stroke=#1f1f1f sw=2.2 arrow=end
 text x=904 y=419 size=19 align=middle text="on" color=#1f1f1f
 path d="M 904 406 L 904 378" stroke=#1f1f1f sw=2.2 arrow=end
