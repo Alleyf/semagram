@@ -44,7 +44,7 @@ end
 - 科学数据：`scatter`（支持 `data=dataset_name` 或真实 CSV/JSON 导入）、`bars`、`curve`、`heatmap`（`values="v0,v1,…"` 内联数值，行优先，`;`/`,`/空白分隔，可配 `vmin`/`vmax` 归一化）、`radar`
 - 波形：`wave`（`x y w h rx fill stroke sw color wave_sw label`；通用波形参数：`frame=0` 只画曲线不画外框、`pad` 曲线左右内边距、`cycles` 周期数（可小数）、`amp` 相对 `(h-14)` 的振幅比例、`amp_px` 绝对振幅（像素，优先于 `amp`）、`phase` 相位（单位：周期）、`t0`/`t1` 归一化起止窗口（用于截取局部波形，如单峰 `cycles=1 t0=0.25 t1=0.75`）、`steps` 采样步数、`lw` 为 `wave_sw` 别名；SVG 与 PPTX 导出共用同一套几何）
 - 工程图标：`icon kind=db|gpu|server|lock|clock` 等；`accent=` 给支持双色的图标（`robot`、`doc_search`、`tools`）上第二色；新增 `tools`、`search`、`pin`
-- 文本与公式：`text`（`\n` 多行、`underline=1`、`{#hex:彩色}`、`font=sans|serif`（元素级 `font=` 优先于 canvas `font=`）、`letter_spacing=`/`ls=` 字距）、`math`（离线解析 `\frac`、`\sqrt`、`\sum`、`\hat`、希腊字母、嵌套 `_{}`/`^{}`；SVG 为矢量排版，PPTX 导出为原生 OMML 公式，禁止用 `text` 拼公式）
+- 文本与公式：`text`（`\n` 多行、`underline=1`、`{#hex:彩色}`、`font=sans|serif` 或任意字面字体族名如 `font="Comic Sans MS"`（元素级 `font=` 优先于 canvas `font=`）、`letter_spacing=`/`ls=` 字距）、`math`（离线解析 `\frac`、`\sqrt`、`\sum`、`\hat`、希腊字母、嵌套 `_{}`/`^{}`；SVG 为矢量排版，PPTX 导出为原生 OMML 公式，禁止用 `text` 拼公式）
 - 复用宏：`def name ... end` / `use name x=... y=...`（宏体按缩进结束，显式 `end` 行可选；宏与 `row/col/grid/stack/dag` 展开后，元素的 `line` 仍指向源文件行，`inspect`/`align`/`iterate` 可直接定位）
 
 ## CLI 与 PPTX 校验

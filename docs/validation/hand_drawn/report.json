@@ -3,7 +3,7 @@
   "originals": 48,
   "hand_drawn": 7,
   "hand_drawn_evaluated": 7,
-  "hand_drawn_pass": 1,
+  "hand_drawn_pass": 3,
   "imported": 32,
   "imported_pass": 8,
   "missing": 9,
@@ -21,8 +21,8 @@
       "category": "architecture",
       "split": "dev",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -30,22 +30,22 @@
       "compile": {
         "format": "semagram",
         "svg_counts": {
-          "text": 86,
+          "text": 92,
           "path": 44,
-          "rect": 76,
-          "ellipse": 9,
+          "rect": 80,
+          "ellipse": 12,
           "polygon": 1,
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 107
+          "g": 111
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8098580241203308,
-        "mae": 0.04296625778079033,
-        "foreground_iou": 0.9308769414575866
+        "ssim": 0.8549829125404358,
+        "mae": 0.035355567932128906,
+        "foreground_iou": 0.9355292063583427
       },
       "reference_size": [
         877,
@@ -82,8 +82,8 @@
       "category": "architecture",
       "split": "reserved",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -92,7 +92,7 @@
         "format": "semagram",
         "svg_counts": {
           "text": 96,
-          "path": 57,
+          "path": 60,
           "rect": 172,
           "ellipse": 0,
           "polygon": 12,
@@ -104,9 +104,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8218750953674316,
-        "mae": 0.046933919191360474,
-        "foreground_iou": 0.9432049151106316
+        "ssim": 0.8544232249259949,
+        "mae": 0.038937199860811234,
+        "foreground_iou": 0.9490951330003484
       },
       "reference_size": [
         1070,

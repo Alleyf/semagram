@@ -1688,13 +1688,19 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     doc.byId = new Map(doc.items.filter(it => it.id).map(it => [it.id, it]));
     const { canvas, items, edges, byId, errors } = doc;
     const bg = resolveColor(canvas.bg, theme, theme.bg);
-    const canvasFont = String(canvas.font || "").toLowerCase();
+    const canvasFontRaw = String(canvas.font || "").trim();
+    const canvasFont = canvasFontRaw.toLowerCase();
+    const fontKeyword = (f) => f === "times" || f === "serif" ? FONT_SERIF : f === "sans" || f === "arial" ? FONT_SANS : f === "math" ? MATH_FONT : null;
     const textFont = (a) => {
-      const f = String(a.font || "").toLowerCase();
-      if (f === "times" || f === "serif") return FONT_SERIF;
-      if (f === "sans" || f === "arial") return FONT_SANS;
-      if (canvasFont === "times" || canvasFont === "serif") return FONT_SERIF;
-      if (canvasFont === "arial" || canvasFont === "sans") return FONT_SANS;
+      // A known keyword maps to the declared faces; any other value is a literal font-family
+      // (e.g. font="Comic Sans MS"), so a replica can match a reference's non-Arial/Times face.
+      const raw = String(a.font || "").trim();
+      const kw = fontKeyword(raw.toLowerCase());
+      if (kw) return kw;
+      if (raw) return raw;
+      const ckw = fontKeyword(canvasFont);
+      if (ckw) return ckw;
+      if (canvasFontRaw) return canvasFontRaw;
       return MATH_FONT;
     };
     const lintWarnings = [...new Set([...preflightWarnings, ...runLint(doc, theme)])];

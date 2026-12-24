@@ -77,10 +77,12 @@ clock` 走专用分支）。
 | `rect fill=c0->c1 dir=right|down|left|up` 线性渐变（SVG + PPTX `gradFill`） | `rect` 属性 | S01 #1、T03 #1、P01 #3、A03 #3 | `tests/run_tests.mjs` §14 |
 | `heatmap values="v0,v1,…"` 内联数值（可配 `vmin`/`vmax` 归一化） | `heatmap` 属性 | A03 #3 | §14 |
 | 宏/布局展开后行号仍指向源文件行（`def` 体行、`use` 行、`row/col/grid/stack/dag` 子行） | 解析器修复 | F01 #3、P01 #8 | §14 |
+| `font="<字体族>"` 字面字体透传（如 `Comic Sans MS`、`Segoe Print`），关键词仍映射 Arial/Times | `text` 字体属性 | T01 #1（手写圆体参考图） | §15 |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
 1. **`math` 正体粗体/花体**（A03 #2）：`\mathrm`/`\mathbf`/`\mathcal` 覆盖不足。
+   - 注：字面字体透传只作用于 SVG；PPTX 导出仍按 `--font arial|times` 声明字体（审计只认 Arial/Times/宋体/Cambria Math）。
 2. **`wave` 填充包络**（A01 #1/#9）：音频波形包络仍用 `poly` 硬拼。
 3. **软边/模糊**（A01 #10、A03 #4、T03 #8）：参考图 JPEG 模糊 vs 矢量锐边是 SSIM 的系统性上限之一；
    是否提供 `blur` 属性需谨慎评估（避免变成刷指标）。

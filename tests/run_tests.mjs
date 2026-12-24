@@ -258,4 +258,11 @@ assert.equal(lineOf("r1"), 7, "a row child must keep its source line");
 assert.equal(lineOf("r2"), 8, "a row child must keep its source line");
 assert.equal(lineOf("t1"), 10, "lines after a layout block must keep their source line");
 
+// 15. font passthrough: a literal family name reaches SVG, keywords still map to the declared faces
+const customFontSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff font="Comic Sans MS"\ntext x=12 y=28 size=13 text="Handwritten"\ntext x=12 y=52 size=13 font=arial text="Plain"`, Semagram.themes.original).svg;
+assert.ok(customFontSvg.includes('font-family="Comic Sans MS"'), "a literal canvas font must pass through as font-family");
+assert.ok(/font-family="Arial[^"]*"[^>]*>Plain/.test(customFontSvg), "a keyword element font still overrides a literal canvas font");
+const customElemSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff\ntext x=12 y=28 size=13 font="Segoe Print" text="Hand"`, Semagram.themes.original).svg;
+assert.ok(customElemSvg.includes('font-family="Segoe Print"'), "a literal element font must pass through as font-family");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
