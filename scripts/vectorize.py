@@ -77,13 +77,24 @@ def _flat_palette(im, colours):
 
 
 def _recon_ssim(im, idx, palette):
-    """Quick reconstruction fidelity of a quantisation (used only to pick a palette)."""
+    """Quick reconstruction fidelity of a quantisation (used only to pick a palette).
+
+    Palette choice is a global decision, so scoring samples the image on a bounded grid instead of
+    running a full-resolution SSIM for every candidate.
+    """
     from skimage.metrics import structural_similarity as ssim
     pal = np.asarray([p for p in palette], dtype=np.uint8)
-    rec = pal[idx].astype(np.float32) / 255.0
-    a = np.asarray(im, dtype=np.float32) / 255.0
+    rec = pal[idx]
+    a = np.asarray(im)
     if a.shape != rec.shape:
         return 0.0
+    h, w = a.shape[0], a.shape[1]
+    step = max(1, int(math.ceil(math.sqrt(h * w / 200_000.0))))
+    if step > 1:
+        a = a[::step, ::step]
+        rec = rec[::step, ::step]
+    a = a.astype(np.float32) / 255.0
+    rec = rec.astype(np.float32) / 255.0
     return float(ssim(a, rec, channel_axis=2, data_range=1.0))
 
 
@@ -105,6 +116,47 @@ def _coverage_estimate(idx, palette, min_area, max_nodes):
         areas.extend(int(s) for s in sizes if s >= min_area)
     areas.sort(reverse=True)
     return sum(areas[:max_nodes]) / total if total else 1.0
+
+
+def _simplify(coords, tolerance):
+    """Douglas-Peucker that stays in numpy for small chains.
+
+    skimage's approximate_polygon recomputes angles with scalar trig per segment, which costs far
+    more than the chain itself when a page has tens of thousands of glyph contours. This keeps the
+    same distance criterion (clipped projection onto the segment) and returns the kept points.
+    """
+    n = coords.shape[0]
+    if tolerance <= 0 or n <= 2:
+        return coords
+    keep = np.zeros(n, bool)
+    keep[0] = keep[-1] = True
+    tol2 = tolerance * tolerance
+    stack = [(0, n - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b <= a + 1:
+            continue
+        seg = coords[a + 1:b]
+        ax, ay = coords[a]
+        bx, by = coords[b]
+        dx, dy = bx - ax, by - ay
+        den = dx * dx + dy * dy
+        if den > 0:
+            t = ((seg[:, 0] - ax) * dx + (seg[:, 1] - ay) * dy) / den
+            np.clip(t, 0.0, 1.0, out=t)
+            ex = ax + t * dx - seg[:, 0]
+            ey = ay + t * dy - seg[:, 1]
+        else:
+            ex = ax - seg[:, 0]
+            ey = ay - seg[:, 1]
+        d = ex * ex + ey * ey
+        k = int(np.argmax(d))
+        if d[k] > tol2:
+            m = a + 1 + k
+            keep[m] = True
+            stack.append((a, m))
+            stack.append((m, b))
+    return coords[keep]
 
 
 def _exact_palette(im, colours, merge=24):
@@ -204,7 +256,7 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
                 for cnt in contours:
                     if cnt.shape[0] < 6:
                         continue
-                    poly = measure.approximate_polygon(cnt, tolerance=tolerance)
+                    poly = _simplify(cnt, tolerance)
                     if len(poly) < 3:
                         continue
                     seg = []
