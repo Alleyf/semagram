@@ -122,6 +122,9 @@ export async function reviewImages(opts) {
   if (diffOut) ensureDir(path.dirname(diffOut));
 
   let sumAbs = 0, inkRef = 0, inkCand = 0, inkInter = 0, diffInk = 0;
+  // Soft ink masks (diagnostic only): a hard L<215 threshold makes inkIoU drop when a candidate
+  // uses blur/soft edges even while meanAbs improves, so report a graded overlap alongside it.
+  let softInter = 0, softUnion = 0;
   // Which kind of error carries the gap: missing content, extra content, wrong tone inside ink,
   // wrong background tone, or sub-threshold shade. A single meanAbs hides which job is next.
   const residual = { missingInk: 0, extraInk: 0, toneInInk: 0, backgroundTone: 0, shade: 0 };
@@ -139,6 +142,8 @@ export async function reviewImages(opts) {
       const la = 0.299 * ar + 0.587 * ag + 0.114 * ab;
       const lb = 0.299 * br + 0.587 * bg + 0.114 * bb;
       const ia = la < 215, ib = lb < 215;
+      const wa = Math.max(0, Math.min(1, (235 - la) / 60)), wb = Math.max(0, Math.min(1, (235 - lb) / 60));
+      softInter += Math.min(wa, wb); softUnion += Math.max(wa, wb);
       const tile = tiles[Math.floor(y * 3 / H) * 4 + Math.floor(x * 4 / W)];
       tile.sum += d;
       tile.n++;
@@ -197,6 +202,7 @@ export async function reviewImages(opts) {
     candidateFit: fit,
     meanAbs: Number(meanAbs.toFixed(2)),
     inkIoU: Number(inkIoU.toFixed(3)),
+    inkIoU_soft: Number((softUnion ? softInter / softUnion : 1).toFixed(3)),
     inkRef, inkCand, diffInkPixels: diffInk,
     tiles: tiles.map(t => ({mean: t.sum / Math.max(1,t.n), mismatch: t.mismatch})),
     hotspots, mapped,
@@ -221,7 +227,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const rep = await reviewImages(opts);
     if (opts.json) console.log(JSON.stringify(rep));
     else {
-      console.log(`meanAbs=${rep.meanAbs} inkIoU=${rep.inkIoU} diffInk=${rep.diffInkPixels} ${rep.pass ? "PASS" : "FAIL"}${rep.diff ? " diff=" + rep.diff : ""}`);
+      console.log(`meanAbs=${rep.meanAbs} inkIoU=${rep.inkIoU} inkIoU_soft=${rep.inkIoU_soft} diffInk=${rep.diffInkPixels} ${rep.pass ? "PASS" : "FAIL"}${rep.diff ? " diff=" + rep.diff : ""}`);
       if (rep.hotspots.length) console.log("hotspots: " + rep.hotspots.map(hotspotText).join(" "));
       if (rep.hotspots.length && !rep.mapped) console.log("hint: add --map <source> to map hotspots to element IDs / DSL lines");
     }
