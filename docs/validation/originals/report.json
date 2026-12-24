@@ -1,7 +1,7 @@
 {
   "reviewed": 0,
   "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-  "manifest_sha256": "f60e2a6cbc2ebbec526e878b1648aa1a5063f91793eb0b2ee78181fd65353595",
+  "manifest_sha256": "ebfef8430247ca457ef5d95a9fbf6c619533e87393a2663bcd39859d6d61b509",
   "selected": 48,
   "locked": 48,
   "hd_count": 30,
@@ -15,7 +15,7 @@
   },
   "missing_legacy": [],
   "evaluated": 48,
-  "pixel_pass": 41,
+  "pixel_pass": 42,
   "release_pass": false,
   "cases": [
     {
@@ -85,15 +85,15 @@
       "category": "architecture",
       "split": "validation",
       "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 5779,
+          "nodes": 130559,
           "images": 0,
           "edges": 0
         },
@@ -101,42 +101,42 @@
         "format": "svg",
         "svg_counts": {
           "text": 0,
-          "path": 4688,
-          "rect": 328,
-          "ellipse": 764,
+          "path": 130559,
+          "rect": 1,
+          "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 5780
+          "g": 130560
         },
         "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8801174759864807,
-        "mae": 0.03531024232506752,
-        "foreground_iou": 0.9023679819291176
+        "ssim": 0.9904594421386719,
+        "mae": 0.004945901222527027,
+        "foreground_iou": 0.9966262545960449
       },
       "reference_size": [
-        1005,
-        405
+        1400,
+        567
       ],
       "candidate_size": [
-        1005,
-        405
+        1400,
+        567
       ],
       "structure_gate": true,
       "structure_detail": {
         "text": 0,
-        "path": 4688,
+        "path": 130559,
         "max_image_coverage": 0.0
       },
       "source_size": [
-        1005,
-        405
+        1400,
+        567
       ],
-      "source_sha256": "7faa306f79cfefc64455816920b922c6f16c8372a4650e41511302511771ce30",
+      "source_sha256": "148c1827cfe3ea165b2928d9f66a95f08aa695d23957bc9d0f1914412f873bdb",
       "gallery_id": "neurips2024-1038"
     },
     {

@@ -32,17 +32,31 @@
       "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/eadb6e5ed8a02ada4affb07dfd62ab5e-Abstract-Conference.html",
       "pdf": "https://proceedings.neurips.cc/paper_files/paper/2024/file/eadb6e5ed8a02ada4affb07dfd62ab5e-Paper-Conference.pdf",
       "size": [
-        1005,
-        405
+        1400,
+        567
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-1038.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2024-1038.pptx?v=b2905dc28d0a",
       "editability": "b",
-      "image_sha256": "7faa306f79cfefc64455816920b922c6f16c8372a4650e41511302511771ce30",
-      "image_file": "A02.jpg",
+      "image_sha256": "148c1827cfe3ea165b2928d9f66a95f08aa695d23957bc9d0f1914412f873bdb",
+      "image_file": "A02.png",
       "slides": 2,
       "pptx_sha256": "0ca01445bde23ee2527d6a0700c72a2f802287b158bbbccf43d8e86021f7ffab",
-      "pptx_file": "A02.pptx"
+      "pptx_file": "A02.pptx",
+      "reference_provenance": {
+        "source": "paper_pdf_vector",
+        "pdf": "A02.pdf",
+        "page": 3,
+        "crop": [
+          101.0,
+          67.5,
+          409.0,
+          166.0
+        ],
+        "renderer": "pdftoppm 300dpi + Pillow crop",
+        "width": 1400,
+        "pdf_sha256": "3d79ce75ea578f0d4e5b655c76b2fdcde5c7907dbe462eb0639f4ca9e1ffebe3"
+      }
     },
     {
       "id": "A03",

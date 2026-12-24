@@ -10,14 +10,14 @@
     "url": "https://r2.scifig.org/gallery/thumb/acl2023-2023.acl-long.421.webp"
   },
   "A02": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "c9d405cd1c900222a792fa6509d8c9411e25ae566fa561430b259216d80ff861",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [101.0, 67.5, 409.0, 166.0]",
+    "sha256": "148c1827cfe3ea165b2928d9f66a95f08aa695d23957bc9d0f1914412f873bdb",
     "size": [
-      480,
-      193
+      1400,
+      567
     ],
-    "url": "https://r2.scifig.org/gallery/thumb/neurips2024-1038.webp"
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-1038.jpg"
   },
   "A03": {
     "format": "WEBP",
