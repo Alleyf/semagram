@@ -1282,6 +1282,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\rho", "ρ").replaceAll("\\sigma", "σ").replaceAll("\\tau", "τ")
       .replaceAll("\\phi", "φ").replaceAll("\\psi", "ψ").replaceAll("\\omega", "ω")
       .replaceAll("\\Delta", "Δ").replaceAll("\\Sigma", "Σ").replaceAll("\\Omega", "Ω").replaceAll("\\Phi", "Φ")
+      .replaceAll("\\Gamma", "Γ").replaceAll("\\Theta", "Θ").replaceAll("\\Lambda", "Λ")
+      .replaceAll("\\Xi", "Ξ").replaceAll("\\Pi", "Π").replaceAll("\\Upsilon", "Υ")
+      .replaceAll("\\Psi", "Ψ")
       .replaceAll("\\subseteq", "⊆").replaceAll("\\approx", "≈").replaceAll("\\neq", "≠")
       .replaceAll("\\times", "×").replaceAll("\\infty", "∞").replaceAll("\\nabla", "∇").replaceAll("\\partial", "∂")
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
@@ -2315,7 +2318,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const x = num(a.x), y = num(a.y), rot = num(a.rot, 0), sz = num(a.size, 12.5);
           const anchor = a.align === "middle" ? "middle" : a.align === "end" ? "end" : "start";
           const ff = textFont(a);
-          const tr = rot !== 0 ? ` transform="translate(${x}, ${y}) rotate(${rot})"` : "";
+          const sx = a.scale_x !== undefined ? num(a.scale_x, 1) : 1;
+          const tr = rot !== 0
+            ? ` transform="translate(${x}, ${y}) rotate(${rot})${sx !== 1 ? ` scale(${sx}, 1)` : ""}"`
+            : (sx !== 1 ? ` transform="translate(${x}, ${y}) scale(${sx}, 1) translate(${-x}, ${-y})"` : "");
           const td = a.underline ? ` text-decoration="underline"` : "";
           const lsVal = a.letter_spacing !== undefined ? a.letter_spacing : a.ls;
           const ls = lsVal !== undefined ? ` letter-spacing="${num(lsVal)}"` : "";

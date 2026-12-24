@@ -298,4 +298,15 @@ assert.equal((atom2Res.svg.match(/<rect x="\d+\.\d" y="40\.0" width="19\.0" heig
 const atom2Pptx = Semagram.exportNativePptx(atom2Dsl, Semagram.themes.original);
 assert.ok(atom2Pptx && atom2Pptx.shapeCount > 0, "wave area fill must export to PPTX");
 
+// 18. text horizontal compression (scale_x) and uppercase Greek math symbols
+const sxDsl = `canvas w=200 h=70 bg=#ffffff
+text x=20 y=30 size=14 scale_x=0.82 text="Condensed"
+text x=20 y=50 size=14 rot=-90 scale_x=0.8 text="Turned"
+math x=120 y=30 size=14 expr="\\Gamma + \\Lambda + \\Pi + \\Psi"`;
+const sxRes = Semagram.compile(sxDsl, Semagram.themes.original);
+assert.equal(sxRes.errors.length, 0, `scale_x compile errors: ${sxRes.errors.join("; ")}`);
+assert.ok(sxRes.svg.includes('transform="translate(20, 30) scale(0.82, 1) translate(-20, -30)"'), "scale_x must compress glyphs around the anchor x");
+assert.ok(sxRes.svg.includes('transform="translate(20, 50) rotate(-90) scale(0.8, 1)"'), "scale_x must compose with rot along the baseline");
+assert.ok(sxRes.svg.includes("Γ") && sxRes.svg.includes("Λ") && sxRes.svg.includes("Π") && sxRes.svg.includes("Ψ"), "uppercase Greek commands must normalize");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
