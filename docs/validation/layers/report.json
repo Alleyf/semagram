@@ -181,44 +181,50 @@
   {
    "input": "examples/dual_memory_agent.sema",
    "kind": "semagram",
-   "total": 265,
+   "total": 262,
    "layers": {
-    "text": 96,
+    "text": 95,
     "math": 4,
-    "nodes": 157,
+    "nodes": 127,
     "edges": 0,
-    "grid": 0,
+    "grid": 28,
     "photo": 0,
     "illustration": 0,
     "overlay": 0,
     "guide": 8
    },
-   "groups": {},
+   "groups": {
+    "Rep_rect_56x16_3": 7,
+    "Rep_rect_56x16_5": 7,
+    "Rep_rect_56x16_4": 6,
+    "Rep_rect_56x16_1": 4,
+    "Rep_rect_56x16_2": 4
+   },
    "repeats": [
     {
-     "shape": "55.7x13",
+     "shape": "56x16",
      "atoms": 4,
-     "grouped": false
+     "grouped": true
     },
     {
-     "shape": "57.7x15",
+     "shape": "56x16",
      "atoms": 4,
-     "grouped": false
+     "grouped": true
     },
     {
-     "shape": "55.7x13",
+     "shape": "56x16",
      "atoms": 7,
-     "grouped": false
+     "grouped": true
     },
     {
-     "shape": "55.7x13",
+     "shape": "56x16",
      "atoms": 6,
-     "grouped": false
+     "grouped": true
     },
     {
-     "shape": "55.7x13",
+     "shape": "56x16",
      "atoms": 7,
-     "grouped": false
+     "grouped": true
     }
    ],
    "ungroupedRepeats": [],
@@ -229,9 +235,9 @@
       "type": "circle",
       "box": [
        957.9,
-       267,
+       277.9,
        962.1,
-       271.2
+       282.1
       ],
       "label": null
      },
@@ -239,10 +245,10 @@
       "id": null,
       "type": "path",
       "box": [
-       890,
-       264.2,
+       892,
+       276,
        1240,
-       300.6
+       312
       ],
       "label": null
      },
@@ -255,9 +261,9 @@
       "type": "circle",
       "box": [
        1237.9,
-       243.9,
+       253.9,
        1242.1,
-       248.1
+       258.1
       ],
       "label": null
      },
@@ -266,9 +272,9 @@
       "type": "circle",
       "box": [
        1236.9,
-       242.9,
+       252.9,
        1243.1,
-       249.1
+       259.1
       ],
       "label": null
      },
@@ -1837,36 +1843,38 @@
   {
    "input": "examples/wkm_mechanism.sema",
    "kind": "semagram",
-   "total": 254,
+   "total": 251,
    "layers": {
-    "text": 105,
+    "text": 104,
     "math": 5,
-    "nodes": 122,
+    "nodes": 111,
     "edges": 0,
-    "grid": 10,
+    "grid": 19,
     "photo": 0,
     "illustration": 0,
     "overlay": 0,
     "guide": 12
    },
    "groups": {
-    "Rep_rect_55p7x13_1": 10
+    "Rep_rect_56x16_2": 10,
+    "Rep_rect_56x16_1": 5,
+    "Rep_rect_20x24_1": 4
    },
    "repeats": [
     {
-     "shape": "55.7x13",
+     "shape": "56x16",
      "atoms": 5,
-     "grouped": false
+     "grouped": true
     },
     {
-     "shape": "55.7x13",
+     "shape": "56x16",
      "atoms": 10,
      "grouped": true
     },
     {
-     "shape": "20x22",
+     "shape": "20x24",
      "atoms": 4,
-     "grouped": false
+     "grouped": true
     }
    ],
    "ungroupedRepeats": [],
