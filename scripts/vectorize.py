@@ -625,7 +625,8 @@ def main():
         # at SSIM 0.99 in a second or two. Colours are snapped to five bits per channel so the
         # anti-aliasing tones share paths instead of one node each.
         import vectorize_vtracer
-        scene = vectorize_vtracer.convert(a.input, a.output, colors=8, difference=2, speckle=0, precision=2, quantize=5)
+        scene = vectorize_vtracer.convert(a.input, a.output, colors=8, difference=2, speckle=0, precision=2, quantize=5,
+                                          palette=24)
         scene['metadata']['provenance'] = ('vtracer vector replication traced from the raster with '
                                            'scripts/vectorize.py --engine vtracer')
         if len(scene['nodes']) > 10000:

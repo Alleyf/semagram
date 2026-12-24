@@ -53,7 +53,19 @@ def convert(source, output, **opts):
                          path_precision=opts.get('precision', 2))
     with tempfile.TemporaryDirectory() as tmp:
         svg = pathlib.Path(tmp) / 'trace.svg'
-        vtracer.convert_file(str(source), str(svg), cfg)
+        trace_src = source
+        if opts.get('palette'):
+            # Collapse the image onto the inks it actually uses first. A cover image carries every
+            # anti-aliasing tone as its own cluster, which is what inflates a trace to thousands of
+            # paths; on a flat palette the same figure traces to a few dozen editable shapes.
+            from PIL import Image
+            import numpy as np
+            import vectorize as _atoms
+            flat = Image.open(source).convert('RGB')
+            idx, pal = _atoms._exact_palette(flat, opts['palette'], merge=24)
+            trace_src = pathlib.Path(tmp) / 'flat.png'
+            Image.fromarray(np.asarray(pal, dtype=np.uint8)[idx]).save(trace_src)
+        vtracer.convert_file(str(trace_src), str(svg), cfg)
         size = ET.parse(svg).getroot()
         nodes = group_paths(svg, quantize=opts.get('quantize', 0))
     width = float(size.get('width') or 0) or 1.0
@@ -65,7 +77,7 @@ def convert(source, output, **opts):
                                image_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                                colors=opts.get('colors', 8), difference=opts.get('difference', 2),
                                speckle=opts.get('speckle', 0), precision=opts.get('precision', 2),
-                               quantize=opts.get('quantize', 0),
+                               quantize=opts.get('quantize', 0), palette=opts.get('palette', 0),
                                counts=dict(paths=len(nodes)),
                                stats=dict(merged_from='path groups', chunks=len(nodes))))
     output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
@@ -80,6 +92,8 @@ def main():
     p.add_argument('--difference', type=int, default=2, help='layer difference; lower separates closer tones')
     p.add_argument('--speckle', type=int, default=0, help='drop regions smaller than N pixels')
     p.add_argument('--precision', type=int, default=2, help='decimal digits kept on path coordinates')
+    p.add_argument('--palette', type=int, default=0,
+                   help='collapse the image to its N most used inks before tracing; a flat palette traces to a few dozen shapes')
     p.add_argument('--quantize', type=int, default=0,
                    help='snap traced colours to N bits per channel (0 keeps the trace palette); '
                         'merges near-identical anti-aliasing tones into shared paths and cuts node count by an order of magnitude')
@@ -87,7 +101,7 @@ def main():
     if a.input.resolve() == a.output.resolve():
         raise SystemExit('Cannot overwrite input')
     scene = convert(a.input, a.output, colors=a.colors, difference=a.difference, speckle=a.speckle, precision=a.precision,
-                    quantize=a.quantize)
+                    quantize=a.quantize, palette=a.palette)
     print(json.dumps(scene['metadata'], ensure_ascii=False))
 
 
