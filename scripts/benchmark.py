@@ -4,7 +4,7 @@ Requires Node 18+, Inkscape (for browser-like SVG rasterization), Pillow, numpy,
 """
 import argparse, hashlib, json, pathlib, subprocess, tempfile, urllib.request, urllib.parse, io, sys, re
 import numpy as np
-from PIL import Image, ImageOps, ImageChops
+from PIL import Image, ImageOps, ImageChops, ImageFilter
 from skimage.metrics import structural_similarity
 from xml.etree import ElementTree as ET
 ROOT=pathlib.Path(__file__).resolve().parents[1]; BASE=ROOT/'benchmark'; MANIFEST=BASE/'manifest.json'; LIMIT=15_000_000; IMAGE_PIXELS=20_000_000
@@ -106,7 +106,11 @@ def evaluate(c,m,locks,root):
         refim=white(Image.open(io.BytesIO(data)));native=white(Image.open(png));fit=ImageOps.pad(native,refim.size,method=Image.Resampling.LANCZOS,color='white',centering=(.5,.5))
         x=np.asarray(refim,dtype=np.float32)/255;y=np.asarray(fit,dtype=np.float32)/255
         a=np.min(x,axis=2)<.92;b=np.min(y,axis=2)<.92;union=np.logical_or(a,b).sum()
-        metrics={'ssim':float(structural_similarity(x,y,channel_axis=2,data_range=1.0)),'mae':float(np.abs(x-y).mean()),'foreground_iou':float(np.logical_and(a,b).sum()/union) if union else 1.0};row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
+        metrics={'ssim':float(structural_similarity(x,y,channel_axis=2,data_range=1.0)),'mae':float(np.abs(x-y).mean()),'foreground_iou':float(np.logical_and(a,b).sum()/union) if union else 1.0}
+        # Diagnostic only (never part of the gate): SSIM after blurring both images to sigma=1px, which
+        # separates a structure mismatch from the crisp-vector-vs-JPEG softness gap.
+        xs=np.asarray(refim.filter(ImageFilter.GaussianBlur(1.0)),dtype=np.float32)/255;ys=np.asarray(fit.filter(ImageFilter.GaussianBlur(1.0)),dtype=np.float32)/255
+        metrics['ssim_soft']=float(structural_similarity(xs,ys,channel_axis=2,data_range=1.0));row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
         refim.save(out/'reference.png');fit.save(out/'candidate_fit.png');Image.blend(refim,fit,.5).save(out/'overlay.png');ImageChops.difference(refim,fit).save(out/'difference.png')
         t=m['thresholds'][c['mode']];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if c['mode']=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (c['mode']!='vector' or sc['image']==0));row['structure_gate']=structure
         row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
