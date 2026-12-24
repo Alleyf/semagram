@@ -122,6 +122,9 @@ export async function reviewImages(opts) {
   if (diffOut) ensureDir(path.dirname(diffOut));
 
   let sumAbs = 0, inkRef = 0, inkCand = 0, inkInter = 0, diffInk = 0;
+  // Which kind of error carries the gap: missing content, extra content, wrong tone inside ink,
+  // wrong background tone, or sub-threshold shade. A single meanAbs hides which job is next.
+  const residual = { missingInk: 0, extraInk: 0, toneInInk: 0, backgroundTone: 0, shade: 0 };
   const diffBuf = Buffer.alloc(W * H * 4);
   const cells = new Map();
   // Fixed spatial partitions expose local regressions hidden by whole-image means.
@@ -148,6 +151,12 @@ export async function reviewImages(opts) {
         const key = `${Math.floor(x / grid) * grid},${Math.floor(y / grid) * grid}`;
         cells.set(key, (cells.get(key) || 0) + 1);
       }
+      let cls;
+      if (ia && !ib) cls = lb > 235 ? "missingInk" : "toneInInk";
+      else if (ib && !ia) cls = la > 235 ? "extraInk" : "toneInInk";
+      else if (ia && ib) cls = d > 25 ? "toneInInk" : "shade";
+      else cls = d > 12 ? "backgroundTone" : "shade";
+      residual[cls] += d;
       const amp = Math.min(255, d * 3.2);
       diffBuf[i] = 255;
       diffBuf[i + 1] = 255 - amp;
@@ -179,6 +188,8 @@ export async function reviewImages(opts) {
     if (r.status !== 0) throw new Error("Failed to write diff image: " + String(r.stderr || "").slice(0, 200));
   }
   const pass = meanAbs <= maxMean && inkIoU >= minIoU;
+  const residualShare = Object.fromEntries(Object.entries(residual).map(([k, v]) => [k, Number((v / Math.max(1e-9, sumAbs) * 100).toFixed(1))]));
+  const residualAbs = Object.fromEntries(Object.entries(residual).map(([k, v]) => [k, Number((v / (W * H)).toFixed(2))]));
   return {
     ref, cand, width: W, height: H,
     candidateScaled: cs.w !== W || cs.h !== H,
@@ -189,6 +200,7 @@ export async function reviewImages(opts) {
     inkRef, inkCand, diffInkPixels: diffInk,
     tiles: tiles.map(t => ({mean: t.sum / Math.max(1,t.n), mismatch: t.mismatch})),
     hotspots, mapped,
+    residual: { share: residualShare, abs: residualAbs },
     thresholds: { maxMean, minIoU },
     pass,
     diff: diffOut,

@@ -190,6 +190,16 @@ else {
   assert.equal(rep5.rounds[0].decision, "accept", rep5.rounds[0].reason);
   assert.equal(fs.readFileSync(rep5.final.source, "utf8"), clean, "the extra element is removed and the clean source restored");
 
+  // missing-content proposals: reference ink the candidate never drew becomes an add proposal
+  const missing = clean.replace(/rect id=box[^\n]*\n/, "");
+  fs.writeFileSync(path.join(dir, "missing.sema"), missing, "utf8");
+  const rep6 = await iterate({ _: [path.join(dir, "missing.sema")], input: path.join(dir, "missing.sema"), ref, propose: "add", rounds: 4, outdir: path.join(dir, "out-add") });
+  assert.ok(rep6.rounds.length > 0, "add proposals are produced for missing content");
+  assert.equal(rep6.rounds[0].edit.source, "add");
+  assert.equal(rep6.rounds[0].decision, "accept", rep6.rounds[0].reason);
+  assert.ok(rep6.final.metrics.meanAbs < rep6.baseline.metrics.meanAbs);
+  assert.ok(rep6.final.metrics.residual && typeof rep6.final.metrics.residual.missingInk === "number", "review reports a residual decomposition");
+
   // round budget stops the loop and reports what is left
   const rep3 = await iterate({ _: [path.join(dir, "cand.sema")], input: path.join(dir, "cand.sema"), ref, edits, rounds: 1, outdir: path.join(dir, "out-budget") });
   assert.equal(rep3.stoppedBy, "round-budget");

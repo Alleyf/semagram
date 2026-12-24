@@ -265,4 +265,24 @@ assert.ok(/font-family="Arial[^"]*"[^>]*>Plain/.test(customFontSvg), "a keyword 
 const customElemSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff\ntext x=12 y=28 size=13 font="Segoe Print" text="Hand"`, Semagram.themes.original).svg;
 assert.ok(customElemSvg.includes('font-family="Segoe Print"'), "a literal element font must pass through as font-family");
 
+// 16. ellipse rot, arrow_width, linecap, blur and math style commands
+const extraDsl = `canvas w=320 h=200 bg=#ffffff
+ellipse id=e1 cx=60 cy=50 rx=30 ry=12 fill=#fecaca solid=1 stroke=#b91c1c sw=1.5 rot=-25 dash="4,3"
+path id=p1 d="M 10 100 L 90 100" stroke=#1f2937 sw=2 arrow=end arrow_size=8 arrow_width=1.5 linecap=butt
+text id=t1 x=10 y=140 size=14 blur=1.2 text="Soft"
+math id=m1 x=10 y=175 size=16 expr="\\mathcal{L}_{g} + \\mathbb{R}^{d} + \\mathrm{KL} + \\mathbf{x}"`;
+const extraRes = Semagram.compile(extraDsl, Semagram.themes.original);
+assert.equal(extraRes.errors.length, 0, `extra compile errors: ${extraRes.errors.join("; ")}`);
+const esvg = extraRes.svg;
+assert.ok(/<ellipse cx="60" cy="50" rx="30" ry="12" fill="#fecaca" transform="rotate\(-25 60 50\)"\/>/.test(esvg), "ellipse rot must rotate the ellipse around its centre");
+assert.ok(/stroke-dasharray="4,3"[^>]*transform="rotate\(-25 60 50\)"/.test(esvg), "rotated ellipse stroke must share the rotation");
+assert.ok(esvg.includes('markerWidth="8"') && esvg.includes('M 0 -0.40 L 9 5 L 0 10.40 z'), "arrow_width must widen the arrowhead");
+assert.ok(/stroke-linecap="butt"/.test(esvg), "linecap must reach the SVG");
+assert.ok(/<filter id="fb_1_2"[^>]*><feGaussianBlur stdDeviation="1.2"\/><\/filter>/.test(esvg) && /filter="url\(#fb_1_2\)"/.test(esvg), "blur must emit a Gaussian filter");
+assert.ok(esvg.includes("ℒ") && esvg.includes("ℝ"), "\\mathcal and \\mathbb must render script and blackboard glyphs");
+assert.ok(/font-style="normal"[^>]*>KL/.test(esvg), "\\mathrm must render upright");
+assert.ok(/font-weight="700"[^>]*font-style="normal"[^>]*>x/.test(esvg), "\\mathbf must render bold upright");
+const extraPptx = Semagram.exportNativePptx(extraDsl, Semagram.themes.original);
+assert.ok(extraPptx && extraPptx.shapeCount > 0, "new attributes must export to PPTX");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

@@ -1400,17 +1400,48 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return parse(normalizeMathSymbols(expr || ""));
   }
 
-  function layoutMathToken(expr, size, x, y, ink, weight = "400") {
+  const SCRIPT_MAP = { A: "𝒜", B: "ℬ", C: "𝒞", D: "𝒟", E: "ℰ", F: "ℱ", G: "𝒢", H: "ℋ", I: "ℐ", J: "𝒥", K: "𝒦", L: "ℒ", M: "ℳ", N: "𝒩", O: "𝒪", P: "𝒫", Q: "𝒬", R: "ℛ", S: "𝒮", T: "𝒯", U: "𝒰", V: "𝒱", W: "𝒲", X: "𝒳", Y: "𝒴", Z: "𝒵", e: "ℯ", g: "ℊ", o: "ℴ" };
+  const BLACKBOARD_MAP = { A: "𝔸", B: "𝔹", C: "ℂ", D: "𝔻", E: "𝔼", F: "𝔽", G: "𝔾", H: "ℍ", I: "𝕀", J: "𝕁", K: "𝕂", L: "𝕃", M: "𝕄", N: "ℕ", O: "𝕆", P: "ℙ", Q: "ℚ", R: "ℝ", S: "𝕊", T: "𝕋", U: "𝕌", V: "𝕍", W: "𝕎", X: "𝕏", Y: "𝕐", Z: "ℤ" };
+  function layoutMathToken(expr, size, x, y, ink, weight = "400", upright = false) {
     expr = normalizeMathSymbols(expr);
     const fwStr = parseWeight(weight, "400");
     const isBold = Number(fwStr) >= 600;
     let cx = x, i = 0, svg = "";
     while (i < expr.length) {
       if (/\s/.test(expr[i])) { cx += size * 0.28; i++; continue; }
+      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|text|operatorname)\{/.exec(expr.slice(i));
+      if (styleCmd) {
+        const b = readBraced(expr, i + styleCmd[0].length - 1);
+        if (b) {
+          const cmd = styleCmd[1];
+          if (cmd === "mathcal" || cmd === "mathbb") {
+            const map = cmd === "mathcal" ? SCRIPT_MAP : BLACKBOARD_MAP;
+            const out = [...b.val].map(ch => map[ch] || ch).join("");
+            const bw = measureW(out, size, MATH_FONT, fwStr, "normal");
+            svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-style="normal" font-size="${size}" fill="${ink}">${esc(out)}</text>`;
+            cx += bw; i = b.end;
+          } else {
+            const inner = layoutMathToken(b.val, size, cx, y, ink, cmd === "mathbf" ? "700" : fwStr, true);
+            svg += inner.svg; cx += inner.w; i = b.end;
+          }
+          // A styled group may carry its own super/subscript: \mathcal{L}_{g}, \mathbf{x}^{2}
+          let styleW = 0;
+          while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
+            const isSup = expr[i] === "^"; i++;
+            let arg = "", endIdx = i;
+            if (expr[i] === "{") { const sb = readBraced(expr, i); if (sb) { arg = sb.val; endIdx = sb.end; } }
+            else if (i < expr.length) { arg = expr[i]; endIdx = i + 1; }
+            const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright);
+            svg += sL.svg; styleW = Math.max(styleW, sL.w + 1.5); i = endIdx;
+          }
+          cx += styleW;
+          continue;
+        }
+      }
       if (expr.startsWith("\\hat{", i)) {
         const hB = readBraced(expr, i + 4);
         if (hB) {
-          const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr);
+          const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr, upright);
           svg += `<g transform="translate(${cx.toFixed(1)}, ${y.toFixed(1)})">${inner.svg}</g>`;
           svg += `<text x="${(cx + inner.w * 0.5).toFixed(1)}" y="${(y - size * 0.58).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 0.72).toFixed(1)}" fill="${ink}">ˆ</text>`;
           cx += inner.w; i = hB.end;
@@ -1420,7 +1451,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             let arg = "";
             if (expr[i] === "{") { const b = readBraced(expr, i); arg = b ? b.val : ""; i = b ? b.end : i + 1; }
             else { arg = expr[i] || ""; i++; }
-            const subL = layoutMathToken(arg, size * 0.64, 0, 0, ink, fwStr);
+            const subL = layoutMathToken(arg, size * 0.64, 0, 0, ink, fwStr, upright);
             svg += `<g transform="translate(${cx.toFixed(1)}, ${(y + (isSup ? -size * 0.42 : size * 0.24)).toFixed(1)})">${subL.svg}</g>`;
             exW = Math.max(exW, subL.w);
           }
@@ -1430,7 +1461,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (expr.startsWith("\\sqrt{", i)) {
         const sB = readBraced(expr, i + 5);
         if (sB) {
-          const inL = layoutMathToken(sB.val, size * 0.92, 0, 0, ink, fwStr);
+          const inL = layoutMathToken(sB.val, size * 0.92, 0, 0, ink, fwStr, upright);
           const rw = inL.w + 4;
           svg += `<path d="M ${(cx).toFixed(1)} ${(y - size * 0.25).toFixed(1)} L ${(cx + 3).toFixed(1)} ${(y + size * 0.12).toFixed(1)} L ${(cx + 7).toFixed(1)} ${(y - size * 0.85).toFixed(1)} L ${(cx + 9 + rw).toFixed(1)} ${(y - size * 0.85).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
           svg += `<g transform="translate(${(cx + 10).toFixed(1)}, ${y.toFixed(1)})">${inL.svg}</g>`;
@@ -1442,8 +1473,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const dB = nB ? readBraced(expr, nB.end) : null;
         if (nB && dB) {
           const subSz = size * 0.78;
-          const nL = layoutMathToken(nB.val, subSz, 0, 0, ink, fwStr);
-          const dL = layoutMathToken(dB.val, subSz, 0, 0, ink, fwStr);
+          const nL = layoutMathToken(nB.val, subSz, 0, 0, ink, fwStr, upright);
+          const dL = layoutMathToken(dB.val, subSz, 0, 0, ink, fwStr, upright);
           const fw = Math.max(nL.w, dL.w) + 6;
           svg += `<g transform="translate(${(cx + (fw - nL.w) / 2).toFixed(1)}, ${(y - size * 0.72).toFixed(1)})">${nL.svg}</g>`;
           svg += `<line x1="${cx.toFixed(1)}" y1="${(y - size * 0.32).toFixed(1)}" x2="${(cx + fw).toFixed(1)}" y2="${(y - size * 0.32).toFixed(1)}" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
@@ -1456,7 +1487,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         if (sB) {
           const subSz = size * 0.62;
           const sumW = measureW("∑", size * 1.48, MATH_FONT, fwStr);
-          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr);
+          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr, upright);
           const bw = Math.max(sumW, subL.w);
           svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
           svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
@@ -1479,7 +1510,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           } else if (i < expr.length) {
             arg = expr[i]; endIdx = i + 1;
           }
-          const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr);
+          const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright);
           svg += sL.svg; grpW = Math.max(grpW, sL.w + 1.5); i = endIdx;
         }
         cx += grpW;
@@ -1490,7 +1521,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       while (j < expr.length && !/[\s\\{}^_]/.test(expr[j])) j++;
       if (j === i) { j++; }
       const base = expr.slice(i, j);
-      const isVar = /^[A-Za-z]$/.test(base) || (/^[A-Za-z]+$/.test(base) && base.length <= 2);
+      const isVar = !upright && (/^[A-Za-z]$/.test(base) || (/^[A-Za-z]+$/.test(base) && base.length <= 2));
       const fStyle = isVar ? "italic" : "normal";
       const bw = measureW(base, size, MATH_FONT, fwStr, fStyle);
       svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-style="${fStyle}" font-size="${size}" fill="${ink}">${esc(base)}</text>`;
@@ -1506,7 +1537,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         } else if (i < expr.length) {
           arg = expr[i]; endIdx = i + 1;
         }
-        const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr);
+        const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright);
         svg += sL.svg; extraW = Math.max(extraW, sL.w + 1.5); i = endIdx;
       }
       cx += extraW;
@@ -1715,17 +1746,31 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     edges.forEach(e => arrowColors.add(resolveColor(e.attrs.color, theme, theme.ink)));
     items.filter(i => i.type === "path").forEach(i => arrowColors.add(resolveColor(i.attrs.stroke, theme, theme.ink)));
     const arrowMarkers = new Set();
-    const arrowMarker = (c, size) => {
+    const arrowMarker = (c, size, width) => {
       const sz = Math.max(1, Number(size) || 6);
+      const wd = Math.max(0.2, Number(width) || 1);
       const base = `arr_${c.replace(/[^a-zA-Z0-9]/g, "")}`;
-      const id = sz === 6 ? base : `${base}_${String(sz).replace(/\./g, "_")}`;
+      const id = sz === 6 && wd === 1 ? base : wd === 1 ? `${base}_${String(sz).replace(/\./g, "_")}` : `${base}_${String(sz).replace(/\./g, "_")}_${String(wd).replace(/\./g, "_")}`;
       if (!arrowMarkers.has(id)) {
         arrowMarkers.add(id);
-        defs += `<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="${sz}" markerHeight="${sz}" orient="auto-start-reverse"><path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="${c}"/></marker>`;
+        const half = 3.6 * wd;
+        defs += `<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="${sz}" markerHeight="${sz}" orient="auto-start-reverse"><path d="M 0 ${(5 - half).toFixed(2)} L 9 5 L 0 ${(5 + half).toFixed(2)} z" fill="${c}"/></marker>`;
       }
       return id;
     };
     for (const c of arrowColors) arrowMarker(c, 6);
+    // Soft-edge filter for `blur=<px>`: the reference is a raster export, so a replica may need a
+    // small blur to match its edge softness instead of a crisp vector edge.
+    const blurFilters = new Set();
+    const blurFilter = (px) => {
+      const v = Math.max(0.1, Math.min(20, Number(px) || 0));
+      const id = `fb_${String(v).replace(/\./g, "_")}`;
+      if (!blurFilters.has(id)) {
+        blurFilters.add(id);
+        defs += `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${v}"/></filter>`;
+      }
+      return id;
+    };
 
     const layers = { back: [], mid: [], front: [] };
     let gradIdx = 0;
@@ -1751,7 +1796,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "circle": {
           const op = a.alpha ? ` fill-opacity="${num(a.alpha)}"` : "";
-          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"/>`;
+          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"${blur}/>`;
           break;
         }
         case "dot": {
@@ -1763,15 +1809,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "ellipse": {
           const fc = resolveColor(a.fill, theme, theme.query), al = num(a.alpha, 0.45);
           const filt = a.blur ? ` filter="url(#f_blur${Math.min(14, Math.max(11, Math.round(num(a.blur))))})"` : "";
+          const rot = num(a.rot, 0);
+          const tf = rot ? ` transform="rotate(${rot} ${num(a.cx)} ${num(a.cy)})"` : "";
           if (a.solid === "1") {
             const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
-            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="${fc}"${op}${filt}/>`;
+            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="${fc}"${op}${filt}${tf}/>`;
           } else {
             const gid = `rg_${gradIdx++}`;
             defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${fc}" stop-opacity="${al}"/><stop offset="100%" stop-color="${fc}" stop-opacity="0.03"/></radialGradient>`;
-            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="url(#${gid})"${filt}/>`;
+            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="url(#${gid})"${filt}${tf}/>`;
           }
-          if (a.stroke) s += `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}/>`;
+          if (a.stroke) s += `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${tf}/>`;
           break;
         }
         case "rect": {
@@ -1788,7 +1836,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             fillAttr = `url(#${gid})`;
           } else fillAttr = resolveColor(a.fill, theme, theme.bg);
           const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}/>`;
-          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : rbox;
+          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
             if (rot !== 0) {
@@ -1815,7 +1863,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "poly": {
           const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"/>`;
-          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${pbox}</g>` : pbox;
+          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${pbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${pbox}</g>` : pbox;
           break;
         }
         case "star": {
@@ -2135,17 +2183,21 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "path": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size);
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
-          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="round"/>`;
+          const cap = a.linecap ? esc(a.linecap) : "round";
+          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}/>`;
           break;
         }
         case "line": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size);
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
-          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="round"/>`;
+          const cap = a.linecap ? esc(a.linecap) : "round";
+          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}/>`;
           break;
         }
         case "scatter": {
@@ -2267,15 +2319,16 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const td = a.underline ? ` text-decoration="underline"` : "";
           const lsVal = a.letter_spacing !== undefined ? a.letter_spacing : a.ls;
           const ls = lsVal !== undefined ? ` letter-spacing="${num(lsVal)}"` : "";
+          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
           const rawTxt = String(a.text || "");
           const parts = rawTxt.split(/\\n|\n/);
           if (parts.length > 1) {
             const lh = sz * num(a.lh, 1.15);
             const y0 = (rot !== 0 ? 0 : y) - ((parts.length - 1) * lh) / 2;
-            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}>` +
+            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}>` +
               parts.map((pt, i) => `<tspan x="${rot !== 0 ? 0 : x}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("") + `</text>`;
           } else {
-            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}>${renderRichSpans(rawTxt)}</text>`;
+            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}>${renderRichSpans(rawTxt)}</text>`;
           }
           break;
         }
@@ -3123,9 +3176,18 @@ end`,
         addBox(it.id || it.type, num(a.cx) - r, num(a.cy) - r, r * 2, r * 2, a.fill || "#93c5fd", a.stroke || "#111827", a.sw, "ellipse", a.label, a.label_color || "#111827", a.label_size || 12, true);
       } else if (it.type === "ellipse") {
         const rx = num(a.rx, 40), ry = num(a.ry, 30), c=hex6(a.fill||theme.query);
-        addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, 'none', a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
-        const stop=(pos,v)=>`<a:gs pos="${pos}"><a:srgbClr val="${c}"><a:alpha val="${Math.round(Math.min(1,Math.max(0,v))*100000)}"/></a:srgbClr></a:gs>`;
-        shapes[shapes.length-1]=shapes.at(-1).replace('<a:noFill/>',`<a:gradFill><a:gsLst>${stop(0,num(a.alpha,.45))}${stop(100000,.03)}</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`);
+        if (a.solid === "1") {
+          addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, a.fill || theme.query, a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
+          if (a.opacity !== undefined) {
+            const alpha = Math.round(100000 * Math.max(0, Math.min(1, num(a.opacity))));
+            shapes[shapes.length-1] = shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/, `<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
+          }
+        } else {
+          addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, 'none', a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
+          const stop=(pos,v)=>`<a:gs pos="${pos}"><a:srgbClr val="${c}"><a:alpha val="${Math.round(Math.min(1,Math.max(0,v))*100000)}"/></a:srgbClr></a:gs>`;
+          shapes[shapes.length-1]=shapes.at(-1).replace('<a:noFill/>',`<a:gradFill><a:gsLst>${stop(0,num(a.alpha,.45))}${stop(100000,.03)}</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`);
+        }
+        if (num(a.rot, 0)) shapes[shapes.length-1] = shapes.at(-1).replace('<a:xfrm>', `<a:xfrm rot="${Math.round(num(a.rot) * 60000)}">`);
       } else if (it.type === "math") {
         const sz = num(a.size, 12.5);
         addMath(it.id || "math", a.expr || "", num(a.x), num(a.y), sz, a.color || theme.ink, parseWeight(a.weight, "400") >= "600", a.align);

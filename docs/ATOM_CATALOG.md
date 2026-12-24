@@ -78,17 +78,22 @@ clock` 走专用分支）。
 | `heatmap values="v0,v1,…"` 内联数值（可配 `vmin`/`vmax` 归一化） | `heatmap` 属性 | A03 #3 | §14 |
 | 宏/布局展开后行号仍指向源文件行（`def` 体行、`use` 行、`row/col/grid/stack/dag` 子行） | 解析器修复 | F01 #3、P01 #8 | §14 |
 | `font="<字体族>"` 字面字体透传（如 `Comic Sans MS`、`Segoe Print`），关键词仍映射 Arial/Times | `text` 字体属性 | T01 #1（手写圆体参考图） | §15 |
+| `ellipse rot=` 绕中心旋转（SVG + PPTX `xfrm rot`）；`ellipse solid=1` 同步 PPTX 纯色填充 | `ellipse` 属性 | T01 #2（旋转红虚线椭圆） | §16 |
+| `arrow_width=` 箭头宽窄（与 `arrow_size` 正交） | `path`/`line` 属性 | T03 #1（参考箭头更宽） | §16 |
+| `linecap=round|butt|square` 线帽 | `path`/`line` 属性 | T03 #2 | §16 |
+| `blur=<px>` 软边（SVG `feGaussianBlur`，`text`/`rect`/`circle`/`poly`/`path`/`line`） | 通用属性 | P01/T01/A01/A03/T03（JPEG 软边参考） | §16 |
+| `math` 支持 `\mathcal`/`\mathbb`/`\mathrm`/`\mathbf`/`\text`（含上下标） | `math` 语法 | A03 #2 | §16 |
+| 质检：`review`/`verify`/`iterate` 输出残差分解 `missingInk/extraInk/toneInInk/backgroundTone/shade`；`iterate --propose add` 对缺失内容提出补画提案；`residual_decompose.mjs` 支持 `.sema` | QA 能力 | 全部 gap 清单 | `tests/iterate_tests.mjs` |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
-1. **`math` 正体粗体/花体**（A03 #2）：`\mathrm`/`\mathbf`/`\mathcal` 覆盖不足。
-   - 注：字面字体透传只作用于 SVG；PPTX 导出仍按 `--font arial|times` 声明字体（审计只认 Arial/Times/宋体/Cambria Math）。
-2. **`wave` 填充包络**（A01 #1/#9）：音频波形包络仍用 `poly` 硬拼。
-3. **软边/模糊**（A01 #10、A03 #4、T03 #8）：参考图 JPEG 模糊 vs 矢量锐边是 SSIM 的系统性上限之一；
-   是否提供 `blur` 属性需谨慎评估（避免变成刷指标）。
-4. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5）：手画时逐条写 `rx=0 stroke=none`；
+1. **`wave` 填充包络**（A01 #1/#9）：音频波形包络仍用 `poly` 硬拼。
+2. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5）：手画时逐条写 `rx=0 stroke=none`；
    改默认值会影响既有示例，暂保持并在文档提示。
-5. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
-6. **照片/自然图像**（A01 #2、T03 #2）：手画路线禁止嵌入位图，只能用原生图元近似。
-7. **宏内元素的 `shift`**：行号已指向 `def` 体行，但宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改；
+3. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
+4. **照片/自然图像**（A01 #2、T03 #2）：手画路线禁止嵌入位图，只能用原生图元近似。
+5. **宏内元素的 `shift`**：行号已指向 `def` 体行，但宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改；
    需要改宏默认值或 `use` 参数（`set`/`replace` 可用）。
+6. **`blur` 与字面字体只作用于 SVG**：PPTX 导出仍按 `--font arial|times` 声明字体、不写软边（审计只认 Arial/Times/宋体/Cambria Math）。
+7. **`heatmap` 行数下限 2**：`rows=1` 会被钳到 2 行（单行热力图用 `rect` 或 `bars`）。
+8. **`math` 字体固定 Times**：参考用 Cambria Math 时字形宽度有差异。

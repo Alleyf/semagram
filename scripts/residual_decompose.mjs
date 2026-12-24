@@ -44,12 +44,16 @@ const results = [];
 for (const id of cases) {
   const entry = entries[id];
   const original = entry?.image_file && path.join(originals, entry.image_file);
-  const scene = path.join(root, "benchmark", "candidates", `${id}.scene.json`);
+  const handSema = path.join(root, "benchmark", "candidates", `${id}_hand.sema`);
+  const scene = fs.existsSync(handSema) ? handSema : path.join(root, "benchmark", "candidates", `${id}.scene.json`);
   if (!original || !fs.existsSync(original)) { results.push({ id, skipped: "no original" }); continue; }
   if (!fs.existsSync(scene)) { results.push({ id, skipped: "no candidate" }); continue; }
   // Render at the original's pixel density: a vector replica compares fairly at print density.
   const refSize = imageSize(original, ffmpeg);
-  const canvasW = Number(JSON.parse(fs.readFileSync(scene, "utf8")).canvas?.width) || 0;
+  const rawSource = fs.readFileSync(scene, "utf8");
+  const canvasW = /\.json$/i.test(scene)
+    ? (Number(JSON.parse(rawSource).canvas?.width) || 0)
+    : (Number((/\bcanvas\b[^\n]*\bw=([\d.]+)/.exec(rawSource) || [])[1]) || 0);
   const scale = canvasW ? Math.min(4, Math.max(1, Math.round(refSize.w / canvasW))) : 1;
   const cand = render(scene, scale);
   if (cand.error) { results.push({ id, skipped: cand.error }); continue; }
