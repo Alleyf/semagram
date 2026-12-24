@@ -2274,7 +2274,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "op": {
           const cx = num(a.cx), cy = num(a.cy), fl = resolveColor(a.fill, theme, "#ffffff"), st = resolveColor(a.stroke, theme, theme.ink), sw = num(a.sw, 1.5);
           const sym = String(a.sym || a.label || "+").trim();
-          const sz = num(a.size, 13.5), sc = resolveColor(a.color, theme, st);
+          const sc = resolveColor(a.color, theme, st);
           const rx = a.rx || a.ry ? num(a.rx, 20) : num(a.r, 13), ry = a.rx || a.ry ? num(a.ry, 13) : num(a.r, 13);
           s = a.rx || a.ry
             ? `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fl}" stroke="${st}" stroke-width="${sw}"/>`
@@ -2291,7 +2291,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           } else if (kind === "dot") {
             s += `<circle cx="${cx}" cy="${cy}" r="${(inner * 0.42).toFixed(2)}" fill="${sc}"/>`;
           } else {
-            s += `<text x="${cx}" y="${(cy + sz * 0.36).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${sz}" font-weight="600" fill="${sc}">${esc(sym)}</text>`;
+            // Text and formula symbols are fitted to the badge: the glyph's ink box is centred on
+            // the circle and scaled to a fraction of the inner diameter, so it never drifts or
+            // shrinks below legibility.
+            const norm = normalizeMathSymbols(sym), target = inner * 2 * num(a.sym_scale, 0.55);
+            const tall = /[A-Z0-9()[\]{}+\-=×÷±ΣΔΩΦΠΛΘΞΨ√∫]/.test(norm), glyphH = tall ? 0.72 : 0.48;
+            let fs = num(a.size, target / glyphH);
+            if (norm.length > 1) { const tw = norm.length * fs * 0.6; if (tw > target) fs *= target / tw; }
+            s += `<text x="${cx}" y="${(cy + fs * glyphH / 2).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${fs.toFixed(1)}" font-weight="600" fill="${sc}">${esc(norm)}</text>`;
           }
           break;
         }
