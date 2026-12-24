@@ -7,6 +7,21 @@ from skimage.metrics import structural_similarity as ss
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+def rasterise(svg, png, width=None, height=None):
+    """Render an SVG with the native rasteriser when present, else Inkscape."""
+    args = ['node', str(ROOT / 'scripts/raster.mjs'), str(svg), str(png)]
+    if width: args += [str(width), str(height)]
+    else:
+        from xml.etree import ElementTree as ET
+        root = ET.parse(svg).getroot()
+        w = float(root.get('width')); h = float(root.get('height'))
+        args += [str(round(w)), str(round(h))]
+    if subprocess.run(args, capture_output=True).returncode == 0 and pathlib.Path(png).exists():
+        return
+    extra = [f'--export-width={width}', f'--export-height={height}'] if width else []
+    subprocess.run(['inkscape', str(svg), '--export-area-page', *extra, f'--export-filename={png}'], check=True, capture_output=True)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         d = pathlib.Path(tmp)
@@ -33,7 +48,7 @@ def main():
         svg = d / 'out.svg'
         subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(scene), '-o', str(svg)], check=True, capture_output=True)
         png = d / 'out.png'
-        subprocess.run(['inkscape', str(svg), '--export-area-page', '--export-width=240', '--export-height=140', f'--export-filename={png}'], check=True, capture_output=True)
+        rasterise(svg, png, 240, 140)
         a = np.asarray(im, dtype=np.float32) / 255
         b = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32) / 255
         assert a.shape == b.shape, (a.shape, b.shape)
@@ -79,7 +94,7 @@ def main():
             svgp = d / f'page-{name}.svg'
             subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(d / f'page-{"plain" if name == "plain" else "res"}.scene.json'), '-o', str(svgp)], check=True, capture_output=True)
             pngp = d / f'page-{name}.png'
-            subprocess.run(['inkscape', str(svgp), '--export-area-page', f'--export-filename={pngp}'], check=True, capture_output=True)
+            rasterise(svgp, pngp)
         pa = np.asarray(Image.open(d / 'page-plain.png').convert('RGB'), dtype=np.float32) / 255
         ra = np.asarray(Image.open(d / 'page-res.png').convert('RGB'), dtype=np.float32) / 255
         sa = float(ss(np.asarray(page, dtype=np.float32) / 255, pa, channel_axis=2, data_range=1.0))

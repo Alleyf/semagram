@@ -82,3 +82,13 @@ export function encodePng(width, height, rgba) {
     chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw, { level: 6 })), chunk("IEND", Buffer.alloc(0)),
   ]);
 }
+
+// CLI: node scripts/raster.mjs in.svg out.png <width> <height> [supersample]
+// Exits 2 when no fast rasteriser is installed, so shell callers can fall back to their own.
+if (process.argv[1] && process.argv[1].endsWith("raster.mjs")) {
+  const [svgPath, pngPath, w, h, ss] = process.argv.slice(2);
+  const fs = await import("node:fs");
+  const png = await rasterPng(fs.readFileSync(svgPath, "utf8"), { width: Number(w), height: Number(h), supersample: Number(ss || 1) });
+  if (!png) process.exit(2);
+  fs.writeFileSync(pngPath, png);
+}

@@ -297,6 +297,11 @@ def render_scene(scene_path, png_path, width, height):
     # Intermediate renders measure a scene that has not been trimmed to its final budget yet.
     subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(scene_path), '-o', str(svg),
                     '--node-budget', '150000'], check=True, capture_output=True)
+    # The native rasteriser is an order of magnitude faster than starting an inspector per pass;
+    # exit code 2 means it is not installed and the usual export path takes over.
+    fast = subprocess.run(['node', str(ROOT / 'scripts' / 'raster.mjs'), str(svg), str(png_path), str(width), str(height), '2'], capture_output=True)
+    if fast.returncode == 0 and png_path.exists():
+        return
     inkscape = os.getenv('INKSCAPE_PATH') or shutil.which('inkscape') or 'inkscape'
     subprocess.run([inkscape, str(svg), '--export-area-page', f'--export-width={width}',
                     f'--export-height={height}', f'--export-filename={png_path}'], check=True, capture_output=True)
