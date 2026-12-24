@@ -56,7 +56,7 @@
 | :--- | :--- |
 | [✨ 一张图的深夜](#-一张图的深夜) | 为什么做 Semagram：图的成本在改，不在画 |
 | [🎨 它能画什么](#-它能画什么) | 引擎架构原理图、12 张自绘示例、三档细节 |
-| [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径、常用命令 |
+| [🤖 Agent 上手](#-agent-上手) | 复制提示词给 AI，自动配置并出图（附手动命令） |
 | [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
 | [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |
 | [🔀 双路径能力对照](#-双路径能力对照) | Scene JSON v1 vs 旧版 DSL |
@@ -205,7 +205,39 @@
 
 ---
 
-## 🚀 60 秒上手
+## 🤖 Agent 上手
+
+把下面这段提示词整段复制给能执行命令的 AI Agent（Claude Code / Codex / Cursor / WorkBuddy 等），它会自己配置环境、构建引擎、安装 Skill，然后按你的需求出图——你只需要改「我的需求」那一行。
+
+```text
+你是一名会用 Semagram 引擎画科研图的助手。请先完成本地配置，再按我的需求出图。
+
+【一、配置（只需一次）】
+1. 确认本机有 Node.js ≥ 18；没有就安装。
+2. 进入 Semagram 仓库根目录（没有就执行 git clone https://github.com/Alleyf/semagram.git 并进入），然后执行：
+   npm run build
+   npm test
+3. 选择 Skill 入口：
+   - 直接用仓库内脚本：S=skills/semagram-figure/scripts（免安装，推荐）；
+   - 或安装到用户目录：npm run pack:skill，把 dist/semagram-figure/ 复制到 ~/.workbuddy/skills/semagram-figure/（真实目录，不要软链接；Windows 为 C:\Users\<你>\.workbuddy\skills\semagram-figure\），然后 S=~/.workbuddy/skills/semagram-figure/scripts。
+4. 需要完整校验时再装 Python 依赖：python -m venv .venv，然后 .venv\Scripts\python.exe -m pip install -r requirements-validation.txt（macOS / Linux 用 .venv/bin/pip）。
+5. 运行自检并汇报缺项：node $S/doctor.mjs
+   缺 ffmpeg / Chrome / Inkscape / LibreOffice / python-pptx 等外部运行时，按 doctor 的提示安装；装不上的说明降级项。
+6. 读取 skills/semagram-figure/SKILL.md（安装后为 ~/.workbuddy/skills/semagram-figure/SKILL.md），严格按里面的流程与硬门禁执行。
+
+【二、出图（按我的需求）】
+我的需求：<在这里写你要的图，例如：把 paper.pdf 的方法画成一张 NeurIPS 风格框架图，导出可编辑 PPTX；或：按 ref.png 复刻；或：根据这段 idea 画机制示意图>
+- 有参考图 → 走复刻流程：$S/probe.mjs 量图 → 写 .sema 或 .scene.json → $S/verify.mjs --ref ref.png --fast --strict 迭代 → 最终 $S/verify.mjs --ref ref.png --font arial --open --strict。
+- 只有 PDF / idea → 走机制级参考设计：$S/paper_brief.mjs → $S/refpick.mjs / $S/ref_guide.mjs → 写 mechanism spec → node bin/mechanism.mjs 编译 → $S/verify.mjs --design --fast --strict 迭代 → 最终 $S/verify.mjs --design --font arial --open --strict。
+- 交付：源码 + SVG + 原生可编辑 PPTX + PNG + 复核报告；公式必须是原生 OMML，字体只用 Arial / Times New Roman + 宋体，禁止用 text 拼公式。
+- 遇到不确定的取舍（图型、参考图、配色）先给我 2–3 个选项再动手；不要放宽门禁或修改引擎来让图通过。
+
+【三、汇报】
+完成后只汇报：产物路径、编译 / 审计 / 复核结论、仍存在的告警或残差，以及下一步建议。
+```
+
+<details>
+<summary><b>手动配置与命令速查</b>（不想用 Agent 时展开）</summary>
 
 ### 环境
 
@@ -281,6 +313,8 @@ node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 | `npm run release:gate` | **Fail-closed 发布门禁**；退出码 2 表示仍有阻塞 |
 
 其余 `test:*` / `verify:*` / `bench:*` 脚本见 `package.json` 的 `scripts`。
+
+</details>
 
 ---
 
