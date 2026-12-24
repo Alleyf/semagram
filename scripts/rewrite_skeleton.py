@@ -34,8 +34,13 @@ def _hex(rgb):
     return '#%02x%02x%02x' % tuple(int(v) for v in rgb)
 
 
-def palette(a, limit=16):
-    """Exact colours the drawing uses, most frequent first (anti-aliasing tones fall below the floor)."""
+def palette(a, limit=32):
+    """Exact colours the drawing uses, most frequent first (anti-aliasing tones fall below the floor).
+
+    A lossy reference spreads one flat ink over a few neighbouring levels, so tones within a couple
+    of levels of a more frequent one are folded into it: the palette should name the inks the author
+    chose, not the codec's dither of them.
+    """
     flat = a.reshape(-1, 3)
     key = (flat[:, 0].astype(np.int32) << 16) | (flat[:, 1].astype(np.int32) << 8) | flat[:, 2]
     uniq, counts = np.unique(key, return_counts=True)
@@ -44,7 +49,10 @@ def palette(a, limit=16):
     for k in np.argsort(-counts):
         if counts[k] < floor or len(out) >= limit:
             break
-        out.append((int((uniq[k] >> 16) & 255), int((uniq[k] >> 8) & 255), int(uniq[k] & 255), int(counts[k])))
+        rgb = (int((uniq[k] >> 16) & 255), int((uniq[k] >> 8) & 255), int(uniq[k] & 255))
+        if any(max(abs(rgb[c] - o[c]) for c in range(3)) <= 6 for o in out):
+            continue
+        out.append((rgb[0], rgb[1], rgb[2], int(counts[k])))
     return out
 
 
@@ -58,30 +66,52 @@ def panels(a, pal, page_area):
     The page background is the most frequent colour and is skipped; so is every tone within a few
     levels of it, because a white card on a white page is a *bordered* region, not a fill, and the
     border is what the author draws.
+
+    A banner carries its own title and a card carries its own text, so the glyphs punch holes through
+    the fill; the region is still one component, and the test is how much of its own box it covers.
+    A tone that merely outlines a shape, or a sliver of a larger fill left between two inks, covers
+    far less of the box it spans and is not a panel.
     """
     found = []
     bg = pal[0][:3] if pal else (255, 255, 255)
+    # A lossy reference dithers every flat fill, so the tint is matched on a median-filtered copy:
+    # that collapses the noise around white to white and leaves the fills the author actually set.
+    smooth = np.stack([nd.median_filter(a[:, :, c], size=3) for c in range(3)], axis=2)
     for r, g, b, count in pal:
         if count < page_area * MIN_PANEL_SHARE or _luma((r, g, b)) < 200:
             continue
         if abs(r - bg[0]) + abs(g - bg[1]) + abs(b - bg[2]) <= 12:
             continue
-        mask = (a[:, :, 0] == r) & (a[:, :, 1] == g) & (a[:, :, 2] == b)
+        mask = np.all(np.abs(smooth - np.array([r, g, b], dtype=np.int16)) <= 5, axis=2)
         lab, n = nd.label(mask)
         if not n:
             continue
         for sl in nd.find_objects(lab):
             h = sl[0].stop - sl[0].start
             w = sl[1].stop - sl[1].start
-            if w * h < page_area * MIN_PANEL_SHARE:
+            if w * h < page_area * MIN_PANEL_SHARE or min(w, h) < 12:
                 continue
-            # A panel is a filled area, not a thin band of background between two strokes.
-            if min(w, h) < 12:
+            if mask[sl].mean() < 0.6:
                 continue
             found.append(dict(kind='panel', x=int(sl[1].start), y=int(sl[0].start), w=int(w), h=int(h),
                               fill=_hex((r, g, b)), area=int(w * h)))
     found.sort(key=lambda p: -p['area'])
-    return found
+    kept = []
+    for p in found:
+        if any(_overlap(p, q) > 0.8 for q in kept):
+            continue
+        kept.append(p)
+    return kept
+
+
+def _overlap(p, q):
+    x0, y0 = max(p['x'], q['x']), max(p['y'], q['y'])
+    x1 = min(p['x'] + p['w'], q['x'] + q['w'])
+    y1 = min(p['y'] + p['h'], q['y'] + q['h'])
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    inter = (x1 - x0) * (y1 - y0)
+    return inter / min(p['w'] * p['h'], q['w'] * q['h'])
 
 
 def rules(a, pal, frames_=()):
@@ -112,6 +142,25 @@ def rules(a, pal, frames_=()):
             found.append(dict(kind='rule', x=int(x0), y=int(y0), w=int(w), h=int(h),
                               stroke=_hex((r, g, b))))
     return found
+
+
+def _font_size(sub):
+    """Font size from a line's ink profile.
+
+    The ink box spans ascender top to descender bottom, so its height alone overstates the em when
+    the line has descenders and understates it when the line is all lowercase. The baseline is the
+    last row that still carries a fair share of the line's ink (descenders are a few narrow strokes),
+    and the cap height above it maps to the em through the substitute's cap ratio.
+    """
+    rows = sub.sum(axis=1)
+    peak = rows.max()
+    if peak <= 0:
+        return 0.0
+    strong = np.where(rows >= 0.25 * peak)[0]
+    if strong.size < 2:
+        return round(sub.shape[0] / LINE_RATIO, 1)
+    cap = strong[-1] - strong[0] + 1
+    return round(max(cap / CAP_RATIO, sub.shape[0] / LINE_RATIO * 0.8), 1)
 
 
 def text_lines(a, ink_threshold=150, min_height=5):
@@ -171,11 +220,20 @@ def text_lines(a, ink_threshold=150, min_height=5):
         if h < min_height or h > 40 or x1 - x0 < 8:
             continue
         # A line of type fills a fair share of its box; a sparse box is part of an icon.
-        ink = int(dark[y0:y1, x0:x1].sum())
-        if ink < 0.12 * (x1 - x0) * h:
+        sub = dark[y0:y1, x0:x1]
+        ink = int(sub.sum())
+        density = ink / max(1, (x1 - x0) * h)
+        if density < 0.12:
+            continue
+        # A line of type is wider than it is tall; a vertical arrow shaft or a divider is not.
+        if h > 2.5 * (x1 - x0):
+            continue
+        # One large dense blob is a glyph in an icon or a drawn shape, not a line of type: a line is
+        # several glyphs, and a lone character is small and narrow.
+        if len(members) == 1 and h >= 14 and (density > 0.45 or abs((x1 - x0) - h) <= 3):
             continue
         out.append(dict(kind='text', x=int(x0), y=int(y0), w=int(x1 - x0), h=int(h),
-                        size=round(h / LINE_RATIO, 1)))
+                        size=_font_size(sub), density=round(density, 3), glyphs=len(members)))
     out.sort(key=lambda t: (t['y'], t['x']))
     return out
 
@@ -258,8 +316,21 @@ def skeleton(a, pal):
     H, W = a.shape[0], a.shape[1]
     page_area = W * H
     frames_ = frames(a)
-    items = panels(a, pal, page_area) + frames_ + rules(a, pal, frames_) + arrows(a) + text_lines(a)
-    return items
+    arrows_ = arrows(a)
+    texts = text_lines(a)
+    # A connector's bounding box also covers the label it touches, so the same ink is measured twice;
+    # the arrow is the better description of it.
+    texts = [t for t in texts if not any(_box_overlap(t, r) > 0.75 for r in arrows_)]
+    return panels(a, pal, page_area) + frames_ + rules(a, pal, frames_) + arrows_ + texts
+
+
+def _box_overlap(t, r):
+    x0, y0 = max(t['x'], min(r['x1'], r['x2'])), max(t['y'], min(r['y1'], r['y2']))
+    x1 = min(t['x'] + t['w'], max(r['x1'], r['x2']))
+    y1 = min(t['y'] + t['h'], max(r['y1'], r['y2']))
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    return (x1 - x0) * (y1 - y0) / max(1, t['w'] * t['h'])
 
 
 def to_sema(items, W, H, source):
