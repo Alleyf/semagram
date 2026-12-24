@@ -1,16 +1,16 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-24T17:53:31.569Z",
+ "createdAt": "2026-12-24T18:54:36.912Z",
  "input": "../../../benchmark/candidates/F03_hand.sema",
  "reference": "../../../benchmark/originals/F03.jpg",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "99f85cc0c990f729ba6a9988799c2abd3a2c0c03e1a4e983c6efe1ec04f7daa5"
+  "html": "9d02ba2230de187c7864aa617ef3d7c27e9120da2edd39380596e3eb2b5246da"
  },
  "digests": {
-  "input": "b6f8eb90ed02516bade92fa8aeefb5fa8b283ee3121232d3be02a659f268c079",
+  "input": "b11e1e2e5bab400e890fa0cc5e28f9b27f1e6db38a01ad4def0f1652d6b90b56",
   "reference": "efc3e684a4bee551457c684479752f2228619d8e3a369c9c428578a2876c2981",
   "assets": []
  },
@@ -76,7 +76,7 @@
   "pictures": 0,
   "groups": 0,
   "ids": 0,
-  "overlappingBoxes": 2210,
+  "overlappingBoxes": 2211,
   "nativeObjects": 571
  },
  "gate": {
@@ -85,19 +85,19 @@
   "pass": false
  },
  "metrics": {
-  "meanAbs": 25.99,
-  "inkIoU": 0.415,
-  "diffInkPixels": 69148,
+  "meanAbs": 25.95,
+  "inkIoU": 0.417,
+  "diffInkPixels": 68955,
   "tiles": [
    {
     "tile": 0,
-    "mean": 24.44,
-    "mismatch": 5023
+    "mean": 24.43,
+    "mismatch": 5019
    },
    {
     "tile": 1,
-    "mean": 11.7,
-    "mismatch": 2518
+    "mean": 11.62,
+    "mismatch": 2475
    },
    {
     "tile": 2,
@@ -116,13 +116,13 @@
    },
    {
     "tile": 5,
-    "mean": 27.22,
-    "mismatch": 5953
+    "mean": 27.46,
+    "mismatch": 6026
    },
    {
     "tile": 6,
-    "mean": 37.74,
-    "mismatch": 8481
+    "mean": 37.86,
+    "mismatch": 8512
    },
    {
     "tile": 7,
@@ -131,23 +131,23 @@
    },
    {
     "tile": 8,
-    "mean": 31.54,
-    "mismatch": 7390
+    "mean": 31.55,
+    "mismatch": 7372
    },
    {
     "tile": 9,
-    "mean": 28.94,
-    "mismatch": 6778
+    "mean": 28.85,
+    "mismatch": 6757
    },
    {
     "tile": 10,
-    "mean": 36.8,
-    "mismatch": 9227
+    "mean": 36.43,
+    "mismatch": 9124
    },
    {
     "tile": 11,
-    "mean": 24.04,
-    "mismatch": 5151
+    "mean": 23.76,
+    "mismatch": 5043
    }
   ],
   "hotspots": [

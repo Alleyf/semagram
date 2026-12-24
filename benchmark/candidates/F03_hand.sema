@@ -117,9 +117,9 @@ def doc x=0 y=0
   path d="M ${x+3} ${y+5} L ${x+14} ${y+5} M ${x+3} ${y+10} L ${x+14} ${y+10} M ${x+3} ${y+15} L ${x+11} ${y+15}" stroke=#666666 sw=1.5
   rect x=${x+3} y=${y+18} w=5 h=5 rx=0 fill=#d8d8d0 stroke=#666666 sw=0.8
 
-def pencil cx=0 cy=0
-  path d="M ${cx-8} ${cy+6} L ${cx+5} ${cy-7} L ${cx+8} ${cy-4} L ${cx-5} ${cy+9} Z" fill=#f5c542 stroke=#b08a20 sw=0.8
-  path d="M ${cx-8} ${cy+6} L ${cx-5} ${cy+9} L ${cx-10} ${cy+11} Z" fill=#e8a070 stroke=#8a5a30 sw=0.6
+def pencil cx=0 cy=0 s=1
+  path d="M ${cx-8*s} ${cy+6*s} L ${cx+5*s} ${cy-7*s} L ${cx+8*s} ${cy-4*s} L ${cx-5*s} ${cy+9*s} Z" fill=#f5c542 stroke=#b08a20 sw=0.8
+  path d="M ${cx-8*s} ${cy+6*s} L ${cx-5*s} ${cy+9*s} L ${cx-10*s} ${cy+11*s} Z" fill=#e8a070 stroke=#8a5a30 sw=0.6
 
 def spine cx=0 cy=0
   rect x=${cx-2} y=${cy-10} w=4 h=20 rx=2 fill=#4a6a9a stroke=none
@@ -478,5 +478,5 @@ text blur=0.4 x=732 y=431 size=11 weight=bold color=#111111 align=middle text="R
 use angry id=an_r2 cx=785 cy=416 r=14
 
 text blur=0.4 x=598 y=451 size=14 font="Comic Sans MS" color=#111111 align=middle text="Copied homework is Wrong"
-text blur=0.4 x=590 y=474 size=14.5 font="Comic Sans MS" color=#e05a4f align=middle text="Avoid Interference from Incorrect Homework"
-use pencil id=pe_r cx=762 cy=468
+text blur=0.4 x=590 y=468 size=12.3 font="Comic Sans MS" color=#e05a4f align=middle text="Avoid Interference from Incorrect Homework"
+use pencil id=pe_r cx=755 cy=460 s=0.7

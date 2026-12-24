@@ -31,9 +31,23 @@
       "theme": "original"
     },
     {
+      "id": "C03",
+      "input": "benchmark/candidates/C03_hand.sema",
+      "ref": "benchmark/references/C03.webp",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
       "id": "F01",
       "input": "benchmark/candidates/F01_hand.sema",
       "ref": "benchmark/originals/F01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "F02",
+      "input": "benchmark/candidates/F02_hand.sema",
+      "ref": "benchmark/references/F02.webp",
       "font": "arial",
       "theme": "original"
     },
@@ -66,6 +80,13 @@
       "theme": "original"
     },
     {
+      "id": "P03",
+      "input": "benchmark/candidates/P03_hand.sema",
+      "ref": "benchmark/originals/P03.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
       "id": "S01",
       "input": "benchmark/candidates/S01_hand.sema",
       "ref": "benchmark/originals/S01.jpg",
@@ -76,6 +97,13 @@
       "id": "S02",
       "input": "benchmark/candidates/S02_hand.sema",
       "ref": "benchmark/originals/S02.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "S03",
+      "input": "benchmark/candidates/S03_hand.sema",
+      "ref": "benchmark/originals/S03.jpg",
       "font": "arial",
       "theme": "original"
     },
