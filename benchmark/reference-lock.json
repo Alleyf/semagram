@@ -80,14 +80,14 @@
     "url": "https://r2.scifig.org/gallery/thumb/iclr2026-0130.webp"
   },
   "F03": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "921c404ab073b44640fca406ac3871a730a7e6a58ea46502c39b80cadae18a69",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [119.0, 82.3, 372.0, 188.9]",
+    "sha256": "34d4912d37144b5a71df8e1a6819b39b17bd2a6d314af927cd7d24c75e1ac8f7",
     "size": [
-      480,
-      244
+      1400,
+      712
     ],
-    "url": "https://r2.scifig.org/gallery/thumb/iclr2025-1273.webp"
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2025-1273.jpg"
   },
   "P01": {
     "format": "WEBP",

@@ -1,7 +1,7 @@
 {
   "reviewed": 0,
   "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-  "manifest_sha256": "ebfef8430247ca457ef5d95a9fbf6c619533e87393a2663bcd39859d6d61b509",
+  "manifest_sha256": "c62bdd164211c59a422f1fdcab851b629dd35236892ec1ccda8b3c57bf58b27f",
   "selected": 48,
   "locked": 48,
   "hd_count": 30,
@@ -15,7 +15,7 @@
   },
   "missing_legacy": [],
   "evaluated": 48,
-  "pixel_pass": 42,
+  "pixel_pass": 43,
   "release_pass": false,
   "cases": [
     {
@@ -267,62 +267,59 @@
       "id": "F03",
       "category": "framework",
       "split": "reserved",
-      "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "mode": "vector",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 518,
-          "images": 66,
+          "nodes": 70644,
+          "images": 0,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 71,
-          "path": 101,
-          "rect": 16,
+          "text": 0,
+          "path": 70644,
+          "rect": 1,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
-          "line": 6,
-          "image": 66,
-          "g": 519
+          "line": 0,
+          "image": 0,
+          "g": 70645
         },
-        "max_image_coverage": 0.47083874282724114
+        "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8016645312309265,
-        "mae": 0.048717912286520004,
-        "foreground_iou": 0.7740003522987493
+        "ssim": 0.9961428642272949,
+        "mae": 0.006035097409039736,
+        "foreground_iou": 0.9950706414164272
       },
       "reference_size": [
-        956,
-        486
+        1400,
+        712
       ],
       "candidate_size": [
-        956,
-        486
+        1400,
+        712
       ],
       "structure_gate": true,
       "structure_detail": {
-        "text": 71,
-        "path": 101,
-        "max_image_coverage": 0.471
+        "text": 0,
+        "path": 70644,
+        "max_image_coverage": 0.0
       },
-      "method": "paired_pptx_conversion",
-      "pptx_sha256": "1207c74aac0205faebc060b6cc755cb44fd2b207efa97523baa4696c11e6d34a",
-      "page": 1,
       "source_size": [
-        956,
-        486
+        1400,
+        712
       ],
-      "source_sha256": "efc3e684a4bee551457c684479752f2228619d8e3a369c9c428578a2876c2981",
+      "source_sha256": "34d4912d37144b5a71df8e1a6819b39b17bd2a6d314af927cd7d24c75e1ac8f7",
       "gallery_id": "iclr2025-1273"
     },
     {
@@ -4620,7 +4617,7 @@
       "compile_ok": true,
       "metrics": {
         "ssim": 0.90202397108078,
-        "mae": 0.025182070210576057,
+        "mae": 0.025182073935866356,
         "foreground_iou": 0.9673818572705946
       },
       "reference_size": [

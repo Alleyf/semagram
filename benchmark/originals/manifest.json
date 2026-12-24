@@ -106,17 +106,31 @@
       "paper": "https://openreview.net/forum?id=s5epFPdIW6",
       "pdf": "https://openreview.net/pdf?id=s5epFPdIW6",
       "size": [
-        956,
-        486
+        1400,
+        712
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2025-1273.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2025-1273.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "efc3e684a4bee551457c684479752f2228619d8e3a369c9c428578a2876c2981",
-      "image_file": "F03.jpg",
+      "image_sha256": "34d4912d37144b5a71df8e1a6819b39b17bd2a6d314af927cd7d24c75e1ac8f7",
+      "image_file": "F03.png",
       "slides": 2,
       "pptx_sha256": "1207c74aac0205faebc060b6cc755cb44fd2b207efa97523baa4696c11e6d34a",
-      "pptx_file": "F03.pptx"
+      "pptx_file": "F03.pptx",
+      "reference_provenance": {
+        "source": "paper_pdf_vector",
+        "pdf": "F03.pdf",
+        "page": 3,
+        "crop": [
+          119.0,
+          82.3,
+          372.0,
+          188.9
+        ],
+        "renderer": "pdftoppm 300dpi + Pillow crop",
+        "width": 1400,
+        "pdf_sha256": "12cf899bfe38e8c28c9b958d965ef76528e932fea8cfe3388d2017d646e1efd4"
+      }
     },
     {
       "id": "F02",
