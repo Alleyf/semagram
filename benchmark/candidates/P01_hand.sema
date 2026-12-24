@@ -1,0 +1,468 @@
+# Semantic hand-drawn replica of P01 (pipeline): pcap preprocessing -> BERT pre-training -> diffusion fine-tuning.
+# Measured from benchmark/originals/P01.jpg (1010x576) with probe.mjs + pixel scans.
+canvas w=1010 h=576 bg=#ffffff
+
+# --- reusable atoms (macros) --------------------------------------------------
+def tok cx cy lbl
+  path d="M ${cx-22.5} ${cy} A 22.5 12.5 0 1 0 ${cx+22.5} ${cy} A 22.5 12.5 0 1 0 ${cx-22.5} ${cy} Z" fill=#04acf6 stroke=#186a8a sw=1.1
+  math x=${cx} y=${cy+6} size=16.5 align=middle color=#111111 expr="${lbl}"
+
+def ftok cx cy lbl
+  path d="M ${cx-22} ${cy} A 22 13.5 0 1 0 ${cx+22} ${cy} A 22 13.5 0 1 0 ${cx-22} ${cy} Z" fill=#bdd5e8 stroke=#9fbcd4 sw=1.1
+  math x=${cx} y=${cy+7} size=13 align=middle color=#9fb8cc expr="${lbl}"
+
+def gdot cx cy
+  path d="M ${cx-5.2} ${cy} A 5.2 6.6 0 1 0 ${cx+5.2} ${cy} A 5.2 6.6 0 1 0 ${cx-5.2} ${cy} Z" fill=#a8cb97 stroke=#7fa86f sw=0.8
+
+def rdot cx cy
+  path d="M ${cx-5.3} ${cy} A 5.3 6.7 0 1 0 ${cx+5.3} ${cy} A 5.3 6.7 0 1 0 ${cx-5.3} ${cy} Z" fill=#fc1603 stroke=#d00000 sw=0.8
+
+def gcirc cx cy
+  circle cx=${cx} cy=${cy} r=11.5 fill=#a8cb97 stroke=#7fa86f sw=1
+
+def rcirc cx cy r
+  circle cx=${cx} cy=${cy} r=${r} fill=#fc1603 stroke=#d00000 sw=1
+
+def bcircd cx cy r
+  circle cx=${cx} cy=${cy} r=${r} fill=#2e5596 stroke=#1f3f73 sw=0.8
+
+def ztdot cx cy
+  circle cx=${cx+1.5} cy=${cy+2} r=9.5 fill=#284c96 stroke=#1f3f73 sw=0.8
+  path d="M ${cx+7.42} ${cy-7.42} A 10.5 10.5 0 0 0 ${cx-7.42} ${cy+7.42} Z" fill=#fa0303 stroke=#d00000 sw=0.8
+
+def bcirc cx cy r
+  circle cx=${cx} cy=${cy} r=${r} fill=#4471c5 stroke=#2f5597 sw=0.8
+
+def ebox x y w h fill stroke lbl by cx
+  rect x=${x} y=${y} w=${w} h=${h} rx=3 fill=${fill} stroke=${stroke} sw=1.0
+  math x=${cx} y=${by} size=14 align=middle color=#111111 expr="${lbl}"
+
+# --- section headers ----------------------------------------------------------
+rect x=10 y=15 w=176 h=25 rx=6 fill=#85a1c9 stroke=#85a1c9 sw=0.5
+rect x=10 y=15 w=176 h=6 rx=6 fill=#a9b5de stroke=#a9b5de sw=0.5
+rect x=10 y=21 w=176 h=6 fill=#a0b0da stroke=#a0b0da sw=0.5
+rect x=10 y=27 w=176 h=6 fill=#97a9d5 stroke=#97a9d5 sw=0.5
+rect x=10 y=33 w=176 h=6 fill=#8ba1cd stroke=#8ba1cd sw=0.5
+text x=98 y=34 size=16.45 font=sans align=middle text="Pcap Preprocessing"
+rect x=356 y=14 w=223 h=25 rx=6 fill=#8da2d5 stroke=#8da2d5 sw=0.5
+rect x=356 y=14 w=223 h=6 rx=6 fill=#a8b3e0 stroke=#a8b3e0 sw=0.5
+rect x=356 y=20 w=223 h=6 fill=#9faeda stroke=#9faeda sw=0.5
+rect x=356 y=26 w=223 h=6 fill=#97a8d9 stroke=#97a8d9 sw=0.5
+rect x=356 y=32 w=223 h=6 fill=#8da2d5 stroke=#8da2d5 sw=0.5
+text x=468 y=33.5 size=17.2 font=sans align=middle text="Pre-training"
+rect x=706 y=14 w=277 h=24 rx=6 fill=#8da1d2 stroke=#8da1d2 sw=0.5
+rect x=706 y=14 w=277 h=6 rx=6 fill=#a6b5dc stroke=#a6b5dc sw=0.5
+rect x=706 y=20 w=277 h=6 fill=#9db1d6 stroke=#9db1d6 sw=0.5
+rect x=706 y=26 w=277 h=6 fill=#94aad4 stroke=#94aad4 sw=0.5
+rect x=706 y=32 w=277 h=6 fill=#8da1d2 stroke=#8da1d2 sw=0.5
+text x=845 y=33 size=17.5 font=sans align=middle text="Fine-tuning with Diffusion Model"
+
+# ==============================================================================
+# LEFT: Pcap preprocessing
+# ==============================================================================
+text x=70 y=67.5 size=10.8 font=sans align=middle text="Pcap files"
+
+# stacked pcap files (4 pages, folded top-left corner)
+poly pts="51,72 96,72 96,150 29,150 29,94" fill=#afabaa stroke=#444444 sw=1.1
+path d="M 29 94 L 41 94 L 41 82" stroke=#444444 sw=1
+poly pts="55,78 100,78 100,156 33,156 33,100" fill=#afabaa stroke=#444444 sw=1.1
+path d="M 33 100 L 45 100 L 45 88" stroke=#444444 sw=1
+poly pts="62,84 108,84 108,162 40,162 40,106" fill=#afabaa stroke=#444444 sw=1.1
+path d="M 40 106 L 52 106 L 52 94" stroke=#444444 sw=1
+text x=47 y=115 size=5.2 color=#333333 text="IP 192.168.1.1,52255"
+text x=47 y=123 size=5.2 color=#333333 text="> 40.103.10.38,443"
+text x=47 y=131 size=5.2 color=#333333 text="Flags [.] seq"
+text x=47 y=138 size=5.2 color=#333333 text="2667572664:2667574"
+text x=47 y=146 size=5.2 color=#333333 text="014, ack 3307627624,"
+text x=47 y=154 size=5.2 color=#333333 text="win 4096, length 1350"
+
+# file -> session
+path d="M 71 162 L 71 206" stroke=#333333 sw=1.2 arrow=end
+text x=140.5 y=179 size=14.6 align=middle text="Bidirectional"
+text x=140.5 y=196 size=14.35 align=middle text="Flow-based"
+text x=140.5 y=211 size=14.4 align=middle text="splitting"
+
+rect x=23.5 y=213.5 w=92 h=20 rx=6 fill=#cacaca stroke=#999999 sw=1.0
+text x=69.0 y=229.0 size=16.73 align=middle text="Session"
+
+# session -> splitting branch
+path d="M 71 236 L 71 260" stroke=#333333 sw=1.2
+path d="M 39 260 L 117 260" stroke=#333333 sw=1.2
+path d="M 40 260 L 40 308" stroke=#333333 sw=1.2 arrow=end
+path d="M 117 260 L 117 308" stroke=#333333 sw=1.2 arrow=end
+text x=74 y=274 size=14.8 align=middle text="Src-to-dst &"
+text x=74.0 y=289.0 size=14.54 align=middle text="Dst-to-src"
+text x=75.5 y=308 size=16.5 align=middle text="splitting"
+
+# two packet header boxes
+rect x=10.5 y=309.5 w=57 h=78 fill=#afabaa stroke=#555555 sw=1.0
+rect x=91.5 y=310.5 w=58 h=75 fill=#afabaa stroke=#555555 sw=1.0
+text x=38 y=321 size=7.0 align=middle text="IPv4"
+text x=38 y=328.5 size=7.0 align=middle text="40.103.10.38,"
+text x=38 y=337 size=7.0 align=middle text="IPdst"
+text x=38 y=345.5 size=7.0 align=middle text="192.168.1.1,"
+text x=38 y=354 size=7.0 align=middle text="TCPsrcPort"
+text x=38 y=362.5 size=7.0 align=middle text="443,"
+text x=38 y=371 size=7.0 align=middle text="TCPdstPort"
+text x=38 y=379.5 size=7.0 align=middle text="52235 ..."
+text x=120 y=321 size=7.0 align=middle text="IPv4"
+text x=120 y=328.5 size=7.0 align=middle text="192.168.1.1,"
+text x=120 y=337 size=7.0 align=middle text="IPdst"
+text x=120 y=345.5 size=7.0 align=middle text="40.103.10.38,"
+text x=120 y=354 size=7.0 align=middle text="TCPsrcPort"
+text x=120 y=362.5 size=7.0 align=middle text="52235,"
+text x=120 y=371 size=7.0 align=middle text="TCPdstPort"
+text x=120 y=379.5 size=7.0 align=middle text="443 ..."
+
+# hex representation bracket
+path d="M 21 388 L 21 415 L 142 415 L 142 388" stroke=#555555 sw=1
+path d="M 86 415 L 86 448" stroke=#555555 sw=1
+text x=85.5 y=399.0 size=14.11 align=middle text="Hex number"
+text x=86.0 y=417.0 size=14.21 align=middle text="representation"
+
+rect x=23.5 y=448.5 w=124 h=39 fill=#afabaa stroke=#555555 sw=1.0
+text x=84.5 y=465.5 size=11.0 font=sans weight=bold align=middle text="5056C05A75085...."
+text x=84.5 y=480.5 size=10.8 font=sans weight=bold align=middle text="A81406C0A900...."
+
+path d="M 86 487 L 86 520" stroke=#333333 sw=1.2 arrow=end
+text x=48.0 y=507.0 size=13.89 align=middle text="Tokenization"
+
+rect x=23.5 y=520.5 w=124 h=39 fill=#afabaa stroke=#555555 sw=1.0
+text x=84.5 y=536.5 size=10.8 font=sans weight=bold align=middle text="5056 C05A 7508 ...."
+text x=84.5 y=551.5 size=10.8 font=sans weight=bold align=middle text="A814 06C0 A900 ...."
+
+# tokenized hex -> embedding box
+path d="M 147 520 C 147 485 165 450 206 420" stroke=#333333 sw=1.2 arrow=end
+
+# vertical dashed separators
+path d="M 186 118 L 186 509" stroke=#222222 sw=2.4 dash="7,2.2"
+path d="M 685.5 118 L 685.5 510" stroke=#222222 sw=2.4 dash="7,2.2"
+
+# ==============================================================================
+# MIDDLE: BERT pre-training
+# ==============================================================================
+rect x=208.5 y=70.5 w=151.5 h=40 rx=6 fill=#ffc002 stroke=#333333 sw=1.0
+text x=287.0 y=86.0 size=16.4 align=middle text="Same Sequence-"
+text x=287.0 y=106.0 size=16.3 align=middle text="origin Prediction"
+rect x=458.5 y=70.5 w=156.5 h=40 rx=6 fill=#ffc002 stroke=#333333 sw=1.0
+text x=536.5 y=85.5 size=15.71 align=middle text="Masked Unidirectional"
+text x=538.0 y=107.5 size=16.3 align=middle text="Flow Model"
+
+# arrows from top tokens up to prediction heads
+path d="M 267 150 L 267 110" stroke=#555555 sw=1.2 arrow=end
+path d="M 511 150 L 511 110" stroke=#555555 sw=1.2 arrow=end
+
+# BERT panel
+rect x=231.5 y=141.5 w=430 h=262 fill=#c4dbed stroke=#333333 sw=1.0
+
+# faint attention mesh between layers
+path d="M 268 228 L 322 283 M 268 228 L 377 283 M 268 228 L 457 283 M 268 228 L 509 283 M 268 228 L 563 283 M 268 228 L 635 283" stroke=#b4cde0 sw=0.8
+path d="M 322 228 L 268 283 M 322 228 L 377 283 M 322 228 L 457 283 M 322 228 L 509 283 M 322 228 L 563 283 M 322 228 L 635 283" stroke=#b4cde0 sw=0.8
+path d="M 377 228 L 268 283 M 377 228 L 322 283 M 377 228 L 457 283 M 377 228 L 509 283 M 377 228 L 563 283 M 377 228 L 635 283" stroke=#b4cde0 sw=0.8
+path d="M 457 228 L 268 283 M 457 228 L 322 283 M 457 228 L 377 283 M 457 228 L 509 283 M 457 228 L 563 283 M 457 228 L 635 283" stroke=#b4cde0 sw=0.8
+path d="M 509 228 L 268 283 M 509 228 L 322 283 M 509 228 L 377 283 M 509 228 L 457 283 M 509 228 L 563 283 M 509 228 L 635 283" stroke=#b4cde0 sw=0.8
+path d="M 563 228 L 268 283 M 563 228 L 322 283 M 563 228 L 377 283 M 563 228 L 457 283 M 563 228 L 509 283 M 563 228 L 635 283" stroke=#b4cde0 sw=0.8
+path d="M 635 228 L 268 283 M 635 228 L 322 283 M 635 228 L 377 283 M 635 228 L 457 283 M 635 228 L 509 283 M 635 228 L 563 283" stroke=#b4cde0 sw=0.8
+path d="M 268 310 L 326 367 M 268 310 L 380 367 M 268 310 L 461 367 M 268 310 L 512 367 M 268 310 L 566 367 M 268 310 L 637 367" stroke=#b4cde0 sw=0.8
+path d="M 322 310 L 274 367 M 322 310 L 380 367 M 322 310 L 461 367 M 322 310 L 512 367 M 322 310 L 566 367 M 322 310 L 637 367" stroke=#b4cde0 sw=0.8
+path d="M 377 310 L 274 367 M 377 310 L 326 367 M 377 310 L 461 367 M 377 310 L 512 367 M 377 310 L 566 367 M 377 310 L 637 367" stroke=#b4cde0 sw=0.8
+path d="M 457 310 L 274 367 M 457 310 L 326 367 M 457 310 L 380 367 M 457 310 L 512 367 M 457 310 L 566 367 M 457 310 L 637 367" stroke=#b4cde0 sw=0.8
+path d="M 509 310 L 274 367 M 509 310 L 326 367 M 509 310 L 380 367 M 509 310 L 461 367 M 509 310 L 566 367 M 509 310 L 637 367" stroke=#b4cde0 sw=0.8
+path d="M 563 310 L 274 367 M 563 310 L 326 367 M 563 310 L 380 367 M 563 310 L 461 367 M 563 310 L 512 367 M 563 310 L 637 367" stroke=#b4cde0 sw=0.8
+path d="M 635 310 L 274 367 M 635 310 L 326 367 M 635 310 L 380 367 M 635 310 L 461 367 M 635 310 L 512 367 M 635 310 L 566 367" stroke=#b4cde0 sw=0.8
+
+# faint hidden layers
+use ftok id=f1a cx=268 cy=215 lbl="h_{[CLS]}"
+use ftok id=f1b cx=322 cy=215 lbl="h_{5056}"
+use ftok id=f1c cx=377 cy=215 lbl="h_{C05A}"
+use ftok id=f1d cx=457 cy=215 lbl="h_{[SEP]}"
+use ftok id=f1e cx=509 cy=215 lbl="h_{[MASK]}"
+use ftok id=f1f cx=563 cy=215 lbl="h_{5056}"
+use ftok id=f1g cx=635 cy=215 lbl="h_{[PAD]}"
+use ftok id=f2a cx=268 cy=296 lbl="h_{[CLS]}"
+use ftok id=f2b cx=322 cy=296 lbl="h_{5056}"
+use ftok id=f2c cx=377 cy=296 lbl="h_{C05A}"
+use ftok id=f2d cx=457 cy=296 lbl="h_{[SEP]}"
+use ftok id=f2e cx=509 cy=296 lbl="h_{[MASK]}"
+use ftok id=f2f cx=563 cy=296 lbl="h_{5056}"
+use ftok id=f2g cx=635 cy=296 lbl="h_{[PAD]}"
+text x=417 y=221 size=24 align=middle color=#9fb8cc text="..."
+text x=596 y=221 size=24 align=middle color=#9fb8cc text="..."
+text x=417 y=302 size=24 align=middle color=#9fb8cc text="..."
+text x=596 y=302 size=24 align=middle color=#9fb8cc text="..."
+
+# BERT title
+text x=441.5 y=288 size=31 font=serif align=middle text="BERT"
+
+# top visible token row
+use tok id=t1a cx=267 cy=162 lbl="h_{[CLS]}"
+use tok id=t1b cx=322 cy=162 lbl="h_{5056}"
+use tok id=t1c cx=377 cy=162 lbl="h_{C05A}"
+use tok id=t1d cx=454.5 cy=162 lbl="h_{[SEP]}"
+use tok id=t1e cx=508.5 cy=162 lbl="h_{[MASK]}"
+use tok id=t1f cx=562.5 cy=162 lbl="h_{5056}"
+use tok id=t1g cx=632 cy=162 lbl="h_{[PAD]}"
+text x=417 y=168 size=30 align=middle text="..."
+text x=596 y=168 size=30 align=middle text="..."
+
+# arrows faint row1 -> top tokens
+path d="M 268 206 L 268 176" stroke=#333333 sw=1.1 arrow=end
+path d="M 322 206 L 322 176" stroke=#333333 sw=1.1 arrow=end
+path d="M 377 206 L 377 176" stroke=#333333 sw=1.1 arrow=end
+path d="M 457 206 L 457 176" stroke=#333333 sw=1.1 arrow=end
+path d="M 509 206 L 509 176" stroke=#333333 sw=1.1 arrow=end
+path d="M 563 206 L 563 176" stroke=#333333 sw=1.1 arrow=end
+path d="M 635 206 L 635 176" stroke=#333333 sw=1.1 arrow=end
+
+# bottom visible token row
+use tok id=t2a cx=270 cy=379 lbl="h_{[CLS]}"
+use tok id=t2b cx=325 cy=379 lbl="h_{5056}"
+use tok id=t2c cx=380 cy=379 lbl="h_{C05A}"
+use tok id=t2d cx=457.5 cy=379 lbl="h_{[SEP]}"
+use tok id=t2e cx=511.5 cy=379 lbl="h_{[MASK]}"
+use tok id=t2f cx=566 cy=379 lbl="h_{5056}"
+use tok id=t2g cx=635 cy=379 lbl="h_{[PAD]}"
+text x=421 y=385 size=30 align=middle text="..."
+text x=601 y=385 size=30 align=middle text="..."
+
+# arrows embeddings -> bottom tokens
+path d="M 270 417 L 270 393" stroke=#333333 sw=1.1 arrow=end
+path d="M 325 417 L 325 393" stroke=#333333 sw=1.1 arrow=end
+path d="M 376 417 L 376 393" stroke=#333333 sw=1.1 arrow=end
+path d="M 455 417 L 455 393" stroke=#333333 sw=1.1 arrow=end
+path d="M 511 417 L 511 393" stroke=#333333 sw=1.1 arrow=end
+path d="M 565 417 L 565 393" stroke=#333333 sw=1.1 arrow=end
+path d="M 625 417 L 625 393" stroke=#333333 sw=1.1 arrow=end
+
+# embedding container
+rect x=199 y=411 w=472 h=149 rx=20 fill=#ffffff stroke=#555555 sw=1.4 dash="4,3.5"
+
+# row labels
+text x=223 y=431 size=13.0 text="Token"
+text x=206 y=448 size=11.1 text="Embedding"
+text x=211.5 y=478.0 size=13.8 text="Position"
+text x=203 y=494 size=12.4 text="Embedding"
+text x=210.0 y=522.0 size=14.58 text="Segment"
+text x=201 y=538 size=12.4 text="Embedding"
+
+# token embedding row (green)
+use ebox id=te1 x=264.5 y=416.5 w=42 h=20 fill=#c4ddb7 stroke=#555555 lbl="E_{[CLS]}" by=431 cx=285
+use ebox id=te2 x=314.5 y=416.5 w=40 h=21 fill=#c4ddb7 stroke=#555555 lbl="E_{5056}" by=431 cx=334.5
+use ebox id=te3 x=365.5 y=417.5 w=41 h=20 fill=#c4ddb7 stroke=#555555 lbl="E_{C05A}" by=431 cx=386
+use ebox id=te4 x=439.5 y=416.5 w=44 h=21 fill=#c4ddb7 stroke=#555555 lbl="E_{[SEP]}" by=431 cx=461
+use ebox id=te5 x=492.5 y=418.5 w=45 h=20 fill=#c4ddb7 stroke=#555555 lbl="E_{[MASK]}" by=431 cx=515
+use ebox id=te6 x=547.5 y=417.5 w=41 h=21 fill=#c4ddb7 stroke=#555555 lbl="E_{5056}" by=431 cx=568.5
+use ebox id=te7 x=612.5 y=416.5 w=44 h=21 fill=#c4ddb7 stroke=#555555 lbl="E_{[PAD]}" by=431 cx=634.5
+text x=423 y=432 size=24 align=middle text="..."
+text x=604 y=432 size=24 align=middle text="..."
+
+# position embedding row (yellow)
+use ebox id=pe1 x=266.5 y=465.5 w=44 h=21 fill=#fde698 stroke=#555555 lbl="E_1" by=481 cx=287.5
+use ebox id=pe2 x=316.5 y=464.5 w=44 h=22 fill=#fde698 stroke=#555555 lbl="E_2" by=481 cx=338
+use ebox id=pe3 x=366.5 y=464.5 w=41 h=21 fill=#fde698 stroke=#555555 lbl="E_3" by=481 cx=386
+use ebox id=pe4 x=437.5 y=465.5 w=46 h=21 fill=#fde698 stroke=#555555 lbl="E_{M-1}" by=481 cx=460
+use ebox id=pe5 x=493.5 y=466.5 w=44 h=19 fill=#fde698 stroke=#555555 lbl="E_M" by=481 cx=514
+use ebox id=pe6 x=545.5 y=464.5 w=44 h=21 fill=#fde698 stroke=#555555 lbl="E_{M+1}" by=481 cx=567
+use ebox id=pe7 x=613.5 y=461.5 w=43 h=23 fill=#fde698 stroke=#555555 lbl="E_N" by=481 cx=634.5
+text x=423 y=480 size=24 align=middle text="..."
+text x=604 y=480 size=24 align=middle text="..."
+
+# segment embedding row (orange)
+use ebox id=se1 x=266.5 y=510.5 w=41 h=18 fill=#f7c8ac stroke=#555555 lbl="E_S" by=525 cx=286.5
+use ebox id=se2 x=315.5 y=510.5 w=41 h=18 fill=#f7c8ac stroke=#555555 lbl="E_S" by=525 cx=335.5
+use ebox id=se3 x=368.5 y=509.5 w=42 h=19 fill=#f7c8ac stroke=#555555 lbl="E_S" by=525 cx=388.5
+use ebox id=se4 x=437.5 y=509.5 w=45 h=19 fill=#f7c8ac stroke=#555555 lbl="E_D" by=525 cx=460.5
+use ebox id=se5 x=492.5 y=510.5 w=44 h=19 fill=#f7c8ac stroke=#555555 lbl="E_D" by=525 cx=514.5
+use ebox id=se6 x=544.5 y=508.5 w=44 h=20 fill=#f7c8ac stroke=#555555 lbl="E_D" by=525 cx=567.5
+use ebox id=se7 x=613.5 y=508.5 w=44 h=21 fill=#f7c8ac stroke=#555555 lbl="E_D" by=525 cx=635
+text x=424 y=524 size=24 align=middle text="..."
+text x=604 y=524 size=24 align=middle text="..."
+
+# segment brackets
+path d="M 280 530 L 280 541 L 406 541 L 406 530" stroke=#555555 sw=1
+path d="M 460 530 L 460 544 L 634 544 L 634 530" stroke=#555555 sw=1
+text x=336.0 y=557.0 size=14.32 align=middle text="Src-to-dst"
+text x=549.5 y=558.0 size=14.32 align=middle text="Dst-to-src"
+
+# ==============================================================================
+# RIGHT: fine-tuning with diffusion model
+# ==============================================================================
+text x=708.0 y=62.0 size=13.84 align=middle text="Normal"
+text x=708.0 y=79.0 size=14.29 align=middle text="packet"
+text x=710.0 y=96.0 size=16.03 align=middle text="sequences"
+text x=965.0 y=63.0 size=14.54 align=middle text="Malicious"
+text x=965.0 y=79.0 size=14.29 align=middle text="packet"
+text x=965.5 y=97.0 size=14.84 align=middle text="sequences"
+
+# packet sequence panels
+rect x=737.5 y=42.5 w=93 h=89 rx=14 fill=#e8f3e2 stroke=#8fbf7f sw=1.0
+rect x=841.5 y=44.5 w=91 h=87 rx=14 fill=#fa9e96 stroke=#d64545 sw=1.0
+
+# green dot grid (4x5)
+use gdot id=g11 cx=752 cy=57
+use gdot id=g12 cx=768 cy=57
+use gdot id=g13 cx=784 cy=57
+use gdot id=g14 cx=799.5 cy=57
+use gdot id=g21 cx=752 cy=72
+use gdot id=g22 cx=768 cy=72
+use gdot id=g23 cx=784 cy=72
+use gdot id=g24 cx=799.5 cy=72
+use gdot id=g31 cx=752 cy=87
+use gdot id=g32 cx=768 cy=87
+use gdot id=g33 cx=784 cy=87
+use gdot id=g34 cx=799.5 cy=87
+use gdot id=g41 cx=752 cy=102
+use gdot id=g42 cx=768 cy=102
+use gdot id=g43 cx=784 cy=102
+use gdot id=g44 cx=799.5 cy=102
+use gdot id=g51 cx=752 cy=117
+use gdot id=g52 cx=768 cy=117
+use gdot id=g53 cx=784 cy=117
+use gdot id=g54 cx=799.5 cy=117
+circle cx=812 cy=80 r=1.4 fill=#8c9884
+circle cx=818 cy=80 r=1.4 fill=#8c9884
+circle cx=824 cy=80 r=1.4 fill=#8c9884
+
+# red dot grid (4x5)
+use rdot id=r11 cx=851 cy=56
+use rdot id=r12 cx=868 cy=56
+use rdot id=r13 cx=884 cy=56
+use rdot id=r14 cx=900 cy=56
+use rdot id=r21 cx=851 cy=71
+use rdot id=r22 cx=868 cy=71
+use rdot id=r23 cx=884 cy=71
+use rdot id=r24 cx=900 cy=71
+use rdot id=r31 cx=851 cy=86
+use rdot id=r32 cx=868 cy=86
+use rdot id=r33 cx=884 cy=86
+use rdot id=r34 cx=900 cy=86
+use rdot id=r41 cx=851 cy=101
+use rdot id=r42 cx=868 cy=101
+use rdot id=r43 cx=884 cy=101
+use rdot id=r44 cx=900 cy=101
+use rdot id=r51 cx=851 cy=116
+use rdot id=r52 cx=868 cy=116
+use rdot id=r53 cx=884 cy=116
+use rdot id=r54 cx=900 cy=116
+circle cx=914 cy=79 r=1.4 fill=#be2d28
+circle cx=921 cy=79 r=1.4 fill=#be2d28
+circle cx=927 cy=79 r=1.4 fill=#be2d28
+
+# selection boxes
+rect x=744.5 y=46.5 w=16 h=82 fill=none stroke=#111111 sw=1.0
+rect x=870.5 y=45.5 w=22 h=83 fill=none stroke=#111111 sw=1.0
+
+text x=816.5 y=144.0 size=14.71 align=middle text="Contextually"
+text x=825.0 y=162.0 size=14.64 align=middle text="relevant pairing"
+
+# pairing bracket
+path d="M 752 127 L 752 163 L 884 163 L 884 127" stroke=#555555 sw=1.1
+path d="M 815 163 L 815 202" stroke=#555555 sw=1.1
+
+text x=896.0 y=181.0 size=14.25 align=middle text="Packet Seq."
+text x=895.5 y=197.0 size=14.38 align=middle text="Concatenation"
+
+# z0 row
+rect x=702.5 y=202.5 w=260 h=33 rx=4 fill=#ffffff stroke=#333333 sw=1.0
+use gcirc id=z0g1 cx=719 cy=219
+use gcirc id=z0g2 cx=744 cy=219
+use gcirc id=z0g3 cx=770.5 cy=219
+use gcirc id=z0g4 cx=796.5 cy=219
+use gcirc id=z0g5 cx=822.5 cy=219
+use rcirc id=z0r1 cx=849.5 cy=219 r=11
+use rcirc id=z0r2 cx=874.5 cy=219 r=11
+use rcirc id=z0r3 cx=899.5 cy=219 r=11
+use rcirc id=z0r4 cx=924.5 cy=219 r=11
+use rcirc id=z0r5 cx=949.5 cy=219 r=11
+math x=981 y=226 size=22 align=middle expr="z_0"
+
+math x=751 y=257 size=27 align=middle expr="S^{ben}"
+math x=890 y=257 size=26.5 align=middle expr="S^{mal}"
+text x=768.5 y=274 size=13.2 align=middle text="Normal (benign)"
+text x=762.5 y=290 size=15.4 align=middle text="Packet Seq."
+text x=886.0 y=273.0 size=14.26 align=middle text="Malicious"
+text x=886.0 y=289.0 size=14.25 align=middle text="Packet Seq."
+
+# z0 -> z_{t-1}
+path d="M 821 235 L 821 252" stroke=#333333 sw=1.2
+circle cx=821 cy=257 r=1.3 fill=#333333
+circle cx=821 cy=263.5 r=1.3 fill=#333333
+circle cx=821 cy=269.5 r=1.3 fill=#333333
+path d="M 821 274 L 821 294" stroke=#333333 sw=1.2 arrow=end
+
+# z_{t-1} row
+rect x=703.5 y=294.5 w=261 h=31 rx=4 fill=#ffffff stroke=#333333 sw=1.0
+use gcirc id=zm1g1 cx=720.5 cy=312
+use gcirc id=zm1g2 cx=745.5 cy=312
+use gcirc id=zm1g3 cx=772 cy=312
+use gcirc id=zm1g4 cx=798.5 cy=312
+use gcirc id=zm1g5 cx=824.5 cy=312
+use rcirc id=zm1r1 cx=850 cy=309 r=10
+use rcirc id=zm1r2 cx=875 cy=309 r=10
+use rcirc id=zm1r3 cx=900 cy=309 r=10
+use rcirc id=zm1r4 cx=925 cy=309 r=10
+use rcirc id=zm1r5 cx=950 cy=309 r=10
+use bcircd id=zm1b1 cx=853 cy=313.5 r=6.5
+use bcircd id=zm1b2 cx=878 cy=313.5 r=6.5
+use bcircd id=zm1b3 cx=903 cy=313.5 r=6.5
+use bcircd id=zm1b4 cx=928 cy=313.5 r=6.5
+use bcircd id=zm1b5 cx=953 cy=313.5 r=6.5
+math x=988 y=318 size=23 align=middle expr="z_{t-1}"
+
+math x=760 y=357 size=24 align=middle expr="q(z_t|z_{t-1})"
+math x=933 y=357 size=25 align=middle expr="p_{\theta}(z_{t-1}|z_t)"
+
+# z_{t-1} -> z_t
+path d="M 821 326 L 821 386" stroke=#333333 sw=1.2 arrow=end
+path d="M 870 386 C 870 360 866 340 852 328" stroke=#333333 sw=1.2 arrow=end
+
+# z_t row
+rect x=704.5 y=386.5 w=263 h=33 rx=4 fill=#ffffff stroke=#333333 sw=1.0
+use gcirc id=ztg1 cx=722 cy=403
+use gcirc id=ztg2 cx=746.5 cy=403
+use gcirc id=ztg3 cx=773.5 cy=403
+use gcirc id=ztg4 cx=799.5 cy=403
+use gcirc id=ztg5 cx=825.5 cy=403
+use ztdot id=zt1 cx=851.5 cy=401.5
+use ztdot id=zt2 cx=876.5 cy=401.5
+use ztdot id=zt3 cx=901.5 cy=401.5
+use ztdot id=zt4 cx=926.5 cy=401.5
+use ztdot id=zt5 cx=951.5 cy=401.5
+rect x=841 y=389 w=121 h=25 rx=5 fill=none stroke=#0f1a3c sw=1.2 dash="14,6"
+math x=980 y=410 size=22 align=middle expr="z_t"
+
+# targeted noising bracket
+path d="M 836 419 L 836 437 L 958 437 L 958 419" stroke=#333333 sw=1.2
+path d="M 899 437 L 899 454" stroke=#333333 sw=1.2 arrow=end
+text x=903 y=471 size=14.5 align=middle text="Targeted Noising"
+
+# z_t -> z_T
+path d="M 822 419 L 822 440" stroke=#333333 sw=1.2
+circle cx=822 cy=446 r=1.3 fill=#333333
+circle cx=822 cy=452 r=1.3 fill=#333333
+circle cx=822 cy=458 r=1.3 fill=#333333
+path d="M 822 462 L 822 487" stroke=#333333 sw=1.2 arrow=end
+
+# z_T row
+rect x=700.5 y=487.5 w=261 h=32 rx=4 fill=#ffffff stroke=#333333 sw=1.0
+use gcirc id=zTg1 cx=717.5 cy=505
+use gcirc id=zTg2 cx=742.5 cy=505
+use gcirc id=zTg3 cx=769 cy=505
+use gcirc id=zTg4 cx=795.5 cy=505
+use gcirc id=zTg5 cx=821.5 cy=505
+use bcirc id=zTb1 cx=847 cy=503.5 r=11
+use bcirc id=zTb2 cx=872 cy=503.5 r=11
+use bcirc id=zTb3 cx=896.5 cy=503.5 r=11
+use bcirc id=zTb4 cx=922 cy=503.5 r=11
+use bcirc id=zTb5 cx=947 cy=503.5 r=11
+math x=980 y=513 size=22 align=middle expr="z_T"
+
+# legend
+path d="M 704.5 534 L 704.5 556" stroke=#111111 sw=2 arrow=end
+text x=739.0 y=543.0 size=14.11 align=middle text="Forward"
+text x=737.0 y=559.0 size=14.58 align=middle text="Process"
+path d="M 780 558 L 780 534" stroke=#111111 sw=2 arrow=end
+text x=816.0 y=545.0 size=14.1 align=middle text="Reverse"
+text x=815.0 y=562.0 size=14.19 align=middle text="Process"
+circle cx=857 cy=546 r=5 fill=#4471c5 stroke=#2f5597 sw=1
+text x=914.0 y=553.0 size=14.48 align=middle text="Gaussian Noise"
