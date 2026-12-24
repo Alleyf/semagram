@@ -1250,6 +1250,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           if (cp !== -1) { out += `<tspan fill="${esc(inner.slice(0, cp))}">${esc(inner.slice(cp + 1))}</tspan>`; i = end + 1; continue; }
         }
       }
+      if (str[i] === "\\" && (str[i + 1] === "$" || str[i + 1] === "{" || str[i + 1] === "}")) { out += esc(str[i + 1]); i += 2; continue; }
       if (str[i] === "$") {
         const end = str.indexOf("$", i + 1);
         if (end !== -1) { out += `<tspan font-style="italic">${esc(str.slice(i + 1, end))}</tspan>`; i = end + 1; continue; }
@@ -1289,6 +1290,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\times", "×").replaceAll("\\infty", "∞").replaceAll("\\nabla", "∇").replaceAll("\\partial", "∂")
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
+      .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
       .replaceAll("\\cup", "∪").replaceAll("\\cap", "∩")
       .replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
       .replace(/\\in(?![a-zA-Z])/g, "∈").replace(/\\to(?![a-zA-Z])/g, "→");
@@ -2071,6 +2073,49 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           });
           break;
         }
+        case "donut":
+        case "pie": {
+          const cx = num(a.cx, num(a.x, 0) + num(a.r, 40)), cy = num(a.cy, num(a.y, 0) + num(a.r, 40));
+          const r = Math.max(1, num(a.r, 40));
+          const ri = a.ri !== undefined ? Math.max(0, Math.min(r, num(a.ri, 0))) : (it.type === "pie" ? 0 : r * 0.55);
+          const vals = String(a.values || "1,1,1,1").split(/[;,\s]+/).map(Number).filter(v => Number.isFinite(v) && v > 0);
+          const cols = String(a.colors || "#2f62b5,#e08a3c,#5aa469,#c0504d,#8064a2,#4bacc6").split(",").map(c => c.trim());
+          const start = num(a.start, -90), gap = Math.max(0, num(a.gap, 0));
+          const st = a.stroke !== undefined ? resolveColor(a.stroke, theme, "#ffffff") : "#ffffff";
+          const sw = num(a.sw, 1);
+          const labels = a.labels ? String(a.labels).split(",") : null;
+          const pct = /^(1|true|yes)$/i.test(String(a.pct ?? ""));
+          const total = vals.reduce((p, q) => p + q, 0) || 1;
+          const pt = (ang, rad) => [cx + Math.cos(ang * Math.PI / 180) * rad, cy + Math.sin(ang * Math.PI / 180) * rad];
+          let acc = start;
+          vals.forEach((v, i) => {
+            const sweep = (v / total) * 360;
+            const a0 = acc + gap / 2, a1 = acc + sweep - gap / 2;
+            acc += sweep;
+            if (a1 <= a0) return;
+            const col = resolveColor(cols[i % cols.length], theme, "#2f62b5");
+            const large = a1 - a0 > 180 ? 1 : 0;
+            const [ox0, oy0] = pt(a0, r), [ox1, oy1] = pt(a1, r);
+            let d = `M ${ox0.toFixed(1)} ${oy0.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${ox1.toFixed(1)} ${oy1.toFixed(1)}`;
+            if (ri > 0) {
+              const [ix1, iy1] = pt(a1, ri), [ix0, iy0] = pt(a0, ri);
+              d += ` L ${ix1.toFixed(1)} ${iy1.toFixed(1)} A ${ri} ${ri} 0 ${large} 0 ${ix0.toFixed(1)} ${iy0.toFixed(1)} Z`;
+            } else {
+              d += ` L ${cx.toFixed(1)} ${cy.toFixed(1)} Z`;
+            }
+            s += `<path d="${d}" fill="${col}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+            const mid = (a0 + a1) / 2;
+            const lr = a.label_out ? r + num(a.label_gap, 12) : (r + ri) / 2;
+            const [lx, ly] = pt(mid, lr);
+            const txt = labels && labels[i] !== undefined ? labels[i] : (pct ? `${Math.round((v / total) * 100)}%` : "");
+            if (txt) {
+              const anchor = a.label_out ? (Math.cos(mid * Math.PI / 180) >= 0 ? "start" : "end") : "middle";
+              s += `<text x="${lx.toFixed(1)}" y="${(ly + num(a.label_size, 10) * 0.35).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT_SANS}" font-size="${num(a.label_size, 10)}" fill="${resolveColor(a.label_color, theme, theme.ink)}">${esc(txt)}</text>`;
+            }
+          });
+          if (a.center) s += `<text x="${cx.toFixed(1)}" y="${(cy + num(a.center_size, 13) * 0.35).toFixed(1)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${num(a.center_size, 13)}" font-weight="700" fill="${resolveColor(a.center_color, theme, theme.ink)}">${esc(a.center)}</text>`;
+          break;
+        }
         case "boxplot": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 130);
           const rawGroups = String(a.data || "0.62,0.68,0.72,0.78,0.84;0.70,0.75,0.81,0.86,0.92").split(";").map(g => g.split(",").map(Number).filter(Number.isFinite).sort((p, q) => p - q)).filter(g => g.length >= 3);
@@ -2322,7 +2367,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const tr = rot !== 0
             ? ` transform="translate(${x}, ${y}) rotate(${rot})${sx !== 1 ? ` scale(${sx}, 1)` : ""}"`
             : (sx !== 1 ? ` transform="translate(${x}, ${y}) scale(${sx}, 1) translate(${-x}, ${-y})"` : "");
-          const td = a.underline ? ` text-decoration="underline"` : "";
+          const td = (a.underline ? ` text-decoration="underline"` : "") + (/^(1|true|yes)$/i.test(String(a.italic ?? "")) ? ` font-style="italic"` : "");
           const lsVal = a.letter_spacing !== undefined ? a.letter_spacing : a.ls;
           const ls = lsVal !== undefined ? ` letter-spacing="${num(lsVal)}"` : "";
           const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
@@ -3162,7 +3207,7 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble']);
+    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble','donut','pie']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;

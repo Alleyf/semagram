@@ -309,4 +309,20 @@ assert.ok(sxRes.svg.includes('transform="translate(20, 30) scale(0.82, 1) transl
 assert.ok(sxRes.svg.includes('transform="translate(20, 50) rotate(-90) scale(0.8, 1)"'), "scale_x must compose with rot along the baseline");
 assert.ok(sxRes.svg.includes("Γ") && sxRes.svg.includes("Λ") && sxRes.svg.includes("Π") && sxRes.svg.includes("Ψ"), "uppercase Greek commands must normalize");
 
+// 19. donut/pie chart atoms, italic text, escaped dollar, angle/circ math
+const chartDsl = `canvas w=240 h=170 bg=#ffffff
+donut cx=70 cy=70 r=40 ri=22 values="3,1" colors=#2f62b5,#e08a3c pct=1 center="75%"
+pie cx=180 cy=70 r=36 values="1,1,2" colors=#2f62b5,#e08a3c,#5aa469
+text x=10 y=140 size=13 italic=1 text="Italic \\$5 and {#b91c1c:red}"
+math x=10 y=158 size=13 expr="\\angle 1 = 50^\\circ"`;
+const chartRes = Semagram.compile(chartDsl, Semagram.themes.original);
+assert.equal(chartRes.errors.length, 0, `chart compile errors: ${chartRes.errors.join("; ")}`);
+assert.equal((chartRes.svg.match(/<path d="M [^"]+ A 40 40 0 [01] 1 [^"]+ L [^"]+ A 22 22 0 [01] 0 [^"]+ Z"/g) || []).length, 2, "donut must emit one annular sector per value");
+assert.equal((chartRes.svg.match(/<path d="M [^"]+ A 36 36 0 [01] 1 [^"]+ L [^"]+ Z"/g) || []).length, 3, "pie must emit one wedge per value");
+assert.ok(chartRes.svg.includes(">75%<"), "donut center label must render");
+assert.ok(/font-style="italic"[^>]*>Italic \$5 and /.test(chartRes.svg), "italic=1 must italicise and \$ must stay literal");
+assert.ok(chartRes.svg.includes("∠") && chartRes.svg.includes("∘"), "\\angle and \\circ must normalize");
+const chartPptx = Semagram.exportNativePptx(chartDsl, Semagram.themes.original);
+assert.ok(chartPptx && chartPptx.shapeCount > 0, "donut/pie must export to PPTX");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
