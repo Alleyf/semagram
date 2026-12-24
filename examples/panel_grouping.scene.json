@@ -1,0 +1,826 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 1104,
+    "height": 260,
+    "background": "#ffffff"
+  },
+  "nodes": [
+    {
+      "type": "text",
+      "id": "design_title",
+      "x": 20,
+      "y": 20,
+      "text": "Retrieval-augmented reasoning pipeline",
+      "style": {
+        "fontSize": 16,
+        "fontWeight": "bold",
+        "fill": "#172033"
+      }
+    },
+    {
+      "type": "group",
+      "id": "panel_1",
+      "x": 8,
+      "y": 48,
+      "width": 416,
+      "height": 188,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 416,
+          "height": 188,
+          "radius": 4,
+          "style": {
+            "fill": "#F8FAFC",
+            "stroke": "#94A3B8",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "x": 10,
+          "y": 16,
+          "text": "Retrieval",
+          "style": {
+            "fontSize": 11,
+            "fontWeight": "bold",
+            "fill": "#334155"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "panel_2",
+      "x": 428,
+      "y": 48,
+      "width": 668,
+      "height": 188,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 668,
+          "height": 188,
+          "radius": 4,
+          "style": {
+            "fill": "#F8FAFC",
+            "stroke": "#94A3B8",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "x": 10,
+          "y": 16,
+          "text": "Generation",
+          "style": {
+            "fontSize": 11,
+            "fontWeight": "bold",
+            "fill": "#334155"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "cluster_3",
+      "x": 12,
+      "y": 72,
+      "width": 408,
+      "height": 160,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 408,
+          "height": 160,
+          "radius": 3,
+          "style": {
+            "fill": "#EEF2F7",
+            "stroke": "#94A3B8",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "x": 10,
+          "y": 14,
+          "text": "Indexing",
+          "style": {
+            "fontSize": 11,
+            "fontWeight": "bold",
+            "fill": "#334155"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "cluster_4",
+      "x": 432,
+      "y": 72,
+      "width": 204,
+      "height": 160,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 204,
+          "height": 160,
+          "radius": 3,
+          "style": {
+            "fill": "#EEF2F7",
+            "stroke": "#94A3B8",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "x": 10,
+          "y": 14,
+          "text": "Decoding",
+          "style": {
+            "fontSize": 11,
+            "fontWeight": "bold",
+            "fill": "#334155"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_query",
+      "x": 20,
+      "y": 96,
+      "width": 184,
+      "height": 56,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 184,
+          "height": 56,
+          "radius": 3,
+          "style": {
+            "fill": "#E7F0FA",
+            "stroke": "#7599BF",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 92,
+          "y": 16,
+          "text": "User query",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 92,
+          "y": 36,
+          "text": "Natural language question",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_corpus",
+      "x": 20,
+      "y": 168,
+      "width": 184,
+      "height": 56,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 184,
+          "height": 56,
+          "radius": 3,
+          "style": {
+            "fill": "#E7F0FA",
+            "stroke": "#7599BF",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 92,
+          "y": 16,
+          "text": "Document corpus",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 92,
+          "y": 36,
+          "text": "Passages with metadata",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_encode",
+      "x": 232,
+      "y": 96,
+      "width": 180,
+      "height": 56,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 180,
+          "height": 56,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 90,
+          "y": 16,
+          "text": "Query encoder",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 90,
+          "y": 36,
+          "text": "Dense embedding",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_index",
+      "x": 232,
+      "y": 168,
+      "width": 180,
+      "height": 56,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 180,
+          "height": 56,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 90,
+          "y": 16,
+          "text": "Passage index",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 90,
+          "y": 36,
+          "text": "Inverted and vector index",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_search",
+      "x": 440,
+      "y": 96,
+      "width": 188,
+      "height": 56,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 188,
+          "height": 56,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 94,
+          "y": 16,
+          "text": "Candidate retrieval",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 94,
+          "y": 36,
+          "text": "Top-k passage lookup",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_fuse",
+      "x": 440,
+      "y": 168,
+      "width": 188,
+      "height": 56,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 188,
+          "height": 56,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 94,
+          "y": 16,
+          "text": "Evidence fusion",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 94,
+          "y": 36,
+          "text": "Merge passages with query",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_decode",
+      "x": 656,
+      "y": 132,
+      "width": 200,
+      "height": 56,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 200,
+          "height": 56,
+          "radius": 3,
+          "style": {
+            "fill": "#E5F2EB",
+            "stroke": "#6B9C83",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 100,
+          "y": 16,
+          "text": "Grounded decoder",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 100,
+          "y": 36,
+          "text": "Conditioned on fused context",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "m_answer",
+      "x": 884,
+      "y": 132,
+      "width": 200,
+      "height": 60,
+      "obstacle": true,
+      "children": [
+        {
+          "type": "rect",
+          "id": "body",
+          "width": 200,
+          "height": 60,
+          "radius": 3,
+          "style": {
+            "fill": "#F9EAD9",
+            "stroke": "#C4905A",
+            "strokeWidth": 1.5
+          }
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 100,
+          "y": 16,
+          "text": "Cited answer",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 16,
+            "align": "middle",
+            "fontWeight": "bold",
+            "fill": "#172033"
+          }
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "x": 100,
+          "y": 36,
+          "text": "Answer with passage\ncitations",
+          "style": {
+            "fontSize": 11,
+            "lineHeight": 12,
+            "align": "middle",
+            "fill": "#42566D"
+          }
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "flow_0",
+      "from": {
+        "node": "m_query",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_encode",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "flow_1",
+      "from": {
+        "node": "m_corpus",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_index",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.25
+      }
+    },
+    {
+      "id": "flow_2",
+      "from": {
+        "node": "m_encode",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_search",
+        "port": "left"
+      },
+      "route": "bus",
+      "bus": "bus_1_2",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "flow_3",
+      "from": {
+        "node": "m_index",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_search",
+        "port": "left"
+      },
+      "route": "bus",
+      "bus": "bus_1_2",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.25
+      }
+    },
+    {
+      "id": "flow_4",
+      "from": {
+        "node": "m_encode",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_fuse",
+        "port": "left"
+      },
+      "route": "bus",
+      "bus": "bus_1_2",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.25
+      }
+    },
+    {
+      "id": "flow_5",
+      "from": {
+        "node": "m_index",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_fuse",
+        "port": "left"
+      },
+      "route": "bus",
+      "bus": "bus_1_2",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.25
+      }
+    },
+    {
+      "id": "flow_6",
+      "from": {
+        "node": "m_search",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_decode",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "flow_7",
+      "from": {
+        "node": "m_fuse",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_decode",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 1.25
+      }
+    },
+    {
+      "id": "flow_8",
+      "from": {
+        "node": "m_decode",
+        "port": "right"
+      },
+      "to": {
+        "node": "m_answer",
+        "port": "left"
+      },
+      "route": "orthogonal",
+      "clearance": 8,
+      "style": {
+        "stroke": "#506A82",
+        "strokeWidth": 2
+      }
+    }
+  ],
+  "metadata": {
+    "designPlan": {
+      "version": 1,
+      "title": "Retrieval-augmented reasoning pipeline",
+      "modules": [
+        {
+          "id": "query",
+          "label": "User query",
+          "role": "input",
+          "detail": "Natural language question",
+          "panel": "Retrieval",
+          "cluster": "Indexing"
+        },
+        {
+          "id": "corpus",
+          "label": "Document corpus",
+          "role": "input",
+          "detail": "Passages with metadata",
+          "panel": "Retrieval",
+          "cluster": "Indexing"
+        },
+        {
+          "id": "encode",
+          "label": "Query encoder",
+          "role": "method",
+          "detail": "Dense embedding",
+          "panel": "Retrieval",
+          "cluster": "Indexing"
+        },
+        {
+          "id": "index",
+          "label": "Passage index",
+          "role": "method",
+          "detail": "Inverted and vector index",
+          "panel": "Retrieval",
+          "cluster": "Indexing"
+        },
+        {
+          "id": "search",
+          "label": "Candidate retrieval",
+          "role": "method",
+          "detail": "Top-k passage lookup",
+          "panel": "Generation",
+          "cluster": "Decoding"
+        },
+        {
+          "id": "fuse",
+          "label": "Evidence fusion",
+          "role": "method",
+          "detail": "Merge passages with query",
+          "panel": "Generation",
+          "cluster": "Decoding"
+        },
+        {
+          "id": "decode",
+          "label": "Grounded decoder",
+          "role": "method",
+          "detail": "Conditioned on fused context",
+          "panel": "Generation"
+        },
+        {
+          "id": "answer",
+          "label": "Cited answer",
+          "role": "output",
+          "detail": "Answer with passage citations",
+          "panel": "Generation"
+        }
+      ],
+      "flows": [
+        {
+          "from": "query",
+          "to": "encode"
+        },
+        {
+          "from": "corpus",
+          "to": "index"
+        },
+        {
+          "from": "encode",
+          "to": "search"
+        },
+        {
+          "from": "index",
+          "to": "search"
+        },
+        {
+          "from": "encode",
+          "to": "fuse"
+        },
+        {
+          "from": "index",
+          "to": "fuse"
+        },
+        {
+          "from": "search",
+          "to": "decode"
+        },
+        {
+          "from": "fuse",
+          "to": "decode"
+        },
+        {
+          "from": "decode",
+          "to": "answer"
+        }
+      ]
+    },
+    "generatedBy": "Semagram structured design compiler v1"
+  }
+}

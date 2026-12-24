@@ -1,10 +1,10 @@
 {
   "kind": "semagram-geometry/1",
   "scope": "examples/*.sema + examples/*.scene.json",
-  "examples": 47,
-  "measured": 46,
-  "pass": 46,
-  "clean": 9,
+  "examples": 48,
+  "measured": 47,
+  "pass": 47,
+  "clean": 10,
   "failures": [],
   "totals": {
     "overlaps": 0,
@@ -4414,10 +4414,185 @@
     },
     {
       "kind": "semagram-geometry/1",
+      "input": "examples/panel_grouping.scene.json",
+      "canvas": {
+        "width": 1104,
+        "height": 260
+      },
+      "counts": {
+        "atoms": 33,
+        "text": 21,
+        "shapes": 12,
+        "edges": 9,
+        "labels": 0
+      },
+      "overlap": {
+        "count": 0,
+        "pairs": []
+      },
+      "crossings": {
+        "count": 0,
+        "pairs": []
+      },
+      "labels": {
+        "total": 0,
+        "occluded": 0,
+        "rate": 0,
+        "items": []
+      },
+      "whitespace": {
+        "coverage": 0.729,
+        "whitespace": 0.271
+      },
+      "alignment": {
+        "gridStep": 4,
+        "tolerance": 0.5,
+        "withinTolerance": 1,
+        "medianDeviation": 0,
+        "maxDeviation": 0,
+        "sharedLines": 15,
+        "sharedEdgeFraction": 0.708
+      },
+      "hierarchy": {
+        "sizes": [
+          16,
+          13,
+          11
+        ],
+        "distinct": 3,
+        "steps": [
+          1.231,
+          1.182
+        ],
+        "monotone": true
+      },
+      "contrast": {
+        "checked": 21,
+        "min": 6.39,
+        "skipped": null,
+        "violations": []
+      },
+      "palette": {
+        "chromatic": 4,
+        "hues": 3,
+        "neutral": 9,
+        "families": [
+          {
+            "family": "blue",
+            "hex": "#7599bf",
+            "count": 11,
+            "colors": 2,
+            "chroma": 74
+          },
+          {
+            "family": "green",
+            "hex": "#6b9c83",
+            "count": 5,
+            "colors": 1,
+            "chroma": 49
+          },
+          {
+            "family": "orange",
+            "hex": "#c4905a",
+            "count": 1,
+            "colors": 1,
+            "chroma": 106
+          }
+        ],
+        "colors": [
+          {
+            "hex": "#172033",
+            "count": 9,
+            "chromatic": false
+          },
+          {
+            "hex": "#506a82",
+            "count": 9,
+            "chromatic": true
+          },
+          {
+            "hex": "#42566d",
+            "count": 8,
+            "chromatic": false
+          },
+          {
+            "hex": "#e5f2eb",
+            "count": 5,
+            "chromatic": false
+          },
+          {
+            "hex": "#6b9c83",
+            "count": 5,
+            "chromatic": true
+          },
+          {
+            "hex": "#94a3b8",
+            "count": 4,
+            "chromatic": false
+          },
+          {
+            "hex": "#334155",
+            "count": 4,
+            "chromatic": false
+          },
+          {
+            "hex": "#f8fafc",
+            "count": 2,
+            "chromatic": false
+          },
+          {
+            "hex": "#eef2f7",
+            "count": 2,
+            "chromatic": false
+          },
+          {
+            "hex": "#e7f0fa",
+            "count": 2,
+            "chromatic": false
+          },
+          {
+            "hex": "#7599bf",
+            "count": 2,
+            "chromatic": true
+          },
+          {
+            "hex": "#f9ead9",
+            "count": 1,
+            "chromatic": false
+          },
+          {
+            "hex": "#c4905a",
+            "count": 1,
+            "chromatic": true
+          }
+        ]
+      },
+      "colorblind": {
+        "protanopia": [],
+        "deuteranopia": []
+      },
+      "checks": {
+        "overlap": true,
+        "labelOcclusion": true,
+        "contrast": true
+      },
+      "advisories": {
+        "crossings": true,
+        "whitespace": true,
+        "alignment": true,
+        "hierarchy": true,
+        "palette": true,
+        "colorblind": true
+      },
+      "pass": true,
+      "clean": true
+    },
+    {
+      "kind": "semagram-geometry/1",
       "input": "examples/relation_induction.scene.json",
       "canvas": {
-        "width": 828,
-        "height": 252
+        "width": 892,
+        "height": 224
       },
       "counts": {
         "atoms": 19,
@@ -4441,8 +4616,8 @@
         "items": []
       },
       "whitespace": {
-        "coverage": 0.369,
-        "whitespace": 0.631
+        "coverage": 0.382,
+        "whitespace": 0.618
       },
       "alignment": {
         "gridStep": 4,
@@ -4450,8 +4625,8 @@
         "withinTolerance": 1,
         "medianDeviation": 0,
         "maxDeviation": 0,
-        "sharedLines": 4,
-        "sharedEdgeFraction": 0.333
+        "sharedLines": 5,
+        "sharedEdgeFraction": 0.417
       },
       "hierarchy": {
         "sizes": [

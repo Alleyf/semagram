@@ -1,7 +1,7 @@
 {
  "scope": "Edit-action layering over every example: native content, grouped repeats, declared occlusion, independent bitmaps.",
- "examples": 47,
- "pass": 47,
+ "examples": 48,
+ "pass": 48,
  "failures": [],
  "cases": [
   {
@@ -952,6 +952,48 @@
     "guide": 0
    },
    "groups": {},
+   "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/panel_grouping.scene.json",
+   "kind": "scene",
+   "total": 33,
+   "layers": {
+    "text": 21,
+    "math": 0,
+    "nodes": 12,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 0
+   },
+   "groups": {
+    "m_query": 3,
+    "m_corpus": 3,
+    "m_encode": 3,
+    "m_index": 3,
+    "m_search": 3,
+    "m_fuse": 3,
+    "m_decode": 3,
+    "m_answer": 3,
+    "panel_1": 2,
+    "panel_2": 2,
+    "cluster_3": 2,
+    "cluster_4": 2
+   },
    "repeats": [],
    "ungroupedRepeats": [],
    "occluded": [],
