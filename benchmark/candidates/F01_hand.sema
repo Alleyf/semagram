@@ -3,89 +3,91 @@
 canvas w=814 h=336 bg=#ffffff font=times
 
 # --- reusable macros ---------------------------------------------------------
-def robot cx=178 oy=10
-  rect x=${cx-19} y=${oy} w=39 h=18 rx=8 fill=#e8e8e8 stroke=#d0d0d0 sw=1.2
-  rect x=${cx-4} y=${oy} w=8 h=18 rx=0 fill=#fb8c10 stroke=none
-  rect x=${cx-2.5} y=${oy+5} w=5 h=9 rx=0 fill=#6a3a18 stroke=none
-  circle cx=${cx-10} cy=${oy+8.5} r=6.5 fill=#d8d8d8 stroke=none
-  circle cx=${cx-10} cy=${oy+8.5} r=4.5 fill=#4a4a4a stroke=none
-  circle cx=${cx+10} cy=${oy+8.5} r=6.5 fill=#d8d8d8 stroke=none
-  circle cx=${cx+10} cy=${oy+8.5} r=4.5 fill=#4a4a4a stroke=none
-  rect x=${cx-6} y=${oy+18} w=12 h=5 rx=0 fill=#c86a10 stroke=none
-  rect x=${cx-20} y=${oy+22} w=20 h=31 rx=0 fill=#fd9c03 stroke=none
-  rect x=${cx} y=${oy+22} w=20 h=31 rx=0 fill=#fb7716 stroke=none
-  rect x=${cx-11} y=${oy+30} w=21 h=13 rx=0 fill=#8a3a0a stroke=none
-  rect x=${cx-31} y=${oy+27} w=11 h=4 rx=0 fill=#b85a10 stroke=none
-  rect x=${cx+20} y=${oy+27} w=11 h=4 rx=0 fill=#b85a10 stroke=none
-  circle cx=${cx-31} cy=${oy+29} r=5.5 fill=#fb8c10 stroke=none
-  circle cx=${cx+31} cy=${oy+29} r=5.5 fill=#fb8c10 stroke=none
-  rect x=${cx-33} y=${oy+35} w=4 h=10 rx=0 fill=#b85a10 stroke=none
-  rect x=${cx+29} y=${oy+35} w=4 h=10 rx=0 fill=#b85a10 stroke=none
-  path d="M ${cx-35} ${oy+39} L ${cx-35} ${oy+45} Q ${cx-35} ${oy+49} ${cx-31} ${oy+49} Q ${cx-27} ${oy+49} ${cx-27} ${oy+45} L ${cx-27} ${oy+39}" stroke=#fb8c10 sw=2.5 fill=none
-  path d="M ${cx+27} ${oy+39} L ${cx+27} ${oy+45} Q ${cx+27} ${oy+49} ${cx+31} ${oy+49} Q ${cx+35} ${oy+49} ${cx+35} ${oy+45} L ${cx+35} ${oy+39}" stroke=#fb8c10 sw=2.5 fill=none
-  ellipse cx=${cx} cy=${oy+74} rx=29 ry=3 fill=#d4d4d4 stroke=none
-  rect x=${cx-28} y=${oy+53} w=56 h=19 rx=9.5 fill=#4a4a4a stroke=none
-  rect x=${cx-6} y=${oy+57} w=12 h=13 rx=0 fill=#d8d8d8 stroke=none
-  circle cx=${cx-17} cy=${oy+64} r=6.2 fill=#d8d8d8 stroke=none
-  circle cx=${cx-17} cy=${oy+64} r=2.4 fill=#4a4a4a stroke=none
-  circle cx=${cx+17} cy=${oy+64} r=6.2 fill=#d8d8d8 stroke=none
-  circle cx=${cx+17} cy=${oy+64} r=2.4 fill=#4a4a4a stroke=none
+def robot cx=177.5 oy=9
+  rect x=${cx-18.5} y=${oy} w=37 h=17.5 rx=8 fill=#e8e8e8 stroke=#d0d0d0 sw=1.2
+  rect x=${cx-6.5} y=${oy} w=12.5 h=17.5 rx=0 fill=#ff9b09 stroke=none
+  rect x=${cx-1.5} y=${oy+5} w=5 h=8.5 rx=0 fill=#484445 stroke=none
+  circle cx=${cx-11} cy=${oy+9.5} r=7.5 fill=#e8e8e8 stroke=none
+  circle cx=${cx+11} cy=${oy+9.5} r=7.5 fill=#e8e8e8 stroke=none
+  circle cx=${cx-11} cy=${oy+9.5} r=4.0 fill=#4a4a4a stroke=none
+  circle cx=${cx+11} cy=${oy+9.5} r=4.0 fill=#4a4a4a stroke=none
+  rect x=${cx-7.5} y=${oy+18} w=14.5 h=5 rx=0 fill=#723202 stroke=none
+  rect x=${cx-19.5} y=${oy+23} w=19.5 h=29 rx=0 fill=#ff9f00 stroke=none
+  rect x=${cx} y=${oy+23} w=19.5 h=29 rx=0 fill=#f77b1b stroke=none
+  rect x=${cx-19.5} y=${oy+52} w=19.5 h=1 rx=0 fill=#8a5a24 stroke=none
+  rect x=${cx} y=${oy+52} w=19.5 h=1 rx=0 fill=#7a4a20 stroke=none
+  rect x=${cx-11.5} y=${oy+31} w=22 h=13 rx=0 fill=#6f2f00 stroke=none
+  rect x=${cx-31.5} y=${oy+27.5} w=12 h=4 rx=0 fill=#8b3e00 stroke=none
+  rect x=${cx+19.5} y=${oy+27.5} w=12 h=4 rx=0 fill=#8b3e00 stroke=none
+  circle cx=${cx-31} cy=${oy+29} r=6.0 fill=#f9a004 stroke=none
+  circle cx=${cx+30.5} cy=${oy+29} r=6.0 fill=#f97510 stroke=none
+  rect x=${cx-32.5} y=${oy+35} w=4 h=10 rx=0 fill=#8b3e00 stroke=none
+  rect x=${cx+28.5} y=${oy+35} w=4 h=10 rx=0 fill=#8b3e00 stroke=none
+  path d="M ${cx-35.5} ${oy+41} L ${cx-35.5} ${oy+45} Q ${cx-35.5} ${oy+48.5} ${cx-30.5} ${oy+48.5} Q ${cx-25.5} ${oy+48.5} ${cx-25.5} ${oy+45} L ${cx-25.5} ${oy+41}" stroke=#f59e00 sw=2.5 fill=none
+  path d="M ${cx+27.5} ${oy+41} L ${cx+27.5} ${oy+45} Q ${cx+27.5} ${oy+48.5} ${cx+31.5} ${oy+48.5} Q ${cx+35.5} ${oy+48.5} ${cx+35.5} ${oy+45} L ${cx+35.5} ${oy+41}" stroke=#f97510 sw=2.5 fill=none
+  ellipse cx=${cx} cy=${oy+76.5} rx=26 ry=2.2 fill=#b0b0a0 solid=1 opacity=0.9 stroke=none
+  rect x=${cx-27.5} y=${oy+54} w=55.5 h=21.5 rx=10.5 fill=#5a5a5a stroke=none
+  rect x=${cx-22.5} y=${oy+58} w=45 h=13 rx=6.5 fill=#e8e8e8 stroke=none
+  rect x=${cx-6.5} y=${oy+58} w=13.5 h=13.5 rx=0 fill=#d4d4d4 stroke=none
+  circle cx=${cx-13} cy=${oy+65} r=5.5 fill=#4a4a4a stroke=none
+  circle cx=${cx-13} cy=${oy+65} r=2.5 fill=#e8e8e8 stroke=none
+  circle cx=${cx+13} cy=${oy+65} r=5.5 fill=#4a4a4a stroke=none
+  circle cx=${cx+13} cy=${oy+65} r=2.5 fill=#e8e8e8 stroke=none
 
-def ring cx=0 cy=0 col=#111111 sw=3.2
-  circle cx=${cx} cy=${cy} r=11.5 fill=none stroke=${col} sw=${sw}
+def ring cx=0 cy=0 col=#050505 sw=2.4
+  circle cx=${cx} cy=${cy} r=11.85 fill=none stroke=${col} sw=${sw}
 
 def leaf cx=0 cy=0 col=#8a929a
-  path d="M ${cx-7.5} ${cy+10} L ${cx-14.5} ${cy+27} M ${cx+7.5} ${cy+10} L ${cx+14.5} ${cy+27}" stroke=${col} sw=1.6
-  path d="M ${cx-9} ${cy+25} L ${cx+9} ${cy+25}" stroke=${col} sw=1.0 dash="1.5,3"
+  path d="M ${cx-8.5} ${cy+13} L ${cx-15.5} ${cy+27} M ${cx+8.5} ${cy+13} L ${cx+13.5} ${cy+27}" stroke=${col} sw=1.8
 
 # --- panels ------------------------------------------------------------------
-rect x=13 y=59.5 w=329.5 h=265 rx=10 fill=#fefdd8 stroke=#0a0a0a sw=2.6
-rect x=356.5 y=59.5 w=444 h=265 rx=10 fill=#d5ebfd stroke=#0a0a0a sw=2.6
+rect x=13.5 y=60 w=329 h=265 rx=7.5 fill=#fefdd8 stroke=#0a0a0a sw=2.4
+rect x=356.9 y=60 w=443.9 h=264.7 rx=7.5 fill=#d5ebfd stroke=#0a0a0a sw=2.4
 
 # --- robots + titles ---------------------------------------------------------
-use robot id=robot_a cx=178 oy=9
-text x=223 y=38.5 size=14.2 weight=bold color=#0a0a0a text="agent model"
-use robot id=robot_b cx=636 oy=9
-text x=680 y=37.5 size=14.3 weight=bold color=#0a0a0a text="agent model"
+use robot id=robot_a cx=177.5 oy=9
+text x=223 y=37.5 size=14.2 weight=bold color=#0a0a0a text="agent model"
+use robot id=robot_b cx=635.5 oy=9
+text x=680 y=36.5 size=14.3 weight=bold color=#0a0a0a text="agent model"
 
 # --- (a) legend --------------------------------------------------------------
-path d="M 25 76 L 39.0 76.0" stroke=#e82508 sw=2.0
-path d="M 49.0 76.0 L 39.0 81.5 L 39.0 70.5 Z" fill=#e82508 stroke=none
-rect x=52.5 y=65.5 w=86 h=21.5 rx=0 fill=none stroke=#e82508 sw=1.6
-text x=96.5 y=81 size=12.5 weight=bold color=#a84829 align=middle text="trial-and-error"
-path d="M 25 101 L 39.0 101.0" stroke=#22a80a sw=2.0
-path d="M 49.0 101.0 L 39.0 106.5 L 39.0 95.5 Z" fill=#22a80a stroke=none
-rect x=52.5 y=90.5 w=72 h=20.5 rx=0 fill=none stroke=#22a80a sw=1.6
-text x=90 y=105 size=13 weight=bold color=#389b19 align=middle text="correct path"
+path d="M 25 75.5 L 42.0 75.5" stroke=#e82508 sw=1.6
+path d="M 50.5 75.5 L 42.0 80.5 L 42.0 70.5 Z" fill=#d92a14 stroke=none
+rect x=52.5 y=65.3 w=86 h=20.8 rx=0 fill=none stroke=#a84829 sw=1.6
+text x=96 y=80.5 size=12.5 weight=bold color=#a84829 align=middle text="trial-and-error"
+path d="M 25 99.8 L 42.0 99.8" stroke=#22a80a sw=2.0
+path d="M 50.5 99.8 L 42.0 104.8 L 42.0 94.8 Z" fill=#22a80a stroke=none
+rect x=52.5 y=90.5 w=72 h=20.5 rx=0 fill=none stroke=#469426 sw=1.7
+text x=90 y=105 size=13 weight=bold color=#469426 align=middle text="correct path"
 
 # --- (a) graph edges ---------------------------------------------------------
-path d="M 166 108 L 135.8 121.1" stroke=#22a80a sw=2.8
+path d="M 166 108 L 135.8 121.1" stroke=#349a20 sw=2.8
 path d="M 122.0 127.0 L 131.8 111.9 L 139.7 130.2 Z" fill=#22a80a stroke=none
-path d="M 188 108 L 220.1 121.3" stroke=#e82508 sw=2.8
-path d="M 234.0 127.0 L 216.3 130.5 L 224.0 112.0 Z" fill=#e82508 stroke=none
-path d="M 99 140 L 82.2 175.2" stroke=#e82508 sw=2.8
-path d="M 77.0 186.0 L 75.4 171.9 L 88.9 178.4 Z" fill=#e82508 stroke=none
-path d="M 121 140 L 138.6 175.3" stroke=#22a80a sw=2.8
+path d="M 188 108 L 220.1 121.3" stroke=#c83018 sw=2.9
+path d="M 234.0 127.0 L 216.3 130.5 L 224.0 112.0 Z" fill=#d92a14 stroke=none
+path d="M 99 140 L 82.2 175.2" stroke=#c83018 sw=2.9
+path d="M 77.0 186.0 L 75.4 171.9 L 88.9 178.4 Z" fill=#d92a14 stroke=none
+path d="M 121 140 L 138.6 175.3" stroke=#349a20 sw=2.8
 path d="M 144.0 186.0 L 131.9 178.6 L 145.3 171.9 Z" fill=#22a80a stroke=none
 path d="M 240 142 L 209 188" stroke=#969688 sw=2.2
-path d="M 252 142 L 275.4 177.9" stroke=#e82508 sw=2.8
-path d="M 282.0 188.0 L 269.2 182.0 L 281.7 173.9 Z" fill=#e82508 stroke=none
+path d="M 252 142 L 275.4 177.9" stroke=#c83018 sw=2.9
+path d="M 282.0 188.0 L 269.2 182.0 L 281.7 173.9 Z" fill=#d92a14 stroke=none
 path d="M 64 208 L 55 252" stroke=#969688 sw=2.2
-path d="M 77 208 L 82.1 240.1" stroke=#e82508 sw=2.8
-path d="M 84.0 252.0 L 74.7 241.3 L 89.5 239.0 Z" fill=#e82508 stroke=none
-path d="M 144 208 L 138.1 240.2" stroke=#e82508 sw=2.8
-path d="M 136.0 252.0 L 130.8 238.9 L 145.5 241.5 Z" fill=#e82508 stroke=none
+path d="M 77 208 L 82.1 240.1" stroke=#c83018 sw=2.9
+path d="M 84.0 252.0 L 74.7 241.3 L 89.5 239.0 Z" fill=#d92a14 stroke=none
+path d="M 144 208 L 138.1 240.2" stroke=#c83018 sw=2.9
+path d="M 136.0 252.0 L 130.8 238.9 L 145.5 241.5 Z" fill=#d92a14 stroke=none
 path d="M 154 208 L 161 252" stroke=#a5d785 sw=2.1
-path d="M 279 208 L 272.4 240.2" stroke=#e82508 sw=2.8
-path d="M 270.0 252.0 L 265.1 238.7 L 279.8 241.7 Z" fill=#e82508 stroke=none
+path d="M 279 208 L 272.4 240.2" stroke=#c83018 sw=2.9
+path d="M 270.0 252.0 L 265.1 238.7 L 279.8 241.7 Z" fill=#d92a14 stroke=none
 path d="M 295 208 L 302 252" stroke=#969688 sw=2.2
 path d="M 196 210 L 188 225 M 210 210 L 217 225" stroke=#969688 sw=1.8
 path d="M 190 225 L 215 225" stroke=#969688 sw=1.0 dash="1.5,3"
 # trial-and-error feedback (dashed pink)
-path d="M 90 250 C 102 225, 108 195, 110.3 162.0" stroke=#f8c0c0 sw=1.8 dash="7,5"
-path d="M 111.0 152.0 L 116.3 162.4 L 104.3 161.6 Z" fill=#f8c0c0 stroke=none
-path d="M 258 250 L 203 199 C 195 175, 185 145, 182.6 129.9" stroke=#f8c0c0 sw=1.8 dash="7,5"
-path d="M 181.0 120.0 L 188.5 128.9 L 176.7 130.8 Z" fill=#f8c0c0 stroke=none
+path d="M 95 252 C 98 228, 103 195, 109.5 160" stroke=#f8c0c0 sw=1.8 dash="7,5"
+path d="M 112 146 L 107 157 L 116 157 Z" fill=#f8c0c0 stroke=none
+path d="M 256 253 C 240 238, 225 222, 214 210 C 205 198, 196 185, 190 165 C 186 152, 183 140, 181.5 132" stroke=#f8c0c0 sw=1.8 dash="7,5"
+path d="M 177 116 L 186 124 L 181 136 Z" fill=#f8c0c0 stroke=none
 
 # --- (a) graph nodes ---------------------------------------------------------
 use ring id=a_root cx=178 cy=102
@@ -93,115 +95,116 @@ use ring id=a_l1l cx=110 cy=133
 use ring id=a_l1r cx=246 cy=133
 use ring id=a_l2a cx=72 cy=199
 use ring id=a_l2b cx=150 cy=199
-use ring id=a_l2g cx=203 cy=199 col=#969688 sw=2.8
+use ring id=a_l2g cx=203 cy=199 col=#8a8a80 sw=2.8
 use ring id=a_l2r cx=287 cy=199
-use ring id=a_l3a cx=51 cy=263 col=#969688 sw=2.8
-circle cx=87 cy=263 r=11.5 fill=none stroke=#7a2a35 sw=2.2
-rect x=76 y=258 w=22 h=11 rx=0 fill=#e85b74 stroke=#7a2a35 sw=0.8
+use ring id=a_l3a cx=51 cy=263 col=#8a8a80 sw=2.8
+circle cx=87 cy=263 r=12.4 fill=none stroke=#6a2a35 sw=2.5
+rect x=73 y=258 w=28 h=10.5 rx=0 fill=#e85b74 stroke=#7a2a35 sw=0.8
 text x=87 y=265 size=5.2 weight=bold color=#5a1018 align=middle text="ILLEGAL"
 use ring id=a_l3c cx=130 cy=263
-use ring id=a_l3d cx=167 cy=263 col=#969688 sw=2.8
-circle cx=268 cy=263 r=11.5 fill=none stroke=#7a2a35 sw=2.2
-rect x=257 y=258 w=22 h=11 rx=0 fill=#e85b74 stroke=#7a2a35 sw=0.8
+use ring id=a_l3d cx=167 cy=263 col=#8a8a80 sw=2.8
+circle cx=268 cy=263 r=12.4 fill=none stroke=#6a2a35 sw=2.5
+rect x=253.5 y=258 w=28 h=10.5 rx=0 fill=#e85b74 stroke=#7a2a35 sw=0.8
 text x=268 y=265 size=5.2 weight=bold color=#5a1018 align=middle text="ILLEGAL"
-use ring id=a_l3f cx=307 cy=263 col=#969688 sw=2.8
+use ring id=a_l3f cx=307 cy=263 col=#8a8a80 sw=2.8
 
 # --- (a) leaf legs -----------------------------------------------------------
 use leaf cx=87 cy=263 col=#969688
-path d="M 122.5 273 L 115.5 290" stroke=#e82508 sw=2.0
-path d="M 137.5 273 L 144.5 290" stroke=#969688 sw=1.8
-path d="M 121 288 L 139 288" stroke=#e82508 sw=1.0 dash="1.5,3"
-path d="M 159 273 L 155 290" stroke=#a5d785 sw=2.1
-path d="M 175 273 L 180 290" stroke=#8a929a sw=1.6
-path d="M 157 290 L 178 290" stroke=#a5d785 sw=1.0 dash="1.5,3"
+path d="M 122.5 276 L 115.5 290" stroke=#cc3b20 sw=2.0
+path d="M 137.5 276 L 144.5 290" stroke=#969688 sw=1.8
+path d="M 124 288.5 L 136 288.5" stroke=#d8a888 sw=1.0 dash="1.5,3"
+path d="M 159 276 L 155 290" stroke=#a3d37d sw=2.1
+path d="M 175 276 L 180 290" stroke=#969688 sw=1.6
+path d="M 161 288.5 L 167 288.5" stroke=#c8d8a0 sw=1.0 dash="1.5,3"
 use leaf cx=268 cy=263 col=#969688
+path d="M 261 288.5 L 273 288.5" stroke=#c0c0a0 sw=1.0 dash="1.5,3"
 
 # --- (a) first step + bottom labels -----------------------------------------
 text x=256 y=112.5 size=13 weight=bold color=#0a0a0a align=middle text="first step"
 path d="M 203 104 L 218.6 109.6" stroke=#0a0a0a sw=2.0
 path d="M 228.0 113.0 L 216.7 114.8 L 220.5 104.4 Z" fill=#0a0a0a stroke=none
-circle cx=115 cy=308 r=9.5 fill=#e82508 stroke=none
-path d="M 110 303 L 120 313 M 120 303 L 110 313" stroke=#ffffff sw=2.2
+circle cx=115 cy=308 r=9.6 fill=#d92a14 stroke=none
+path d="M 109.5 302.5 L 120.5 313.5 M 120.5 302.5 L 109.5 313.5" stroke=#ffffff sw=2.6
 text x=269 y=302 size=11.6 weight=bold color=#0a0a0a align=middle text="hallucinatory"
 text x=269.5 y=315 size=11.6 weight=bold color=#0a0a0a align=middle text="action"
-text x=328 y=316 size=16 weight=bold color=#0a0a0a align=middle text="(a)"
+text x=330.5 y=320.5 size=21 weight=bold color=#0a0a0a align=middle text="(a)"
 
 # --- (b) correct-path legend -------------------------------------------------
 path d="M 684 81 L 700.0 81.0" stroke=#22a80a sw=2.0
 path d="M 710.0 81.0 L 700.0 86.5 L 700.0 75.5 Z" fill=#22a80a stroke=none
-rect x=712.5 y=70.5 w=72 h=20.5 rx=0 fill=none stroke=#22a80a sw=1.8
-text x=748 y=85 size=12.2 weight=bold color=#389b19 align=middle text="correct path"
+rect x=712.5 y=70.5 w=72 h=20.5 rx=0 fill=none stroke=#469426 sw=1.7
+text x=748 y=85 size=12.2 weight=bold color=#469426 align=middle text="correct path"
 
 # --- (b) GUIDE book ----------------------------------------------------------
-rect x=400 y=76 w=24 h=25 rx=0 fill=#025a99 stroke=#014a80 sw=1
-rect x=400 y=100 w=24 h=6 rx=0 fill=#fdc502 stroke=none
-rect x=402 y=104 w=4 h=6 rx=0 fill=#f08a1a stroke=none
-circle cx=410 cy=82 r=4.0 fill=#ffffff stroke=none
-circle cx=419 cy=82 r=4.0 fill=#ffffff stroke=none
-circle cx=410 cy=82 r=1.5 fill=#4a90d9 stroke=none
-path d="M 417 80 L 421 84 M 421 80 L 417 84" stroke=#e82508 sw=1.2
-text x=412 y=94 size=5 weight=bold color=#d8e8f8 align=middle text="GUIDE"
+rect x=398.5 y=75.5 w=25 h=24 rx=2 fill=#00619c stroke=#014a80 sw=1
+rect x=397.5 y=100 w=27 h=7 rx=1.5 fill=#ffc406 stroke=none
+rect x=401 y=105 w=4.5 h=5 rx=0 fill=#e16d30 stroke=none
+circle cx=405.5 cy=81.5 r=4.0 fill=#ffffff stroke=none
+circle cx=416.5 cy=81.5 r=4.0 fill=#ffffff stroke=none
+circle cx=405.5 cy=81.5 r=1.5 fill=#4a90d9 stroke=none
+path d="M 414.5 79.5 L 418.5 83.5 M 418.5 79.5 L 414.5 83.5" stroke=#d36238 sw=1.2
+text x=411.5 y=94.5 size=5.5 weight=bold color=#9cc0dc align=middle text="GUIDE"
 
 # --- (b) task knowledge + arrows --------------------------------------------
-text x=473.5 y=94 size=12.5 weight=600 color=#8c1658 align=middle text="task knowledge"
-path d="M 505 80 C 535 68, 565 55, 580.6 49.4" stroke=#8c1658 sw=2.0 fill=none
-path d="M 590.0 46.0 L 582.5 54.6 L 578.7 44.2 Z" fill=#8c1658 stroke=none
-path d="M 432 131 C 448 118, 464 108, 469.6 104.4" stroke=#8c1658 sw=2.0 fill=none
-path d="M 478.0 99.0 L 472.6 109.0 L 466.6 99.8 Z" fill=#8c1658 stroke=none
+text x=473 y=93.5 size=13.0 weight=600 color=#7a2e5c align=middle text="task knowledge"
+path d="M 505 80 C 535 68, 565 55, 580.6 49.4" stroke=#7a2e5c sw=2.0 fill=none
+path d="M 590.0 46.0 L 582.5 54.6 L 578.7 44.2 Z" fill=#7a2e5c stroke=none
+path d="M 432 131 C 448 118, 464 108, 469.6 104.4" stroke=#7a2e5c sw=2.0 fill=none
+path d="M 478.0 99.0 L 472.6 109.0 L 466.6 99.8 Z" fill=#7a2e5c stroke=none
 
 # --- (b) world knowledge graph ----------------------------------------------
-path d="M 400 139 L 414 140 M 400 139 L 386 143 M 400 139 L 407 149 M 400 139 L 397 150 M 426 146 L 414 140 M 426 146 L 429 160 M 426 146 L 419 155 M 376 153 L 386 143 M 376 153 L 379 167 M 376 153 L 386 155 M 392 175 L 379 167 M 392 175 L 408 175 M 392 175 L 396 161 M 426 175 L 429 160 M 426 175 L 415 183 M 426 175 L 418 167 M 408 192 L 415 183 M 414 140 L 407 149 M 414 140 L 419 155 M 386 143 L 386 155 M 386 143 L 397 150 M 429 160 L 419 155 M 429 160 L 418 167 M 379 167 L 386 155 M 408 175 L 408 162 M 408 175 L 415 183 M 408 175 L 418 167 M 407 149 L 408 162 M 407 149 L 397 150 M 407 149 L 419 155 M 407 149 L 396 161 M 386 155 L 397 150 M 386 155 L 396 161 M 408 162 L 397 150 M 408 162 L 419 155 M 408 162 L 396 161 M 408 162 L 418 167 M 415 183 L 418 167 M 397 150 L 396 161 M 419 155 L 418 167" stroke=#1a1a1a sw=1.4 fill=none
-circle cx=400 cy=139 r=3.2 fill=#ff7085 stroke=#1a1a1a sw=1.4
-circle cx=414 cy=140 r=3.2 fill=#8dbfe4 stroke=#1a1a1a sw=1.4
-circle cx=386 cy=143 r=3.2 fill=#8dbfe4 stroke=#1a1a1a sw=1.4
-circle cx=426 cy=146 r=3.2 fill=#ff7085 stroke=#1a1a1a sw=1.4
-circle cx=376 cy=153 r=3.2 fill=#ff6586 stroke=#1a1a1a sw=1.4
-circle cx=386 cy=155 r=3.2 fill=#ede59d stroke=#1a1a1a sw=1.4
-circle cx=397 cy=150 r=3.2 fill=#9cd4a7 stroke=#1a1a1a sw=1.4
-circle cx=407 cy=149 r=3.2 fill=#ede59d stroke=#1a1a1a sw=1.4
-circle cx=419 cy=155 r=3.2 fill=#9cd4a7 stroke=#1a1a1a sw=1.4
-circle cx=429 cy=160 r=3.2 fill=#8dbfe4 stroke=#1a1a1a sw=1.4
-circle cx=396 cy=161 r=3.2 fill=#9cd4a7 stroke=#1a1a1a sw=1.4
-circle cx=408 cy=162 r=3.2 fill=#ede59d stroke=#1a1a1a sw=1.4
-circle cx=379 cy=167 r=3.2 fill=#8dbfe4 stroke=#1a1a1a sw=1.4
-circle cx=418 cy=167 r=3.2 fill=#9cd4a7 stroke=#1a1a1a sw=1.4
-circle cx=392 cy=175 r=3.2 fill=#ff7085 stroke=#1a1a1a sw=1.4
-circle cx=408 cy=175 r=3.2 fill=#8dbfe4 stroke=#1a1a1a sw=1.4
-circle cx=426 cy=175 r=3.2 fill=#ff7085 stroke=#1a1a1a sw=1.4
-circle cx=415 cy=183 r=3.2 fill=#ede59d stroke=#1a1a1a sw=1.4
-circle cx=408 cy=192 r=3.2 fill=#ff7085 stroke=#1a1a1a sw=1.4
+path d="M 400 139 L 414 140 M 400 139 L 386 143 M 400 139 L 407 149 M 400 139 L 397 150 M 426 146 L 414 140 M 426 146 L 429 160 M 426 146 L 419 155 M 376 153 L 386 143 M 376 153 L 379 167 M 376 153 L 386 155 M 392 175 L 379 167 M 392 175 L 408 175 M 392 175 L 396 161 M 426 175 L 429 160 M 426 175 L 415 183 M 426 175 L 418 167 M 408 192 L 415 183 M 414 140 L 407 149 M 414 140 L 419 155 M 386 143 L 386 155 M 386 143 L 397 150 M 429 160 L 419 155 M 429 160 L 418 167 M 379 167 L 386 155 M 408 175 L 408 162 M 408 175 L 415 183 M 408 175 L 418 167 M 407 149 L 408 162 M 407 149 L 397 150 M 407 149 L 419 155 M 386 155 L 397 150 M 386 155 L 396 161 M 408 162 L 397 150 M 408 162 L 419 155 M 408 162 L 396 161 M 408 162 L 418 167 M 415 183 L 418 167 M 397 150 L 396 161 M 419 155 L 418 167 M 426 146 L 407 149 M 386 155 L 392 175 M 396 161 L 379 167 M 396 161 L 408 175 M 408 162 L 392 175 M 408 175 L 426 175" stroke=#101820 sw=1.9 fill=none
+circle cx=400 cy=139 r=3.8 fill=#ff7085 stroke=#101820 sw=1.7
+circle cx=414 cy=140 r=3.8 fill=#8dbfe4 stroke=#101820 sw=1.7
+circle cx=386 cy=143 r=3.8 fill=#8dbfe4 stroke=#101820 sw=1.7
+circle cx=426 cy=146 r=3.8 fill=#ff7085 stroke=#101820 sw=1.7
+circle cx=376 cy=153 r=3.8 fill=#ff6586 stroke=#101820 sw=1.7
+circle cx=386 cy=155 r=3.8 fill=#ede59d stroke=#101820 sw=1.7
+circle cx=397 cy=150 r=3.8 fill=#9cd4a7 stroke=#101820 sw=1.7
+circle cx=407 cy=149 r=3.8 fill=#ede59d stroke=#101820 sw=1.7
+circle cx=419 cy=155 r=3.8 fill=#9cd4a7 stroke=#101820 sw=1.7
+circle cx=429 cy=160 r=3.8 fill=#8dbfe4 stroke=#101820 sw=1.7
+circle cx=396 cy=161 r=3.8 fill=#9cd4a7 stroke=#101820 sw=1.7
+circle cx=408 cy=162 r=3.8 fill=#ede59d stroke=#101820 sw=1.7
+circle cx=379 cy=167 r=3.8 fill=#8dbfe4 stroke=#101820 sw=1.7
+circle cx=418 cy=167 r=3.8 fill=#9cd4a7 stroke=#101820 sw=1.7
+circle cx=392 cy=175 r=3.8 fill=#ff7085 stroke=#101820 sw=1.7
+circle cx=408 cy=175 r=3.8 fill=#8dbfe4 stroke=#101820 sw=1.7
+circle cx=426 cy=175 r=3.8 fill=#ff7085 stroke=#101820 sw=1.7
+circle cx=415 cy=183 r=3.8 fill=#ede59d stroke=#101820 sw=1.7
+circle cx=408 cy=192 r=3.8 fill=#ff7085 stroke=#101820 sw=1.7
 text x=411 y=213 size=15.0 weight=600 color=#0a0a0a align=middle text="world knowledge"
 text x=413.5 y=229 size=14.5 weight=bold color=#0a0a0a align=middle text="model"
 
 # --- (b) state knowledge graph ----------------------------------------------
-path d="M 483 173 L 498 178 M 483 173 L 473 178 M 483 173 L 492 182 M 483 173 L 471 187 M 498 178 L 492 182 M 498 178 L 504 186 M 498 178 L 496 190 M 473 178 L 471 187 M 492 182 L 504 186 M 492 182 L 496 190 M 492 182 L 490 198 M 492 182 L 486 196 M 471 187 L 474 199 M 471 187 L 486 196 M 504 186 L 496 190 M 504 186 L 503 197 M 504 186 L 490 198 M 496 190 L 503 197 M 496 190 L 490 198 M 496 190 L 485 204 M 496 190 L 486 196 M 503 197 L 490 198 M 503 197 L 486 196 M 474 199 L 490 198 M 474 199 L 485 204 M 474 199 L 486 196 M 490 198 L 485 204 M 490 198 L 486 196 M 485 204 L 486 196" stroke=#6a8090 sw=0.8 fill=none
-circle cx=483 cy=173 r=3.0 fill=#b4d0e8 stroke=#444444 sw=0.7
-circle cx=498 cy=178 r=3.0 fill=#dbc69b stroke=#444444 sw=0.7
-circle cx=473 cy=178 r=2.8 fill=#b2b1b6 stroke=#444444 sw=0.7
-circle cx=492 cy=182 r=2.0 fill=#b4aeb8 stroke=#444444 sw=0.5
-circle cx=471 cy=187 r=3.0 fill=#c2a8c5 stroke=#444444 sw=0.7
-circle cx=504 cy=186 r=2.0 fill=#a4b6c0 stroke=#444444 sw=0.5
-circle cx=496 cy=190 r=2.0 fill=#948685 stroke=#444444 sw=0.5
-circle cx=503 cy=197 r=3.0 fill=#e8d0d8 stroke=#444444 sw=0.7
-circle cx=474 cy=199 r=2.8 fill=#9eb8b9 stroke=#444444 sw=0.7
-circle cx=490 cy=198 r=2.0 fill=#4a5458 stroke=#444444 sw=0.5
-circle cx=485 cy=204 r=3.0 fill=#8c8fbc stroke=#444444 sw=0.7
-text x=487 y=152 size=11.8 weight=600 color=#8c1658 align=middle text="state"
-text x=486.5 y=167 size=12.0 weight=600 color=#8c1658 align=middle text="knowledge"
-path d="M 437 180 L 452.5 185.0" stroke=#8c1658 sw=2.0 dash="4,3"
-path d="M 462.0 188.0 L 450.8 190.2 L 454.2 179.7 Z" fill=#8c1658 stroke=none
-path d="M 505 198.5 C 520 202.5, 540 203, 550 195.5" stroke=#8c1658 sw=2.2 fill=none
-path d="M 560.5 191.0 L 554.5 201.0 L 549.0 190.5 Z" fill=#8c1658 stroke=none
+path d="M 482.5 173 L 498.5 177.5 M 482.5 173 L 473 178 M 482.5 173 L 492 182 M 482.5 173 L 470.5 187 M 498.5 177.5 L 492 182 M 498.5 177.5 L 503 184.5 M 498.5 177.5 L 496 190 M 473 178 L 470.5 187 M 492 182 L 470.5 187 M 492 182 L 503 184.5 M 492 182 L 496 190 M 492 182 L 474 199 M 492 182 L 489.5 198 M 470.5 187 L 474 199 M 470.5 187 L 489.5 198 M 503 184.5 L 496 190 M 503 184.5 L 503.5 197 M 496 190 L 503.5 197 M 503.5 197 L 489.5 198 M 503.5 197 L 485 205 M 474 199 L 489.5 198 M 474 199 L 485 205 M 489.5 198 L 485 205" stroke=#4a5c68 sw=1.0 fill=none
+circle cx=482.5 cy=173 r=2.9 fill=#b4d0e8 stroke=#3a4650 sw=0.8
+circle cx=498.5 cy=177.5 r=2.9 fill=#dbc69b stroke=#3a4650 sw=0.8
+circle cx=473 cy=178 r=2.6 fill=#b2b1b6 stroke=#3a4650 sw=0.8
+circle cx=492 cy=182 r=2.3 fill=#b4aeb8 stroke=#3a4650 sw=0.8
+circle cx=470.5 cy=187 r=2.9 fill=#c2a8c5 stroke=#3a4650 sw=0.8
+circle cx=503 cy=184.5 r=2.3 fill=#919fa8 stroke=#3a4650 sw=0.8
+circle cx=496 cy=190 r=2.3 fill=#948685 stroke=#3a4650 sw=0.8
+circle cx=503.5 cy=197 r=2.9 fill=#e8d0d8 stroke=#3a4650 sw=0.8
+circle cx=474 cy=199 r=2.9 fill=#9eb8b9 stroke=#3a4650 sw=0.8
+circle cx=489.5 cy=198 r=2.3 fill=#4a5458 stroke=#3a4650 sw=0.8
+circle cx=485 cy=205 r=2.9 fill=#8c8fbc stroke=#3a4650 sw=0.8
+text x=486 y=151.5 size=12.8 weight=600 color=#7a2e5c align=middle text="state"
+text x=486 y=166.5 size=13.0 weight=600 color=#7a2e5c align=middle text="knowledge"
+path d="M 437 180 L 452.5 185.0" stroke=#7a2e5c sw=2.0 dash="4,3"
+path d="M 462.0 188.0 L 450.8 190.2 L 454.2 179.7 Z" fill=#7a2e5c stroke=none
+path d="M 505 198.5 C 520 202.5, 540 203, 550 195.5" stroke=#7a2e5c sw=2.2 fill=none
+path d="M 560.5 191.0 L 554.5 201.0 L 549.0 190.5 Z" fill=#7a2e5c stroke=none
 
 # --- (b) probability bars ----------------------------------------------------
-text x=551 y=157.5 size=10.5 weight=bold color=#8c1658 align=middle text="know. probs"
+text x=551 y=157.5 size=10.5 weight=bold color=#76506f align=middle text="know. probs"
 path d="M 541 162 L 537 162 L 537 182 L 541 182" stroke=#5a6a78 sw=2.0 fill=none
 path d="M 584 162 L 588 162 L 588 182 L 584 182" stroke=#5a6a78 sw=2.0 fill=none
 rect x=544 y=161 w=7 h=20 rx=0 fill=#970c53 stroke=none
 rect x=554 y=170 w=7 h=11 rx=0 fill=#970c53 stroke=none
 rect x=564 y=164 w=7 h=17 rx=0 fill=#970c53 stroke=none
 rect x=574 y=170 w=7 h=11 rx=0 fill=#970c53 stroke=none
-text x=630 y=156 size=11.5 weight=bold color=#0a0a0a align=middle text="agent probs"
+text x=630 y=156.5 size=11.5 weight=bold color=#0a0a0a align=middle text="agent probs"
 path d="M 610 162 L 606 162 L 606 182 L 610 182" stroke=#5a6a78 sw=2.0 fill=none
 path d="M 653 162 L 657 162 L 657 182 L 653 182" stroke=#5a6a78 sw=2.0 fill=none
 rect x=612 y=161 w=7 h=20 rx=0 fill=#0a0a0a stroke=none
@@ -210,18 +213,18 @@ rect x=633 y=170 w=6 h=11 rx=0 fill=#0a0a0a stroke=none
 rect x=643 y=170 w=6 h=11 rx=0 fill=#0a0a0a stroke=none
 
 # --- (b) graph edges ---------------------------------------------------------
-path d="M 625 107 L 594.7 120.8" stroke=#22a80a sw=2.8
+path d="M 625 107 L 594.7 120.8" stroke=#349a20 sw=2.8
 path d="M 581.0 127.0 L 590.5 111.7 L 598.8 129.9 Z" fill=#22a80a stroke=none
-path d="M 646 107 L 692 128" stroke=#8a929a sw=2.2
+path d="M 646 107 L 692 128" stroke=#8a929a sw=2.5
 path d="M 557 140 L 535 184" stroke=#8a929a sw=2.6
-path d="M 580 142 L 596.6 175.3" stroke=#22a80a sw=2.8
+path d="M 580 142 L 596.6 175.3" stroke=#349a20 sw=2.8
 path d="M 602.0 186.0 L 589.9 178.6 L 603.3 171.9 Z" fill=#22a80a stroke=none
-path d="M 698 142 L 667 188" stroke=#8a929a sw=2.2
-path d="M 709 142 L 741 188" stroke=#8a929a sw=2.2
+path d="M 698 142 L 667 188" stroke=#8a929a sw=2.5
+path d="M 709 142 L 741 188" stroke=#8a929a sw=2.5
 path d="M 521 208 L 512 252" stroke=#8a929a sw=2.6
 path d="M 535 208 L 542 252" stroke=#8a929a sw=2.6
 path d="M 601 208 L 594 252" stroke=#8a929a sw=2.6
-path d="M 613 208 L 617.4 240.1" stroke=#22a80a sw=2.8
+path d="M 613 208 L 617.4 240.1" stroke=#349a20 sw=2.8
 path d="M 619.0 252.0 L 609.9 241.1 L 624.8 239.1 Z" fill=#22a80a stroke=none
 path d="M 737 208 L 728 252" stroke=#8a929a sw=2.6
 path d="M 752 208 L 760 252" stroke=#8a929a sw=2.6
@@ -248,45 +251,47 @@ use ring id=b_l3f cx=765 cy=263 col=#8a929a sw=2.8
 # --- (b) leaf legs -----------------------------------------------------------
 use leaf cx=546 cy=263
 use leaf cx=587 cy=263
-path d="M 617.5 273 L 610.5 290" stroke=#22a80a sw=2.0
-path d="M 632.5 273 L 639.5 290" stroke=#8a929a sw=1.6
-path d="M 616 288 L 634 288" stroke=#22a80a sw=1.0 dash="1.5,3"
+path d="M 582 288.5 L 593 288.5" stroke=#a8b8c8 sw=1.0 dash="1.5,3"
+path d="M 617.5 276 L 610.5 290" stroke=#22a80a sw=2.0
+path d="M 632.5 276 L 639.5 290" stroke=#8a929a sw=1.6
+path d="M 618 288.5 L 632 288.5" stroke=#70a870 sw=1.0 dash="1.5,3"
 use leaf cx=725 cy=263
+path d="M 718 287.5 L 731 287.5" stroke=#a8b8c8 sw=1.0 dash="1.5,3"
 
 # --- (b) first step + success ------------------------------------------------
-text x=579 y=100.5 size=12.5 weight=bold color=#0a0a0a align=middle text="first step"
-path d="M 610 101 L 596.8 108.2" stroke=#0a0a0a sw=2.0
-path d="M 588.0 113.0 L 594.1 103.4 L 599.4 113.0 Z" fill=#0a0a0a stroke=none
-circle cx=612 cy=309 r=9.5 fill=#1aaa03 stroke=none
-path d="M 607 309 L 611 313 L 618 304" stroke=#ffffff sw=2.2 fill=none
+text x=578.5 y=100 size=12.5 weight=bold color=#0a0a0a align=middle text="first step"
+path d="M 609 102 L 596 108" stroke=#0a0a0a sw=2.0
+path d="M 586 110.5 L 594.5 104 L 595 111.5 Z" fill=#0a0a0a stroke=none
+circle cx=612 cy=309 r=9.6 fill=#1aaa03 stroke=none
+path d="M 606 309 L 610.5 313.5 L 618.5 304" stroke=#ffffff sw=2.6 fill=none
 
 # --- (b) trajectories mini-map ----------------------------------------------
-path d="M 391 242 Q 391 240 396 240 L 410 240 Q 413 240 413 239 Q 413 240 416 240 L 430 240 Q 435 240 435 242" stroke=#555555 sw=1.0 fill=none
+path d="M 391 242.5 Q 391 240.5 394 240.5 L 409 240.5 Q 412 240.5 412 239 Q 412 240.5 415 240.5 L 432 240.5 Q 435 240.5 435 242.5" stroke=#555555 sw=1.0 fill=none
 # gray pins
-path d="M 371 264 L 376 272 L 381 264 Z" fill=none stroke=#4a5a64 sw=1.1
-circle cx=376 cy=260 r=6.5 fill=none stroke=#4a5a64 sw=1.1
-circle cx=376 cy=260 r=3.5 fill=none stroke=#4a5a64 sw=0.9
-ellipse cx=376 cy=275 rx=6.5 ry=2.5 fill=none stroke=#4a5a64 sw=1.0
-path d="M 393 253 L 397 260 L 401 253 Z" fill=none stroke=#4a5a64 sw=1.0
-circle cx=397 cy=251 r=4.0 fill=none stroke=#4a5a64 sw=1.0
-circle cx=397 cy=251 r=2.0 fill=none stroke=#4a5a64 sw=0.8
-ellipse cx=397 cy=261 rx=4.5 ry=1.8 fill=none stroke=#4a5a64 sw=0.9
+path d="M 370 265 L 375 272 L 381 265 Z" fill=none stroke=#4a5a64 sw=1.1
+circle cx=375.5 cy=261 r=6.2 fill=none stroke=#4a5a64 sw=1.2
+circle cx=375.5 cy=260.5 r=3.0 fill=none stroke=#4a5a64 sw=1.0
+ellipse cx=376 cy=274.5 rx=7 ry=2.5 fill=none stroke=#4a5a64 sw=1.1
+path d="M 394 253 L 397 256 L 401 253 Z" fill=none stroke=#4a5a64 sw=1.0
+circle cx=398 cy=250 r=4.5 fill=none stroke=#4a5a64 sw=1.1
+circle cx=398 cy=249.5 r=2.0 fill=none stroke=#4a5a64 sw=0.9
+ellipse cx=397.5 cy=258.5 rx=4.5 ry=2.5 fill=none stroke=#4a5a64 sw=1.0
 # black pins
-path d="M 424 262 L 429 272 L 434 262 Z" fill=#0a0a0a stroke=#0a0a0a sw=1.2
-circle cx=429 cy=260 r=6.5 fill=#0a0a0a stroke=#0a0a0a sw=1.2
-circle cx=429 cy=260 r=3.2 fill=#ffffff stroke=#0a0a0a sw=1.0
-circle cx=429 cy=260 r=1.8 fill=#0a0a0a stroke=none
-ellipse cx=429 cy=276 rx=6.5 ry=2.5 fill=#0a0a0a stroke=#0a0a0a sw=1.2
-path d="M 448 252 L 452 259 L 456 252 Z" fill=#0a0a0a stroke=#0a0a0a sw=1.0
-circle cx=452 cy=250 r=4.0 fill=#0a0a0a stroke=#0a0a0a sw=1.0
-circle cx=452 cy=250 r=2.2 fill=#ffffff stroke=#0a0a0a sw=0.8
-circle cx=452 cy=250 r=1.2 fill=#0a0a0a stroke=none
-ellipse cx=452 cy=260 rx=4.5 ry=1.8 fill=#0a0a0a stroke=#0a0a0a sw=1.0
-path d="M 383 262 C 392 260, 396 268, 390 273 C 386 276, 380 274, 380 270" stroke=#666666 sw=1.0 dash="2,2" fill=none
-path d="M 437 262 C 446 260, 450 268, 444 273 C 440 276, 434 274, 434 270" stroke=#666666 sw=1.0 dash="2,2" fill=none
-circle cx=385 cy=287 r=9.5 fill=#1aaa03 stroke=none
-path d="M 380 287 L 384 291 L 391 282" stroke=#ffffff sw=2.2 fill=none
-circle cx=439 cy=288 r=9.5 fill=#e82508 stroke=none
-path d="M 434 283 L 444 293 M 444 283 L 434 293" stroke=#ffffff sw=2.2
-text x=412.5 y=314.5 size=13.6 weight=bold color=#0a0a0a align=middle text="trajectories"
+path d="M 424 265 L 428.5 274 L 434 265 Z" fill=#0a0a0a stroke=#0a0a0a sw=1.2
+circle cx=429 cy=259.5 r=6.5 fill=#0a0a0a stroke=#0a0a0a sw=1.2
+circle cx=429 cy=260 r=3.6 fill=#ffffff stroke=#0a0a0a sw=1.0
+circle cx=429 cy=260 r=2.5 fill=#0a0a0a stroke=none
+ellipse cx=429 cy=275.5 rx=6.5 ry=2.0 fill=#0a0a0a stroke=#0a0a0a sw=1.2
+path d="M 448 252 L 452.5 256.5 L 457 252 Z" fill=#0a0a0a stroke=#0a0a0a sw=1.0
+circle cx=452.5 cy=249.5 r=5.0 fill=#0a0a0a stroke=#0a0a0a sw=1.0
+circle cx=452.5 cy=249 r=2.4 fill=#ffffff stroke=#0a0a0a sw=0.8
+circle cx=452.5 cy=249 r=1.5 fill=#0a0a0a stroke=none
+ellipse cx=453 cy=257.5 rx=4.5 ry=2.0 fill=#0a0a0a stroke=#0a0a0a sw=1.0
+path d="M 383 261.5 L 386 261.5 L 386 259.5 Q 386 258.5 388 258.5 L 400 258.5 Q 402 258.5 402 260.5 L 402 262 Q 402 263.5 400 263.5 L 388 263.5 Q 386 263.5 386 262.5" stroke=#888888 sw=0.8 dash="2,2" fill=none
+path d="M 435 260 L 440 260 L 440 259 Q 440 258 442 258 L 454 258 Q 456 258 456 260 L 456 273 Q 456 275 454 275 L 442 275 Q 440 275 440 273 L 440 262" stroke=#888888 sw=0.8 dash="2,2" fill=none
+circle cx=385 cy=287 r=9.6 fill=#1aaa03 stroke=none
+path d="M 379 287 L 383.5 291.5 L 391.5 282" stroke=#ffffff sw=2.3 fill=none
+circle cx=439 cy=288 r=9.6 fill=#d92a14 stroke=none
+path d="M 433.5 282.5 L 444.5 293.5 M 444.5 282.5 L 433.5 293.5" stroke=#ffffff sw=2.3
+text x=413 y=314.5 size=13.6 weight=bold color=#0a0a0a align=middle text="trajectories"
 text x=785 y=316 size=16.5 weight=bold color=#0a0a0a align=middle text="(b)"
