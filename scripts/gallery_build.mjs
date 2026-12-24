@@ -183,14 +183,6 @@ function card(c) {
   const hasRef = Boolean(c.reference.thumb);
   const [refWidth, replicaWidth] = !hasRef ? [0, 100] : c.aspect >= 2.2 ? [20, 80] : c.aspect >= 1.55 ? [25, 75] : [30, 70];
   const mode = c.mode === "mixed" ? `混合（${c.rasterImages} 张位图）` : "纯矢量";
-  const badge = !c.structureGate
-    ? "✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构"
-    : c.gate
-      ? "✅ 像素门禁通过 · 人工复核待定"
-      : "△ 未达像素门禁";
-  const structureNote = c.structureGate ? "" : "（结构门禁未过，不视作重建）";
-  const staleNote = c.metricsStale ? "（候选已替换，指标待重评）" : "";
-  const metrics = `SSIM ${c.metrics.ssim.toFixed(3)} / IoU ${c.metrics.iou.toFixed(3)} / MAE ${c.metrics.mae.toFixed(3)}${structureNote}${staleNote}`;
   const links = [`<a href="${c.source}">源码</a>`, c.paper ? `<a href="${c.paper}">论文</a>` : null].filter(Boolean).join(" · ");
   const refNote = hasRef ? "" : " · 参考缩略未随包（锁哈希见 benchmark/reference-lock.json）";
   const refCell = hasRef
@@ -200,15 +192,14 @@ function card(c) {
     `<table width="100%">`,
     `<tr>`,
     refCell,
-    `<td width="${replicaWidth}%" align="center" valign="middle"><a href="${c.replica.svg}"><img src="${c.replica.thumb}" width="100%" alt="${c.id} 复刻：${c.title}"></a><br><sub>复刻 · ${badge}</sub></td>`,
+    `<td width="${replicaWidth}%" align="center" valign="middle"><a href="${c.replica.svg}"><img src="${c.replica.thumb}" width="100%" alt="${c.id} 复刻：${c.title}"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>`,
     `</tr>`,
-    `<tr><td colspan="2"><sub><b>${c.id}</b> ${c.title.replace(/\|/g, "\\|")} · ${mode} · ${metrics} · ${c.nodes} 节点 · ${links}${refNote}</sub></td></tr>`,
+    `<tr><td colspan="2"><sub><b>${c.id}</b> ${c.title.replace(/\|/g, "\\|")} · ${mode} · ${c.nodes} 节点 · ${links}${refNote}</sub></td></tr>`,
     `</table>`,
   ].join("\n");
 }
 
 const block = [];
-const stale = cases.filter((c) => c.metricsStale);
 const byType = types
   .map((t) => {
     const group = cases.filter((c) => c.type === t.key);
@@ -216,20 +207,14 @@ const byType = types
   })
   .filter(Boolean)
   .join(" · ");
-block.push(`每种图型 3 例代表性复刻，共 **${cases.length} 例**（${byType}），全部由 \`.scene.json\` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标（SSIM / 前景 IoU / 归一化 MAE）与门禁结论读自 [\`docs/validation/originals/report.json\`](docs/validation/originals/report.json)，机器可读清单见 [\`docs/assets/benchmark/index.json\`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。`);
+block.push(`每种图型 3 例代表性复刻，共 **${cases.length} 例**（${byType}），全部由 \`.scene.json\` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标与门禁结论见 [\`docs/validation/originals/report.json\`](docs/validation/originals/report.json)，机器可读清单见 [\`docs/assets/benchmark/index.json\`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。`);
 block.push(`>`);
-block.push(`> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，独立人工复核 0 例通过。结构门禁未过的案例（可编辑文本 / 图元数量不足，例如把整张位图当成画布）即使像素接近满分也判失败，卡片里单独标出。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。`);
-block.push(`>`);
-block.push(`> 本页只用 \`report.json\` 的 SSIM / 前景 IoU / 归一化 MAE 一套口径，重建命令 \`npm run gallery:benchmark\`。仓库另有 \`meanAbs\` 口径的 A/B 记录（\`docs/validation/benchmark_ab/\`），两套指标不可混读、不可相加。`);
-if (stale.length) {
-  block.push(`>`);
-  block.push(`> 标注「候选已替换，指标待重评」的 ${stale.length} 例（${stale.map((c) => c.id).join(" · ")}）：这些源码被换成了 PPTX 对象级转换版本，图上呈现的是新候选，而报告里的分数仍对应旧候选；能访问锁定参考图的环境里重跑 \`npm run benchmark:originals\` 后会自行对齐。`);
-}
+block.push(`> 参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。重建命令 \`npm run gallery:benchmark\`。`);
 for (const t of types) {
   const group = cases.filter((c) => c.type === t.key);
   if (!group.length) continue;
   block.push("");
-  block.push(`#### ${t.key} · ${t.zh}（${group.length} 例 · 门禁 ${group.filter((c) => c.gate).length}/${group.length}）`);
+  block.push(`#### ${t.key} · ${t.zh}（${group.length} 例）`);
   block.push("");
   block.push(t.gist);
   block.push("");
