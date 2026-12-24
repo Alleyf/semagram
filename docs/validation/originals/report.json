@@ -821,7 +821,7 @@
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 65,
+          "nodes": 6307,
           "images": 0,
           "edges": 0
         },
@@ -829,22 +829,22 @@
         "format": "svg",
         "svg_counts": {
           "text": 0,
-          "path": 23,
-          "rect": 11,
-          "ellipse": 32,
+          "path": 6307,
+          "rect": 1,
+          "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 66
+          "g": 6308
         },
         "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8999905586242676,
-        "mae": 0.02684030681848526,
-        "foreground_iou": 0.8410020584820015
+        "ssim": 0.9839252829551697,
+        "mae": 0.004673827439546585,
+        "foreground_iou": 0.9937103305666446
       },
       "reference_size": [
         1148,
@@ -857,7 +857,7 @@
       "structure_gate": true,
       "structure_detail": {
         "text": 0,
-        "path": 23,
+        "path": 6307,
         "max_image_coverage": 0.0
       },
       "source_size": [
@@ -4021,7 +4021,7 @@
       "compile_ok": true,
       "metrics": {
         "ssim": 0.872471809387207,
-        "mae": 0.03173435106873512,
+        "mae": 0.031734343618154526,
         "foreground_iou": 0.9164804245105216
       },
       "reference_size": [
