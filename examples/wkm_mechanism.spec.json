@@ -231,7 +231,7 @@
           "series": [
             {
               "name": "Δ pts",
-              "color": "#d97706",
+              "color": "#f59e0b",
               "values": [
                 5.44,
                 3.13,
@@ -460,11 +460,11 @@
       "label": "sampled / rejected / failure"
     },
     {
-      "color": "#7c3aed",
+      "color": "#6b21a8",
       "label": "state knowledge"
     },
     {
-      "color": "#d97706",
+      "color": "#f59e0b",
       "label": "WKM training"
     }
   ],

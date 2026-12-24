@@ -1,8 +1,8 @@
 {
   "version": 1,
   "canvas": {
-    "width": 822,
-    "height": 242,
+    "width": 892,
+    "height": 224,
     "background": "#ffffff"
   },
   "nodes": [
@@ -22,32 +22,32 @@
       "type": "group",
       "id": "m_query",
       "x": 20,
-      "y": 46,
-      "width": 176,
-      "height": 74,
+      "y": 52,
+      "width": 200,
+      "height": 60,
       "obstacle": true,
       "children": [
         {
           "type": "rect",
           "id": "body",
-          "width": 176,
-          "height": 74,
+          "width": 200,
+          "height": 60,
           "radius": 3,
           "style": {
             "fill": "#E7F0FA",
             "stroke": "#7599BF",
-            "strokeWidth": 1
+            "strokeWidth": 1.5
           }
         },
         {
           "type": "text",
           "id": "label",
-          "x": 88,
-          "y": 17,
-          "text": "Unseen relation\nquery",
+          "x": 100,
+          "y": 16,
+          "text": "Unseen relation query",
           "style": {
             "fontSize": 13,
-            "lineHeight": 15,
+            "lineHeight": 16,
             "align": "middle",
             "fontWeight": "bold",
             "fill": "#172033"
@@ -56,8 +56,8 @@
         {
           "type": "text",
           "id": "detail",
-          "x": 88,
-          "y": 51,
+          "x": 100,
+          "y": 36,
           "text": "Relation description and\ntimestamp",
           "style": {
             "fontSize": 11,
@@ -72,16 +72,16 @@
       "type": "group",
       "id": "m_history",
       "x": 20,
-      "y": 134,
-      "width": 176,
-      "height": 74,
+      "y": 128,
+      "width": 200,
+      "height": 60,
       "obstacle": true,
       "children": [
         {
           "type": "rect",
           "id": "body",
-          "width": 176,
-          "height": 74,
+          "width": 200,
+          "height": 60,
           "radius": 3,
           "style": {
             "fill": "#E7F0FA",
@@ -92,12 +92,12 @@
         {
           "type": "text",
           "id": "label",
-          "x": 88,
-          "y": 17,
-          "text": "Historical event\nstream",
+          "x": 100,
+          "y": 16,
+          "text": "Historical event stream",
           "style": {
             "fontSize": 13,
-            "lineHeight": 15,
+            "lineHeight": 16,
             "align": "middle",
             "fontWeight": "bold",
             "fill": "#172033"
@@ -106,8 +106,8 @@
         {
           "type": "text",
           "id": "detail",
-          "x": 88,
-          "y": 51,
+          "x": 100,
+          "y": 36,
           "text": "Only events before query\ntime",
           "style": {
             "fontSize": 11,
@@ -121,33 +121,33 @@
     {
       "type": "group",
       "id": "m_encoder",
-      "x": 222,
-      "y": 53.5,
-      "width": 176,
-      "height": 59,
+      "x": 248,
+      "y": 48,
+      "width": 200,
+      "height": 60,
       "obstacle": true,
       "children": [
         {
           "type": "rect",
           "id": "body",
-          "width": 176,
-          "height": 59,
+          "width": 200,
+          "height": 60,
           "radius": 3,
           "style": {
             "fill": "#E5F2EB",
             "stroke": "#6B9C83",
-            "strokeWidth": 1
+            "strokeWidth": 1.5
           }
         },
         {
           "type": "text",
           "id": "label",
-          "x": 88,
-          "y": 17,
+          "x": 100,
+          "y": 16,
           "text": "Semantic encoder",
           "style": {
             "fontSize": 13,
-            "lineHeight": 15,
+            "lineHeight": 16,
             "align": "middle",
             "fontWeight": "bold",
             "fill": "#172033"
@@ -156,7 +156,7 @@
         {
           "type": "text",
           "id": "detail",
-          "x": 88,
+          "x": 100,
           "y": 36,
           "text": "Frozen textual\nrepresentation",
           "style": {
@@ -171,17 +171,17 @@
     {
       "type": "group",
       "id": "m_evidence",
-      "x": 222,
-      "y": 126.5,
-      "width": 176,
-      "height": 74,
+      "x": 248,
+      "y": 124,
+      "width": 200,
+      "height": 64,
       "obstacle": true,
       "children": [
         {
           "type": "rect",
           "id": "body",
-          "width": 176,
-          "height": 74,
+          "width": 200,
+          "height": 64,
           "radius": 3,
           "style": {
             "fill": "#E5F2EB",
@@ -192,12 +192,12 @@
         {
           "type": "text",
           "id": "label",
-          "x": 88,
-          "y": 17,
+          "x": 100,
+          "y": 16,
           "text": "Temporal evidence\nretrieval",
           "style": {
             "fontSize": 13,
-            "lineHeight": 15,
+            "lineHeight": 16,
             "align": "middle",
             "fontWeight": "bold",
             "fill": "#172033"
@@ -206,9 +206,9 @@
         {
           "type": "text",
           "id": "detail",
-          "x": 88,
-          "y": 51,
-          "text": "Candidate-specific\ncontext",
+          "x": 100,
+          "y": 52,
+          "text": "Candidate-specific context",
           "style": {
             "fontSize": 11,
             "lineHeight": 12,
@@ -221,33 +221,33 @@
     {
       "type": "group",
       "id": "m_match",
-      "x": 424,
-      "y": 96,
-      "width": 176,
-      "height": 62,
+      "x": 476,
+      "y": 88,
+      "width": 200,
+      "height": 64,
       "obstacle": true,
       "children": [
         {
           "type": "rect",
           "id": "body",
-          "width": 176,
-          "height": 62,
+          "width": 200,
+          "height": 64,
           "radius": 3,
           "style": {
             "fill": "#E5F2EB",
             "stroke": "#6B9C83",
-            "strokeWidth": 1
+            "strokeWidth": 1.5
           }
         },
         {
           "type": "text",
           "id": "label",
-          "x": 88,
-          "y": 17,
+          "x": 100,
+          "y": 16,
           "text": "Conditional evidence\nmatching",
           "style": {
             "fontSize": 13,
-            "lineHeight": 15,
+            "lineHeight": 16,
             "align": "middle",
             "fontWeight": "bold",
             "fill": "#172033"
@@ -256,8 +256,8 @@
         {
           "type": "text",
           "id": "detail",
-          "x": 88,
-          "y": 51,
+          "x": 100,
+          "y": 52,
           "text": "Compatibility scoring",
           "style": {
             "fontSize": 11,
@@ -271,33 +271,33 @@
     {
       "type": "group",
       "id": "m_ranking",
-      "x": 626,
-      "y": 100,
-      "width": 176,
-      "height": 54,
+      "x": 704,
+      "y": 92,
+      "width": 168,
+      "height": 56,
       "obstacle": true,
       "children": [
         {
           "type": "rect",
           "id": "body",
-          "width": 176,
-          "height": 54,
+          "width": 168,
+          "height": 56,
           "radius": 3,
           "style": {
             "fill": "#F9EAD9",
             "stroke": "#C4905A",
-            "strokeWidth": 1
+            "strokeWidth": 1.5
           }
         },
         {
           "type": "text",
           "id": "label",
-          "x": 88,
-          "y": 17,
+          "x": 84,
+          "y": 16,
           "text": "Candidate ranking",
           "style": {
             "fontSize": 13,
-            "lineHeight": 15,
+            "lineHeight": 16,
             "align": "middle",
             "fontWeight": "bold",
             "fill": "#172033"
@@ -306,7 +306,7 @@
         {
           "type": "text",
           "id": "detail",
-          "x": 88,
+          "x": 84,
           "y": 36,
           "text": "Filtered entity ranking",
           "style": {
@@ -334,7 +334,7 @@
       "clearance": 8,
       "style": {
         "stroke": "#506A82",
-        "strokeWidth": 1.5
+        "strokeWidth": 2
       }
     },
     {
@@ -351,7 +351,7 @@
       "clearance": 8,
       "style": {
         "stroke": "#506A82",
-        "strokeWidth": 1.5
+        "strokeWidth": 1.25
       }
     },
     {
@@ -368,7 +368,7 @@
       "clearance": 8,
       "style": {
         "stroke": "#506A82",
-        "strokeWidth": 1.5
+        "strokeWidth": 2
       }
     },
     {
@@ -385,7 +385,7 @@
       "clearance": 8,
       "style": {
         "stroke": "#506A82",
-        "strokeWidth": 1.5
+        "strokeWidth": 1.25
       }
     },
     {
@@ -402,7 +402,7 @@
       "clearance": 8,
       "style": {
         "stroke": "#506A82",
-        "strokeWidth": 1.5
+        "strokeWidth": 2
       }
     }
   ],

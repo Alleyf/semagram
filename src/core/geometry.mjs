@@ -3,9 +3,9 @@
 // expanded, in canvas coordinates), never from the source text, so containers and macros are
 // measured where they land. Pure functions, no DOM, no rasteriser.
 
-import { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast } from "./contrast.mjs";
+import { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, chroma, hueOf, hueFamily, deltaE, simulateCvd, isLargeText, requiredContrast } from "./contrast.mjs";
 
-export { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast };
+export { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, chroma, hueOf, hueFamily, deltaE, simulateCvd, isLargeText, requiredContrast };
 
 const round = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -182,9 +182,11 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   // 4) Whitespace: the share of canvas not covered by any atom box (full-canvas panels excluded).
   const coverage = clamp01(unionArea(ink.map(a => a.box)) / canvasArea);
 
-  // 5) Alignment: distance of atom edges to the grid, and how many edges share a line with another.
-  const edgesOf = ink.flatMap(a => [a.box[0], a.box[2]]);
-  const edgesY = ink.flatMap(a => [a.box[1], a.box[3]]);
+  // 5) Alignment: distance of shape edges to the grid, and how many edges share a line with another.
+  //    Text boxes are sized by font metrics rather than by layout decisions, so they are left out.
+  const layoutAtoms = ordered.filter(a => a.kind === "shape" || a.kind === "image");
+  const edgesOf = layoutAtoms.flatMap(a => [a.box[0], a.box[2]]);
+  const edgesY = layoutAtoms.flatMap(a => [a.box[1], a.box[3]]);
   const dev = v => { const m = Math.abs(v / T.gridStep - Math.round(v / T.gridStep)) * T.gridStep; return m; };
   const allDev = [...edgesOf, ...edgesY].map(dev);
   const sortedDev = [...allDev].sort((a, b) => a - b);
@@ -240,23 +242,41 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const contrastViolations = contrastItems.filter(c => !c.pass);
   const minContrast = contrastItems.length ? Math.min(...contrastItems.map(c => c.ratio)) : null;
 
-  // 8) Palette: distinct chromatic colours across fills, strokes and edges.
+  // 8) Palette: distinct chromatic colours across fills, strokes and edges, grouped into hue
+  //    families. A tone's tints, mids and deep shades are one 色系, not four colours, so the
+  //    palette size is the number of hue families; the raw hex count is reported alongside.
   const colorCount = new Map();
   const note = (v, weight = 1) => { const c = parseColor(v); if (c) { const k = toHex(c); colorCount.set(k, (colorCount.get(k) || 0) + weight); } };
   for (const a of ordered) { note(a.fill); note(a.stroke); }
   for (const e of edges) note(e.stroke);
   const paletteColors = [...colorCount.entries()].map(([hex, count]) => ({ hex, count, chromatic: isChromatic(parseColor(hex)) })).sort((a, b) => b.count - a.count);
   const chromatic = paletteColors.filter(c => c.chromatic);
+  const familyMap = new Map();
+  for (const c of chromatic) {
+    const col = parseColor(c.hex), name = hueFamily(col);
+    if (!name) continue;
+    const fam = familyMap.get(name) || { family: name, hex: c.hex, count: 0, colors: 0, chroma: -1 };
+    fam.count += c.count;
+    fam.colors += 1;
+    // The family's representative is its most saturated non-paper member: the accent a reader
+    // names when they say "the blue one", not a pale tint of it.
+    const vivid = luminance(col) < 0.7;
+    const curVivid = fam.chroma >= 0 && luminance(parseColor(fam.hex)) < 0.7;
+    if ((vivid && !curVivid) || (vivid === curVivid && chroma(col) > fam.chroma)) { fam.hex = c.hex; fam.chroma = chroma(col); }
+    familyMap.set(name, fam);
+  }
+  const families = [...familyMap.values()].sort((a, b) => b.count - a.count);
 
-  // 9) Colour-blind safety: two distinct semantic colours must not collapse under protanopia or
+  // 9) Colour-blind safety: two distinct hue families must not collapse under protanopia or
   //    deuteranopia (ΔE76 below the threshold means the hue channel alone carried the difference).
+  //    Shades of one hue are exempt: a tint and its accent are the same semantic colour.
   const cvd = { protanopia: [], deuteranopia: [] };
   for (const kind of ["protanopia", "deuteranopia"]) {
-    for (let i = 0; i < chromatic.length; i++) {
-      for (let j = i + 1; j < chromatic.length; j++) {
-        const a = simulateCvd(parseColor(chromatic[i].hex), kind), b = simulateCvd(parseColor(chromatic[j].hex), kind);
+    for (let i = 0; i < families.length; i++) {
+      for (let j = i + 1; j < families.length; j++) {
+        const a = simulateCvd(parseColor(families[i].hex), kind), b = simulateCvd(parseColor(families[j].hex), kind);
         const d = deltaE(a, b);
-        if (d < T.cvdDeltaE) cvd[kind].push({ a: chromatic[i].hex, b: chromatic[j].hex, deltaE: round(d, 1) });
+        if (d < T.cvdDeltaE) cvd[kind].push({ a: families[i].hex, b: families[j].hex, families: [families[i].family, families[j].family], deltaE: round(d, 1) });
       }
     }
   }
@@ -273,7 +293,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     whitespace: coverage >= T.minCoverage && coverage <= T.maxCoverage,
     alignment: within >= T.minGridWithin && sharedFraction >= T.minSharedEdges,
     hierarchy: hierarchy.monotone,
-    palette: chromatic.length <= T.maxChromatic,
+    palette: families.length <= T.maxChromatic,
     colorblind: cvd.protanopia.length === 0 && cvd.deuteranopia.length === 0,
   };
   return {
@@ -290,7 +310,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     },
     hierarchy,
     contrast: { checked: contrastItems.length, min: minContrast, skipped: transparent ? "transparent canvas" : null, violations: contrastViolations.slice(0, 20) },
-    palette: { chromatic: chromatic.length, neutral: paletteColors.length - chromatic.length, colors: paletteColors.slice(0, 16) },
+    palette: { chromatic: chromatic.length, hues: families.length, neutral: paletteColors.length - chromatic.length, families, colors: paletteColors.slice(0, 16) },
     colorblind: { protanopia: cvd.protanopia.slice(0, 20), deuteranopia: cvd.deuteranopia.slice(0, 20) },
     checks,
     advisories,

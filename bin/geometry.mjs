@@ -354,7 +354,7 @@ function main() {
     console.log(`  alignment: within ${report.alignment.tolerance}px of ${report.alignment.gridStep}px grid=${report.alignment.withinTolerance} sharedEdges=${report.alignment.sharedEdgeFraction}`);
     console.log(`  hierarchy: sizes=[${report.hierarchy.sizes.join(", ")}] monotone=${report.hierarchy.monotone}`);
     console.log(`  contrast: min=${report.contrast.min ?? "-"} violations=${report.contrast.violations.length}`);
-    console.log(`  palette: chromatic=${report.palette.chromatic} neutral=${report.palette.neutral} colorblind=${report.colorblind.protanopia.length + report.colorblind.deuteranopia.length}`);
+    console.log(`  palette: hues=${report.palette.hues} chromatic=${report.palette.chromatic} neutral=${report.palette.neutral} colorblind=${report.colorblind.protanopia.length + report.colorblind.deuteranopia.length}`);
     const bad = Object.entries(report.checks).filter(([, ok]) => !ok).map(([k]) => k);
     const warn = Object.entries(report.advisories).filter(([, ok]) => !ok).map(([k]) => k);
     if (bad.length) console.log(`  failed checks: ${bad.join(", ")}`);
