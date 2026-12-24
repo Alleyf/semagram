@@ -31,6 +31,32 @@ const { reviewImages } = await import(pathToFileURL(path.join(S, "review.mjs")).
   assert.equal(inserted[2], 'text id=l9 x=40 y=100 size=12 text="Beta"');
   assert.match(applyEdit(dsl, { ops: [{ op: "insert", id: "l1", before: true, text: "line x1=0 y1=0 x2=9 y2=9" }] }).text, /^canvas w=420 h=200\nline x1=0/);
   assert.throws(() => applyEdit(dsl, { ops: [{ op: "insert", id: "l1", text: "   " }] }), /one non-empty source line/);
+  // Removal: a drawable line or scene node can be dropped, but structural lines are refused.
+  const removed = applyEdit(dsl, { ops: [{ op: "remove", id: "cell_3" }] }).text.split("\n");
+  assert.equal(removed.length, 2);
+  assert.equal(removed[1], 'text id=l1 x=40 y=60 size=20 text="Alpha"');
+  assert.throws(() => applyEdit(dsl, { ops: [{ op: "remove", line: 1 }] }), /structural and cannot be removed/);
+  assert.throws(() => applyEdit('canvas w=10 h=10\nrow x=0 y=0\nrect x=0 y=0 w=5 h=5\nend', { ops: [{ op: "remove", line: 2 }] }), /structural and cannot be removed/);
+  assert.throws(() => applyEdit(dsl, { ops: [{ op: "remove", id: "ghost" }] }), /no source line/);
+  assert.equal(applyEdit("{}", { ops: [{ op: "remove", id: "n1" }] }, scene).scene.nodes.length, 0);
+  assert.throws(() => applyEdit("{}", { ops: [{ op: "remove", id: "ghost" }] }, scene), /no scene node with id="ghost"/);
+  // Removing a group takes its subtree and any connector that pointed into it.
+  const wired = { nodes: [
+    { id: "g", type: "group", x: 0, y: 0, width: 10, height: 10, children: [{ id: "leaf", type: "text", x: 0, y: 0, text: "x" }] },
+    { id: "keep", type: "rect", x: 20, y: 0, width: 10, height: 10 }
+  ], edges: [
+    { id: "e1", from: { node: "g.leaf" }, to: { node: "keep" } },
+    { id: "e2", from: { node: "keep" }, to: { node: "keep" } }
+  ] };
+  const cut = applyEdit("{}", { ops: [{ op: "remove", id: "g" }] }, wired).scene;
+  assert.deepEqual(cut.nodes.map(n => n.id), ["keep"]);
+  assert.deepEqual(cut.edges.map(e => e.id), ["e2"]);
+  const edgeCut = applyEdit("{}", { ops: [{ op: "remove", id: "e2" }] }, wired).scene;
+  assert.deepEqual(edgeCut.edges.map(e => e.id), ["e1"]);
+  assert.equal(edgeCut.nodes.length, 2);
+  const childCut = applyEdit("{}", { ops: [{ op: "remove", id: "g.leaf" }] }, wired).scene;
+  assert.equal(childCut.nodes[0].children.length, 0);
+  assert.deepEqual(childCut.edges.map(e => e.id), ["e2"]);
   const grown = applyEdit("{}", { ops: [{ op: "add", value: { id: "n2", type: "text", x: 4, y: 5, text: "补上的标签" }, index: 0 }] }, scene).scene;
   assert.equal(grown.nodes[0].id, "n2"); assert.equal(grown.nodes[1].id, "n1");
   const grouped = applyEdit("{}", { ops: [{ op: "add", parent: "n1", value: { id: "c1", type: "text", x: 0, y: 0, text: "c" } }] }, { nodes: [{ id: "n1", type: "group", x: 0, y: 0, width: 40, height: 40, children: [] }] }).scene;
@@ -154,6 +180,15 @@ else {
   assert.equal(hi.ok, true, hi.errors.join("; "));
   const lo = await compileFigure({ _: [path.join(dir, "clean.sema")], o: path.join(dir, "lo.svg"), png: path.join(dir, "lo.png") });
   assert.ok(hi.pngSize.w >= lo.pngSize.w * 2 - 2, `--scale 2 doubles the raster (${hi.pngSize.w} vs ${lo.pngSize.w})`);
+
+  // removal proposals: content the reference does not have is proposed for deletion
+  const extra = clean.replace("rect id=box", 'text id=ghost x=300 y=150 size=20 text="Ghost"\nrect id=box');
+  fs.writeFileSync(path.join(dir, "extra.sema"), extra, "utf8");
+  const rep5 = await iterate({ _: [path.join(dir, "extra.sema")], input: path.join(dir, "extra.sema"), ref, propose: "remove", rounds: 4, outdir: path.join(dir, "out-remove") });
+  assert.ok(rep5.rounds.length > 0, "remove proposals are produced for extra content");
+  assert.equal(rep5.rounds[0].edit.source, "remove");
+  assert.equal(rep5.rounds[0].decision, "accept", rep5.rounds[0].reason);
+  assert.equal(fs.readFileSync(rep5.final.source, "utf8"), clean, "the extra element is removed and the clean source restored");
 
   // round budget stops the loop and reports what is left
   const rep3 = await iterate({ _: [path.join(dir, "cand.sema")], input: path.join(dir, "cand.sema"), ref, edits, rounds: 1, outdir: path.join(dir, "out-budget") });
