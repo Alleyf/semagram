@@ -2,6 +2,21 @@
 
 本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
 
+## 2026-12-24 · 引擎回归门禁：指标退化即阻断 PR 合并
+
+引擎每次迭代后，复刻能力是否比上一版更好，此前只能靠零散的 A/B 快照与人工记忆。新增 `scripts/regression_gate.mjs`，在**同一台 runner** 上把 PR 引擎与 base 分支引擎做 A/B，覆盖复刻质量、无参考结构质量、效率与能力覆盖；硬阻断或未被补偿的退化即非零退出，配合分支保护阻止合并。
+
+- **同机 A/B**：用 `git worktree` 检出 base 分支并构建，base 与 head 两个引擎处理同一批候选图、示例与参考图。环境因素在两侧抵消，剩下的才是引擎改动。参考图优先用本地 `benchmark/originals/` 全分辨率原图，CI 默认用仓库内 `docs/gallery/*.webp` 缩略图；两侧始终用同一张参考图，参考图被改动直接阻断。
+- **复刻质量**：`meanAbs`、`inkIoU`、SSIM（7×7 均匀窗口）、MAE、前景 IoU、差异墨迹、最差分区、像素门禁通过数；逐例与聚合双重容差。候选图本身被修改时同时给出 engine-only 与 end-to-end 两组对比。
+- **无参考结构质量**：L1 几何报告（重叠 / 交叉 / 标签遮挡 / 对比度 / 建议项）、图层报告、画廊审计（错误 / 告警 / 混合渲染 / 字节数）、原生 PPTX（有效数 / 公式 / 位图 / 形状）、跨格式一致性（SSIM / MAE / PDF 位图 / 可提取文字）、编辑稳定性、冻结复刻基线。
+- **效率**：DSL + Scene 编译耗时、原生 PPTX 导出耗时（同进程交错测量取中位数）、SVG / PPTX 字节数、节点 / 边数、Lint 告警。
+- **能力覆盖**：复刻评测数、几何通过 / clean 数、图层通过数、审计 ok 数、PPTX 有效数与公式数、跨格式通过数、编辑稳定性与冻结基线状态；任一计数减少即阻断。
+- **允许的权衡**：区分硬阻断与可补偿的软退化。结构/能力/内容完整性、`gate` 通过丢失、缺失案例、编译/渲染失败、参考图变化与超出软上限的退化始终阻断；软上限内的质量退化可由编译/PPTX 导出提速 ≥20% 或 SVG/PPTX 体积缩小 ≥10% 补偿，效率软退化可由质量显著提升（`meanAbs` ≥0.5 或相对 3%、`inkIoU` ≥0.02、SSIM ≥0.01、`gate` 通过 +1）补偿。被接受的权衡写入报告 `Accepted tradeoffs` 与 PR 评论；`--no-tradeoffs` 可切回严格模式。
+- **CI 与分支保护**：`.github/workflows/ci.yml` 新增 `regression-gate` job，在每次 PR 与 push 到 `main` 时运行；上传报告 artifact、写入 job summary，并在 PR 上创建/更新一条带指标表的评论。`docs/REGRESSION_GATE.md` 给出把 `test` 与 `regression-gate` 设为 `main` 必需状态检查的 `gh api` 命令。
+- **冻结基线与守卫**：`npm run regression:freeze` 写入 `docs/validation/regression/baseline.json`；PR 修改基线时要求 `engineDigest` 与 PR 构建一致、环境指纹一致时不得变差、删除直接阻断。基线守卫复用同一套 tradeoff 规则。基线未改动时不会因「过期」阻断，A/B 门禁仍是权威。
+- **测试**：新增 `tests/regression_tests.mjs`（像素指标、复刻/效率/结构/能力比较、容差边界、tradeoff 接受/拒绝/硬阻断、CLI 冒烟）并接入 `npm test`。
+- **实测（本机 Windows，缩略图参考，base = head = `4600dd5`）**：复刻 44/44 例可测、44 例 SVG 逐字节一致，`meanAbs 8.8326`、`inkIoU 0.8288`、SSIM `0.8637`、门禁通过 43/44；编译 163.5 ms、PPTX 导出 834.8 ms、SVG 2,425,248 字节、PPTX 9,577,733 字节；几何 47/47 通过（10 clean）、图层 48/48、画廊审计 72 ok / 92 warning / 0 error / 12 hybrid、PPTX DSL 41/41 有效（187 公式）、Scene 4/7 有效（31 公式）、跨格式 2/2、编辑稳定性通过、冻结基线通过；全量门禁约 1 分 50 秒。故意把 Scene 字号缩到 0.9× 后，A01/HD05 两例即触发 15 条阻断（`meanAbs`、`inkIoU`、SSIM、MAE、前景 IoU、差异墨迹、最差分区与聚合项），验证门禁能抓住真实退化。tradeoff 验证：构造基线 `meanAbs` 比当前好 0.35、编译/PPTX 耗时慢约 47% 的场景，门禁 PASS 并列出 45 条 accepted tradeoffs；`--no-tradeoffs` 下同一场景 FAIL（45 条阻断）；把 `meanAbs` 差距扩大到 0.7（超出软上限）后，即使提速约 47% 仍 FAIL（45 条硬阻断、0 tradeoff）。
+
 ## 2026-12-24 · 构图与路由：动态列宽、主/支路权重、panel/cluster 分组、边标签避障与总线布线
 
 路线图 P1-2 的剩余能力。逐图调坐标不能泛化，所以把「模块怎么排、线怎么走、标签放哪」做成编译器行为：
