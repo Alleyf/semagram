@@ -610,6 +610,25 @@ export function compareReplica(baseCases, headCases, tol = tolerances.replica, p
   };
 }
 
+// Candidate files changed in the PR are reported in their own section. The engine-only arm
+// (base candidate + head engine) is the engine verdict; the end-to-end arm (head candidate +
+// head engine) documents what the candidate change did to fidelity. It never blocks by itself:
+// a candidate that fails to compile/render or is removed still blocks through the engine-only
+// arm, and the PR description must justify the change.
+export function candidateChangeReport(changed, tol = tolerances.replica) {
+  const e2e = compareReplica(
+    changed.map(r => ({ id: r.id, ...r.A })),
+    changed.map(r => ({ id: r.id, ...r.B })),
+    tol,
+    "end-to-end: ",
+  );
+  return {
+    cases: changed.length,
+    rows: changed.map(r => ({ id: r.id, base: r.A, head: r.B, delta: r.delta })),
+    findings: e2e.findings.map(f => f.message),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Efficiency: compile time, native PPTX export time, output bytes and object counts.
 // Base and head are measured interleaved in the same process to cancel CPU drift.
@@ -1456,6 +1475,19 @@ function renderMarkdown(report) {
       lines.push("");
     }
   }
+  const cc = rep?.candidateChanges;
+  if (cc?.cases) {
+    lines.push(`### Candidate changes (${cc.cases}) — reported, not blocking`);
+    lines.push("");
+    lines.push("Candidate files changed in this PR. The engine-only arm above is the engine verdict; justify candidate changes in the PR description.");
+    lines.push("");
+    lines.push("| Case | meanAbs | inkIoU | SSIM | Gate |");
+    lines.push("| --- | ---: | ---: | ---: | --- |");
+    for (const r of cc.rows) lines.push(`| ${r.id} | ${r.base.meanAbs} → ${r.head.meanAbs} (${fmtDelta(r.delta.meanAbs)}) | ${r.base.inkIoU} → ${r.head.inkIoU} (${fmtDelta(r.delta.inkIoU, 5)}) | ${r.base.ssim} → ${r.head.ssim} (${fmtDelta(r.delta.ssim, 6)}) | ${r.base.gate ? "pass" : "fail"} → ${r.head.gate ? "pass" : "fail"} |`);
+    lines.push("");
+    for (const f of cc.findings) lines.push(`- ${f}`);
+    if (cc.findings.length) lines.push("");
+  }
   const eff = report.metrics.efficiency;
   if (eff) {
     lines.push("### Efficiency");
@@ -1591,10 +1623,9 @@ async function main() {
         report.metrics.replica.summary = { ...measured.summary, ...cmp.summary, skipped: measured.summary.skipped, added: measured.summary.added, errors: measured.summary.errors, identicalSvg: measured.summary.identicalSvg };
         const changed = measured.rows.filter(r => r.candidateChanged && r.A && r.B);
         if (changed.length) {
-          const e2e = compareReplica(changed.map(r => ({ id: r.id, ...r.A })), changed.map(r => ({ id: r.id, ...r.B })), tolerances.replica, "end-to-end: ");
-          findings.push(...e2e.findings);
-          report.warnings.push(...e2e.warnings);
-          report.metrics.replica.endToEnd = { cases: changed.length, blockers: e2e.blockers };
+          const cc = candidateChangeReport(changed, tolerances.replica);
+          report.metrics.replica.candidateChanges = cc;
+          for (const msg of cc.findings) report.warnings.push(`candidate change: ${msg}`);
         }
       }
     }
