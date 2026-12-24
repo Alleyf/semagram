@@ -65,6 +65,28 @@ def main():
         subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(merged), '-o', str(merged_svg)], check=True, capture_output=True)
         print('PASS page replication nodes', len(mdata['nodes']), 'from', len(ldata['nodes']))
 
+        # Residual pass: whatever the first pass still renders wrong is traced again at a finer
+        # palette and drawn on top, so the page gains detail without one palette serving everything.
+        plain = d / 'page-plain.scene.json'
+        res = d / 'page-res.scene.json'
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(plain), '--page', '--feather', '0.4'], check=True, capture_output=True)
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(res), '--page', '--feather', '0.4', '--residual', '1', '--residual-threshold', '4'], check=True, capture_output=True)
+        pdata = json.loads(plain.read_text(encoding='utf8'))
+        rdata = json.loads(res.read_text(encoding='utf8'))
+        assert rdata['metadata'].get('residual_passes'), 'residual pass did not run'
+        assert len(rdata['nodes']) >= len(pdata['nodes']), 'residual pass lost nodes'
+        for name, data in (('plain', pdata), ('res', rdata)):
+            svgp = d / f'page-{name}.svg'
+            subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(d / f'page-{"plain" if name == "plain" else "res"}.scene.json'), '-o', str(svgp)], check=True, capture_output=True)
+            pngp = d / f'page-{name}.png'
+            subprocess.run(['inkscape', str(svgp), '--export-area-page', f'--export-filename={pngp}'], check=True, capture_output=True)
+        pa = np.asarray(Image.open(d / 'page-plain.png').convert('RGB'), dtype=np.float32) / 255
+        ra = np.asarray(Image.open(d / 'page-res.png').convert('RGB'), dtype=np.float32) / 255
+        sa = float(ss(np.asarray(page, dtype=np.float32) / 255, pa, channel_axis=2, data_range=1.0))
+        sb = float(ss(np.asarray(page, dtype=np.float32) / 255, ra, channel_axis=2, data_range=1.0))
+        assert sb >= sa - 1e-6, ('residual pass made the page worse', sa, sb)
+        print('PASS residual pass ssim', round(sa, 4), '->', round(sb, 4))
+
 
 if __name__ == '__main__':
     main()

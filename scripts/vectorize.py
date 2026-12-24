@@ -8,7 +8,7 @@ simplification -> area-ordered z-stack -> even-odd path nodes.
 No per-figure tuning: every parameter has one global default. The output is an ordinary
 Scene, so it renders/exports through the same compiler as hand-authored paths.
 """
-import argparse, hashlib, json, math, pathlib
+import argparse, hashlib, json, math, os, pathlib, re, shutil, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -289,6 +289,85 @@ def vectorize(path, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_si
                               counts=res['counts'], stats=res['stats'], tile=tile, feather=feather))
 
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def render_scene(scene_path, png_path, width, height):
+    svg = png_path.with_suffix('.svg')
+    subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(scene_path), '-o', str(svg)], check=True, capture_output=True)
+    inkscape = os.getenv('INKSCAPE_PATH') or shutil.which('inkscape') or 'inkscape'
+    subprocess.run([inkscape, str(svg), '--export-area-page', f'--export-width={width}',
+                    f'--export-height={height}', f'--export-filename={png_path}'], check=True, capture_output=True)
+
+
+def scene_error(scene, source):
+    """Mean channel error of the rendered scene against the source, at the scene's own size."""
+    width, height = scene['canvas']['width'], scene['canvas']['height']
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        scene_path = tmp / 'pass.scene.json'
+        scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
+        png = tmp / 'pass.png'
+        render_scene(scene_path, png, int(round(width)), int(round(height)))
+        rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
+    target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
+    return float(np.abs(rendered - target).mean())
+
+
+def residual_pass(scene, source, tile=96, threshold=10.0, colours=32, tolerance=0.15, feather=0.4, margin=8):
+    """Trace again where the first pass is still wrong, and draw the patches on top.
+
+    The first pass lays down the large flat regions; the places it misses are glyphs and ramps,
+    which are local. Re-tracing only those tiles at a finer palette adds detail without asking one
+    global palette to serve the whole page.
+    """
+    width, height = scene['canvas']['width'], scene['canvas']['height']
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        scene_path = tmp / 'pass.scene.json'
+        scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
+        png = tmp / 'pass.png'
+        render_scene(scene_path, png, int(round(width)), int(round(height)))
+        rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
+    target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
+    error = np.abs(rendered - target).mean(axis=2)
+    added, index = 0, len(scene['nodes'])
+    for ty in range(0, error.shape[0], tile):
+        for tx in range(0, error.shape[1], tile):
+            if error[ty:ty + tile, tx:tx + tile].mean() < threshold:
+                continue
+            x0, y0 = max(0, tx - margin), max(0, ty - margin)
+            x1, y1 = min(error.shape[1], tx + tile + margin), min(error.shape[0], ty + tile + margin)
+            crop = target[y0:y1, x0:x1].astype(np.uint8)
+            traced = vectorize_image(Image.fromarray(crop), colours=colours, tolerance=tolerance, min_area=1,
+                                     max_nodes=40000, max_side=MAX_SIDE, flat=True, shapes=True,
+                                     tile=max(crop.shape[0], crop.shape[1]), feather=feather)
+            for node in traced['nodes']:
+                node['id'] = f'r{index:05d}'
+                index += 1
+                for key in ('x', 'y'):
+                    if node.get(key) is not None:
+                        node[key] = round(node[key] + (x0 if key == 'x' else y0), 3)
+                if node['type'] == 'path':
+                    node['d'] = _offset_path(node['d'], x0, y0)
+                scene['nodes'].append(node)
+                added += 1
+    return added
+
+
+def _offset_path(d, dx, dy):
+    """Translate an absolute M/L path by (dx, dy) without touching its geometry."""
+    out, coord = [], 0
+    for token in re.findall(r'[MLZ]|-?\d*\.?\d+(?:e-?\d+)?', d.replace(',', ' ')):
+        if token in ('M', 'L', 'Z'):
+            out.append(token)
+            continue
+        step = dx if coord % 2 == 0 else dy
+        out.append(f'{float(token) + step:g}')
+        coord += 1
+    return ' '.join(out)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('input', type=pathlib.Path)
@@ -304,6 +383,11 @@ def main():
                    help='maximum sum-of-channel distance between two exact colours that count as one ink')
     p.add_argument('--feather', type=float, default=0.0,
                    help='stroke every traced shape in its own colour at this width to restore the anti-aliased edge ramp')
+    p.add_argument('--residual', type=int, default=0,
+                   help='re-trace the tiles the previous pass still renders wrong and draw them on top (N passes)')
+    p.add_argument('--residual-tile', type=int, default=96)
+    p.add_argument('--residual-threshold', type=float, default=10.0,
+                   help='mean channel error a tile must exceed before it is traced again')
     p.add_argument('--page', action='store_true',
                    help='preset for replicating a whole figure: keeps glyph contours (tolerance 0.15), '
                         'every atom, and merges them per tile so the page fits the Scene budget')
@@ -322,6 +406,26 @@ def main():
     scene = vectorize(a.input, colours=a.colors, tolerance=a.tolerance, min_area=a.min_area,
                       max_nodes=a.max_nodes, flat=not a.no_flat, shapes=not a.no_shapes, tile=a.tile or 0,
                       feather=a.feather, palette_merge=a.palette_merge)
+    passes = []
+    source = Image.open(a.input)
+    for _ in range(max(0, a.residual)):
+        before = scene_error(scene, source)
+        kept = len(scene['nodes'])
+        added = residual_pass(scene, source, tile=a.residual_tile, threshold=a.residual_threshold,
+                             colours=a.colors, tolerance=a.tolerance, feather=a.feather)
+        if not added:
+            passes.append(0)
+            break
+        after = scene_error(scene, source)
+        # A patch layer can paint over what the first pass got right, so the pass only stays when
+        # the page as a whole renders closer than it did before.
+        if after >= before:
+            del scene['nodes'][kept:]
+            passes.append(-added)
+            break
+        passes.append(added)
+    if passes:
+        scene['metadata']['residual_passes'] = passes
     a.output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
     print(json.dumps(scene['metadata'], ensure_ascii=False))
 
