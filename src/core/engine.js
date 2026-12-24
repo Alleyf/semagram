@@ -1787,6 +1787,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     // Soft-edge filter for `blur=<px>`: the reference is a raster export, so a replica may need a
     // small blur to match its edge softness instead of a crisp vector edge.
     const blurFilters = new Set();
+    let blurBoxIdx = 0;
+    // A zero-height/zero-width element (horizontal or vertical line/path) collapses the default
+    // objectBoundingBox filter region, which clips arrow markers and the blur itself. Give those
+    // elements an explicit userSpaceOnUse region padded by 4*sigma plus room for the marker.
+    const blurFilterBox = (px, x0, y0, x1, y1) => {
+      const v = Math.max(0.1, Math.min(20, Number(px) || 0));
+      const pad = Math.ceil(v * 4 + 14);
+      const id = `fbb_${blurBoxIdx++}`;
+      defs += `<filter id="${id}" filterUnits="userSpaceOnUse" x="${(Math.min(x0, x1) - pad).toFixed(1)}" y="${(Math.min(y0, y1) - pad).toFixed(1)}" width="${(Math.abs(x1 - x0) + pad * 2).toFixed(1)}" height="${(Math.abs(y1 - y0) + pad * 2).toFixed(1)}"><feGaussianBlur stdDeviation="${v}"/></filter>`;
+      return id;
+    };
     const blurFilter = (px) => {
       const v = Math.max(0.1, Math.min(20, Number(px) || 0));
       const id = `fb_${String(v).replace(/\./g, "_")}`;
@@ -2256,7 +2267,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
-          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          const dNums = String(a.d || "").match(/-?\d+(?:\.\d+)?/g) || [];
+          const dXs = dNums.filter((_, i) => i % 2 === 0).map(Number), dYs = dNums.filter((_, i) => i % 2 === 1).map(Number);
+          const blur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, dXs.length ? Math.min(...dXs) : 0, dYs.length ? Math.min(...dYs) : 0, dXs.length ? Math.max(...dXs) : 0, dYs.length ? Math.max(...dYs) : 0)})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
           break;
@@ -2266,7 +2279,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
-          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          const blur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, num(a.x1), num(a.y1), num(a.x2), num(a.y2))})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
           break;

@@ -364,4 +364,14 @@ assert.equal(macroRes.errors.length, 0, `macro arithmetic compile errors: ${macr
 assert.ok(/<rect x="56" y="10" width="40" height="20"/.test(macroRes.svg), "x+cw+gap must evaluate to 56");
 assert.ok(/<rect x="102" y="10" width="40" height="20"/.test(macroRes.svg), "x+(cw+gap)*2 must evaluate to 102");
 
+// 23. blurred horizontal line keeps its arrow marker (filter region must not collapse)
+const blurLineDsl = `canvas w=200 h=80 bg=#ffffff
+line id=l1 x1=20 y1=40 x2=160 y2=40 stroke=#1f2937 sw=2 blur=1 arrow=end
+path id=p1 d="M 20 60 L 160 60" stroke=#1f2937 sw=2 blur=1 arrow=end`;
+const blurLineRes = Semagram.compile(blurLineDsl, Semagram.themes.original);
+assert.equal(blurLineRes.errors.length, 0, `blur line compile errors: ${blurLineRes.errors.join("; ")}`);
+const fbb = [...blurLineRes.svg.matchAll(/<filter id="fbb_\d+" filterUnits="userSpaceOnUse" x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/g)].map(m => Number(m[1]));
+assert.equal(fbb.length, 2, "blurred line and path must each get a userSpaceOnUse filter");
+assert.ok(fbb.every(h => h > 20), `blurred horizontal line filter height must stay positive (got ${fbb.join(",")})`);
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
