@@ -334,4 +334,21 @@ assert.equal(sharpRes.errors.length, 0, `rect_rx compile errors: ${sharpRes.erro
 assert.ok(/<rect x="10" y="10" width="40" height="20" rx="0"/.test(sharpRes.svg), "canvas rect_rx=0 must make rects sharp by default");
 assert.ok(/<rect x="60" y="10" width="40" height="20" rx="6"/.test(sharpRes.svg), "an explicit rx must still win over canvas rect_rx");
 
+// 21. element-level opacity and per-word underline rich spans
+const opDsl = `canvas w=200 h=120 bg=#ffffff
+path id=p1 d="M 10 20 L 90 20" stroke=#1f2937 sw=2 opacity=0.35
+line id=l1 x1=10 y1=40 x2=90 y2=40 stroke=#1f2937 opacity=0.4
+rect id=r1 x=10 y=50 w=40 h=20 fill=#eef2ff stroke=#3730a3 opacity=0.5
+circle id=c1 cx=100 cy=60 r=10 fill=#fecaca opacity=0.6
+poly id=g1 pts="10,90 40,90 25,110" fill=#e0e7ff opacity=0.7
+text id=t1 x=10 y=115 size=12 text="see {u:this} word"`;
+const opRes = Semagram.compile(opDsl, Semagram.themes.original);
+assert.equal(opRes.errors.length, 0, `opacity compile errors: ${opRes.errors.join("; ")}`);
+assert.ok(/<path d="M 10 20 L 90 20"[^>]*opacity="0.35"/.test(opRes.svg), "path opacity must reach the SVG");
+assert.ok(/<line x1="10" y1="40" x2="90" y2="40"[^>]*opacity="0.4"/.test(opRes.svg), "line opacity must reach the SVG");
+assert.ok(/<rect x="10" y="50" width="40" height="20"[^>]*opacity="0.5"/.test(opRes.svg), "rect opacity must reach the SVG");
+assert.ok(/<circle cx="100" cy="60" r="10"[^>]*opacity="0.6"/.test(opRes.svg), "circle opacity must reach the SVG");
+assert.ok(/<polygon points="10,90 40,90 25,110"[^>]*opacity="0.7"/.test(opRes.svg), "poly opacity must reach the SVG");
+assert.ok(opRes.svg.includes('<tspan text-decoration="underline">this</tspan>'), "{u:word} must underline only that span");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

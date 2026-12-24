@@ -1249,7 +1249,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const end = str.indexOf("}", i);
         if (end !== -1) {
           const inner = str.slice(i + 1, end), cp = inner.indexOf(":");
-          if (cp !== -1) { out += `<tspan fill="${esc(inner.slice(0, cp))}">${esc(inner.slice(cp + 1))}</tspan>`; i = end + 1; continue; }
+          if (cp !== -1) {
+            const key = inner.slice(0, cp), val = inner.slice(cp + 1);
+            out += key === "u" ? `<tspan text-decoration="underline">${esc(val)}</tspan>` : `<tspan fill="${esc(key)}">${esc(val)}</tspan>`;
+            i = end + 1; continue;
+          }
         }
       }
       if (str[i] === "\\" && (str[i + 1] === "$" || str[i + 1] === "{" || str[i + 1] === "}")) { out += esc(str[i + 1]); i += 2; continue; }
@@ -1804,7 +1808,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "circle": {
           const op = a.alpha ? ` fill-opacity="${num(a.alpha)}"` : "";
           const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
-          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"${blur}/>`;
+          const eop = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
+          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"${blur}${eop}/>`;
           break;
         }
         case "dot": {
@@ -1842,7 +1847,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             defs += `<linearGradient id="${gid}" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient>`;
             fillAttr = `url(#${gid})`;
           } else fillAttr = resolveColor(a.fill, theme, theme.bg);
-          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, 8))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}/>`;
+          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, 8))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
           s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
@@ -1869,7 +1874,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "poly": {
-          const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"/>`;
+          const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
           s = a.shadow === "1" ? `<g filter="url(#f_soft)">${pbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${pbox}</g>` : pbox;
           break;
         }
@@ -2238,7 +2243,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
           const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
-          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}/>`;
+          const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
+          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
           break;
         }
         case "line": {
@@ -2247,7 +2253,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
           const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
-          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}/>`;
+          const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
+          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
           break;
         }
         case "scatter": {
