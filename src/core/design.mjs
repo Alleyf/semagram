@@ -37,17 +37,18 @@ export function compileDesign(plan){
   }
   return lines;
  }
- const bw=176,gx=26,gy=14,margin=20;
+ const snap4=v=>Math.round(v/4)*4,snapUp4=v=>Math.ceil(v/4)*4;
+ const bw=176,gx=28,gy=16,margin=20;
  const title=plan.title??'Scientific method';
  if(typeof title!=='string'||title.length>512)fail('Invalid design title');
  const titleLines=wrap(title,layers.length*bw+(layers.length-1)*gx,16);
- const top=46+20*Math.max(0,titleLines.length-1);
+ const top=48+20*Math.max(0,titleLines.length-1);
  const cells=new Map();let maxH=0;
- for(const m of mods.values()){const label=wrap(m.label,bw-20,13),detail=wrap(m.detail??'',bw-20,11),h=Math.max(54,16+label.length*15+detail.length*12+(detail.length?4:0));cells.set(m.id,{label,detail,h});}
+ for(const m of mods.values()){const label=wrap(m.label,bw-20,13),detail=wrap(m.detail??'',bw-20,11),h=Math.max(56,snapUp4(16+label.length*16+detail.length*12+(detail.length?4:0)));cells.set(m.id,{label,detail,h});}
  for(const l of layers)maxH=Math.max(maxH,l.reduce((a,m)=>a+cells.get(m.id).h,0)+gy*(l.length-1));
- const W=2*margin+layers.length*bw+(layers.length-1)*gx,H=top+maxH+34;if(W>10000||H>10000)fail('Design exceeds canvas; split into panels');
+ const W=2*margin+layers.length*bw+(layers.length-1)*gx,H=snapUp4(top+maxH+36);if(W>10000||H>10000)fail('Design exceeds canvas; split into panels');
  const nodes=[{type:'text',id:'design_title',x:margin,y:20,text:titleLines.join('\n'),style:{fontSize:16,fontWeight:'bold',fill:'#172033'}}];
- for(const [i,l] of layers.entries()){let y=top+(maxH-(l.reduce((a,m)=>a+cells.get(m.id).h,0)+gy*(l.length-1)))/2;for(const m of l){const {label,detail,h}=cells.get(m.id);const fill=palette[m.role],ink=(pref)=>{const r=readableOn(fill,pref);return r.adjusted?r.color:pref;},titleInk=ink('#172033'),detailInk=ink('#42566D');nodes.push({type:'group',id:'m_'+m.id,x:margin+i*(bw+gx),y,width:bw,height:h,obstacle:true,children:[{type:'rect',id:'body',width:bw,height:h,radius:3,style:{fill,stroke:border[m.role],strokeWidth:1}},{type:'text',id:'label',x:bw/2,y:17,text:label.join('\n'),style:{fontSize:13,lineHeight:15,align:'middle',fontWeight:'bold',fill:titleInk}},...(detail.length?[{type:'text',id:'detail',x:bw/2,y:21+label.length*15,text:detail.join('\n'),style:{fontSize:11,lineHeight:12,align:'middle',fill:detailInk}}]:[])]});y+=h+gy;}}
+ for(const [i,l] of layers.entries()){let y=snap4(top+(maxH-(l.reduce((a,m)=>a+cells.get(m.id).h,0)+gy*(l.length-1)))/2);for(const m of l){const {label,detail,h}=cells.get(m.id);const fill=palette[m.role],ink=(pref)=>{const r=readableOn(fill,pref);return r.adjusted?r.color:pref;},titleInk=ink('#172033'),detailInk=ink('#42566D');nodes.push({type:'group',id:'m_'+m.id,x:margin+i*(bw+gx),y,width:bw,height:h,obstacle:true,children:[{type:'rect',id:'body',width:bw,height:h,radius:3,style:{fill,stroke:border[m.role],strokeWidth:1}},{type:'text',id:'label',x:bw/2,y:16,text:label.join('\n'),style:{fontSize:13,lineHeight:16,align:'middle',fontWeight:'bold',fill:titleInk}},...(detail.length?[{type:'text',id:'detail',x:bw/2,y:20+label.length*16,text:detail.join('\n'),style:{fontSize:11,lineHeight:12,align:'middle',fill:detailInk}}]:[])]});y+=h+gy;}}
  const flows=plan.flows.map((e,i)=>({id:'flow_'+i,from:{node:'m_'+e.from,port:rank.get(e.from)<rank.get(e.to)?'right':'bottom'},to:{node:'m_'+e.to,port:rank.get(e.from)<rank.get(e.to)?'left':'bottom'},route:'orthogonal',clearance:8,style:{stroke:e.kind==='feedback'?'#A18AC0':e.kind==='training'?'#C4905A':'#506A82',strokeWidth:1.5,...(e.kind&&e.kind!=='data'?{dash:[5,4]}:{})}}));
  const scene={version:1,canvas:{width:W,height:H,background:'#ffffff'},nodes,edges:flows,metadata:{designPlan:plan,generatedBy:'Semagram structured design compiler v1'}};
  const result=compileScene(scene,{vectorOnly:true});if(result.diagnostics.some(d=>d.severity==='error'))fail('Generated design failed: '+JSON.stringify(result.diagnostics));return scene;
