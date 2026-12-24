@@ -28,14 +28,14 @@ def provenance(candidate):
 
 
 def candidate_for(cid):
-    """Hand-drawn candidates: a hand-written Scene JSON, else a hand-written .sema replica."""
-    scene = BASE / 'candidates' / (cid + '.scene.json')
-    if provenance(scene) == 'hand-drawn':
-        return scene, 'hand-drawn'
+    """Hand-drawn candidates: an explicit <id>_hand.sema replica first, then a hand-written Scene JSON."""
     for name in (cid + '_hand.sema', cid + '_hand.scene.json'):
         p = BASE / 'candidates' / name
         if p.is_file():
             return p, 'hand-drawn'
+    scene = BASE / 'candidates' / (cid + '.scene.json')
+    if provenance(scene) == 'hand-drawn':
+        return scene, 'hand-drawn'
     return scene, provenance(scene)
 
 
