@@ -112,15 +112,29 @@
       "paper": "https://openreview.net/forum?id=MraQM41SNS",
       "pdf": null,
       "size": [
-        480,
-        266
+        1200,
+        645
       ],
       "image_url": "https://r2.scifig.org/gallery/thumb/iclr2026-0130.webp",
       "pptx_url": null,
       "editability": "n",
-      "image_sha256": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
+      "image_sha256": "2084fea8c451f6c00977fdcab3c6365a0d9be68a2e1fd04bb7bf9a3d3c64a36f",
       "legacy": true,
-      "image_file": "F02.webp"
+      "image_file": "F02.png",
+      "reference_provenance": {
+        "source": "paper_pdf_vector",
+        "pdf": "F02.pdf",
+        "page": 3,
+        "crop": [
+          106.0,
+          81.0,
+          399.8,
+          215.0
+        ],
+        "renderer": "pdftoppm 300dpi + Pillow crop",
+        "width": 1200,
+        "pdf_sha256": "5a8b018937da2d4e7f4ff62b39a399f40089d86d6930b49bef5b5583ca8e5014"
+      }
     },
     {
       "id": "P01",
@@ -237,15 +251,29 @@
       "paper": null,
       "pdf": null,
       "size": [
-        480,
-        196
+        1200,
+        487
       ],
       "image_url": "https://r2.scifig.org/gallery/thumb/iclr2026-0347.webp",
       "pptx_url": null,
       "editability": "n",
-      "image_sha256": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
+      "image_sha256": "8e11130027e5977a6e7874c571a937dcaacf5ec81c14db178e2970cb675be6cf",
       "legacy": true,
-      "image_file": "C03.webp"
+      "image_file": "C03.png",
+      "reference_provenance": {
+        "source": "paper_pdf_vector",
+        "pdf": "C03.pdf",
+        "page": 3,
+        "crop": [
+          106.7,
+          74.6,
+          398.8,
+          161.7
+        ],
+        "renderer": "pdftoppm 300dpi + Pillow crop",
+        "width": 1200,
+        "pdf_sha256": "64da2210a25e0aa8e5aa04f33a72bc2edb81eacd39b019f9fd4e98bec386efc1"
+      }
     },
     {
       "id": "T02",
@@ -275,17 +303,31 @@
       "paper": "https://aclanthology.org/2025.findings-acl.1113/",
       "pdf": "https://aclanthology.org/2025.findings-acl.1113.pdf",
       "size": [
-        928,
-        686
+        1200,
+        885
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2025-2025.findings-acl.1113.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/acl2025-2025.findings-acl.1113.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "7ae1728ba5c2b47f4a724c43f99e10d44c1fa9cfd19e588576ceef522eacd933",
-      "image_file": "T03.jpg",
+      "image_sha256": "04f793be75357f6eb5c313c1194e249623ca3a78d0ce5592117103c9d3753d9e",
+      "image_file": "T03.png",
       "slides": 2,
       "pptx_sha256": "6b574e0617a46a099e2c774426039f0515a67d9a22e60e57eda6f6f699e507a2",
-      "pptx_file": "T03.pptx"
+      "pptx_file": "T03.pptx",
+      "reference_provenance": {
+        "source": "paper_pdf_vector",
+        "pdf": "T03.pdf",
+        "page": 2,
+        "crop": [
+          114.9,
+          72.4,
+          361.4,
+          266.6
+        ],
+        "renderer": "pdftoppm 300dpi + Pillow crop",
+        "width": 1200,
+        "pdf_sha256": "18852badede883fae058e89554808e9c0ce1be909ecc6f9ecfbcb55642cf9833"
+      }
     },
     {
       "id": "T01",
@@ -295,15 +337,29 @@
       "paper": null,
       "pdf": null,
       "size": [
-        480,
-        537
+        1200,
+        1344
       ],
       "image_url": "https://r2.scifig.org/gallery/thumb/iclr2025-0844.webp",
       "pptx_url": null,
       "editability": "n",
-      "image_sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+      "image_sha256": "7cb751405d826bb1d18eaa6c1251f8581300fae0a28c02606c9ce7d71116ca7b",
       "legacy": true,
-      "image_file": "T01.webp"
+      "image_file": "T01.png",
+      "reference_provenance": {
+        "source": "paper_pdf_vector",
+        "pdf": "T01.pdf",
+        "page": 3,
+        "crop": [
+          107.4,
+          81.8,
+          397.1,
+          444.6
+        ],
+        "renderer": "pdftoppm 300dpi + Pillow crop",
+        "width": 1200,
+        "pdf_sha256": "b29eedd9129ee12ffc2a77a8d056fd1bf17af830d03a5d0b15d838610ec72f0b"
+      }
     },
     {
       "id": "S01",

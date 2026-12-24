@@ -50,12 +50,12 @@
     "url": "https://r2.scifig.org/gallery/thumb/icml2024-0243.webp"
   },
   "C03": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [106.7, 74.6, 398.8, 161.7]",
+    "sha256": "8e11130027e5977a6e7874c571a937dcaacf5ec81c14db178e2970cb675be6cf",
     "size": [
-      480,
-      196
+      1200,
+      487
     ],
     "url": "https://r2.scifig.org/gallery/thumb/iclr2026-0347.webp"
   },
@@ -70,12 +70,12 @@
     "url": "https://r2.scifig.org/gallery/thumb/neurips2024-0116.webp"
   },
   "F02": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [106.0, 81.0, 399.8, 215.0]",
+    "sha256": "2084fea8c451f6c00977fdcab3c6365a0d9be68a2e1fd04bb7bf9a3d3c64a36f",
     "size": [
-      480,
-      266
+      1200,
+      645
     ],
     "url": "https://r2.scifig.org/gallery/thumb/iclr2026-0130.webp"
   },
@@ -150,12 +150,12 @@
     "url": "https://r2.scifig.org/gallery/thumb/icml2025-0878.webp"
   },
   "T01": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [107.4, 81.8, 397.1, 444.6]",
+    "sha256": "7cb751405d826bb1d18eaa6c1251f8581300fae0a28c02606c9ce7d71116ca7b",
     "size": [
-      480,
-      537
+      1200,
+      1344
     ],
     "url": "https://r2.scifig.org/gallery/thumb/iclr2025-0844.webp"
   },
@@ -170,13 +170,13 @@
     "url": "https://r2.scifig.org/gallery/thumb/neurips2024-2534.webp"
   },
   "T03": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "05be7dadf8aa23282feec18d3f5148ae32a9fa1b78035e69c073ac5c52d79394",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 2, crop [114.9, 72.4, 361.4, 266.6]",
+    "sha256": "04f793be75357f6eb5c313c1194e249623ca3a78d0ce5592117103c9d3753d9e",
     "size": [
-      480,
-      355
+      1200,
+      885
     ],
-    "url": "https://r2.scifig.org/gallery/thumb/acl2025-2025.findings-acl.1113.webp"
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2025-2025.findings-acl.1113.jpg"
   }
 }

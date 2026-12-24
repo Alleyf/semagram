@@ -1,7 +1,7 @@
 {
   "reviewed": 0,
   "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-  "manifest_sha256": "1617580509ee66541f206cd745f6b39d7008945a08ecac70e32eb83fce7cb1d5",
+  "manifest_sha256": "f60e2a6cbc2ebbec526e878b1648aa1a5063f91793eb0b2ee78181fd65353595",
   "selected": 48,
   "locked": 48,
   "hd_count": 30,
@@ -15,7 +15,7 @@
   },
   "missing_legacy": [],
   "evaluated": 48,
-  "pixel_pass": 39,
+  "pixel_pass": 41,
   "release_pass": false,
   "cases": [
     {
@@ -338,7 +338,7 @@
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 44649,
+          "nodes": 91801,
           "images": 0,
           "edges": 0
         },
@@ -346,42 +346,42 @@
         "format": "svg",
         "svg_counts": {
           "text": 0,
-          "path": 44649,
+          "path": 91801,
           "rect": 1,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 44650
+          "g": 91802
         },
         "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.995073139667511,
-        "mae": 0.0018935102270916104,
-        "foreground_iou": 0.959083801816641
+        "ssim": 0.9876139163970947,
+        "mae": 0.0034820016007870436,
+        "foreground_iou": 0.967997782196059
       },
       "reference_size": [
-        480,
-        266
+        1200,
+        645
       ],
       "candidate_size": [
-        480,
-        266
+        1200,
+        645
       ],
       "structure_gate": true,
       "structure_detail": {
         "text": 0,
-        "path": 44649,
+        "path": 91801,
         "max_image_coverage": 0.0
       },
       "source_size": [
-        480,
-        266
+        1200,
+        645
       ],
-      "source_sha256": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
+      "source_sha256": "2084fea8c451f6c00977fdcab3c6365a0d9be68a2e1fd04bb7bf9a3d3c64a36f",
       "gallery_id": "iclr2026-0130"
     },
     {
@@ -945,7 +945,7 @@
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 37228,
+          "nodes": 51005,
           "images": 0,
           "edges": 0
         },
@@ -953,42 +953,42 @@
         "format": "svg",
         "svg_counts": {
           "text": 0,
-          "path": 37228,
+          "path": 51005,
           "rect": 1,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 37229
+          "g": 51006
         },
         "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9859750866889954,
-        "mae": 0.002137410454452038,
-        "foreground_iou": 0.9990625616735741
+        "ssim": 0.9840489029884338,
+        "mae": 0.0051807984709739685,
+        "foreground_iou": 0.9995600180728003
       },
       "reference_size": [
-        480,
-        196
+        1200,
+        487
       ],
       "candidate_size": [
-        480,
-        196
+        1200,
+        487
       ],
       "structure_gate": true,
       "structure_detail": {
         "text": 0,
-        "path": 37228,
+        "path": 51005,
         "max_image_coverage": 0.0
       },
       "source_size": [
-        480,
-        196
+        1200,
+        487
       ],
-      "source_sha256": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
+      "source_sha256": "8e11130027e5977a6e7874c571a937dcaacf5ec81c14db178e2970cb675be6cf",
       "gallery_id": "iclr2026-0347"
     },
     {
@@ -1497,58 +1497,58 @@
       "category": "taxonomy",
       "split": "reserved",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 230,
-          "images": 10,
+          "nodes": 31299,
+          "images": 0,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 42,
-          "path": 158,
+          "text": 0,
+          "path": 31299,
           "rect": 1,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
-          "image": 10,
-          "g": 231
+          "image": 0,
+          "g": 31300
         },
-        "max_image_coverage": 0.028133466506010972
+        "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.4805459678173065,
-        "mae": 0.09821425378322601,
-        "foreground_iou": 0.8922413545949232
+        "ssim": 0.9834675788879395,
+        "mae": 0.007160435896366835,
+        "foreground_iou": 0.9979239691123021
       },
       "reference_size": [
-        928,
-        686
+        1200,
+        885
       ],
       "candidate_size": [
-        928,
-        686
+        1200,
+        885
       ],
       "structure_gate": true,
       "structure_detail": {
-        "text": 42,
-        "path": 158,
-        "max_image_coverage": 0.028
+        "text": 0,
+        "path": 31299,
+        "max_image_coverage": 0.0
       },
       "source_size": [
-        928,
-        686
+        1200,
+        885
       ],
-      "source_sha256": "7ae1728ba5c2b47f4a724c43f99e10d44c1fa9cfd19e588576ceef522eacd933",
+      "source_sha256": "04f793be75357f6eb5c313c1194e249623ca3a78d0ce5592117103c9d3753d9e",
       "gallery_id": "acl2025-2025.findings-acl.1113"
     },
     {
@@ -1556,58 +1556,58 @@
       "category": "taxonomy",
       "split": "dev",
       "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 290,
+          "nodes": 42182,
           "images": 0,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
-          "text": 107,
-          "path": 0,
-          "rect": 21,
-          "ellipse": 66,
-          "polygon": 7,
+          "text": 0,
+          "path": 42182,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
           "polyline": 0,
-          "line": 90,
+          "line": 0,
           "image": 0,
-          "g": 291
+          "g": 42183
         },
         "max_image_coverage": 0.0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.26323506236076355,
-        "mae": 0.13968725502490997,
-        "foreground_iou": 0.9186012118886597
+        "ssim": 0.9900104403495789,
+        "mae": 0.0070005678571760654,
+        "foreground_iou": 0.9998494087865207
       },
       "reference_size": [
-        480,
-        537
+        1200,
+        1344
       ],
       "candidate_size": [
-        480,
-        537
+        1200,
+        1344
       ],
       "structure_gate": true,
       "structure_detail": {
-        "text": 107,
-        "path": 0,
+        "text": 0,
+        "path": 42182,
         "max_image_coverage": 0.0
       },
       "source_size": [
-        480,
-        537
+        1200,
+        1344
       ],
-      "source_sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+      "source_sha256": "7cb751405d826bb1d18eaa6c1251f8581300fae0a28c02606c9ce7d71116ca7b",
       "gallery_id": "iclr2025-0844"
     },
     {
