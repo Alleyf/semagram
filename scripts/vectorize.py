@@ -8,7 +8,7 @@ simplification -> area-ordered z-stack -> even-odd path nodes.
 No per-figure tuning: every parameter has one global default. The output is an ordinary
 Scene, so it renders/exports through the same compiler as hand-authored paths.
 """
-import argparse, hashlib, json, math, os, pathlib, re, shutil, subprocess, sys, tempfile
+import argparse, hashlib, json, math, multiprocessing, os, pathlib, re, shutil, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -203,6 +203,92 @@ def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600, merge=24)
     return max(scored, key=lambda t: t[0])[1] if scored else base
 
 
+_COLOUR_WORKER = {}
+
+
+def _colour_worker_init(idx, min_area, shapes, tolerance):
+    _COLOUR_WORKER.update(idx=idx, min_area=min_area, shapes=shapes, tolerance=tolerance)
+
+
+def _colour_job(job):
+    return _trace_colour(*job)
+
+
+def _trace_colour(ci, colour):
+    """Atoms of one palette colour, as (area, node) pairs in component order."""
+    idx = _COLOUR_WORKER['idx']
+    min_area = _COLOUR_WORKER['min_area']
+    shapes = _COLOUR_WORKER['shapes']
+    tolerance = _COLOUR_WORKER['tolerance']
+    mask = idx == ci
+    lab, n = nd.label(mask, structure=np.ones((3, 3), dtype=np.int8))
+    out = []
+    if not n:
+        return out
+    for j, sl in enumerate(nd.find_objects(lab)):
+        sub = lab[sl] == (j + 1)
+        area = int(sub.sum())
+        if area < min_area:
+            continue
+        y0 = sl[0].start
+        x0 = sl[1].start
+        bw, bh = sl[1].stop - x0, sl[0].stop - y0
+        contours = measure.find_contours(np.pad(sub.astype(np.uint8), 1), 0.5)
+        node = None
+        if shapes and len(contours) == 1 and bw >= 3 and bh >= 3:
+            solidity = area / float(bw * bh)
+            ellipse_area = math.pi * bw * bh / 4.0
+            if solidity >= 0.93:
+                node = dict(type='rect', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))
+            elif abs(area - ellipse_area) <= 0.12 * ellipse_area:
+                node = dict(type='ellipse', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))
+        if node is None:
+            parts = []
+            for cnt in contours:
+                if cnt.shape[0] < 6:
+                    continue
+                poly = _simplify(cnt, tolerance)
+                if len(poly) < 3:
+                    continue
+                seg = []
+                for k, (r, c) in enumerate(poly):
+                    x = round(float(c) - 1 + x0 + 0.5, 2)
+                    y = round(float(r) - 1 + y0 + 0.5, 2)
+                    seg.append(('M' if k == 0 else ' L') + f'{x:g} {y:g}')
+                seg.append(' Z')
+                parts.append(''.join(seg))
+            if not parts:
+                continue
+            d = ' '.join(parts)
+            if len(d) > 190000:
+                continue
+            node = dict(type='path', d=d, fillRule='evenodd', style=dict(fill=colour))
+        out.append((area, node))
+    return out
+
+
+def _trace_colours(idx, palette, colour_indices, min_area, shapes, tolerance):
+    """Trace each palette colour, across processes when there are several to spend.
+
+    Colours are independent, so the colours of one page fan out across cores; the results come back
+    in palette order, which keeps the emitted atom sequence identical to the sequential run.
+    """
+    jobs = [(ci, _hex(palette[ci])) for ci in colour_indices]
+    workers = _tile_workers(len(jobs))
+    if not _parallel_allowed():
+        workers = 1
+    if workers > 1 and len(jobs) > 1:
+        try:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(max_workers=workers, initializer=_colour_worker_init,
+                                     initargs=(idx, min_area, shapes, tolerance)) as pool:
+                return list(pool.map(_colour_job, jobs))
+        except Exception:
+            pass
+    _colour_worker_init(idx, min_area, shapes, tolerance)
+    return [_trace_colour(*job) for job in jobs]
+
+
 def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
                     flat=True, shapes=True, tile=0, feather=0.0, palette_merge=24):
     """Decompose a PIL image into atomised nodes (pixel space of the image).
@@ -222,57 +308,15 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
     order = np.argsort(-counts)
     background_index = int(order[0]) if len(palette) and min(palette[int(order[0])]) >= 244 else None
     total_fg = int(counts.sum() - (counts[background_index] if background_index is not None else 0))
+    colour_indices = [int(i) for i in order if counts[i] != 0 and i != background_index]
     atoms, capped, weight = [], False, 0
-    for i in order:
-        if counts[i] == 0 or i == background_index:
-            continue
-        mask = idx == i
-        lab, n = nd.label(mask, structure=np.ones((3, 3), dtype=np.int8))
-        if n == 0:
-            continue
-        for j, sl in enumerate(nd.find_objects(lab)):
-            sub = lab[sl] == (j + 1)
-            area = int(sub.sum())
-            if area < min_area:
-                continue
+    for items in _trace_colours(idx, palette, colour_indices, min_area, shapes, tolerance):
+        for area, node in items:
             if len(atoms) >= max_nodes or weight > MAX_D_JSON:
                 capped = True
                 break
-            y0 = sl[0].start
-            x0 = sl[1].start
-            bw, bh = sl[1].stop - x0, sl[0].stop - y0
-            contours = measure.find_contours(np.pad(sub.astype(np.uint8), 1), 0.5)
-            colour = _hex(palette[i])
-            node = None
-            if shapes and len(contours) == 1 and bw >= 3 and bh >= 3:
-                solidity = area / float(bw * bh)
-                ellipse_area = math.pi * bw * bh / 4.0
-                if solidity >= 0.93:
-                    node = dict(type='rect', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))
-                elif abs(area - ellipse_area) <= 0.12 * ellipse_area:
-                    node = dict(type='ellipse', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))
-            if node is None:
-                parts = []
-                for cnt in contours:
-                    if cnt.shape[0] < 6:
-                        continue
-                    poly = _simplify(cnt, tolerance)
-                    if len(poly) < 3:
-                        continue
-                    seg = []
-                    for k, (r, c) in enumerate(poly):
-                        x = round(float(c) - 1 + x0 + 0.5, 2)
-                        y = round(float(r) - 1 + y0 + 0.5, 2)
-                        seg.append(('M' if k == 0 else ' L') + f'{x:g} {y:g}')
-                    seg.append(' Z')
-                    parts.append(''.join(seg))
-                if not parts:
-                    continue
-                d = ' '.join(parts)
-                if len(d) > 190000:
-                    continue
-                weight += len(d)
-                node = dict(type='path', d=d, fillRule='evenodd', style=dict(fill=colour))
+            if node['type'] == 'path':
+                weight += len(node['d'])
             atoms.append((area, node))
         if capped:
             break
@@ -382,6 +426,19 @@ def _trace_tile(job):
     return traced['nodes']
 
 
+def _parallel_allowed():
+    """Process pools are only used when this module runs as its own CLI.
+
+    On Windows a spawned worker re-imports the parent's main module, so a library caller whose
+    script has no `if __name__ == "__main__"` guard would re-run itself; the CLI owns a guard, so
+    parallelism stays there and library use stays sequential.
+    """
+    if multiprocessing.current_process().name != 'MainProcess':
+        return False
+    main_file = getattr(sys.modules.get('__main__'), '__file__', None)
+    return bool(main_file) and os.path.basename(main_file) == 'vectorize.py'
+
+
 def _tile_workers(count):
     """How many processes to use for independent tiles. Override with VECTORIZE_WORKERS."""
     env = os.environ.get('VECTORIZE_WORKERS')
@@ -401,9 +458,7 @@ def _trace_tiles(jobs):
     collected in tile order, which keeps the emitted node sequence deterministic.
     """
     workers = _tile_workers(len(jobs))
-    # A worker pool needs the parent's main module to be importable; an interactive session or a
-    # stdin script cannot be spawned on Windows, so those stay sequential.
-    if not getattr(sys.modules.get('__main__'), '__file__', None):
+    if not _parallel_allowed():
         workers = 1
     if workers > 1 and len(jobs) > 1:
         try:
