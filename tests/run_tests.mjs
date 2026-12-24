@@ -351,4 +351,17 @@ assert.ok(/<circle cx="100" cy="60" r="10"[^>]*opacity="0.6"/.test(opRes.svg), "
 assert.ok(/<polygon points="10,90 40,90 25,110"[^>]*opacity="0.7"/.test(opRes.svg), "poly opacity must reach the SVG");
 assert.ok(opRes.svg.includes('<tspan text-decoration="underline">this</tspan>'), "{u:word} must underline only that span");
 
+// 22. arithmetic inside macro placeholders
+const macroArith = `canvas w=300 h=120 bg=#ffffff
+def cell x=10 y=10 cw=40 gap=6
+  rect id=box x=\${x} y=\${y} w=\${cw} h=20 fill=#eef2ff stroke=#3730a3 rx=0
+  rect id=box2 x=\${x+cw+gap} y=\${y} w=\${cw} h=20 fill=#fef3c7 stroke=#b45309 rx=0
+  rect id=box3 x=\${x+(cw+gap)*2} y=\${y} w=\${cw} h=20 fill=#dcfce7 stroke=#15803d rx=0
+end
+use cell x=10 y=10 cw=40 gap=6`;
+const macroRes = Semagram.compile(macroArith, Semagram.themes.original);
+assert.equal(macroRes.errors.length, 0, `macro arithmetic compile errors: ${macroRes.errors.join("; ")}`);
+assert.ok(/<rect x="56" y="10" width="40" height="20"/.test(macroRes.svg), "x+cw+gap must evaluate to 56");
+assert.ok(/<rect x="102" y="10" width="40" height="20"/.test(macroRes.svg), "x+(cw+gap)*2 must evaluate to 102");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

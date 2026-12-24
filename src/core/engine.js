@@ -947,6 +947,24 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return { lines: out, lineNos: outNos };
   }
 
+  // Arithmetic inside macro placeholders: ${x+cw*2}, ${y-h/2}, ${(w-gap)/2}.
+  function evalMacroExpr(expr, env) {
+    const toks = String(expr).match(/\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|[+\-*/()]/g);
+    if (!toks || toks.join("") !== String(expr).replace(/\s+/g, "")) return null;
+    let pos = 0;
+    const peek = () => toks[pos];
+    const factor = () => {
+      const t = toks[pos++];
+      if (t === "(") { const v = sum(); if (toks[pos] === ")") pos++; return v; }
+      if (t === "-") return -factor();
+      if (/^\d/.test(t)) return Number(t);
+      if (t in env) { const n = Number(env[t]); if (Number.isFinite(n)) return n; }
+      throw new Error("bad");
+    };
+    const term = () => { let v = factor(); while (peek() === "*" || peek() === "/") { const op = toks[pos++]; const r = factor(); v = op === "*" ? v * r : v / r; } return v; };
+    const sum = () => { let v = term(); while (peek() === "+" || peek() === "-") { const op = toks[pos++]; const r = term(); v = op === "+" ? v + r : v - r; } return v; };
+    try { const v = sum(); return pos === toks.length && Number.isFinite(v) ? v : null; } catch { return null; }
+  }
   function expandMacros(code, lineMap) {
     const lines = code.split(/\r?\n/);
     const macros = Object.create(null);
@@ -985,12 +1003,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           let s = bl.text.replace(/\$\{([^}]+)\}/g, (_, expr) => {
             const ex = expr.trim();
             if (ex in merged) return merged[ex];
-            const pm = ex.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*([+\-])\s*(\d+(?:\.\d+)?)$/);
-            if (pm && pm[1] in merged) {
-              const b = Number(merged[pm[1]]), d = Number(pm[3]);
-              return String(pm[2] === "+" ? b + d : b - d);
-            }
-            return ex;
+            const v = evalMacroExpr(ex, merged);
+            return v === null ? ex : String(Number(v.toFixed(4)));
           });
           localIds.forEach(lid => {
             s = s.replace(new RegExp(`\\bid=${lid}\\b`, "g"), `id=${pfx}${lid}`);
