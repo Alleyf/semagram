@@ -35,6 +35,11 @@
         "count": 0,
         "pairs": []
       },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
+      },
       "labels": {
         "total": 0,
         "occluded": 0,
@@ -207,6 +212,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -237,6 +243,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 1,
@@ -421,6 +432,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": true,
@@ -451,6 +463,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -631,6 +648,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -661,6 +679,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -837,6 +860,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -867,6 +891,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -1031,6 +1060,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -1061,6 +1091,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -1226,6 +1261,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -1256,6 +1292,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -1443,6 +1484,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -1473,6 +1515,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -1694,6 +1741,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -1724,6 +1772,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -1913,6 +1966,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -1943,6 +1997,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 1,
@@ -2132,6 +2191,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": true,
@@ -2162,6 +2222,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 2,
@@ -2341,6 +2406,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -2371,6 +2437,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 1,
@@ -2533,6 +2604,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -2563,6 +2635,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -2742,6 +2819,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": true,
@@ -2772,6 +2850,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -2965,6 +3048,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": false,
         "alignment": false,
         "hierarchy": false,
@@ -2995,6 +3079,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -3166,6 +3255,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -3196,6 +3286,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -3384,6 +3479,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -3414,6 +3510,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -3588,6 +3689,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -3618,6 +3720,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -3767,6 +3874,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -3797,6 +3905,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -3852,6 +3965,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -3887,6 +4001,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -4086,6 +4205,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -4116,6 +4236,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -4289,6 +4414,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": false,
         "alignment": false,
         "hierarchy": false,
@@ -4319,6 +4445,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -4403,6 +4534,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": true,
@@ -4433,6 +4565,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -4578,6 +4715,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -4608,6 +4746,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -4733,6 +4876,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -4763,6 +4907,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 42,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -4932,6 +5081,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -4962,6 +5112,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -5186,6 +5341,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -5216,6 +5372,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -5385,6 +5546,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -5415,6 +5577,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -5584,6 +5751,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -5614,6 +5782,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -5722,6 +5895,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": true,
@@ -5752,6 +5926,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -5860,6 +6039,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": true,
@@ -5890,6 +6070,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -6018,6 +6203,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -6048,6 +6234,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -6224,6 +6415,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -6254,6 +6446,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -6434,6 +6631,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -6464,6 +6662,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -6666,6 +6869,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -6696,6 +6900,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -6892,6 +7101,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -6922,6 +7132,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 1,
@@ -7051,6 +7266,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": false,
@@ -7081,6 +7297,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -7280,6 +7501,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": false,
         "alignment": false,
         "hierarchy": false,
@@ -7310,6 +7532,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -7511,6 +7738,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": false,
         "alignment": false,
         "hierarchy": false,
@@ -7541,6 +7769,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -7681,6 +7914,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -7711,6 +7945,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -7851,6 +8090,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -7881,6 +8121,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -8085,6 +8330,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -8115,6 +8361,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -8295,6 +8546,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -8325,6 +8577,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 1,
@@ -8499,6 +8756,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -8529,6 +8787,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 1,
@@ -8701,6 +8964,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": true,
         "hierarchy": true,
@@ -8731,6 +8995,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -8849,6 +9118,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -8879,6 +9149,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -8993,6 +9268,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": false,
@@ -9023,6 +9299,11 @@
       "crossings": {
         "count": 0,
         "pairs": []
+      },
+      "connections": {
+        "checked": 0,
+        "count": 0,
+        "dangling": []
       },
       "labels": {
         "total": 0,
@@ -9195,6 +9476,7 @@
       },
       "advisories": {
         "crossings": true,
+        "connections": true,
         "whitespace": true,
         "alignment": false,
         "hierarchy": true,

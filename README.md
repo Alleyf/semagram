@@ -52,6 +52,11 @@
 
 ## benchmark 复刻（按图型）
 
+<p align="center">
+  <img src="docs/assets/benchmark_overview.webp" alt="45 例 benchmark 复刻全景：每组左为参考原图、右为 Semagram 复刻，按图型分组" width="100%" />
+</p>
+<p align="center"><sub><b>45 例已评测复刻全景</b>（左参考原图 / 右 Semagram 复刻，按图型分组；<code>PASS</code> 过像素门禁、<code>FAIL</code> 未达、<code>STRUCT</code> 结构门禁未过，逐例 SSIM 标在卡片下方）。下面按图型各取 3 例代表性复刻展开。</sub></p>
+
 <!-- bench-gallery:start -->
 每种图型 3 例代表性复刻，共 **18 例**（`architecture` 3 · `framework` 3 · `pipeline` 3 · `conceptual` 3 · `taxonomy` 3 · `teaser` 3），全部由 `.scene.json` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标与门禁结论见 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
 >
@@ -470,7 +475,11 @@ node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 | 命令 | 作用 |
 | :--- | :--- |
 | `npm run build` | 打包单文件工作台 |
-| `npm test` | 全量回归（含 `tests/tooling_tests.mjs` 工具链自检） |
+| `npm test` | 全量回归（含 `tests/tooling_tests.mjs` 工具链自检与 `tests/regression_tests.mjs` 门禁自检） |
+| `npm run regression:gate -- --base origin/main` | **PR 必过的引擎回归门禁**：同机 A/B 比较复刻质量、结构质量、效率与能力覆盖；硬阻断或未被补偿的退化即非零退出，软上限内的小幅退化可由另一维度显著提升补偿（`--no-tradeoffs` 关闭） |
+| `npm run regression:gate:strict -- --base origin/main` | 严格模式：关闭 tradeoff，任何超出硬容差的退化都阻断 |
+| `npm run regression:freeze` | 冻结当前引擎的回归基线到 `docs/validation/regression/baseline.json` |
+| `npm run test:regression` | 仅跑回归门禁的比较逻辑与 CLI 冒烟 |
 | `npm run test:tooling` | 仅跑 Skill 工具链测试 |
 | `npm run test:workflow` | 本地 HTTP、浏览器、矢量导入与导出集成测试 |
 | `npm run test:drawingml` | DrawingML 导入器 17 例图集验证 |
@@ -820,9 +829,9 @@ semagram/
 │   │   └── native-geometry.js # 内部几何适配器：路径片段 → 原生形状（非 SVG 导入器）
 │   └── templates/           # 两个工作台的界面壳
 ├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / geometry / contrast / font-metrics
-├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基线、编辑稳定性、留出集、画廊构建）
+├── scripts/                 # 30 个 Python 校验与导入脚本 + 19 个 Node 脚本（含基线、编辑稳定性、留出集、画廊构建、回归门禁）
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
-├── tests/                   # 15 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层 / 几何 / 对比度 / 版式 / 路由
+├── tests/                   # 16 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层 / 几何 / 对比度 / 版式 / 路由 / 回归门禁
 ├── docs/
 │   ├── assets/
 │   │   ├── benchmark/       # 每种图型 3 例代表性复刻：全尺寸 SVG + README 用 WebP + index.json
@@ -838,6 +847,7 @@ semagram/
 │   ├── COMPONENT_SPEC.md    # 参数化组件规范
 │   ├── TASK_MANIFEST.md     # 任务清单与 DAG 规范
 │   ├── TECHNICAL_REVIEW.md  # 技术评审与整改记录
+│   ├── REGRESSION_GATE.md   # 引擎回归门禁：指标口径、容差、本地用法与分支保护
 │   ├── CHANGELOG.md         # 逐轮变更说明
 │   ├── PRODUCTION_READINESS.md  # 生产就绪审计与发布门禁清单
 │   └── RELEASE_READINESS.md  # 交付与验收记录
@@ -857,6 +867,18 @@ semagram/
 发布门禁 `npm run release:gate` 是 **fail-closed** 的：任一工程命令失败、像素门禁未过、或人工复核未完成，`release_pass` 恒为 `false`，退出码为 2。完整结果在 [`docs/validation/release/report.json`](docs/validation/release/report.json)。
 
 逐轮改动的用法、实测数据与已知限制见 [变更说明](docs/CHANGELOG.md)；评审基线、整改顺序与复现命令见 [技术评审与整改记录](docs/TECHNICAL_REVIEW.md)。
+
+### 引擎回归门禁（PR 必过）
+
+每次引擎迭代后，复刻能力是否比上一版更好，由 `scripts/regression_gate.mjs` 在**同一台 runner** 上做 A/B 判定：用 `git worktree` 检出 base 分支并构建，让 base 与 head 两个引擎处理同一批候选图、示例与参考图，逐例比较差值。硬阻断或未被补偿的退化即非零退出；落在软上限内的小幅质量/效率退化，只有在另一维度显著提升（例如提速 ≥20% 或体积缩小 ≥10%）时才会被记录为 accepted tradeoff 并放行。CI 的 `regression-gate` job 在每次 PR 与 push 到 `main` 时运行，并应设为 `main` 的必需状态检查（与 `test` 一起），否则退化仍可被合并。
+
+- **复刻质量**：`meanAbs`、`inkIoU`、SSIM、MAE、前景 IoU、差异墨迹、最差分区、像素门禁通过数；参考图优先用本地全分辨率原图，CI 默认用仓库内 `docs/gallery/*.webp` 缩略图，两侧始终用同一张参考图。
+- **无参考结构质量**：L1 几何报告（重叠 / 交叉 / 标签遮挡 / 对比度 / 建议项）、图层报告、画廊审计（错误 / 告警 / 混合渲染 / 字节数）、原生 PPTX（有效数 / 公式 / 位图 / 形状）、跨格式一致性（SSIM / MAE / PDF 位图 / 可提取文字）、编辑稳定性、冻结复刻基线。
+- **效率**：DSL + Scene 编译耗时、原生 PPTX 导出耗时（同进程交错测量取中位数）、SVG / PPTX 字节数、节点 / 边数、Lint 告警。
+- **能力覆盖**：复刻评测数、几何通过 / clean 数、图层通过数、审计 ok 数、PPTX 有效数与公式数、跨格式通过数、编辑稳定性与冻结基线状态；任一计数减少即阻断。
+- **允许的权衡**：结构/能力/内容完整性、`gate` 通过丢失与超出软上限的退化始终阻断；软上限内的质量退化可由 ≥20% 提速或 ≥10% 体积缩小补偿，效率软退化可由质量显著提升补偿，并在报告与 PR 评论中列出。
+
+完整指标口径、默认容差、本地命令、基线更新规则与分支保护配置见 [引擎回归门禁](docs/REGRESSION_GATE.md)。当前冻结基线在 [`docs/validation/regression/baseline.json`](docs/validation/regression/baseline.json)。
 
 ### 门禁构成
 
@@ -896,7 +918,7 @@ semagram/
 | 公式 | Cambria Math（原生 OMML）；**禁止用 `text` 拼公式** |
 | PPTX 包结构 | 必须含 `slideMaster` / `slideLayout` / `theme` / `presProps` / `viewProps` / `tableStyles`；缺失会触发 PowerPoint **13010「文档打开失败」**，已修复并有回归测试锁定 |
 | PPTX 文本框 | `wrap="none"` 且零内边距，避免标签在 Office 里折行 |
-| 引擎改动后 | 必须 `npm run build`（CLI 读取 `semagram.html`）并跑 `npm test` |
+| 引擎改动后 | 必须 `npm run build`（CLI 读取 `semagram.html`）、跑 `npm test`，并用 `npm run regression:gate -- --base origin/main` 确认没有硬阻断或未被补偿的退化；PR 的 `regression-gate` 检查必须通过 |
 
 > **口径说明**：像素门禁通过 ≠ 科学语义正确。灰度、IoU 等指标只反映渲染相似度，公式、标注、图拓扑是否忠于原文，必须由人工复核确认。所有阻塞项在报告中逐条列出，不做包装。
 
