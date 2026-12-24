@@ -591,6 +591,9 @@ def main():
                    help='inks the patch layer may use (0 = the page palette)')
     p.add_argument('--residual-threshold', type=float, default=10.0,
                    help='mean channel error a tile must exceed before it is traced again')
+    p.add_argument('--engine', choices=('auto', 'vtracer', 'atoms'), default='auto',
+                   help='raster tracer: auto uses VTracer when installed (near pixel fidelity, a few thousand paths), '
+                        'atoms is the per-connection-component tracer with a measured palette')
     p.add_argument('--page', action='store_true',
                    help='preset for replicating a whole figure: keeps glyph contours (tolerance 0.15), '
                         'every atom, and merges them per tile so the page fits the Scene budget')
@@ -606,6 +609,30 @@ def main():
         a.tolerance = a.tolerance if a.tolerance != 0.9 else 0.15
     if a.input.resolve() == a.output.resolve():
         raise SystemExit('Cannot overwrite input')
+    engine = a.engine
+    if engine == 'auto':
+        # Whole-figure replication defaults to VTracer; the atom tracer stays for single shapes
+        # (rects/ellipses that stay editable) and as the fallback when VTracer is not installed.
+        engine = 'atoms'
+        if a.page:
+            try:
+                import vtracer  # noqa: F401  (presence check only)
+                engine = 'vtracer'
+            except Exception:
+                pass
+    if engine == 'vtracer':
+        # VTracer's cutout clustering keeps every glyph contour and every ramp, so a page reproduces
+        # at SSIM 0.99 in a second or two. Colours are snapped to five bits per channel so the
+        # anti-aliasing tones share paths instead of one node each.
+        import vectorize_vtracer
+        scene = vectorize_vtracer.convert(a.input, a.output, colors=8, difference=2, speckle=0, precision=2, quantize=5)
+        scene['metadata']['provenance'] = ('vtracer vector replication traced from the raster with '
+                                           'scripts/vectorize.py --engine vtracer')
+        if len(scene['nodes']) > 10000:
+            scene['metadata']['budget'] = dict(nodes=min(150000, ((len(scene['nodes']) // 10000) + 1) * 10000))
+        a.output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
+        print(json.dumps(scene['metadata'], ensure_ascii=False))
+        return
     scene = vectorize(a.input, colours=a.colors, tolerance=a.tolerance, min_area=a.min_area,
                       max_nodes=a.max_nodes, flat=not a.no_flat, shapes=not a.no_shapes, tile=a.tile or 0,
                       feather=a.feather, palette_merge=a.palette_merge)

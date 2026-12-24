@@ -1,5 +1,5 @@
 """Raster layer vectorisation regression: synthetic shapes must round-trip as editable paths."""
-import json, pathlib, subprocess, sys, tempfile
+import importlib.util, json, pathlib, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
 from skimage.metrics import structural_similarity as ss
@@ -68,9 +68,9 @@ def main():
         page_src = d / 'page.png'
         page.save(page_src)
         loose = d / 'page-loose.scene.json'
-        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(loose), '--page', '--tile', '0'], check=True, capture_output=True)
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(loose), '--page', '--tile', '0', '--engine', 'atoms'], check=True, capture_output=True)
         merged = d / 'page.scene.json'
-        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(merged), '--page', '--feather', '0.4'], check=True, capture_output=True)
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(merged), '--page', '--feather', '0.4', '--engine', 'atoms'], check=True, capture_output=True)
         ldata = json.loads(loose.read_text(encoding='utf8'))
         mdata = json.loads(merged.read_text(encoding='utf8'))
         assert mdata['metadata']['tile'] > 0, 'page preset must merge atoms per tile'
@@ -84,8 +84,8 @@ def main():
         # palette and drawn on top, so the page gains detail without one palette serving everything.
         plain = d / 'page-plain.scene.json'
         res = d / 'page-res.scene.json'
-        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(plain), '--page', '--feather', '0.4'], check=True, capture_output=True)
-        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(res), '--page', '--feather', '0.4', '--residual', '1', '--residual-threshold', '4'], check=True, capture_output=True)
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(plain), '--page', '--feather', '0.4', '--engine', 'atoms'], check=True, capture_output=True)
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(res), '--page', '--feather', '0.4', '--residual', '1', '--residual-threshold', '4', '--engine', 'atoms'], check=True, capture_output=True)
         pdata = json.loads(plain.read_text(encoding='utf8'))
         rdata = json.loads(res.read_text(encoding='utf8'))
         assert rdata['metadata'].get('residual_passes'), 'residual pass did not run'
@@ -101,6 +101,23 @@ def main():
         sb = float(ss(np.asarray(page, dtype=np.float32) / 255, ra, channel_axis=2, data_range=1.0))
         assert sb >= sa - 1e-6, ('residual pass made the page worse', sa, sb)
         print('PASS residual pass ssim', round(sa, 4), '->', round(sb, 4))
+
+        # Whole-figure replication defaults to VTracer when installed: the cutout trace keeps every
+        # glyph contour, which the atom tracer has to approximate with one polygon per component.
+        if importlib.util.find_spec('vtracer'):
+            auto = d / 'page-auto.scene.json'
+            subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(auto), '--page'], check=True, capture_output=True)
+            adata = json.loads(auto.read_text(encoding='utf8'))
+            assert adata['metadata'].get('engine') == 'vtracer', adata['metadata'].get('engine')
+            auto_svg, auto_png = d / 'page-auto.svg', d / 'page-auto.png'
+            subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(auto), '-o', str(auto_svg)], check=True, capture_output=True)
+            rasterise(auto_svg, auto_png)
+            ia = np.asarray(Image.open(auto_png).convert('RGB'), dtype=np.float32) / 255
+            s_auto = float(ss(np.asarray(page, dtype=np.float32) / 255, ia, channel_axis=2, data_range=1.0))
+            assert s_auto > 0.8, ('default trace did not reproduce the page', s_auto)
+            print('PASS page default engine vtracer ssim', round(s_auto, 4), 'nodes', len(adata['nodes']))
+        else:
+            print('skip vtracer default test (vtracer not installed)')
 
         # Palette quantisation: anti-aliasing tones differing only in the last bits share a node,
         # which is what keeps a traced page at a few thousand paths instead of a hundred thousand.
