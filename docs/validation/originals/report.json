@@ -14,7 +14,7 @@
     "taxonomy": 5
   },
   "missing_legacy": [],
-  "evaluated": 47,
+  "evaluated": 48,
   "pixel_pass": 39,
   "release_pass": false,
   "cases": [
@@ -85,12 +85,53 @@
       "category": "architecture",
       "split": "validation",
       "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 5779,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 0,
+          "path": 4688,
+          "rect": 328,
+          "ellipse": 764,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 0,
+          "g": 5780
+        },
+        "max_image_coverage": 0.0
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.8801174759864807,
+        "mae": 0.03531024232506752,
+        "foreground_iou": 0.9023679819291176
+      },
+      "reference_size": [
+        1005,
+        405
+      ],
+      "candidate_size": [
+        1005,
+        405
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 0,
+        "path": 4688,
+        "max_image_coverage": 0.0
+      },
       "source_size": [
         1005,
         405

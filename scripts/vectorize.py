@@ -294,7 +294,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def render_scene(scene_path, png_path, width, height):
     svg = png_path.with_suffix('.svg')
-    subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(scene_path), '-o', str(svg)], check=True, capture_output=True)
+    # Intermediate renders measure a scene that has not been trimmed to its final budget yet.
+    subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(scene_path), '-o', str(svg),
+                    '--node-budget', '150000'], check=True, capture_output=True)
     inkscape = os.getenv('INKSCAPE_PATH') or shutil.which('inkscape') or 'inkscape'
     subprocess.run([inkscape, str(svg), '--export-area-page', f'--export-width={width}',
                     f'--export-height={height}', f'--export-filename={png_path}'], check=True, capture_output=True)
@@ -473,6 +475,10 @@ def main():
         passes.append(added)
     if passes:
         scene['metadata']['residual_passes'] = passes
+    if len(scene['nodes']) > 10000:
+        # A replication scene asks for the larger budget the compiler supports; a scene that fits
+        # the default budget says nothing and stays on the default.
+        scene['metadata']['budget'] = dict(nodes=min(150000, ((len(scene['nodes']) // 10000) + 1) * 10000))
     a.output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
     print(json.dumps(scene['metadata'], ensure_ascii=False))
 
