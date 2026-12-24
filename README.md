@@ -50,11 +50,191 @@
 
 ---
 
+## benchmark 复刻（按图型）
+
+<!-- bench-gallery:start -->
+每种图型 3 例代表性复刻，共 **18 例**（`architecture` 3 · `framework` 3 · `pipeline` 3 · `conceptual` 3 · `taxonomy` 3 · `teaser` 3），全部由 `.scene.json` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标与门禁结论见 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
+>
+> 参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。重建命令 `npm run gallery:benchmark`。
+
+#### architecture · 模型结构（3 例）
+
+编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD05.webp"><img src="docs/gallery/HD05.webp" width="100%" alt="HD05 参考图：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD05.svg"><img src="docs/assets/benchmark/HD05.webp" width="100%" alt="HD05 复刻：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD05</b> NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models · 纯矢量 · 168 节点 · <a href="benchmark/candidates/HD05.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/ju24b.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD02.webp"><img src="docs/gallery/HD02.webp" width="100%" alt="HD02 参考图：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD02.svg"><img src="docs/assets/benchmark/HD02.webp" width="100%" alt="HD02 复刻：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD02</b> Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing · 混合（83 张位图） · 1246 节点 · <a href="benchmark/candidates/HD02.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/152870">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（19 张位图） · 596 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
+</table>
+
+#### framework · 方法框架（3 例）
+
+输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD07.webp"><img src="docs/gallery/HD07.webp" width="100%" alt="HD07 参考图：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD07.svg"><img src="docs/assets/benchmark/HD07.webp" width="100%" alt="HD07 复刻：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD07</b> Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing · 混合（24 张位图） · 530 节点 · <a href="benchmark/candidates/HD07.scene.json">源码</a> · <a href="https://openreview.net/forum?id=C6kMhoBEeW">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 混合（11 张位图） · 332 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD06.webp"><img src="docs/gallery/HD06.webp" width="100%" alt="HD06 参考图：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>参考 · AAAI 2027 · Fig. 3</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD06.svg"><img src="docs/assets/benchmark/HD06.webp" width="100%" alt="HD06 复刻：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD06</b> StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning · 混合（29 张位图） · 2888 节点 · <a href="benchmark/candidates/HD06.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.18304">论文</a></sub></td></tr>
+</table>
+
+#### pipeline · 多阶段流程（3 例）
+
+3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD15.webp"><img src="docs/gallery/HD15.webp" width="100%" alt="HD15 参考图：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>参考 · ACL 2024 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD15.svg"><img src="docs/assets/benchmark/HD15.webp" width="100%" alt="HD15 复刻：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD15</b> Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning · 混合（3 张位图） · 98 节点 · <a href="benchmark/candidates/HD15.scene.json">源码</a> · <a href="https://aclanthology.org/2024.findings-acl.41/">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD13.webp"><img src="docs/gallery/HD13.webp" width="100%" alt="HD13 参考图：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD13.svg"><img src="docs/assets/benchmark/HD13.webp" width="100%" alt="HD13 复刻：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD13</b> SkillFM: Generating Skills for LLM Agents via Latent Flow Matching · 混合（2 张位图） · 22 节点 · <a href="benchmark/candidates/HD13.scene.json">源码</a> · <a href="https://openreview.net/forum?id=spFrOKHwhv">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/P01.webp"><img src="docs/gallery/P01.webp" width="100%" alt="P01 参考图：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/P01.svg"><img src="docs/assets/benchmark/P01.webp" width="100%" alt="P01 复刻：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>P01</b> DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model · 混合（8 张位图） · 1390 节点 · <a href="benchmark/candidates/P01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+#### conceptual · 概念与动机（3 例）
+
+左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD16.webp"><img src="docs/gallery/HD16.webp" width="100%" alt="HD16 参考图：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>参考 · ICML 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD20.webp"><img src="docs/gallery/HD20.webp" width="100%" alt="HD20 参考图：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD20.svg"><img src="docs/assets/benchmark/HD20.webp" width="100%" alt="HD20 复刻：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD20</b> Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics · 混合（25 张位图） · 584 节点 · <a href="benchmark/candidates/HD20.scene.json">源码</a> · <a href="https://openreview.net/forum?id=LxJOQDuVgh">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/C02.webp"><img src="docs/gallery/C02.webp" width="100%" alt="C02 参考图：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C02.svg"><img src="docs/assets/benchmark/C02.webp" width="100%" alt="C02 复刻：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>C02</b> DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation · 混合（18 张位图） · 948 节点 · <a href="benchmark/candidates/C02.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/zang24a.html">论文</a></sub></td></tr>
+</table>
+
+#### taxonomy · 综述与分类（3 例）
+
+树状或矩阵分组，节点等宽、连接线规整，层级清晰。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD28.webp"><img src="docs/gallery/HD28.webp" width="100%" alt="HD28 参考图：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>参考 · AAAI 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD28.svg"><img src="docs/assets/benchmark/HD28.webp" width="100%" alt="HD28 复刻：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD28</b> Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation · 混合（19 张位图） · 434 节点 · <a href="benchmark/candidates/HD28.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.00801">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/T02.webp"><img src="docs/gallery/T02.webp" width="100%" alt="T02 参考图：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/T02.svg"><img src="docs/assets/benchmark/T02.webp" width="100%" alt="T02 复刻：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>T02</b> A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences · 混合（112 张位图） · 1890 节点 · <a href="benchmark/candidates/T02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD26.webp"><img src="docs/gallery/HD26.webp" width="100%" alt="HD26 参考图：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>参考 · NeurIPS 2025 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD26.svg"><img src="docs/assets/benchmark/HD26.webp" width="100%" alt="HD26 复刻：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD26</b> PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts · 混合（16 张位图） · 176 节点 · <a href="benchmark/candidates/HD26.scene.json">源码</a> · <a href="https://arxiv.org/abs/2504.18428">论文</a></sub></td></tr>
+</table>
+
+#### teaser · 首页 teaser（3 例）
+
+挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · 240 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/S03.webp"><img src="docs/gallery/S03.webp" width="100%" alt="S03 参考图：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S03.svg"><img src="docs/assets/benchmark/S03.webp" width="100%" alt="S03 复刻：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S03</b> M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation · 混合（8 张位图） · 702 节点 · <a href="benchmark/candidates/S03.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25bb.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD21.webp"><img src="docs/gallery/HD21.webp" width="100%" alt="HD21 参考图：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>参考 · ICLR 2023 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD21.svg"><img src="docs/assets/benchmark/HD21.webp" width="100%" alt="HD21 复刻：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD21</b> DreamFusion: Text-to-3D using 2D Diffusion · 混合（21 张位图） · 90 节点 · <a href="benchmark/candidates/HD21.scene.json">源码</a> · <a href="https://openreview.net/forum?id=FjNys5c7VyY">论文</a></sub></td></tr>
+</table>
+
+<!-- bench-gallery:end -->
+
+---
+
 ## 📑 目录
 
 | 章节 | 内容 |
 | :--- | :--- |
 | [✨ 一张图的深夜](#-一张图的深夜) | 为什么做 Semagram：图的成本在改，不在画 |
+| [🖼️ benchmark 复刻（按图型）](#benchmark-复刻按图型) | 每种图型 3 例代表性复刻：参考图 vs Semagram 复刻 |
 | [🎨 它能画什么](#-它能画什么) | 引擎架构原理图、12 张自绘示例、三档细节 |
 | [🤖 Agent 上手](#-agent-上手) | 复制提示词给 AI，自动配置并出图（附手动命令） |
 | [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
@@ -66,7 +246,7 @@
 | [🤖 AI 入口：semagram-figure Skill](#-ai-入口semagram-figure-skill) | 量图 / 检视 / 复核 / 审计 / 参考设计 |
 | [🔧 能力矩阵](#-能力矩阵) | 功能 × 路径支持情况 |
 | [📦 仓库结构](#-仓库结构) | 目录与文件职责 |
-| [🧪 质量门禁与实测数据](#-质量门禁与实测数据) | fail-closed 门禁、复刻基准与各报告实测值 |
+| [🧪 质量门禁与实测数据](#-质量门禁与实测数据) | fail-closed 门禁与各报告实测值 |
 | [📋 变更说明](docs/CHANGELOG.md) | 逐轮改动的用法、实测数据与已知限制（外部文件） |
 | [⚠️ 已知边界](#️-已知边界) | 当前**不成立**的能力 |
 | [TODO · 复杂科研图绘制路线图](#figure-roadmap) | 任务 DAG、语义分层、精准复刻、原创设计与 RSI |
@@ -719,183 +899,6 @@ semagram/
 | 引擎改动后 | 必须 `npm run build`（CLI 读取 `semagram.html`）并跑 `npm test` |
 
 > **口径说明**：像素门禁通过 ≠ 科学语义正确。灰度、IoU 等指标只反映渲染相似度，公式、标注、图拓扑是否忠于原文，必须由人工复核确认。所有阻塞项在报告中逐条列出，不做包装。
-
-### benchmark 复刻（按图型）
-
-<!-- bench-gallery:start -->
-每种图型 3 例代表性复刻，共 **18 例**（`architecture` 3 · `framework` 3 · `pipeline` 3 · `conceptual` 3 · `taxonomy` 3 · `teaser` 3），全部由 `.scene.json` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标与门禁结论见 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
->
-> 参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。重建命令 `npm run gallery:benchmark`。
-
-#### architecture · 模型结构（3 例）
-
-编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD05.webp"><img src="docs/gallery/HD05.webp" width="100%" alt="HD05 参考图：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD05.svg"><img src="docs/assets/benchmark/HD05.webp" width="100%" alt="HD05 复刻：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD05</b> NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models · 纯矢量 · 168 节点 · <a href="benchmark/candidates/HD05.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/ju24b.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD02.webp"><img src="docs/gallery/HD02.webp" width="100%" alt="HD02 参考图：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD02.svg"><img src="docs/assets/benchmark/HD02.webp" width="100%" alt="HD02 复刻：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD02</b> Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing · 混合（83 张位图） · 1246 节点 · <a href="benchmark/candidates/HD02.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/152870">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（19 张位图） · 596 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
-</table>
-
-#### framework · 方法框架（3 例）
-
-输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD07.webp"><img src="docs/gallery/HD07.webp" width="100%" alt="HD07 参考图：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD07.svg"><img src="docs/assets/benchmark/HD07.webp" width="100%" alt="HD07 复刻：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD07</b> Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing · 混合（24 张位图） · 530 节点 · <a href="benchmark/candidates/HD07.scene.json">源码</a> · <a href="https://openreview.net/forum?id=C6kMhoBEeW">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 混合（11 张位图） · 332 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD06.webp"><img src="docs/gallery/HD06.webp" width="100%" alt="HD06 参考图：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>参考 · AAAI 2027 · Fig. 3</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD06.svg"><img src="docs/assets/benchmark/HD06.webp" width="100%" alt="HD06 复刻：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD06</b> StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning · 混合（29 张位图） · 2888 节点 · <a href="benchmark/candidates/HD06.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.18304">论文</a></sub></td></tr>
-</table>
-
-#### pipeline · 多阶段流程（3 例）
-
-3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD15.webp"><img src="docs/gallery/HD15.webp" width="100%" alt="HD15 参考图：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>参考 · ACL 2024 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD15.svg"><img src="docs/assets/benchmark/HD15.webp" width="100%" alt="HD15 复刻：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD15</b> Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning · 混合（3 张位图） · 98 节点 · <a href="benchmark/candidates/HD15.scene.json">源码</a> · <a href="https://aclanthology.org/2024.findings-acl.41/">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD13.webp"><img src="docs/gallery/HD13.webp" width="100%" alt="HD13 参考图：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD13.svg"><img src="docs/assets/benchmark/HD13.webp" width="100%" alt="HD13 复刻：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD13</b> SkillFM: Generating Skills for LLM Agents via Latent Flow Matching · 混合（2 张位图） · 22 节点 · <a href="benchmark/candidates/HD13.scene.json">源码</a> · <a href="https://openreview.net/forum?id=spFrOKHwhv">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/P01.webp"><img src="docs/gallery/P01.webp" width="100%" alt="P01 参考图：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/P01.svg"><img src="docs/assets/benchmark/P01.webp" width="100%" alt="P01 复刻：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>P01</b> DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model · 混合（8 张位图） · 1390 节点 · <a href="benchmark/candidates/P01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html">论文</a></sub></td></tr>
-</table>
-
-#### conceptual · 概念与动机（3 例）
-
-左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD16.webp"><img src="docs/gallery/HD16.webp" width="100%" alt="HD16 参考图：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>参考 · ICML 2026 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD20.webp"><img src="docs/gallery/HD20.webp" width="100%" alt="HD20 参考图：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD20.svg"><img src="docs/assets/benchmark/HD20.webp" width="100%" alt="HD20 复刻：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD20</b> Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics · 混合（25 张位图） · 584 节点 · <a href="benchmark/candidates/HD20.scene.json">源码</a> · <a href="https://openreview.net/forum?id=LxJOQDuVgh">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/C02.webp"><img src="docs/gallery/C02.webp" width="100%" alt="C02 参考图：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C02.svg"><img src="docs/assets/benchmark/C02.webp" width="100%" alt="C02 复刻：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>C02</b> DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation · 混合（18 张位图） · 948 节点 · <a href="benchmark/candidates/C02.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/zang24a.html">论文</a></sub></td></tr>
-</table>
-
-#### taxonomy · 综述与分类（3 例）
-
-树状或矩阵分组，节点等宽、连接线规整，层级清晰。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD28.webp"><img src="docs/gallery/HD28.webp" width="100%" alt="HD28 参考图：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>参考 · AAAI 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD28.svg"><img src="docs/assets/benchmark/HD28.webp" width="100%" alt="HD28 复刻：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD28</b> Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation · 混合（19 张位图） · 434 节点 · <a href="benchmark/candidates/HD28.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.00801">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/T02.webp"><img src="docs/gallery/T02.webp" width="100%" alt="T02 参考图：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/T02.svg"><img src="docs/assets/benchmark/T02.webp" width="100%" alt="T02 复刻：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>T02</b> A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences · 混合（112 张位图） · 1890 节点 · <a href="benchmark/candidates/T02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD26.webp"><img src="docs/gallery/HD26.webp" width="100%" alt="HD26 参考图：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>参考 · NeurIPS 2025 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD26.svg"><img src="docs/assets/benchmark/HD26.webp" width="100%" alt="HD26 复刻：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD26</b> PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts · 混合（16 张位图） · 176 节点 · <a href="benchmark/candidates/HD26.scene.json">源码</a> · <a href="https://arxiv.org/abs/2504.18428">论文</a></sub></td></tr>
-</table>
-
-#### teaser · 首页 teaser（3 例）
-
-挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
-
-<table width="100%">
-<tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · 240 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/S03.webp"><img src="docs/gallery/S03.webp" width="100%" alt="S03 参考图：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S03.svg"><img src="docs/assets/benchmark/S03.webp" width="100%" alt="S03 复刻：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>S03</b> M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation · 混合（8 张位图） · 702 节点 · <a href="benchmark/candidates/S03.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25bb.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD21.webp"><img src="docs/gallery/HD21.webp" width="100%" alt="HD21 参考图：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>参考 · ICLR 2023 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD21.svg"><img src="docs/assets/benchmark/HD21.webp" width="100%" alt="HD21 复刻：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD21</b> DreamFusion: Text-to-3D using 2D Diffusion · 混合（21 张位图） · 90 节点 · <a href="benchmark/candidates/HD21.scene.json">源码</a> · <a href="https://openreview.net/forum?id=FjNys5c7VyY">论文</a></sub></td></tr>
-</table>
-
-<!-- bench-gallery:end -->
 
 ---
 
