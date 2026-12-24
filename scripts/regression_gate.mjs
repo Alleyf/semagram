@@ -1158,10 +1158,15 @@ export function compareStructure(base, head, tol = tolerances.structure, prefix 
     for (const key of ["overlaps", "crossings", "occludedLabels", "contrastViolations"]) {
       if ((b.totals?.[key] || 0) > (a.totals?.[key] || 0)) blockers.push(`${prefix}geometry: ${key} ${a.totals?.[key] || 0} -> ${b.totals?.[key] || 0}`);
     }
-    for (const key of Object.keys(a.advisoryFailures || {})) {
-      if ((b.advisoryFailures?.[key] || 0) > (a.advisoryFailures?.[key] || 0)) blockers.push(`${prefix}geometry: advisory ${key} failures ${a.advisoryFailures[key]} -> ${b.advisoryFailures?.[key] || 0}`);
-    }
     const bMap = new Map((b.cases || []).map(c => [c.input, c]));
+    // Advisory counts only compare the cases the base already measured: a new example may carry
+    // its own advisories, while an existing case going from pass to fail is still a regression.
+    const baseInputs = new Set((a.cases || []).map(c => c.input));
+    for (const key of Object.keys(a.advisoryFailures || {})) {
+      const before = a.advisoryFailures[key] || 0;
+      const after = (b.cases || []).filter(c => baseInputs.has(c.input) && c.advisories?.[key] === false).length;
+      if (after > before) blockers.push(`${prefix}geometry: advisory ${key} failures ${before} -> ${after}`);
+    }
     for (const ca of a.cases || []) {
       const cb = bMap.get(ca.input);
       if (!cb) { blockers.push(`${prefix}geometry: case ${ca.input} missing in head`); continue; }
