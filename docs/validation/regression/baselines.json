@@ -31,6 +31,13 @@
       "theme": "original"
     },
     {
+      "id": "C02",
+      "input": "benchmark/candidates/C02_hand.sema",
+      "ref": "benchmark/originals/C02.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
       "id": "C03",
       "input": "benchmark/candidates/C03_hand.sema",
       "ref": "benchmark/references/C03.webp",
