@@ -52,6 +52,11 @@
 
 ## benchmark 复刻（按图型）
 
+<p align="center">
+  <img src="docs/assets/benchmark_overview.webp" alt="45 例 benchmark 复刻全景：每组左为参考原图、右为 Semagram 复刻，按图型分组" width="100%" />
+</p>
+<p align="center"><sub><b>45 例已评测复刻全景</b>（左参考原图 / 右 Semagram 复刻，按图型分组；<code>PASS</code> 过像素门禁、<code>FAIL</code> 未达、<code>STRUCT</code> 结构门禁未过，逐例 SSIM 标在卡片下方）。下面按图型各取 3 例代表性复刻展开。</sub></p>
+
 <!-- bench-gallery:start -->
 每种图型 3 例代表性复刻，共 **18 例**（`architecture` 3 · `framework` 3 · `pipeline` 3 · `conceptual` 3 · `taxonomy` 3 · `teaser` 3），全部由 `.scene.json` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标与门禁结论见 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
 >
