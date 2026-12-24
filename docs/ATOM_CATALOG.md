@@ -84,16 +84,36 @@ clock` 走专用分支）。
 | `blur=<px>` 软边（SVG `feGaussianBlur`，`text`/`rect`/`circle`/`poly`/`path`/`line`） | 通用属性 | P01/T01/A01/A03/T03（JPEG 软边参考） | §16 |
 | `math` 支持 `\mathcal`/`\mathbb`/`\mathrm`/`\mathbf`/`\text`（含上下标） | `math` 语法 | A03 #2 | §16 |
 | 质检：`review`/`verify`/`iterate` 输出残差分解 `missingInk/extraInk/toneInInk/backgroundTone/shade`；`iterate --propose add` 对缺失内容提出补画提案；`residual_decompose.mjs` 支持 `.sema` | QA 能力 | 全部 gap 清单 | `tests/iterate_tests.mjs` |
+| `math font=sans|serif|math|<族名>` 切换 SVG 数学字形（PPTX 走 OMML 自带数学字体） | `math` 属性 | P01 #2、A02 #3 | §17 |
+| `wave area=1 area_fill= area_opacity= area_base=` 曲线包络填充（SVG + PPTX） | `wave` 属性 | A01 #1/#9 | §17 |
+| `heatmap cols/rows` 下限放宽到 1（支持单行/单列） | `heatmap` 修复 | 单行热力图 | §17 |
+| `text scale_x=` 水平压缩字形（绕锚点缩放，与 `rot=` 组合；SVG 专用） | `text` 属性 | A02 #1（参考为窄体无衬线） | §18 |
+| `math` 大写希腊字母 `\Gamma \Theta \Lambda \Xi \Pi \Upsilon \Psi` | `math` 语法 | A02 #4 | §18 |
+| `text italic=1` 斜体；`\$` 转义字面美元符（不再被 `$...$` 富文本吞掉） | `text` 属性/富文本 | C01 #1 | §19 |
+| `math \circ`、`\angle` 符号 | `math` 语法 | C01 #2 | §19 |
+| `donut`/`pie` 图表原子（`values colors ri start gap labels pct label_out center`，SVG + PPTX） | 基础图元补缺 | C01 #4（3×5 段环形图） | §19 |
+| canvas `rect_rx=`/`zone_rx=` 默认圆角（元素显式 `rx=` 仍优先） | canvas 属性 | A01 #5、A03 #6、F01 #2、T03 #5、P01 #5 | §20 |
+| benchmark 诊断字段 `ssim_soft`（双图 σ=1px 模糊后的 SSIM，仅诊断、不参与门禁） | QA 能力 | P01/P02/S02/T01/T02 的「锐利矢量 vs JPEG」差距量化 | `scripts/benchmark.py` |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
-1. **`wave` 填充包络**（A01 #1/#9）：音频波形包络仍用 `poly` 硬拼。
-2. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5）：手画时逐条写 `rx=0 stroke=none`；
-   改默认值会影响既有示例，暂保持并在文档提示。
-3. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
-4. **照片/自然图像**（A01 #2、T03 #2）：手画路线禁止嵌入位图，只能用原生图元近似。
-5. **宏内元素的 `shift`**：行号已指向 `def` 体行，但宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改；
-   需要改宏默认值或 `use` 参数（`set`/`replace` 可用）。
-6. **`blur` 与字面字体只作用于 SVG**：PPTX 导出仍按 `--font arial|times` 声明字体、不写软边（审计只认 Arial/Times/宋体/Cambria Math）。
-7. **`heatmap` 行数下限 2**：`rows=1` 会被钳到 2 行（单行热力图用 `rect` 或 `bars`）。
-8. **`math` 字体固定 Times**：参考用 Cambria Math 时字形宽度有差异。
+1. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5、P01 #5）：已提供 canvas `rect_rx=0` 统一关闭，
+   但默认值仍保持 8（改默认会影响既有示例）。
+2. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
+3. **照片/自然图像**（A01 #2、T03 #2、A02 #2、C01 #5、S02 #2）：手画路线禁止嵌入位图，只能用原生图元近似；
+   不引入 `mosaic`/`thumb` 这类会变成位图后门的原子（明确排除）。
+4. **宏内元素的 `shift` 与算术插值**（A02 #5）：宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改，
+   也不支持 `${x+cw*2}` 这类算术；需要改宏默认值或 `use` 参数（`set`/`replace` 可用）。
+5. **`blur`、`scale_x` 与字面字体只作用于 SVG**：PPTX 导出仍按 `--font arial|times` 声明字体、不写软边/压缩
+   （审计只认 Arial/Times/宋体/Cambria Math）。
+6. **无 group/canvas 级 `blur` 与 group opacity**（P01 #1/#4）：逐元素 `blur=` 在形状上会降低 SSIM，
+   低对比 mesh/细线纹理缺少「整组降对比」原语。
+7. **`text` 下划线只能整节点**（S02 #3）：局部下划线需手工 `line`。
+8. **`arrow_size` 随 strokeWidth 缩放**（C01 #3）：marker 用默认 `markerUnits`，不是像素绝对值。
+9. **无裁剪/遮罩**（A02 #6）：超出容器的图形只能手工裁坐标。
+10. **Times 无 semibold/medium 字重**（P01 #3）：`weight=500/600` 渲染为 regular，`bold` 过重。
+11. **`verify` 的 inkIoU 用硬阈值（L<215）**（S02 #4）：加 `blur` 后 meanAbs 改善但 inkIoU 下降，
+    可考虑补一个软掩膜诊断字段（不参与门禁）。
+12. **无逐边 dash 相位自动拟合**（T01）：`dashoffset` 只能手调。
+13. **无 OpenFlights/DBpedia/DBLP/PubChem 等 logo 原子**（T01）：按粒度原则，出现 ≥2 张图再沉淀。
+14. **`math` 的 `\hat` 帽子偏移**（A02 #3）：参考 Cambria Math 更宽。
