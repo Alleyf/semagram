@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "F01",
-      "input": "examples/f01_agent_model.sema",
+      "input": "benchmark/candidates/F01_hand.sema",
       "ref": "benchmark/originals/F01.jpg",
       "font": "arial",
       "theme": "original"

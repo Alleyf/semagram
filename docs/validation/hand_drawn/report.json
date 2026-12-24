@@ -1,13 +1,14 @@
 {
   "scope": "Semantic hand-drawn candidates only; PPTX/PDF imports are excluded from the pass count.",
   "originals": 48,
-  "hand_drawn": 1,
-  "hand_drawn_evaluated": 1,
+  "hand_drawn": 2,
+  "hand_drawn_evaluated": 2,
   "hand_drawn_pass": 0,
-  "imported": 38,
-  "imported_pass": 13,
+  "imported": 37,
+  "imported_pass": 12,
   "missing": 9,
   "by_pattern": {
+    "framework": 1,
     "taxonomy": 1
   },
   "cases": [
@@ -57,19 +58,52 @@
     },
     {
       "id": "F01",
-      "pattern": "framework",
-      "size": [
+      "category": "framework",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 21,
+          "path": 61,
+          "rect": 25,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 4,
+          "image": 0,
+          "g": 6
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.527320384979248,
+        "mae": 0.11468850821256638,
+        "foreground_iou": 0.8380346498708229
+      },
+      "reference_size": [
         814,
         336
       ],
-      "provenance": "imported",
-      "status": "not_hand_drawn",
-      "pixel_gate": true,
-      "metrics": {
-        "ssim": 0.9367625713348389,
-        "mae": 0.018381640315055847,
-        "foreground_iou": 0.9963284781983086
-      }
+      "candidate_size": [
+        814,
+        336
+      ],
+      "structure_gate": true,
+      "pattern": "framework",
+      "provenance": "hand-drawn",
+      "source_size": [
+        814,
+        336
+      ],
+      "source_sha256": "966256f5d3690dfdd2b1196a974cdd435464cd4f99099148f10ff84582944a30",
+      "gallery_id": "neurips2024-0116"
     },
     {
       "id": "F03",

@@ -18,11 +18,25 @@ IMPORT_SOURCES = {'DrawingML', 'PDF display list'}
 def provenance(candidate):
     if not candidate.is_file():
         return 'missing'
+    if candidate.suffix.lower() == '.sema':
+        return 'hand-drawn'
     meta = json.loads(candidate.read_bytes()).get('metadata', {})
     source = meta.get('source') or meta.get('import')
     if source in IMPORT_SOURCES:
         return 'imported'
     return 'hand-drawn'
+
+
+def candidate_for(cid):
+    """Hand-drawn candidates: a hand-written Scene JSON, else a hand-written .sema replica."""
+    scene = BASE / 'candidates' / (cid + '.scene.json')
+    if provenance(scene) == 'hand-drawn':
+        return scene, 'hand-drawn'
+    for name in (cid + '_hand.sema', cid + '_hand.scene.json'):
+        p = BASE / 'candidates' / name
+        if p.is_file():
+            return p, 'hand-drawn'
+    return scene, provenance(scene)
 
 
 def main():
@@ -45,8 +59,7 @@ def main():
             continue
         seen.add(cid)
         width, height = item['size']
-        candidate = BASE / 'candidates' / (cid + '.scene.json')
-        kind = provenance(candidate)
+        candidate, kind = candidate_for(cid)
         row = dict(id=cid, pattern=item.get('pattern'), size=item['size'], provenance=kind)
         if kind != 'hand-drawn':
             old = previous.get(cid, {})
@@ -62,7 +75,7 @@ def main():
         ref_rel = 'originals/' + ref_name
         if not (BASE / ref_rel).is_file() and (BASE / 'references' / ref_name).is_file():
             ref_rel = 'references/' + ref_name
-        case.update(id=cid, candidate_file='candidates/' + cid + '.scene.json',
+        case.update(id=cid, candidate_file=candidate.relative_to(BASE).as_posix(),
                     reference_file=ref_rel,
                     render_width=width, render_height=height)
         if not (BASE / ref_rel).is_file():

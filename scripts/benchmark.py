@@ -64,10 +64,16 @@ def white(im):
 
 def compile_candidate(c,out):
     scene=local(c['candidate_file']);svg=out/'candidate.svg';png=out/'candidate_native.png';
-    args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if c['mode']=='vector' else [])
+    # Hand-drawn .sema sources compile through the DSL engine; Scene JSON through the scene compiler.
+    if scene.suffix.lower()=='.sema':
+        args=['node',str(ROOT/'bin/semagram.mjs'),str(scene),'-o',str(svg)]
+    else:
+        args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if c['mode']=='vector' else [])
     proc=subprocess.run(args,capture_output=True,text=True,timeout=60)
     if proc.returncode:raise ValueError(proc.stderr[-4000:])
-    report=json.loads(proc.stderr);tree=ET.parse(svg);root=tree.getroot();
+    try:report=json.loads(proc.stderr)
+    except Exception:report={'format':'semagram' if scene.suffix.lower()=='.sema' else 'scene'}
+    tree=ET.parse(svg);root=tree.getroot();
     report['svg_counts']={tag:len(root.findall('.//s:'+tag,NS)) for tag in ['text','path','rect','ellipse','polygon','polyline','line','image','g']}
     # Raster size cap applies to reference and candidate; use an explicit bounded render width.
     dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,int(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)

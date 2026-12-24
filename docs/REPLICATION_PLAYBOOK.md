@@ -8,8 +8,9 @@
 
 - 参考图只用来量图（`probe.mjs`），候选必须由 `.sema` 原生图元手写而成。
 - 栅格描摹（`vectorize.py`）已移除；`import_pptx.py` / `import_pdf.py` 的几何不能当作复刻候选。
+- 手画候选放在 `benchmark/candidates/<id>_hand.sema`（或手写 Scene JSON `benchmark/candidates/<id>.scene.json`）。
 - 进度指标：`python scripts/benchmark_handdrawn.py` 的 `hand_drawn_pass`（只统计 metadata 里没有
-  `source: DrawingML` / `import: PDF display list` 的候选）。
+  `source: DrawingML` / `import: PDF display list` 的候选；`.sema` 候选一律算手画）。
 
 ## 2. 局部精修 RSI（增删改查）
 
@@ -42,7 +43,7 @@
 ## 4. 并行复刻（subagents）
 
 - 按图型分批：conceptual / architecture / framework / pipeline / teaser / taxonomy，每批每种图型 1 张。
-- 每个 subagent 独立工作树/分支，只写自己的 `examples/<id>_hand.sema` 与报告，不改共享引擎文件；
+- 每个 subagent 独立工作树/分支，只写自己的 `benchmark/candidates/<id>_hand.sema` 与报告，不改共享引擎文件；
   引擎缺口写成 gap 清单交回整合者。
 - 每个 subagent 的循环：`probe` → 手写 `.sema` → `verify --fast --strict` → `iterate --propose align/palette/remove`
   → 记录指标与热点 → 报告。
