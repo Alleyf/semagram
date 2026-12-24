@@ -4,7 +4,7 @@
 // candidate never drew at all.
 import {compileScene,validateSceneInput} from './scene.mjs';
 const NODE_FIELDS=new Set(['x','y','width','height','radius','x2','y2','d','points','transform','position','layout','style','text','glyphPositions','expression','fontSize','outline','ports','obstacle','clip','fillRule']);
-const EDGE_FIELDS=new Set(['route','points','clearance','style','arrow','label']);
+const EDGE_FIELDS=new Set(['route','points','clearance','style','arrow','label','bus','labelPosition']);
 const OPS=new Set(['set','remove','replaceMath','add']);
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const canonical=v=>Array.isArray(v)?v.map(canonical):plain(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;

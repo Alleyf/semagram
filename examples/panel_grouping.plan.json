@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "title": "Retrieval-augmented reasoning pipeline",
+  "modules": [
+    { "id": "query", "label": "User query", "role": "input", "detail": "Natural language question", "panel": "Retrieval", "cluster": "Indexing" },
+    { "id": "corpus", "label": "Document corpus", "role": "input", "detail": "Passages with metadata", "panel": "Retrieval", "cluster": "Indexing" },
+    { "id": "encode", "label": "Query encoder", "role": "method", "detail": "Dense embedding", "panel": "Retrieval", "cluster": "Indexing" },
+    { "id": "index", "label": "Passage index", "role": "method", "detail": "Inverted and vector index", "panel": "Retrieval", "cluster": "Indexing" },
+    { "id": "search", "label": "Candidate retrieval", "role": "method", "detail": "Top-k passage lookup", "panel": "Generation", "cluster": "Decoding" },
+    { "id": "fuse", "label": "Evidence fusion", "role": "method", "detail": "Merge passages with query", "panel": "Generation", "cluster": "Decoding" },
+    { "id": "decode", "label": "Grounded decoder", "role": "method", "detail": "Conditioned on fused context", "panel": "Generation" },
+    { "id": "answer", "label": "Cited answer", "role": "output", "detail": "Answer with passage citations", "panel": "Generation" }
+  ],
+  "flows": [
+    { "from": "query", "to": "encode" },
+    { "from": "corpus", "to": "index" },
+    { "from": "encode", "to": "search" },
+    { "from": "index", "to": "search" },
+    { "from": "encode", "to": "fuse" },
+    { "from": "index", "to": "fuse" },
+    { "from": "search", "to": "decode" },
+    { "from": "fuse", "to": "decode" },
+    { "from": "decode", "to": "answer" }
+  ]
+}
