@@ -2,12 +2,103 @@
   "kind": "semagram-regression-gate/1",
   "scope": "Hand-drawn semantic replicas only; PPTX/PDF imports are not engine output and are not frozen here.",
   "cases": [
-    { "id": "A01", "input": "benchmark/candidates/A01_hand.sema", "ref": "benchmark/originals/A01.jpg", "font": "arial", "theme": "original" },
-    { "id": "A03", "input": "benchmark/candidates/A03_hand.sema", "ref": "benchmark/originals/A03.jpg", "font": "arial", "theme": "original" },
-    { "id": "F01", "input": "benchmark/candidates/F01_hand.sema", "ref": "benchmark/originals/F01.jpg", "font": "arial", "theme": "original" },
-    { "id": "P01", "input": "benchmark/candidates/P01_hand.sema", "ref": "benchmark/originals/P01.jpg", "font": "arial", "theme": "original" },
-    { "id": "S01", "input": "benchmark/candidates/S01_hand.sema", "ref": "benchmark/originals/S01.jpg", "font": "arial", "theme": "original" },
-    { "id": "T01", "input": "benchmark/candidates/T01_hand.sema", "ref": "benchmark/references/T01.webp", "font": "arial", "theme": "original" },
-    { "id": "T03", "input": "benchmark/candidates/T03_hand.sema", "ref": "benchmark/originals/T03.jpg", "font": "arial", "theme": "original" }
+    {
+      "id": "A01",
+      "input": "benchmark/candidates/A01_hand.sema",
+      "ref": "benchmark/originals/A01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "A02",
+      "input": "benchmark/candidates/A02_hand.sema",
+      "ref": "benchmark/originals/A02.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "A03",
+      "input": "benchmark/candidates/A03_hand.sema",
+      "ref": "benchmark/originals/A03.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "C01",
+      "input": "benchmark/candidates/C01_hand.sema",
+      "ref": "benchmark/originals/C01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "F01",
+      "input": "benchmark/candidates/F01_hand.sema",
+      "ref": "benchmark/originals/F01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "F03",
+      "input": "benchmark/candidates/F03_hand.sema",
+      "ref": "benchmark/originals/F03.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "HD01",
+      "input": "benchmark/candidates/HD01_hand.sema",
+      "ref": "benchmark/originals/HD01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "P01",
+      "input": "benchmark/candidates/P01_hand.sema",
+      "ref": "benchmark/originals/P01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "P02",
+      "input": "benchmark/candidates/P02_hand.sema",
+      "ref": "benchmark/originals/P02.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "S01",
+      "input": "benchmark/candidates/S01_hand.sema",
+      "ref": "benchmark/originals/S01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "S02",
+      "input": "benchmark/candidates/S02_hand.sema",
+      "ref": "benchmark/originals/S02.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "T01",
+      "input": "benchmark/candidates/T01_hand.sema",
+      "ref": "benchmark/references/T01.webp",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "T02",
+      "input": "benchmark/candidates/T02_hand.sema",
+      "ref": "benchmark/originals/T02.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "T03",
+      "input": "benchmark/candidates/T03_hand.sema",
+      "ref": "benchmark/originals/T03.jpg",
+      "font": "arial",
+      "theme": "original"
+    }
   ]
 }

@@ -1,19 +1,19 @@
 {
   "scope": "Semantic hand-drawn candidates only; PPTX/PDF imports are excluded from the pass count.",
   "originals": 48,
-  "hand_drawn": 7,
-  "hand_drawn_evaluated": 7,
-  "hand_drawn_pass": 5,
-  "imported": 32,
+  "hand_drawn": 14,
+  "hand_drawn_evaluated": 14,
+  "hand_drawn_pass": 6,
+  "imported": 29,
   "imported_pass": 8,
-  "missing": 9,
+  "missing": 5,
   "by_pattern": {
-    "conceptual": 1,
-    "architecture": 1,
-    "framework": 1,
+    "conceptual": 2,
+    "architecture": 3,
+    "framework": 2,
     "pipeline": 1,
-    "taxonomy": 2,
-    "teaser": 1
+    "teaser": 3,
+    "taxonomy": 3
   },
   "cases": [
     {
@@ -45,7 +45,8 @@
       "metrics": {
         "ssim": 0.8549829125404358,
         "mae": 0.035355567932128906,
-        "foreground_iou": 0.9355292063583427
+        "foreground_iou": 0.9355292063583427,
+        "ssim_soft": 0.9237325191497803
       },
       "reference_size": [
         877,
@@ -56,6 +57,7 @@
         479
       ],
       "structure_gate": true,
+      "mosaic_suspect": false,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
       "source_size": [
@@ -67,15 +69,54 @@
     },
     {
       "id": "A02",
-      "pattern": "architecture",
-      "size": [
+      "category": "architecture",
+      "split": "validation",
+      "mode": "vector",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 249,
+          "path": 32,
+          "rect": 723,
+          "ellipse": 34,
+          "polygon": 67,
+          "polyline": 0,
+          "line": 143,
+          "image": 0,
+          "g": 79
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.3986358642578125,
+        "mae": 0.13529089093208313,
+        "foreground_iou": 0.7522686729232917,
+        "ssim_soft": 0.517978847026825
+      },
+      "reference_size": [
         1005,
         405
       ],
-      "provenance": "missing",
-      "status": "not_hand_drawn",
-      "pixel_gate": null,
-      "metrics": null
+      "candidate_size": [
+        1005,
+        405
+      ],
+      "structure_gate": true,
+      "mosaic_suspect": false,
+      "pattern": "architecture",
+      "provenance": "hand-drawn",
+      "source_size": [
+        1005,
+        405
+      ],
+      "source_sha256": "7faa306f79cfefc64455816920b922c6f16c8372a4650e41511302511771ce30",
+      "gallery_id": "neurips2024-1038"
     },
     {
       "id": "A03",
@@ -106,7 +147,8 @@
       "metrics": {
         "ssim": 0.8544232249259949,
         "mae": 0.038937199860811234,
-        "foreground_iou": 0.9490951330003484
+        "foreground_iou": 0.9490951330003484,
+        "ssim_soft": 0.9063217639923096
       },
       "reference_size": [
         1070,
@@ -117,6 +159,7 @@
         526
       ],
       "structure_gate": true,
+      "mosaic_suspect": false,
       "pattern": "architecture",
       "provenance": "hand-drawn",
       "source_size": [
@@ -155,7 +198,8 @@
       "metrics": {
         "ssim": 0.851560652256012,
         "mae": 0.038063108921051025,
-        "foreground_iou": 0.9900138092104653
+        "foreground_iou": 0.9900138092104653,
+        "ssim_soft": 0.9237348437309265
       },
       "reference_size": [
         814,
@@ -166,6 +210,7 @@
         336
       ],
       "structure_gate": true,
+      "mosaic_suspect": false,
       "pattern": "framework",
       "provenance": "hand-drawn",
       "source_size": [
@@ -177,15 +222,54 @@
     },
     {
       "id": "F03",
-      "pattern": "framework",
-      "size": [
+      "category": "framework",
+      "split": "reserved",
+      "mode": "vector",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 75,
+          "path": 138,
+          "rect": 156,
+          "ellipse": 76,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 61,
+          "image": 0,
+          "g": 4
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.5374663472175598,
+        "mae": 0.09929118305444717,
+        "foreground_iou": 0.6495971468850071,
+        "ssim_soft": 0.613854706287384
+      },
+      "reference_size": [
         956,
         486
       ],
-      "provenance": "missing",
-      "status": "not_hand_drawn",
-      "pixel_gate": null,
-      "metrics": null
+      "candidate_size": [
+        956,
+        486
+      ],
+      "structure_gate": true,
+      "mosaic_suspect": false,
+      "pattern": "framework",
+      "provenance": "hand-drawn",
+      "source_size": [
+        956,
+        486
+      ],
+      "source_sha256": "efc3e684a4bee551457c684479752f2228619d8e3a369c9c428578a2876c2981",
+      "gallery_id": "iclr2025-1273"
     },
     {
       "id": "F02",
@@ -226,9 +310,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.7737796902656555,
-        "mae": 0.04307176172733307,
-        "foreground_iou": 0.9080038295473036
+        "ssim": 0.8126840591430664,
+        "mae": 0.03717154264450073,
+        "foreground_iou": 0.9195079754367954,
+        "ssim_soft": 0.8951795697212219
       },
       "reference_size": [
         1010,
@@ -239,6 +324,7 @@
         576
       ],
       "structure_gate": true,
+      "mosaic_suspect": false,
       "pattern": "pipeline",
       "provenance": "hand-drawn",
       "source_size": [
@@ -250,19 +336,54 @@
     },
     {
       "id": "P02",
-      "pattern": "teaser",
-      "size": [
+      "category": "pipeline",
+      "split": "validation",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 99,
+          "path": 27,
+          "rect": 32,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 33,
+          "image": 0,
+          "g": 11
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.7906262278556824,
+        "mae": 0.038267284631729126,
+        "foreground_iou": 0.8204527052340266,
+        "ssim_soft": 0.8913957476615906
+      },
+      "reference_size": [
         1155,
         395
       ],
-      "provenance": "imported",
-      "status": "not_hand_drawn",
-      "pixel_gate": false,
-      "metrics": {
-        "ssim": 0.8800937533378601,
-        "mae": 0.02202633023262024,
-        "foreground_iou": 0.904019343088614
-      }
+      "candidate_size": [
+        1155,
+        395
+      ],
+      "structure_gate": true,
+      "mosaic_suspect": false,
+      "pattern": "teaser",
+      "provenance": "hand-drawn",
+      "source_size": [
+        1155,
+        395
+      ],
+      "source_sha256": "d92f57f1db61488d80af17044d51e8fd4049bf0500c4dcb1afce9a9dd32bb1e2",
+      "gallery_id": "acl2026-2026.findings-acl.1765"
     },
     {
       "id": "P03",
@@ -278,19 +399,54 @@
     },
     {
       "id": "C01",
-      "pattern": "conceptual",
-      "size": [
+      "category": "conceptual",
+      "split": "dev",
+      "mode": "mixed",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 104,
+          "path": 59,
+          "rect": 61,
+          "ellipse": 0,
+          "polygon": 19,
+          "polyline": 0,
+          "line": 38,
+          "image": 0,
+          "g": 10
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.7911166548728943,
+        "mae": 0.04284584894776344,
+        "foreground_iou": 0.7479240383054699,
+        "ssim_soft": 0.8740401864051819
+      },
+      "reference_size": [
         1148,
         496
       ],
-      "provenance": "imported",
-      "status": "not_hand_drawn",
-      "pixel_gate": false,
-      "metrics": {
-        "ssim": 0.9997568130493164,
-        "mae": 0.00010330187069484964,
-        "foreground_iou": 0.9996189243600805
-      }
+      "candidate_size": [
+        1148,
+        496
+      ],
+      "structure_gate": true,
+      "mosaic_suspect": false,
+      "pattern": "conceptual",
+      "provenance": "hand-drawn",
+      "source_size": [
+        1148,
+        496
+      ],
+      "source_sha256": "8ae74c0975194e1395a5ccd2ca36ab973f5d5f66c4f7d059ae0708e4ed10499f",
+      "gallery_id": "acl2026-2026.findings-acl.1365"
     },
     {
       "id": "C02",
@@ -318,15 +474,54 @@
     },
     {
       "id": "T02",
-      "pattern": "taxonomy",
-      "size": [
+      "category": "taxonomy",
+      "split": "validation",
+      "mode": "vector",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 199,
+          "path": 12,
+          "rect": 203,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 0,
+          "g": 4
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.7123697400093079,
+        "mae": 0.046336736530065536,
+        "foreground_iou": 0.9793489380790865,
+        "ssim_soft": 0.8082152009010315
+      },
+      "reference_size": [
         962,
         958
       ],
-      "provenance": "missing",
-      "status": "not_hand_drawn",
-      "pixel_gate": null,
-      "metrics": null
+      "candidate_size": [
+        962,
+        958
+      ],
+      "structure_gate": true,
+      "mosaic_suspect": false,
+      "pattern": "taxonomy",
+      "provenance": "hand-drawn",
+      "source_size": [
+        962,
+        958
+      ],
+      "source_sha256": "4a52292c258252ef57b27f6a0cd115d63cc09777c261164b7135f87a91722ae8",
+      "gallery_id": "neurips2024-2534"
     },
     {
       "id": "T03",
@@ -357,7 +552,8 @@
       "metrics": {
         "ssim": 0.8516535758972168,
         "mae": 0.03164910897612572,
-        "foreground_iou": 0.9719102960834249
+        "foreground_iou": 0.9719102960834249,
+        "ssim_soft": 0.9298016428947449
       },
       "reference_size": [
         928,
@@ -368,6 +564,7 @@
         686
       ],
       "structure_gate": true,
+      "mosaic_suspect": false,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
       "source_size": [
@@ -392,21 +589,22 @@
         "format": "semagram",
         "svg_counts": {
           "text": 129,
-          "path": 110,
+          "path": 106,
           "rect": 10,
-          "ellipse": 8,
+          "ellipse": 10,
           "polygon": 0,
           "polyline": 0,
-          "line": 147,
+          "line": 166,
           "image": 0,
-          "g": 473
+          "g": 491
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.755918025970459,
-        "mae": 0.056151535362005234,
-        "foreground_iou": 0.9821345347211434
+        "ssim": 0.7695972323417664,
+        "mae": 0.054139770567417145,
+        "foreground_iou": 0.9839702052680422,
+        "ssim_soft": 0.8757105469703674
       },
       "reference_size": [
         480,
@@ -417,6 +615,7 @@
         537
       ],
       "structure_gate": true,
+      "mosaic_suspect": false,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
       "source_size": [
@@ -455,7 +654,8 @@
       "metrics": {
         "ssim": 0.9240416884422302,
         "mae": 0.02659601904451847,
-        "foreground_iou": 0.9151351105449913
+        "foreground_iou": 0.9151351105449913,
+        "ssim_soft": 0.95454341173172
       },
       "reference_size": [
         1196,
@@ -466,6 +666,7 @@
         463
       ],
       "structure_gate": true,
+      "mosaic_suspect": false,
       "pattern": "teaser",
       "provenance": "hand-drawn",
       "source_size": [
@@ -477,15 +678,54 @@
     },
     {
       "id": "S02",
-      "pattern": "teaser",
-      "size": [
+      "category": "teaser",
+      "split": "validation",
+      "mode": "vector",
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 92,
+          "path": 20,
+          "rect": 83,
+          "ellipse": 54,
+          "polygon": 2,
+          "polyline": 0,
+          "line": 23,
+          "image": 0,
+          "g": 333
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.8432140946388245,
+        "mae": 0.030726760625839233,
+        "foreground_iou": 0.9477644872837069,
+        "ssim_soft": 0.9140865802764893
+      },
+      "reference_size": [
         912,
         495
       ],
-      "provenance": "missing",
-      "status": "not_hand_drawn",
-      "pixel_gate": null,
-      "metrics": null
+      "candidate_size": [
+        912,
+        495
+      ],
+      "structure_gate": true,
+      "mosaic_suspect": false,
+      "pattern": "teaser",
+      "provenance": "hand-drawn",
+      "source_size": [
+        912,
+        495
+      ],
+      "source_sha256": "fccfe653f4e5152d7f1bf021a0db3f196730c9559ba3103b49eb9ff75f8ada81",
+      "gallery_id": "neurips2024-4243"
     },
     {
       "id": "S03",
@@ -501,15 +741,54 @@
     },
     {
       "id": "HD01",
-      "pattern": "architecture",
-      "size": [
+      "category": "architecture",
+      "split": "hd",
+      "mode": "vector",
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "format": "semagram",
+        "svg_counts": {
+          "text": 87,
+          "path": 97,
+          "rect": 12318,
+          "ellipse": 0,
+          "polygon": 8,
+          "polyline": 0,
+          "line": 95,
+          "image": 0,
+          "g": 12042
+        }
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.9287331700325012,
+        "mae": 0.015007632784545422,
+        "foreground_iou": 0.9203424811492327,
+        "ssim_soft": 0.9600083827972412
+      },
+      "reference_size": [
         1551,
         1360
       ],
-      "provenance": "imported",
-      "status": "not_hand_drawn",
-      "pixel_gate": null,
-      "metrics": null
+      "candidate_size": [
+        1551,
+        1360
+      ],
+      "structure_gate": true,
+      "mosaic_suspect": true,
+      "pattern": "architecture",
+      "provenance": "hand-drawn",
+      "source_size": [
+        1551,
+        1360
+      ],
+      "source_sha256": "587daeb3995b67b73b4477e256367ec15520e706567ec7b2459e6ab1d60b2265",
+      "gallery_id": "neurips2026-arxiv260322570-fig2"
     },
     {
       "id": "HD02",

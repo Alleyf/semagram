@@ -112,7 +112,7 @@ def evaluate(c,m,locks,root):
         xs=np.asarray(refim.filter(ImageFilter.GaussianBlur(1.0)),dtype=np.float32)/255;ys=np.asarray(fit.filter(ImageFilter.GaussianBlur(1.0)),dtype=np.float32)/255
         metrics['ssim_soft']=float(structural_similarity(xs,ys,channel_axis=2,data_range=1.0));row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
         refim.save(out/'reference.png');fit.save(out/'candidate_fit.png');Image.blend(refim,fit,.5).save(out/'overlay.png');ImageChops.difference(refim,fit).save(out/'difference.png')
-        t=m['thresholds'][c['mode']];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if c['mode']=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (c['mode']!='vector' or sc['image']==0));row['structure_gate']=structure
+        t=m['thresholds'][c['mode']];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if c['mode']=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (c['mode']!='vector' or sc['image']==0));row['structure_gate']=structure;row['mosaic_suspect']=sc.get('rect',0)>1500
         row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
         row['status']='pixel_gate_pass_review_pending' if row['pixel_gate'] else 'pixel_gate_failed'
         return row
