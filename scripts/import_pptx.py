@@ -91,7 +91,7 @@ def convert(file,page=1,vectorize_images=False):
                 # Decks embed camera-resolution art for a figure that occupies a few hundred points.
                 # Two device pixels per drawn unit bounds the scene without changing what a reader
                 # sees, and keeps one image-heavy slide from blowing the size limits.
-                target=min(3000,max(512,2*max(1,round(max(w,h)/U))))
+                target=min(3000,max(512,2*round(max(w,h))))
                 if im.width>target or im.height>3620:
                     ratio=min(target/im.width,3620/im.height)
                     im=im.resize((max(1,round(im.width*ratio)),max(1,round(im.height*ratio))),Image.LANCZOS)

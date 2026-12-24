@@ -873,8 +873,8 @@ semagram/
 | 报告 | 范围 | 结果 |
 | :--- | :--- | :--- |
 | [`docs/validation/release/report.json`](docs/validation/release/report.json) | 全量发布门禁 | 10/12 工程命令通过（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过）；`release_pass: false`，剩余 12 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
-| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 48 份原图已锁定（HD 30 份，6 类 × 5，`missing_legacy` 为空）；已评测 **45 例**，像素通过 **34 例**；HD 组 30 例全部评测、通过 24 例；配套 PPTX 通过 34 例；未过 11 例（F03、P02、C01、T03、T01、HD06、HD08、HD09、HD10、HD24、HD27），其中 P02 / HD06 / HD10 是源 PPTX 文本已转轮廓（0 个文本对象）、C01 是整张位图，四例均因结构门禁未过；缺候选 3 例（A02 纯图片页、F02 / C03 无源 PPTX） |
-| [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；11 例过像素门禁待人工复核，5 例未过（P02、HD02、HD13、HD24、HD27），1 例（A02 纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
+| [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 48 份原图已锁定（HD 30 份，6 类 × 5，`missing_legacy` 为空）；已评测 **45 例**，像素通过 **34 例**；HD 组 30 例全部评测、通过 24 例；配套 PPTX 通过 34 例；未过 11 例（F03、P02、C01、T03、T01、HD06、HD08、HD09、HD10、HD24、HD27），其中 P02 / HD06 / HD10 是源 PPTX 文本已转轮廓（0 个文本对象）、C01 的整张位图已分层矢量化为 43 个矢量节点（17 `path` / 18 `ellipse` / 8 `rect`，0 张位图）但图内文字为轮廓、仅 1 个文本对象，四例均因结构门禁未过；缺候选 3 例（A02 纯图片页、F02 / C03 无源 PPTX） |
+| [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；12 例过像素门禁待人工复核，4 例未过（P02、HD02、HD24、HD27），1 例（A02 纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
 | [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
 | [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 18/18 已取回并锁哈希**；15 例有候选并编译评测，**9 例过像素门禁**（A01、A03、F01、P01、P03、C02、T02、S01、S03），6 例未过（F03、P02、C01、T01、T03、S02），3 例缺候选（A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX）；人工复核 0/18 |
 | [`docs/validation/benchmark_ab/palette_pass.json`](docs/validation/benchmark_ab/palette_pass.json) | 19 例配对（配准 + 密度修正后） | 像素门禁 14/19，`meanAbs 12.47 → 11.89` |
@@ -904,9 +904,9 @@ semagram/
 
 ### 栅格分层原子化：vectorize
 
-`npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`。管线：合成白底 → **抗锯齿感知调色板**（可选平坦色板：只取拥有平坦像素的颜色，自动与中位切分比较「重建相似度×可覆盖比例」择优）→ 逐颜色连通域 → **形状识别**（实心矩形→`rect`、椭圆→`ellipse`，其余走亚像素轮廓追踪 + RDP 简化 → `path`）→ **按面积降序 z-order 叠放**。
-输出元数据含 `stats`：`atoms / coverage / small_atom_ratio / max_atom_share / shapes / capped / gate`。`gate=false` 表示被节点预算截断或覆盖不足。
-`npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：嵌入图片逐张矢量化，`stats.gate` 通过才替换为原子组，未通过自动回退保留原图片节点。
+`npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`。管线：合成白底 → **抗锯齿感知调色板**（可选平坦色板：只取拥有平坦像素的颜色，自动与中位切分比较「重建相似度×可覆盖比例」择优）→ 逐颜色连通域 → **形状识别**（实心矩形→`rect`、椭圆→`ellipse`（按内接椭圆 IoU 判定），其余走亚像素轮廓追踪 + RDP 简化 → `path`）→ **按面积降序 z-order 叠放**。连通域超过节点预算的密集位图自动切换为**分层模式**：每种颜色合成一个或多个多子路径 `path` 节点（`fillRule: nonzero`，单条 `d` ≤190k 字符，超出总预算时自动放宽 RDP 容差），大块实心区域仍拆成独立 `rect` / `ellipse`；近白像素统一视为页面底色。位图内的文字会被追踪为轮廓路径，不会变成可编辑 `text` 节点（无 OCR）。
+输出元数据含 `stats`：`atoms / coverage / small_atom_ratio / max_atom_share / shapes / layers / subpaths / tolerance / capped / gate`。`gate=false` 表示被节点预算截断或覆盖不足。
+`npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：嵌入图片逐张矢量化，`stats.gate` 通过才替换为原子组，未通过自动回退保留原图片节点；嵌入位图按绘制尺寸的 2 倍设备像素封顶（上限 3000 px、下限 512 px）。
 `npm run test:vectorize`：合成图形回归（rect/ellipse 识别、SSIM ≥0.93、覆盖率 1.0、确定性）。
 
 ---

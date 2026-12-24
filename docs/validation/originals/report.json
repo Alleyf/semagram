@@ -700,29 +700,29 @@
       "reference_locked": true,
       "compile": {
         "counts": {
-          "nodes": 4,
-          "images": 1,
+          "nodes": 47,
+          "images": 0,
           "edges": 0
         },
         "diagnostics": [],
         "format": "svg",
         "svg_counts": {
           "text": 1,
-          "path": 0,
-          "rect": 1,
-          "ellipse": 0,
+          "path": 17,
+          "rect": 9,
+          "ellipse": 18,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
-          "image": 1,
-          "g": 5
+          "image": 0,
+          "g": 48
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9997568130493164,
-        "mae": 0.00010330187069484964,
-        "foreground_iou": 0.9996189243600805
+        "ssim": 0.9108181595802307,
+        "mae": 0.023538216948509216,
+        "foreground_iou": 0.8782627894223305
       },
       "reference_size": [
         1148,
