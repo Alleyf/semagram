@@ -56,10 +56,16 @@ def main():
             continue
         case = dict(history.get(cid, dict(id=cid, split='hd', category=item['pattern'], mode='vector',
                                           candidate_file='candidates/' + cid + '.scene.json')))
+        # Prefer the full-resolution original; fall back to the locked gallery reference when the
+        # original bytes are absent, so a case is scored instead of carrying a stale number.
+        ref_name = item.get('image_file', cid + '.jpg')
+        ref_rel = 'originals/' + ref_name
+        if not (BASE / ref_rel).is_file() and (BASE / 'references' / ref_name).is_file():
+            ref_rel = 'references/' + ref_name
         case.update(id=cid, candidate_file='candidates/' + cid + '.scene.json',
-                    reference_file='originals/' + item.get('image_file', cid + '.jpg'),
+                    reference_file=ref_rel,
                     render_width=width, render_height=height)
-        if not (BASE / 'originals' / item.get('image_file', cid + '.jpg')).is_file():
+        if not (BASE / ref_rel).is_file():
             old = previous.get(cid, {})
             result = dict(id=cid, status=old.get('status', 'missing_reference'),
                           pixel_gate=old.get('pixel_gate'), metrics=old.get('metrics'),

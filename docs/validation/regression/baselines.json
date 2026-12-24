@@ -1,0 +1,20 @@
+{
+  "kind": "semagram-regression-gate/1",
+  "scope": "Hand-drawn semantic replicas only; PPTX/PDF imports are not engine output and are not frozen here.",
+  "cases": [
+    {
+      "id": "F01",
+      "input": "examples/f01_agent_model.sema",
+      "ref": "benchmark/originals/F01.jpg",
+      "font": "arial",
+      "theme": "original"
+    },
+    {
+      "id": "T01",
+      "input": "benchmark/candidates/T01.scene.json",
+      "ref": "benchmark/references/T01.webp",
+      "font": "arial",
+      "theme": "original"
+    }
+  ]
+}

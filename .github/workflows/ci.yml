@@ -46,6 +46,8 @@ jobs:
           git diff --exit-code -- docs/validation/layers
       - name: Frozen replica baseline still holds
         run: npm run baseline -- check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
+      - name: Cross-figure regression gate (skips cases whose gallery reference is absent)
+        run: npm run regression:gate
       - name: Geometry report is current
         run: |
           npm run geometry:all

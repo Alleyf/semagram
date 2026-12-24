@@ -209,14 +209,50 @@
     },
     {
       "id": "T01",
+      "category": "taxonomy",
+      "split": "dev",
+      "mode": "vector",
       "status": "pixel_gate_failed",
       "pixel_gate": false,
+      "human_review": "pending",
+      "reference_present": true,
+      "candidate_present": true,
+      "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 290,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 107,
+          "path": 0,
+          "rect": 21,
+          "ellipse": 66,
+          "polygon": 7,
+          "polyline": 0,
+          "line": 90,
+          "image": 0,
+          "g": 291
+        }
+      },
+      "compile_ok": true,
       "metrics": {
         "ssim": 0.26323506236076355,
         "mae": 0.13968725502490997,
         "foreground_iou": 0.9186012118886597
       },
-      "note": "reference bytes absent from this checkout; score carried from the last locked run",
+      "reference_size": [
+        480,
+        537
+      ],
+      "candidate_size": [
+        480,
+        537
+      ],
+      "structure_gate": true,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
       "source_size": [
