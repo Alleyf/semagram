@@ -125,7 +125,9 @@ def effective_mode(c):
 
 def compile_candidate(c,out):
     scene=local(c['candidate_file']);svg=out/'candidate.svg';png=out/'candidate_native.png';
-    args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if effective_mode(c)=='vector' else [])
+    try:budget=json.loads(scene.read_text(encoding='utf8')).get('metadata',{}).get('budget',{}).get('nodes')
+    except Exception:budget=None
+    args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if effective_mode(c)=='vector' else [])+(['--node-budget',str(budget)] if budget else [])
     proc=subprocess.run(args,capture_output=True,text=True,timeout=60)
     if proc.returncode:raise ValueError(proc.stderr[-4000:])
     report=json.loads(proc.stderr);tree=ET.parse(svg);root=tree.getroot();

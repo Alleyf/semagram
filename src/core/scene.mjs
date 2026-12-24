@@ -76,14 +76,26 @@ const paint=v=>{if(!/^(?:#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|url\(#[\w-]+\
 const fmt=n=>Number(n.toFixed(4));
 // Limits applyMatrix before expansion and again during compilation. No external resource URLs.
 const LIMITS=Object.freeze({inputChars:16_000_000,values:250_000,depth:64,stringChars:8_000_000,pathChars:200_000,points:20_000,routeWork:20_000_000,outputChars:32_000_000});
-export function validateSceneInput(scene){
+const BASE_NODES=10_000;
+// A replica traced from a raster carries an order of magnitude more shapes than an authored
+// drawing. The budgets are not a performance claim: they keep an untrusted scene's compile cost
+// bounded. A replication scene asks for a larger budget explicitly, and every input budget scales
+// with the node budget so the shape of the guard stays the same.
+export function sceneBudget(nodes){
+ if(nodes===undefined||nodes===null)return null;
+ const n=Number(nodes);if(!Number.isFinite(n)||n<BASE_NODES||n>150_000)throw Error('Node budget must be between '+BASE_NODES+' and 80000');
+ const factor=n/BASE_NODES;
+ return Object.freeze({nodes:Math.round(n),values:Math.round(LIMITS.values*factor),inputChars:Math.round(LIMITS.inputChars*factor),stringChars:Math.round(LIMITS.stringChars*factor),outputChars:Math.round(LIMITS.outputChars*factor)});
+}
+export function validateSceneInput(scene,budget=null){
+ const valuesLimit=budget?.values??LIMITS.values, inputLimit=budget?.inputChars??LIMITS.inputChars, stringLimit=budget?.stringChars??LIMITS.stringChars;
  const work=[[scene,0]], active=new WeakSet();let values=0,chars=0;
- while(work.length){const [v,d]=work.pop();if(++values>LIMITS.values||d>LIMITS.depth)throw Error('Scene input complexity limit exceeded');
-  if(typeof v==='string'){chars+=v.length;if(v.length>LIMITS.stringChars||chars>LIMITS.inputChars)throw Error('Scene input size limit exceeded');}
+ while(work.length){const [v,d]=work.pop();if(++values>valuesLimit||d>LIMITS.depth)throw Error('Scene input complexity limit exceeded');
+  if(typeof v==='string'){chars+=v.length;if(v.length>stringLimit||chars>inputLimit)throw Error('Scene input size limit exceeded');}
   else if(v&&typeof v==='object'){if(active.has(v))throw Error('Scene input must be an acyclic JSON tree');active.add(v);if(!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('Scene input must be plain JSON');for(const [k,x] of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Reserved input key: '+k);chars+=k.length;work.push([x,d+1]);}}
   else if(v!==null&&!['number','boolean','undefined'].includes(typeof v))throw Error('Scene input must be JSON');else if(typeof v==='number'&&!Number.isFinite(v))throw Error('Non-finite input');
  }
- if(chars>LIMITS.inputChars)throw Error('Scene input size limit exceeded');
+ if(chars>inputLimit)throw Error('Scene input size limit exceeded');
 }
 const identity=[1,0,0,1,0,0];
 const multiply=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
@@ -147,8 +159,9 @@ export function routeOrthogonal(start,end,obstacles,{bendPenalty=16,maxGrid=4000
  while(heap.length){const [k,c]=pop();if(c!==dist.get(k))continue;const [x,y,d]=unpack(k);if(x===goalX&&y===goalY){goal=k;break;}for(const [dx,dy,nd] of [[1,0,1],[-1,0,1],[0,1,2],[0,-1,2]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=nx||yy>=ny)continue;const a=pt(xs[x],ys[y]),b=pt(xs[xx],ys[yy]);if(bounds&&(b.x<bounds.x||b.x>bounds.x+bounds.w||b.y<bounds.y||b.y>bounds.y+bounds.h))continue;if(!segmentClear(a,b,obstacles))continue;const kk=key(xx,yy,nd),cc=c+Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+(d&&d!==nd?bendPenalty:0);if(cc<(dist.get(kk)??Infinity)){dist.set(kk,cc);prev.set(kk,k);push(kk,cc);}}}
  if(goal===undefined)throw Error('No obstacle-free route');let out=[];for(let k=goal;k!==undefined;k=prev.get(k)){const [x,y]=unpack(k);out.push(pt(xs[x],ys[y]));}out.reverse();return out.filter((p,i)=>i===0||i===out.length-1||!((out[i-1].x===p.x&&p.x===out[i+1].x)||(out[i-1].y===p.y&&p.y===out[i+1].y)));
 }
-export function compileScene(scene,{vectorOnly=false,audit=false}={}){
- validateSceneInput(scene);if(!scene||scene.version!==1)throw Error('Scene version must be 1');const W=positive(scene.canvas?.width,1000),H=positive(scene.canvas?.height,600);if(W>20000||H>20000)throw Error('Canvas limit exceeded');
+export function compileScene(scene,{vectorOnly=false,audit=false,nodeBudget}={}){
+ const budget=sceneBudget(nodeBudget??scene?.metadata?.budget?.nodes);
+ validateSceneInput(scene,budget);if(!scene||scene.version!==1)throw Error('Scene version must be 1');const W=positive(scene.canvas?.width,1000),H=positive(scene.canvas?.height,600);if(W>20000||H>20000)throw Error('Canvas limit exceeded');
  const diagnostics=[], nodes=new Map(), defs=[], components=scene.components||{}, counts={nodes:0,images:0,edges:0}, fragments=[], ids=new Set(['scene_edges']);let routeWork=0, outputChars=0;const paintRefs=new Set();
  // A layering audit needs what the renderer actually drew — layout-resolved, component-expanded, in
  // canvas coordinates — not a second interpretation of the raw JSON tree.
@@ -156,7 +169,7 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
  function claim(id){if(!idOK(id)||ids.has(id)||id.startsWith('edge_arrow_')||id.startsWith('scene_internal_'))throw Error('Duplicate ID or invalid/reserved ID: '+id);ids.add(id);}
  const report=(severity,code,id,message)=>diagnostics.push({severity,code,id,message});
  function render(n,parentMatrix=identity,prefix='',stack=[],parentStyle={},parentAlpha=1){
-  if(++counts.nodes>10000)throw Error('Scene node limit exceeded');if(stack.length>32)throw Error('Nesting limit exceeded');if(!types.has(n.type))throw Error('Unknown node type: '+n.type);
+  if(++counts.nodes>(budget?.nodes??BASE_NODES))throw Error('Scene node limit exceeded');if(stack.length>32)throw Error('Nesting limit exceeded');if(!types.has(n.type))throw Error('Unknown node type: '+n.type);
   const id=n.id?prefix+n.id:null;if(n.id&&!idOK(n.id))throw Error('Invalid node ID');if(id)claim(id);
   const x=bounded(n.x,0,-1e6,1e6),y=bounded(n.y,0,-1e6,1e6),w=positive(n.width,1),h=positive(n.height,1),style={...parentStyle,...n.style};
   if(w>1e6||h>1e6)throw Error('Node dimension limit exceeded');
@@ -210,7 +223,7 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
    drawnAtoms.push({id:id||null,type:n.type,matrix:[...matrix],w,h,text:n.text??null,src:n.href??null,group:prefix?prefix.replace(/\.$/,''):null,geometry:n.d!==undefined?{d:Array.isArray(n.d)?n.d.join(' '):n.d}:n.points!==undefined?{points:n.points}:n.type==='line'?{x2:n.x2,y2:n.y2}:null,outline:n.outline??null,
     style:{...style},alpha:parentAlpha*bounded(style.opacity,1,0,1)*bounded(style.fillOpacity,1,0,1)});
   }
-  outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
+  outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>(budget?.outputChars??LIMITS.outputChars))throw Error('Scene output size limit exceeded');
   return `<g${id?` id="${esc(id)}"`:''} transform="${local}"${clip}${groupOpacity}>${body}</g>`;
  }
  const gradientIds=new Set();
@@ -295,5 +308,5 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
 
  for(const ref of paintRefs)if(!gradientIds.has(ref))throw Error('Unknown paint reference: '+ref);
  if(typeof scene.canvas?.background==='string'&&scene.canvas.background.startsWith('url(#')&&!gradientIds.has(scene.canvas.background.slice(5,-1)))throw Error('Unknown canvas paint reference');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>LIMITS.outputChars)throw Error('Scene output size limit exceeded');return audit?{svg,diagnostics,counts,atoms:drawnAtoms,edges:drawnEdges}:{svg,diagnostics,counts};
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>(budget?.outputChars??LIMITS.outputChars))throw Error('Scene output size limit exceeded');return audit?{svg,diagnostics,counts,atoms:drawnAtoms,edges:drawnEdges}:{svg,diagnostics,counts};
 }

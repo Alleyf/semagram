@@ -14,8 +14,8 @@
     "taxonomy": 5
   },
   "missing_legacy": [],
-  "evaluated": 45,
-  "pixel_pass": 37,
+  "evaluated": 47,
+  "pixel_pass": 39,
   "release_pass": false,
   "cases": [
     {
@@ -289,12 +289,53 @@
       "category": "framework",
       "split": "validation",
       "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 44649,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 0,
+          "path": 44649,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 0,
+          "g": 44650
+        },
+        "max_image_coverage": 0.0
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.995073139667511,
+        "mae": 0.0018935102270916104,
+        "foreground_iou": 0.959083801816641
+      },
+      "reference_size": [
+        480,
+        266
+      ],
+      "candidate_size": [
+        480,
+        266
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 0,
+        "path": 44649,
+        "max_image_coverage": 0.0
+      },
       "source_size": [
         480,
         266
@@ -855,12 +896,53 @@
       "category": "conceptual",
       "split": "reserved",
       "mode": "vector",
-      "status": "missing_candidate",
-      "pixel_gate": null,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
-      "candidate_present": false,
+      "candidate_present": true,
       "reference_locked": true,
+      "compile": {
+        "counts": {
+          "nodes": 37228,
+          "images": 0,
+          "edges": 0
+        },
+        "diagnostics": [],
+        "format": "svg",
+        "svg_counts": {
+          "text": 0,
+          "path": 37228,
+          "rect": 1,
+          "ellipse": 0,
+          "polygon": 0,
+          "polyline": 0,
+          "line": 0,
+          "image": 0,
+          "g": 37229
+        },
+        "max_image_coverage": 0.0
+      },
+      "compile_ok": true,
+      "metrics": {
+        "ssim": 0.9859750866889954,
+        "mae": 0.002137410454452038,
+        "foreground_iou": 0.9990625616735741
+      },
+      "reference_size": [
+        480,
+        196
+      ],
+      "candidate_size": [
+        480,
+        196
+      ],
+      "structure_gate": true,
+      "structure_detail": {
+        "text": 0,
+        "path": 37228,
+        "max_image_coverage": 0.0
+      },
       "source_size": [
         480,
         196

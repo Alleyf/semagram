@@ -7,17 +7,17 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {compileScene} from '../src/core/scene.mjs';
 // Every format starts from the same validated scene/SVG. No silent fallback.
-const usage='Usage: node bin/scene.mjs input.scene.json -o output.{svg,pdf,png,pptx} [--vector-only] [--check] [--dpi 300]';
+const usage='Usage: node bin/scene.mjs input.scene.json -o output.{svg,pdf,png,pptx} [--vector-only] [--check] [--dpi 300] [--node-budget N]';
 let dir,stage;
 try {
  const args=process.argv.slice(2);if(args.includes('--help')){console.log(usage);process.exit(0);}
- const input=args.shift();let output,vectorOnly=false,check=false,dpi=300;
- while(args.length){const a=args.shift();if(a==='-o'){if(output)throw Error('Duplicate -o');output=args.shift();}else if(a==='--vector-only')vectorOnly=true;else if(a==='--check')check=true;else if(a==='--dpi'){dpi=Number(args.shift());if(!Number.isInteger(dpi)||dpi<72||dpi>1200)throw Error('DPI must be an integer from 72 to 1200');}else throw Error('Unknown option: '+a);}
+ const input=args.shift();let output,vectorOnly=false,check=false,dpi=300,nodeBudget=undefined;
+ while(args.length){const a=args.shift();if(a==='-o'){if(output)throw Error('Duplicate -o');output=args.shift();}else if(a==='--vector-only')vectorOnly=true;else if(a==='--check')check=true;else if(a==='--dpi'){dpi=Number(args.shift());if(!Number.isInteger(dpi)||dpi<72||dpi>1200)throw Error('DPI must be an integer from 72 to 1200');}else if(a==='--node-budget'){nodeBudget=Number(args.shift());}else throw Error('Unknown option: '+a);}
  if(!input||!output)throw Error(usage);const ext=path.extname(output).toLowerCase();if(!['.svg','.pdf','.png','.pptx'].includes(ext))throw Error('Unsupported format '+ext);
  if(vectorOnly&&ext==='.png')throw Error('--vector-only requires a vector output format');
  if(path.resolve(input)===path.resolve(output))throw Error('Input and output must differ');
  if(!fs.statSync(input).isFile()||fs.statSync(input).size>32_000_000)throw Error('Input must be a regular file of at most 32 MB');
- const scene=JSON.parse(fs.readFileSync(input,'utf8')),r=compileScene(scene,{vectorOnly});
+ const scene=JSON.parse(fs.readFileSync(input,'utf8')),r=compileScene(scene,{vectorOnly,nodeBudget});
  console.error(JSON.stringify({counts:r.counts,diagnostics:r.diagnostics,format:ext.slice(1)},null,2));
  if(r.diagnostics.some(d=>d.severity==='error'||check))throw Error('Export rejected by diagnostics');
  if(ext==='.png'&&((scene.canvas?.width??1000)*(scene.canvas?.height??600)*(dpi/96)**2>40_000_000))throw Error('Raster export exceeds 40 megapixels');
