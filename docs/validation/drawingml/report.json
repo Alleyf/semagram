@@ -614,9 +614,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.876068115234375,
-        "mae": 0.042874522507190704,
-        "foreground_iou": 0.7653436678513914
+        "ssim": 0.8760256171226501,
+        "mae": 0.042877621948719025,
+        "foreground_iou": 0.7652547064219072
       },
       "reference_size": [
         1800,
@@ -640,8 +640,7 @@
         },
         "limitations": [
           "Slide objects only, no inherited master artwork",
-          "Approximate text baseline and dash lengths",
-          "2 raster(s) embedded at 2x display density"
+          "Approximate text baseline and dash lengths"
         ]
       },
       "reference_sha256": "9508d26c79189a5f6064123f9eb614048612d624e339f23de245683da0e36df4"
@@ -841,8 +840,8 @@
       "category": "pipeline",
       "split": "import",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -894,9 +893,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8506200909614563,
-        "mae": 0.024114787578582764,
-        "foreground_iou": 0.641885431093084
+        "ssim": 0.9577211737632751,
+        "mae": 0.009269204922020435,
+        "foreground_iou": 0.8708119565479201
       },
       "reference_size": [
         1551,
@@ -957,9 +956,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9659883379936218,
-        "mae": 0.01180067379027605,
-        "foreground_iou": 0.8063465620860591
+        "ssim": 0.9664977192878723,
+        "mae": 0.01155695877969265,
+        "foreground_iou": 0.8068355114568654
       },
       "reference_size": [
         1501,
@@ -983,7 +982,7 @@
         "limitations": [
           "Slide objects only, no inherited master artwork",
           "Approximate text baseline and dash lengths",
-          "2 raster(s) embedded at 2x display density"
+          "1 raster(s) embedded at 2x display density"
         ]
       },
       "reference_sha256": "daf6273ee160f894e740f2a062d8e30a0ec7bed2671baf9e28c4f7de572ac873"
@@ -1161,9 +1160,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8898676037788391,
-        "mae": 0.038343917578458786,
-        "foreground_iou": 0.70174605708716
+        "ssim": 0.8947086930274963,
+        "mae": 0.03603445366024971,
+        "foreground_iou": 0.735744801045087
       },
       "reference_size": [
         1501,
@@ -1185,8 +1184,7 @@
         },
         "limitations": [
           "Slide objects only, no inherited master artwork",
-          "Approximate text baseline and dash lengths",
-          "4 raster(s) embedded at 2x display density"
+          "Approximate text baseline and dash lengths"
         ]
       },
       "reference_sha256": "c0f4d0581e8d92dd6a1c941c41eb170be22345e797db5fe3a6d5e648da4cc800"
@@ -1747,9 +1745,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8719519972801208,
-        "mae": 0.03647362068295479,
-        "foreground_iou": 0.7714351100048278
+        "ssim": 0.8718551993370056,
+        "mae": 0.03651391342282295,
+        "foreground_iou": 0.7712818871346846
       },
       "reference_size": [
         1551,
@@ -1773,8 +1771,7 @@
         },
         "limitations": [
           "Slide objects only, no inherited master artwork",
-          "Approximate text baseline and dash lengths",
-          "2 raster(s) embedded at 2x display density"
+          "Approximate text baseline and dash lengths"
         ]
       },
       "reference_sha256": "1a226dba3350fc573da9fdacda4e46f05e7c51da0267fa93c2f1e1af96f118ca"

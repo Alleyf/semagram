@@ -3,12 +3,13 @@
 
 Pipeline: composite over white -> anti-alias aware flat-colour palette -> per-colour connected
 components -> shape recognition (rect / ellipse) or sub-pixel contour tracing with polygon
-simplification -> area-ordered z-stack -> even-odd path nodes.
+simplification -> area-ordered z-stack -> nonzero-winding path nodes. Dense figures (more
+components than the node budget) collapse into one multi-subpath layer per colour.
 
 No per-figure tuning: every parameter has one global default. The output is an ordinary
 Scene, so it renders/exports through the same compiler as hand-authored paths.
 """
-import argparse, hashlib, json, math, pathlib
+import argparse, hashlib, json, pathlib
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -91,12 +92,12 @@ def _coverage_estimate(idx, palette, min_area, max_nodes):
     """How much of the foreground can be covered by at most max_nodes atoms."""
     counts = np.bincount(idx.ravel(), minlength=len(palette))
     order = np.argsort(-counts)
-    bg = int(order[0]) if len(palette) and min(palette[int(order[0])]) >= 244 else None
-    total = int(counts.sum() - (counts[bg] if bg is not None else 0))
+    bg = {int(i) for i in range(len(palette)) if len(palette[int(i)]) >= 3 and min(palette[int(i)]) >= 244}
+    total = int(counts.sum() - sum(int(counts[i]) for i in bg))
     st = np.ones((3, 3), dtype=np.int8)
     areas = []
     for i in order:
-        if i == bg or counts[i] == 0:
+        if int(i) in bg or counts[i] == 0:
             continue
         lab, n = nd.label(idx == i, structure=st)
         if not n:
@@ -124,9 +125,135 @@ def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600):
         return base
 
 
+def _component_count(idx, i, min_area, st):
+    lab, n = nd.label(idx == i, structure=st)
+    if not n:
+        return 0
+    sizes = np.bincount(lab.ravel())[1:]
+    return int((sizes >= min_area).sum())
+
+
+def _ellipse_fit(sub):
+    """True when the component mask is itself an ellipse (IoU against the inscribed ellipse)."""
+    h, w = sub.shape
+    if w < 3 or h < 3:
+        return False
+    yy, xx = np.mgrid[0:h, 0:w]
+    ell = ((xx + 0.5 - w / 2.0) / (w / 2.0)) ** 2 + ((yy + 0.5 - h / 2.0) / (h / 2.0)) ** 2 <= 1.0
+    union = int((sub | ell).sum())
+    return union > 0 and int((sub & ell).sum()) / union >= 0.9
+
+
+def _contour_parts(contours, x0, y0, tolerance):
+    parts = []
+    for cnt in contours:
+        if cnt.shape[0] < 4:
+            continue
+        poly = measure.approximate_polygon(cnt, tolerance=tolerance)
+        if len(poly) < 3:
+            continue
+        seg = []
+        for k, (r, c) in enumerate(poly):
+            x = round(float(c) - 1 + x0 + 0.5, 2)
+            y = round(float(r) - 1 + y0 + 0.5, 2)
+            seg.append(('M' if k == 0 else ' L') + f'{x:g} {y:g}')
+        seg.append(' Z')
+        parts.append(''.join(seg))
+    return parts
+
+
+def _vectorize_layers(idx, palette, counts, order, background, total_fg, min_area, tolerance, shapes):
+    """Dense figures: one colour layer per palette entry, each a multi-subpath path node.
+
+    Large solid components still become editable rect / ellipse nodes; everything else of that
+    colour is packed into chunked path nodes (<= 190k chars each, nonzero winding so the native
+    PPTX exporter accepts them). Coverage stays complete without a per-component node cap; when
+    the total path budget is exceeded the polygon tolerance is relaxed until it fits.
+    """
+    st = np.ones((3, 3), dtype=np.int8)
+    colours = []
+    for i in order:
+        if counts[i] == 0 or int(i) in background:
+            continue
+        mask = idx == i
+        lab, n = nd.label(mask, structure=st)
+        if n == 0:
+            continue
+        colour = _hex(palette[i])
+        shapes_out, traced = [], []
+        for j, sl in enumerate(nd.find_objects(lab)):
+            sub = lab[sl] == (j + 1)
+            area = int(sub.sum())
+            if area < min_area:
+                continue
+            y0, x0 = sl[0].start, sl[1].start
+            bw, bh = sl[1].stop - x0, sl[0].stop - y0
+            contours = measure.find_contours(np.pad(sub.astype(np.uint8), 1), 0.5)
+            if shapes and len(contours) == 1 and bw >= 3 and bh >= 3:
+                if area / float(bw * bh) >= 0.93:
+                    shapes_out.append((area, dict(type='rect', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))))
+                    continue
+                if _ellipse_fit(sub):
+                    shapes_out.append((area, dict(type='ellipse', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))))
+                    continue
+            traced.append((contours, x0, y0, area))
+        colours.append((int(counts[i]), colour, shapes_out, traced))
+
+    tol = tolerance
+    while True:
+        layers, weight, subpaths = [], 0, 0
+        for z, colour, shapes_out, traced in colours:
+            parts = []
+            for contours, x0, y0, area in traced:
+                for k, p in enumerate(_contour_parts(contours, x0, y0, tol)):
+                    parts.append((p, area if k == 0 else 0))
+            chunks, cur, cur_len, cur_area = [], [], 0, 0
+            for p, area in parts:
+                if cur and cur_len + len(p) + 1 > 190000:
+                    chunks.append((' '.join(cur), cur_area))
+                    cur, cur_len, cur_area = [], 0, 0
+                cur.append(p)
+                cur_len += len(p) + 1
+                cur_area += area
+            if cur:
+                chunks.append((' '.join(cur), cur_area))
+            for d, area in chunks:
+                weight += len(d)
+                subpaths += d.count('M')
+                layers.append((z, area, dict(type='path', d=d, fillRule='nonzero', style=dict(fill=colour))))
+            for area, node in shapes_out:
+                layers.append((z, area, node))
+        if weight <= MAX_D_JSON or tol >= 8.0:
+            break
+        tol = round(tol * 1.5, 3)
+    capped = weight > MAX_D_JSON
+    layers.sort(key=lambda t: (-t[0], t[2]['type']))
+    nodes = []
+    for k, (_, _, node) in enumerate(layers):
+        node['id'] = f'a{k:04d}'
+        nodes.append(node)
+    stats = dict(atoms=len(nodes),
+                 coverage=round(sum(a for _, a, _ in layers) / total_fg, 4) if total_fg else 1.0,
+                 small_atom_ratio=0.0,
+                 max_atom_share=round(max((a for _, a, _ in layers), default=0) / total_fg, 3) if total_fg else 0.0,
+                 shapes=sum(1 for _, _, nd_ in layers if nd_['type'] in ('rect', 'ellipse')),
+                 layers=len({nd_['style']['fill'] for _, _, nd_ in layers if nd_['type'] == 'path'}),
+                 subpaths=subpaths,
+                 tolerance=tol,
+                 capped=bool(capped))
+    stats['gate'] = bool(nodes and not capped and stats['coverage'] >= 0.97)
+    return dict(width=None, height=None, nodes=nodes,
+                counts=dict(paths=len(nodes), colors=int(np.count_nonzero(counts))), stats=stats)
+
+
 def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
-                    flat=True, shapes=True):
-    """Decompose a PIL image into atomised nodes (pixel space of the image)."""
+                    flat=True, shapes=True, layered=None):
+    """Decompose a PIL image into atomised nodes (pixel space of the image).
+
+    Sparse figures become one node per connected component (rect / ellipse / path). Dense
+    figures (more components than the node budget) switch to colour layers: every colour is one
+    or more multi-subpath path nodes, so coverage stays complete without blowing the node cap.
+    """
     im = _as_rgb(im)
     W, H = im.size
     if max(W, H) > max_side:
@@ -135,14 +262,22 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
     idx, palette = _choose_quantisation(im, colours, flat, min_area, max_nodes)
     counts = np.bincount(idx.ravel(), minlength=len(palette))
     order = np.argsort(-counts)
-    background_index = int(order[0]) if len(palette) and min(palette[int(order[0])]) >= 244 else None
-    total_fg = int(counts.sum() - (counts[background_index] if background_index is not None else 0))
+    background = {int(i) for i in range(len(palette)) if len(palette[int(i)]) >= 3 and min(palette[int(i)]) >= 244}
+    total_fg = int(counts.sum() - sum(int(counts[i]) for i in background))
+    st = np.ones((3, 3), dtype=np.int8)
+    if layered is None:
+        total_components = sum(_component_count(idx, int(i), min_area, st) for i in order if counts[i] and int(i) not in background)
+        layered = total_components > max_nodes
+    if layered:
+        res = _vectorize_layers(idx, palette, counts, order, background, total_fg, min_area, tolerance, shapes)
+        res['width'], res['height'] = W, H
+        return res
     atoms, capped, weight = [], False, 0
     for i in order:
-        if counts[i] == 0 or i == background_index:
+        if counts[i] == 0 or int(i) in background:
             continue
         mask = idx == i
-        lab, n = nd.label(mask, structure=np.ones((3, 3), dtype=np.int8))
+        lab, n = nd.label(mask, structure=st)
         if n == 0:
             continue
         for j, sl in enumerate(nd.find_objects(lab)):
@@ -160,34 +295,19 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
             colour = _hex(palette[i])
             node = None
             if shapes and len(contours) == 1 and bw >= 3 and bh >= 3:
-                solidity = area / float(bw * bh)
-                ellipse_area = math.pi * bw * bh / 4.0
-                if solidity >= 0.93:
+                if area / float(bw * bh) >= 0.93:
                     node = dict(type='rect', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))
-                elif abs(area - ellipse_area) <= 0.12 * ellipse_area:
+                elif _ellipse_fit(sub):
                     node = dict(type='ellipse', x=x0, y=y0, width=bw, height=bh, style=dict(fill=colour))
             if node is None:
-                parts = []
-                for cnt in contours:
-                    if cnt.shape[0] < 6:
-                        continue
-                    poly = measure.approximate_polygon(cnt, tolerance=tolerance)
-                    if len(poly) < 3:
-                        continue
-                    seg = []
-                    for k, (r, c) in enumerate(poly):
-                        x = round(float(c) - 1 + x0 + 0.5, 2)
-                        y = round(float(r) - 1 + y0 + 0.5, 2)
-                        seg.append(('M' if k == 0 else ' L') + f'{x:g} {y:g}')
-                    seg.append(' Z')
-                    parts.append(''.join(seg))
+                parts = _contour_parts(contours, x0, y0, tolerance)
                 if not parts:
                     continue
                 d = ' '.join(parts)
                 if len(d) > 190000:
                     continue
                 weight += len(d)
-                node = dict(type='path', d=d, fillRule='evenodd', style=dict(fill=colour))
+                node = dict(type='path', d=d, fillRule='nonzero', style=dict(fill=colour))
             atoms.append((area, node))
         if capped:
             break
