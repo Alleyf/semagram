@@ -104,7 +104,7 @@ export async function compileFigure(opts) {
     const w0 = Math.max(1, Math.round(Number(m0?.[1] || 1200))), h0 = Math.max(1, Math.round(Number(m0?.[2] || 600)));
     // Fast path: a native single-pass rasteriser renders the same SVG in a fraction of the time a
     // headless browser needs to start, with cleaner edge coverage. Chrome stays as the fallback.
-    const fastPng = await fastRaster(svgText0, { width: w0 * Math.max(1, Number(opts.scale || 1)), height: h0 * Math.max(1, Number(opts.scale || 1)), supersample: opts.supersample === undefined ? 2 : opts.supersample });
+    const fastPng = opts["fast-raster"] ? await fastRaster(svgText0, { width: w0 * Math.max(1, Number(opts.scale || 1)), height: h0 * Math.max(1, Number(opts.scale || 1)), supersample: opts.supersample === undefined ? 2 : opts.supersample }) : null;
     if (fastPng) {
       fs.writeFileSync(outPng, fastPng);
       report.canvas = report.canvas || { w: w0, h: h0 };
