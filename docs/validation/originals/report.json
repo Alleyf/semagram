@@ -1,7 +1,7 @@
 {
   "reviewed": 0,
   "scope": "Native gallery resolution, original aspect ratio, no registration. HD uses vector criteria. Independent review required.",
-  "manifest_sha256": "869a1608455c5051b6af3bab5b70f665ba8d58f0420ba98377ab9f4301813be5",
+  "manifest_sha256": "09c4586a92b5014f2f157f506cdeeb80837a896d363414cb5596f9c68275090c",
   "selected": 48,
   "locked": 48,
   "hd_count": 30,
@@ -4021,7 +4021,7 @@
       "compile_ok": true,
       "metrics": {
         "ssim": 0.872471809387207,
-        "mae": 0.031734343618154526,
+        "mae": 0.03173435106873512,
         "foreground_iou": 0.9164804245105216
       },
       "reference_size": [
