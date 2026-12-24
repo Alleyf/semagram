@@ -1,0 +1,311 @@
+# Semantic hand-drawn replica of C01 (conceptual): ARM2 model comparison + inference panel.
+# Measured from benchmark/originals/C01.jpg (1148x496) with probe.mjs + zoomed crops.
+canvas w=1148 h=496 bg=#ffffff font=arial
+
+# --- reusable macros ---------------------------------------------------------
+def netline cx=101 cy=79 col=#4f9ea0
+  path d="M ${cx-32.25} ${cy-22.75} L ${cx+0.25} ${cy-34} M ${cx-32.25} ${cy-22.75} L ${cx+0.25} ${cy-12.75} M ${cx-32.25} ${cy-22.75} L ${cx+0.25} ${cy+31} M ${cx-32.25} ${cy+18.5} L ${cx+0.25} ${cy-12.75} M ${cx-32.25} ${cy+18.5} L ${cx+0.25} ${cy+31} M ${cx+0.25} ${cy-34} L ${cx+32.75} ${cy-1.5} M ${cx+0.25} ${cy-12.75} L ${cx+32.75} ${cy-1.5} M ${cx+0.25} ${cy+31} L ${cx+32.75} ${cy-1.5}" stroke=${col} sw=3 fill=none
+  circle cx=${cx-32.25} cy=${cy-22.75} r=4.9 fill=#ffffff stroke=${col} sw=3
+  circle cx=${cx+0.25} cy=${cy-34} r=4.9 fill=#ffffff stroke=${col} sw=3
+  circle cx=${cx+0.25} cy=${cy-12.75} r=4.9 fill=#ffffff stroke=${col} sw=3
+  circle cx=${cx+32.75} cy=${cy-1.5} r=4.9 fill=#ffffff stroke=${col} sw=3
+  circle cx=${cx-32.25} cy=${cy+18.5} r=4.9 fill=#ffffff stroke=${col} sw=3
+  circle cx=${cx+0.25} cy=${cy+31} r=4.9 fill=#ffffff stroke=${col} sw=3
+
+def legrow x=452 y=63.5 cy=60 col=#05a3fc label="Direct"
+  circle cx=${x-14.1} cy=${cy} r=4.7 fill=${col} stroke=none
+  text x=${x} y=${y} size=12 color=#000000 text="${label}"
+
+# --- left column: model rows -------------------------------------------------
+use netline cx=101 cy=79 col=#4f9ea0
+text x=159 y=86 size=20.6 weight=bold color=#4a9a9a text="SFT Model" blur=0.4
+line x1=293 y1=78 x2=357 y2=78 stroke=#0175b8 sw=2.6 arrow=end arrow_size=4.5 arrow_width=1.4
+
+use netline cx=101.5 cy=250.5 col=#a04f56
+text x=156 y=257 size=20.6 weight=bold color=#a85a5e text="GRPO Model" blur=0.4
+line x1=293 y1=249 x2=357 y2=249 stroke=#0175b8 sw=2.6 arrow=end arrow_size=4.5 arrow_width=1.4
+
+# ARM2 colored neural net
+path d="M 68.75 395 L 101.25 383.75 M 68.75 395 L 101.25 406.25 M 68.75 395 L 101.25 450 M 68.75 395 L 68.75 437.5 M 68.75 437.5 L 101.25 406.25 M 68.75 437.5 L 101.25 428.75 M 68.75 437.5 L 101.25 450 M 101.25 383.75 L 101.25 406.25 M 101.25 406.25 L 101.25 428.75 M 101.25 428.75 L 101.25 450 M 101.25 383.75 L 133.75 417.5 M 101.25 406.25 L 133.75 417.5 M 101.25 428.75 L 133.75 417.5 M 101.25 450 L 133.75 417.5" stroke=#111111 sw=2.5 fill=none
+circle cx=101.25 cy=383.75 r=6 fill=#f95c3a stroke=#111111 sw=2.5
+circle cx=68.75 cy=395 r=6 fill=#5ab8e0 stroke=#111111 sw=2.5
+circle cx=101.25 cy=406.25 r=6 fill=#f4c425 stroke=#111111 sw=2.5
+circle cx=133.75 cy=417.5 r=6 fill=#5ab8e0 stroke=#111111 sw=2.5
+circle cx=101.25 cy=428.75 r=6 fill=#f95c3a stroke=#111111 sw=2.5
+circle cx=68.75 cy=437.5 r=6 fill=#5ab8e0 stroke=#111111 sw=2.5
+circle cx=101.25 cy=450 r=6 fill=#f4c425 stroke=#111111 sw=2.5
+text x=145 y=428 size=20.3 weight=bold color=#111111 text="ARM2 (Ours)" blur=0.4
+line x1=293 y1=419.5 x2=357 y2=419.5 stroke=#0175b8 sw=2.6 arrow=end arrow_size=4.5 arrow_width=1.4
+
+# --- yellow format-collapse callouts ----------------------------------------
+rect x=31 y=153 w=242 h=38 rx=2 fill=#d8d8d8 stroke=none
+rect x=28 y=150 w=243 h=40 rx=2 fill=#f4f4f4 stroke=#c8c8c8 sw=1.2
+rect x=31 y=154 w=236 h=32 rx=1 fill=#ebed64 stroke=none
+poly pts="42,163 51,181 33,181" fill=#f5c400 stroke=#e8b000 sw=0.8
+text x=42 y=179.5 size=14 color=#111111 align=middle text="!" blur=0.4
+text x=57 y=176 size=18 font=serif weight=bold color=#a02800 text="Format" blur=0.4
+text x=121 y=176 size=19.3 font=serif weight=bold color=#a02800 text="Collapse" blur=0.4
+line x1=195 y1=170 x2=209 y2=170 stroke=#a02800 sw=2.2
+text x=214 y=176 size=19.3 font=serif weight=bold color=#a02800 text="Direct" blur=0.4
+
+rect x=16 y=311 w=271 h=38 rx=2 fill=#d8d8d8 stroke=none
+rect x=13 y=308 w=275 h=40 rx=2 fill=#f4f4f4 stroke=#c8c8c8 sw=1.2
+rect x=17 y=311 w=269 h=33 rx=1 fill=#ebed64 stroke=none
+poly pts="30,321 39,339 21,339" fill=#f5c400 stroke=#e8b000 sw=0.8
+text x=30 y=337.5 size=14 color=#111111 align=middle text="!" blur=0.4
+text x=42 y=334 size=18 font=serif weight=bold color=#a02800 text="Format" blur=0.4
+text x=106 y=334 size=19.3 font=serif weight=bold color=#a02800 text="Collapse" blur=0.4
+line x1=180 y1=328 x2=194 y2=328 stroke=#a02800 sw=2.2
+text x=199 y=334 size=19.3 font=serif weight=bold color=#a02800 text="Long" blur=0.4
+text x=247 y=334 size=19.3 font=serif weight=bold color=#a02800 text="CoT" blur=0.4
+
+# gray curved arrows from panels to callouts
+path d="M 365 150 Q 325 158 276 170" stroke=#8a8a8a sw=3.5 arrow=end arrow_size=5.5 arrow_width=1.4 fill=none
+path d="M 362 314 Q 330 320 294 331" stroke=#8a8a8a sw=3.5 arrow=end arrow_size=5.5 arrow_width=1.4 fill=none
+
+# --- middle panels -----------------------------------------------------------
+rect x=368.5 y=12.5 w=383 h=147.5 rx=4 fill=#ffffff stroke=#0175b8 sw=2.5
+rect x=368.5 y=175.5 w=383 h=147 rx=4 fill=#ffffff stroke=#0175b8 sw=2.5
+rect x=368.5 y=340.5 w=383 h=147.5 rx=4 fill=#ffffff stroke=#0175b8 sw=2.5
+
+# panel 1 donut
+path d="M 468.5 21 A 66.5 66 0 1 1 406.8 111.7 L 423.5 105.4 A 48.5 49 0 1 0 468.5 38 Z" fill=#05a3fc stroke=none
+path d="M 406.8 111.7 A 66.5 66 0 0 1 403 75.5 L 420.7 78.5 A 48.5 49 0 0 0 423.5 105.4 Z" fill=#5cd935 stroke=none
+path d="M 403 75.5 A 66.5 66 0 0 1 415.4 47.3 L 429.8 57.5 A 48.5 49 0 0 0 420.7 78.5 Z" fill=#929292 stroke=none
+path d="M 415.4 47.3 A 66.5 66 0 0 1 441.5 26.7 L 448.8 42.2 A 48.5 49 0 0 0 429.8 57.5 Z" fill=#f9b805 stroke=none
+path d="M 441.5 26.7 A 66.5 66 0 0 1 468.5 21 L 468.5 38 A 48.5 49 0 0 0 448.8 42.2 Z" fill=#fb2705 stroke=none
+use legrow y=63.5 cy=60 col=#05a3fc label="Direct"
+use legrow y=77.5 cy=73.5 col=#5cd935 label="Short CoT"
+use legrow y=92.5 cy=87.5 col=#929292 label="Code-Text"
+use legrow y=106.5 cy=101.5 col=#f9b805 label="Code-Exec"
+use legrow y=121.5 cy=116.5 col=#fb2705 label="Long CoT"
+
+# panel 2 donut
+path d="M 468.5 183 A 66.5 66 0 0 1 496.6 189.2 L 489 204.6 A 48.5 49 0 0 0 468.5 200 Z" fill=#05a3fc stroke=none
+path d="M 496.6 189.2 A 66.5 66 0 0 1 524.3 213.1 L 509.2 222.3 A 48.5 49 0 0 0 489 204.6 Z" fill=#5cd935 stroke=none
+path d="M 524.3 213.1 A 66.5 66 0 0 1 534.6 242.1 L 516.7 243.9 A 48.5 49 0 0 0 509.2 222.3 Z" fill=#929292 stroke=none
+path d="M 534.6 242.1 A 66.5 66 0 0 1 529.7 274.8 L 513.1 268.1 A 48.5 49 0 0 0 516.7 243.9 Z" fill=#f9b805 stroke=none
+path d="M 529.7 274.8 A 66.5 66 0 1 1 468.5 183 L 468.5 200 A 48.5 49 0 1 0 513.1 268.1 Z" fill=#fb2705 stroke=none
+use legrow y=227 cy=222.5 col=#05a3fc label="Direct"
+use legrow y=240.8 cy=236 col=#5cd935 label="Short CoT"
+use legrow y=254.5 cy=250 col=#929292 label="Code-Text"
+use legrow y=269.5 cy=264 col=#f9b805 label="Code-Exec"
+use legrow y=283.5 cy=279 col=#fb2705 label="Long CoT"
+
+# panel 3 donut
+path d="M 468.5 348 A 66.5 66 0 0 1 531.7 393.6 L 514.6 398.9 A 48.5 49 0 0 0 468.5 365 Z" fill=#05a3fc stroke=none
+path d="M 531.7 393.6 A 66.5 66 0 0 1 507.6 467.4 L 497 453.6 A 48.5 49 0 0 0 514.6 398.9 Z" fill=#5cd935 stroke=none
+path d="M 507.6 467.4 A 66.5 66 0 0 1 429.4 467.4 L 440 453.6 A 48.5 49 0 0 0 497 453.6 Z" fill=#929292 stroke=none
+path d="M 429.4 467.4 A 66.5 66 0 0 1 405.6 392.5 L 422.6 398 A 48.5 49 0 0 0 440 453.6 Z" fill=#f9b805 stroke=none
+path d="M 405.6 392.5 A 66.5 66 0 0 1 468.5 348 L 468.5 365 A 48.5 49 0 0 0 422.6 398 Z" fill=#fb2705 stroke=none
+use legrow y=390 cy=386.7 col=#05a3fc label="Direct"
+use legrow y=404.2 cy=400 col=#5cd935 label="Short CoT"
+use legrow y=418.3 cy=414.2 col=#929292 label="Code-Text"
+use legrow y=433.5 cy=428.3 col=#f9b805 label="Code-Exec"
+use legrow y=447.5 cy=443.3 col=#fb2705 label="Long CoT"
+
+# --- panel 1 chart -----------------------------------------------------------
+line x1=580.5 y1=32 x2=593.5 y2=32 stroke=#05a3fc sw=2.6
+text x=603 y=37 size=14 color=#000000 text="Acc" blur=0.4
+rect x=647 y=24 w=13.5 h=15 rx=0 fill=#93b776 stroke=none
+text x=669 y=37 size=13.8 color=#000000 text="#Token" blur=0.4
+line x1=578 y1=46 x2=737 y2=46 stroke=#d4d6d6 sw=1
+line x1=578 y1=65 x2=737 y2=65 stroke=#d4d6d6 sw=1
+line x1=578 y1=84 x2=737 y2=84 stroke=#d4d6d6 sw=1
+line x1=578 y1=103 x2=737 y2=103 stroke=#d4d6d6 sw=1
+line x1=578 y1=122 x2=737 y2=122 stroke=#d4d6d6 sw=1
+line x1=578 y1=123 x2=737 y2=123 stroke=#666666 sw=1.5
+rect x=592 y=62 w=26 h=60.5 rx=0 fill=#93b776 stroke=none
+rect x=644.5 y=119 w=27 h=3.5 rx=0 fill=#93b776 stroke=none
+rect x=698 y=121 w=26 h=1.5 rx=0 fill=#93b776 stroke=none
+path d="M 606 63.5 L 658 108 L 711 115" stroke=#05a3fc sw=3.5 fill=none linecap=round
+text x=602 y=144 size=12.5 color=#000000 align=middle text="Easy" blur=0.4
+text x=655 y=144 size=13.3 color=#000000 align=middle text="Medium" blur=0.4
+text x=710 y=144 size=12.5 color=#000000 align=middle text="Hard" blur=0.4
+
+# --- panel 2 chart -----------------------------------------------------------
+line x1=580.5 y1=195 x2=593.5 y2=195 stroke=#05a3fc sw=2.6
+text x=603 y=200 size=14 color=#000000 text="Acc" blur=0.4
+rect x=647 y=187 w=13.5 h=15 rx=0 fill=#93b776 stroke=none
+text x=669 y=200 size=13.8 color=#000000 text="#Token" blur=0.4
+line x1=578 y1=208 x2=737 y2=208 stroke=#d4d6d6 sw=1
+line x1=578 y1=227 x2=737 y2=227 stroke=#d4d6d6 sw=1
+line x1=578 y1=246 x2=737 y2=246 stroke=#d4d6d6 sw=1
+line x1=578 y1=265 x2=737 y2=265 stroke=#d4d6d6 sw=1
+line x1=578 y1=284 x2=737 y2=284 stroke=#d4d6d6 sw=1
+line x1=578 y1=285 x2=737 y2=285 stroke=#666666 sw=1.5
+rect x=592 y=224 w=26 h=61 rx=0 fill=#93b776 stroke=none
+rect x=645.5 y=224 w=26.5 h=61 rx=0 fill=#93b776 stroke=none
+rect x=698 y=224 w=26.5 h=61 rx=0 fill=#93b776 stroke=none
+path d="M 607 224.5 L 660.8 240.5 L 710.8 268.5" stroke=#05a3fc sw=3.5 fill=none linecap=round
+text x=604 y=306 size=12.5 color=#000000 align=middle text="Easy" blur=0.4
+text x=657.5 y=306 size=13.3 color=#000000 align=middle text="Medium" blur=0.4
+text x=712.5 y=306 size=12.5 color=#000000 align=middle text="Hard" blur=0.4
+
+# --- panel 3 chart -----------------------------------------------------------
+line x1=580.5 y1=356 x2=593.5 y2=356 stroke=#05a3fc sw=2.6
+text x=603 y=361 size=14 color=#000000 text="Acc" blur=0.4
+rect x=647 y=349 w=13.5 h=15 rx=0 fill=#93b776 stroke=none
+text x=669 y=361 size=13.8 color=#000000 text="#Token" blur=0.4
+line x1=578 y1=368.5 x2=737 y2=368.5 stroke=#d4d6d6 sw=1
+line x1=578 y1=387.5 x2=737 y2=387.5 stroke=#d4d6d6 sw=1
+line x1=578 y1=406.5 x2=737 y2=406.5 stroke=#d4d6d6 sw=1
+line x1=578 y1=425.5 x2=737 y2=425.5 stroke=#d4d6d6 sw=1
+line x1=578 y1=444.5 x2=737 y2=444.5 stroke=#d4d6d6 sw=1
+line x1=578 y1=445.5 x2=737 y2=445.5 stroke=#666666 sw=1.5
+rect x=592 y=430 w=26 h=15 rx=0 fill=#93b776 stroke=none
+rect x=645.5 y=414 w=26.5 h=31 rx=0 fill=#93b776 stroke=none
+rect x=698 y=391 w=26.5 h=54 rx=0 fill=#93b776 stroke=none
+path d="M 606 385 L 658 399 L 710.8 429.5" stroke=#05a3fc sw=3.5 fill=none linecap=round
+text x=605 y=469 size=12.5 color=#000000 align=middle text="Easy" blur=0.4
+text x=658 y=469 size=13.3 color=#000000 align=middle text="Medium" blur=0.4
+text x=713.5 y=469 size=12.5 color=#000000 align=middle text="Hard" blur=0.4
+
+# gray curved arrow from panel 2 to inference panel
+path d="M 752 360 Q 758 312 790 289" stroke=#8a8a8a sw=4 arrow=end arrow_size=6.5 arrow_width=1.4 fill=none
+
+# --- right inference panel ---------------------------------------------------
+rect x=794.5 y=10.5 w=341.5 h=477.5 rx=6 fill=#ffffff stroke=#0173bb sw=2.5
+rect x=796 y=12.5 w=338.5 h=28 rx=4 fill=#e9e9ea stroke=none
+rect x=796 y=34 w=338.5 h=6.5 rx=0 fill=#e9e9ea stroke=none
+line x1=796 y1=42 x2=1135 y2=42 stroke=#8a8a8a sw=1.5
+line x1=796 y1=43.5 x2=1135 y2=43.5 stroke=#d0d0d0 sw=1.5
+text x=965 y=35 size=19.3 font=serif weight=bold color=#111111 align=middle text="Inference" blur=0.4
+
+# section 1: direct answer
+text x=802 y=58.5 size=14.7 weight=bold color=#000000 text="Question:" blur=0.4
+text x=803 y=75.5 size=14.3 color=#5a5a5a text="What's the phone number of HOP INN?" blur=0.4
+rect x=803 y=85 w=132 h=85 rx=6 fill=#d8d8d8 stroke=none
+rect x=803 y=85 w=132 h=14 rx=6 fill=#fafafa stroke=none
+poly pts="803,113 830,96 925,103 935,110 935,152 803,152" fill=#b69787 stroke=none
+poly pts="803,113 830,96 850,98 850,152 803,152" fill=#a08070 stroke=none
+rect x=840 y=86 w=9 h=11 rx=0 fill=#9a7565 stroke=none
+rect x=868 y=86 w=9 h=11 rx=0 fill=#9a7565 stroke=none
+poly pts="803,113 830,96 925,103 935,110 935,114 925,107 830,100 803,117" fill=#8a6a5c stroke=none
+rect x=836 y=106 w=23 h=13 rx=0 fill=#c8d4dc stroke=none
+rect x=872 y=108 w=8 h=11 rx=0 fill=#c8d4dc stroke=none
+rect x=896 y=111 w=8 h=9 rx=0 fill=#c8d4dc stroke=none
+rect x=914 y=112 w=6 h=8 rx=0 fill=#c8d4dc stroke=none
+rect x=926 y=115 w=7 h=6 rx=0 fill=#c8d4dc stroke=none
+rect x=825 y=125 w=9 h=10 rx=0 fill=#c8d4dc stroke=none
+rect x=862 y=127 w=13 h=12 rx=0 fill=#c8d4dc stroke=none
+rect x=882 y=127 w=9 h=10 rx=0 fill=#c8d4dc stroke=none
+rect x=907 y=130 w=13 h=9 rx=0 fill=#c8d4dc stroke=none
+rect x=925 y=131 w=8 h=8 rx=0 fill=#c8d4dc stroke=none
+rect x=835 y=129 w=27 h=10 rx=0 fill=#3a2a22 stroke=none
+rect x=803 y=112 w=12 h=26 rx=0 fill=#7a8a4a stroke=none
+rect x=805 y=143 w=40 h=20 rx=4 fill=#1f1f22 stroke=none
+rect x=838 y=144 w=40 h=20 rx=4 fill=#2a2a2e stroke=none
+rect x=812 y=146 w=14 h=6 rx=0 fill=#5a6a78 stroke=none
+rect x=846 y=147 w=14 h=6 rx=0 fill=#5a6a78 stroke=none
+rect x=879 y=143 w=31 h=10 rx=3 fill=#e8e8e8 stroke=none
+rect x=882 y=151 w=53 h=15 rx=0 fill=#9a8f88 stroke=none
+rect x=803 y=163 w=132 h=7 rx=0 fill=#b8b8b8 stroke=none
+poly pts="927,170 935,170 935,162" fill=#ffffff stroke=none
+poly pts="803,85 809,85 803,91" fill=#ffffff stroke=none
+rect x=824 y=131 w=15 h=9 rx=0 fill=none stroke=#e01e1e sw=2
+line x1=825 y1=132.5 x2=966 y2=106.5 stroke=#e01e1e sw=2.4 arrow=end arrow_size=4.5 arrow_width=1.3
+line x1=825 y1=139 x2=966 y2=124 stroke=#e01e1e sw=2.4 arrow=end arrow_size=4.5 arrow_width=1.3
+rect x=945 y=109 w=50 h=14 rx=0 fill=#6fe0c0 stroke=none
+text x=970 y=119.5 size=7 weight=bold color=#ffffff align=middle text="02380 557723" blur=0.4
+text x=1006 y=106 size=13.7 weight=bold color=#1f78a8 text="<Direct>" blur=0.4
+text x=1006 y=125 size=12.7 color=#1f78a8 text="The number is 02380" blur=0.4
+text x=1006 y=144 size=12.5 color=#1f78a8 text="557723" blur=0.4
+text x=1006 y=165 size=13.3 weight=bold color=#1f78a8 text="</Direct>" blur=0.4
+rect x=1080 y=157 w=52 h=15 rx=0 fill=#ffffff stroke=#999999 sw=1
+text x=1106 y=168.5 size=8.5 weight=bold color=#2e9e6b align=middle text="#Tokens: 10" blur=0.4
+line x1=804 y1=173.5 x2=1130 y2=173.5 stroke=#555555 sw=1.5 dash="4,3"
+
+# section 2: code answer
+text x=802 y=191.5 size=14.7 weight=bold color=#000000 text="Question:" blur=0.4
+text x=803 y=209 size=14.7 color=#5a5a5a text="Find the values of the unknowns x and y." blur=0.4
+rect x=820 y=230 w=120 h=73 rx=0 fill=#f2f2f2 stroke=none
+path d="M 827 297 L 861.5 236 L 893 297 M 827 297 L 934 297" stroke=#555555 sw=1.2 fill=none
+path d="M 855.5 246 A 11 11 0 0 0 867 246" stroke=#555555 sw=1.1 fill=none
+path d="M 833 286 A 12 12 0 0 1 839 297" stroke=#555555 sw=1.1 fill=none
+path d="M 883 297 A 10 10 0 0 1 887.8 288.4" stroke=#555555 sw=1.1 fill=none
+path d="M 907 297 A 14 14 0 0 0 887.5 284" stroke=#555555 sw=1.1 fill=none
+text x=861 y=258 size=14 font=serif weight=bold color=#222222 align=middle text="x°" blur=0.4
+text x=854 y=289 size=14 font=serif weight=bold color=#222222 align=middle text="50°" blur=0.4
+text x=878 y=291 size=14 font=serif weight=bold color=#222222 align=middle text="y°" blur=0.4
+text x=918 y=284 size=14 font=serif weight=bold color=#222222 align=middle text="120°" blur=0.4
+text x=945 y=233 size=13.2 weight=bold color=#1f78a8 text="</Code>" blur=0.4
+text x=945 y=249 size=14 color=#9c2f7e text="def" blur=0.4
+text x=945 y=265 size=14.7 color=#9c2f7e text="solution" blur=0.4
+text x=996 y=265 size=14.7 color=#111111 text="(exterior_ang" blur=0.4
+text x=945 y=282 size=14.8 color=#111111 text="le, known_angle):..." blur=0.4
+text x=944.5 y=297 size=15 color=#9c2f7e text="return" blur=0.4
+text x=990 y=297 size=15 color=#9c2f7e text="x,y" blur=0.4
+text x=945 y=314 size=13.2 weight=bold color=#1f78a8 text="</Code>" blur=0.4
+path d="M 1012 230 L 1082 230" stroke=#8a8a8a sw=4.5 arrow=end arrow_size=5.5 arrow_width=1.5 fill=none
+rect x=1088 y=207 w=36 h=26 rx=10 fill=#4a8ab8 stroke=none
+rect x=1098 y=207 w=20 h=15 rx=7 fill=#4a8ab8 stroke=none
+rect x=1088 y=222 w=16 h=12 rx=6 fill=#4a8ab8 stroke=none
+rect x=1098 y=221 w=22 h=4 rx=2 fill=#ffffff stroke=none
+rect x=1100 y=222 w=34 h=28 rx=10 fill=#f5c518 stroke=none
+rect x=1104 y=236 w=20 h=15 rx=7 fill=#f5c518 stroke=none
+rect x=1118 y=222 w=16 h=12 rx=6 fill=#f5c518 stroke=none
+circle cx=1105 cy=213 r=2.5 fill=#ffffff stroke=none
+circle cx=1117 cy=246 r=2.5 fill=#ffffff stroke=none
+rect x=1073 y=301 w=61 h=16 rx=0 fill=#ffffff stroke=#999999 sw=1
+text x=1105.5 y=312.5 size=8.5 weight=bold color=#2e9e6b align=middle text="#Tokens: 300" blur=0.4
+line x1=804 y1=321 x2=1130 y2=321 stroke=#555555 sw=1.5 dash="4,3"
+
+# section 3: long CoT answer
+text x=802 y=336.5 size=14.7 weight=bold color=#000000 text="Question:" blur=0.4
+text x=803 y=354 size=15.8 color=#5a5a5a text="In the figure, " blur=0.4
+text x=895.2 y=354 size=15.8 color=#5a5a5a text="$" blur=0.4
+text x=904 y=354 size=15.8 color=#5a5a5a text="m∠1 = 50" blur=0.4
+text x=962 y=354 size=15.8 color=#5a5a5a text="$" blur=0.4
+text x=976 y=354 size=15.8 color=#5a5a5a text=" and " blur=0.4
+text x=1003 y=354 size=15.8 color=#5a5a5a text="$" blur=0.4
+text x=1014 y=354 size=15.8 color=#5a5a5a text="m∠3 = 60" blur=0.4
+text x=1074.5 y=354 size=15.8 color=#5a5a5a text="$. Find" blur=0.4
+text x=803 y=374 size=15 color=#5a5a5a text="the measure of " blur=0.4
+text x=912 y=374 size=15 color=#5a5a5a text="$" blur=0.4
+text x=920 y=374 size=15 color=#5a5a5a text="\angle 2" blur=0.4
+text x=968 y=374 size=15 color=#5a5a5a text="$." blur=0.4
+line x1=814 y1=430.5 x2=955 y2=430.5 stroke=#1f7fb0 sw=1.2 arrow=both arrow_size=5 arrow_width=1.1
+line x1=814 y1=438 x2=955 y2=438 stroke=#1f7fb0 sw=1.2 arrow=both arrow_size=5 arrow_width=1.1
+line x1=814 y1=466 x2=876 y2=395 stroke=#1f7fb0 sw=1.2 arrow=both arrow_size=5 arrow_width=1.1
+line x1=828 y1=466 x2=889 y2=395 stroke=#1f7fb0 sw=1.2 arrow=both arrow_size=5 arrow_width=1.1
+line x1=859 y1=395 x2=918 y2=466 stroke=#1f7fb0 sw=1.2 arrow=both arrow_size=5 arrow_width=1.1
+line x1=873 y1=395 x2=932 y2=466 stroke=#1f7fb0 sw=1.2 arrow=both arrow_size=5 arrow_width=1.1
+poly pts="927,428 933,430.5 927,433" fill=#e0246e stroke=none
+poly pts="935,428 941,430.5 935,433" fill=#e0246e stroke=none
+poly pts="942,428 948,430.5 942,433" fill=#e0246e stroke=none
+poly pts="927,435.5 933,438 927,440.5" fill=#e0246e stroke=none
+poly pts="935,435.5 941,438 935,440.5" fill=#e0246e stroke=none
+poly pts="942,435.5 948,438 942,440.5" fill=#e0246e stroke=none
+poly pts="826.5,450 833.4,446.7 828.8,442.8" fill=#e0246e stroke=none
+poly pts="822,455.5 828.9,452.2 824.3,448.3" fill=#e0246e stroke=none
+poly pts="840.5,450 847.4,446.7 842.8,442.8" fill=#e0246e stroke=none
+poly pts="836,455.5 842.9,452.2 838.3,448.3" fill=#e0246e stroke=none
+poly pts="909,455 902.1,451.7 906.7,447.8" fill=#e0246e stroke=none
+poly pts="923,455 916.1,451.7 920.7,447.8" fill=#e0246e stroke=none
+math x=956 y=427 size=12 color=#222222 expr="p"
+math x=956 y=445 size=12 color=#222222 expr="q"
+math x=814 y=462 size=12 color=#222222 expr="j"
+math x=841 y=465 size=12 color=#222222 expr="k"
+math x=905 y=463 size=12 color=#222222 expr="m"
+math x=933 y=464 size=12 color=#222222 expr="n"
+text x=827 y=444 size=9.5 color=#222222 text="1" blur=0.4
+text x=868 y=414 size=9.5 color=#222222 text="2" blur=0.4
+text x=903 y=444 size=9.5 color=#222222 text="3" blur=0.4
+text x=868 y=427 size=9.5 color=#222222 text="4" blur=0.4
+text x=879 y=427 size=9.5 color=#222222 text="5" blur=0.4
+text x=874 y=421 size=9.5 color=#222222 text="6" blur=0.4
+text x=888 y=407 size=9.5 color=#222222 text="7" blur=0.4
+text x=904 y=427 size=9.5 color=#222222 text="8" blur=0.4
+text x=979 y=389 size=12.4 weight=bold color=#1f78a8 text="<Long CoT>" blur=0.4
+text x=980 y=404 size=11.6 color=#1f78a8 text="OK, let's see. First, I need to" blur=0.4
+text x=980 y=420 size=11.8 color=#1f78a8 text="figure out..." blur=0.4
+text x=980 y=433 size=11.6 color=#b0453c text="Wait, I need to revisitthe" blur=0.4
+text x=980 y=449 size=11.5 color=#b0453c text="solution..." blur=0.4
+text x=1034 y=449 size=11.5 color=#1f78a8 text="So, the answer is" blur=0.4
+text x=980 y=465 size=11 color=#1f78a8 text="$" blur=0.4
+text x=986.7 y=465 size=11 color=#1f78a8 text="110" blur=0.4
+text x=1005.5 y=465 size=11 color=#1f78a8 text="$." blur=0.4
+text x=979 y=482 size=11.8 weight=bold color=#1f78a8 text="</Long CoT>" blur=0.4
+rect x=1069 y=470 w=63 h=15 rx=0 fill=#ffffff stroke=#999999 sw=1
+text x=1100.5 y=481.5 size=8.7 weight=bold color=#2e9e6b align=middle text="#Tokens: 3000" blur=0.4
