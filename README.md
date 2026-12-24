@@ -766,9 +766,9 @@ semagram/
 ├── src/
 │   ├── core/
 │   │   ├── engine.js        # 旧 DSL 编译器：自动排版、数学解析、SVG/PPTX 渲染、Lint、API
-│   │   ├── scene.mjs        # Scene 编译器：组件、约束、正交路由、结构化诊断
+│   │   ├── scene.mjs        # Scene 编译器：组件、约束、正交路由（总线主干 + 边标签避障）、结构化诊断
 │   │   ├── mechanism.mjs    # 机制 spec v1 → 机制微图 .sema（tokens/tensor/heatmap/bars/curve/graph/chain/merge/layers/vec/db/formula；6 档字号阶梯 + 色盲安全色板 + 4px 网格 + 重复形状分组）
-│   │   ├── design.mjs       # 结构化设计计划 → Scene（模块尺寸与间距吸附 4px 网格，墨色按填充解析）
+│   │   ├── design.mjs       # 结构化设计计划 → Scene（动态列宽、主/支路权重、panel/cluster 分组，4px 网格，墨色按填充解析）
 │   │   ├── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
 │   │   ├── contrast.mjs     # 颜色数学：WCAG 对比度 / 色盲模拟 / 对比度感知墨色解析（readableOn / readablePair）
 │   │   └── geometry.mjs     # L1 几何报告：重叠 / 交叉 / 标签 / 对比度 / 配色 / 色盲的纯函数实现
@@ -776,7 +776,7 @@ semagram/
 ├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / geometry / contrast / font-metrics
 ├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基线、编辑稳定性、留出集、画廊构建）
 ├── examples/                # .sema + .scene.json + 机制 spec（*.spec.json）示例源文件
-├── tests/                   # 11 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层
+├── tests/                   # 15 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层 / 几何 / 对比度 / 版式 / 路由
 ├── docs/
 │   ├── assets/
 │   │   ├── benchmark/       # 复刻图：全尺寸 SVG + README 用 WebP + index.json
@@ -829,7 +829,7 @@ semagram/
 | [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 18/18 已取回并锁哈希**；15 例有候选并编译评测，**9 例过像素门禁**（A01、A03、F01、P01、P03、C02、T02、S01、S03），6 例未过（F03、P02、C01、T01、T03、S02），3 例缺候选（A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX）；人工复核 0/18 |
 | [`docs/validation/benchmark_ab/palette_pass.json`](docs/validation/benchmark_ab/palette_pass.json) | 19 例配对（配准 + 密度修正后） | 像素门禁 14/19，`meanAbs 12.47 → 11.89` |
 | [`docs/validation/benchmark_ab/candidate_sourcing.json`](docs/validation/benchmark_ab/candidate_sourcing.json) | 候选来源改为导入器后 | 19 例 `meanAbs 7.22`、**18/19** 过门禁，唯一未过 `HD08 14.45`（`main` 的 #8 已把该候选修到 13.84、19/19、均值 7.18，但这两份 A/B 报告尚未重跑） |
-| [`docs/validation/geometry/report.json`](docs/validation/geometry/report.json) | L1 几何报告（全部示例） | 47 例中 46 例可编译（`math.scene.json` 需先 `prepare_math.py`）；**46 例全部过硬检查**，其中 **9 例同时过全部建议项**（含全部生成图）；重叠 0、标签碰撞 0、交叉 0；对比度违规 0 处 |
+| [`docs/validation/geometry/report.json`](docs/validation/geometry/report.json) | L1 几何报告（全部示例） | 48 例中 47 例可编译（`math.scene.json` 需先 `prepare_math.py`）；**47 例全部过硬检查**，其中 **10 例同时过全部建议项**（含全部生成图）；重叠 0、标签碰撞 0、交叉 0；对比度违规 0 处 |
 
 #### 指标口径（三处数字为什么不一样）
 
@@ -890,7 +890,7 @@ semagram/
 | **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；两个单文件工作台已改为构建产物（`.gitignore` 忽略 + CI 上传 `workbench` artifact）。剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地 | 除依赖原图/Office 的脚本外都有 CI run；工作区少 11.4 MiB，GitHub 语言占比回归真实 | 已完成：三个 job，`ci.yml` 头部注明留在本地的脚本与原因；`semagram.html` / `semagram_scene.html` 不再入库（`.git` pack 仍含历史 blob，132.8 MiB，未重写历史） |
 | **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 45 例评测 / 34 例过像素门禁（HD 30/24）；`public_benchmark` 的 18 例参考图已落盘并锁哈希（`references_locked: 18`），用导入器补齐 6 例候选（F03、P03、C02、T02、S02、S03）后 15 例评测 / 9 例过门禁；仍缺：A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX，`human_reviewed 0/18` |
 | **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
-| **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | `design.mjs` 5 类 role（input / method / output / loss / data）+ 固定 `bw=176, gx=26, gy=14`，上限 80 模块 / 160 流；`scene.mjs` 有 Dijkstra 正交路由与端口，但无标签避障、无总线合并；**尚无任何 L1 几何报告** |
+| **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | **已完成**：`design.mjs` 列宽按层内最长标签在 140–200px 间取值（受画布预算约束，4px 网格），高度随换行变化；最长输入→输出链为主路（描边 2 / 分支 1.25，模块描边 1.5 / 1），`weight` 可显式覆盖；`panel` / `cluster` 生成背景容器（两层嵌套，成员必须连续，标题放不下或容器重叠直接报错）；同层对 ≥3 条前向流自动走总线。`scene.mjs` 新增 `route:"bus"` + `bus` 共享主干（被挡或朝向不一致时退回独立正交路由）与边标签避障（默认最长段中点，压到文字/标签/实心形状时沿路径滑到空位，`labelPosition` 可固定比例）。L1 报告见 `bin/geometry.mjs`。实测 80 模块 0 行文字溢出、70 条总线边 0 交叉；`tests/routing_tests.mjs` 覆盖 |
 | **P1-3** | PPTX 导出兼容 | L2 | 旋转线性渐变做近似或在受控条件下光栅回退；`clip-path` 提供几何裁剪 | `test:drawingml` 覆盖渐变与裁剪；硬抛 `ValueError` 的用例减半 | `export_pptx.py`（332 行）L286 直接拒绝 `clip-path` / `mask` / `filter`，L53–54 只接受全跨度轴对齐线性渐变，L25 拒绝图案填充 |
 | **P2-1** | 无原图生成的审校闭环 | L3 | 固定 prompt 的 VLM 四维 rubric（叙事动线 / 主次层次 / 信息密度 / 出版规范感）+ 先在公开基准抽 5–10 例做双盲成对比较（对顶刊标杆），记录首版 Elo | 人工评审 ≥10/18；有可复跑的 Pairwise Win Rate / Elo 基线 | `release/report.json` 阻塞项含「Independent paper/Idea-only design quality and semantic fidelity not qualified」；`human_reviewed 0/18` |
 
@@ -900,9 +900,10 @@ semagram/
   - **硬检查**（决定 `pass`）：节点重叠（同尺寸错位的卡片堆、半透明叠加、圆-圆维恩、包含关系、无文字徽章都按分层放行）、边标签与文字/其他标签碰撞、WCAG 对比度（正文 4.5、大字 3.0，大字按 24px / 18.66px 粗体；透明画布跳过）。
   - **建议项**（只报告不判死）：连线交叉数、留白率、4px 网格对齐偏差与共享边比例（只量形状边，文字框由字体度量决定不计入）、字号层级单调性（≤6 档且相邻 ≥1.1×）、主色数（按**色系**计，≤8 个有彩色；同一色相的深浅/淡色算一个色系，低彩度的石板灰与纸色底不算有彩色）、色盲安全（每个色系取最饱和的非纸色代表，Machado 2009 模拟下 ΔE76 < 10 视为塌缩；同色相深浅不算冲突）。
   - 用法：`npm run geometry -- <src> [--check]`；`npm run geometry:all` 写 `docs/validation/geometry/report.json`；`verify.mjs --geometry` 把它作为门禁步骤，`verify.mjs` 默认只报告。
-  - 当前实测（46 个可编译示例）：**46 例全部通过**，对比度违规 0 处；重叠、标签碰撞、交叉数全为 0；**9 例同时过全部建议项**，三张生成图（`dual_memory_agent`、`wkm_mechanism`、`relation_induction`）全部在列。建议项未过的 37 例都是手写示例（字号档位多、坐标未落 4px 网格、蓝/紫在红绿色盲下塌缩），属于历史图，未逐图返工。
+  - 当前实测（47 个可编译示例）：**47 例全部通过**，对比度违规 0 处；重叠、标签碰撞、交叉数全为 0；**10 例同时过全部建议项**，四张生成图（`dual_memory_agent`、`wkm_mechanism`、`relation_induction`、`panel_grouping`）全部在列。建议项未过的 37 例都是手写示例（字号档位多、坐标未落 4px 网格、蓝/紫在红绿色盲下塌缩），属于历史图，未逐图返工。
   - 对比度修复走通用能力而非逐图调色：`src/core/contrast.mjs` 提供 `readableOn` / `readablePair`（沿黑/白方向取 Lab ΔE 最小的达标色，保留色相），`mechanism.mjs`、`design.mjs`、`scripts/gen_architecture.py`（经 `bin/contrast.mjs --json`）在生成时按文字实际落点的填充解析墨色；`engine.js` 的 lint 按绘制顺序取文字背后最上层实心形状，对未达标的文字给出 `对比度不足` 告警。
   - 版式纪律同样落在生成器里：`mechanism.mjs` 用一套 6 档字号阶梯（16 / 11 / 9.5 / 8.2 / 7 / 6，相邻 ≥1.1×）、8 个在红绿色盲下两两可分的色相（蓝 `#2563eb`、琥珀 `#f59e0b`、绿 `#16a34a`、紫 `#6b21a8`、红 `#dc2626`、橙 `#ea580c`、青 `#0891b2`、石板灰 `#475569`）、4px 网格吸附，并给 ≥4 个同形同色的矩形打 `pptx_group`；`design.mjs` 的模块尺寸与间距同样吸附 4px 网格。
+  - 构图与路由同样做成引擎能力：`design.mjs` 的列宽按层内最长标签在 140–200px 间取值（受画布预算约束、4px 网格），最长输入→输出链自动成为主路（流描边 2 / 分支 1.25，模块描边 1.5 / 1，`weight` 可覆盖），`panel` / `cluster` 生成两层嵌套的背景容器（成员不连续、标题放不下、容器重叠都直接报错），同层对 ≥3 条前向流自动走总线；`scene.mjs` 的 `route:"bus"` 让同组连线共用一条主干（被障碍挡住或端口朝向不一致时退回独立正交路由），边标签默认落在最长段中点、压到文字/标签/实心形状时沿自身路径滑到空位且不落在共享主干上，`labelPosition` 可按比例固定。实测 80 模块 0 行文字溢出、70 条总线边 0 交叉，`tests/routing_tests.mjs` 覆盖。
 - **L2 · 生成后审校**（矢量一致性，辅助预警）：描边粗细层级、圆角半径、箭头样式与尺寸是否收敛到同一套 token；间距与留白的韵律是否均衡。NIMA / LAION Aesthetic / Q-Align 一类无参考美学模型偏向自然图像光影，对科学矢量图的严谨度区分度有限，只作异常预警，不作裁决。
 - **L3 · 发布回归**（出版级高级感，里程碑用）：固定 prompt 与版本的 VLM-as-a-Judge 四维 rubric，加小样本双盲成对比较，用 **Pairwise Win Rate / Elo** 作为长期北极星，而不是单次绝对分。
 
