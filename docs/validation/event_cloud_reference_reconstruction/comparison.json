@@ -1,0 +1,17 @@
+{
+  "reference": "reference.png",
+  "candidate": "event_cloud_reference_reconstruction.svg",
+  "reference_size": [
+    1501,
+    802
+  ],
+  "candidate_native_size": [
+    1501,
+    802
+  ],
+  "fit": "native size, no registration",
+  "mae": 0.03045,
+  "ssim": 0.907222,
+  "foreground_iou_threshold_0.92": 0.819911,
+  "limitations": "Pixel comparison only, dependent on font/rendering and framing. Not a semantic or editability metric."
+}
