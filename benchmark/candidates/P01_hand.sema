@@ -18,17 +18,20 @@ def rdot cx cy
   path d="M ${cx-5.1} ${cy} A 5.1 6.5 0 1 0 ${cx+5.1} ${cy} A 5.1 6.5 0 1 0 ${cx-5.1} ${cy} Z" fill=#ff1401 stroke=#e02010 sw=0.8
 
 def gcirc cx cy
-  circle cx=${cx} cy=${cy} r=11.5 fill=#afd6a0 stroke=#9bbf8a sw=1
+  circle cx=${cx} cy=${cy} r=11.5 fill=#a8d197 stroke=#9bbf8a sw=1
 
 def rcirc cx cy r
   circle cx=${cx} cy=${cy} r=${r} fill=#ff1401 stroke=#e02010 sw=1
 
 def bcircd cx cy r
   circle cx=${cx} cy=${cy} r=${r} fill=#2e5596 stroke=#1f3f73 sw=0.8
+def zcres cx cy
+  circle cx=${cx+3} cy=${cy+5} r=9.5 fill=#475ba0 stroke=#3a4a86 sw=0.8
+  circle cx=${cx} cy=${cy} r=9 fill=#fa0200 stroke=#d00000 sw=0.8
 
 def ztdot cx cy
-  circle cx=${cx+1.5} cy=${cy+2} r=9.5 fill=#284c96 stroke=#1f3f73 sw=0.8
-  path d="M ${cx+7.42} ${cy-7.42} A 10.5 10.5 0 0 0 ${cx-7.42} ${cy+7.42} Z" fill=#fa0303 stroke=#d00000 sw=0.8
+  circle cx=${cx} cy=${cy} r=10.5 fill=#2e5193 stroke=#1f3f73 sw=0.8
+  path d="M ${cx+6.92} ${cy-7.9} A 10.5 10.5 0 1 0 ${cx-5.64} ${cy+8.86} Z" fill=#fa0505 stroke=#d00000 sw=0.8
 
 def bcirc cx cy r
   circle cx=${cx} cy=${cy} r=${r} fill=#4671c0 stroke=#4a6fb5 sw=0.8
@@ -227,7 +230,7 @@ rect x=199 y=411 w=472 h=149 rx=20 fill=#ffffff stroke=#555555 sw=1.4 dash="4.2,
 
 # row labels
 text x=220.00 y=432.00 size=14.5 text="Token"
-text x=201.50 y=449.00 size=14.2 text="Embedding"
+text x=205.5 y=449.00 size=14.2 text="Embedding"
 text x=210.50 y=479.00 size=14.6 text="Position"
 text x=203.50 y=495.00 size=13.5 text="Embedding"
 text x=207.00 y=522.00 size=16.5 text="Segment"
@@ -240,7 +243,7 @@ use ebox id=te3 x=365.5 y=417.5 w=41 h=20 fill=#c1d8b2 stroke=#555555 lbl="E_{C0
 use ebox id=te4 x=439.5 y=416.5 w=44 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{[SEP]}" by=431 cx=461
 use ebox id=te5 x=492.5 y=418.5 w=45 h=20 fill=#c1d8b2 stroke=#555555 lbl="E_{[MASK]}" by=431 cx=515
 use ebox id=te6 x=548.00 y=417.50 w=41 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{5056}" by=432.50 cx=569.00
-use ebox id=te7 x=606.50 y=417.00 w=44 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{[PAD]}" by=431.50 cx=633.00
+use ebox id=te7 x=612.50 y=417.00 w=42 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{[PAD]}" by=431.50 cx=633.50
 text x=423.50 y=432.50 size=24 align=middle text="..."
 text x=604 y=432 size=24 align=middle text="..."
 
@@ -283,8 +286,8 @@ text x=965 y=79 size=14.29 align=middle text="packet"
 text x=965 y=97 size=14.84 align=middle text="sequences"
 
 # packet sequence panels
-rect x=737.5 y=42.5 w=93 h=89 rx=14 fill=#e3f0df stroke=#8fbf7f sw=1.0
-rect x=841.5 y=44.5 w=91 h=87 rx=14 fill=#fa9e96 stroke=#d64545 sw=1.0
+rect x=737.5 y=42.5 w=93 h=89 rx=14 fill=#eaf5e5 stroke=#8fbf7f sw=1.0
+rect x=841.5 y=44.5 w=91 h=87 rx=14 fill=#fea098 stroke=#d64545 sw=1.0
 
 # green dot grid (4x5)
 use gdot id=g11 cx=752.50 cy=57.00
@@ -365,7 +368,7 @@ use rcirc id=z0r5 cx=949.5 cy=219 r=11
 math x=982.00 y=226.00 size=22 align=middle expr="z_0"
 
 math x=751 y=257 size=27 align=middle expr="S^{ben}"
-math x=890.00 y=259.00 size=26.5 align=middle expr="S^{mal}"
+math x=890.00 y=260 size=26.5 align=middle expr="S^{mal}"
 text x=762.00 y=274.00 size=14.4 align=middle text="Normal (benign)"
 text x=762.00 y=290.00 size=14.4 align=middle text="Packet Seq."
 text x=885.50 y=273.00 size=14.26 align=middle text="Malicious"
@@ -385,16 +388,11 @@ use gcirc id=zm1g2 cx=745.5 cy=312
 use gcirc id=zm1g3 cx=772 cy=312
 use gcirc id=zm1g4 cx=798.50 cy=311.00
 use gcirc id=zm1g5 cx=824.50 cy=311.00
-use rcirc id=zm1r1 cx=850.50 cy=310.00 r=10
-use rcirc id=zm1r2 cx=875.00 cy=310.00 r=10
-use rcirc id=zm1r3 cx=900.00 cy=310.00 r=10
-use rcirc id=zm1r4 cx=925.50 cy=310.50 r=10
-use rcirc id=zm1r5 cx=950.50 cy=310.50 r=10
-use bcircd id=zm1b1 cx=853.50 cy=314.00 r=6.5
-use bcircd id=zm1b2 cx=877.50 cy=315.00 r=6.5
-use bcircd id=zm1b3 cx=903 cy=313.5 r=6.5
-use bcircd id=zm1b4 cx=928.50 cy=315.00 r=6.5
-use bcircd id=zm1b5 cx=953.50 cy=315.00 r=6.5
+use zcres id=zm1c1 cx=850.5 cy=310.0
+use zcres id=zm1c2 cx=875.0 cy=310.0
+use zcres id=zm1c3 cx=900.0 cy=310.0
+use zcres id=zm1c4 cx=925.5 cy=310.5
+use zcres id=zm1c5 cx=950.5 cy=310.5
 math x=988 y=318 size=23 align=middle expr="z_{t-1}"
 
 math x=760.50 y=358.00 size=24.5 align=middle expr="q (z_t|z_{t-1})"
