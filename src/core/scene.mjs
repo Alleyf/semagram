@@ -98,6 +98,24 @@ function pathData(d){
  while(i<ts.length){if(/^[A-Za-z]$/.test(ts[i])){cmd=ts[i++].toUpperCase();if(cmd==='Z'){cmd=null;continue;}}if(!cmd)throw Error('Missing SVG path command');const k=arity[cmd];if(i+k>ts.length||ts.slice(i,i+k).some(t=>!Number.isFinite(Number(t))||Math.abs(Number(t))>1e8))throw Error('Invalid SVG path parameters');if(cmd==='A'&&(!['0','1'].includes(ts[i+3])||!['0','1'].includes(ts[i+4])||Number(ts[i])<0||Number(ts[i+1])<0))throw Error('Invalid SVG arc');i+=k;if(cmd==='M')cmd='L';}
  return d;
 }
+// Ink bounds of an absolute M/L/Q/C/Z outline path, sampled along curves. Used to centre and fit
+// formula glyphs inside operator badges without trusting font metrics.
+function outlineBounds(d){
+ const ts=d.match(/[MLQCZ]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g)||[];
+ let i=0,cmd=null,x=0,y=0,sx=0,sy=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ const add=(px,py)=>{if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py;};
+ while(i<ts.length){
+  if(/^[A-Za-z]$/.test(ts[i])){cmd=ts[i++];if(cmd==='Z'){x=sx;y=sy;continue;}}
+  const n=Number(ts[i]);
+  if(cmd==='M'){x=n;y=Number(ts[i+1]);sx=x;sy=y;add(x,y);i+=2;cmd='L';}
+  else if(cmd==='L'){x=n;y=Number(ts[i+1]);add(x,y);i+=2;}
+  else if(cmd==='Q'){const c1x=n,c1y=Number(ts[i+1]),ex=Number(ts[i+2]),ey=Number(ts[i+3]);for(let t=1;t<=8;t++){const u=t/8,v=1-u;add(v*v*x+2*v*u*c1x+u*u*ex,v*v*y+2*v*u*c1y+u*u*ey);}x=ex;y=ey;i+=4;}
+  else if(cmd==='C'){const c1x=n,c1y=Number(ts[i+1]),c2x=Number(ts[i+2]),c2y=Number(ts[i+3]),ex=Number(ts[i+4]),ey=Number(ts[i+5]);for(let t=1;t<=8;t++){const u=t/8,v=1-u;add(v*v*v*x+3*v*v*u*c1x+3*v*u*u*c2x+u*u*u*ex,v*v*v*y+3*v*v*u*c1y+3*v*u*u*c2y+u*u*u*ey);}x=ex;y=ey;i+=6;}
+  else throw Error('Unsupported outline path command');
+ }
+ if(!(maxX>=minX))throw Error('Empty outline path');
+ return {x:minX,y:minY,w:maxX-minX,h:maxY-minY};
+}
 // Declarative sibling constraints. All anchors are local to the current container;
 // relative placement is independent of document order. No eval or string substitution.
 function resolvePositions(children){
@@ -129,7 +147,7 @@ function instantiate(component,params={}){
   if(Array.isArray(v))return v.map(x=>walk(x,depth+1));return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,depth+1)]));}return v;};
  return walk(component.children||[]);
 }
-const types=new Set(['group','rect','ellipse','line','path','polygon','polyline','text','instance','image','math']);
+const types=new Set(['group','rect','ellipse','line','arrow','path','polygon','polyline','text','instance','image','math','op']);
 const idOK=id=>typeof id==='string'&&id.length<=160&&/^[A-Za-z_][\w.-]*$/.test(id);
 const pt=(x,y)=>({x,y});
 const inside=(p,b)=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
@@ -173,7 +191,7 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
   if(w>1e6||h>1e6)throw Error('Node dimension limit exceeded');
   const transform=affine(n.transform),matrix=multiply(parentMatrix,multiply([1,0,0,1,x,y],transform));if(matrix.some(v=>!Number.isFinite(v)||Math.abs(v)>1e9))throw Error('World transform limit exceeded');
   const b={...worldBox(matrix,0,0,w,h),matrix,localW:w,localH:h,obstacle:n.obstacle===true,ports:n.ports||{}};if(id)nodes.set(id,b);
-  if(n.width!==undefined&&n.height!==undefined&&['rect','ellipse','image','polygon'].includes(n.type))indexBox([b.x,b.y,b.x+b.w,b.y+b.h],'solid');
+  if(n.width!==undefined&&n.height!==undefined&&['rect','ellipse','image','polygon','op'].includes(n.type))indexBox([b.x,b.y,b.x+b.w,b.y+b.h],'solid');
   if(n.width!==undefined&&n.height!==undefined&&(b.x<0||b.y<0||b.x+b.w>W||b.y+b.h>H))report('warning','BOUNDS',id,'Declared bounds exceed canvas');
   const cap=style.lineCap??'round',join=style.lineJoin??'round';if(!['round','butt','square'].includes(cap)||!['round','miter','bevel'].includes(join))throw Error('Invalid stroke cap/join');
   const s=` fill="${esc(paint(style.fill??'none'))}" stroke="${esc(paint(style.stroke??'none'))}" stroke-width="${bounded(style.strokeWidth,1,0,1000)}" opacity="${bounded(style.opacity,1,0,1)}" fill-opacity="${bounded(style.fillOpacity,1,0,1)}" stroke-opacity="${bounded(style.strokeOpacity,1,0,1)}" stroke-linejoin="${join}" stroke-linecap="${cap}" stroke-miterlimit="${bounded(style.miterLimit,4,1,1000)}" stroke-dashoffset="${finite(style.dashOffset)}"${style.dash?` stroke-dasharray="${esc(style.dash.map(v=>positive(v)).join(' '))}"`:''}`;
@@ -209,7 +227,9 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
    for(const c of placed)body+=render(c,matrix,id?id+'.':prefix,[...stack,name??'group'],childStyle,parentAlpha*bounded(style.opacity,1,0,1));
   }else if(n.type==='rect')body=`<rect width="${w}" height="${h}" rx="${bounded(n.radius,0,0,20000)}"${s}/>`;
   else if(n.type==='ellipse')body=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2}" ry="${h/2}"${s}/>`;
+  else if(n.type==='op'){const sw=bounded(style.strokeWidth,1,0,1000),sym=String(n.sym??n.symbol??'plus').trim();const rx=w/2,ry=h/2,cx=rx,cy=ry,inner=Math.max(0,Math.min(rx,ry)-sw/2);const col=paint(style.color??style.stroke??'#052434'),symSw=positive(style.symbolWidth,sw||1);const kind=/^(plus|\+|⊕)$/.test(sym)?'plus':/^(mul|times|cross|×|⊗)$/.test(sym)?'mul':/^(dot|cdot|·|⊙)$/.test(sym)?'dot':null;let mark='';if(kind==='plus'){const a=inner;mark=`<path d="M${fmt(cx-a)} ${fmt(cy)}H${fmt(cx+a)}M${fmt(cx)} ${fmt(cy-a)}V${fmt(cy+a)}" fill="none" stroke="${esc(col)}" stroke-width="${symSw}" stroke-linecap="butt"/>`;}else if(kind==='mul'){const a=inner/Math.SQRT2;mark=`<path d="M${fmt(cx-a)} ${fmt(cy-a)}L${fmt(cx+a)} ${fmt(cy+a)}M${fmt(cx+a)} ${fmt(cy-a)}L${fmt(cx-a)} ${fmt(cy+a)}" fill="none" stroke="${esc(col)}" stroke-width="${symSw}" stroke-linecap="butt"/>`;}else if(kind==='dot'){mark=`<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(inner*0.42)}" fill="${esc(col)}"/>`;}else{const scale=bounded(style.symbolScale,0.55,0.05,1),target=2*inner*scale;if(sym.startsWith('\\')){const o=n.outline;if(!o||o.expression!==sym)throw Error('Missing or stale operator symbol outline: run scripts/prepare_math.py');const b=outlineBounds(pathData(o.d)),k=target/Math.max(b.w,b.h,1e-6);mark=`<path d="${esc(o.d)}" fill="${esc(col)}" transform="translate(${fmt(cx-k*(b.x+b.w/2))} ${fmt(cy-k*(b.y+b.h/2))}) scale(${fmt(k)})"/>`;}else{const tall=/[A-Z0-9()[\]{}+\-=×÷±ΣΔΩΦΠΛΘΞΨ√∫]/.test(sym),glyphH=tall?0.72:0.48;let fs=positive(style.fontSize,target/glyphH);if(sym.length>1){const tw=textWidth(sym,fs);if(tw>target)fs*=target/tw;}const inkH=fs*glyphH;mark=`<text x="${fmt(cx)}" y="${fmt(cy+inkH/2)}" text-anchor="middle" font-family="${esc(fontStack(style.fontFamily))}" font-size="${fmt(fs)}" font-weight="${esc(style.fontWeight||'normal')}" fill="${esc(col)}">${esc(sym)}</text>`;}}body=`<ellipse cx="${fmt(cx)}" cy="${fmt(cy)}" rx="${fmt(rx)}" ry="${fmt(ry)}"${s}/>${mark}`;}
   else if(n.type==='line')body=`<line x1="0" y1="0" x2="${finite(n.x2)}" y2="${finite(n.y2)}"${s}/>`;
+  else if(n.type==='arrow'){const x2=finite(n.x2),y2=finite(n.y2),len=Math.hypot(x2,y2),hw=positive(style.headWidth,15),hl=Math.min(len,positive(style.headLength,14));const ux=len?x2/len:1,uy=len?y2/len:0,bx=x2-ux*hl,by=y2-uy*hl,px=-uy*hw/2,py=ux*hw/2;const headFill=paint(style.fill??style.stroke??'#000000');body=`<line x1="0" y1="0" x2="${fmt(bx+ux*0.5)}" y2="${fmt(by+uy*0.5)}"${s}/><polygon points="${fmt(x2)},${fmt(y2)} ${fmt(bx+px)},${fmt(by+py)} ${fmt(bx-px)},${fmt(by-py)}" fill="${esc(headFill)}" stroke="none"/>`;}
   else if(n.type==='path'){let d;if(Array.isArray(n.d)){if(!n.d.length||n.d.length>8||n.d.some(p=>typeof p!=='string'||!p.startsWith('M')))throw Error('Invalid compound path');d=n.d.map(p=>pathData(p)).join(' ');}else d=pathData(n.d);body=`<path d="${esc(d)}"${s} fill-rule="${n.fillRule==='evenodd'?'evenodd':'nonzero'}"/>`;}
   else if(n.type==='polygon'||n.type==='polyline'){if(!Array.isArray(n.points)||n.points.length<(n.type==='polygon'?3:2)||n.points.length>LIMITS.points||n.points.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid points');body=`<${n.type} points="${n.points.map(p=>`${finite(p[0])},${finite(p[1])}`).join(' ')}"${s}/>`;}
   else if(n.type==='text'){const size=positive(style.fontSize,14),align=style.align||'start',leading=positive(style.lineHeight,size*1.25);if(!['start','middle','end'].includes(align))throw Error('Invalid text alignment');const value=String(n.text??''),lines=value.split('\n');let tspans;if(n.runs!==undefined){
