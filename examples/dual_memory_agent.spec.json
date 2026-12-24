@@ -434,11 +434,11 @@
       "label": "failure / rejected rollout"
     },
     {
-      "color": "#7c3aed",
+      "color": "#6b21a8",
       "label": "state memory / reflection"
     },
     {
-      "color": "#d97706",
+      "color": "#f59e0b",
       "label": "global task prior"
     }
   ],
