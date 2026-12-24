@@ -92,12 +92,22 @@ export function sceneBudget(nodes){
 }
 export function validateSceneInput(scene,budget=null){
  const valuesLimit=budget?.values??LIMITS.values, inputLimit=budget?.inputChars??LIMITS.inputChars, stringLimit=budget?.stringChars??LIMITS.stringChars;
- const work=[[scene,0]], active=new WeakSet();let values=0,chars=0;
- while(work.length){const [v,d]=work.pop();if(++values>valuesLimit||d>LIMITS.depth)throw Error('Scene input complexity limit exceeded');
-  if(typeof v==='string'){chars+=v.length;if(v.length>stringLimit||chars>inputLimit)throw Error('Scene input size limit exceeded');}
-  else if(v&&typeof v==='object'){if(active.has(v))throw Error('Scene input must be an acyclic JSON tree');active.add(v);if(!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('Scene input must be plain JSON');for(const [k,x] of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Reserved input key: '+k);chars+=k.length;work.push([x,d+1]);}}
-  else if(v!==null&&!['number','boolean','undefined'].includes(typeof v))throw Error('Scene input must be JSON');else if(typeof v==='number'&&!Number.isFinite(v))throw Error('Non-finite input');
- }
+ let values=0,chars=0;const seen=new WeakSet();
+ // Recursive walk: no per-node pair allocation and no Object.entries arrays, which is what made
+ // validation the largest cost of compiling a path-heavy scene.
+ const walk=(v,d)=>{
+  if(++values>valuesLimit||d>LIMITS.depth)throw Error('Scene input complexity limit exceeded');
+  const t=typeof v;
+  if(t==='string'){chars+=v.length;if(v.length>stringLimit||chars>inputLimit)throw Error('Scene input size limit exceeded');return;}
+  if(v===null||t==='boolean'||t==='undefined')return;
+  if(t==='number'){if(!Number.isFinite(v))throw Error('Non-finite input');return;}
+  if(t!=='object')throw Error('Scene input must be JSON');
+  if(seen.has(v))throw Error('Scene input must be an acyclic JSON tree');seen.add(v);
+  if(Array.isArray(v)){for(let i=0;i<v.length;i++){chars+=i<10?1:i<100?2:i<1000?3:i<10000?4:String(i).length;walk(v[i],d+1);}return;}
+  const proto=Object.getPrototypeOf(v);if(proto!==Object.prototype&&proto!==null)throw Error('Scene input must be plain JSON');
+  for(const k in v){if(k==='__proto__'||k==='constructor'||k==='prototype')throw Error('Reserved input key: '+k);chars+=k.length;walk(v[k],d+1);}
+ };
+ walk(scene,0);
  if(chars>inputLimit)throw Error('Scene input size limit exceeded');
 }
 const identity=[1,0,0,1,0,0];
@@ -105,12 +115,42 @@ const multiply=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[
 const applyMatrix=(m,x,y)=>pt(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]);
 function affine(v){if(v===undefined)return identity;if(!Array.isArray(v)||v.length!==6)throw Error('Transform must be a six-number affine matrix');const m=v.map(x=>bounded(x,0,-1e6,1e6));if(Math.abs(m[0]*m[3]-m[1]*m[2])<1e-10)throw Error('Singular transform');return m;}
 function worldBox(m,x,y,w,h){const p=[applyMatrix(m,x,y),applyMatrix(m,x+w,y),applyMatrix(m,x,y+h),applyMatrix(m,x+w,y+h)];const xs=p.map(q=>q.x),ys=p.map(q=>q.y);return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};}
+const PATH_CMD=new Set('AaCcHhLlMmQqSsTtVvZz');
+const PATH_ARITY={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};
+const isPathLetter=c=>(c>=65&&c<=90)||(c>=97&&c<=122);
 function pathData(d){
  if(typeof d!=='string'||d.length>LIMITS.pathChars)throw Error('Invalid SVG path length');
- const ts=d.match(/[AaCcHhLlMmQqSsTtVvZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g)||[];
- if(/,\s*,|^\s*,|,\s*$|[AaCcHhLlMmQqSsTtVvZz]\s*,|,\s*[AaCcHhLlMmQqSsTtVvZz]/.test(d)||!ts.length||! /^[Mm]$/.test(ts[0])||d.replace(/[AaCcHhLlMmQqSsTtVvZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[\s,]/g,''))throw Error('Invalid SVG path');
- const arity={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};let i=0,cmd;
- while(i<ts.length){if(/^[A-Za-z]$/.test(ts[i])){cmd=ts[i++].toUpperCase();if(cmd==='Z'){cmd=null;continue;}}if(!cmd)throw Error('Missing SVG path command');const k=arity[cmd];if(i+k>ts.length||ts.slice(i,i+k).some(t=>!Number.isFinite(Number(t))||Math.abs(Number(t))>1e8))throw Error('Invalid SVG path parameters');if(cmd==='A'&&(!['0','1'].includes(ts[i+3])||!['0','1'].includes(ts[i+4])||Number(ts[i])<0||Number(ts[i+1])<0))throw Error('Invalid SVG arc');i+=k;if(cmd==='M')cmd='L';}
+ // One pass, no token array: numbers are validated as they are scanned against the arity of the
+ // command in effect, which is what a replication scene spends most of its compile time on.
+ const n=d.length;let i=0,cmd=null,need=0,arg=0,started=false,pending=false;
+ while(i<n){
+  const c=d.charCodeAt(i);
+  if(c===32||c===9||c===10||c===13||c===12||c===44){
+   if(c===44){const pv=d.charCodeAt(i-1),nx=d.charCodeAt(i+1);if(!started||i===0||i===n-1||pv===44||nx===44||isPathLetter(pv)||isPathLetter(nx))throw Error('Invalid SVG path');}
+   i++;continue;
+  }
+  if(isPathLetter(c)){
+   if(!PATH_CMD.has(d[i])||arg)throw Error('Invalid SVG path');
+   const u=d[i].toUpperCase();if(!started){if(u!=='M')throw Error('Invalid SVG path');started=true;}
+   cmd=u;need=PATH_ARITY[u];arg=0;pending=u!=='Z';if(u==='Z')cmd=null;
+   i++;continue;
+  }
+  let j=i,neg=false;const sg=d.charCodeAt(j);
+  if(sg===45){neg=true;j++;}else if(sg===43)j++;
+  let whole=0,frac=0,scale=1,digits=false;
+  while(j<n){const cc=d.charCodeAt(j);if(cc>=48&&cc<=57){whole=whole*10+(cc-48);digits=true;j++;}else break;}
+  if(d.charCodeAt(j)===46){j++;while(j<n){const cc=d.charCodeAt(j);if(cc>=48&&cc<=57){frac=frac*10+(cc-48);scale*=10;digits=true;j++;}else break;}}
+  if(!digits)throw Error('Invalid SVG path');
+  let v=whole+frac/scale;
+  if(d.charCodeAt(j)===101||d.charCodeAt(j)===69){let k=j+1,sign=1;const ec=d.charCodeAt(k);if(ec===45){sign=-1;k++;}else if(ec===43)k++;let exp=0,any=false;while(k<n){const cc=d.charCodeAt(k);if(cc>=48&&cc<=57){exp=exp*10+(cc-48);any=true;k++;}else break;}if(!any)throw Error('Invalid SVG path');v*=Math.pow(10,sign*exp);j=k;}
+  if(neg)v=-v;
+  if(!cmd)throw Error('Missing SVG path command');
+  if(!Number.isFinite(v)||Math.abs(v)>1e8)throw Error('Invalid SVG path parameters');
+  if(cmd==='A'){if(arg===3||arg===4){if(j-i!==1||(d.charCodeAt(i)!==48&&d.charCodeAt(i)!==49))throw Error('Invalid SVG arc');}else if((arg===0||arg===1)&&v<0)throw Error('Invalid SVG arc');}
+  i=j;arg++;pending=false;
+  if(arg===need){arg=0;if(cmd==='M')cmd='L';}
+ }
+ if(!started||arg||pending)throw Error('Invalid SVG path');
  return d;
 }
 // Ink bounds of an absolute M/L/Q/C/Z outline path, sampled along curves. Used to centre and fit

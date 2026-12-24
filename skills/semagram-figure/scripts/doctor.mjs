@@ -29,6 +29,9 @@ const major = Number(process.versions.node.split(".")[0]);
 add("node >= 18", major >= 18, process.versions.node);
 const chrome = chromePath();
 add("Chrome/Edge (PNG render)", !!chrome, chrome || "set CHROME_PATH");
+let fastRaster = false;
+try { const mod = await import(new URL("../../../scripts/raster.mjs", import.meta.url).href); fastRaster = await mod.hasFastRaster(); } catch { /* skill bundle without the module */ }
+add("resvg (fast PNG render)", fastRaster, fastRaster ? "@resvg/resvg-js installed" : "optional: npm install @resvg/resvg-js (falls back to Chrome)");
 const ffmpeg = which("ffmpeg");
 add("ffmpeg (pixel review)", !!ffmpeg, ffmpeg || "install ffmpeg or add it to PATH");
 const ffprobe = which("ffprobe");

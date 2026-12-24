@@ -428,12 +428,15 @@
 | Inkscape | ≥ 1.2 | PDF / PNG 导出与像素校验 |
 | LibreOffice | 任意 | PPTX → PDF 跨格式校验 |
 | Chrome / Chromium | 任意 | 浏览器工作台联调 |
+| `@resvg/resvg-js` | ^2.6 | 可选（`npm install` 自动装）：PNG 预览的快速光栅化后端 |
 
 ```bash
 # Windows
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-validation.txt
 ```
+
+PNG 预览默认走可选的 `@resvg/resvg-js` 原生单遍渲染（`scripts/raster.mjs`）：同一份 SVG，编译 + 出图从 ~2.8 s 降到 ~0.8 s（HD08 这类 5 千节点的复刻图从 2.76 s 降到 0.79 s），边缘覆盖率也更干净（对原图 SSIM 0.979 → 0.994）。没装这个包时自动退回 Chrome，再退回 Inkscape，行为不变。
 
 Inkscape 可装在系统，或把便携版放到 `.venv/inkscape/bin`。可用 `PYTHON_PATH` / `INKSCAPE_PATH` / `LIBREOFFICE_PATH` / `CHROMIUM_PATH` 指定可执行文件；部分校验脚本直接调用 `inkscape`，需在 `PATH` 中。
 

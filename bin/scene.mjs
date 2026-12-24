@@ -25,6 +25,13 @@ try {
  if(ext==='.svg')fs.writeFileSync(target,r.svg);
  else {
   dir=fs.mkdtempSync(path.join(os.tmpdir(),'semagram-'));const svg=path.join(dir,'input.svg');fs.writeFileSync(svg,r.svg);
+  if(ext==='.png'){
+   // Native single-pass rasteriser when installed: the same SVG without a browser start-up per frame.
+   const {rasterPng}=await import('../scripts/raster.mjs');
+   const m0=/<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/.exec(r.svg);const dim=[Number(m0?.[1])||1000,Number(m0?.[2])||600];
+   const k=dpi/96,fast=await rasterPng(r.svg,{width:Math.round(dim[0]*k),height:Math.round(dim[1]*k),supersample:k>1.2?1:2});
+   if(fast){fs.writeFileSync(target,fast);fs.renameSync(target,output);console.error(JSON.stringify({counts:r.counts,diagnostics:r.diagnostics,format:ext.slice(1),rasteriser:'resvg'},null,2));process.exit(0);}
+  }
   const command=ext==='.pptx'?python:inkscape;const exporterArgs=ext==='.pptx'?[fileURLToPath(new URL('../scripts/export_pptx.py',import.meta.url)),svg,'-o',target]:[svg,'--export-area-page',`--export-filename=${target}`,...(ext==='.png'?[`--export-dpi=${dpi}`]:[])];const result=spawnSync(command,exporterArgs,{encoding:'utf8',timeout:120000,maxBuffer:2_000_000});
   if(result.error||result.status!==0||!fs.existsSync(target))throw Error('Format export failed: '+(result.error?.message||result.stderr||result.status));
   const header=Buffer.alloc(8),fd=fs.openSync(target,'r');try{fs.readSync(fd,header,0,8,0);}finally{fs.closeSync(fd);}if(ext==='.pdf'?!header.toString().startsWith('%PDF-'):ext==='.pptx'?!header.subarray(0,4).equals(Buffer.from([80,75,3,4])):!header.equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid exporter output');

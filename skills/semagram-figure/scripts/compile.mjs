@@ -9,6 +9,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
 import { findRoot, run, which, chromePath, parseArgs, readPngSize, ensureDir } from "./_lib.mjs";
+import { rasterPng as fastRaster } from "../../../scripts/raster.mjs";
 
 // Inline local raster/vector assets (asset/photo atoms) as base64 data URIs so the
 // exported SVG/PPTX is self-contained (same behaviour as bin/semagram.mjs CLI).
@@ -98,6 +99,20 @@ export async function compileFigure(opts) {
   }
 
   if (outPng) {
+    const svgText0 = fs.readFileSync(outSvg, "utf8");
+    const m0 = /<svg[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svgText0) || /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svgText0);
+    const w0 = Math.max(1, Math.round(Number(m0?.[1] || 1200))), h0 = Math.max(1, Math.round(Number(m0?.[2] || 600)));
+    // Fast path: a native single-pass rasteriser renders the same SVG in a fraction of the time a
+    // headless browser needs to start, with cleaner edge coverage. Chrome stays as the fallback.
+    const fastPng = await fastRaster(svgText0, { width: w0 * Math.max(1, Number(opts.scale || 1)), height: h0 * Math.max(1, Number(opts.scale || 1)), supersample: opts.supersample === undefined ? 2 : opts.supersample });
+    if (fastPng) {
+      fs.writeFileSync(outPng, fastPng);
+      report.canvas = report.canvas || { w: w0, h: h0 };
+      report.rasteriser = "resvg";
+      report.pngSize = readPngSize(outPng);
+      if (report.lint.length && opts.check) { report.ok = false; report.errors.push("lint --check failed: " + report.lint.join("; ")); }
+      return report;
+    }
     const chrome = chromePath();
     if (!chrome) { report.errors.push("Chrome/Edge not found; set CHROME_PATH to render PNG"); report.ok = false; return report; }
     const svgText = fs.readFileSync(outSvg, "utf8");

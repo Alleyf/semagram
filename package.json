@@ -78,5 +78,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Alleyf/semagram.git"
+  },
+  "optionalDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
   }
 }
