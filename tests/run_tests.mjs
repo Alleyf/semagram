@@ -325,4 +325,13 @@ assert.ok(chartRes.svg.includes("∠") && chartRes.svg.includes("∘"), "\\angle
 const chartPptx = Semagram.exportNativePptx(chartDsl, Semagram.themes.original);
 assert.ok(chartPptx && chartPptx.shapeCount > 0, "donut/pie must export to PPTX");
 
+// 20. canvas-level default corner radius for rect/zone
+const sharpDsl = `canvas w=160 h=80 bg=#ffffff rect_rx=0
+rect id=r1 x=10 y=10 w=40 h=20 fill=#eef2ff stroke=#3730a3
+rect id=r2 x=60 y=10 w=40 h=20 rx=6 fill=#eef2ff stroke=#3730a3`;
+const sharpRes = Semagram.compile(sharpDsl, Semagram.themes.original);
+assert.equal(sharpRes.errors.length, 0, `rect_rx compile errors: ${sharpRes.errors.join("; ")}`);
+assert.ok(/<rect x="10" y="10" width="40" height="20" rx="0"/.test(sharpRes.svg), "canvas rect_rx=0 must make rects sharp by default");
+assert.ok(/<rect x="60" y="10" width="40" height="20" rx="6"/.test(sharpRes.svg), "an explicit rx must still win over canvas rect_rx");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

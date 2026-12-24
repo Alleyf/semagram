@@ -1052,6 +1052,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         canvas.w = num(a.w, canvas.w); canvas.h = num(a.h, canvas.h); canvas.bg = a.bg || canvas.bg; canvas.font = a.font || canvas.font || "";
         if (a.profile) canvas.profile = a.profile;
         if (a.detail) canvas.detail = a.detail;
+        if (a.rect_rx !== undefined) canvas.rect_rx = a.rect_rx;
+        if (a.zone_rx !== undefined) canvas.zone_rx = a.zone_rx;
         return;
       }
       if (line.startsWith("edge ")) {
@@ -1840,7 +1842,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             defs += `<linearGradient id="${gid}" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient>`;
             fillAttr = `url(#${gid})`;
           } else fillAttr = resolveColor(a.fill, theme, theme.bg);
-          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}/>`;
+          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, 8))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}/>`;
           s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
@@ -3218,7 +3220,7 @@ end`,
         return;
       }
       if (it.type === "rect" || it.type === "zone" || it.type === "banner") {
-        const zone = it.type === 'zone', radius = num(a.rx,zone?12:8);
+        const zone = it.type === 'zone', radius = num(a.rx, zone ? num(doc.canvas.zone_rx, 12) : num(doc.canvas.rect_rx, 8));
         addBox(it.id || it.type, num(a.x), num(a.y), num(a.w,80), num(a.h,40),
           resolveColor(a.fill,theme,theme.bg), resolveColor(a.stroke,theme,zone?theme.muted:theme.ink),
           num(a.sw,zone?1.4:1.3)*0.75, radius>0?'roundRect':'rect', a.label, a.label_color || '#111827',

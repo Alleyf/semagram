@@ -1,7 +1,7 @@
 # Semagram DSL 语法速查（LLM 友好版）
 
 ## 画布、图层与主题
-- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体）
+- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体；`rect_rx=0` 设定 `rect` 省略 `rx` 时的默认圆角（默认 8），`zone_rx=` 设定 `zone` 默认圆角（默认 12）；元素显式 `rx=` 始终优先）
 - `layer=back|mid|front`（默认 `mid`）
 - 相对锚点：`x=nodeA.r+16`、`cy=nodeA.cy`、`y=nodeA.b+12`
 - 内置主题：`original`、`neurips`、`cvpr`、`nature`、`science`、`dark`
