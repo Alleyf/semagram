@@ -46,8 +46,6 @@ jobs:
           git diff --exit-code -- docs/validation/layers
       - name: Frozen replica baseline still holds
         run: npm run baseline -- check --baseline docs/validation/baselines/zrllm_reference_reconstruction.json
-      - name: Cross-figure regression gate (skips cases whose gallery reference is absent)
-        run: npm run regression:gate
       - name: Geometry report is current
         run: |
           npm run geometry:all
@@ -66,6 +64,19 @@ jobs:
           path: |
             semagram.html
             semagram_scene.html
+  regression-gate:
+    # Own job so the required check reports under its own name; cases whose gallery reference is
+    # absent in CI are skipped and listed in the report.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Pixel tooling (ffmpeg backs every pixel review)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Cross-figure regression gate
+        run: npm run regression:gate
   extended-scene:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
