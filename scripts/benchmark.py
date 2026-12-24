@@ -81,7 +81,9 @@ def compile_candidate(c,out):
     report=json.loads(proc.stderr);tree=ET.parse(svg);root=tree.getroot();
     report['svg_counts']={tag:len(root.findall('.//s:'+tag,NS)) for tag in ['text','path','rect','ellipse','polygon','polyline','line','image','g']}
     # Raster size cap applies to reference and candidate; use an explicit bounded render width.
-    dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,int(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)
+    # Round the canvas width: float viewBox widths such as 1279.9999 truncate to 1279 and shift the
+    # aspect ratio enough to misalign the padded comparison against the reference thumbnail.
+    dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,round(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)
     if height<1 or width*height>IMAGE_PIXELS:raise ValueError('candidate render exceeds size limit')
     size_arg=[f'--export-width={width}']+([f'--export-height={height}'] if c.get('render_height') else [])
     # Inkscape on Windows occasionally crashes with an access violation; retry a failed rasterisation.
