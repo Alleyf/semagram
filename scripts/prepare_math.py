@@ -36,6 +36,10 @@ def prepare(scene):
                 count+=1
                 if count>100:raise ValueError('Formula count limit exceeded')
                 size=v.get('fontSize',16);v['outline']=outline(v['expression'],size)
+            elif v.get('type')=='op' and isinstance(v.get('sym'),str) and v['sym'].strip().startswith('\\'):
+                count+=1
+                if count>100:raise ValueError('Formula count limit exceeded')
+                sym=v['sym'].strip();v['outline']=outline(sym,v.get('fontSize',100))
             for k,x in list(v.items()):
                 if k!='outline':walk(x)
     walk(scene);return count
