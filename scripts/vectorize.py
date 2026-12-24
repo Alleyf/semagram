@@ -386,6 +386,8 @@ def main():
     p.add_argument('--residual', type=int, default=0,
                    help='re-trace the tiles the previous pass still renders wrong and draw them on top (N passes)')
     p.add_argument('--residual-tile', type=int, default=96)
+    p.add_argument('--residual-colors', type=int, default=0,
+                   help='inks the patch layer may use (0 = the page palette)')
     p.add_argument('--residual-threshold', type=float, default=10.0,
                    help='mean channel error a tile must exceed before it is traced again')
     p.add_argument('--page', action='store_true',
@@ -412,7 +414,7 @@ def main():
         before = scene_error(scene, source)
         kept = len(scene['nodes'])
         added = residual_pass(scene, source, tile=a.residual_tile, threshold=a.residual_threshold,
-                             colours=a.colors, tolerance=a.tolerance, feather=a.feather)
+                             colours=a.residual_colors or a.colors, tolerance=a.tolerance, feather=a.feather)
         if not added:
             passes.append(0)
             break
