@@ -43,7 +43,7 @@ end
 - 流程与结构：`edge a -> b`（自动边界裁剪，`halo=1`、`label="..."`、`dash=`）、`path d="..."`、`block_arrow`、`vec`（`dir=h|v`、`n=`、`cw=`/`ch=`）、`slab`（闭合 2.5D 张量板，`tilt` 自动钳制到 `[0, 0.55]`）
 - 科学数据：`scatter`（支持 `data=dataset_name` 或真实 CSV/JSON 导入）、`bars`、`curve`、`heatmap`、`radar`
 - 波形：`wave`（`x y w h rx fill stroke sw color wave_sw label`；通用波形参数：`frame=0` 只画曲线不画外框、`pad` 曲线左右内边距、`cycles` 周期数（可小数）、`amp` 相对 `(h-14)` 的振幅比例、`amp_px` 绝对振幅（像素，优先于 `amp`）、`phase` 相位（单位：周期）、`t0`/`t1` 归一化起止窗口（用于截取局部波形，如单峰 `cycles=1 t0=0.25 t1=0.75`）、`steps` 采样步数、`lw` 为 `wave_sw` 别名；SVG 与 PPTX 导出共用同一套几何）
-- 工程图标：`icon kind=db|gpu|server|lock|clock` 等
+- 工程图标：`icon kind=lock|flame|cpu|database|brain|check|warn|robot|user|gear|graph|shield|scale|bulb` 等（共 25 种，未知 kind 回退到 `cpu`）
 - 文本与公式：`text`（`\n` 多行、`underline=1`、`{#hex:彩色}`、`font=sans|serif`）、`math`（离线解析 `\frac`、`\sqrt`、`\sum`、`\hat`、希腊字母、嵌套 `_{}`/`^{}`；SVG 为矢量排版，PPTX 导出为原生 OMML 公式，禁止用 `text` 拼公式）
 - 复用宏：`def name ... end` / `use name x=... y=...`
 
@@ -55,8 +55,8 @@ node bin/semagram.mjs input.sema --data pts.csv -o out.svg
 node bin/semagram.mjs input.sema --json-ir
 node bin/scene.mjs input.scene.json -o out.pptx   # Scene 路径：math 同样导出为原生 OMML 公式
 python3 scripts/verify_pptx.py out.pptx
-node .workbuddy/skills/semagram-figure/scripts/pptx-audit.mjs out.pptx --font arial --open   # 结构/字体/OMML + PowerPoint 实测打开
-node .workbuddy/skills/semagram-figure/scripts/verify.mjs input.sema --ref ref.png --outdir out/check --strict  # 编译→渲染→审计→复核
+node skills/semagram-figure/scripts/pptx-audit.mjs out.pptx --font arial --open   # 结构/字体/OMML + PowerPoint 实测打开
+node skills/semagram-figure/scripts/verify.mjs input.sema --ref ref.png --outdir out/check --strict  # 编译→渲染→审计→复核
 ```
 
 ## 插件 API（`window.Semagram`）
