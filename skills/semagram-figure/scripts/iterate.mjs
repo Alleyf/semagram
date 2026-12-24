@@ -452,6 +452,46 @@ function alignEdits({ source, candidatePng, ref, root, search, factor = 1 }) {
   }));
 }
 
+// Text tracking is a whole-figure property: the same font measures wider in one rasteriser than
+// another, so every label drifts a fraction of a percent and each glyph edge lands beside the
+// reference's. The size of that drift is a measurement, not a taste, so the width of the text is
+// searched and the winner has to survive the same gate as any other round.
+function textNodes(scene) {
+  const out = [];
+  const walk = node => {
+    if (node && node.type === "text" && typeof node.id === "string") out.push(node);
+    for (const child of node?.children || []) walk(child);
+  };
+  for (const node of scene?.nodes || []) walk(node);
+  return out;
+}
+
+function trackingEdit(scene, delta) {
+  const ops = textNodes(scene).filter(n => n.style && /^[A-Za-z]/.test(n.text || "")).map(n => ({
+    op: "set", id: n.id, attr: "style.letterSpacing", value: round(Number(n.style.letterSpacing || 0) + delta),
+  }));
+  return ops.length ? {
+    reason: "text is drawn at a different width than the reference sets it",
+    hypothesis: `shifting every label's tracking by ${delta} px lines its glyph edges up with the reference`,
+    source: "tracking",
+    ops,
+  } : null;
+}
+
+async function trackingEditMeasured({ scene, baseline, deltas, measure }) {
+  let best = null;
+  for (const delta of deltas) {
+    const edit = trackingEdit(scene, delta);
+    if (!edit) continue;
+    const { text } = applyEdit(JSON.stringify(scene), edit, structuredClone(scene));
+    const trial = await measureSource(text, { ...measure, tag: "track" + String(delta).replace(".", "_").replace("-", "m") });
+    if (!trial.ok) continue;
+    if (best === null || trial.review.meanAbs < best.review.meanAbs) best = { delta, edit, review: trial.review };
+  }
+  if (!best || best.review.meanAbs >= baseline.review.meanAbs - 0.01) return { edit: null, probe: best };
+  return { edit: best.edit, probe: best };
+}
+
 export async function iterate(opts) {
   const input = path.resolve(opts.input || opts._[0] || "");
   if (!input || !fs.existsSync(input)) throw new Error("input file required");
@@ -502,6 +542,13 @@ export async function iterate(opts) {
     const factor = baseline.canvas?.w ? baseline.canvas.w / baseline.review.width : 1;
     edits = edits.concat(alignEdits({ source: input, candidatePng: baseline.png, ref, root, factor, search: Math.max(1, Math.min(24, Number(opts["align-shift"] || 8))) }));
     announce(`align proposals: ${edits.length}`);
+  }
+  if (opts.propose === "tracking") {
+    if (!isScene) throw new Error("--propose tracking works on Scene inputs (tracking is a node style)");
+    const probe = await trackingEditMeasured({ scene: baseScene, baseline, deltas: [-0.24, -0.12, 0.12, 0.24],
+      measure: { input, ref, outdir, theme, font, raster, scale } });
+    if (probe.edit) { edits = edits.concat(probe.edit); announce(`tracking proposal: ${probe.probe.delta} px (meanAbs ${baseline.review.meanAbs.toFixed(2)} -> ${probe.probe.review.meanAbs.toFixed(2)})`); }
+    else announce(`tracking: no delta beat the baseline${probe.probe ? ` (best ${probe.probe.delta} px at ${probe.probe.review.meanAbs.toFixed(2)})` : ""}`);
   }
   if (!edits.length) throw new Error("no edits: pass --edits <json> or --propose align");
   const allowScaled = !!opts["allow-scaled"];

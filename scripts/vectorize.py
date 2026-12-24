@@ -8,7 +8,7 @@ simplification -> area-ordered z-stack -> even-odd path nodes.
 No per-figure tuning: every parameter has one global default. The output is an ordinary
 Scene, so it renders/exports through the same compiler as hand-authored paths.
 """
-import argparse, hashlib, json, math, pathlib
+import argparse, hashlib, json, math, os, pathlib, re, shutil, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -107,32 +107,65 @@ def _coverage_estimate(idx, palette, min_area, max_nodes):
     return sum(areas[:max_nodes]) / total if total else 1.0
 
 
-def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600):
+def _exact_palette(im, colours, merge=24):
+    """Palette from the colours the drawing actually uses.
+
+    A figure is painted in a handful of inks, so its colour histogram is nearly discrete while a
+    median cut through anti-aliased edges reports pastel mixtures that no ink has. Keeping the
+    most frequent exact colours and dropping perceptual near-duplicates reconstructs line art far
+    closer than a cut does, and costs one pass over the pixel histogram.
+    """
+    a = np.asarray(im).reshape(-1, 3).astype(np.int32)
+    key = (a[:, 0] << 16) | (a[:, 1] << 8) | a[:, 2]
+    uniq, counts = np.unique(key, return_counts=True)
+    floor = max(8, a.shape[0] // 20000)
+    palette = []
+    for k in np.argsort(-counts):
+        if counts[k] < floor:
+            break
+        rgb = (int((uniq[k] >> 16) & 255), int((uniq[k] >> 8) & 255), int(uniq[k] & 255))
+        if all(sum(abs(x - y) for x, y in zip(rgb, p)) > merge for p in palette):
+            palette.append(rgb)
+        if len(palette) >= colours:
+            break
+    if not palette:
+        palette = [(255, 255, 255)]
+    return _nearest(np.asarray(im), palette), palette
+
+
+def _choose_quantisation(im, colours, flat, min_area=6, max_nodes=600, merge=24):
     """Pick the palette with the higher expected fidelity (recon SSIM x coverable ratio)."""
     base = _quantise(im, colours)
     if not flat:
         return base
     try:
-        fp = _flat_palette(im, colours)
+        candidates = [base, _flat_palette(im, colours), _exact_palette(im, colours, merge)]
     except Exception:
         return base
-    try:
-        sb = _recon_ssim(im, base[0], base[1]) * _coverage_estimate(base[0], base[1], min_area, max_nodes)
-        sf = _recon_ssim(im, fp[0], fp[1]) * _coverage_estimate(fp[0], fp[1], min_area, max_nodes)
-        return fp if sf > sb else base
-    except Exception:
-        return base
+    scored = []
+    for cand in candidates:
+        try:
+            scored.append((_recon_ssim(im, cand[0], cand[1]) * _coverage_estimate(cand[0], cand[1], min_area, max_nodes), cand))
+        except Exception:
+            continue
+    return max(scored, key=lambda t: t[0])[1] if scored else base
 
 
 def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
-                    flat=True, shapes=True):
-    """Decompose a PIL image into atomised nodes (pixel space of the image)."""
+                    flat=True, shapes=True, tile=0, feather=0.0, palette_merge=24):
+    """Decompose a PIL image into atomised nodes (pixel space of the image).
+
+    `tile` merges traced atoms of one colour into a single path node per tile instead of one node
+    per atom. A page carries thousands of glyph contours, and a node per contour exhausts the Scene
+    value budget long before the drawing is complete; the contours themselves are what carry the
+    glyph shapes, so they are kept and only their bookkeeping is merged.
+    """
     im = _as_rgb(im)
     W, H = im.size
     if max(W, H) > max_side:
         s = max_side / max(W, H)
         im = im.resize((max(1, round(W * s)), max(1, round(H * s))), Image.Resampling.LANCZOS)
-    idx, palette = _choose_quantisation(im, colours, flat, min_area, max_nodes)
+    idx, palette = _choose_quantisation(im, colours, flat, min_area, max_nodes, palette_merge)
     counts = np.bincount(idx.ravel(), minlength=len(palette))
     order = np.argsort(-counts)
     background_index = int(order[0]) if len(palette) and min(palette[int(order[0])]) >= 244 else None
@@ -193,9 +226,18 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
             break
     # z-order: large atoms first (bottom), small atoms last (top)
     atoms.sort(key=lambda t: (-t[0], t[1]['type']))
+    if tile and any(nd.get('type') == 'path' for _, nd in atoms):
+        atoms = _merge_atoms(atoms, tile)
+        atoms.sort(key=lambda t: (-t[0], t[1]['type']))
     nodes = []
     for k, (area, node) in enumerate(atoms):
         node['id'] = f'a{k:04d}'
+        if feather > 0 and not node.get('stroke'):
+            # A traced contour sits on the mid-tone of the original's anti-aliased edge, so every
+            # shape is half a pixel small. Stroking it in its own colour restores the ramp width
+            # without inventing detail, which matters when the replica is compared pixel to pixel.
+            node['style']['stroke'] = node['style'].get('fill', 'none')
+            node['style']['strokeWidth'] = feather
         nodes.append(node)
     small = sum(1 for a, _ in atoms if a < 5)
     stats = dict(atoms=len(nodes),
@@ -209,17 +251,168 @@ def vectorize_image(im, colours=12, tolerance=0.9, min_area=6, max_nodes=600, ma
                 counts=dict(paths=len(nodes), colors=int(np.count_nonzero(counts))), stats=stats)
 
 
+def _merge_atoms(atoms, tile):
+    """Coalesce same-colour path atoms per tile into one node whose `d` holds every subpath."""
+    buckets, kept = {}, []
+    for area, node in atoms:
+        if node.get('type') != 'path':
+            kept.append((area, node))
+            continue
+        x, y = node.get('x', 0), node.get('y', 0)
+        key = (node['style']['fill'], int(x // tile), int(y // tile))
+        buckets.setdefault(key, []).append((area, node))
+    merged = []
+    for (colour, _, _), group in buckets.items():
+        chunks, total, area_sum = [], 0, 0
+        for area, node in group:
+            d = node['d']
+            if chunks and total + len(d) > 180000:
+                merged.append((area_sum, dict(type='path', d=' '.join(chunks), fillRule='evenodd', style=dict(fill=colour))))
+                chunks, total, area_sum = [], 0, 0
+            chunks.append(d); total += len(d) + 1; area_sum += area
+        if chunks:
+            merged.append((area_sum, dict(type='path', d=' '.join(chunks), fillRule='evenodd', style=dict(fill=colour))))
+    return kept + merged
+
+
 def vectorize(path, colours=12, tolerance=0.9, min_area=6, max_nodes=600, max_side=MAX_SIDE,
-              flat=True, shapes=True):
+              flat=True, shapes=True, tile=0, feather=0.0, palette_merge=24):
     im = Image.open(path)
     res = vectorize_image(im, colours=colours, tolerance=tolerance, min_area=min_area,
-                          max_nodes=max_nodes, max_side=max_side, flat=flat, shapes=shapes)
+                          max_nodes=max_nodes, max_side=max_side, flat=flat, shapes=shapes, tile=tile,
+                          feather=feather, palette_merge=palette_merge)
     return dict(version=1, canvas=dict(width=res['width'], height=res['height'], background='#ffffff'),
                 nodes=res['nodes'],
                 metadata=dict(source='raster-vectorization',
                               image_sha256=hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest(),
                               colors=colours, tolerance=tolerance, min_area=min_area,
-                              counts=res['counts'], stats=res['stats']))
+                              counts=res['counts'], stats=res['stats'], tile=tile, feather=feather))
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def render_scene(scene_path, png_path, width, height):
+    svg = png_path.with_suffix('.svg')
+    # Intermediate renders measure a scene that has not been trimmed to its final budget yet.
+    subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(scene_path), '-o', str(svg),
+                    '--node-budget', '150000'], check=True, capture_output=True)
+    inkscape = os.getenv('INKSCAPE_PATH') or shutil.which('inkscape') or 'inkscape'
+    subprocess.run([inkscape, str(svg), '--export-area-page', f'--export-width={width}',
+                    f'--export-height={height}', f'--export-filename={png_path}'], check=True, capture_output=True)
+
+
+def scene_error(scene, source):
+    """Mean channel error of the rendered scene against the source, at the scene's own size."""
+    width, height = scene['canvas']['width'], scene['canvas']['height']
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        scene_path = tmp / 'pass.scene.json'
+        scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
+        png = tmp / 'pass.png'
+        render_scene(scene_path, png, int(round(width)), int(round(height)))
+        rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
+    target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
+    return float(np.abs(rendered - target).mean())
+
+
+def residual_tiles(scene, source, tile=96, threshold=10.0, colours=32, tolerance=0.15, feather=0.4, margin=8):
+    """Trace the tiles this scene still renders wrong; returns [(x0, y0, x1, y1, nodes)] in page space.
+
+    The first pass lays down the large flat regions; the places it misses are glyphs and ramps,
+    which are local. Re-tracing only those tiles at a finer palette adds detail without asking one
+    global palette to serve the whole page.
+    """
+    width, height = scene['canvas']['width'], scene['canvas']['height']
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        scene_path = tmp / 'pass.scene.json'
+        scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
+        png = tmp / 'pass.png'
+        render_scene(scene_path, png, int(round(width)), int(round(height)))
+        rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
+    target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
+    error = np.abs(rendered - target).mean(axis=2)
+    patches, index = [], 0
+    for ty in range(0, error.shape[0], tile):
+        for tx in range(0, error.shape[1], tile):
+            if error[ty:ty + tile, tx:tx + tile].mean() < threshold:
+                continue
+            x0, y0 = max(0, tx - margin), max(0, ty - margin)
+            x1, y1 = min(error.shape[1], tx + tile + margin), min(error.shape[0], ty + tile + margin)
+            crop = target[y0:y1, x0:x1].astype(np.uint8)
+            traced = vectorize_image(Image.fromarray(crop), colours=colours, tolerance=tolerance, min_area=1,
+                                     max_nodes=40000, max_side=MAX_SIDE, flat=True, shapes=True,
+                                     tile=max(crop.shape[0], crop.shape[1]), feather=feather)
+            for node in traced['nodes']:
+                node['id'] = f'r{index:05d}'
+                index += 1
+                for key in ('x', 'y'):
+                    if node.get(key) is not None:
+                        node[key] = round(node[key] + (x0 if key == 'x' else y0), 3)
+                if node['type'] == 'path':
+                    node['d'] = _offset_path(node['d'], x0, y0)
+            patches.append((tx, ty, min(error.shape[1], tx + tile), min(error.shape[0], ty + tile), traced['nodes']))
+    return patches
+
+
+def residual_pass(scene, source, tile=96, threshold=10.0, colours=32, tolerance=0.15, feather=0.4, margin=8):
+    """Add the patches, then drop any tile whose patch made that tile worse.
+
+    A patch is drawn over what the first pass had there, so it can trade one region for another.
+    Rendering twice per pass - once with every patch, once after dropping the tiles that lost -
+    keeps the pass honest without a render per tile.
+    """
+    patches = residual_tiles(scene, source, tile=tile, threshold=threshold, colours=colours,
+                             tolerance=tolerance, feather=feather, margin=margin)
+    if not patches:
+        return 0
+    width, height = scene['canvas']['width'], scene['canvas']['height']
+    target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
+    base = len(scene['nodes'])
+    before = _render_error(scene, width, height, target)
+    for _, _, _, _, nodes in patches:
+        scene['nodes'].extend(nodes)
+    after = _render_error(scene, width, height, target)
+    if after is None:
+        # The patched page no longer fits the Scene limits, so the patches are not deliverable.
+        del scene['nodes'][base:]
+        return 0
+    keep, dropped = [], 0
+    for tx, ty, bx, by, nodes in patches:
+        if after[ty:by, tx:bx].mean() < before[ty:by, tx:bx].mean():
+            keep.append(nodes)
+        else:
+            dropped += len(nodes)
+    scene['nodes'][base:] = [n for nodes in keep for n in nodes]
+    return len(scene['nodes']) - base
+
+
+def _render_error(scene, width, height, target):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = pathlib.Path(tmp)
+        scene_path = tmp / 'pass.scene.json'
+        scene_path.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
+        png = tmp / 'pass.png'
+        try:
+            render_scene(scene_path, png, int(round(width)), int(round(height)))
+            rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
+        except Exception:
+            return None
+    return np.abs(rendered - target).mean(axis=2)
+
+
+def _offset_path(d, dx, dy):
+    """Translate an absolute M/L path by (dx, dy) without touching its geometry."""
+    out, coord = [], 0
+    for token in re.findall(r'[MLZ]|-?\d*\.?\d+(?:e-?\d+)?', d.replace(',', ' ')):
+        if token in ('M', 'L', 'Z'):
+            out.append(token)
+            continue
+        step = dx if coord % 2 == 0 else dy
+        out.append(f'{float(token) + step:g}')
+        coord += 1
+    return ' '.join(out)
 
 
 def main():
@@ -232,11 +425,60 @@ def main():
     p.add_argument('--max-nodes', type=int, default=600)
     p.add_argument('--no-flat', action='store_true')
     p.add_argument('--no-shapes', action='store_true')
+    p.add_argument('--tile', type=int, default=None, help='merge same-colour paths into one node per N-pixel tile (0 = one node per atom)')
+    p.add_argument('--palette-merge', type=int, default=24,
+                   help='maximum sum-of-channel distance between two exact colours that count as one ink')
+    p.add_argument('--feather', type=float, default=0.0,
+                   help='stroke every traced shape in its own colour at this width to restore the anti-aliased edge ramp')
+    p.add_argument('--residual', type=int, default=0,
+                   help='re-trace the tiles the previous pass still renders wrong and draw them on top (N passes)')
+    p.add_argument('--residual-tile', type=int, default=96)
+    p.add_argument('--residual-colors', type=int, default=0,
+                   help='inks the patch layer may use (0 = the page palette)')
+    p.add_argument('--residual-threshold', type=float, default=10.0,
+                   help='mean channel error a tile must exceed before it is traced again')
+    p.add_argument('--page', action='store_true',
+                   help='preset for replicating a whole figure: keeps glyph contours (tolerance 0.15), '
+                        'every atom, and merges them per tile so the page fits the Scene budget')
     a = p.parse_args()
+    if a.page:
+        # Measured on the gallery originals: a page traced with the default 0.9 tolerance loses most
+        # glyph outlines (SSIM 0.50 on F02), while 0.15 keeps them (0.70) and the tile merge is what
+        # keeps a full page inside the node budget at all.
+        a.colors = a.colors if a.colors != 12 else 24
+        a.min_area = a.min_area if a.min_area != 6 else 1
+        a.max_nodes = a.max_nodes if a.max_nodes != 600 else 40000
+        a.tile = 160 if a.tile is None else a.tile
+        a.tolerance = a.tolerance if a.tolerance != 0.9 else 0.15
     if a.input.resolve() == a.output.resolve():
         raise SystemExit('Cannot overwrite input')
     scene = vectorize(a.input, colours=a.colors, tolerance=a.tolerance, min_area=a.min_area,
-                      max_nodes=a.max_nodes, flat=not a.no_flat, shapes=not a.no_shapes)
+                      max_nodes=a.max_nodes, flat=not a.no_flat, shapes=not a.no_shapes, tile=a.tile or 0,
+                      feather=a.feather, palette_merge=a.palette_merge)
+    passes = []
+    source = Image.open(a.input)
+    for _ in range(max(0, a.residual)):
+        before = scene_error(scene, source)
+        kept = len(scene['nodes'])
+        added = residual_pass(scene, source, tile=a.residual_tile, threshold=a.residual_threshold,
+                             colours=a.residual_colors or a.colors, tolerance=a.tolerance, feather=a.feather)
+        if not added:
+            passes.append(0)
+            break
+        after = scene_error(scene, source)
+        # A patch layer can paint over what the first pass got right, so the pass only stays when
+        # the page as a whole renders closer than it did before.
+        if after >= before:
+            del scene['nodes'][kept:]
+            passes.append(-added)
+            break
+        passes.append(added)
+    if passes:
+        scene['metadata']['residual_passes'] = passes
+    if len(scene['nodes']) > 10000:
+        # A replication scene asks for the larger budget the compiler supports; a scene that fits
+        # the default budget says nothing and stays on the default.
+        scene['metadata']['budget'] = dict(nodes=min(150000, ((len(scene['nodes']) // 10000) + 1) * 10000))
     a.output.write_text(json.dumps(scene, ensure_ascii=False), encoding='utf8')
     print(json.dumps(scene['metadata'], ensure_ascii=False))
 

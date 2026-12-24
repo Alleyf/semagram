@@ -57,6 +57,8 @@ node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.sema \
   --ref ref.png --propose align --align-shift 8 --rounds 6 --render-budget 24
 # 配色偏移用实测提案（仅 Scene）：按填充色分组，取样参考图同位置的色调，逐组过整图门禁
 node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.scene.json   --ref ref.png --propose palette --rounds 20 --raster
+# 文字整体偏宽/偏窄（同一字体在两种栅格器里字宽不同）用字距实测提案：试 -0.24/-0.12/+0.12/+0.24 px 四档整幅字距
+node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.scene.json   --ref ref.png --propose tracking --raster
 ```
 
 - 每轮只应用一条位移（或 `--edits edits.json` 里的 `set` / `replace`），重渲染后由整图门禁裁决：`meanAbs` 有收益、`inkIoU` 不降、差异墨迹不增、12 区无单区退化，才接受；否则回滚。

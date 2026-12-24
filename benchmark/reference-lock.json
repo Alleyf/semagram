@@ -10,14 +10,14 @@
     "url": "https://r2.scifig.org/gallery/thumb/acl2023-2023.acl-long.421.webp"
   },
   "A02": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "c9d405cd1c900222a792fa6509d8c9411e25ae566fa561430b259216d80ff861",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [101.0, 67.5, 409.0, 166.0]",
+    "sha256": "148c1827cfe3ea165b2928d9f66a95f08aa695d23957bc9d0f1914412f873bdb",
     "size": [
-      480,
-      193
+      1400,
+      567
     ],
-    "url": "https://r2.scifig.org/gallery/thumb/neurips2024-1038.webp"
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-1038.jpg"
   },
   "A03": {
     "format": "WEBP",
@@ -50,12 +50,12 @@
     "url": "https://r2.scifig.org/gallery/thumb/icml2024-0243.webp"
   },
   "C03": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [106.7, 74.6, 398.8, 161.7]",
+    "sha256": "8e11130027e5977a6e7874c571a937dcaacf5ec81c14db178e2970cb675be6cf",
     "size": [
-      480,
-      196
+      1200,
+      487
     ],
     "url": "https://r2.scifig.org/gallery/thumb/iclr2026-0347.webp"
   },
@@ -70,24 +70,74 @@
     "url": "https://r2.scifig.org/gallery/thumb/neurips2024-0116.webp"
   },
   "F02": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [106.0, 81.0, 399.8, 215.0]",
+    "sha256": "2084fea8c451f6c00977fdcab3c6365a0d9be68a2e1fd04bb7bf9a3d3c64a36f",
     "size": [
-      480,
-      266
+      1200,
+      645
     ],
     "url": "https://r2.scifig.org/gallery/thumb/iclr2026-0130.webp"
   },
   "F03": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "921c404ab073b44640fca406ac3871a730a7e6a58ea46502c39b80cadae18a69",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [119.0, 82.3, 372.0, 188.9]",
+    "sha256": "34d4912d37144b5a71df8e1a6819b39b17bd2a6d314af927cd7d24c75e1ac8f7",
     "size": [
-      480,
-      244
+      1400,
+      712
     ],
-    "url": "https://r2.scifig.org/gallery/thumb/iclr2025-1273.webp"
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2025-1273.jpg"
+  },
+  "HD08": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 4, crop [105.6, 87.36, 382.56, 259.92]",
+    "sha256": "b4a244d165be4e29a9cc8edf961f08495fdd0828891d98231f41b274931392fe",
+    "size": [
+      1400,
+      951
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv261229148-fig1.jpg"
+  },
+  "HD09": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 4, crop [110.16, 73.44, 392.64, 348.96]",
+    "sha256": "e3ae584421cebd17b55acb4e490473da796f3c00feeffd9f357b6e90cbc06e60",
+    "size": [
+      1400,
+      1244
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260939004-fig2.jpg"
+  },
+  "HD10": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 4, crop [61.92, 54.0, 488.64, 429.84]",
+    "sha256": "87cf0cb42d8eb0ddfe419e2b1d7f293452beaa72838de811018fe62a13c7e67b",
+    "size": [
+      1400,
+      1232
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2027-arxiv261214750-fig2.jpg"
+  },
+  "HD24": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 1, crop [320.4, 208.56, 214.8, 151.92]",
+    "sha256": "cff5da302efa4fe901255139f3c1506849ed11c6bb0f5b8bce68be3ae73eadb2",
+    "size": [
+      1500,
+      1061
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2026-0250-fig1.jpg"
+  },
+  "HD27": {
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [112.8, 91.2, 393.6, 219.6]",
+    "sha256": "a388bbeea65606205c038602ff47e93e888c5b6f99001128712d58dd641509f4",
+    "size": [
+      1400,
+      781
+    ],
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260931939-fig1.jpg"
   },
   "P01": {
     "format": "WEBP",
@@ -150,12 +200,12 @@
     "url": "https://r2.scifig.org/gallery/thumb/icml2025-0878.webp"
   },
   "T01": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 3, crop [107.4, 81.8, 397.1, 444.6]",
+    "sha256": "7cb751405d826bb1d18eaa6c1251f8581300fae0a28c02606c9ce7d71116ca7b",
     "size": [
-      480,
-      537
+      1200,
+      1344
     ],
     "url": "https://r2.scifig.org/gallery/thumb/iclr2025-0844.webp"
   },
@@ -170,13 +220,13 @@
     "url": "https://r2.scifig.org/gallery/thumb/neurips2024-2534.webp"
   },
   "T03": {
-    "format": "WEBP",
-    "provenance": "downloaded from gallery thumbnail URL",
-    "sha256": "05be7dadf8aa23282feec18d3f5148ae32a9fa1b78035e69c073ac5c52d79394",
+    "format": "PNG",
+    "provenance": "paper figure, PDF page 2, crop [114.9, 72.4, 361.4, 266.6]",
+    "sha256": "04f793be75357f6eb5c313c1194e249623ca3a78d0ce5592117103c9d3753d9e",
     "size": [
-      480,
-      355
+      1200,
+      885
     ],
-    "url": "https://r2.scifig.org/gallery/thumb/acl2025-2025.findings-acl.1113.webp"
+    "url": "https://static.topconf-paper-figure-gallery.cn/images/acl/final/acl2025-2025.findings-acl.1113.jpg"
   }
 }

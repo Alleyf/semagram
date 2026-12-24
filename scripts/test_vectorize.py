@@ -41,6 +41,64 @@ def main():
         assert score >= 0.93, ('vectorisation fidelity too low', score)
         print('PASS vectorize ssim', round(score, 4), 'nodes', len(data['nodes']))
 
+        # Page replication: a page carries thousands of glyph contours. Merging them per tile keeps
+        # the outlines while cutting the node count, and the feathered stroke restores the width the
+        # original's anti-aliased edge had before it became a hard contour.
+        page = Image.new('RGB', (300, 180), 'white')
+        pd = ImageDraw.Draw(page)
+        for row in range(8):
+            for col in range(16):
+                x, y = 10 + col * 18, 12 + row * 20
+                pd.line([(x, y + 9), (x + 5, y), (x + 11, y + 9)], fill=(30, 40, 60), width=2)
+        page_src = d / 'page.png'
+        page.save(page_src)
+        loose = d / 'page-loose.scene.json'
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(loose), '--page', '--tile', '0'], check=True, capture_output=True)
+        merged = d / 'page.scene.json'
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(merged), '--page', '--feather', '0.4'], check=True, capture_output=True)
+        ldata = json.loads(loose.read_text(encoding='utf8'))
+        mdata = json.loads(merged.read_text(encoding='utf8'))
+        assert mdata['metadata']['tile'] > 0, 'page preset must merge atoms per tile'
+        assert len(mdata['nodes']) * 3 < len(ldata['nodes']), f"tile merge kept {len(mdata['nodes'])} of {len(ldata['nodes'])} nodes"
+        assert all(n['style'].get('stroke') for n in mdata['nodes'] if n['type'] == 'path'), 'feather did not stroke traced paths'
+        merged_svg = d / 'page.svg'
+        subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(merged), '-o', str(merged_svg)], check=True, capture_output=True)
+        print('PASS page replication nodes', len(mdata['nodes']), 'from', len(ldata['nodes']))
+
+        # Residual pass: whatever the first pass still renders wrong is traced again at a finer
+        # palette and drawn on top, so the page gains detail without one palette serving everything.
+        plain = d / 'page-plain.scene.json'
+        res = d / 'page-res.scene.json'
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(plain), '--page', '--feather', '0.4'], check=True, capture_output=True)
+        subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(res), '--page', '--feather', '0.4', '--residual', '1', '--residual-threshold', '4'], check=True, capture_output=True)
+        pdata = json.loads(plain.read_text(encoding='utf8'))
+        rdata = json.loads(res.read_text(encoding='utf8'))
+        assert rdata['metadata'].get('residual_passes'), 'residual pass did not run'
+        assert len(rdata['nodes']) >= len(pdata['nodes']), 'residual pass lost nodes'
+        for name, data in (('plain', pdata), ('res', rdata)):
+            svgp = d / f'page-{name}.svg'
+            subprocess.run(['node', str(ROOT / 'bin/scene.mjs'), str(d / f'page-{"plain" if name == "plain" else "res"}.scene.json'), '-o', str(svgp)], check=True, capture_output=True)
+            pngp = d / f'page-{name}.png'
+            subprocess.run(['inkscape', str(svgp), '--export-area-page', f'--export-filename={pngp}'], check=True, capture_output=True)
+        pa = np.asarray(Image.open(d / 'page-plain.png').convert('RGB'), dtype=np.float32) / 255
+        ra = np.asarray(Image.open(d / 'page-res.png').convert('RGB'), dtype=np.float32) / 255
+        sa = float(ss(np.asarray(page, dtype=np.float32) / 255, pa, channel_axis=2, data_range=1.0))
+        sb = float(ss(np.asarray(page, dtype=np.float32) / 255, ra, channel_axis=2, data_range=1.0))
+        assert sb >= sa - 1e-6, ('residual pass made the page worse', sa, sb)
+        print('PASS residual pass ssim', round(sa, 4), '->', round(sb, 4))
+
+        # Palette quantisation: anti-aliasing tones differing only in the last bits share a node,
+        # which is what keeps a traced page at a few thousand paths instead of a hundred thousand.
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        from vectorize_vtracer import group_paths
+        tiny = d / 'tiny.svg'
+        tiny.write_text('<svg xmlns="http://www.w3.org/2000/svg">'
+                        '<path fill="#112233" d="M0 0h4v4z"/><path fill="#112235" d="M4 0h4v4z"/>'
+                        '<path fill="#445566" d="M8 0h4v4z"/></svg>', encoding='utf8')
+        assert len(group_paths(tiny)) == 3
+        assert len(group_paths(tiny, quantize=5)) == 2
+        print('PASS palette quantisation collapses near-identical tones to 2 of 3 nodes')
+
 
 if __name__ == '__main__':
     main()

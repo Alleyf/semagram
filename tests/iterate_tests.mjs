@@ -26,6 +26,10 @@ const { reviewImages } = await import(pathToFileURL(path.join(S, "review.mjs")).
   const scene = { nodes: [{ id: "n1", type: "text", x: 10, y: 20, text: "A" }] };
   assert.equal(applyEdit("{}", { ops: [{ op: "shift", id: "n1", dx: 4, dy: -2 }] }, scene).scene.nodes[0].x, 14);
   assert.equal(applyEdit("{}", { ops: [{ op: "replace", id: "n1", from: "A", to: "B" }] }, scene).scene.nodes[0].text, "B");
+  // Tracking is a style value the loop can set on every label at once.
+  const tracked = applyEdit("{}", { ops: [{ op: "set", id: "n1", attr: "style.letterSpacing", value: -0.12 }] }, scene).scene.nodes[0];
+  assert.equal(tracked.style.letterSpacing, -0.12);
+  assert.equal(scene.nodes[0].style, undefined, "the input scene is not mutated");
   // Missing content: the loop can propose drawing an absent object, not only nudge existing ones.
   const inserted = applyEdit(dsl, { ops: [{ op: "insert", id: "l1", text: 'text id=l9 x=40 y=100 size=12 text="Beta"' }] }).text.split("\n");
   assert.equal(inserted[2], 'text id=l9 x=40 y=100 size=12 text="Beta"');

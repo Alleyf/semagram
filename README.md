@@ -437,6 +437,8 @@ python -m venv .venv
 
 Inkscape 可装在系统，或把便携版放到 `.venv/inkscape/bin`。可用 `PYTHON_PATH` / `INKSCAPE_PATH` / `LIBREOFFICE_PATH` / `CHROMIUM_PATH` 指定可执行文件；部分校验脚本直接调用 `inkscape`，需在 `PATH` 中。
 
+像素校验的分数取决于渲染时能否取到字体：`src/core/scene.mjs` 的 `METRIC_SUBSTITUTES` 已把 Calibri 指向 Carlito、Times 指向 Liberation Serif 等，但这些替代字体本身不随仓库分发。缺字体时 Inkscape 回退到通用无衬线体，行宽随之变化，SSIM 会掉 1–3 个百分点（实测 HD23 装上 Lato 后 0.833 → 0.852）。做原图评测前请确认 `Carlito`、`Lato`、`Nunito`、`Mali` 已安装，否则不同机器的数字不可比。
+
 ### 构建与自检
 
 ```bash
@@ -924,8 +926,15 @@ semagram/
 `npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`。管线：合成白底 → **抗锯齿感知调色板**（可选平坦色板：只取拥有平坦像素的颜色，自动与中位切分比较「重建相似度×可覆盖比例」择优）→ 逐颜色连通域 → **形状识别**（实心矩形→`rect`、椭圆→`ellipse`，其余走亚像素轮廓追踪 + RDP 简化 → `path`）→ **按面积降序 z-order 叠放**。
 输出元数据含 `stats`：`atoms / coverage / small_atom_ratio / max_atom_share / shapes / capped / gate`。`gate=false` 表示被节点预算截断或覆盖不足。
 `npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：嵌入图片逐张矢量化，`stats.gate` 通过才替换为原子组，未通过自动回退保留原图片节点。
+
+整页复刻走 `--page` 预设：`npm run vectorize -- page.png -o scene.json --page [--feather 0.4]`。它把容差从 0.9 收到 0.15（默认容差会把字号级别的字形轮廓简化掉，实测 F02 的 SSIM 只有 0.50，收到 0.15 后 0.70）、`min-area` 放到 1、调色板改走「精确色直方图」分支（图稿用色本来就离散，中位切分会把抗锯齿边缘的粉色调当成墨色）、并用 `--tile` 把同色路径按区块合并成一条多子路径的节点——整页上千个字形轮廓按节点记会直接撞穿 Scene 的取值预算，轮廓本身保留、只合并记账。`--feather` 给每个轮廓加同色描边，补回抗锯齿边缘那半个像素。实测 C01 从 0.66 提到 0.900 并通过门禁。
 `npm run test:vectorize`：合成图形回归（rect/ellipse 识别、SSIM ≥0.93、覆盖率 1.0、确定性）。
 
+四张只有 480px 缩略图的参考（T01/T03/F02/C03）已换成论文自己的图：`scripts/pdf_reference.py <ID> paper.pdf --page P --box x,y,w,h` 把论文 PDF 那一页按 300dpi 栅格化后裁出整幅图（1600px 或 1200px 宽），并同时写入 `benchmark/originals/manifest.json` 的 `image_sha256`、`reference_provenance`（PDF 名、页号、裁切框、PDF 的 SHA256）与 `benchmark/reference-lock.json`，许可与出处都可复验。画廊缩略图是再造图（字体与间距都和论文不一样），拿它当参考时任何矢量源都对不齐。
+
+某个候选过不了门禁时，先用 `scripts/compare_renderers.py <ID...>` 把源 deck 交给 LibreOffice 独立渲染、再跟同一条参考比：deck 自己就只到 0.80 的，任何渲染器都复刻不到 0.90。实测 HD08 的 deck 经 LibreOffice 渲染对参考只有 0.807（我们的候选 0.832），HD10 0.915（我们 0.916），HD24 0.906（我们 0.895），HD27 0.846（我们 0.872），HD09 0.750（我们 0.801）——引擎不是短板，画廊里的 deck 与论文图本身有差。
+
+整页复刻还可以走 `scripts/vectorize_vtracer.py`（需 `pip install vtracer`）：VTracer 的 `cutout` 聚类能把一页描到 SSIM 0.996–0.999，但那一档要 1.4 万–23 万个路径，Scene 编译器的 10000 节点上限与输入预算装不下；把节点压到预算之内（约 1.7k 路径）后只剩 SSIM 0.78，反而低于本仓库带残差补层的追踪（A02 0.880）。同节点预算下本地追踪更优，vtracer 档位留作超预算场景的参考实现。
 ---
 
 ## ⚠️ 已知边界
