@@ -3,7 +3,7 @@
   "originals": 48,
   "hand_drawn": 7,
   "hand_drawn_evaluated": 7,
-  "hand_drawn_pass": 3,
+  "hand_drawn_pass": 5,
   "imported": 32,
   "imported_pass": 8,
   "missing": 9,
@@ -131,8 +131,8 @@
       "category": "framework",
       "split": "dev",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -141,8 +141,8 @@
         "format": "semagram",
         "svg_counts": {
           "text": 23,
-          "path": 131,
-          "rect": 45,
+          "path": 140,
+          "rect": 51,
           "ellipse": 12,
           "polygon": 0,
           "polyline": 0,
@@ -153,9 +153,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8309217095375061,
-        "mae": 0.042492300271987915,
-        "foreground_iou": 0.9875186202940387
+        "ssim": 0.851560652256012,
+        "mae": 0.038063108921051025,
+        "foreground_iou": 0.9900138092104653
       },
       "reference_size": [
         814,
@@ -213,9 +213,9 @@
       "compile": {
         "format": "semagram",
         "svg_counts": {
-          "text": 209,
+          "text": 210,
           "path": 153,
-          "rect": 55,
+          "rect": 43,
           "ellipse": 0,
           "polygon": 3,
           "polyline": 0,
@@ -226,9 +226,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.7443363070487976,
-        "mae": 0.04589254781603813,
-        "foreground_iou": 0.9025682067853813
+        "ssim": 0.7737796902656555,
+        "mae": 0.04307176172733307,
+        "foreground_iou": 0.9080038295473036
       },
       "reference_size": [
         1010,
@@ -333,8 +333,8 @@
       "category": "taxonomy",
       "split": "reserved",
       "mode": "mixed",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -343,8 +343,8 @@
         "format": "semagram",
         "svg_counts": {
           "text": 40,
-          "path": 81,
-          "rect": 177,
+          "path": 91,
+          "rect": 173,
           "ellipse": 0,
           "polygon": 3,
           "polyline": 0,
@@ -355,9 +355,9 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8189217448234558,
-        "mae": 0.04002739116549492,
-        "foreground_iou": 0.9642484062919895
+        "ssim": 0.8516535758972168,
+        "mae": 0.03164910897612572,
+        "foreground_iou": 0.9719102960834249
       },
       "reference_size": [
         928,
@@ -389,30 +389,24 @@
       "candidate_present": true,
       "reference_locked": true,
       "compile": {
-        "counts": {
-          "nodes": 290,
-          "images": 0,
-          "edges": 0
-        },
-        "diagnostics": [],
-        "format": "svg",
+        "format": "semagram",
         "svg_counts": {
-          "text": 107,
-          "path": 0,
-          "rect": 21,
-          "ellipse": 66,
-          "polygon": 7,
+          "text": 129,
+          "path": 110,
+          "rect": 10,
+          "ellipse": 8,
+          "polygon": 0,
           "polyline": 0,
-          "line": 90,
+          "line": 147,
           "image": 0,
-          "g": 291
+          "g": 473
         }
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.26323506236076355,
-        "mae": 0.13968725502490997,
-        "foreground_iou": 0.9186012118886597
+        "ssim": 0.755918025970459,
+        "mae": 0.056151535362005234,
+        "foreground_iou": 0.9821345347211434
       },
       "reference_size": [
         480,

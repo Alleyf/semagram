@@ -7,7 +7,7 @@
     { "id": "F01", "input": "benchmark/candidates/F01_hand.sema", "ref": "benchmark/originals/F01.jpg", "font": "arial", "theme": "original" },
     { "id": "P01", "input": "benchmark/candidates/P01_hand.sema", "ref": "benchmark/originals/P01.jpg", "font": "arial", "theme": "original" },
     { "id": "S01", "input": "benchmark/candidates/S01_hand.sema", "ref": "benchmark/originals/S01.jpg", "font": "arial", "theme": "original" },
-    { "id": "T01", "input": "benchmark/candidates/T01.scene.json", "ref": "benchmark/references/T01.webp", "font": "arial", "theme": "original" },
+    { "id": "T01", "input": "benchmark/candidates/T01_hand.sema", "ref": "benchmark/references/T01.webp", "font": "arial", "theme": "original" },
     { "id": "T03", "input": "benchmark/candidates/T03_hand.sema", "ref": "benchmark/originals/T03.jpg", "font": "arial", "theme": "original" }
   ]
 }
