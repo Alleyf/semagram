@@ -2242,7 +2242,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "heatmap": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
           const cols = Math.max(1, Math.round(num(a.cols, 6))), rows = Math.max(1, Math.round(num(a.rows, 5)));
-          const cw = w / cols, ch = (h - 18) / rows;
+          const gap = Math.max(0, num(a.gap, 1)), cellRx = Math.max(0, num(a.rx, 2)), pad = Math.max(0, num(a.pad, 18));
+          const cw = w / cols, ch = (h - pad) / rows;
+          const customCols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : null;
+          const cellColor = (v) => {
+            if (!customCols || !customCols.length) return cmap(v, a.palette || "viridis");
+            if (customCols.length === 1) return customCols[0];
+            const t = v * (customCols.length - 1), i = Math.min(customCols.length - 2, Math.floor(t)), f = t - i;
+            const p0 = parseColor(customCols[i]), p1 = parseColor(customCols[i + 1]);
+            if (!p0 || !p1) return customCols[i];
+            const mix = (k) => Math.round(p0[k] + (p1[k] - p0[k]) * f);
+            return `rgb(${mix("r")},${mix("g")},${mix("b")})`;
+          };
           // values="v0,v1,..." (row-major, ; or whitespace also separates) paints measured data;
           // without it the heatmap keeps its deterministic demo pattern.
           const vals = a.values !== undefined ? String(a.values).split(/[;,\s]+/).map(Number).filter(Number.isFinite) : null;
@@ -2255,10 +2266,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               v = vhi > vlo ? (raw - vlo) / (vhi - vlo) : 0.5;
             } else v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
             v = Math.max(0, Math.min(1, v));
-            s += `<rect x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - 1).toFixed(1)}" height="${(ch - 1).toFixed(1)}" fill="${cmap(v, a.palette || "viridis")}" rx="2"/>`;
+            s += `<rect x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
           }
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
-            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="9.5" fill="${theme.muted}">${esc(lb)}</text>`;
+            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${num(a.label_size, 9.5)}" fill="${theme.muted}">${esc(lb)}</text>`;
           });
           break;
         }

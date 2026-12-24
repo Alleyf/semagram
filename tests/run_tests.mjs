@@ -374,4 +374,12 @@ const fbb = [...blurLineRes.svg.matchAll(/<filter id="fbb_\d+" filterUnits="user
 assert.equal(fbb.length, 2, "blurred line and path must each get a userSpaceOnUse filter");
 assert.ok(fbb.every(h => h > 20), `blurred horizontal line filter height must stay positive (got ${fbb.join(",")})`);
 
+// 24. heatmap gap/rx/pad/colors controls
+const hmDsl = `canvas w=200 h=120 bg=#ffffff
+heatmap id=h1 x=10 y=10 w=80 h=80 cols=2 rows=2 values="0,1,1,0" gap=0 rx=0 pad=0 colors=#ffffff,#08306b`;
+const hmRes = Semagram.compile(hmDsl, Semagram.themes.original);
+assert.equal(hmRes.errors.length, 0, `heatmap compile errors: ${hmRes.errors.join("; ")}`);
+assert.ok(/<rect x="10\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(255,255,255\)" rx="0"\/>/.test(hmRes.svg), "heatmap gap=0/rx=0/colors= must paint a full-bleed white cell");
+assert.ok(/<rect x="50\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(8,48,107\)" rx="0"\/>/.test(hmRes.svg), "heatmap colors= must interpolate to the last stop");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
