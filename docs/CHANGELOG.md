@@ -2,6 +2,16 @@
 
 本文件记录 Semagram 的实质性变更。数字全部取自仓库内报告文件，非估算。
 
+## 2026-12-24 · 位图复刻改为语义重写，移除栅格追踪
+
+位图复刻此前有两条路：本地原子追踪与 VTracer。两条路都能把像素分做高，但产物是匿名路径——VTracer 把同色区域并成一条多子路径的 `path`，浏览器里 Ctrl+A 选不中任何元素，PPT 里也不是一个个图元；原子追踪虽然一形状一节点，但字形被简化成豆腐块，质量远低于仓库里那些语义重写的复刻（`examples/tsne_case_reference_replica.sema`、`examples/land_replica/`）。结论是路线错了，不是参数错了。
+
+- **移除**：`scripts/vectorize.py`、`scripts/vectorize_vtracer.py`、`scripts/test_vectorize.py`、`npm run vectorize` / `test:vectorize`、`import:pptx --vectorize-images`、工作台的位图导入分支与 CI 步骤。位图导入现在直接报错并指向语义重写。
+- **新增 `scripts/rewrite_skeleton.py`**（`npm run rewrite`）：量图并输出 `.sema` 骨架——面板（大面积浅色填充）、分隔线（细长连通域）、文字行（连通域按垂直重叠聚类，字号由墨高按行高比反推）各带 `id`，文字留占位。作者把占位换成真实文字、补箭头图标即可，每一步都是改一个具名节点。
+- **新增 `examples/kg_aggregation_leanrag.sema`**：1400×460 三联图的完整语义重写，全部由 `rect` / `text` / `path` / `poly` / `circle` / `icon` 组成，每个元素有 id。
+- **引擎修复**：文字重叠自检此前按原始字符串估宽，`{#hex:...}` 内联颜色标记被算成字宽，彩色标签一律误报重叠；现在按可见文字与真实字宽测量。`canvas font=` 与节点 `font=` 现在接受任意字体族名（此前非 arial/times 的族名被静默换成衬线体），圆体图稿可以按原字体重写。
+- **测试**：新增 `scripts/test_rewrite_skeleton.py`（骨架必须产出带 id 的 rect/rule/text、且能编译成 SVG），接入 `release_gate` 与 CI。
+
 ## 2026-12-24 · 引擎回归门禁：指标退化即阻断 PR 合并
 
 引擎每次迭代后，复刻能力是否比上一版更好，此前只能靠零散的 A/B 快照与人工记忆。新增 `scripts/regression_gate.mjs`，在**同一台 runner** 上把 PR 引擎与 base 分支引擎做 A/B，覆盖复刻质量、无参考结构质量、效率与能力覆盖；硬阻断或未被补偿的退化即非零退出，配合分支保护阻止合并。

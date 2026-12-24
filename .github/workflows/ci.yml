@@ -154,8 +154,8 @@ jobs:
         run: |
           node scripts/audit_gallery.mjs docs/validation/release/legacy_gallery
           npm run verify:bridge
-      - name: Raster layer vectorisation
-        run: npm run test:vectorize
+      - name: Semantic rewrite skeleton
+        run: npm run test:rewrite
       - name: Edits stay local
         run: npm run edit-stability
       - name: Distributable skill packs

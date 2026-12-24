@@ -1,5 +1,17 @@
 # 参考图复刻工作流（测量 → 编写 → 复核）
 
+## 0. 位图复刻：语义重写，不做栅格追踪
+
+位图没有结构可导入。把它描成匿名路径（一条 `path` 里几千条子轮廓）能凑像素分，但浏览器里选不中、PPT 里不是图元、也没法改一个字，所以本仓库不做追踪。流程是「量 → 重写」：
+
+```bash
+npm run rewrite -- ref.png -o figure.sema --json measure.json
+```
+
+`scripts/rewrite_skeleton.py` 给出骨架：面板（大面积浅色填充）、分隔线（细长连通域）、文字行（连通域按垂直重叠聚类，字号由墨高反推）各带 `id`，文字是 `TEXT_n` 占位。接下来是作者的工作：把占位换成真实文字、删掉多余框、补箭头与图标——每一步都是改一个具名节点，改完 `node bin/semagram.mjs figure.sema -o figure.svg --lint` 自检。
+
+参考实现：`examples/kg_aggregation_leanrag.sema`。
+
 ## 1. 量图（用 probe，不写临时脚本）
 
 ```bash

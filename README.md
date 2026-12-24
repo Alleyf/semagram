@@ -924,29 +924,33 @@ semagram/
 
 ---
 
-### 栅格分层原子化：vectorize
+### 位图复刻：语义重写（measure → rewrite）
 
-`npm run vectorize -- input.png -o scene.json [--colors 12] [--tolerance 0.9] [--min-area 6] [--max-nodes 600]`。管线：合成白底 → **抗锯齿感知调色板**（可选平坦色板：只取拥有平坦像素的颜色，自动与中位切分比较「重建相似度×可覆盖比例」择优）→ 逐颜色连通域 → **形状识别**（实心矩形→`rect`、椭圆→`ellipse`，其余走亚像素轮廓追踪 + RDP 简化 → `path`）→ **按面积降序 z-order 叠放**。
-输出元数据含 `stats`：`atoms / coverage / small_atom_ratio / max_atom_share / shapes / capped / gate`。`gate=false` 表示被节点预算截断或覆盖不足。
-`npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：嵌入图片逐张矢量化，`stats.gate` 通过才替换为原子组，未通过自动回退保留原图片节点。
+位图没有结构可导入。把它描成匿名路径（`path` 里塞几千条子轮廓）能凑像素分，但既不能在浏览器 / PPT 里逐个选中，也不是可编辑的图元，所以本仓库**不做栅格追踪**：位图复刻一律走语义重写——先量，再用 `rect` / `text` / `path` / `circle` 这些有名字的图元重画一遍。
 
-整页复刻走 `--page` 预设：`npm run vectorize -- page.png -o scene.json --page`。**默认引擎是本地原子追踪**（`--engine atoms|vtracer|auto`），每个形状一个节点（矩形 / 椭圆 / 字形轮廓），在 SVG 和 PPTX 里逐个可选中、可编辑。`--engine vtracer` 是可选的高保真档（cutout 聚类 + 平色板 24 色：SSIM 0.989 / 0.997、45 / 31 条合并路径），像素质感更好但每节点是多子路径合并、不具备逐元素可编辑性；`--engine vtracer` 现在会先把位图收敛到 24 种墨色（`--palette 24`）再描，节点数从 3,593 / 181 降到 45 / 31（SSIM 0.965 / 0.994）。它把容差从 0.9 收到 0.15（默认容差会把字号级别的字形轮廓简化掉，实测 F02 的 SSIM 只有 0.50，收到 0.15 后 0.70）、`min-area` 放到 1、调色板改走「精确色直方图」分支（图稿用色本来就离散，中位切分会把抗锯齿边缘的粉色调当成墨色）、并用 `--tile` 把同色路径按区块合并成一条多子路径的节点——整页上千个字形轮廓按节点记会直接撞穿 Scene 的取值预算，轮廓本身保留、只合并记账。`--feather` 给每个轮廓加同色描边，补回抗锯齿边缘那半个像素。实测 C01 从 0.66 提到 0.900 并通过门禁。
-`--engine atoms` 保留原来的本地原子追踪（矩形/椭圆识别 + 逐组件轮廓 + `--feather` 描边 + `--residual` 残差补层），用于需要语义化图元、或没装 vtracer 的机器；`--page` 下 vtracer 缺失时自动回退到它。
+```bash
+npm run rewrite -- ref.png -o figure.sema --json measure.json   # 量图：面板、分隔线、文字行
+node bin/semagram.mjs figure.sema -o figure.svg --lint          # 编译 + 自检
+node skills/semagram-figure/scripts/review.mjs --ref ref.png --cand figure.png --json
+```
 
-`npm run test:vectorize`：合成图形回归（rect/ellipse 识别、SSIM ≥0.93、覆盖率 1.0、确定性、默认页引擎）。
+`scripts/rewrite_skeleton.py` 输出的是**骨架**而不是成品：面板（大面积浅色填充）、分隔线（细长连通域）、文字行（按垂直重叠聚类后的墨迹框，字号由墨高按行高比反推）各带一个 `id`，文字留 `TEXT_n` 占位。作者要做的是把占位换成真实文字、删掉不需要的框、补箭头与图标——每一步都是改一个具名节点。
+
+量图沿用了前几轮复刻积累的判据：图稿用色本来就离散，所以调色板取精确色直方图而不是中位切分；抗锯齿的中间色不参与面板判定；文字行按连通域聚类而不是整页行投影（整页投影会把所有列并成一条带）。
+
+参考实现见 `examples/kg_aggregation_leanrag.sema`：1400×460 的三联图，全部由 `rect` / `text` / `path` / `poly` / `circle` 组成，每个元素有 id，可在 SVG 与 PPTX 里逐个选中编辑。
 
 四张只有 480px 缩略图的参考（T01/T03/F02/C03）已换成论文自己的图：`scripts/pdf_reference.py <ID> paper.pdf --page P --box x,y,w,h` 把论文 PDF 那一页按 300dpi 栅格化后裁出整幅图（1600px 或 1200px 宽），并同时写入 `benchmark/originals/manifest.json` 的 `image_sha256`、`reference_provenance`（PDF 名、页号、裁切框、PDF 的 SHA256）与 `benchmark/reference-lock.json`，许可与出处都可复验。画廊缩略图是再造图（字体与间距都和论文不一样），拿它当参考时任何矢量源都对不齐。
 
 某个候选过不了门禁时，先用 `scripts/compare_renderers.py <ID...>` 把源 deck 交给 LibreOffice 独立渲染、再跟同一条参考比：deck 自己就只到 0.80 的，任何渲染器都复刻不到 0.90。实测 HD08 的 deck 经 LibreOffice 渲染对参考只有 0.807（我们的候选 0.832），HD10 0.915（我们 0.916），HD24 0.906（我们 0.895），HD27 0.846（我们 0.872），HD09 0.750（我们 0.801）——引擎不是短板，画廊里的 deck 与论文图本身有差。
 
-整页复刻还可以走 `scripts/vectorize_vtracer.py`（需 `pip install vtracer`）：VTracer 的 `cutout` 聚类能把一页描到 SSIM 0.996–0.999，但那一档要 1.4 万–23 万个路径，Scene 编译器的 10000 节点上限与输入预算装不下；把节点压到预算之内（约 1.7k 路径）后只剩 SSIM 0.78，反而低于本仓库带残差补层的追踪（A02 0.880）。同节点预算下本地追踪更优，vtracer 档位留作超预算场景的参考实现。
 ---
 
 ## ⚠️ 已知边界
 
 诚实列出当前**不成立**的能力，避免误用：
 
-- **不是**端到端的自动矢量化 / 图生代码系统。`npm run vectorize` 只做栅格分层原子化（调色板 → 连通域 → 形状识别 → 原子叠放），没有内置 LLM、OCR 或 image-to-scene 模型；参考重建仍靠量图 + 人工/AI 编排。
+- **不是**端到端的自动矢量化 / 图生代码系统。`npm run rewrite` 只做量图（面板 / 分隔线 / 文字行），没有内置 LLM、OCR 或 image-to-scene 模型；位图复刻靠量图 + 语义重写（人工或 AI 编排），不做栅格追踪。
 - **不是**完整的自然语言设计系统。`docs/AI_DESIGN_WORKFLOW.md` 中的提示词是设计规范，不是已实现的自动化 agent。
 - **没有**全局约束求解器、自动换行、任意组的内在尺寸推导，也没有全局连线交叉最小化与标签碰撞求解。
 - **不承诺**像素门禁通过即科学正确。语义正确性必须人工复核，报告中的 `human_review` 字段如实区分。
@@ -970,7 +974,7 @@ semagram/
 | 编号 | 任务 | 绑定层 | 最小可行增量 | 验收（DoD） | 现状证据 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **P0-1** | 统一指标口径与事实源 | 基线 | 同一时间戳重跑 `npm run release:gate` 与 `npm run benchmark:originals`，刷新 `release` / `originals` / `candidate_sourcing` 三份报告；README 只引用最新报告；同步 `R-0001` 状态 | 三份报告同一时间戳；README 数字与报告逐项一致；`rules.json` 状态与 README 表述一致 | 2026-12-23T16:30Z 同批重跑了 `release:gate`、`benchmark:originals` 与 `public_benchmark`：`release` 工程检查 **10/12**（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过），`release_pass` 仍为 false（12 项资质阻塞，全部要求人工复核）；`originals` 锁定 48 例、评测 **45 例**、**34 例**过像素门禁（HD 30/24）；`public_benchmark` 参考图 18/18 落盘、评测 15 例、9 例过门禁。README 与画廊数字只引用这份最新报告（由 `npm run gallery:benchmark` 生成）。**仍未闭合**：`palette_pass` / `candidate_sourcing` 是 2026-12-23 早间的 A/B 快照（18/19、HD08 14.45），仓库里没有生成脚本，需按 `benchmark_ab` 的流程人工重跑才能凑齐「三份报告同一时间戳」。`rules.json` R-0001 为 `adopted`（#12 以引擎 `a0e1fa00` 重新验证并签署）。 |
-| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:vectorize`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；两个单文件工作台已改为构建产物（`.gitignore` 忽略 + CI 上传 `workbench` artifact）。剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地 | 除依赖原图/Office 的脚本外都有 CI run；工作区少 11.4 MiB，GitHub 语言占比回归真实 | 已完成：三个 job，`ci.yml` 头部注明留在本地的脚本与原因；`semagram.html` / `semagram_scene.html` 不再入库（`.git` pack 仍含历史 blob，132.8 MiB，未重写历史） |
+| **P0-2** | CI 补齐与仓库瘦身 | L1 | 已接入 `verify:layers`（并断言报告不过期）、`baseline check`、`test:scene-omml`、`verify:bridge`、`test:rewrite`、`edit-stability`、`pack:skill`，`release:gate` 以非阻塞 job 上报；两个单文件工作台已改为构建产物（`.gitignore` 忽略 + CI 上传 `workbench` artifact）。剩余 `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml`、`baseline freeze` 需要不可分发的原图或 Office，留在本地 | 除依赖原图/Office 的脚本外都有 CI run；工作区少 11.4 MiB，GitHub 语言占比回归真实 | 已完成：三个 job，`ci.yml` 头部注明留在本地的脚本与原因；`semagram.html` / `semagram_scene.html` 不再入库（`.git` pack 仍含历史 blob，132.8 MiB，未重写历史） |
 | **P0-3** | 复刻收口：缺失原图与人工复核 | L1 | 取回 `F02` / `C03` / `T01` 原图（#15 已为三例锁定缩略图源与 `image_url`），重跑 19 例；把公开基准 18 例的参考图真正落盘（现在 `references_present: 0`） | 45/45 原图齐；`public_benchmark` 不再出现「参考图 0 份」；像素与人评数字不再互相矛盾 | 2026-12-23 已用 `npm run gallery:originals` 取回并锁定 48 例原图（`missing_legacy` 为空），`benchmark:originals` 重跑后为 45 例评测 / 34 例过像素门禁（HD 30/24）；`public_benchmark` 的 18 例参考图已落盘并锁哈希（`references_locked: 18`），用导入器补齐 6 例候选（F03、P03、C02、T02、S02、S03）后 15 例评测 / 9 例过门禁；仍缺：A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX，`human_reviewed 0/18` |
 | **P1-1** | 原子弹性契约 | L2 | 给 `registry/rsi_elements.json` 的每个原子补可选 `ports` / `slots` / 最小缩放；`engine.js` 的自定义图元从整体 `scale(w/dw, h/dh)` 改为按契约排布 | 高频原子在 0.5× / 2× / 超长标签下无畸变；描边与圆角 token 违规为 0 | 现 6 个原子（`researcher_checklist`、`robots_pipeline`、`testing_robots`、`judge_robot_report`、`model_logos_strip`、`modality_icons_strip`），`engine.js` 只做整体缩放 |
 | **P1-2** | 构图规划、路由与 L1 几何报告 | L1 + L2 | `design.mjs` 增加动态宽高、主/支路权重与 `panel` / `cluster` 分组；`scene.mjs` 补边标签避障与总线式布线；新增 L1 报告生成器 | 80 模块零文字溢出；交叉数降 ≥20%；支持 2 层嵌套；WCAG 对比度与留白达标 | **已完成**：`design.mjs` 列宽按层内最长标签在 140–200px 间取值（受画布预算约束，4px 网格），高度随换行变化；最长输入→输出链为主路（描边 2 / 分支 1.25，模块描边 1.5 / 1），`weight` 可显式覆盖；`panel` / `cluster` 生成背景容器（两层嵌套，成员必须连续，标题放不下或容器重叠直接报错）；同层对 ≥3 条前向流自动走总线。`scene.mjs` 新增 `route:"bus"` + `bus` 共享主干（被挡或朝向不一致时退回独立正交路由）与边标签避障（默认最长段中点，压到文字/标签/实心形状时沿路径滑到空位，`labelPosition` 可固定比例）。L1 报告见 `bin/geometry.mjs`。实测 80 模块 0 行文字溢出、70 条总线边 0 交叉；`tests/routing_tests.mjs` 覆盖 |

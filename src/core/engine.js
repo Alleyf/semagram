@@ -1543,11 +1543,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (it.type !== "text" && it.type !== "math") return;
       const a = it.attrs, sz = num(a.size, 12.5);
       const raw = String(it.type === "math" ? a.expr : a.text || "").split(/\\n|\n/)[0];
-      const vis = it.type === "math" ? raw.replace(/\\[a-zA-Z]+|[{}^_]/g, "") : raw;
-      const tw = Math.max(12, vis.length * sz * (it.type === "math" ? 0.38 : 0.50));
+      // Measure the text a reader sees: inline colour markup ({#hex:...}) and $...$ delimiters are
+      // not glyphs, and counting them made every coloured label look far wider than it renders.
+      const vis = it.type === "math" ? raw.replace(/\[a-zA-Z]+|[{}^_]/g, "") : raw.replace(/\{#([^:}]+):([^}]*)\}/g, "$2").replace(/\$([^$]*)\$/g, "$1");
+      const family = /sans|arial/i.test(a.font || "") ? FONT_SANS : MATH_FONT;
+      const tw = Math.max(12, it.type === "math" ? vis.length * sz * 0.38 : measureW(vis, sz, family, parseWeight(a.weight, "400")));
       const ax = a.align === "middle" ? num(a.x) - tw / 2 : a.align === "end" ? num(a.x) - tw : num(a.x);
       const ay = num(a.y) - sz * 0.8;
-      boxes.push({ lbl: `L${it.line} ${raw.slice(0,14)}`, x1: ax, y1: ay, x2: ax + tw, y2: ay + sz * 0.95 });
+      boxes.push({ lbl: `L${it.line} ${vis.slice(0,14)}`, x1: ax, y1: ay, x2: ax + tw, y2: ay + sz * 0.95 });
     });
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
@@ -1672,7 +1675,21 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const { canvas, items, edges, byId, errors } = doc;
     const bg = resolveColor(canvas.bg, theme, theme.bg);
     const canvasFont = String(canvas.font || "").toLowerCase();
+    // A figure drawn in a rounded or humanist face cannot be rewritten faithfully in Arial, so any
+    // family name other than the two presets is passed through as an explicit stack instead of
+    // being silently replaced by the serif default.
+    const PRESET_FONTS = new Set(["", "arial", "sans", "times", "serif"]);
+    const customFamily = (name) => {
+      const raw = String(name || "").trim();
+      if (!raw || PRESET_FONTS.has(raw.toLowerCase())) return null;
+      if (!/^[A-Za-z0-9 ,._-]+$/.test(raw)) return null;
+      return raw.includes(",") ? raw : `${raw}, ${FONT_SANS}`;
+    };
+    const canvasFamily = customFamily(canvas.font);
     const textFont = (a) => {
+      const own = customFamily(a.font);
+      if (own) return own;
+      if (canvasFamily) return canvasFamily;
       if (canvasFont === "times" || canvasFont === "serif") return FONT_SERIF;
       if (a.font === "sans" || a.font === "arial" || canvasFont === "arial" || canvasFont === "sans") return FONT_SANS;
       return MATH_FONT;
