@@ -208,7 +208,6 @@ function card(c) {
 }
 
 const block = [];
-const passed = cases.filter((c) => c.gate).length;
 const stale = cases.filter((c) => c.metricsStale);
 const byType = types
   .map((t) => {
@@ -217,7 +216,7 @@ const byType = types
   })
   .filter(Boolean)
   .join(" · ");
-block.push(`本页每种图型取 3 例代表性复刻，共 **${cases.length} 例**（${byType}），全部由 \`.scene.json\` 源码编译、按原图尺寸出图；其中 **${passed} 例**通过像素门禁。完整评测覆盖 ${evaluated.length} 例、${evaluated.filter((c) => c.pixel_gate === true).length} 例过门禁，逐项分数与未入册案例见 [\`docs/validation/originals/report.json\`](docs/validation/originals/report.json)。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 report.json，机器可读清单见 [\`docs/assets/benchmark/index.json\`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。`);
+block.push(`每种图型 3 例代表性复刻，共 **${cases.length} 例**（${byType}），全部由 \`.scene.json\` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标（SSIM / 前景 IoU / 归一化 MAE）与门禁结论读自 [\`docs/validation/originals/report.json\`](docs/validation/originals/report.json)，机器可读清单见 [\`docs/assets/benchmark/index.json\`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。`);
 block.push(`>`);
 block.push(`> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，独立人工复核 0 例通过。结构门禁未过的案例（可编辑文本 / 图元数量不足，例如把整张位图当成画布）即使像素接近满分也判失败，卡片里单独标出。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。`);
 block.push(`>`);
