@@ -72,6 +72,9 @@ cross、graph、doc…），整体使用、不再拆。
 4. 局部精修：`node skills/semagram-figure/scripts/iterate.mjs fig.sema --ref ref.png --propose align --rounds 8`
 5. 回归门：`node scripts/regression_gate.mjs`
 6. 基准报告：`python scripts/benchmark_handdrawn.py`
+7. 过门交付：每过门一张图，导出可下载 SVG 并在汇报里附上：
+   `node bin/semagram.mjs benchmark/candidates/<id>_hand.sema -o docs/validation/hand_drawn/<id>.svg`
+   （Scene 候选改用 `node bin/scene.mjs`），同时更新 `docs/validation/hand_drawn/contact_sheet.jpg`。
 
 门禁：
 - `verify --fast --strict`：`meanAbs ≤ 14`、`inkIoU ≥ 0.45`（复刻基线）。

@@ -74,19 +74,19 @@ clock` 走专用分支）。
 | `icon accent` 第二色 + `tools`/`search`/`pin` | 图标原子 | S01 #5、F01 #5/#6 | §13 |
 | `def/use` 兼容显式 `end` | 解析器修复 | S01 #8、A03 #5 | §13 |
 | `line` 进入 PPTX 原生导出（`shared` 片段路径） | 导出补齐 | — | §13 `exportNativePptx` |
+| `rect fill=c0->c1 dir=right|down|left|up` 线性渐变（SVG + PPTX `gradFill`） | `rect` 属性 | S01 #1、T03 #1、P01 #3、A03 #3 | `tests/run_tests.mjs` §14 |
+| `heatmap values="v0,v1,…"` 内联数值（可配 `vmin`/`vmax` 归一化） | `heatmap` 属性 | A03 #3 | §14 |
+| 宏/布局展开后行号仍指向源文件行（`def` 体行、`use` 行、`row/col/grid/stack/dag` 子行） | 解析器修复 | F01 #3、P01 #8 | §14 |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
-1. **`rect` 渐变填充**（S01 #1、T03 #1、P01 #3、A03 #3）：目前只能用 `block_arrow` 或叠色带硬拼；需要 `fill=c0->c1 dir=right|down`
-   并同步 PPTX 渐变导出。
-2. **`heatmap` 内联数值**（A03 #3）：现有 `heatmap` 只生成正弦伪数据，需要 `values=` 内联矩阵。
-3. **宏展开后的行号映射**（F01 #3、P01 #8）：`inspect`/`align`/`iterate --propose align` 的行号指向展开后的源码，
-   用了 `def/use` 的文件会给出错误行号；需要在 `expandMacros`/`expandLayoutContainers` 保留原始行号映射。
-4. **`math` 正体粗体/花体**（A03 #2）：`\mathrm`/`\mathbf`/`\mathcal` 覆盖不足。
-5. **`wave` 填充包络**（A01 #1/#9）：音频波形包络仍用 `poly` 硬拼。
-6. **软边/模糊**（A01 #10、A03 #4、T03 #8）：参考图 JPEG 模糊 vs 矢量锐边是 SSIM 的系统性上限之一；
+1. **`math` 正体粗体/花体**（A03 #2）：`\mathrm`/`\mathbf`/`\mathcal` 覆盖不足。
+2. **`wave` 填充包络**（A01 #1/#9）：音频波形包络仍用 `poly` 硬拼。
+3. **软边/模糊**（A01 #10、A03 #4、T03 #8）：参考图 JPEG 模糊 vs 矢量锐边是 SSIM 的系统性上限之一；
    是否提供 `blur` 属性需谨慎评估（避免变成刷指标）。
-7. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5）：手画时逐条写 `rx=0 stroke=none`；
+4. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5）：手画时逐条写 `rx=0 stroke=none`；
    改默认值会影响既有示例，暂保持并在文档提示。
-8. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
-9. **照片/自然图像**（A01 #2、T03 #2）：手画路线禁止嵌入位图，只能用原生图元近似。
+5. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
+6. **照片/自然图像**（A01 #2、T03 #2）：手画路线禁止嵌入位图，只能用原生图元近似。
+7. **宏内元素的 `shift`**：行号已指向 `def` 体行，但宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改；
+   需要改宏默认值或 `use` 参数（`set`/`replace` 可用）。

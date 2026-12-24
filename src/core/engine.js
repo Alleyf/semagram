@@ -797,13 +797,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return out;
   }
 
-  function expandLayoutContainers(lines) {
-    const out = [];
+  function expandLayoutContainers(lines, lineNos) {
+    const nos = lineNos || lines.map((_, i) => i + 1);
+    const out = [], outNos = [];
+    const push = (line, no) => { out.push(line); outNos.push(no); };
     let i = 0;
     while (i < lines.length) {
       const ln = lines[i].trim();
       const m = ln.match(/^(row|col|grid|stack|dag)\b(.*)$/);
-      if (!m) { out.push(lines[i]); i++; continue; }
+      if (!m) { push(lines[i], nos[i]); i++; continue; }
       const kind = m[1], a = parseAttrs(m[2] || "");
       const gap = num(a.gap, 16);
       const gapX = num(a.gapx, gap), gapY = num(a.gapy, gap);
@@ -824,7 +826,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const body = [];
       i++;
       while (i < lines.length && lines[i].trim() !== "end") {
-        if (lines[i].trim() && !lines[i].trim().startsWith("#")) body.push(lines[i].trim());
+        if (lines[i].trim() && !lines[i].trim().startsWith("#")) body.push({ text: lines[i].trim(), no: nos[i] });
         i++;
       }
       if (i < lines.length && lines[i].trim() === "end") i++;
@@ -834,17 +836,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const nodeMap = new Map();
         const links = [];
         body.forEach(bl => {
-          const nm = bl.match(/^node\s+([a-zA-Z0-9_]+)\b(.*)$/);
+          const nm = bl.text.match(/^node\s+([a-zA-Z0-9_]+)\b(.*)$/);
           if (nm) {
             const na = parseAttrs(nm[2] || "");
             const nw = num(na.w, 120), nh = num(na.h, 42);
-            const obj = { id: nm[1], rest: nm[2] || "", attrs: na, w: nw, h: nh, layer: 0 };
+            const obj = { id: nm[1], rest: nm[2] || "", attrs: na, w: nw, h: nh, layer: 0, no: bl.no };
             nodes.push(obj);
             nodeMap.set(obj.id, obj);
             return;
           }
-          const lm = bl.match(/^link\s+([a-zA-Z0-9_]+)\s*->\s*([a-zA-Z0-9_]+)\b(.*)$/);
-          if (lm) links.push({ from: lm[1], to: lm[2], rest: lm[3] || "" });
+          const lm = bl.text.match(/^link\s+([a-zA-Z0-9_]+)\s*->\s*([a-zA-Z0-9_]+)\b(.*)$/);
+          if (lm) links.push({ from: lm[1], to: lm[2], rest: lm[3] || "", no: bl.no });
         });
         // Relax layers up to |V| passes (cycle-safe)
         for (let pass = 0; pass < nodes.length + 1; pass++) {
@@ -874,26 +876,26 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const fill = n.attrs.fill ? "" : " fill=#f8fafc";
             const stroke = n.attrs.stroke ? "" : " stroke=#475569";
             const rx = n.attrs.rx ? "" : " rx=8";
-            out.push(`rect id=${n.id}${n.rest}${fill}${stroke}${rx} x=${(lx + (colW - n.w) / 2).toFixed(1)} y=${lyY.toFixed(1)}`);
+            push(`rect id=${n.id}${n.rest}${fill}${stroke}${rx} x=${(lx + (colW - n.w) / 2).toFixed(1)} y=${lyY.toFixed(1)}`, n.no);
             lyY += n.h + gapY;
           });
           lx += colW + gapX;
         });
         links.forEach(lk => {
           const tail = lk.rest && lk.rest.trim() ? ` ${lk.rest.trim()}` : "";
-          out.push(`edge ${lk.from} -> ${lk.to}${tail}`);
+          push(`edge ${lk.from} -> ${lk.to}${tail}`, lk.no);
         });
         continue;
       }
       let maxH = 0, maxW = 0;
       const placed = body.map(bl => {
-        const sp = bl.match(/^([a-z_]+)\b(.*)$/);
-        if (!sp) return { line: bl, w: 0, h: 0 };
+        const sp = bl.text.match(/^([a-z_]+)\b(.*)$/);
+        if (!sp) return { line: bl.text, w: 0, h: 0, no: bl.no };
         const ba = parseAttrs(sp[2] || "");
         const bw = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.w, 100);
         const bh = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.h, 44);
         maxW = Math.max(maxW, bw); maxH = Math.max(maxH, bh);
-        return { cmd: sp[1], rest: sp[2] || "", attrs: ba, w: bw, h: bh };
+        return { cmd: sp[1], rest: sp[2] || "", attrs: ba, w: bw, h: bh, no: bl.no };
       });
       // For grid, compute max cell width/height per column/row for crisp alignment
       const colWidths = [], rowHeights = [];
@@ -910,7 +912,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       let gIdx = 0;
       const stackOut = [];
       placed.forEach((it, rawIdx) => {
-        if (!it.cmd) { out.push(it.line); return; }
+        if (!it.cmd) { push(it.line, it.no); return; }
         let px = curX, py = curY;
         if (kind === "row") {
           py = a.align === "center" ? curY + (maxH - it.h) / 2 : curY;
@@ -935,19 +937,21 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         } else {
           line = `${it.cmd}${it.rest} x=${px.toFixed(1)} y=${py.toFixed(1)}`;
         }
-        if (kind === "stack") stackOut.push(line); else out.push(line);
+        if (kind === "stack") stackOut.push({ line, no: it.no }); else push(line, it.no);
       });
       if (kind === "stack") {
         if (frontFirst) stackOut.reverse();
-        out.push(...stackOut);
+        stackOut.forEach(s => push(s.line, s.no));
       }
     }
-    return out;
+    return { lines: out, lineNos: outNos };
   }
-  function expandMacros(code) {
+
+  function expandMacros(code, lineMap) {
     const lines = code.split(/\r?\n/);
     const macros = Object.create(null);
-    const out = [];
+    const out = [], outNos = [];
+    const noOf = i => (lineMap && lineMap[i]) || i + 1;
     for (let i = 0; i < lines.length; i++) {
       const raw = lines[i], tr = raw.trim();
       if (tr.startsWith("def ")) {
@@ -957,7 +961,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const body = [];
         while (i + 1 < lines.length && (/^\s+/.test(lines[i + 1]) || !lines[i + 1].trim())) {
           i++;
-          if (lines[i].trim()) body.push(lines[i].trim());
+          if (lines[i].trim()) body.push({ text: lines[i].trim(), no: noOf(i) });
         }
         if (i + 1 < lines.length && lines[i + 1].trim() === "end") i++;
         macros[name] = { defaults, body };
@@ -968,17 +972,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const name = parts[0];
         const args = parseAttrs(parts.slice(1).join(" "));
         const mac = macros[name];
-        if (!mac) { out.push(raw); continue; }
+        if (!mac) { out.push(raw); outNos.push(noOf(i)); continue; }
         const pfx = args.id ? args.id + "_" : name + "_" + i + "_";
         const merged = { ...mac.defaults, ...args };
         // Collect local IDs defined inside macro body for clean namespacing
         const localIds = new Set();
         mac.body.forEach(bl => {
-          const idm = bl.match(/\bid=([A-Za-z0-9_]+)/);
+          const idm = bl.text.match(/\bid=([A-Za-z0-9_]+)/);
           if (idm) localIds.add(idm[1]);
         });
         mac.body.forEach(bl => {
-          let s = bl.replace(/\$\{([^}]+)\}/g, (_, expr) => {
+          let s = bl.text.replace(/\$\{([^}]+)\}/g, (_, expr) => {
             const ex = expr.trim();
             if (ex in merged) return merged[ex];
             const pm = ex.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*([+\-])\s*(\d+(?:\.\d+)?)$/);
@@ -994,45 +998,54 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             s = s.replace(new RegExp(`(->\\s*)${lid}\\b`, "g"), `$1${pfx}${lid}`);
           });
           out.push(s);
+          outNos.push(bl.no);
         });
         continue;
       }
       out.push(raw);
+      outNos.push(noOf(i));
     }
-    return out.join("\n");
+    return { code: out.join("\n"), lines: outNos };
   }
 
   // Preserve literal line breaks inside quoted DSL attributes before macro/layout expansion.
   function normalizeMultiline(code) {
     let out = "", quote = "", waitingValue = false, comment = false, lineStart = true;
+    const lineMap = [1];
+    let origLine = 1;
     for (let i = 0; i < code.length; i++) {
       const c = code[i];
-      if (comment) { out += c; if (c === "\n") { comment = false; lineStart = true; } continue; }
+      if (comment) { out += c; if (c === "\n") { comment = false; lineStart = true; origLine++; lineMap.push(origLine); } continue; }
       if (quote) {
         if (c === quote && code[i-1] !== "\\") quote = "";
         if (c === "\r" && code[i+1] === "\n") continue;
-        out += c === "\n" ? "\\n" : c;
+        if (c === "\n") { origLine++; out += "\\n"; continue; }
+        out += c;
         continue;
       }
       if (lineStart && c === "#") { comment = true; out += c; continue; }
-      if (c === "\n") { waitingValue = false; lineStart = true; out += c; continue; }
+      if (c === "\n") { waitingValue = false; lineStart = true; origLine++; lineMap.push(origLine); out += c; continue; }
       if (!/\s/.test(c)) lineStart = false;
       if (waitingValue && (c === '"' || c === "'")) { quote = c; waitingValue = false; }
       else if (c === "=") waitingValue = true;
       else if (!/\s/.test(c)) waitingValue = false;
       out += c;
     }
-    return { code: out, unterminated: Boolean(quote) };
+    return { code: out, unterminated: Boolean(quote), lineMap };
   }
   function parseDSL(code) {
     const normalized = normalizeMultiline(code);
-    const expanded = expandLayoutContainers(expandMacros(normalized.code).split(/\r?\n/)).join("\n");
+    const mx = expandMacros(normalized.code, normalized.lineMap);
+    const lx = expandLayoutContainers(mx.code.split(/\r?\n/), mx.lines);
+    const expanded = lx.lines.join("\n");
+    const lineNos = lx.lineNos;
     const canvas = { w: 1160, h: 622, bg: "bg" };
     const items = [], edges = [], errors = normalized.unterminated ? ["Unterminated quoted DSL attribute"] : [];
     const byId = new Map();
 
     expanded.split(/\r?\n/).forEach((raw, idx) => {
       const line = raw.trim();
+      const srcLine = lineNos[idx] || idx + 1;
       if (!line || line.startsWith("#")) return;
       if (line.startsWith("canvas ")) {
         const a = parseAttrs(line.slice(7));
@@ -1043,15 +1056,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       }
       if (line.startsWith("edge ")) {
         const m = line.match(/^edge\s+(\S+)\s*->\s*(\S+)(.*)$/);
-        if (!m) { errors.push(`L${idx + 1}: 无法解析 edge`); return; }
-        edges.push({ line:idx+1, from: m[1], to: m[2], attrs: parseAttrs(m[3] || "") });
+        if (!m) { errors.push(`L${srcLine}: 无法解析 edge`); return; }
+        edges.push({ line: srcLine, from: m[1], to: m[2], attrs: parseAttrs(m[3] || "") });
         return;
       }
       const sp = line.indexOf(" ");
-      if (sp === -1) { errors.push(`L${idx + 1}: 缺少属性 (${line})`); return; }
+      if (sp === -1) { errors.push(`L${srcLine}: 缺少属性 (${line})`); return; }
       const type = line.slice(0, sp);
       const attrs = parseAttrs(line.slice(sp + 1));
-      const item = { type, attrs, id: attrs.id || null, line: idx + 1 };
+      const item = { type, attrs, id: attrs.id || null, line: srcLine };
       items.push(item);
       if (item.id) byId.set(item.id, item);
     });
@@ -1757,7 +1770,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "rect": {
           const x = num(a.x), y = num(a.y), w = num(a.w), h = num(a.h);
-          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}/>`;
+          // fill=c0->c1 paints a linear gradient (dir=right|down|left|up, default right).
+          const grad = /^(.+?)->(.+)$/.exec(String(a.fill || ""));
+          let fillAttr;
+          if (grad) {
+            const gid = `lg_${gradIdx++}`, c0 = resolveColor(grad[1], theme, theme.bg), c1 = resolveColor(grad[2], theme, theme.bg);
+            const gdir = String(a.dir || "right").toLowerCase();
+            const gx1 = gdir === "left" ? "100%" : "0%", gx2 = gdir === "left" ? "0%" : (gdir === "up" || gdir === "down") ? "0%" : "100%";
+            const gy1 = gdir === "up" ? "100%" : "0%", gy2 = gdir === "up" ? "0%" : gdir === "down" ? "100%" : "0%";
+            defs += `<linearGradient id="${gid}" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient>`;
+            fillAttr = `url(#${gid})`;
+          } else fillAttr = resolveColor(a.fill, theme, theme.bg);
+          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}/>`;
           s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : rbox;
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
@@ -2085,8 +2109,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
           const cols = Math.max(2, num(a.cols, 6)), rows = Math.max(2, num(a.rows, 5));
           const cw = w / cols, ch = (h - 18) / rows;
+          // values="v0,v1,..." (row-major, ; or whitespace also separates) paints measured data;
+          // without it the heatmap keeps its deterministic demo pattern.
+          const vals = a.values !== undefined ? String(a.values).split(/[;,\s]+/).map(Number).filter(Number.isFinite) : null;
+          const vlo = vals && vals.length ? (a.vmin !== undefined ? num(a.vmin) : Math.min(...vals)) : 0;
+          const vhi = vals && vals.length ? (a.vmax !== undefined ? num(a.vmax) : Math.max(...vals)) : 1;
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-            const v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
+            let v;
+            if (vals && vals.length) {
+              const raw = vals[(r * cols + c) % vals.length];
+              v = vhi > vlo ? (raw - vlo) / (vhi - vlo) : 0.5;
+            } else v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
+            v = Math.max(0, Math.min(1, v));
             s += `<rect x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - 1).toFixed(1)}" height="${(ch - 1).toFixed(1)}" fill="${cmap(v, a.palette || "viridis")}" rx="2"/>`;
           }
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
@@ -2740,7 +2774,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const line=Number(event.target.closest('[data-source-line]')?.dataset.sourceLine);
     if(!line)return;
     const source=dslEl.value,normalized=normalizeMultiline(source).code;
-    const expanded=expandLayoutContainers(expandMacros(normalized).split(/\r?\n/)).join('\n');
+    const expanded=expandLayoutContainers(expandMacros(normalized).code.split(/\r?\n/)).lines.join('\n');
     const lines=source.split('\n');
     const target=expanded.split('\n')[line-1]?.trim();
     let index=line-1;
@@ -3030,7 +3064,14 @@ end`,
           shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${spId++}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(left)}" y="${emu(top)}"/><a:ext cx="${emu(bw)}" cy="${emu(bh)}"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="10000" b="10000"/><a:pathLst><a:path w="10000" h="10000">${commands}</a:path></a:pathLst></a:custGeom>${paint}${ln}</p:spPr></p:sp>`);
         } else if (p.box) {
           if (!p.box.every(Number.isFinite)) throw Error('invalid box');
-          addBox(name,...p.box,fill,stroke,sw*.75,p.tag==='rect'?(+a.rx?'roundRect':'rect'):'ellipse','',null,0,false,a['stroke-dasharray'],+a.rx);
+          const grad = /^(.+?)->(.+)$/.exec(String(it.attrs.fill || ''));
+          addBox(name,...p.box,grad?'#ffffff':fill,stroke,sw*.75,p.tag==='rect'?(+a.rx?'roundRect':'rect'):'ellipse','',null,0,false,a['stroke-dasharray'],+a.rx);
+          if (grad) {
+            const ang = ({ right: 0, down: 90, left: 180, up: 270 })[String(it.attrs.dir || 'right').toLowerCase()] ?? 0;
+            const g0 = resolveColor(grad[1], theme, theme.bg), g1 = resolveColor(grad[2], theme, theme.bg);
+            const gx = `<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="${hex6(g0)}"/></a:gs><a:gs pos="100000"><a:srgbClr val="${hex6(g1)}"/></a:gs></a:gsLst><a:lin ang="${ang * 60000}" scaled="0"/></a:gradFill>`;
+            shapes[shapes.length-1] = shapes.at(-1).replace(/<a:solidFill><a:srgbClr val="FFFFFF"\/><\/a:solidFill>/, gx);
+          }
           if(a['fill-opacity']!==undefined && fill!=='none') {
             const alpha=Math.round(100000*Math.max(0,Math.min(1,num(a['fill-opacity'],1))));
             shapes[shapes.length-1]=shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/,`<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
@@ -3053,7 +3094,7 @@ end`,
       const a = it.attrs;
       const first=spId, before=shapes.length;
       if (it.type==='rsi_atom' && !_customPrimitives[a.name]) return mark(it,first,'unregistered atom');
-      if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label) || (it.type==='rect' && (a.rot || a.sub))) {
+      if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label) || (it.type==='rect' && (a.rot || a.sub || /->/.test(String(a.fill||''))))) {
         try {drawFragment(it);mark(it,first);}
         catch (err) {shapes.length=before;spId=first;mark(it,first,err.message);}
         return;

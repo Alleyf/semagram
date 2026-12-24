@@ -220,4 +220,42 @@ assert.ok(psvg.includes('id="node_b1_box"'), "def/use with an explicit end termi
 const primPptx = Semagram.exportNativePptx(primDsl, Semagram.themes.original);
 assert.ok(primPptx && primPptx.shapeCount > 0, "new primitives must export to native PPTX shapes");
 
+// 14. gradient rect, heatmap inline values, and source line numbers through macros/layout blocks
+const gradDsl = `canvas w=200 h=120 bg=#ffffff
+rect id=g1 x=10 y=10 w=120 h=30 rx=0 fill=#292e80->#2398b9 dir=right stroke=none
+rect id=g2 x=10 y=50 w=120 h=30 rx=0 fill=#fde68a->#f97316 dir=down stroke=none
+heatmap id=hm x=10 y=90 w=90 h=24 cols=3 rows=2 values="0,0.5,1,0.2,0.8,0.4"`;
+const gradRes = Semagram.compile(gradDsl, Semagram.themes.original);
+assert.equal(gradRes.errors.length, 0, `gradient/heatmap compile errors: ${gradRes.errors.join("; ")}`);
+assert.ok(/<linearGradient id="lg_\d+" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#292e80"\/><stop offset="100%" stop-color="#2398b9"\/><\/linearGradient>/.test(gradRes.svg), "rect fill=c0->c1 must emit a horizontal linearGradient");
+assert.ok(/<linearGradient id="lg_\d+" x1="0%" y1="0%" x2="0%" y2="100%">/.test(gradRes.svg), "dir=down must emit a vertical linearGradient");
+assert.ok(/<rect x="10" y="10" width="120" height="30" rx="0" fill="url\(#lg_\d+\)"/.test(gradRes.svg), "gradient rect must reference its gradient");
+const hmRects = [...gradRes.svg.matchAll(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" fill="(rgb\([^)]+\)|#[0-9a-f]{6})" rx="2"\/>/g)].map(m => m[1]);
+assert.equal(hmRects.length, 6, "heatmap values must paint one cell per value");
+assert.notEqual(hmRects[0], hmRects[2], "heatmap values must map low and high values to different colours");
+const gradPptx = Semagram.exportNativePptx(gradDsl, Semagram.themes.original);
+assert.ok(gradPptx && gradPptx.shapeCount > 0, "gradient rect must export to PPTX");
+const gradZip = path.join(os.tmpdir(), `semagram-grad-${process.pid}-${Date.now()}.pptx`);
+fs.writeFileSync(gradZip, Buffer.from(await gradPptx.bytes.arrayBuffer()));
+const gradSlide = readZip(gradZip).get("ppt/slides/slide1.xml").toString("utf8");
+assert.ok(gradSlide.includes("<a:gradFill>") && gradSlide.includes('ang="0"') && gradSlide.includes('ang="5400000"'), "PPTX must carry a native gradient fill for gradient rects");
+fs.rmSync(gradZip, { force: true });
+
+const lineDsl = `canvas w=200 h=100 bg=#ffffff
+def badge x=0 y=0
+  rect x=\${x} y=\${y} w=20 h=10 rx=0 fill=#fde68a stroke=none
+end
+use badge id=b1 x=20 y=20
+row x=10 y=50 gap=8
+  rect id=r1 w=20 h=10
+  rect id=r2 w=20 h=10
+end
+text id=t1 x=10 y=90 size=12 text="hi"`;
+const lineDoc = Semagram.parse(lineDsl);
+const lineOf = id => lineDoc.items.find(i => i.id === id)?.line;
+assert.equal(lineDoc.items.find(i => i.type === "rect" && i.attrs.x === "20")?.line, 3, "a macro-expanded element must point at its def body line");
+assert.equal(lineOf("r1"), 7, "a row child must keep its source line");
+assert.equal(lineOf("r2"), 8, "a row child must keep its source line");
+assert.equal(lineOf("t1"), 10, "lines after a layout block must keep their source line");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
