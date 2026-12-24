@@ -1,9 +1,9 @@
 {
   "kind": "semagram-geometry/1",
   "scope": "examples/*.sema + examples/*.scene.json",
-  "examples": 48,
-  "measured": 47,
-  "pass": 47,
+  "examples": 49,
+  "measured": 48,
+  "pass": 48,
   "clean": 10,
   "failures": [],
   "totals": {
@@ -1493,6 +1493,450 @@
       },
       "pass": true,
       "clean": true
+    },
+    {
+      "kind": "semagram-geometry/1",
+      "input": "examples/event_cloud_reference_reconstruction.scene.json",
+      "canvas": {
+        "width": 1501,
+        "height": 802
+      },
+      "counts": {
+        "atoms": 278,
+        "text": 112,
+        "shapes": 54,
+        "edges": 0,
+        "labels": 0
+      },
+      "overlap": {
+        "count": 0,
+        "pairs": []
+      },
+      "crossings": {
+        "count": 0,
+        "pairs": []
+      },
+      "connections": {
+        "checked": 106,
+        "count": 15,
+        "dangling": [
+          {
+            "id": "axis_dash",
+            "end": "start",
+            "at": [
+              73,
+              727.3
+            ],
+            "nearest": "axis_t",
+            "gap": 32.9
+          },
+          {
+            "id": "axis_dash",
+            "end": "end",
+            "at": [
+              190,
+              727.3
+            ],
+            "nearest": "axis_y",
+            "gap": 8.1
+          },
+          {
+            "id": "a_res_loop",
+            "end": "end",
+            "at": [
+              940,
+              207.4
+            ],
+            "nearest": "m_fr1",
+            "gap": 14.4
+          },
+          {
+            "id": "a_alpha",
+            "end": "start",
+            "at": [
+              441.8,
+              477
+            ],
+            "nearest": "m_alpha",
+            "gap": 4
+          },
+          {
+            "id": "a_alpha",
+            "end": "end",
+            "at": [
+              441.8,
+              443
+            ],
+            "nearest": "c_mul1",
+            "gap": 2.5
+          },
+          {
+            "id": "a_plus_std",
+            "end": "start",
+            "at": [
+              856,
+              481.3
+            ],
+            "nearest": "c_plus3",
+            "gap": 2.6
+          },
+          {
+            "id": "a_plus_std",
+            "end": "end",
+            "at": [
+              973,
+              481.3
+            ],
+            "nearest": "b_std",
+            "gap": 5.4
+          },
+          {
+            "id": "a_had_ifft",
+            "end": "end",
+            "at": [
+              489,
+              703.6
+            ],
+            "nearest": "b_ifft",
+            "gap": 7.4
+          },
+          {
+            "id": "a_ifft_sig",
+            "end": "end",
+            "at": [
+              564,
+              702
+            ],
+            "nearest": "o_sig1",
+            "gap": 2.7
+          },
+          {
+            "id": "a_agg_in",
+            "end": "start",
+            "at": [
+              665,
+              701.4
+            ],
+            "nearest": "p_agg",
+            "gap": 9.8
+          },
+          {
+            "id": "a_sm_mul",
+            "end": "end",
+            "at": [
+              941,
+              700.2
+            ],
+            "nearest": "c_mul2",
+            "gap": 2.8
+          },
+          {
+            "id": "a_mul_out",
+            "end": "end",
+            "at": [
+              1001,
+              700.3
+            ],
+            "nearest": "p_agg",
+            "gap": 5.6
+          },
+          {
+            "id": "l_res_in",
+            "end": "start",
+            "at": [
+              1058,
+              672.6
+            ],
+            "nearest": "m_ft3",
+            "gap": 7.4
+          },
+          {
+            "id": "a_res_out",
+            "end": "end",
+            "at": [
+              1424,
+              672
+            ],
+            "nearest": "o_sig3",
+            "gap": 6.5
+          },
+          {
+            "id": "a_fa_in",
+            "end": "start",
+            "at": [
+              294,
+              704.5
+            ],
+            "nearest": "m_fg4",
+            "gap": 7.5
+          }
+        ]
+      },
+      "labels": {
+        "total": 0,
+        "occluded": 0,
+        "rate": 0,
+        "items": []
+      },
+      "whitespace": {
+        "coverage": 0.831,
+        "whitespace": 0.169
+      },
+      "alignment": {
+        "gridStep": 4,
+        "tolerance": 0.5,
+        "withinTolerance": 0.27,
+        "medianDeviation": 1,
+        "maxDeviation": 2,
+        "sharedLines": 21,
+        "sharedEdgeFraction": 0.185
+      },
+      "hierarchy": {
+        "sizes": [
+          31,
+          30.5,
+          28,
+          27.5,
+          26.8,
+          26.7,
+          26.6,
+          26.5,
+          26,
+          25.5,
+          25,
+          24.5,
+          21,
+          20,
+          19.5,
+          18,
+          17.5,
+          16.7,
+          16.6,
+          16.5,
+          16,
+          15.2,
+          15
+        ],
+        "distinct": 23,
+        "steps": [
+          1.016,
+          1.089,
+          1.018,
+          1.026,
+          1.004,
+          1.004,
+          1.004,
+          1.019,
+          1.02,
+          1.02,
+          1.02,
+          1.167,
+          1.05,
+          1.026,
+          1.083,
+          1.029,
+          1.048,
+          1.006,
+          1.006,
+          1.031,
+          1.053,
+          1.013
+        ],
+        "monotone": false
+      },
+      "contrast": {
+        "checked": 112,
+        "min": 4.81,
+        "skipped": null,
+        "violations": []
+      },
+      "palette": {
+        "chromatic": 12,
+        "hues": 7,
+        "neutral": 4,
+        "families": [
+          {
+            "family": "purple",
+            "hex": "#c833f3",
+            "count": 25,
+            "colors": 3,
+            "chroma": 192
+          },
+          {
+            "family": "cyan",
+            "hex": "#3ccdf4",
+            "count": 23,
+            "colors": 1,
+            "chroma": 184
+          },
+          {
+            "family": "blue",
+            "hex": "#0b74c4",
+            "count": 20,
+            "colors": 4,
+            "chroma": 185
+          },
+          {
+            "family": "magenta",
+            "hex": "#77246a",
+            "count": 6,
+            "colors": 1,
+            "chroma": 83
+          },
+          {
+            "family": "orange",
+            "hex": "#c44b17",
+            "count": 6,
+            "colors": 1,
+            "chroma": 173
+          },
+          {
+            "family": "red",
+            "hex": "#e00a00",
+            "count": 5,
+            "colors": 1,
+            "chroma": 224
+          },
+          {
+            "family": "green",
+            "hex": "#3a7d26",
+            "count": 5,
+            "colors": 1,
+            "chroma": 87
+          }
+        ],
+        "colors": [
+          {
+            "hex": "#000000",
+            "count": 208,
+            "chromatic": false
+          },
+          {
+            "hex": "#ffffff",
+            "count": 45,
+            "chromatic": false
+          },
+          {
+            "hex": "#c833f3",
+            "count": 23,
+            "chromatic": true
+          },
+          {
+            "hex": "#3ccdf4",
+            "count": 23,
+            "chromatic": true
+          },
+          {
+            "hex": "#052434",
+            "count": 16,
+            "chromatic": false
+          },
+          {
+            "hex": "#1f5f9b",
+            "count": 9,
+            "chromatic": true
+          },
+          {
+            "hex": "#0b74c4",
+            "count": 9,
+            "chromatic": true
+          },
+          {
+            "hex": "#77246a",
+            "count": 6,
+            "chromatic": true
+          },
+          {
+            "hex": "#c44b17",
+            "count": 6,
+            "chromatic": true
+          },
+          {
+            "hex": "#e00a00",
+            "count": 5,
+            "chromatic": true
+          },
+          {
+            "hex": "#3a7d26",
+            "count": 5,
+            "chromatic": true
+          },
+          {
+            "hex": "#7f7f80",
+            "count": 3,
+            "chromatic": false
+          },
+          {
+            "hex": "#c47fd8",
+            "count": 1,
+            "chromatic": true
+          },
+          {
+            "hex": "#7a3f8f",
+            "count": 1,
+            "chromatic": true
+          },
+          {
+            "hex": "#88b6d3",
+            "count": 1,
+            "chromatic": true
+          },
+          {
+            "hex": "#3f6f8f",
+            "count": 1,
+            "chromatic": true
+          }
+        ]
+      },
+      "colorblind": {
+        "protanopia": [
+          {
+            "a": "#c44b17",
+            "b": "#e00a00",
+            "families": [
+              "orange",
+              "red"
+            ],
+            "deltaE": 5.8
+          },
+          {
+            "a": "#c44b17",
+            "b": "#3a7d26",
+            "families": [
+              "orange",
+              "green"
+            ],
+            "deltaE": 7.2
+          }
+        ],
+        "deuteranopia": [
+          {
+            "a": "#c44b17",
+            "b": "#e00a00",
+            "families": [
+              "orange",
+              "red"
+            ],
+            "deltaE": 3.9
+          }
+        ]
+      },
+      "checks": {
+        "overlap": true,
+        "labelOcclusion": true,
+        "contrast": true
+      },
+      "advisories": {
+        "crossings": true,
+        "connections": false,
+        "whitespace": true,
+        "alignment": false,
+        "hierarchy": false,
+        "palette": true,
+        "colorblind": false
+      },
+      "pass": true,
+      "clean": false
     },
     {
       "kind": "semagram-geometry/1",

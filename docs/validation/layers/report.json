@@ -1,7 +1,7 @@
 {
  "scope": "Edit-action layering over every example: native content, grouped repeats, declared occlusion, independent bitmaps.",
- "examples": 48,
- "pass": 48,
+ "examples": 49,
+ "pass": 49,
  "failures": [],
  "cases": [
   {
@@ -283,6 +283,146 @@
     }
    ],
    "occlusionAdvisories": 2,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/event_cloud_reference_reconstruction.scene.json",
+   "kind": "scene",
+   "total": 278,
+   "layers": {
+    "text": 66,
+    "math": 46,
+    "nodes": 159,
+    "edges": 6,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 1,
+    "guide": 0
+   },
+   "groups": {},
+   "repeats": [
+    {
+     "shape": "15x14",
+     "atoms": 4,
+     "grouped": false
+    }
+   ],
+   "ungroupedRepeats": [],
+   "occluded": [
+    {
+     "atom": {
+      "id": null,
+      "type": "path",
+      "box": [
+       97.6,
+       114.3,
+       103.4,
+       118.1
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "path",
+      "box": [
+       41.4,
+       98,
+       116.5,
+       121.2
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "path",
+      "box": [
+       65.5,
+       207.9,
+       188.4,
+       242.6
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "path",
+      "box": [
+       8.6,
+       207.9,
+       199.3,
+       242.8
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "path",
+      "box": [
+       58.6,
+       542.6,
+       147.1,
+       570.4
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "path",
+      "box": [
+       44.7,
+       538.5,
+       157.9,
+       570.6
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    },
+    {
+     "atom": {
+      "id": null,
+      "type": "path",
+      "box": [
+       65.8,
+       628.2,
+       160,
+       662
+      ],
+      "label": null
+     },
+     "hiddenBy": {
+      "id": null,
+      "type": "path",
+      "box": [
+       38.2,
+       628.2,
+       171,
+       661.9
+      ],
+      "label": null
+     },
+     "declared": false,
+     "named": false
+    }
+   ],
+   "occlusionAdvisories": 4,
    "checks": {
     "nativeContent": true,
     "groupedRepeats": true,
