@@ -22,4 +22,19 @@ for counts,coverage,mode,expected,why in cases:
         failed+=1;print('FAIL',why,'expected',expected,'got',got)
     else:print('PASS',why)
 print('structure gate rules:',len(cases)-failed,'/',len(cases))
+
+# A candidate traced from the locked reference is a copy of the answer key, not a replication.
+import json as _json, pathlib as _pathlib, tempfile as _tempfile
+from benchmark import traced_from_reference
+with _tempfile.TemporaryDirectory() as tmp:
+    tmp=_pathlib.Path(tmp)
+    traced=tmp/'traced.scene.json'; traced.write_text(_json.dumps({'metadata':{'source':'raster-vectorization','image_sha256':'abc'}}),encoding='utf8')
+    drawn=tmp/'drawn.scene.json'; drawn.write_text(_json.dumps({'metadata':{'source':'DrawingML'}}),encoding='utf8')
+    other=tmp/'other.scene.json'; other.write_text(_json.dumps({'metadata':{'source':'raster-vectorization','image_sha256':'def'}}),encoding='utf8')
+    checks=[('traced from the reference is refused',traced_from_reference(str(traced),'abc'),True),
+            ('a drawing is not refused',traced_from_reference(str(drawn),'abc'),False),
+            ('a trace of a different raster is not refused',traced_from_reference(str(other),'abc'),False)]
+    for why,got,expected in checks:
+        if got!=expected: failed+=1;print('FAIL',why,'expected',expected,'got',got)
+        else:print('PASS',why)
 raise SystemExit(1 if failed else 0)

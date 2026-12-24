@@ -84,7 +84,7 @@ def panels(a, pal, page_area):
     return found
 
 
-def rules(a, pal):
+def rules(a, pal, frames_=()):
     """Long thin dark components: separators, underlines, and dashed dividers."""
     found = []
     for r, g, b, count in pal:
@@ -101,7 +101,15 @@ def rules(a, pal):
                 continue
             if max(w, h) / max(1, min(w, h)) < 8:
                 continue
-            found.append(dict(kind='rule', x=int(sl[1].start), y=int(sl[0].start), w=int(w), h=int(h),
+            x0, y0 = sl[1].start, sl[0].start
+            # A box border is not a divider: skip anything lying on a frame edge.
+            on_frame = any(
+                (abs(y0 - f['y']) <= 3 or abs(y0 + h - (f['y'] + f['h'])) <= 3) and x0 >= f['x'] - 3 and x0 + w <= f['x'] + f['w'] + 3
+                or (abs(x0 - f['x']) <= 3 or abs(x0 + w - (f['x'] + f['w'])) <= 3) and y0 >= f['y'] - 3 and y0 + h <= f['y'] + f['h'] + 3
+                for f in frames_)
+            if on_frame:
+                continue
+            found.append(dict(kind='rule', x=int(x0), y=int(y0), w=int(w), h=int(h),
                               stroke=_hex((r, g, b))))
     return found
 
@@ -172,10 +180,85 @@ def text_lines(a, ink_threshold=150, min_height=5):
     return out
 
 
+def frames(a, ink_threshold=170, min_share=0.002):
+    """Boxes drawn as outlines: the regions the strokes enclose.
+
+    A card on a white page has no fill of its own, so it is found from the outside in: flood the
+    page background, and whatever white is left is inside a border. The border colour is sampled
+    from the stroke pixels on the region's own edge.
+    """
+    dark = (0.299 * a[:, :, 0] + 0.587 * a[:, :, 1] + 0.114 * a[:, :, 2]) < ink_threshold
+    h, w = dark.shape
+    free = ~dark
+    lab, n = nd.label(free)
+    if not n:
+        return []
+    edge = set(lab[0, :].tolist()) | set(lab[-1, :].tolist()) | set(lab[:, 0].tolist()) | set(lab[:, -1].tolist())
+    page = w * h
+    out = []
+    for k, sl in enumerate(nd.find_objects(lab), start=1):
+        if k in edge:
+            continue
+        bh = sl[0].stop - sl[0].start
+        bw = sl[1].stop - sl[1].start
+        if bw * bh < page * min_share or min(bw, bh) < 10:
+            continue
+        # Sample the stroke just outside the region to name its colour.
+        y0, y1 = max(0, sl[0].start - 2), min(h, sl[0].stop + 2)
+        x0, x1 = max(0, sl[1].start - 2), min(w, sl[1].stop + 2)
+        ring = dark[y0:y1, x0:x1]
+        if not ring.any():
+            continue
+        px = a[y0:y1, x0:x1][ring]
+        stroke = _hex(np.median(px, axis=0))
+        out.append(dict(kind='frame', x=int(sl[1].start), y=int(sl[0].start), w=int(bw), h=int(bh), stroke=stroke))
+    out.sort(key=lambda f: -f['w'] * f['h'])
+    return out
+
+
+def arrows(a, ink_threshold=170, min_len=18, max_thick=12):
+    """Straight connectors: long components whose shaft is thin along most of its length.
+
+    A connector often touches the label beside it, so the bounding box can be thicker than the
+    shaft; the test is the share of thin cross-sections, not the box.
+    """
+    dark = (0.299 * a[:, :, 0] + 0.587 * a[:, :, 1] + 0.114 * a[:, :, 2]) < ink_threshold
+    lab, n = nd.label(dark, structure=np.ones((3, 3), dtype=np.int8))
+    out = []
+    if not n:
+        return out
+    for k, sl in enumerate(nd.find_objects(lab), start=1):
+        bh = sl[0].stop - sl[0].start
+        bw = sl[1].stop - sl[1].start
+        length, thick = max(bw, bh), min(bw, bh)
+        if length < min_len or thick > max_thick or length / max(1, thick) < 3:
+            continue
+        sub = lab[sl] == k
+        if sub.sum() < length * 0.5:
+            continue
+        horizontal = bw >= bh
+        cross = sub.sum(axis=0) if horizontal else sub.sum(axis=1)
+        thin = float((cross <= 5).mean())
+        if thin < 0.6:
+            continue
+        px = a[sl][sub]
+        stroke = _hex(np.median(px, axis=0))
+        if horizontal:
+            y = sl[0].start + bh / 2
+            head = 'start' if sub[:, :2].sum() > sub[:, -2:].sum() * 1.6 else 'end'
+            out.append(dict(kind='arrow', x1=int(sl[1].start), y1=round(y, 1), x2=int(sl[1].stop), y2=round(y, 1), stroke=stroke, head=head))
+        else:
+            x = sl[1].start + bw / 2
+            head = 'start' if sub[:2, :].sum() > sub[-2:, :].sum() * 1.6 else 'end'
+            out.append(dict(kind='arrow', x1=round(x, 1), y1=int(sl[0].start), x2=round(x, 1), y2=int(sl[0].stop), stroke=stroke, head=head))
+    return out
+
+
 def skeleton(a, pal):
     H, W = a.shape[0], a.shape[1]
     page_area = W * H
-    items = panels(a, pal, page_area) + rules(a, pal) + text_lines(a)
+    frames_ = frames(a)
+    items = panels(a, pal, page_area) + frames_ + rules(a, pal, frames_) + arrows(a) + text_lines(a)
     return items
 
 
@@ -185,12 +268,24 @@ def to_sema(items, W, H, source):
            '# placeholder labels with the real text and delete what the figure does not need.',
            f'canvas w={W} h={H} bg=#ffffff font=arial', '']
     panels = [i for i in items if i['kind'] == 'panel']
+    frames_ = [i for i in items if i['kind'] == 'frame']
     rules = [i for i in items if i['kind'] == 'rule']
+    arrows_ = [i for i in items if i['kind'] == 'arrow']
     texts = [i for i in items if i['kind'] == 'text']
     if panels:
         out.append('# --- panels and cards (largest first, so they stack bottom-up) ---')
         for i, p in enumerate(panels):
             out.append(f"rect id=p{i} x={p['x']} y={p['y']} w={p['w']} h={p['h']} fill={p['fill']}")
+        out.append('')
+    if frames_:
+        out.append('# --- outlined boxes (cards, panels, notes) ---')
+        for i, f in enumerate(frames_):
+            out.append(f"rect id=f{i} x={f['x']} y={f['y']} w={f['w']} h={f['h']} fill=none stroke={f['stroke']} sw=1.4")
+        out.append('')
+    if arrows_:
+        out.append('# --- connectors ---')
+        for i, r in enumerate(arrows_):
+            out.append(f"path id=c{i} d=\"M {r['x1']} {r['y1']} L {r['x2']} {r['y2']}\" stroke={r['stroke']} sw=1.4 arrow={r['head']}")
         out.append('')
     if rules:
         out.append('# --- rules and dividers ---')
@@ -227,6 +322,8 @@ def main():
     a.output.write_text(to_sema(items, im.width, im.height, a.input.name), encoding='utf8')
     report = dict(source=a.input.name, size=[im.width, im.height], palette=[_hex(c[:3]) for c in pal],
                   panels=sum(1 for i in items if i['kind'] == 'panel'),
+                  frames=sum(1 for i in items if i['kind'] == 'frame'),
+                  arrows=sum(1 for i in items if i['kind'] == 'arrow'),
                   rules=sum(1 for i in items if i['kind'] == 'rule'),
                   text_lines=sum(1 for i in items if i['kind'] == 'text'), items=items)
     if a.json:

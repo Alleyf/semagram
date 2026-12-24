@@ -15,9 +15,11 @@ def main():
         dr.rectangle((10, 10, 390, 40), fill=(237, 241, 250))
         dr.rectangle((20, 60, 180, 150), fill=(245, 245, 245))
         dr.rectangle((220, 60, 380, 150), fill=(255, 248, 229))
+        dr.rectangle((240, 165, 380, 225), outline=(60, 70, 90), width=2)
         dr.line((10, 170, 390, 170), fill=(120, 120, 120), width=2)
-        for i in range(3):
-            dr.text((30, 180 + i * 16), 'label line %d' % i, fill=(30, 40, 60))
+        dr.line((60, 200, 200, 200), fill=(30, 40, 60), width=2)
+        for i in range(2):
+            dr.text((30, 182 + i * 14), 'label line %d' % i, fill=(30, 40, 60))
         src = d / 'ref.png'
         im.save(src)
         out = d / 'ref.sema'
@@ -32,8 +34,11 @@ def main():
         assert sema.count('rect id=p') >= 3, 'panels were not measured'
         assert 'text id=t' in sema, 'text lines were not measured'
         assert 'id=r' in sema, 'rules were not measured'
+        assert 'id=f' in sema, 'outlined boxes were not measured'
+        assert 'id=c' in sema and 'arrow=' in sema, 'connectors were not measured'
         assert 'path id=' in sema and 'M ' in sema
         assert report['panels'] >= 3 and report['text_lines'] >= 1
+        assert report['frames'] >= 1 and report['arrows'] >= 1
         # Every emitted node carries an id, so a rewrite can address it by name.
         for line in sema.splitlines():
             if line.startswith(('rect ', 'text ', 'path ')):
@@ -43,7 +48,8 @@ def main():
         c = subprocess.run(['node', str(ROOT / 'bin/semagram.mjs'), str(out), '-o', str(svg)], capture_output=True, text=True)
         assert c.returncode == 0, c.stderr[-600:]
         assert svg.exists() and svg.stat().st_size > 200
-        print('PASS rewrite skeleton', report['panels'], 'panels,', report['rules'], 'rules,', report['text_lines'], 'text lines')
+        print('PASS rewrite skeleton', report['panels'], 'panels,', report['frames'], 'frames,',
+              report['arrows'], 'connectors,', report['rules'], 'rules,', report['text_lines'], 'text lines')
 
 
 if __name__ == '__main__':

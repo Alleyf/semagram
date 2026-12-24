@@ -100,6 +100,18 @@ def max_image_coverage(root,width,height):
     visit(root,(1.0,0.0,0.0,1.0,0.0,0.0))
     return best
 
+def traced_from_reference(candidate,reference_sha):
+    """A candidate traced from the reference is a copy, not a replication.
+
+    The tracer records the raster it was traced from; when that raster is the locked reference
+    itself, the pixel score measures a compression of the answer key. No amount of structure makes
+    that a drawing, so the gate refuses it outright.
+    """
+    try:meta=json.loads(pathlib.Path(candidate).read_text(encoding='utf8')).get('metadata',{})
+    except Exception:return False
+    if meta.get('source')!='raster-vectorization':return False
+    return bool(reference_sha) and meta.get('image_sha256')==reference_sha
+
 def structure_gate(counts,coverage,mode):
     """Editable structure, not a raster shortcut. Decks exported from illustration tools carry text as
     custom geometry, so a zero text-run count says nothing there; a dense path set is the evidence."""
@@ -174,7 +186,9 @@ def evaluate(c,m,locks,root):
         refim.save(out/'reference.png');fit.save(out/'candidate_fit.png');Image.blend(refim,fit,.5).save(out/'overlay.png');ImageChops.difference(refim,fit).save(out/'difference.png')
         t=m['thresholds'][mode];sc=row['compile']['svg_counts'];coverage=float(row['compile'].get('max_image_coverage',0.0));structure=structure_gate(sc,coverage,mode);row['structure_gate']=structure
         row['structure_detail']=dict(text=int(sc.get('text',0)),path=int(sc.get('path',0)),max_image_coverage=round(coverage,3))
-        row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
+        traced=traced_from_reference(c['candidate_file'],lock['sha256'])
+        if traced:row['traced_from_reference']=True
+        row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure and not traced
         row['status']='pixel_gate_pass_review_pending' if row['pixel_gate'] else 'pixel_gate_failed'
         return row
     except Exception as e:row.update(status='evaluation_failed',error=str(e));return row

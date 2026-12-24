@@ -32,31 +32,17 @@
       "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/eadb6e5ed8a02ada4affb07dfd62ab5e-Abstract-Conference.html",
       "pdf": "https://proceedings.neurips.cc/paper_files/paper/2024/file/eadb6e5ed8a02ada4affb07dfd62ab5e-Paper-Conference.pdf",
       "size": [
-        1400,
-        567
+        1005,
+        405
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2024-1038.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2024-1038.pptx?v=b2905dc28d0a",
       "editability": "b",
-      "image_sha256": "148c1827cfe3ea165b2928d9f66a95f08aa695d23957bc9d0f1914412f873bdb",
-      "image_file": "A02.png",
+      "image_sha256": "7faa306f79cfefc64455816920b922c6f16c8372a4650e41511302511771ce30",
+      "image_file": "A02.jpg",
       "slides": 2,
       "pptx_sha256": "0ca01445bde23ee2527d6a0700c72a2f802287b158bbbccf43d8e86021f7ffab",
-      "pptx_file": "A02.pptx",
-      "reference_provenance": {
-        "source": "paper_pdf_vector",
-        "pdf": "A02.pdf",
-        "page": 3,
-        "crop": [
-          101.0,
-          67.5,
-          409.0,
-          166.0
-        ],
-        "renderer": "pdftoppm 300dpi + Pillow crop",
-        "width": 1400,
-        "pdf_sha256": "3d79ce75ea578f0d4e5b655c76b2fdcde5c7907dbe462eb0639f4ca9e1ffebe3"
-      }
+      "pptx_file": "A02.pptx"
     },
     {
       "id": "A03",
@@ -106,31 +92,17 @@
       "paper": "https://openreview.net/forum?id=s5epFPdIW6",
       "pdf": "https://openreview.net/pdf?id=s5epFPdIW6",
       "size": [
-        1400,
-        712
+        956,
+        486
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2025-1273.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2025-1273.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "34d4912d37144b5a71df8e1a6819b39b17bd2a6d314af927cd7d24c75e1ac8f7",
-      "image_file": "F03.png",
+      "image_sha256": "efc3e684a4bee551457c684479752f2228619d8e3a369c9c428578a2876c2981",
+      "image_file": "F03.jpg",
       "slides": 2,
       "pptx_sha256": "1207c74aac0205faebc060b6cc755cb44fd2b207efa97523baa4696c11e6d34a",
-      "pptx_file": "F03.pptx",
-      "reference_provenance": {
-        "source": "paper_pdf_vector",
-        "pdf": "F03.pdf",
-        "page": 3,
-        "crop": [
-          119.0,
-          82.3,
-          372.0,
-          188.9
-        ],
-        "renderer": "pdftoppm 300dpi + Pillow crop",
-        "width": 1400,
-        "pdf_sha256": "12cf899bfe38e8c28c9b958d965ef76528e932fea8cfe3388d2017d646e1efd4"
-      }
+      "pptx_file": "F03.pptx"
     },
     {
       "id": "F02",
@@ -614,31 +586,17 @@
       "paper": "https://arxiv.org/abs/2612.29148",
       "pdf": "https://arxiv.org/pdf/2612.29148",
       "size": [
-        1400,
-        951
+        1801,
+        1235
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv261229148-fig1.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2027-arxiv261229148-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "b4a244d165be4e29a9cc8edf961f08495fdd0828891d98231f41b274931392fe",
-      "image_file": "HD08.png",
+      "image_sha256": "32a6712be6e4b731ff08e13d581c3ec5b2b7bcc072d56f60c9faffdc2868c449",
+      "image_file": "HD08.jpg",
       "slides": 2,
       "pptx_sha256": "0d3fb48cf424379e5f6e229cc4e5dd174ac50733867c13edf1cdb56b2027f0bd",
-      "pptx_file": "HD08.pptx",
-      "reference_provenance": {
-        "source": "paper_pdf_vector",
-        "pdf": "HD08.pdf",
-        "page": 4,
-        "crop": [
-          105.6,
-          87.36,
-          382.56,
-          259.92
-        ],
-        "renderer": "pdftoppm 300dpi + Pillow crop",
-        "width": 1400,
-        "pdf_sha256": "9d7ea558e3ae68c84ea3b14d3cd5b930577c77098d5f48fa54b2ac95bdcd7511"
-      }
+      "pptx_file": "HD08.pptx"
     },
     {
       "id": "HD09",
@@ -648,31 +606,17 @@
       "paper": "https://neurips.cc/virtual/2026/poster/152371",
       "pdf": "https://arxiv.org/pdf/2609.39004",
       "size": [
-        1400,
-        1244
+        1551,
+        1389
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/neurips/final/neurips2026-arxiv260939004-fig2.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/neurips2026-arxiv260939004-fig2.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "e3ae584421cebd17b55acb4e490473da796f3c00feeffd9f357b6e90cbc06e60",
-      "image_file": "HD09.png",
+      "image_sha256": "4b239590ca3100b159ecc11a6efeb77fe06821adfc86d5d293b3d09d56b98061",
+      "image_file": "HD09.jpg",
       "slides": 2,
       "pptx_sha256": "74ac69d3ea66e6f338220cc849ecb301a115f16a197617f2a10194b4707c24cc",
-      "pptx_file": "HD09.pptx",
-      "reference_provenance": {
-        "source": "paper_pdf_vector",
-        "pdf": "HD09.pdf",
-        "page": 4,
-        "crop": [
-          110.16,
-          73.44,
-          392.64,
-          348.96
-        ],
-        "renderer": "pdftoppm 300dpi + Pillow crop",
-        "width": 1400,
-        "pdf_sha256": "21cec966925d09ba1c2190e9a2cccefc67dab1f012521da2e4e21f78821cc721"
-      }
+      "pptx_file": "HD09.pptx"
     },
     {
       "id": "HD10",
@@ -682,31 +626,17 @@
       "paper": "https://arxiv.org/abs/2612.14750",
       "pdf": "https://arxiv.org/pdf/2612.14750",
       "size": [
-        1400,
-        1232
+        1551,
+        1369
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/aaai/final/aaai2027-arxiv261214750-fig2.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/aaai2027-arxiv261214750-fig2.pptx?v=b2905dc28d0a",
       "editability": "v",
-      "image_sha256": "87cf0cb42d8eb0ddfe419e2b1d7f293452beaa72838de811018fe62a13c7e67b",
-      "image_file": "HD10.png",
+      "image_sha256": "9148b268d133db57b41adda07f00b91ec22834dcad846305517bf35127859812",
+      "image_file": "HD10.jpg",
       "slides": 2,
       "pptx_sha256": "febe19b5524f03639389d3428e55b59a858aab511e123061a78eba200d7a3c0b",
-      "pptx_file": "HD10.pptx",
-      "reference_provenance": {
-        "source": "paper_pdf_vector",
-        "pdf": "HD10.pdf",
-        "page": 4,
-        "crop": [
-          61.92,
-          54.0,
-          488.64,
-          429.84
-        ],
-        "renderer": "pdftoppm 300dpi + Pillow crop",
-        "width": 1400,
-        "pdf_sha256": "cb458d4832eb007183f0d5d4bda1d1ac74e77ca7381abd62b649558071637e24"
-      }
+      "pptx_file": "HD10.pptx"
     },
     {
       "id": "HD11",
@@ -986,31 +916,17 @@
       "paper": "https://openreview.net/forum?id=Bh4Ubk80M8",
       "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/kreitner26a/kreitner26a.pdf",
       "size": [
-        1500,
-        1061
+        1501,
+        965
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/icml/final/icml2026-0250-fig1.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/icml2026-0250-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "cff5da302efa4fe901255139f3c1506849ed11c6bb0f5b8bce68be3ae73eadb2",
-      "image_file": "HD24.png",
+      "image_sha256": "c0f4d0581e8d92dd6a1c941c41eb170be22345e797db5fe3a6d5e648da4cc800",
+      "image_file": "HD24.jpg",
       "slides": 2,
       "pptx_sha256": "e13a994c62c225d71c268a678681670a6cc39445cd392ffc03577a9d37e61e6f",
-      "pptx_file": "HD24.pptx",
-      "reference_provenance": {
-        "source": "paper_pdf_vector",
-        "pdf": "HD24.pdf",
-        "page": 1,
-        "crop": [
-          320.4,
-          208.56,
-          214.8,
-          151.92
-        ],
-        "renderer": "pdftoppm 520dpi + Pillow crop",
-        "width": 1500,
-        "pdf_sha256": "f22d49568e35cb4b09be38ae39960af81a9048dd4a58a343ab799f600b1e1c3b"
-      }
+      "pptx_file": "HD24.pptx"
     },
     {
       "id": "HD25",
@@ -1060,31 +976,17 @@
       "paper": "https://openreview.net/forum?id=8UJQWVJK2w",
       "pdf": "https://arxiv.org/pdf/2609.31939",
       "size": [
-        1400,
-        781
+        1551,
+        920
       ],
       "image_url": "https://static.topconf-paper-figure-gallery.cn/images/iclr/final/iclr2027-arxiv260931939-fig1.jpg",
       "pptx_url": "https://topconf-paper-figure-gallery.cn/ppt-download-v1/iclr2027-arxiv260931939-fig1.pptx?v=b2905dc28d0a",
       "editability": "n",
-      "image_sha256": "a388bbeea65606205c038602ff47e93e888c5b6f99001128712d58dd641509f4",
-      "image_file": "HD27.png",
+      "image_sha256": "1a226dba3350fc573da9fdacda4e46f05e7c51da0267fa93c2f1e1af96f118ca",
+      "image_file": "HD27.jpg",
       "slides": 2,
       "pptx_sha256": "0500520d476889580f6bce92e848ad865b3b667edaf1d3c154568b0477950639",
-      "pptx_file": "HD27.pptx",
-      "reference_provenance": {
-        "source": "paper_pdf_vector",
-        "pdf": "HD27.pdf",
-        "page": 3,
-        "crop": [
-          112.8,
-          91.2,
-          393.6,
-          219.6
-        ],
-        "renderer": "pdftoppm 300dpi + Pillow crop",
-        "width": 1400,
-        "pdf_sha256": "d7d1d39fd3ec5c4a9fea3e803a261895405b973e8a9c64b566a01dc3c8bcf1a3"
-      }
+      "pptx_file": "HD27.pptx"
     },
     {
       "id": "HD28",
