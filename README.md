@@ -25,25 +25,56 @@
 
 ---
 
-## 📖 这是什么
+## ✨ 一张图的深夜
 
-**一张图不该从拖拽开始，也不该以一张改不动的位图结束。**
+> 凌晨一点，组会还有八小时。你把第 14 个方框又往左挪了 3 像素，箭头还是没对齐；换台电脑打开，字体跑了版；审稿人回信说「把左边模块换个颜色，再加一条消融分支」——你打开那个改了十几版的源文件，发现所有东西都粘在一起，改一处，全图重来。
 
-Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.scene.json`（Scene JSON v1）写下对象、关系、约束与数据，引擎把它编译成同一份确定性 IR，再同源渲染为**原生可编辑**的 PPTX、SVG、PDF 与 PNG。改一行，重排一次；产物可 diff、可 review、可进版本库、可随时再生。
+这大概是每个写论文、做汇报、画系统图的人都经历过的夜晚：**图的成本从来不在画，而在改**。
+
+拖拽工具把图变成一堆不可复现的像素和图层；绘图脚本把布局变成手算坐标；AI 生图把图变成一张好看却改不动的位图。它们都在回答「怎么画出来」，却很少有人回答「怎么改得动、怎么复现、怎么证明它是对的」。
+
+**Semagram 的答案：把图当作可执行的语义。**
+
+用 `.sema`（声明式 DSL）或 `.scene.json`（类型化场景图）写下对象、关系、约束与数据——像写代码一样写图。引擎把它编译成同一份确定性中间表示，再同源渲染为**原生可编辑**的 PPTX、SVG、PDF 与 PNG。改一行，重排一次；产物可 diff、可 review、可进版本库、可随时再生。
+
+- **写出来** —— 声明式排版（`row` / `col` / `grid` / `stack` / `dag` 容器、相对锚点、`def` / `use` 宏、34 种正交图元、原生公式）与类型化场景图，两条路径共用同一种确定性中间表示；`bin/mechanism.mjs` 还能把 mechanism spec 直接编译为机制微图（tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula）。
+- **改得动** —— 单一矢量引擎同源导出：原生 OOXML 可编辑 PPTX（零位图降级、公式为原生 OMML 方程、位图为独立 `ppt/media` 物件）、SVG、PDF、PNG；内置六套出版主题（original / neurips / cvpr / nature / science / dark）与 Arial / Times / 宋体字体规范。
+- **可验证** —— Lint、L1 几何报告（重叠 / 交叉 / 标签碰撞 / WCAG 对比度 / 色盲安全）、PPTX 包结构审计与像素 diff 四重证据；`detail-audit` 硬门禁拒绝文本框堆砌；`refpick.mjs` 按 brief 选同领域参考图，`ref_guide.mjs` 把参考图量成结构化设计指南（列数 / 面板框 / 色板 tone / 字号 / `specHints` / `borrow` / `avoid`）。
+- **本地优先** —— 零 npm 依赖，引擎、工作台与产物都在本机；离线可用，源码与产物都在你手里。
 
 它不挑题材——论文主图、系统架构、流程与状态机、知识图谱、实验统计、界面原型、教学示意，凡是能想清楚的图，都应该是画得出来、也改得动的图。随包 45 张顶会主图（NeurIPS / ICML / ICLR / ACL / AAAI / CVPR）是版式参考的起点，不是边界。
 
-- **语义层** —— `.sema` 的声明式排版（`row` / `col` / `grid` / `stack` / `dag` 容器、相对锚点、`def` / `use` 宏、34 种正交图元、原生公式）与 `.scene.json` 的类型化场景图，两条路径共用同一种确定性中间表示；`bin/mechanism.mjs` 还能把 mechanism spec 直接编译为机制微图（tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula）。
-- **渲染层** —— 单一矢量引擎同源导出：原生 OOXML 可编辑 PPTX（零位图降级、公式为原生 OMML 方程、位图为独立 `ppt/media` 物件）、SVG、PDF、PNG；内置六套出版主题（original / neurips / cvpr / nature / science / dark）与 Arial / Times / 宋体字体规范。
-- **校验层** —— Lint、PPTX 包结构审计与像素 diff 三重证据，`detail-audit` 硬门禁拒绝文本框堆砌；`refpick.mjs` 按 brief 选同领域参考图，`ref_guide.mjs` 把参考图量成结构化设计指南（列数 / 面板框 / 色板 tone / 字号 / `specHints` / `borrow` / `avoid`）。
+无论你是赶论文的研究者、写文档的工程师，还是做课件的老师——只要图还需要改，它就值得被写出来。
 
-画布拖拽工具的问题在于**资产不可复现**；代码绘图脚本的问题在于**布局靠手算**；多 Agent 生图的问题在于**输出不可编辑**。Semagram 的答案是**确定性中间表示 + 单一矢量引擎**：源码可 diff、可 review、可进 Git，验收靠可复现的证据而非目测。
-
-> **当前状态：工程预览版（engineering preview），尚未达到正式发布条件。** 门禁为 fail-closed，详见[质量门禁与实测数据](#-质量门禁与实测数据)。本文所有数字均取自仓库内 `docs/validation/**/report.json`，不含估算值。
+> **当前状态：工程预览版（engineering preview）**，尚未达到正式发布条件；门禁为 fail-closed，详见[质量门禁与实测数据](#-质量门禁与实测数据)。质量与基准数字取自仓库内 `docs/validation/**/report.json`，不含估算值。
 
 ---
 
-## 🎨 自绘示例：统一按图型归类
+## 📑 目录
+
+| 章节 | 内容 |
+| :--- | :--- |
+| [✨ 一张图的深夜](#-一张图的深夜) | 为什么做 Semagram：图的成本在改，不在画 |
+| [🎨 它能画什么](#-它能画什么) | 引擎架构原理图、12 张自绘示例、三档细节 |
+| [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径、常用命令 |
+| [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
+| [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |
+| [🔀 双路径能力对照](#-双路径能力对照) | Scene JSON v1 vs 旧版 DSL |
+| [🖼️ 顶会参考图库](#️-顶会参考图库按会议) | 45 张参考图，按会议浏览 |
+| [📐 六种图型语法](#-六种图型语法) | 版式骨架与配色语义 |
+| [🧰 图元与能力清单](#-图元与能力清单) | 34 种 DSL 图元、11 种 Scene 节点、Lint 规则 |
+| [🤖 AI 入口：semagram-figure Skill](#-ai-入口semagram-figure-skill) | 量图 / 检视 / 复核 / 审计 / 参考设计 |
+| [🔧 能力矩阵](#-能力矩阵) | 功能 × 路径支持情况 |
+| [📦 仓库结构](#-仓库结构) | 目录与文件职责 |
+| [🧪 质量门禁与实测数据](#-质量门禁与实测数据) | fail-closed 门禁、复刻基准与各报告实测值 |
+| [📋 变更说明](docs/CHANGELOG.md) | 逐轮改动的用法、实测数据与已知限制（外部文件） |
+| [⚠️ 已知边界](#️-已知边界) | 当前**不成立**的能力 |
+| [TODO · 复杂科研图绘制路线图](#figure-roadmap) | 任务 DAG、语义分层、精准复刻、原创设计与 RSI |
+| [📌 引用](#-引用) | BibTeX |
+
+---
+
+## 🎨 它能画什么
 
 以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）。这里只保留一条分类轴——**图型**（`architecture` / `framework` / `pipeline` / `conceptual` / `taxonomy` / `teaser`，外加引擎自有的 `stat` 统计图与 `mechanism` 机制微图）：标签描述图的**视觉功能**，不是论文的研究领域，定义与配色经验见[六种图型语法](#-六种图型语法)。页首标识同样自绘：一条带语义标记与控制柄的贝塞尔 `S`，源码 `examples/semagram_logo.sema`，`python scripts/gen_logo.py` 可再生浅色 / 深色两套矢量锁版。
 
@@ -55,188 +86,9 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
   <img src="docs/assets/semagram_architecture.svg" alt="Semagram 语义编译引擎架构原理图：四层编译流水线与验证闭环（由 Semagram 引擎自绘）" width="100%" />
 </p>
 
-### benchmark 复刻（按图型）
-
-<!-- bench-gallery:start -->
-本页每种图型取 3 例代表性复刻，共 **18 例**（`architecture` 3 · `framework` 3 · `pipeline` 3 · `conceptual` 3 · `taxonomy` 3 · `teaser` 3），全部由 `.scene.json` 源码编译、按原图尺寸出图；其中 **17 例**通过像素门禁。完整评测覆盖 45 例、34 例过门禁，逐项分数与未入册案例见 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)。左为画廊参考缩略，右为 Semagram 复刻。指标 SSIM / 前景 IoU / 归一化 MAE 与门禁结论逐项读自 report.json，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
->
-> **像素门禁通过不等于科学语义正确**：thresholds 仍是工程阈值，独立人工复核 0 例通过。结构门禁未过的案例（可编辑文本 / 图元数量不足，例如把整张位图当成画布）即使像素接近满分也判失败，卡片里单独标出。参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。
->
-> 本页只用 `report.json` 的 SSIM / 前景 IoU / 归一化 MAE 一套口径，重建命令 `npm run gallery:benchmark`。仓库另有 `meanAbs` 口径的 A/B 记录（`docs/validation/benchmark_ab/`），两套指标不可混读、不可相加。
-
-#### architecture · 模型结构（3 例 · 门禁 3/3）
-
-编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD05.webp"><img src="docs/gallery/HD05.webp" width="100%" alt="HD05 参考图：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD05.svg"><img src="docs/assets/benchmark/HD05.webp" width="100%" alt="HD05 复刻：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD05</b> NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models · 纯矢量 · SSIM 0.945 / IoU 0.975 / MAE 0.019 · 168 节点 · <a href="benchmark/candidates/HD05.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/ju24b.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD02.webp"><img src="docs/gallery/HD02.webp" width="100%" alt="HD02 参考图：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD02.svg"><img src="docs/assets/benchmark/HD02.webp" width="100%" alt="HD02 复刻：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD02</b> Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing · 混合（83 张位图） · SSIM 0.929 / IoU 0.819 / MAE 0.031 · 1246 节点 · <a href="benchmark/candidates/HD02.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/152870">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（19 张位图） · SSIM 0.913 / IoU 0.974 / MAE 0.025 · 596 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
-</table>
-
-#### framework · 方法框架（3 例 · 门禁 2/3）
-
-输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD07.webp"><img src="docs/gallery/HD07.webp" width="100%" alt="HD07 参考图：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD07.svg"><img src="docs/assets/benchmark/HD07.webp" width="100%" alt="HD07 复刻：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD07</b> Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing · 混合（24 张位图） · SSIM 0.941 / IoU 0.964 / MAE 0.018 · 530 节点 · <a href="benchmark/candidates/HD07.scene.json">源码</a> · <a href="https://openreview.net/forum?id=C6kMhoBEeW">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 混合（11 张位图） · SSIM 0.937 / IoU 0.996 / MAE 0.018 · 332 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD06.webp"><img src="docs/gallery/HD06.webp" width="100%" alt="HD06 参考图：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>参考 · AAAI 2027 · Fig. 3</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD06.svg"><img src="docs/assets/benchmark/HD06.webp" width="100%" alt="HD06 复刻：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>复刻 · ✗ 结构门禁未过：可编辑文本 / 图元数量不足，没有重建出结构</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD06</b> StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning · 混合（29 张位图） · SSIM 0.932 / IoU 0.810 / MAE 0.024（结构门禁未过，不视作重建） · 2888 节点 · <a href="benchmark/candidates/HD06.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.18304">论文</a></sub></td></tr>
-</table>
-
-#### pipeline · 多阶段流程（3 例 · 门禁 3/3）
-
-3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD15.webp"><img src="docs/gallery/HD15.webp" width="100%" alt="HD15 参考图：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>参考 · ACL 2024 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD15.svg"><img src="docs/assets/benchmark/HD15.webp" width="100%" alt="HD15 复刻：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD15</b> Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning · 混合（3 张位图） · SSIM 0.967 / IoU 0.807 / MAE 0.012 · 98 节点 · <a href="benchmark/candidates/HD15.scene.json">源码</a> · <a href="https://aclanthology.org/2024.findings-acl.41/">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD13.webp"><img src="docs/gallery/HD13.webp" width="100%" alt="HD13 参考图：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD13.svg"><img src="docs/assets/benchmark/HD13.webp" width="100%" alt="HD13 复刻：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD13</b> SkillFM: Generating Skills for LLM Agents via Latent Flow Matching · 混合（2 张位图） · SSIM 0.958 / IoU 0.861 / MAE 0.009 · 22 节点 · <a href="benchmark/candidates/HD13.scene.json">源码</a> · <a href="https://openreview.net/forum?id=spFrOKHwhv">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/P01.webp"><img src="docs/gallery/P01.webp" width="100%" alt="P01 参考图：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/P01.svg"><img src="docs/assets/benchmark/P01.webp" width="100%" alt="P01 复刻：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>P01</b> DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model · 混合（8 张位图） · SSIM 0.908 / IoU 0.931 / MAE 0.024 · 1390 节点 · <a href="benchmark/candidates/P01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html">论文</a></sub></td></tr>
-</table>
-
-#### conceptual · 概念与动机（3 例 · 门禁 3/3）
-
-左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD16.webp"><img src="docs/gallery/HD16.webp" width="100%" alt="HD16 参考图：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>参考 · ICML 2026 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · SSIM 0.982 / IoU 0.980 / MAE 0.005 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD20.webp"><img src="docs/gallery/HD20.webp" width="100%" alt="HD20 参考图：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD20.svg"><img src="docs/assets/benchmark/HD20.webp" width="100%" alt="HD20 复刻：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD20</b> Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics · 混合（25 张位图） · SSIM 0.943 / IoU 0.922 / MAE 0.017 · 584 节点 · <a href="benchmark/candidates/HD20.scene.json">源码</a> · <a href="https://openreview.net/forum?id=LxJOQDuVgh">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/C02.webp"><img src="docs/gallery/C02.webp" width="100%" alt="C02 参考图：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C02.svg"><img src="docs/assets/benchmark/C02.webp" width="100%" alt="C02 复刻：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>C02</b> DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation · 混合（18 张位图） · SSIM 0.932 / IoU 0.930 / MAE 0.023 · 948 节点 · <a href="benchmark/candidates/C02.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/zang24a.html">论文</a></sub></td></tr>
-</table>
-
-#### taxonomy · 综述与分类（3 例 · 门禁 3/3）
-
-树状或矩阵分组，节点等宽、连接线规整，层级清晰。
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD28.webp"><img src="docs/gallery/HD28.webp" width="100%" alt="HD28 参考图：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>参考 · AAAI 2027 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD28.svg"><img src="docs/assets/benchmark/HD28.webp" width="100%" alt="HD28 复刻：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD28</b> Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation · 混合（19 张位图） · SSIM 0.935 / IoU 0.805 / MAE 0.021 · 434 节点 · <a href="benchmark/candidates/HD28.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.00801">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/T02.webp"><img src="docs/gallery/T02.webp" width="100%" alt="T02 参考图：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/T02.svg"><img src="docs/assets/benchmark/T02.webp" width="100%" alt="T02 复刻：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>T02</b> A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences · 混合（112 张位图） · SSIM 0.916 / IoU 0.986 / MAE 0.024 · 1890 节点 · <a href="benchmark/candidates/T02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD26.webp"><img src="docs/gallery/HD26.webp" width="100%" alt="HD26 参考图：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>参考 · NeurIPS 2025 · Fig. 2</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD26.svg"><img src="docs/assets/benchmark/HD26.webp" width="100%" alt="HD26 复刻：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD26</b> PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts · 混合（16 张位图） · SSIM 0.895 / IoU 0.997 / MAE 0.027 · 176 节点 · <a href="benchmark/candidates/HD26.scene.json">源码</a> · <a href="https://arxiv.org/abs/2504.18428">论文</a></sub></td></tr>
-</table>
-
-#### teaser · 首页 teaser（3 例 · 门禁 3/3）
-
-挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
-
-<table width="100%">
-<tr>
-<td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
-<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · SSIM 0.970 / IoU 0.961 / MAE 0.012 · 240 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="middle"><a href="docs/gallery/S03.webp"><img src="docs/gallery/S03.webp" width="100%" alt="S03 参考图：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
-<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S03.svg"><img src="docs/assets/benchmark/S03.webp" width="100%" alt="S03 复刻：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>S03</b> M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation · 混合（8 张位图） · SSIM 0.948 / IoU 0.958 / MAE 0.016 · 702 节点 · <a href="benchmark/candidates/S03.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25bb.html">论文</a></sub></td></tr>
-</table>
-
-<table width="100%">
-<tr>
-<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD21.webp"><img src="docs/gallery/HD21.webp" width="100%" alt="HD21 参考图：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>参考 · ICLR 2023 · Fig. 1</sub></td>
-<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD21.svg"><img src="docs/assets/benchmark/HD21.webp" width="100%" alt="HD21 复刻：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>复刻 · ✅ 像素门禁通过 · 人工复核待定</sub></td>
-</tr>
-<tr><td colspan="2"><sub><b>HD21</b> DreamFusion: Text-to-3D using 2D Diffusion · 混合（21 张位图） · SSIM 0.934 / IoU 0.977 / MAE 0.018 · 90 节点 · <a href="benchmark/candidates/HD21.scene.json">源码</a> · <a href="https://openreview.net/forum?id=FjNys5c7VyY">论文</a></sub></td></tr>
-</table>
-
-<!-- bench-gallery:end -->
-
 ### 自绘原创示例
 
-12 张无参考图约束的原创图，用来验证自动排版、图元组合与数据图能力；每张标注所属图型与源码。
+12 张自绘示例（10 张无参考图约束的原创图 + 2 张按论文截图复刻的示例），用来验证自动排版、图元组合与数据图能力；每张标注所属图型与源码。
 
 #### architecture · 模型结构
 
@@ -322,7 +174,7 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 </p>
 <p align="center"><sub><b>矢量 + AI 贴纸混排</b> · <code>asset</code> 内联 Base64、<code>box3d</code> 三维挤出、<code>f_soft</code> 学术投影滤镜 · <code>examples/hybrid_ultra_showcase.sema</code></sub></p>
 
-#### 其他复刻（不计入 benchmark 集）
+### 其他复刻（不计入 benchmark 集）
 
 事件抽取架构图：左为论文原图，右为纯 `.sema` 显式像素坐标手写的复刻，三层虚线分区、6 组三层向量堆叠、6×5 事件表与 top-K、DAG 论元图与 0/1 位表全部矢量，公式为原生 OMML；源码 `examples/event_extraction_arch.sema`，导出命令 `node bin/semagram.mjs examples/event_extraction_arch.sema -o event_extraction.pptx`。
 
@@ -350,31 +202,6 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 </details>
 
 > `examples/zrllm_reference_reconstruction.scene.json`（198 节点纯矢量重建）与 `examples/wkm_agent_planning.sema`（纯文本框反例，`detail-audit` 判 FAIL）保留在仓库与验证报告里，不入画廊。
-
-
-
----
-
-## 📑 目录
-
-| 章节 | 内容 |
-| :--- | :--- |
-| [🎨 自绘示例：按图型](#-自绘示例统一按图型归类) | 架构原理图、benchmark 复刻、12 张原创图、三档细节 |
-| [🚀 60 秒上手](#-60-秒上手) | 安装、构建、三条出图路径 |
-| [🧭 三种用法](#-三种用法) | 对话驱动 / 命令行批处理 / 工作台手修 |
-| [🏗️ 引擎架构](#️-引擎架构) | 双编译内核、同源导出、回归闭环 |
-| [🔀 双路径能力对照](#-双路径能力对照) | Scene JSON v1 vs 旧版 DSL |
-| [🖼️ 顶会参考图库](#️-顶会参考图库按会议) | 45 张参考图，按会议浏览（与复刻示例的图型轴区分） |
-| [📐 六种图型语法](#-六种图型语法) | 版式骨架与配色语义 |
-| [🧰 图元与能力清单](#-图元与能力清单) | 34 种 DSL 图元、11 种 Scene 节点、Lint 规则 |
-| [🤖 AI 入口：semagram-figure Skill](#-ai-入口semagram-figure-skill) | 量图 / 检视 / 复核 / 审计 / 参考设计 |
-| [🔧 能力矩阵](#-能力矩阵) | 功能 × 路径支持情况 |
-| [📦 仓库结构](#-仓库结构) | 目录与文件职责 |
-| [🧪 质量门禁与实测数据](#-质量门禁与实测数据) | fail-closed 门禁与各报告实测值 |
-| [📋 变更说明](docs/CHANGELOG.md) | 逐轮改动的用法、实测数据与已知限制（外部文件） |
-| [⚠️ 已知边界](#️-已知边界) | 当前**不成立**的能力 |
-| [TODO · 复杂科研图绘制路线图](#figure-roadmap) | 任务 DAG、语义分层、精准复刻、原创设计与 RSI |
-| [📌 引用](#-引用) | BibTeX |
 
 ---
 
@@ -408,8 +235,10 @@ npm run studio       # 启动本地工作台 http://127.0.0.1:8765/
 
 `npm run build` 产出两个可离线双击打开的单文件：
 
-- `semagram.html`（约 265 KB，实测 271,248 字节）— 旧版 DSL 工作台
-- `semagram_scene.html`（约 11.1 MB，内嵌基准候选资产；约占仓库 HTML 体积 91%）— Scene Studio
+- `semagram.html`（约 277 KB，实测 283,528 字节）— 旧版 DSL 工作台
+- `semagram_scene.html`（约 60 MB，内嵌全部 benchmark 候选源码）— Scene Studio
+
+两者都是本地构建产物，不入库（`.gitignore` 忽略，CI 上传为 artifact）；`npm run pack:skill` 会把它们打进 Skill 包。
 
 ### 三条出图路径
 
@@ -424,7 +253,7 @@ node bin/semagram.mjs examples/mer_tkgr.sema -o figure.svg --theme neurips --lin
 node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 ```
 
-### 全部命令
+### 常用命令
 
 | 命令 | 作用 |
 | :--- | :--- |
@@ -451,6 +280,8 @@ node bin/semagram.mjs examples/tsne_case.sema --data my_points.csv -o tsne.svg
 | `npm run pack:skill` | 打包自包含 Skill 到 `dist/` |
 | `npm run release:gate` | **Fail-closed 发布门禁**；退出码 2 表示仍有阻塞 |
 
+其余 `test:*` / `verify:*` / `bench:*` 脚本见 `package.json` 的 `scripts`。
+
 ---
 
 ## 🧭 三种用法
@@ -460,7 +291,7 @@ Semagram 是**混合形态**，不是纯 Skill，也不是 SaaS。三层职责�
 | 层 | 位置 | 面向 | 职责 |
 | :--- | :--- | :--- | :--- |
 | **引擎内核 / CLI** | `src/core/`、`bin/*.mjs`、`scripts/` | 机器与批处理 | 源码 → SVG / PNG / PDF / PPTX / JSON IR。零 npm 依赖，可进 CI |
-| **Skill（AI 入口）** | `.workbuddy/skills/semagram-figure/` | AI 助手 | 把「复刻参考图 / 画论文图」变成可执行流程：量图 → 检视源码 → 编译 → 渲染 → 参考图 diff → PPTX 审计 → 交付报告 |
+| **Skill（AI 入口）** | `skills/semagram-figure/` | AI 助手 | 把「复刻参考图 / 画论文图」变成可执行流程：量图 → 检视源码 → 编译 → 渲染 → 参考图 diff → PPTX 审计 → 交付报告 |
 | **工作台（人工入口）** | `semagram_scene.html`、`semagram.html`、`npm run studio` | 人 | 载入参考图、点图层高亮、拖拽微调、缩放旋转对照、差异分析、导出 |
 
 ### ① 对话驱动（推荐给 AI 协作）
@@ -592,7 +423,7 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 </details>
 
 <details>
-<summary><b>CVPR</b> · 1 张（2025–2025）</summary>
+<summary><b>CVPR</b> · 1 张（2025）</summary>
 
 | 参考图 | 论文与年份 | 图型 |
 | :---: | :--- | :---: |
@@ -627,16 +458,15 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 
 </details>
 
-
 ---
 
 ## 📐 六种图型语法
 
-标签描述图的**视觉功能**，不是论文领域。随包的 `references/venue-atlas.md` 给出每种图型的版式骨架与配色经验。
+标签描述图的**视觉功能**，不是论文领域。Skill 的 `references/venue-atlas.md` 给出每种图型的版式骨架与配色经验。
 
 | 图型 | 适用内容 | 版式骨架 | 本库代表 |
 | :--- | :--- | :--- | :--- |
-| `framework` | 方法总览、系统框架 | 左右分栏或分区卡片：输入 → 核心方法 → 输出；配图例、训练 / 推理分支与颜色编码 | F01, F03, HD06, HD08, HD09, HD10 |
+| `framework` | 方法总览、系统框架 | 左右分栏或分区卡片：输入 → 核心方法 → 输出；配图例、训练 / 推理分支与颜色编码 | F01, F03, HD06–HD10 |
 | `architecture` | 模型 / 网络结构 | 编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构 | A02, A03, HD01–HD05 |
 | `pipeline` | 多阶段流程 | 3–5 个编号阶段横向或网格排布，阶段间箭头连接，每阶段含小示意与要点 | P01, P03, HD11–HD15 |
 | `conceptual` | 动机、直觉、对比 | 左右对比（baseline vs ours）或「问题-方法-效果」三段，强调直觉 | A01, C01, C02, HD16–HD20 |
@@ -663,7 +493,7 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 | 流程图元 | `module`、`hop_graph`、`vec_col`、`timeline`、`bubble`、`op` |
 | 三维与素材 | `box3d`（三维挤出）、`asset`、`photo` |
 | 文字公式 | `text`（多行、下划线、彩色片段、`font=sans\|serif`）、`math`（离线 LaTeX 解析） |
-| 工程图标 | `icon kind=db\|gpu\|server\|lock\|clock\|database\|cpu\|gear\|shield\|scale\|graph\|brain\|…`（共 29 种矢量图标） |
+| 工程图标 | `icon kind=lock\|flame\|cpu\|database\|brain\|check\|warn\|robot\|user\|gear\|graph\|shield\|scale\|bulb\|…`（共 25 种矢量图标） |
 | 自进化原子 | `rsi_atom`（从 `registry/rsi_catalog.json` 提取校验后持久化） |
 | 复用宏 | `def name [默认值]` + 缩进体 / `use name [覆盖值]`（宏体按缩进界定，`use` 可覆盖默认属性） |
 
@@ -688,15 +518,16 @@ Scene JSON 是主路径，DSL 是兼容路径。两者共用同一套导出与�
 | `悬空连线` | `edge` 引用了不存在的端点 |
 | `节点重叠` | 圆点类图元包围盒相交 |
 | `标签重叠` | 文本 / 公式的估计 AABB 相交 |
+| `对比度不足` | 文字与其背后最上层实心填充（或画布底色）的 WCAG 对比度低于 4.5（大字 3.0） |
 
 ---
 
 ## 🤖 AI 入口：semagram-figure Skill
 
-项目级 Skill 位于 `.workbuddy/skills/semagram-figure/`，提供从量图到交付的完整脚本链（零 npm 依赖，Node ≥ 18）：
+Skill 源码位于 `skills/semagram-figure/`（安装到 `~/.workbuddy/skills/semagram-figure/` 或项目 `.workbuddy/skills/` 后使用），提供从量图到交付的完整脚本链（零 npm 依赖，Node ≥ 18）：
 
 ```bash
-S=.workbuddy/skills/semagram-figure/scripts
+S=skills/semagram-figure/scripts
 
 node $S/doctor.mjs        # 逐项自检运行时并给出降级提示
 node $S/probe.mjs ref.png # 量图：尺寸 / 底色 / 调色板 bbox / 连通域 / 文字行 bbox（约 2 KB，0.2 s）
@@ -715,7 +546,7 @@ node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --open
 node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --design --open --strict  # 参考设计交付
 ```
 
-**PDF / Idea → 机制级参考设计**（已实测，详见 `references/paper-to-figure-workflow.md` 与 `references/mechanism-spec.md`）：给定参考图时 `ref_guide.mjs` 提取版式与色板语义后按参考设计；未给定参考图时由 `refpick.mjs` 从随包 45 张顶会图库（`references/venue-catalog.json` + `references/atlas/`）中按主题与图型打分选参考。非复刻图**必须走机制 spec**（`bin/mechanism.mjs`），用机制微图表达原理而不是堆文本框；`--design` 下像素复核为咨询项（参考图不嵌入交付物），并自动执行 `detail-audit`（微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`，`--strict` 下不通过即 FAIL）。复刻仍用不加 `--design` 的硬门禁。
+**PDF / Idea → 机制级参考设计**（已实测，详见 `references/paper-to-figure-workflow.md` 与 `references/mechanism-spec.md`）：给定参考图时 `ref_guide.mjs` 提取版式与色板语义后按参考设计；未给定参考图时由 `refpick.mjs` 从 Skill 内的 45 张顶会图库（`skills/semagram-figure/references/venue-catalog.json` + `references/atlas/`）中按主题与图型打分选参考。非复刻图**必须走机制 spec**（`bin/mechanism.mjs`），用机制微图表达原理而不是堆文本框；`--design` 下像素复核为咨询项（参考图不嵌入交付物），并自动执行 `detail-audit`（微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`，`--strict` 下不通过即 FAIL）。复刻仍用不加 `--design` 的硬门禁。
 
 **硬门禁**（不满足不得交付）：
 
@@ -733,7 +564,7 @@ node $S/verify.mjs fig.sema --ref ref.png --outdir out/check --font arial --desi
 npm run pack:skill
 ```
 
-生成自包含 Skill 包 `dist/semagram-figure/`（约 25.2 MB，182 文件）与 `dist/semagram-figure-skill-0.0.1.zip`（约 17.4 MB），内含 `SKILL.md`、`references/`、`scripts/` 与 `runtime/`（引擎 `bin/` 含 `mechanism.mjs`、`src/`、`scripts/`、`examples/` 含 `*.spec.json`、`registry/` JSON 目录与示例引用的素材、两个单文件工作台）。接收方解压后把 `semagram-figure/` 复制到 `~/.workbuddy/skills/semagram-figure/`（**真实目录，非链接**）即可使用；`_lib.mjs` 会优先解析 `<skill>/runtime/`，脱离源仓库仍可运行 `doctor / compile / probe / inspect / review / pptx-audit / verify / paper_brief / refpick / ref_guide / figure-audit / mechanism` 与 CLI、工作台。外部运行时（Node、Chrome/Edge、ffmpeg、Python 依赖、Inkscape/LibreOffice、PowerPoint）不可随包分发，`doctor.mjs` 逐项自检并给出降级提示。
+生成自包含 Skill 包 `dist/semagram-figure/`（约 64 MB，229 文件）与 `dist/semagram-figure-skill-0.0.1.zip`（约 38.5 MB），内含 `SKILL.md`、`references/`、`scripts/` 与 `runtime/`（引擎 `bin/` 含 `mechanism.mjs`、`src/`、`scripts/`、`examples/` 含 `*.spec.json`、`registry/` JSON 目录与示例引用的素材、两个单文件工作台）。接收方解压后把 `semagram-figure/` 复制到 `~/.workbuddy/skills/semagram-figure/`（**真实目录，非链接**）即可使用；`_lib.mjs` 会优先解析 `<skill>/runtime/`，脱离源仓库仍可运行 `doctor / compile / probe / inspect / review / pptx-audit / verify / paper_brief / refpick / ref_guide / figure-audit / mechanism` 与 CLI、工作台。外部运行时（Node、Chrome/Edge、ffmpeg、Python 依赖、Inkscape/LibreOffice、PowerPoint）不可随包分发，`doctor.mjs` 逐项自检并给出降级提示。
 
 ---
 
@@ -761,8 +592,8 @@ npm run pack:skill
 
 ```text
 semagram/
-├── semagram.html        # 构建产物：DSL 单文件离线工作台（零 CDN）
-├── semagram_scene.html        # 构建产物：Scene Studio 单文件工作台
+├── semagram.html        # 构建产物（不入库）：DSL 单文件离线工作台（零 CDN）
+├── semagram_scene.html  # 构建产物（不入库）：Scene Studio 单文件工作台
 ├── src/
 │   ├── core/
 │   │   ├── engine.js        # 旧 DSL 编译器：自动排版、数学解析、SVG/PPTX 渲染、Lint、API
@@ -771,7 +602,8 @@ semagram/
 │   │   ├── design.mjs       # 结构化设计计划 → Scene（动态列宽、主/支路权重、panel/cluster 分组，4px 网格，墨色按填充解析）
 │   │   ├── patch.mjs        # 事务性补丁应用（SHA256 前置校验）
 │   │   ├── contrast.mjs     # 颜色数学：WCAG 对比度 / 色盲模拟 / 对比度感知墨色解析（readableOn / readablePair）
-│   │   └── geometry.mjs     # L1 几何报告：重叠 / 交叉 / 标签 / 对比度 / 配色 / 色盲的纯函数实现
+│   │   ├── geometry.mjs     # L1 几何报告：重叠 / 交叉 / 标签 / 对比度 / 配色 / 色盲的纯函数实现
+│   │   └── native-geometry.js # 内部几何适配器：路径片段 → 原生形状（非 SVG 导入器）
 │   └── templates/           # 两个工作台的界面壳
 ├── bin/                     # CLI 入口：semagram / scene / design / patch / mechanism / compose / component / rules / layers / geometry / contrast / font-metrics
 ├── scripts/                 # 30 个 Python 校验与导入脚本 + 18 个 Node 脚本（含基线、编辑稳定性、留出集、画廊构建）
@@ -779,8 +611,8 @@ semagram/
 ├── tests/                   # 15 个回归测试文件（含 fixtures）：编译器 / Scene / 生产 / 工作流 / 工具链 / 任务清单 / 迭代 / 组件 / 规则 / 分层 / 几何 / 对比度 / 版式 / 路由
 ├── docs/
 │   ├── assets/
-│   │   ├── benchmark/       # 复刻图：全尺寸 SVG + README 用 WebP + index.json
-│   │   ├── showcase/        # 12 张自绘原创示例
+│   │   ├── benchmark/       # 每种图型 3 例代表性复刻：全尺寸 SVG + README 用 WebP + index.json
+│   │   ├── showcase/        # 自绘示例与复刻对照图（SVG / WebP / PNG）
 │   │   ├── detail-levels/   # 4 组 × 3 档细节（original / mech / ultra）
 │   │   └── archive/         # 不再引用的主题变体（dark / nature / neurips 等）
 │   ├── gallery/             # 45 张顶会主图参考缩略图 + index.json
@@ -789,11 +621,15 @@ semagram/
 │   ├── SCENE_SPEC.md        # Scene JSON v1 规范
 │   ├── DESIGN_THEORY.md     # 顶会 / 顶刊排版与色盲友好配色准则
 │   ├── AI_DESIGN_WORKFLOW.md# AI 辅助设计工作流与提示词
+│   ├── COMPONENT_SPEC.md    # 参数化组件规范
+│   ├── TASK_MANIFEST.md     # 任务清单与 DAG 规范
+│   ├── TECHNICAL_REVIEW.md  # 技术评审与整改记录
+│   ├── CHANGELOG.md         # 逐轮变更说明
 │   ├── PRODUCTION_READINESS.md  # 生产就绪审计与发布门禁清单
 │   └── RELEASE_READINESS.md  # 交付与验收记录
 ├── benchmark/               # 公开图集基准：manifest、参考锁定、候选、评审模板
-├── registry/                # RSI 原子目录与元素库
-├── .workbuddy/skills/semagram-figure/  # 项目级 Skill（量图 / 检视 / 复核 / 审计 / 参考设计）
+├── registry/                # RSI 原子目录、组件与规则登记
+├── skills/semagram-figure/  # Skill 源码（量图 / 检视 / 复核 / 审计 / 参考设计）
 ├── dist/                    # npm run pack:skill 产出的自包含 Skill 包
 ├── .github/workflows/ci.yml # GitHub Actions CI
 ├── package.json
@@ -824,7 +660,7 @@ semagram/
 | :--- | :--- | :--- |
 | [`docs/validation/release/report.json`](docs/validation/release/report.json) | 全量发布门禁 | 10/12 工程命令通过（`legacy_scene_parity` 字标、`live_originals` 工作台文案两项未过）；`release_pass: false`，剩余 12 项阻塞全部落在像素门禁、人工复核与能力资格认证 |
 | [`docs/validation/originals/report.json`](docs/validation/originals/report.json) | TopConf 图集原图 | 48 份原图已锁定（HD 30 份，6 类 × 5，`missing_legacy` 为空）；已评测 **45 例**，像素通过 **34 例**；HD 组 30 例全部评测、通过 24 例；配套 PPTX 通过 34 例；未过 11 例（F03、P02、C01、T03、T01、HD06、HD08、HD09、HD10、HD24、HD27），其中 P02 / HD06 / HD10 是源 PPTX 文本已转轮廓（0 个文本对象）、C01 是整张位图，四例均因结构门禁未过；缺候选 3 例（A02 纯图片页、F02 / C03 无源 PPTX） |
-| [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；12 例过像素门禁待人工复核，4 例未过（P02、HD02、HD24、HD27），1 例（A02 纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
+| [`docs/validation/drawingml/report.json`](docs/validation/drawingml/report.json) | DrawingML 导入 | 17 例；11 例过像素门禁待人工复核，5 例未过（P02、HD02、HD13、HD24、HD27），1 例（A02 纯图片页）按设计拒绝；HD05 与 HD16 为纯矢量并通过 |
 | [`docs/validation/gallery_audit.json`](docs/validation/gallery_audit.json) | 旧 DSL 画廊审计 | 32 个示例 × 4 粒度 = 128 次渲染；48 零告警、80 有告警、**0 错误**；12 例混合渲染 |
 | [`docs/validation/public_benchmark/report.json`](docs/validation/public_benchmark/report.json) | 公开主图基准 | 18 例选定；**参考图 18/18 已取回并锁哈希**；15 例有候选并编译评测，**9 例过像素门禁**（A01、A03、F01、P01、P03、C02、T02、S01、S03），6 例未过（F03、P02、C01、T01、T03、S02），3 例缺候选（A02 源 PPTX 为纯图片页、F02 / C03 无源 PPTX）；人工复核 0/18 |
 | [`docs/validation/benchmark_ab/palette_pass.json`](docs/validation/benchmark_ab/palette_pass.json) | 19 例配对（配准 + 密度修正后） | 像素门禁 14/19，`meanAbs 12.47 → 11.89` |
@@ -850,6 +686,183 @@ semagram/
 
 > **口径说明**：像素门禁通过 ≠ 科学语义正确。灰度、IoU 等指标只反映渲染相似度，公式、标注、图拓扑是否忠于原文，必须由人工复核确认。所有阻塞项在报告中逐条列出，不做包装。
 
+### benchmark 复刻（按图型）
+
+<!-- bench-gallery:start -->
+每种图型 3 例代表性复刻，共 **18 例**（`architecture` 3 · `framework` 3 · `pipeline` 3 · `conceptual` 3 · `taxonomy` 3 · `teaser` 3），全部由 `.scene.json` 源码编译、按原图尺寸出图；左为画廊参考缩略，右为 Semagram 复刻。逐例指标与门禁结论见 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)，机器可读清单见 [`docs/assets/benchmark/index.json`](docs/assets/benchmark/index.json)，图型定义与配色经验见[六种图型语法](#-六种图型语法)。
+>
+> 参考图版权归原作者与会议所有，此处仅作版式对照，不嵌入任何交付物。重建命令 `npm run gallery:benchmark`。
+
+#### architecture · 模型结构（3 例）
+
+编码器-解码器、模块堆叠、张量形状与数据流；强调模块内部结构。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD05.webp"><img src="docs/gallery/HD05.webp" width="100%" alt="HD05 参考图：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD05.svg"><img src="docs/assets/benchmark/HD05.webp" width="100%" alt="HD05 复刻：NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD05</b> NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models · 纯矢量 · 168 节点 · <a href="benchmark/candidates/HD05.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/ju24b.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD02.webp"><img src="docs/gallery/HD02.webp" width="100%" alt="HD02 参考图：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD02.svg"><img src="docs/assets/benchmark/HD02.webp" width="100%" alt="HD02 复刻：Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD02</b> Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing · 混合（83 张位图） · 1246 节点 · <a href="benchmark/candidates/HD02.scene.json">源码</a> · <a href="https://neurips.cc/virtual/2026/poster/152870">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/A03.webp"><img src="docs/gallery/A03.webp" width="100%" alt="A03 参考图：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>参考 · ACL 2023 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/A03.svg"><img src="docs/assets/benchmark/A03.webp" width="100%" alt="A03 复刻：Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>A03</b> Prosody-TTS: Improving Prosody with Masked Autoencoder and Conditional Diffusion Models · 混合（19 张位图） · 596 节点 · <a href="benchmark/candidates/A03.scene.json">源码</a> · <a href="https://aclanthology.org/2023.findings-acl.508/">论文</a></sub></td></tr>
+</table>
+
+#### framework · 方法框架（3 例）
+
+输入 → 核心方法 → 输出 的分区卡片，配图例、训练 / 推理分支与颜色编码。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD07.webp"><img src="docs/gallery/HD07.webp" width="100%" alt="HD07 参考图：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD07.svg"><img src="docs/assets/benchmark/HD07.webp" width="100%" alt="HD07 复刻：Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD07</b> Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing · 混合（24 张位图） · 530 节点 · <a href="benchmark/candidates/HD07.scene.json">源码</a> · <a href="https://openreview.net/forum?id=C6kMhoBEeW">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/F01.webp"><img src="docs/gallery/F01.webp" width="100%" alt="F01 参考图：Agent Planning with World Knowledge Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/F01.svg"><img src="docs/assets/benchmark/F01.webp" width="100%" alt="F01 复刻：Agent Planning with World Knowledge Model"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>F01</b> Agent Planning with World Knowledge Model · 混合（11 张位图） · 332 节点 · <a href="benchmark/candidates/F01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/d032263772946dd5026e7f3cd22bce5b-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD06.webp"><img src="docs/gallery/HD06.webp" width="100%" alt="HD06 参考图：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>参考 · AAAI 2027 · Fig. 3</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD06.svg"><img src="docs/assets/benchmark/HD06.webp" width="100%" alt="HD06 复刻：StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD06</b> StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning · 混合（29 张位图） · 2888 节点 · <a href="benchmark/candidates/HD06.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.18304">论文</a></sub></td></tr>
+</table>
+
+#### pipeline · 多阶段流程（3 例）
+
+3–5 个编号阶段横排或网格排布，阶段间箭头串联，每阶段含小示意与要点。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD15.webp"><img src="docs/gallery/HD15.webp" width="100%" alt="HD15 参考图：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>参考 · ACL 2024 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD15.svg"><img src="docs/assets/benchmark/HD15.webp" width="100%" alt="HD15 复刻：Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD15</b> Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning · 混合（3 张位图） · 98 节点 · <a href="benchmark/candidates/HD15.scene.json">源码</a> · <a href="https://aclanthology.org/2024.findings-acl.41/">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD13.webp"><img src="docs/gallery/HD13.webp" width="100%" alt="HD13 参考图：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD13.svg"><img src="docs/assets/benchmark/HD13.webp" width="100%" alt="HD13 复刻：SkillFM: Generating Skills for LLM Agents via Latent Flow Matching"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD13</b> SkillFM: Generating Skills for LLM Agents via Latent Flow Matching · 混合（2 张位图） · 22 节点 · <a href="benchmark/candidates/HD13.scene.json">源码</a> · <a href="https://openreview.net/forum?id=spFrOKHwhv">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/P01.webp"><img src="docs/gallery/P01.webp" width="100%" alt="P01 参考图：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/P01.svg"><img src="docs/assets/benchmark/P01.webp" width="100%" alt="P01 复刻：DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>P01</b> DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model · 混合（8 张位图） · 1390 节点 · <a href="benchmark/candidates/P01.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html">论文</a></sub></td></tr>
+</table>
+
+#### conceptual · 概念与动机（3 例）
+
+左右对比（baseline vs ours）或「问题—方法—效果」三段，强调直觉。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD16.webp"><img src="docs/gallery/HD16.webp" width="100%" alt="HD16 参考图：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>参考 · ICML 2026 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD16.svg"><img src="docs/assets/benchmark/HD16.webp" width="100%" alt="HD16 复刻：Uncovering the Latent Potential of Deep Intermediate Representations"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD16</b> Uncovering the Latent Potential of Deep Intermediate Representations · 纯矢量 · 420 节点 · <a href="benchmark/candidates/HD16.scene.json">源码</a> · <a href="https://openreview.net/forum?id=6up1qGJwYZ">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD20.webp"><img src="docs/gallery/HD20.webp" width="100%" alt="HD20 参考图：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>参考 · ICLR 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD20.svg"><img src="docs/assets/benchmark/HD20.webp" width="100%" alt="HD20 复刻：Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD20</b> Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics · 混合（25 张位图） · 584 节点 · <a href="benchmark/candidates/HD20.scene.json">源码</a> · <a href="https://openreview.net/forum?id=LxJOQDuVgh">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/C02.webp"><img src="docs/gallery/C02.webp" width="100%" alt="C02 参考图：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/C02.svg"><img src="docs/assets/benchmark/C02.webp" width="100%" alt="C02 复刻：DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>C02</b> DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation · 混合（18 张位图） · 948 节点 · <a href="benchmark/candidates/C02.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v235/zang24a.html">论文</a></sub></td></tr>
+</table>
+
+#### taxonomy · 综述与分类（3 例）
+
+树状或矩阵分组，节点等宽、连接线规整，层级清晰。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD28.webp"><img src="docs/gallery/HD28.webp" width="100%" alt="HD28 参考图：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>参考 · AAAI 2027 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD28.svg"><img src="docs/assets/benchmark/HD28.webp" width="100%" alt="HD28 复刻：Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD28</b> Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation · 混合（19 张位图） · 434 节点 · <a href="benchmark/candidates/HD28.scene.json">源码</a> · <a href="https://arxiv.org/abs/2612.00801">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/T02.webp"><img src="docs/gallery/T02.webp" width="100%" alt="T02 参考图：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>参考 · NeurIPS 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/T02.svg"><img src="docs/assets/benchmark/T02.webp" width="100%" alt="T02 复刻：A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>T02</b> A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences · 混合（112 张位图） · 1890 节点 · <a href="benchmark/candidates/T02.scene.json">源码</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/fe0007fcfd707673660ec0f9014bc48e-Abstract-Datasets_and_Benchmarks_Track.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD26.webp"><img src="docs/gallery/HD26.webp" width="100%" alt="HD26 参考图：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>参考 · NeurIPS 2025 · Fig. 2</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD26.svg"><img src="docs/assets/benchmark/HD26.webp" width="100%" alt="HD26 复刻：PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD26</b> PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts · 混合（16 张位图） · 176 节点 · <a href="benchmark/candidates/HD26.scene.json">源码</a> · <a href="https://arxiv.org/abs/2504.18428">论文</a></sub></td></tr>
+</table>
+
+#### teaser · 首页 teaser（3 例）
+
+挑战 / 动机 + 核心思路 + 效果示例，2–3 个视觉块并置。
+
+<table width="100%">
+<tr>
+<td width="20%" align="center" valign="middle"><a href="docs/gallery/S01.webp"><img src="docs/gallery/S01.webp" width="100%" alt="S01 参考图：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
+<td width="80%" align="center" valign="middle"><a href="docs/assets/benchmark/S01.svg"><img src="docs/assets/benchmark/S01.webp" width="100%" alt="S01 复刻：Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S01</b> Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing · 纯矢量 · 240 节点 · <a href="benchmark/candidates/S01.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25aq.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/S03.webp"><img src="docs/gallery/S03.webp" width="100%" alt="S03 参考图：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>参考 · ICML 2025 · Fig. 1</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/S03.svg"><img src="docs/assets/benchmark/S03.webp" width="100%" alt="S03 复刻：M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>S03</b> M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation · 混合（8 张位图） · 702 节点 · <a href="benchmark/candidates/S03.scene.json">源码</a> · <a href="https://proceedings.mlr.press/v267/zhang25bb.html">论文</a></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD21.webp"><img src="docs/gallery/HD21.webp" width="100%" alt="HD21 参考图：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>参考 · ICLR 2023 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD21.svg"><img src="docs/assets/benchmark/HD21.webp" width="100%" alt="HD21 复刻：DreamFusion: Text-to-3D using 2D Diffusion"></a><br><sub>复刻 · 点击看全尺寸 SVG</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>HD21</b> DreamFusion: Text-to-3D using 2D Diffusion · 混合（21 张位图） · 90 节点 · <a href="benchmark/candidates/HD21.scene.json">源码</a> · <a href="https://openreview.net/forum?id=FjNys5c7VyY">论文</a></sub></td></tr>
+</table>
+
+<!-- bench-gallery:end -->
+
 ---
 
 ### 栅格分层原子化：vectorize
@@ -859,11 +872,13 @@ semagram/
 `npm run import:pptx -- slide.pptx --vectorize-images -o scene.json`：嵌入图片逐张矢量化，`stats.gate` 通过才替换为原子组，未通过自动回退保留原图片节点。
 `npm run test:vectorize`：合成图形回归（rect/ellipse 识别、SSIM ≥0.93、覆盖率 1.0、确定性）。
 
+---
+
 ## ⚠️ 已知边界
 
 诚实列出当前**不成立**的能力，避免误用：
 
-- **不是**自动矢量化系统。没有内置 LLM、PDF 理解、OCR 或 image-to-scene 模型；参考重建靠量图 + 人工/AI 编排。
+- **不是**端到端的自动矢量化 / 图生代码系统。`npm run vectorize` 只做栅格分层原子化（调色板 → 连通域 → 形状识别 → 原子叠放），没有内置 LLM、OCR 或 image-to-scene 模型；参考重建仍靠量图 + 人工/AI 编排。
 - **不是**完整的自然语言设计系统。`docs/AI_DESIGN_WORKFLOW.md` 中的提示词是设计规范，不是已实现的自动化 agent。
 - **没有**全局约束求解器、自动换行、任意组的内在尺寸推导，也没有全局连线交叉最小化与标签碰撞求解。
 - **不承诺**像素门禁通过即科学正确。语义正确性必须人工复核，报告中的 `human_review` 字段如实区分。
@@ -930,10 +945,10 @@ flowchart LR
   H --> I
 ```
 
-- [ ] **定义任务清单**。为每个节点声明 `id`、`dependsOn`、输入版本、输出路径、负责区域、端口、层序、资源预算与验收条件。启动前拒绝环、缺失依赖、重复 ID 和输出冲突。
-- [ ] **固化复刻基线**。记录独立原图、原始尺寸、色板、字体度量、公式、关键端点及遮挡顺序。按原尺寸检查 `meanAbs ≤ 14`、`inkIoU ≥ 0.45`，另核对关键区域和标注。单独披露自定义阈值与未通过项。
-- [ ] **按编辑动作拆层**。文字、公式、节点、边和矩阵单元用原生对象，重复结构参数化成组。只需整体替换的插画优先保留独立 SVG，照片、噪声和实验像素场保留位图。检测框、标尺、引线与标签独立覆盖，标记无法恢复的遮挡内容。
-- [ ] **建立真实回归样例**。用 [land_replica](examples/land_replica/) 分离照片中的检测框与双图分隔线，复查字体和网格。验证改单个公式、移动一组、替换一张照片时其余内容保持稳定。
+- [x] **定义任务清单**。为每个节点声明 `id`、`dependsOn`、输入版本、输出路径、负责区域、端口、层序、资源预算与验收条件。启动前拒绝环、缺失依赖、重复 ID 和输出冲突。
+- [x] **固化复刻基线**。记录独立原图、原始尺寸、色板、字体度量、公式、关键端点及遮挡顺序。按原尺寸检查 `meanAbs ≤ 14`、`inkIoU ≥ 0.45`，另核对关键区域和标注。单独披露自定义阈值与未通过项。
+- [x] **按编辑动作拆层**。文字、公式、节点、边和矩阵单元用原生对象，重复结构参数化成组。只需整体替换的插画优先保留独立 SVG，照片、噪声和实验像素场保留位图。检测框、标尺、引线与标签独立覆盖，标记无法恢复的遮挡内容。
+- [x] **建立真实回归样例**。用 [land_replica](examples/land_replica/) 分离照片中的检测框与双图分隔线，复查字体和网格。验证改单个公式、移动一组、替换一张照片时其余内容保持稳定。
 
 ### 已完成 · 并行绘制与收益实测（原 P1）
 
@@ -946,15 +961,15 @@ flowchart LR
 
 - [ ] **探索模板外构图**。从科学命题、因果关系与读图顺序推导至少两种拓扑不同的候选。按机制能否准确读回、视觉层级、交叉线、信息密度、缩印可读性和原创性评审，保留取舍依据。
 - [x] **积累可复用组件**。`bin/component.mjs` 从已验收图稿按 `ids` / `pptx_group` / 区域抽取原生对象组，坐标归一化并声明参数（文本 / 颜色 / `scale`）、端口与编辑边界；`test` 对 default、0.5×、2×、超长标签四类实例逐个编译、渲染 PNG、导出原生 PPTX，溢出如实记为 `overflow` 而不是静默裁切。`registry/components/` 现有 `pipeline-stage`（136×54，单 badge）与 `service-stack`（494×126，11 原子）两个组件，由 `npm test` 全量复测。规范见 [组件规范](docs/COMPONENT_SPEC.md)。
-- [x] **像素门禁先对齐内容，再对齐密度**。`review.mjs` 原来按画布框把候选拟合进原图，而论文原图自带白边（A03 的墨迹从 x=43 才开始，候选从 x=4 开始），整幅内容被错位 30–40 px，测出的 37.7 里有大半是配准误差——按**墨迹包围盒**配准后同一张图是 13.9。现在拟合分两步：画布框近似等比缩放居中，再用墨迹包围盒做近似等比（宽高比偏差 >8% 直接拒绝，不硬拉）平移对齐，参数写进 `candidateFit.ink`，`--no-ink-fit` 可退回旧行为。同时 `compile.mjs --scale` 让候选按**原图像素密度**渲染：候选画布只有原图一半大时，把 2× 向量渲染和把它放大到原图比较不是一回事（A01 14.36 → 8.38）。这两条一起让 A01（10.96）与 A03（13.72）回到门禁内——那是之前被度量误判的合格复刻。
-- [x] **候选来自导入器，不是手绘**。benchmark 里 19 个候选有 7 个是手绘的（A01、A03、C01、F01、S01、T01、T03）。把每份源 PPTX 用 `scripts/import_pptx.py` 重新导入并和手绘版逐例对比后，四例的导入版远好于手绘版：`F01` 26.88→**5.66**、`S01` 37.46→**7.62**、`C01` 19.18→**3.65**、`A03` 13.72→**10.95**——也就是说之前的门禁在量我的重画，不是量引擎。四例已换用导入版（`HD08`/`HD17`/`T03` 保留原候选，导入版更差）；逐例对照见 [candidate_sourcing.json](docs/validation/benchmark_ab/candidate_sourcing.json)。配准同时支持放大与裁剪（此前画框被放大时 `pad` 失败、配准被静默跳过），修正后 19 例平均 `meanAbs` **7.22**，**18/19 过门禁**，唯一未过的是 `HD08` 14.45（见下一条）。
-- [x] **缺失字体的替身链**。Office 用内部字体名导出（`Aptos`、`PalatinoLTPro`、`Calisto`、`CMBX10`、`MicrosoftYaHei`），这些名字在本机常常没有，浏览器就回退到一个宽度不同的字面，字号一错、整段文字就挪位。渲染层现在给每类字面配「度量兼容替身链」（`Aptos → Calibri → Carlito`、`CMBX10 → Times New Roman → Liberation Serif` 等），并把 LaTeX 的 `CMBX/CMR/CMSS+数字` 归到 `Latin Modern Roman` 再走衬线替身。显式别名必须无条件生效、衬线链的兜底也必须是 `serif`——修正这两点后 `HD16` 4.63 → **1.55**、`HD17` 10.12 → **8.83**。`HD27` 的 15.82 → **9.90** 同样全部来自这一条，一个字都没改候选。
-- [x] **配色实测提案**。`iterate.mjs --propose palette`（Scene 输入）：按填充色与描边色分组，用候选渲染的像素位置在参考图上取样，得到每组颜色应该是什么，一组颜色作为一次裁决。两条守卫：把原本有墨迹的图元改成接近白色会直接拒绝并提示「这是位置问题，交给 `--propose align`」——变白是删除内容，不是改色。取样有全局分组与按图元局部两种口径：局部口径用元素框只统计该图元实际覆盖的像素（避免「本该淡蓝的面板」被整幅真白投票淹没），文字则按框内参考墨迹取色，因此「用背景色画的标签」也能被发现。配色改色调而非结构，因此该路径不以墨迹代理指标否决，改判整图 `meanAbs` 降幅与分区平衡，但墨迹重叠掉超过 0.03 仍拒绝。修正度量后重跑：19 例配对 `meanAbs 12.47 → 11.89`，5 例改善、0 例退化（`F01` 29.11→26.88、`C01` 21.61→19.18、`S01` 40.45→37.46、`HD08` 14.71→14.31、`HD17` 13.07→10.12）。先前一版（14.36→13.88）是在旧的画布框配准下算的，已作废并留痕；同一次里把 HD13 标题改成白色「提分」的做法也被守卫挡下。逐例数据见 [palette_pass.json](docs/validation/benchmark_ab/palette_pass.json)。
-- [x] **HD08 的配色修复**。`HD08` 是最后一个在门禁外的案例（14.45 / inkIoU 0.61），残差里 41% 落在两边都着色的区域，而背景类里最大一块是「原图米色、候选纯白」的 49,580 像素——不是缺结构，是五个填充值错了：转写面板里两个 chip 画成纯白、语料胶囊的填充与描边各浅两档、临床推理面板与它两行共用一个谁都不属于的蓝。五个值全部取自原图采样，几何与文字未动。`HD08` 14.45 → **13.84**，19 例平均 `meanAbs` **7.22 → 7.18**，19/19 在 `meanAbs` 门禁内（这是 `#8` 后引擎侧的即时测量，`candidate_sourcing.json` 里留存的仍是修复前那一轮 18/19 的记录；另一套 SSIM / IoU / MAE 口径见 [质量门禁](#-质量门禁与实测数据)）。同期试过的全局文字基线平移与全局描边加深／加粗均无净收益，已放弃并记录。`docs/validation/benchmark_ab/svg_ab.json` 与 `office_ab.json` 是旧画布框配准下的历史快照（14.79 / 12-19、21.92 / 2-4），不代表当前结论。
-- [x] **剩余差距的分类**。`scripts/residual_decompose.mjs` 把每个候选的误差按类型拆开：缺墨（原图有、候选没画）、多墨、墨内色调、底色、细微明暗。那一轮 6 例未过门禁的构成很清楚（此后导入器候选与 HD08 修正已让 19 例全部进门槛，这条记录保留为方法示例）：`S01` 65% 是缺墨（复刻根本没画那些内容，引擎无从补），`F01` 28% 缺墨 / 42% 墨内色调，`HD27` 29% 多墨 / 20% 缺墨，`HD08` 41% 墨内色调（描边色提案无收益，差距在描边粗细与节点几何），下一批能真正降差距的工作是内容补齐与这几处结构性缺陷，而不是继续调色。
-- [x] **字体族解析**。`import_pptx.py` 写的是 Office 的内部字体名 `LiberationSerif`（无空格），浏览器解析不到这个名字，回退到一个宽约 22% 的衬线体，于是「刚好塞进占位框」的标题直接溢出画布——HD13 的 `meanAbs` 10、`inkIoU` 0.28 就是这么来的。渲染层现在恢复带空格的真实族名并为每个栈补上通用兜底（`Liberation Serif, serif`），HD13 变成 `meanAbs 3.09 / inkIoU 0.73` 直接过门禁，`SimSun`、`Calibri Light` 这类名字保持原样。加上配准与密度两条，当时 19 例在门禁内 14 例（原记录 13 例），仍失败 5 例：C01、F01、HD08、HD27、S01——这一批随后由候选来源、配准与配色三项修复全部带入门禁内。
-- [x] **闭合图稿迭代流程**。`skills/semagram-figure/scripts/iterate.mjs` 每轮只应用一条假设（位移 / 设属性 / 文字替换 / 新增缺失对象，或 `--propose align` 的量图提案），重渲染后由整图门禁裁决：无整图收益、墨迹重叠下降、差异墨迹增加或任一分区退化即回滚，并把原因、假设、前后 `meanAbs/inkIoU/diffInk` 写进 `report.json`。轮次/渲染预算用尽即停，输出残余热点（映射到行号/ID）与 `best.*`。受控夹具（参考图取该图自身渲染，只验证机制）：注入 10 处偏移后 `meanAbs 0.79 → 0.15`，7 条提案全部被门禁接受；真正对外的泛化证据来自 benchmark 留出集（见下方「验证跨图改进」），同时修复了 `align.mjs` 三处定位缺陷（见技术评审第六轮）。原创图仍由人工判断科学性与设计质量。
-- [x] **验证跨图改进**。`bin/rules.mjs` + `registry/rules.json` 已实现版本化登记：规则以 `proposed` 入库，`validate` 在留出图稿上跑检查脚本、记录逐图前后指标与反例，`adopt` 必须由具名人工签署且证据须与当前引擎和检查脚本摘要一致（否则判为过期），`rollback` 只退役不删除。首个规则 R-0001（位移提案的坐标换算与整图门禁）的留出材料是 **benchmark 候选图对 `benchmark/originals` 原图**（`F01` 33.30→33.29、`S01` 39.10→38.68，`HD05`/`HD16` 的提案被门禁全数拒绝），2/4 改善、0 退化；原图由 `npm run gallery:originals` 取回并记录 SHA256，不入库。由 Alleyf 于 2026-12-23 签署采纳，证据绑定当轮引擎摘要与检查脚本摘要，变任意一项即需重新验证；`src/core/scene.mjs` 的审计改动后摘要变为 `a0e1fa00`，已重跑 `validate`（2/4 改善、0 退化）并由 Alleyf 重新签署；更早两版（自身渲染、缩略图）证据均已撤回并留痕。
+- [x] **像素门禁先对齐内容，再对齐密度**。`review.mjs` 原来按画布框把候选拟合进原图，而论文原图自带白边，整幅内容被错位几十像素，测出的误差里有大半是配准误差。现在拟合分两步：画布框近似等比缩放居中，再用**墨迹包围盒**做近似等比（宽高比偏差 >8% 直接拒绝，不硬拉）平移对齐，参数写进 `candidateFit.ink`，`--no-ink-fit` 可退回旧行为。同时 `compile.mjs --scale` 让候选按**原图像素密度**渲染：候选画布只有原图一半大时，把 2× 向量渲染和把它放大到原图比较不是一回事。这两条一起把此前被度量误判的合格复刻拉回门禁内，逐例前后数据见 [技术评审](docs/TECHNICAL_REVIEW.md)。
+- [x] **候选来自导入器，不是手绘**。benchmark 里 19 个候选有 7 个是手绘的（A01、A03、C01、F01、S01、T01、T03）。把每份源 PPTX 用 `scripts/import_pptx.py` 重新导入并和手绘版逐例对比后，四例的导入版远好于手绘版——也就是说之前的门禁在量我的重画，不是量引擎。四例已换用导入版（`HD08`/`HD17`/`T03` 保留原候选，导入版更差）；逐例对照见 [candidate_sourcing.json](docs/validation/benchmark_ab/candidate_sourcing.json)。配准同时支持放大与裁剪（此前画框被放大时 `pad` 失败、配准被静默跳过），修正后 19 例里 18 例过门禁，唯一未过的是 `HD08`（见下一条）。
+- [x] **缺失字体的替身链**。Office 用内部字体名导出（`Aptos`、`PalatinoLTPro`、`Calisto`、`CMBX10`、`MicrosoftYaHei`），这些名字在本机常常没有，浏览器就回退到一个宽度不同的字面，字号一错、整段文字就挪位。渲染层现在给每类字面配「度量兼容替身链」（`Aptos → Calibri → Carlito`、`CMBX10 → Times New Roman → Liberation Serif` 等），并把 LaTeX 的 `CMBX/CMR/CMSS+数字` 归到 `Latin Modern Roman` 再走衬线替身。显式别名必须无条件生效、衬线链的兜底也必须是 `serif`——修正这两点后 `HD16`、`HD17`、`HD27` 的误差明显下降，一个字都没改候选；逐例数据见 [技术评审](docs/TECHNICAL_REVIEW.md)。
+- [x] **配色实测提案**。`iterate.mjs --propose palette`（Scene 输入）：按填充色与描边色分组，用候选渲染的像素位置在参考图上取样，得到每组颜色应该是什么，一组颜色作为一次裁决。两条守卫：把原本有墨迹的图元改成接近白色会直接拒绝并提示「这是位置问题，交给 `--propose align`」——变白是删除内容，不是改色。取样有全局分组与按图元局部两种口径：局部口径用元素框只统计该图元实际覆盖的像素（避免「本该淡蓝的面板」被整幅真白投票淹没），文字则按框内参考墨迹取色，因此「用背景色画的标签」也能被发现。配色改色调而非结构，因此该路径不以墨迹代理指标否决，改判整图 `meanAbs` 降幅与分区平衡，但墨迹重叠掉超过 0.03 仍拒绝。修正度量后重跑：19 例配对里 5 例改善、0 例退化；同一次里把 HD13 标题改成白色「提分」的做法也被守卫挡下。逐例数据见 [palette_pass.json](docs/validation/benchmark_ab/palette_pass.json)。
+- [x] **HD08 的配色修复**。`HD08` 是最后一个在门禁外的案例，残差里四成落在两边都着色的区域，而背景类里最大一块是「原图米色、候选纯白」——不是缺结构，是五个填充值错了：转写面板里两个 chip 画成纯白、语料胶囊的填充与描边各浅两档、临床推理面板与它两行共用一个谁都不属于的蓝。五个值全部取自原图采样，几何与文字未动，`HD08` 随后进入门禁，19 例全部在 `meanAbs` 门禁内（`candidate_sourcing.json` 里留存的仍是修复前那一轮的记录；另一套 SSIM / IoU / MAE 口径见 [质量门禁](#-质量门禁与实测数据)）。同期试过的全局文字基线平移与全局描边加深／加粗均无净收益，已放弃并记录。`docs/validation/benchmark_ab/svg_ab.json` 与 `office_ab.json` 是旧画布框配准下的历史快照，不代表当前结论。逐例数据见 [技术评审](docs/TECHNICAL_REVIEW.md)。
+- [x] **剩余差距的分类**。`scripts/residual_decompose.mjs` 把每个候选的误差按类型拆开：缺墨（原图有、候选没画）、多墨、墨内色调、底色、细微明暗。那一轮未过门禁的案例构成很清楚（此后导入器候选与 HD08 修正已让 19 例全部进门槛，这条记录保留为方法示例）：有的主要是缺墨（复刻根本没画那些内容，引擎无从补），有的主要是墨内色调或描边粗细与节点几何，下一批能真正降差距的工作是内容补齐与结构性缺陷，而不是继续调色。逐例分解见 [技术评审](docs/TECHNICAL_REVIEW.md)。
+- [x] **字体族解析**。`import_pptx.py` 写的是 Office 的内部字体名 `LiberationSerif`（无空格），浏览器解析不到这个名字，回退到一个宽约 22% 的衬线体，于是「刚好塞进占位框」的标题直接溢出画布。渲染层现在恢复带空格的真实族名并为每个栈补上通用兜底（`Liberation Serif, serif`），`HD13` 直接过门禁，`SimSun`、`Calibri Light` 这类名字保持原样。加上配准与密度两条，当时 19 例在门禁内 14 例（原记录 13 例），仍失败的 5 例随后由候选来源、配准与配色三项修复全部带入门禁内。
+- [x] **闭合图稿迭代流程**。`skills/semagram-figure/scripts/iterate.mjs` 每轮只应用一条假设（位移 / 设属性 / 文字替换 / 新增缺失对象，或 `--propose align` 的量图提案），重渲染后由整图门禁裁决：无整图收益、墨迹重叠下降、差异墨迹增加或任一分区退化即回滚，并把原因、假设、前后 `meanAbs/inkIoU/diffInk` 写进 `report.json`。轮次/渲染预算用尽即停，输出残余热点（映射到行号/ID）与 `best.*`。受控夹具（参考图取该图自身渲染，只验证机制）：注入 10 处偏移后误差显著下降，7 条提案全部被门禁接受；真正对外的泛化证据来自 benchmark 留出集（见下方「验证跨图改进」），同时修复了 `align.mjs` 三处定位缺陷（见技术评审第六轮）。原创图仍由人工判断科学性与设计质量。
+- [x] **验证跨图改进**。`bin/rules.mjs` + `registry/rules.json` 已实现版本化登记：规则以 `proposed` 入库，`validate` 在留出图稿上跑检查脚本、记录逐图前后指标与反例，`adopt` 必须由具名人工签署且证据须与当前引擎和检查脚本摘要一致（否则判为过期），`rollback` 只退役不删除。首个规则 R-0001（位移提案的坐标换算与整图门禁）的留出材料是 **benchmark 候选图对 `benchmark/originals` 原图**，2/4 改善、0 退化，`HD05`/`HD16` 的提案被门禁全数拒绝；原图由 `npm run gallery:originals` 取回并记录 SHA256，不入库。由 Alleyf 于 2026-12-23 签署采纳，证据绑定当轮引擎摘要与检查脚本摘要，变任意一项即需重新验证；`src/core/scene.mjs` 的审计改动后摘要变为 `a0e1fa00`，已重跑 `validate` 并由 Alleyf 重新签署；更早两版（自身渲染、缩略图）证据均已撤回并留痕。
 
 ---
 
@@ -996,3 +1011,4 @@ npm run build && npm test
 ```
 
 修改引擎后请务必执行 `npm run build`（CLI 读取构建产物）并跑通 `npm test`。新增 `.sema` 或 `.scene.json` 示例请确保编译零 error、lint 告警逐条确认。贡献新的复刻示例、图型模板或 RSI 原子，欢迎提交 PR。
+
