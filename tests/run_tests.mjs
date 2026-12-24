@@ -285,4 +285,17 @@ assert.ok(/font-weight="700"[^>]*font-style="normal"[^>]*>x/.test(esvg), "\\math
 const extraPptx = Semagram.exportNativePptx(extraDsl, Semagram.themes.original);
 assert.ok(extraPptx && extraPptx.shapeCount > 0, "new attributes must export to PPTX");
 
+// 17. math font selection, wave area fill, single-row heatmap
+const atom2Dsl = `canvas w=320 h=180 bg=#ffffff
+math id=m1 x=10 y=24 size=16 font=arial expr="\\mathcal{L}_{g} + x"
+wave id=w1 x=10 y=40 w=140 h=50 frame=0 area=1 area_fill=#16a34a area_opacity=0.3 cycles=1
+heatmap id=h1 x=170 y=40 w=60 h=40 cols=3 rows=1 values="1,2,3"`;
+const atom2Res = Semagram.compile(atom2Dsl, Semagram.themes.original);
+assert.equal(atom2Res.errors.length, 0, `wave/math/heatmap compile errors: ${atom2Res.errors.join("; ")}`);
+assert.ok(/font-family="Arial[^"]*"[^>]*>ℒ/.test(atom2Res.svg), "math font= must switch the math glyph family");
+assert.ok(/fill="#16a34a" fill-opacity="0.3" stroke="none"/.test(atom2Res.svg), "wave area=1 must fill the envelope under the curve");
+assert.equal((atom2Res.svg.match(/<rect x="\d+\.\d" y="40\.0" width="19\.0" height="21\.0"/g) || []).length, 3, "a single-row heatmap must render one row of three cells");
+const atom2Pptx = Semagram.exportNativePptx(atom2Dsl, Semagram.themes.original);
+assert.ok(atom2Pptx && atom2Pptx.shapeCount > 0, "wave area fill must export to PPTX");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

@@ -1402,7 +1402,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
 
   const SCRIPT_MAP = { A: "𝒜", B: "ℬ", C: "𝒞", D: "𝒟", E: "ℰ", F: "ℱ", G: "𝒢", H: "ℋ", I: "ℐ", J: "𝒥", K: "𝒦", L: "ℒ", M: "ℳ", N: "𝒩", O: "𝒪", P: "𝒫", Q: "𝒬", R: "ℛ", S: "𝒮", T: "𝒯", U: "𝒰", V: "𝒱", W: "𝒲", X: "𝒳", Y: "𝒴", Z: "𝒵", e: "ℯ", g: "ℊ", o: "ℴ" };
   const BLACKBOARD_MAP = { A: "𝔸", B: "𝔹", C: "ℂ", D: "𝔻", E: "𝔼", F: "𝔽", G: "𝔾", H: "ℍ", I: "𝕀", J: "𝕁", K: "𝕂", L: "𝕃", M: "𝕄", N: "ℕ", O: "𝕆", P: "ℙ", Q: "ℚ", R: "ℝ", S: "𝕊", T: "𝕋", U: "𝕌", V: "𝕍", W: "𝕎", X: "𝕏", Y: "𝕐", Z: "ℤ" };
-  function layoutMathToken(expr, size, x, y, ink, weight = "400", upright = false) {
+  function layoutMathToken(expr, size, x, y, ink, weight = "400", upright = false, font = MATH_FONT) {
     expr = normalizeMathSymbols(expr);
     const fwStr = parseWeight(weight, "400");
     const isBold = Number(fwStr) >= 600;
@@ -1417,11 +1417,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           if (cmd === "mathcal" || cmd === "mathbb") {
             const map = cmd === "mathcal" ? SCRIPT_MAP : BLACKBOARD_MAP;
             const out = [...b.val].map(ch => map[ch] || ch).join("");
-            const bw = measureW(out, size, MATH_FONT, fwStr, "normal");
-            svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-style="normal" font-size="${size}" fill="${ink}">${esc(out)}</text>`;
+            const bw = measureW(out, size, font, fwStr, "normal");
+            svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="normal" font-size="${size}" fill="${ink}">${esc(out)}</text>`;
             cx += bw; i = b.end;
           } else {
-            const inner = layoutMathToken(b.val, size, cx, y, ink, cmd === "mathbf" ? "700" : fwStr, true);
+            const inner = layoutMathToken(b.val, size, cx, y, ink, cmd === "mathbf" ? "700" : fwStr, true, font);
             svg += inner.svg; cx += inner.w; i = b.end;
           }
           // A styled group may carry its own super/subscript: \mathcal{L}_{g}, \mathbf{x}^{2}
@@ -1431,7 +1431,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             let arg = "", endIdx = i;
             if (expr[i] === "{") { const sb = readBraced(expr, i); if (sb) { arg = sb.val; endIdx = sb.end; } }
             else if (i < expr.length) { arg = expr[i]; endIdx = i + 1; }
-            const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright);
+            const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright, font);
             svg += sL.svg; styleW = Math.max(styleW, sL.w + 1.5); i = endIdx;
           }
           cx += styleW;
@@ -1441,9 +1441,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (expr.startsWith("\\hat{", i)) {
         const hB = readBraced(expr, i + 4);
         if (hB) {
-          const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr, upright);
+          const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr, upright, font);
           svg += `<g transform="translate(${cx.toFixed(1)}, ${y.toFixed(1)})">${inner.svg}</g>`;
-          svg += `<text x="${(cx + inner.w * 0.5).toFixed(1)}" y="${(y - size * 0.58).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 0.72).toFixed(1)}" fill="${ink}">ˆ</text>`;
+          svg += `<text x="${(cx + inner.w * 0.5).toFixed(1)}" y="${(y - size * 0.58).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 0.72).toFixed(1)}" fill="${ink}">ˆ</text>`;
           cx += inner.w; i = hB.end;
           let exW = 0;
           while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
@@ -1451,7 +1451,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             let arg = "";
             if (expr[i] === "{") { const b = readBraced(expr, i); arg = b ? b.val : ""; i = b ? b.end : i + 1; }
             else { arg = expr[i] || ""; i++; }
-            const subL = layoutMathToken(arg, size * 0.64, 0, 0, ink, fwStr, upright);
+            const subL = layoutMathToken(arg, size * 0.64, 0, 0, ink, fwStr, upright, font);
             svg += `<g transform="translate(${cx.toFixed(1)}, ${(y + (isSup ? -size * 0.42 : size * 0.24)).toFixed(1)})">${subL.svg}</g>`;
             exW = Math.max(exW, subL.w);
           }
@@ -1461,7 +1461,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (expr.startsWith("\\sqrt{", i)) {
         const sB = readBraced(expr, i + 5);
         if (sB) {
-          const inL = layoutMathToken(sB.val, size * 0.92, 0, 0, ink, fwStr, upright);
+          const inL = layoutMathToken(sB.val, size * 0.92, 0, 0, ink, fwStr, upright, font);
           const rw = inL.w + 4;
           svg += `<path d="M ${(cx).toFixed(1)} ${(y - size * 0.25).toFixed(1)} L ${(cx + 3).toFixed(1)} ${(y + size * 0.12).toFixed(1)} L ${(cx + 7).toFixed(1)} ${(y - size * 0.85).toFixed(1)} L ${(cx + 9 + rw).toFixed(1)} ${(y - size * 0.85).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
           svg += `<g transform="translate(${(cx + 10).toFixed(1)}, ${y.toFixed(1)})">${inL.svg}</g>`;
@@ -1473,8 +1473,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const dB = nB ? readBraced(expr, nB.end) : null;
         if (nB && dB) {
           const subSz = size * 0.78;
-          const nL = layoutMathToken(nB.val, subSz, 0, 0, ink, fwStr, upright);
-          const dL = layoutMathToken(dB.val, subSz, 0, 0, ink, fwStr, upright);
+          const nL = layoutMathToken(nB.val, subSz, 0, 0, ink, fwStr, upright, font);
+          const dL = layoutMathToken(dB.val, subSz, 0, 0, ink, fwStr, upright, font);
           const fw = Math.max(nL.w, dL.w) + 6;
           svg += `<g transform="translate(${(cx + (fw - nL.w) / 2).toFixed(1)}, ${(y - size * 0.72).toFixed(1)})">${nL.svg}</g>`;
           svg += `<line x1="${cx.toFixed(1)}" y1="${(y - size * 0.32).toFixed(1)}" x2="${(cx + fw).toFixed(1)}" y2="${(y - size * 0.32).toFixed(1)}" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
@@ -1486,17 +1486,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const sB = readBraced(expr, i + 5);
         if (sB) {
           const subSz = size * 0.62;
-          const sumW = measureW("∑", size * 1.48, MATH_FONT, fwStr);
-          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr, upright);
+          const sumW = measureW("∑", size * 1.48, font, fwStr);
+          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr, upright, font);
           const bw = Math.max(sumW, subL.w);
-          svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
+          svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
           svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
           cx += bw + 4; i = sB.end; continue;
         }
       }
       if (expr[i] === "{" || expr[i] === "}") {
-        const bw = measureW(expr[i], size, MATH_FONT, fwStr);
-        svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${size}" fill="${ink}">${esc(expr[i])}</text>`;
+        const bw = measureW(expr[i], size, font, fwStr);
+        svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-size="${size}" fill="${ink}">${esc(expr[i])}</text>`;
         cx += bw; i++;
         // A braced group may carry its own super/subscript: {X}^{L}_{l=1}
         let grpW = 0;
@@ -1510,7 +1510,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           } else if (i < expr.length) {
             arg = expr[i]; endIdx = i + 1;
           }
-          const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright);
+          const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright, font);
           svg += sL.svg; grpW = Math.max(grpW, sL.w + 1.5); i = endIdx;
         }
         cx += grpW;
@@ -1523,8 +1523,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const base = expr.slice(i, j);
       const isVar = !upright && (/^[A-Za-z]$/.test(base) || (/^[A-Za-z]+$/.test(base) && base.length <= 2));
       const fStyle = isVar ? "italic" : "normal";
-      const bw = measureW(base, size, MATH_FONT, fwStr, fStyle);
-      svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-style="${fStyle}" font-size="${size}" fill="${ink}">${esc(base)}</text>`;
+      const bw = measureW(base, size, font, fwStr, fStyle);
+      svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="${fStyle}" font-size="${size}" fill="${ink}">${esc(base)}</text>`;
       cx += bw; i = j;
       let extraW = 0;
       while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
@@ -1537,7 +1537,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         } else if (i < expr.length) {
           arg = expr[i]; endIdx = i + 1;
         }
-        const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright);
+        const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright, font);
         svg += sL.svg; extraW = Math.max(extraW, sL.w + 1.5); i = endIdx;
       }
       cx += extraW;
@@ -2161,7 +2161,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "heatmap": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
-          const cols = Math.max(2, num(a.cols, 6)), rows = Math.max(2, num(a.rows, 5));
+          const cols = Math.max(1, Math.round(num(a.cols, 6))), rows = Math.max(1, Math.round(num(a.rows, 5)));
           const cw = w / cols, ch = (h - 18) / rows;
           // values="v0,v1,..." (row-major, ; or whitespace also separates) paints measured data;
           // without it the heatmap keeps its deterministic demo pattern.
@@ -2423,8 +2423,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const pts = wavePoints(a, x, y, w, h);
           const d = pts.map((p, i) => (i === 0 ? "M " : " L ") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
           const waveSw = num(a.wave_sw, num(a.lw, 2));
-          s = (waveFramed(a) ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${num(a.sw, 1.3)}"/>` : "") +
-              `<path d="${d}" fill="none" stroke="${wc}" stroke-width="${waveSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          s = (waveFramed(a) ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${num(a.sw, 1.3)}"/>` : "");
+          if (/^(1|true|yes|on)$/i.test(String(a.area ?? ""))) {
+            const g = waveGeom(a, x, y, w, h);
+            const base = (a.area_base !== undefined && a.area_base !== "") ? num(a.area_base) : g.cy;
+            const last = pts[pts.length - 1], first = pts[0];
+            const ad = d + ` L ${last[0].toFixed(1)} ${base.toFixed(1)} L ${first[0].toFixed(1)} ${base.toFixed(1)} Z`;
+            s += `<path d="${ad}" fill="${resolveColor(a.area_fill, theme, wc)}" fill-opacity="${num(a.area_opacity, 0.18)}" stroke="none"/>`;
+          }
+          s += `<path d="${d}" fill="none" stroke="${wc}" stroke-width="${waveSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
           if (a.label) s += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h + 13).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.label_size, 10)}" fill="${theme.ink}">${esc(a.label)}</text>`;
           break;
         }
@@ -2682,7 +2689,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "math": {
           const sz = num(a.size, 13), wt = parseWeight(a.weight, "400");
           const mCol = resolveColor(a.color, theme, theme.ink);
-          const res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt);
+          const mf = a.font ? (fontKeyword(String(a.font).toLowerCase()) || String(a.font)) : MATH_FONT;
+          const res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt, false, mf);
           const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);
           s = `<g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g>`;
           break;
@@ -3270,7 +3278,13 @@ end`,
       } else if (it.type === "wave") {
         const x = num(a.x), y = num(a.y), ww = num(a.w, 64), wh = num(a.h, 36);
         if (waveFramed(a)) addBox(it.id || "wave", x, y, ww, wh, a.fill || "#f8fafc", a.stroke || "#64748b", num(a.sw, 1.3), num(a.rx, 8) > 2 ? "roundRect" : "rect", "", "#111827", 9, false);
-        addPoly(`${it.id || "wave"}_sin`, wavePoints(a, x, y, ww, wh), "none", a.color || "#16a34a", num(a.wave_sw, num(a.lw, 2.0)), false);
+        const wPts = wavePoints(a, x, y, ww, wh);
+        if (/^(1|true|yes|on)$/i.test(String(a.area ?? ""))) {
+          const g = waveGeom(a, x, y, ww, wh);
+          const base = (a.area_base !== undefined && a.area_base !== "") ? num(a.area_base) : g.cy;
+          addPoly(`${it.id || "wave"}_area`, wPts.concat([[wPts[wPts.length - 1][0], base], [wPts[0][0], base]]), a.area_fill || a.color || "#16a34a", "none", 0, true);
+        }
+        addPoly(`${it.id || "wave"}_sin`, wPts, "none", a.color || "#16a34a", num(a.wave_sw, num(a.lw, 2.0)), false);
         if (a.label) addBox(`${it.id || "wave"}_label`, x, y + wh + 2, ww, 14, "none", "none", 0, "rect", a.label, a.label_color || theme.ink, num(a.label_size, 10), false);
       } else if (it.type === "vec_col") {
         const x = num(a.x), y = num(a.y), n = Math.max(2, Math.round(num(a.n, 5))), r = num(a.r, 5.5), gap = num(a.gap, 14);
