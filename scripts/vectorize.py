@@ -373,6 +373,48 @@ def scene_error(scene, source):
     return float(np.abs(rendered - target).mean())
 
 
+def _trace_tile(job):
+    """Vectorise one residual tile. Module level so worker processes can pickle it."""
+    crop, colours, tolerance, feather = job
+    traced = vectorize_image(Image.fromarray(crop), colours=colours, tolerance=tolerance, min_area=1,
+                             max_nodes=40000, max_side=MAX_SIDE, flat=True, shapes=True,
+                             tile=max(crop.shape[0], crop.shape[1]), feather=feather)
+    return traced['nodes']
+
+
+def _tile_workers(count):
+    """How many processes to use for independent tiles. Override with VECTORIZE_WORKERS."""
+    env = os.environ.get('VECTORIZE_WORKERS')
+    if env is not None:
+        try:
+            return max(1, int(env))
+        except ValueError:
+            pass
+    cpus = os.cpu_count() or 1
+    return max(1, min(cpus, 8, count // 2))
+
+
+def _trace_tiles(jobs):
+    """Trace independent tiles, in parallel when the machine has spare cores.
+
+    Each residual tile is a self-contained crop, so the work parallelises exactly; results are
+    collected in tile order, which keeps the emitted node sequence deterministic.
+    """
+    workers = _tile_workers(len(jobs))
+    # A worker pool needs the parent's main module to be importable; an interactive session or a
+    # stdin script cannot be spawned on Windows, so those stay sequential.
+    if not getattr(sys.modules.get('__main__'), '__file__', None):
+        workers = 1
+    if workers > 1 and len(jobs) > 1:
+        try:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                return list(pool.map(_trace_tile, jobs))
+        except Exception:
+            pass
+    return [_trace_tile(job) for job in jobs]
+
+
 def residual_tiles(scene, source, tile=96, threshold=10.0, colours=32, tolerance=0.15, feather=0.4, margin=8):
     """Trace the tiles this scene still renders wrong; returns [(x0, y0, x1, y1, nodes)] in page space.
 
@@ -390,26 +432,26 @@ def residual_tiles(scene, source, tile=96, threshold=10.0, colours=32, tolerance
         rendered = np.asarray(Image.open(png).convert('RGB'), dtype=np.float32)
     target = np.asarray(_as_rgb(source).resize((int(round(width)), int(round(height))), Image.Resampling.LANCZOS), dtype=np.float32)
     error = np.abs(rendered - target).mean(axis=2)
-    patches, index = [], 0
+    jobs, spans = [], []
     for ty in range(0, error.shape[0], tile):
         for tx in range(0, error.shape[1], tile):
             if error[ty:ty + tile, tx:tx + tile].mean() < threshold:
                 continue
             x0, y0 = max(0, tx - margin), max(0, ty - margin)
             x1, y1 = min(error.shape[1], tx + tile + margin), min(error.shape[0], ty + tile + margin)
-            crop = target[y0:y1, x0:x1].astype(np.uint8)
-            traced = vectorize_image(Image.fromarray(crop), colours=colours, tolerance=tolerance, min_area=1,
-                                     max_nodes=40000, max_side=MAX_SIDE, flat=True, shapes=True,
-                                     tile=max(crop.shape[0], crop.shape[1]), feather=feather)
-            for node in traced['nodes']:
-                node['id'] = f'r{index:05d}'
-                index += 1
-                for key in ('x', 'y'):
-                    if node.get(key) is not None:
-                        node[key] = round(node[key] + (x0 if key == 'x' else y0), 3)
-                if node['type'] == 'path':
-                    node['d'] = _offset_path(node['d'], x0, y0)
-            patches.append((tx, ty, min(error.shape[1], tx + tile), min(error.shape[0], ty + tile), traced['nodes']))
+            jobs.append((target[y0:y1, x0:x1].astype(np.uint8), colours, tolerance, feather))
+            spans.append((tx, ty, x0, y0, min(error.shape[1], tx + tile), min(error.shape[0], ty + tile)))
+    patches, index = [], 0
+    for (tx, ty, x0, y0, xe, ye), nodes in zip(spans, _trace_tiles(jobs)):
+        for node in nodes:
+            node['id'] = f'r{index:05d}'
+            index += 1
+            for key in ('x', 'y'):
+                if node.get(key) is not None:
+                    node[key] = round(node[key] + (x0 if key == 'x' else y0), 3)
+            if node['type'] == 'path':
+                node['d'] = _offset_path(node['d'], x0, y0)
+        patches.append((tx, ty, xe, ye, nodes))
     return patches
 
 
