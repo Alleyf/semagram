@@ -940,6 +940,8 @@ node skills/semagram-figure/scripts/review.mjs --ref ref.png --cand figure.png -
 
 参考实现见 `examples/kg_aggregation_leanrag.sema`：1400×460 的三联图，全部由 `rect` / `text` / `path` / `poly` / `circle` 组成，每个元素有 id，可在 SVG 与 PPTX 里逐个选中编辑。
 
+**待重写清单**：`benchmark/candidates/` 里还有 12 例是旧栅格追踪的产物（A02、C01、C03、F02、F03、HD08、HD09、HD10、HD24、HD27、T01、T03），它们的 `metadata.source` 仍是 `raster-vectorization`。这些候选能过像素门禁，但不是可编辑图元，按本仓库的口径属于**占位**，需要逐例语义重写后替换。
+
 四张只有 480px 缩略图的参考（T01/T03/F02/C03）已换成论文自己的图：`scripts/pdf_reference.py <ID> paper.pdf --page P --box x,y,w,h` 把论文 PDF 那一页按 300dpi 栅格化后裁出整幅图（1600px 或 1200px 宽），并同时写入 `benchmark/originals/manifest.json` 的 `image_sha256`、`reference_provenance`（PDF 名、页号、裁切框、PDF 的 SHA256）与 `benchmark/reference-lock.json`，许可与出处都可复验。画廊缩略图是再造图（字体与间距都和论文不一样），拿它当参考时任何矢量源都对不齐。
 
 某个候选过不了门禁时，先用 `scripts/compare_renderers.py <ID...>` 把源 deck 交给 LibreOffice 独立渲染、再跟同一条参考比：deck 自己就只到 0.80 的，任何渲染器都复刻不到 0.90。实测 HD08 的 deck 经 LibreOffice 渲染对参考只有 0.807（我们的候选 0.832），HD10 0.915（我们 0.916），HD24 0.906（我们 0.895），HD27 0.846（我们 0.872），HD09 0.750（我们 0.801）——引擎不是短板，画廊里的 deck 与论文图本身有差。
