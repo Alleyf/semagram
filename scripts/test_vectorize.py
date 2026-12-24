@@ -102,11 +102,11 @@ def main():
         assert sb >= sa - 1e-6, ('residual pass made the page worse', sa, sb)
         print('PASS residual pass ssim', round(sa, 4), '->', round(sb, 4))
 
-        # Whole-figure replication defaults to VTracer when installed: the cutout trace keeps every
-        # glyph contour, which the atom tracer has to approximate with one polygon per component.
+        # The VTracer engine stays an explicit choice: it merges same-colour regions into multi-
+        # subpath nodes, which reproduces pixels closely but is not per-shape editable.
         if importlib.util.find_spec('vtracer'):
             auto = d / 'page-auto.scene.json'
-            subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(auto), '--page'], check=True, capture_output=True)
+            subprocess.run([sys.executable, ROOT / 'scripts/vectorize.py', str(page_src), '-o', str(auto), '--page', '--engine', 'vtracer'], check=True, capture_output=True)
             adata = json.loads(auto.read_text(encoding='utf8'))
             assert adata['metadata'].get('engine') == 'vtracer', adata['metadata'].get('engine')
             auto_svg, auto_png = d / 'page-auto.svg', d / 'page-auto.png'
@@ -115,7 +115,7 @@ def main():
             ia = np.asarray(Image.open(auto_png).convert('RGB'), dtype=np.float32) / 255
             s_auto = float(ss(np.asarray(page, dtype=np.float32) / 255, ia, channel_axis=2, data_range=1.0))
             assert s_auto > 0.8, ('default trace did not reproduce the page', s_auto)
-            print('PASS page default engine vtracer ssim', round(s_auto, 4), 'nodes', len(adata['nodes']))
+            print('PASS page vtracer engine ssim', round(s_auto, 4), 'nodes', len(adata['nodes']))
         else:
             print('skip vtracer default test (vtracer not installed)')
 

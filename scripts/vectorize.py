@@ -611,15 +611,11 @@ def main():
         raise SystemExit('Cannot overwrite input')
     engine = a.engine
     if engine == 'auto':
-        # Whole-figure replication defaults to VTracer; the atom tracer stays for single shapes
-        # (rects/ellipses that stay editable) and as the fallback when VTracer is not installed.
+        # Whole-figure replication keeps the atom tracer: it emits one node per shape (rect / ellipse
+        # / glyph contour), so every element stays individually selectable and editable in the SVG
+        # and the deck. VTracer's merged multi-subpath chunks reproduce pixels more closely but are
+        # not editable, so it stays an explicit choice (--engine vtracer).
         engine = 'atoms'
-        if a.page:
-            try:
-                import vtracer  # noqa: F401  (presence check only)
-                engine = 'vtracer'
-            except Exception:
-                pass
     if engine == 'vtracer':
         # VTracer's cutout clustering keeps every glyph contour and every ramp, so a page reproduces
         # at SSIM 0.99 in a second or two. Colours are snapped to five bits per channel so the
