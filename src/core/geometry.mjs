@@ -90,6 +90,30 @@ export function segmentIntersection(p1, p2, q1, q2) {
 // ---------- analysis ----------
 const DEFAULT_INK = "#172033";
 const label = a => a.id || `${a.type}@${Math.round(a.box[0])},${Math.round(a.box[1])}`;
+const pointSegmentDistance = (p, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  if (l2 === 0) return Math.hypot(p[0] - a[0], p[1] - a[1]);
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+};
+const pointBoxBoundaryDistance = (p, b) => {
+  const [x0, y0, x1, y1] = b;
+  if (p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1) return Math.min(p[0] - x0, x1 - p[0], p[1] - y0, y1 - p[1]);
+  return Math.hypot(Math.max(x0 - p[0], 0, p[0] - x1), Math.max(y0 - p[1], 0, p[1] - y1));
+};
+const pointShapeDistance = (p, a) => {
+  if (a.poly && a.poly.length >= 3) {
+    let best = Infinity;
+    for (let i = 0, j = a.poly.length - 1; i < a.poly.length; j = i++) best = Math.min(best, pointSegmentDistance(p, a.poly[j], a.poly[i]));
+    return best;
+  }
+  if (a.type === "circle" || a.type === "ellipse" || a.type === "op") {
+    const [x0, y0, x1, y1] = a.box, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+    if (rx <= 0 || ry <= 0) return Infinity;
+    return Math.abs(Math.hypot((p[0] - (x0 + rx)) / rx, (p[1] - (y0 + ry)) / ry) - 1) * Math.min(rx, ry);
+  }
+  return pointBoxBoundaryDistance(p, a.box);
+};
 
 export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffffff", thresholds = {} }) {
   const W = Number(canvas?.width) || 1000, H = Number(canvas?.height) || 600;
@@ -97,7 +121,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const bg = parseColor(background) || { r: 255, g: 255, b: 255, a: 1 };
   const T = {
     overlapArea: 4, overlapFraction: 0.25, containment: 0.9, panelFraction: 0.02,
-    labelOcclusionFraction: 0.2, crossingEndpoint: 2,
+    labelOcclusionFraction: 0.2, crossingEndpoint: 2, connectionTolerance: 2.5,
     gridStep: 4, gridTolerance: 0.5, sharedTolerance: 0.5,
     maxDistinctSizes: 6, minSizeStep: 1.1,
     maxChromatic: 8, cvdDeltaE: 10,
@@ -157,6 +181,39 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
         }
       }
       if (hit) crossings.push({ a: A.id || `edge${i}`, b: B.id || `edge${j}`, at: [round(hit[0], 1), round(hit[1], 1)] });
+    }
+  }
+
+  // 2b) Connections: a stroke endpoint must land on a shape edge, another stroke, or a label. A
+  //     line that stops short of its target is a broken connector, not a styling choice. Stroke
+  //     widths are subtracted so a tip that reaches the ink edge counts as connected, and a line
+  //     ending inside a card is connected while one floating inside a panel is not.
+  const strokes = ordered.filter(a => Array.isArray(a.points) && a.points.length >= 2);
+  const dangling = [];
+  let connectionEnds = 0;
+  for (const s of strokes) {
+    for (const [k, p] of [[0, s.points[0]], [1, s.points[s.points.length - 1]]]) {
+      connectionEnds++;
+      let best = Infinity, nearest = null;
+      for (const o of strokes) {
+        if (o === s) continue;
+        for (let i = 1; i < o.points.length; i++) {
+          const d = pointSegmentDistance(p, o.points[i - 1], o.points[i]) - ((s.strokeWidth || 0) + (o.strokeWidth || 0)) / 2;
+          if (d < best) { best = d; nearest = o.id || o.type; }
+        }
+      }
+      for (const sh of ordered) {
+        if (sh === s || sh.kind === "image" || sh.kind === "stroke") continue;
+        if (sh.kind === "text") {
+          const d = pointBoxBoundaryDistance(p, sh.box) - 2;
+          if (d < best) { best = d; nearest = sh.id || sh.type; }
+          continue;
+        }
+        let d = pointShapeDistance(p, sh) - (sh.strokeWidth || 0) / 2;
+        if (boxArea(sh.box) < T.panelFraction * canvasArea && pointInBox(p, sh.box)) d = Math.min(d, 0);
+        if (d < best) { best = d; nearest = sh.id || sh.type; }
+      }
+      if (best > T.connectionTolerance) dangling.push({ id: s.id || null, end: k ? "end" : "start", at: [round(p[0], 1), round(p[1], 1)], nearest, gap: round(best, 1) });
     }
   }
 
@@ -290,6 +347,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   };
   const advisories = {
     crossings: crossings.length === 0,
+    connections: dangling.length === 0,
     whitespace: coverage >= T.minCoverage && coverage <= T.maxCoverage,
     alignment: within >= T.minGridWithin && sharedFraction >= T.minSharedEdges,
     hierarchy: hierarchy.monotone,
@@ -301,6 +359,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     counts: { atoms: ordered.length, text: texts.length, shapes: solids.length, edges: edges.length, labels: labelItems.length },
     overlap: { count: overlaps.length, pairs: overlaps.slice(0, 20) },
     crossings: { count: crossings.length, pairs: crossings.slice(0, 20) },
+    connections: { checked: connectionEnds, count: dangling.length, dangling: dangling.slice(0, 20) },
     labels: { total: labelItems.length, occluded: occludedLabels.length, rate: labelItems.length ? round(occludedLabels.length / labelItems.length, 3) : 0, items: occludedLabels.slice(0, 20) },
     whitespace: { coverage: round(coverage, 3), whitespace: round(1 - coverage, 3) },
     alignment: {
