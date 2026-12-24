@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   computePixelMetrics,
   compareReplica,
+  candidateChangeReport,
   compareEfficiency,
   compareStructure,
   compareCapability,
@@ -185,6 +186,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const structural = applyTradeoffs([{ kind: "structure", hard: true, message: "structure: overlap" }], fastMetrics);
   assert.ok(structural.blockers.some(b => b.includes("overlap")), "structural regression must never be traded away");
   assert.equal(structural.tradeoffs.length, 0);
+}
+
+// 3b) Candidate changes are reported in their own section and never block by themselves.
+{
+  const base = { id: "C01", meanAbs: 8, inkIoU: 0.9, ssim: 0.9, mae: 0.03, foregroundIoU: 0.95, diffInkPixels: 100, worstTileMean: 10, gate: true };
+  const head = { ...base, meanAbs: 12.8, inkIoU: 0.59, ssim: 0.72, mae: 0.05, foregroundIoU: 0.67, diffInkPixels: 11000, worstTileMean: 17 };
+  const cc = candidateChangeReport([{ id: "C01", A: base, B: head, delta: { meanAbs: 4.8, inkIoU: -0.31, ssim: -0.18 } }]);
+  assert.equal(cc.cases, 1);
+  assert.equal(cc.rows[0].id, "C01");
+  assert.equal(cc.rows[0].delta.meanAbs, 4.8);
+  assert.ok(cc.findings.some(f => f.includes("end-to-end: replica C01: meanAbs")), "candidate change must be reported");
+  assert.ok(!("blockers" in cc), "candidate changes carry no blockers");
+  const none = candidateChangeReport([]);
+  assert.equal(none.cases, 0);
+  assert.equal(none.findings.length, 0);
 }
 
 // 4) Structure comparison: geometry, layers, audit, PPTX, format parity, edit stability, baseline.
