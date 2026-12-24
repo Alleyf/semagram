@@ -106,7 +106,7 @@ export function sceneElements(scene) {
         } else {
           box = at({ x: n.x, y: n.y, w: Number(n.width) || 0, h: Number(n.height) || 0 });
         }
-        label = n.text || n.expression || "";
+        label = n.text || n.expression || (n.type === "op" ? String(n.sym ?? n.symbol ?? "op") : "");
       }
       if (box) push({ id, type: n.type, line: null, ...box, size, label });
       if (n.type === "group") walk(n.children, id ? id + "." : prefix, ox + (Number(n.x) || 0), oy + (Number(n.y) || 0));

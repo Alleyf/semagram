@@ -28,14 +28,37 @@ export function mapHotspots(hotspots, elements, grid) {
 }
 
 // Ink extent of one RGBA frame, on the same darkness threshold the gate itself uses.
+// Isolated specks are not content: a 3-pixel JPEG ringing artefact or a stray dot at the frame
+// edge would otherwise define the extent and shift the whole candidate by several pixels during
+// registration. Components smaller than MIN_INK_COMPONENT pixels are ignored when measuring it.
+const MIN_INK_COMPONENT = 10;
 function inkBox(buf, W, H) {
-  let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 4;
+  const n = W * H, mask = new Uint8Array(n);
+  for (let p = 0; p < n; p++) {
+    const i = p * 4;
     const l = buf[i + 3] < 128 ? 255 : 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
-    if (l < 215) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (l < 215) mask[p] = 1;
   }
-  return x1 < x0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  const seen = new Uint8Array(n), stack = new Int32Array(n);
+  let x0 = W, y0 = H, x1 = -1, y1 = -1, any = false;
+  for (let p = 0; p < n; p++) {
+    if (!mask[p] || seen[p]) continue;
+    let top = 0; stack[top++] = p; seen[p] = 1;
+    let cx0 = W, cy0 = H, cx1 = -1, cy1 = -1, area = 0;
+    while (top) {
+      const q = stack[--top], qx = q % W, qy = (q - qx) / W;
+      area++;
+      if (qx < cx0) cx0 = qx; if (qx > cx1) cx1 = qx; if (qy < cy0) cy0 = qy; if (qy > cy1) cy1 = qy;
+      if (qx > 0 && mask[q - 1] && !seen[q - 1]) { seen[q - 1] = 1; stack[top++] = q - 1; }
+      if (qx + 1 < W && mask[q + 1] && !seen[q + 1]) { seen[q + 1] = 1; stack[top++] = q + 1; }
+      if (qy > 0 && mask[q - W] && !seen[q - W]) { seen[q - W] = 1; stack[top++] = q - W; }
+      if (qy + 1 < H && mask[q + W] && !seen[q + W]) { seen[q + W] = 1; stack[top++] = q + W; }
+    }
+    if (area < MIN_INK_COMPONENT) continue;
+    any = true;
+    if (cx0 < x0) x0 = cx0; if (cy0 < y0) y0 = cy0; if (cx1 > x1) x1 = cx1; if (cy1 > y1) y1 = cy1;
+  }
+  return any ? { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 } : null;
 }
 
 const lanczosNeedsCrop = (cropX, cropY, keepW, keepH, fw, fh) => cropX > 0 || cropY > 0 || keepW < fw || keepH < fh;

@@ -24,6 +24,8 @@ Coordinates are CSS pixels in the local parent frame. x/y are translations. IDs 
 | `rect` | `x,y,width,height,radius` |
 | `ellipse` | `x,y,width,height` (bounding rectangle) |
 | `line` | `x,y,x2,y2`, from local origin to endpoint |
+| `arrow` | `x,y,x2,y2`, line plus arrowhead centred on the line direction; style `headWidth` (default 15), `headLength` (default 14), `fill` for the head |
+| `op` | `x,y,width,height,sym`, operator badge: circle/ellipse with a geometric inner symbol — `plus` (`+`, `⊕`), `mul` (`×`, `⊗`), `dot` (`·`, `⊙`) or a text glyph; arms stop at the circle's inner edge (`strokeWidth`), `symbolWidth` overrides the arm thickness |
 | `polygon`, `polyline` | `x,y,points:[[x,y],...]`, local coordinates |
 | `path` | `x,y,d` (SVG path commands; currently character-level validation, not complete SVG grammar) |
 | `text` | `x,y,text`, baseline origin; `\n` line breaks; style font properties |
