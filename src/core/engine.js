@@ -239,6 +239,7 @@
   };
   const lighten = (c, t) => mixHex(c, "#ffffff", t);
   const darken = (c, t) => mixHex(c, "#0f172a", t);
+  const f2 = (v) => Number(v).toFixed(2);
 
   const ILLUSTRATION_DEFAULTS = {
     robot:       { color: "#f97316", accent: "#38bdf8", fill: "#fff7ed" },
@@ -257,6 +258,14 @@
     user:        { color: "#6366f1", accent: "#f59e0b", fill: "#eef2ff" },
     folder:      { color: "#f59e0b", accent: "#3b82f6", fill: "#ffffff" },
     flask:       { color: "#8b5cf6", accent: "#22c55e", fill: "#ede9fe" },
+    quadrant:    { color: "#6366f1", accent: "#f59e0b", fill: "#ffffff" },
+    radial:      { color: "#0ea5e9", accent: "#f97316", fill: "#e0f2fe" },
+    stack_cards: { color: "#6366f1", accent: "#f59e0b", fill: "#eef2ff" },
+    photo_frame: { color: "#38bdf8", accent: "#f59e0b", fill: "#ffffff" },
+    render_grid: { color: "#6366f1", accent: "#f97316", fill: "#ffffff" },
+    waveform:    { color: "#0ea5e9", accent: "#8b5cf6", fill: "#f0f9ff" },
+    point_cloud: { color: "#6366f1", accent: "#f43f5e", fill: "#eef2ff" },
+    matrix:      { color: "#0d9488", accent: "#f59e0b", fill: "#ffffff" },
   };
 
   const ILLUSTRATIONS = {
@@ -518,6 +527,213 @@
         `<circle cx="12.2" cy="15.4" r="0.5" fill="#ffffff" fill-opacity="0.7"/>` +
         `<path d="M9.6 11.2 l-1.9 3.4" fill="none" stroke="#ffffff" stroke-width="${sw * 1.1}" stroke-linecap="round" stroke-opacity="0.9"/>` +
         `<rect x="8.2" y="5.6" width="7.6" height="1.7" rx="0.85" fill="${lighten(c, 0.35)}" stroke="${ol}" stroke-width="${sw * 0.8}"/>`;
+    },
+    quadrant: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const x0 = 4.2, y0 = 4.2, gap = 0.8, cell = 7.6;
+      const tints = [lighten(c, 0.78), lighten(a, 0.78), lighten(c, 0.55), lighten(a, 0.55)];
+      const dots = [
+        [[5.5, 5.6], [6.4, 5.4], [5.4, 6.9]],
+        [[18.5, 5.6], [17.6, 5.4], [18.6, 6.9]],
+        [[5.5, 18.4], [6.4, 18.6], [5.4, 17.1]],
+        [[18.5, 18.4], [17.6, 18.6], [18.6, 17.1]],
+      ];
+      let s = `<rect x="2" y="2" width="20" height="20" rx="3" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>`;
+      for (let i = 0; i < 4; i++) {
+        const qx = x0 + (i % 2) * (cell + gap), qy = y0 + Math.floor(i / 2) * (cell + gap);
+        s += `<rect x="${f2(qx)}" y="${f2(qy)}" width="${cell}" height="${cell}" rx="1.3" fill="${tints[i]}" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
+        const dotFill = i % 2 === 0 ? darken(c, 0.15) : darken(a, 0.15);
+        for (const [dx, dy] of dots[i]) s += `<circle cx="${dx}" cy="${dy}" r="0.55" fill="${dotFill}" fill-opacity="0.75"/>`;
+      }
+      s += `<line x1="12" y1="3.2" x2="12" y2="20.8" stroke="${ol}" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+        `<line x1="3.2" y1="12" x2="20.8" y2="12" stroke="${ol}" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+        `<circle cx="12" cy="12" r="2.7" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.9}"/>` +
+        `<circle cx="12" cy="12" r="1.25" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<circle cx="11.6" cy="11.6" r="0.4" fill="#ffffff" fill-opacity="0.8"/>`;
+      if (attrs && attrs.labels) {
+        const labs = String(attrs.labels).split(",").map(v => v.trim()).slice(0, 4);
+        const centers = [[7.8, 7.8], [16.2, 7.8], [7.8, 16.2], [16.2, 16.2]];
+        labs.forEach((lb, i) => {
+          if (!lb) return;
+          const txt = lb.length > 5 ? lb.slice(0, 5) : lb;
+          s += `<text x="${centers[i][0]}" y="${centers[i][1] + 0.9}" text-anchor="middle" font-family="Arial, sans-serif" font-size="2.5" font-weight="700" fill="${ol}">${esc(txt)}</text>`;
+        });
+      }
+      return s;
+    },
+    radial: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(4, Math.min(10, Math.round(num(attrs && attrs.n, 6))));
+      const cx = 12, cy = 12, R = 8.1;
+      const fills = [a, c, lighten(a, 0.35), darken(c, 0.12)];
+      let lines = "", nodes = "";
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        const nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R;
+        lines += `<line x1="${f2(cx + Math.cos(ang) * 3.6)}" y1="${f2(cy + Math.sin(ang) * 3.6)}" x2="${f2(nx)}" y2="${f2(ny)}" stroke="${lighten(c, 0.35)}" stroke-width="${sw * 0.75}" stroke-linecap="round"/>`;
+      }
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        const nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R;
+        const fill = fills[i % fills.length];
+        nodes += `<circle cx="${f2(nx)}" cy="${f2(ny)}" r="1.85" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+          `<circle cx="${f2(nx - 0.5)}" cy="${f2(ny - 0.5)}" r="0.5" fill="#ffffff" fill-opacity="0.7"/>`;
+      }
+      return `<circle cx="12" cy="12" r="${R}" fill="none" stroke="${lighten(c, 0.55)}" stroke-width="${sw * 0.55}" stroke-dasharray="1.2 1.4"/>` +
+        lines +
+        `<circle cx="12" cy="12" r="3.5" fill="${c}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<circle cx="12" cy="12" r="1.7" fill="${f}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<circle cx="11.4" cy="11.4" r="0.55" fill="#ffffff" fill-opacity="0.75"/>` +
+        nodes;
+    },
+    stack_cards: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(2, Math.min(5, Math.round(num(attrs && attrs.n, 3))));
+      const w = 12.6, h = 14.6;
+      let s = "";
+      for (let i = 0; i < n; i++) {
+        const t = n > 1 ? i / (n - 1) : 1;
+        const off = (i - (n - 1) / 2) * 1.55;
+        const cx = 12 + off, cy = 12 + off;
+        const rot = -(n - 1 - i) * 4.2;
+        const fill = t >= 1 ? c : mixHex(f, c, t);
+        s += `<rect x="${f2(cx - w / 2)}" y="${f2(cy - h / 2)}" width="${w}" height="${h}" rx="1.7" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.85}" transform="rotate(${f2(rot)} ${f2(cx)} ${f2(cy)})"/>`;
+      }
+      s += `<circle cx="9.2" cy="9.2" r="1.5" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<circle cx="8.8" cy="8.8" r="0.45" fill="#ffffff" fill-opacity="0.75"/>` +
+        `<line x1="8.2" y1="12.4" x2="15.8" y2="12.4" stroke="#ffffff" stroke-opacity="0.8" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="8.2" y1="14.4" x2="14.2" y2="14.4" stroke="#ffffff" stroke-opacity="0.65" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="8.2" y1="16.4" x2="12.8" y2="16.4" stroke="#ffffff" stroke-opacity="0.5" stroke-width="${sw * 0.8}" stroke-linecap="round"/>`;
+      return s;
+    },
+    photo_frame: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      const px = 4.2, py = 5.4, pw = 15.6, ph = 11.6, horizon = 13.8;
+      const sky = [lighten(c, 0.78), lighten(c, 0.58), lighten(c, 0.36), lighten(c, 0.16)];
+      const bandH = (horizon - py) / sky.length;
+      let s = `<rect x="3" y="4.2" width="19.6" height="17.2" rx="1.8" fill="#0f172a" fill-opacity="0.16"/>` +
+        `<rect x="2.2" y="3.4" width="19.6" height="17.2" rx="1.8" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${sky[0]}"/>`;
+      sky.forEach((col, i) => {
+        s += `<rect x="${px}" y="${f2(py + i * bandH)}" width="${pw}" height="${f2(bandH + 0.02)}" fill="${col}"/>`;
+      });
+      s += `<circle cx="15.6" cy="8.6" r="2.7" fill="${a}" fill-opacity="0.25"/>` +
+        `<circle cx="15.6" cy="8.6" r="1.75" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<circle cx="15.1" cy="8.1" r="0.45" fill="#ffffff" fill-opacity="0.8"/>` +
+        `<polygon points="${px},${horizon} 7.6,9.4 9.6,11.6 11.8,8.8 15.2,${horizon}" fill="${darken(c, 0.32)}" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>` +
+        `<polygon points="${px},${horizon} 6.4,11.4 8.8,12.8 12.2,10.2 16.4,${horizon}" fill="${darken(c, 0.52)}" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>` +
+        `<rect x="${px}" y="${horizon}" width="${pw}" height="${f2(py + ph - horizon)}" fill="${lighten(c, 0.28)}" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<line x1="6.6" y1="15.2" x2="10.4" y2="15.2" stroke="#ffffff" stroke-opacity="0.65" stroke-width="${sw * 0.6}" stroke-linecap="round"/>` +
+        `<line x1="12.8" y1="16" x2="17.4" y2="16" stroke="#ffffff" stroke-opacity="0.5" stroke-width="${sw * 0.6}" stroke-linecap="round"/>` +
+        `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="none" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<rect x="8.2" y="18.4" width="7.6" height="1.1" rx="0.55" fill="#cbd5e1"/>`;
+      return s;
+    },
+    render_grid: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(2, Math.min(3, Math.round(num(attrs && attrs.n, 2))));
+      const gx = 3.2, gy = 3.2, gw = 17.6, gap = n === 2 ? 1 : 0.8;
+      const cell = (gw - gap * (n - 1)) / n;
+      const palette = [
+        c, a, mixHex(c, "#8b5cf6", 0.55), mixHex(a, "#10b981", 0.5),
+        mixHex(c, "#ec4899", 0.5), mixHex(a, "#0ea5e9", 0.5),
+        darken(c, 0.12), mixHex(c, a, 0.5), mixHex(a, "#f97316", 0.45),
+      ];
+      let s = `<rect x="2" y="2" width="20" height="20" rx="2.6" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>`;
+      for (let i = 0; i < n * n; i++) {
+        const col = i % n, row = Math.floor(i / n);
+        const x = gx + col * (cell + gap), y = gy + row * (cell + gap);
+        const base = palette[i % palette.length];
+        s += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(cell)}" height="${f2(cell)}" rx="1.1" fill="${lighten(base, 0.55)}" stroke="${ol}" stroke-width="${sw * 0.6}"/>` +
+          `<rect x="${f2(x + 0.32)}" y="${f2(y + cell * 0.46)}" width="${f2(cell - 0.64)}" height="${f2(cell * 0.54 - 0.32)}" rx="0.75" fill="${base}"/>`;
+        const cx = x + cell / 2, cy = y + cell / 2, r = cell * 0.24, shape = i % 9;
+        if (shape === 0) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
+        else if (shape === 1) s += `<polygon points="${f2(cx)},${f2(cy - r * 1.1)} ${f2(cx + r * 1.05)},${f2(cy + r * 0.85)} ${f2(cx - r * 1.05)},${f2(cy + r * 0.85)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
+        else if (shape === 2) s += `<rect x="${f2(cx - r * 0.9)}" y="${f2(cy - r * 0.9)}" width="${f2(r * 1.8)}" height="${f2(r * 1.8)}" rx="0.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
+        else if (shape === 3) s += `<polygon points="${f2(cx)},${f2(cy - r * 1.15)} ${f2(cx + r * 1.15)},${f2(cy)} ${f2(cx)},${f2(cy + r * 1.15)} ${f2(cx - r * 1.15)},${f2(cy)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
+        else if (shape === 4) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="none" stroke="#ffffff" stroke-width="${sw * 1.1}"/>` + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.4)}" fill="#ffffff"/>`;
+        else if (shape === 5) s += `<line x1="${f2(cx - r)}" y1="${f2(cy)}" x2="${f2(cx + r)}" y2="${f2(cy)}" stroke="#ffffff" stroke-width="${sw * 1.2}" stroke-linecap="round"/>` + `<line x1="${f2(cx)}" y1="${f2(cy - r)}" x2="${f2(cx)}" y2="${f2(cy + r)}" stroke="#ffffff" stroke-width="${sw * 1.2}" stroke-linecap="round"/>`;
+        else if (shape === 6) s += `<polygon points="${f2(cx - r * 1.1)},${f2(cy - r * 0.8)} ${f2(cx + r * 1.1)},${f2(cy - r * 0.8)} ${f2(cx)},${f2(cy + r * 1.05)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
+        else if (shape === 7) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.95)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>` + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.35)}" fill="${base}"/>`;
+        else s += `<rect x="${f2(cx - r * 0.85)}" y="${f2(cy - r * 0.85)}" width="${f2(r * 1.7)}" height="${f2(r * 1.7)}" rx="0.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" transform="rotate(45 ${f2(cx)} ${f2(cy)})"/>`;
+      }
+      return s;
+    },
+    waveform: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const bars = Math.max(6, Math.min(40, Math.round(num(attrs && attrs.bars, 18))));
+      const x0 = 3.6, x1 = 20.4, cy = 12, maxH = 7.4;
+      const pitch = (x1 - x0) / bars, bw = Math.max(0.16, pitch * 0.56);
+      let s = `<rect x="2" y="2.4" width="20" height="19.2" rx="3" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<line x1="${x0}" y1="${cy}" x2="${x1}" y2="${cy}" stroke="${lighten(c, 0.45)}" stroke-width="${sw * 0.55}" stroke-linecap="round"/>`;
+      for (let i = 0; i < bars; i++) {
+        const t = bars > 1 ? i / (bars - 1) : 0.5;
+        const env = 0.28 + 0.72 * Math.pow(Math.sin(Math.PI * t), 0.65);
+        const wob = 0.58 + 0.42 * Math.abs(Math.sin(i * 1.73 + 0.6));
+        const h = Math.max(0.55, maxH * env * wob);
+        const x = x0 + i * pitch + (pitch - bw) / 2;
+        s += `<rect x="${f2(x)}" y="${f2(cy - h)}" width="${f2(bw)}" height="${f2(h * 2)}" rx="${f2(Math.min(bw / 2, 0.35))}" fill="${mixHex(c, a, t)}" stroke="${ol}" stroke-width="${sw * 0.35}"/>`;
+      }
+      return s;
+    },
+    point_cloud: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      const ox = 5.4, oy = 18.6, ax = 21.2, ay = 3.2, azx = 10.2, azy = 14.4;
+      let s = `<circle cx="12.6" cy="11.4" r="8.4" fill="${f}" fill-opacity="0.75"/>` +
+        `<line x1="${ox}" y1="${oy}" x2="${ax}" y2="${oy}" stroke="#64748b" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="${ox}" y1="${oy}" x2="${ox}" y2="${ay}" stroke="#64748b" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="${ox}" y1="${oy}" x2="${azx}" y2="${azy}" stroke="#64748b" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<polygon points="${ax},${oy} ${f2(ax - 1.5)},${f2(oy - 0.75)} ${f2(ax - 1.5)},${f2(oy + 0.75)}" fill="#64748b"/>` +
+        `<polygon points="${ox},${ay} ${f2(ox - 0.75)},${f2(ay + 1.5)} ${f2(ox + 0.75)},${f2(ay + 1.5)}" fill="#64748b"/>` +
+        `<polygon points="${azx},${azy} ${f2(azx - 1.25)},${f2(azy - 0.35)} ${f2(azx - 0.35)},${f2(azy - 1.25)}" fill="#64748b"/>`;
+      const raw = [];
+      for (let i = 0; i < 22; i++) {
+        raw.push({
+          u: Math.abs(Math.sin(i * 12.9898 + 1.3) * 43758.5453) % 1,
+          v: Math.abs(Math.sin(i * 78.233 + 2.7) * 43758.5453) % 1,
+          w: Math.abs(Math.sin(i * 37.719 + 0.9) * 43758.5453) % 1,
+          i,
+        });
+      }
+      const wmin = Math.min(...raw.map(p => p.w)), wmax = Math.max(...raw.map(p => p.w));
+      const pts = raw.map(p => {
+        const z = (p.w - wmin) / (wmax - wmin || 1);
+        return {
+          x: 12.8 + (p.u * 2 - 1) * 6.2 + (z - 0.5) * 1.8,
+          y: 11.2 - (p.v * 2 - 1) * 5.0 + (z - 0.5) * 1.4,
+          z, i: p.i,
+        };
+      });
+      pts.sort((p, q) => p.z - q.z);
+      for (const p of pts) {
+        const r = 0.45 + p.z * 0.85;
+        const fill = p.i % 6 === 0 ? a : mixHex(lighten(c, 0.55), c, p.z);
+        s += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(r)}" fill="${fill}" fill-opacity="0.9" stroke="${ol}" stroke-width="${sw * 0.35}"/>`;
+      }
+      return s;
+    },
+    matrix: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(3, Math.min(6, Math.round(num(attrs && attrs.n, 4))));
+      const gx = 4.6, gy = 4.6, gw = 15.8;
+      const pitch = gw / n, gap = n >= 5 ? 0.3 : 0.4, cell = pitch - gap;
+      let s = `<rect x="2" y="2" width="20" height="20" rx="2.6" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<line x1="3.9" y1="${gy}" x2="3.9" y2="${f2(gy + gw)}" stroke="${ol}" stroke-width="${sw * 0.65}" stroke-linecap="round"/>` +
+        `<line x1="${gx}" y1="3.9" x2="${f2(gx + gw)}" y2="3.9" stroke="${ol}" stroke-width="${sw * 0.65}" stroke-linecap="round"/>`;
+      for (let i = 0; i < n; i++) {
+        const cy = gy + i * pitch + pitch / 2, cx = gx + i * pitch + pitch / 2;
+        s += `<line x1="2.9" y1="${f2(cy)}" x2="3.9" y2="${f2(cy)}" stroke="${ol}" stroke-width="${sw * 0.6}" stroke-linecap="round"/>` +
+          `<line x1="${f2(cx)}" y1="2.9" x2="${f2(cx)}" y2="3.9" stroke="${ol}" stroke-width="${sw * 0.6}" stroke-linecap="round"/>`;
+      }
+      for (let r = 0; r < n; r++) {
+        for (let col = 0; col < n; col++) {
+          const v = 0.5 + 0.5 * Math.sin(r * 2.3 + col * 1.7 + 0.6);
+          const fill = v > 0.82 ? a : mixHex(lighten(c, 0.78), darken(c, 0.18), v);
+          const x = gx + col * pitch + gap / 2, y = gy + r * pitch + gap / 2;
+          s += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(cell)}" height="${f2(cell)}" rx="0.45" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.45}"/>`;
+        }
+      }
+      return s;
     },
   };
 

@@ -784,3 +784,67 @@ math x=10 y=40 size=16 expr="a \\rightarrow b \\leftarrow c \\left( x \\right)"`
 assert.equal(arrowRes.errors.length, 0, `arrow compile errors: ${arrowRes.errors.join("; ")}`);
 assert.ok(arrowRes.svg.includes("→") && arrowRes.svg.includes("←"), "rightarrow and leftarrow must render as arrows");
 assert.ok(!arrowRes.svg.includes("arrow"), "left/right stripping must not eat rightarrow/leftarrow");
+
+// 42. Eight more illustration kinds (round 11)
+const illus2Kinds = ["quadrant","radial","stack_cards","photo_frame","render_grid","waveform","point_cloud","matrix"];
+const illus2Dsl = `canvas w=680 h=760 bg=#ffffff\n` + illus2Kinds.map((k, i) => `illustration id=il2_${k} kind=${k} x=${(i % 4) * 160 + 20} y=${Math.floor(i / 4) * 180 + 20} size=96`).join("\n");
+const illus2Res = Semagram.compile(illus2Dsl, Semagram.themes.original);
+assert.equal(illus2Res.errors.length, 0, `round 11 illustration compile errors: ${illus2Res.errors.join("; ")}`);
+assert.equal((illus2Res.svg.match(/data-prim="illustration"/g) || []).length, illus2Kinds.length, "every round 11 illustration kind must emit data-prim=illustration");
+assert.ok(!illus2Res.svg.includes("undefined") && !illus2Res.svg.includes("NaN"), "round 11 illustrations must not emit undefined/NaN geometry");
+for (const k of illus2Kinds) assert.ok(illus2Res.svg.includes(`data-kind="${k}"`), `round 11 illustration ${k} must emit its kind marker`);
+const illus2Pptx = Semagram.exportNativePptx(illus2Dsl, Semagram.themes.original);
+assert.equal((illus2Pptx.issues || []).length, 0, `round 11 illustration PPTX export must have no issues: ${JSON.stringify((illus2Pptx.issues || []).slice(0, 2))}`);
+const illus2Trace = new Map(illus2Pptx.trace.map(r => [r.id, r]));
+for (const k of illus2Kinds) {
+  const row = illus2Trace.get(`il2_${k}`);
+  assert.ok(row && row.shapeIds.length >= 4, `round 11 illustration ${k} must export native PPTX shapes`);
+  assert.equal(row.approximations.length, 0, `round 11 illustration ${k} must export without approximations: ${row.approximations.join(",")}`);
+}
+const illus2OptDsl = `canvas w=680 h=240 bg=#ffffff
+illustration id=il2_quad kind=quadrant x=10 y=10 size=80
+illustration id=il2_quad_lab kind=quadrant x=100 y=10 size=80 labels="A,B,C,D"
+illustration id=il2_rad6 kind=radial x=190 y=10 size=80
+illustration id=il2_rad9 kind=radial x=280 y=10 size=80 n=9
+illustration id=il2_stack3 kind=stack_cards x=370 y=10 size=80
+illustration id=il2_stack5 kind=stack_cards x=460 y=10 size=80 n=5
+illustration id=il2_grid2 kind=render_grid x=10 y=110 size=80
+illustration id=il2_grid3 kind=render_grid x=100 y=110 size=80 n=3
+illustration id=il2_wave18 kind=waveform x=190 y=110 size=80
+illustration id=il2_wave26 kind=waveform x=280 y=110 size=80 bars=26
+illustration id=il2_mat4 kind=matrix x=370 y=110 size=80
+illustration id=il2_mat5 kind=matrix x=460 y=110 size=80 n=5
+illustration id=il2_pc kind=point_cloud x=550 y=110 size=80 color=#0d9488 accent=#f59e0b shadow=1
+illustration id=il2_op kind=matrix x=550 y=10 size=80 opacity=0.6`;
+const illus2OptRes = Semagram.compile(illus2OptDsl, Semagram.themes.original);
+assert.equal(illus2OptRes.errors.length, 0, `round 11 illustration options compile errors: ${illus2OptRes.errors.join("; ")}`);
+const illus2Frag = (svg, id) => {
+  const i = svg.indexOf(`id="node_${id}"`);
+  assert.ok(i >= 0, `missing round 11 illustration node ${id}`);
+  return svg.slice(i, svg.indexOf("</g>", i));
+};
+assert.ok(!illus2Frag(illus2OptRes.svg, "il2_quad").includes("<text"), "quadrant must not draw labels by default");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_quad_lab").match(/<text /g) || []).length, 4, "quadrant labels= must draw four labels");
+assert.ok(illus2Frag(illus2OptRes.svg, "il2_quad_lab").includes(">A<") && illus2Frag(illus2OptRes.svg, "il2_quad_lab").includes(">D<"), "quadrant labels= must render the supplied text");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_rad6").match(/<circle /g) || []).length, 16, "radial default n=6 must draw 6 outer nodes");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_rad9").match(/<circle /g) || []).length, 22, "radial n=9 must draw 9 outer nodes");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_stack3").match(/<rect /g) || []).length, 3, "stack_cards default n=3 must draw 3 cards");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_stack5").match(/<rect /g) || []).length, 5, "stack_cards n=5 must draw 5 cards");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid2").match(/rx="1\.1"/g) || []).length, 4, "render_grid default n=2 must draw a 2x2 grid");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid3").match(/rx="1\.1"/g) || []).length, 9, "render_grid n=3 must draw a 3x3 grid");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_wave18").match(/<rect /g) || []).length, 19, "waveform default bars=18 must draw 18 bars plus its card");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_wave26").match(/<rect /g) || []).length, 27, "waveform bars=26 must draw 26 bars plus its card");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_mat4").match(/<rect /g) || []).length, 17, "matrix default n=4 must draw a 4x4 grid plus its card");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_mat5").match(/<rect /g) || []).length, 26, "matrix n=5 must draw a 5x5 grid plus its card");
+assert.ok(illus2Frag(illus2OptRes.svg, "il2_pc").includes('fill="#0d9488"') && illus2Frag(illus2OptRes.svg, "il2_pc").includes('fill="#f59e0b"'), "point_cloud color=/accent= must override the palette");
+assert.ok(illus2OptRes.svg.includes('filter="url(#sh_'), "round 11 illustration shadow=1 must emit a shadow filter");
+assert.ok(illus2Frag(illus2OptRes.svg, "il2_op").includes('opacity="0.6"'), "round 11 illustration opacity= must be emitted");
+const illus2OptPptx = Semagram.exportNativePptx(illus2OptDsl, Semagram.themes.original);
+assert.equal((illus2OptPptx.issues || []).length, 0, `round 11 illustration options PPTX export must have no issues: ${JSON.stringify((illus2OptPptx.issues || []).slice(0, 2))}`);
+const illus2OptTrace = new Map(illus2OptPptx.trace.map(r => [r.id, r]));
+assert.ok(illus2OptTrace.get("il2_op").approximations.includes("opacity"), "round 11 illustration opacity must be marked as a PPTX approximation");
+for (const id of ["il2_quad_lab","il2_rad9","il2_stack5","il2_grid3","il2_wave26","il2_mat5","il2_pc"]) {
+  const row = illus2OptTrace.get(id);
+  assert.ok(row && row.shapeIds.length >= 4, `round 11 option illustration ${id} must export native PPTX shapes`);
+  assert.equal(row.approximations.length, 0, `round 11 option illustration ${id} must export without approximations: ${row.approximations.join(",")}`);
+}
