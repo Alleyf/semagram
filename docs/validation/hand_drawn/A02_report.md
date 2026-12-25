@@ -9,114 +9,102 @@
 
 ### 1.1 `verify --fast --strict`
 
-命令（`--renderer inkscape` 与 benchmark 门禁栅格器一致；默认 Chrome 栅格器基线为 20.78）：
+命令（`--renderer inkscape` 与 benchmark 门禁栅格器一致；默认 Chrome 栅格器单列）：
 
 ```bash
 node skills/semagram-figure/scripts/verify.mjs benchmark/candidates/A02_hand.sema \
   --ref benchmark/originals/A02.jpg --outdir .tmp_verify --fast --strict --renderer inkscape
 ```
 
-| 指标 | 本轮结果（r7） | 上轮结果（r6） | 门槛 | 判定 |
+| 指标 | 本轮结果（r8） | 上轮结果（r7） | 门槛 | 判定 |
 | --- | --- | --- | --- | --- |
 | 结论 | **VERIFY FAIL** | VERIFY FAIL | — | 未过门 |
-| meanAbs | **19.37** | 19.64（inkscape）/ 20.78（Chrome） | ≤ 14 | 未过（差 5.37） |
-| ssim | **0.6374** | 0.6289 | — | — |
-| inkIoU | **0.723** | 0.717 | ≥ 0.45 | 通过 |
-| inkIoU_soft | **0.725** | 0.720 | — | — |
-| diffInk | 46654 | 47575 | — | — |
-| 残差分解（share） | missing 21.1% / extra 18.6% / inkTone 41.8% / bgTone 8.1% / shade 10.5% | missing 22.7% / extra 17.9% / inkTone 40.9% / bgTone 8.2% / shade 10.3% | — | — |
-| 残差分解（abs，PIL 复算） | missing 4.09 / extra 3.61 / inkTone 8.04 / bgTone 1.51 / shade 2.48 | missing 4.46 / extra 3.51 / inkTone 7.98 / bgTone 1.58 / shade 2.47 | — | — |
+| meanAbs（inkscape） | **18.81** | 19.37 | ≤ 14 | 未过（差 4.81） |
+| meanAbs（默认 Chrome） | **19.94** | 20.78 | ≤ 14 | 未过（差 5.94） |
+| ssim（inkscape） | **0.6621** | 0.6371 | — | — |
+| ssim（Chrome） | **0.6525** | — | — | — |
+| inkIoU（inkscape） | **0.733** | 0.723 | ≥ 0.45 | 通过 |
+| inkIoU_soft | **0.736** | 0.725 | — | — |
+| diffInk | 44969 | 46654 | — | — |
+| 残差分解（share） | missing 18.6% / extra 19.3% / inkTone 42.8% / bgTone 8.4% / shade 10.8% | missing 21.1% / extra 18.6% / inkTone 41.8% / bgTone 8.1% / shade 10.5% | — | — |
+| 残差分解（abs） | missing 3.50 / extra 3.64 / inkTone 8.06 / bgTone 1.59 / shade 2.03 | missing 4.09 / extra 3.61 / inkTone 8.04 / bgTone 1.51 / shade 2.48 | — | — |
 | geometry（advisory） | overlap=0, crossings=0, labels=0/0, contrast=2.35 | 同左 | — | 非阻塞 |
+| complexity | primitives=722（text=240 line=206 rect=166 polygon=53 path=47 image=10）svg=358KB | 同左 | ≤1500 / ≤800 / ≤1.5MB | 通过 |
 
 ### 1.2 Benchmark 门（`python scripts/benchmark_handdrawn.py`）
 
-| 指标 | 本轮结果（r7） | 上轮结果（r6） | 门槛 | 判定 |
+| 指标 | 本轮结果（r8） | 上轮结果（r7） | 门槛 | 判定 |
 | --- | --- | --- | --- | --- |
-| SSIM | **0.6381** | 0.6297 | ≥ 0.90 | 未过 |
-| ssim_soft（诊断） | **0.7578** | 0.7460 | — | — |
-| foreground IoU | **0.8236** | 0.8179 | ≥ 0.85 | 未过（差 0.026） |
-| MAE | **0.0774** | 0.0784 | ≤ 0.05 | 未过 |
+| SSIM | **0.6630** | 0.6379 | ≥ 0.90 | 未过 |
+| ssim_soft（诊断） | **0.7773** | 0.7576 | — | — |
+| foreground IoU | **0.8319** | 0.8236 | ≥ 0.85 | 未过（差 0.018） |
+| MAE | **0.0752** | 0.0774 | ≤ 0.05 | 未过 |
 | structure_gate | **true** | true | text≥3 / geom≥10 / mosaic_cells≤400 | 通过 |
-| mosaic_cells | **42** | 30 | ≤ 400 | 通过 |
+| mosaic_cells | **42** | 42 | ≤ 400 | 通过 |
 | mosaic_suspect | **false** | false | — | 通过 |
 | flat_assets | **0** | 0 | 0 | 通过 |
 | provenance | hand-drawn | hand-drawn | — | 通过 |
 | pixel_gate / status | **false / `pixel_gate_failed`** | false / `pixel_gate_failed` | — | 未过门 |
 
-SVG 结构计数：`text` 240、`path` 47、`rect` 1190、`polygon` 53、`line` 206、`image` 9、`g` 348（无 `ellipse`/`polyline`）。
+SVG 结构计数：`text` 240、`path` 47、`rect` 166、`polygon` 53、`line` 206、`image` 10、`g` 348（无 `ellipse`/`polyline`）。
 
 > 未修改任何阈值、门禁或脚本；`hand_drawn_pass` 仍为 5。
 
-## 2. 本轮改了什么（r7）
+## 2. 本轮改了什么（r8）
 
-1. **左面板（宏 `lora_row` + 3 行实例）**：
-   - `Layer-Wise Concept Tokens`：Calibri 9.97 → **Arial 10.0**（参考实测宽 135px，候选原 108px；Arial 10.0 约 130px）。
-   - `Task Learner`：Calibri 9.5 → **Arial 10.0**（参考宽 56px，候选原 45px）。
-   - `Text Prompt`：Calibri 10.92 → **Calibri 12.2**（参考宽 57px，候选原 51px）。
-   - `...` 省略号：size 9.5 → **14**、y 上移 3px、x 167/209.5（参考点宽 15px、高 2px，候选原 5px×0px）。
-   - 照片→梯形 `block_arrow`：x=115 w=15 → **x=103 w=23**（参考箭头 x=103..126）。
-   - 公式：`x^k` size 10.5 → 11.5 且 x=103→101；`Δθ` size 12 → 12.8；`Z` size 12 → 13 且 x=300→298。
-2. **中面板**：
-   - `of The l-th Layer`：Arial Narrow 10 → **11.9**（参考宽 69px，候选原 58px）。
-   - `Text` / `Encoder`：重定位到 x=532/y=91（size 12）与 x=531/y=103（size 10.5）；参考 `Text` 在 x=524..540、`Encoder` 在 x=515..547/y=96..102，候选原偏右 14px、偏下 3px。
-   - `Noise Map`：Arial Narrow 11 → **Calibri 13.3**，x=429 y=105（参考宽 57px，候选原 42px）。
-   - `Embeddings` 10→10.8（x=573）、`Semantic`/`Relations` 10→10.8（x=593）、`Weight` 9.51→10.6（x=578）、`The l-th Transformer Layer`（midR）9.97→10.2。
-   - midR 4 个 token 方块：y=51→**49**、14×14→**13×13**，图案加密（紫/绿斜线、蓝/红 3×3 点阵），边框加深（参考方块 y=49..61）。
-   - `ε_{θ'_0}(·)`（midL）size 14 → 15。
-3. **右面板**：
-   - `Query`/`Key`/`Value`：Arial Narrow 10 → **Calibri 10**（参考宽 25/15/22px 与 Calibri 10 一致），x 微调（Query 672、Key 747、Value 783）。
-   - `Output`：Arial Narrow 11 → 11.8。
-   - `Region Text Prompt (Users' Conditions):` blur 0.6 → 0.4。
-   - **Calibri 且 size ≥ 11 的文字**（`Initial Text Prompt...`、`V1/V2/V3`、`Sitting/Near The Throne`、右面板 `Layer-Wise Concept Tokens`）：blur 0.6 → **0.4** + 同色 `stroke=` **sw=0.2**（faux-bold）。单行实测 `Initial Text Prompt` 区域差 33.3→25.5，整图 20.00→19.93、SSIM 0.6297→0.6313。
-4. **实测收益**：verify meanAbs **19.64 → 19.37**（-0.27）、ssim **0.6289 → 0.6374**、inkIoU **0.717 → 0.723**、diffInk **47575 → 46654**；benchmark SSIM **0.6297 → 0.6381**、ssim_soft **0.7460 → 0.7578**、IoU **0.8179 → 0.8236**、MAE **0.0784 → 0.0774**。分区 meanAbs：左 22.69→22.24、中 20.68→20.47、右 18.47→18.28、右列 11.75→11.75。
+本轮按「逐元素校准」而非全局调参，先测量参考图每条边/每行字的实际像素位置与暗度，再对单个图元做局部修正。每项均单独实测，只保留正收益改动：
+
+1. **中面板虚线外框**（最大单项收益）：参考实测上边 y≈12.5、左边 x≈378、右边 x≈645.2、下边 y≈403.5（原候选 y=10/x=377，整体偏上 3px、偏左 1.5px），描边近黑且更粗，虚线节距约 5.8px（4.2 实 / 1.6 空）。改为 `x=378 y=12.5 w=267.2 h=391 stroke=#333333 sw=1.6 dash="4.2,1.6" blur=0.3`。单独实测 meanAbs 19.374→19.225（-0.15）、SSIM 0.6371→0.6470。
+2. **左面板 3 行虚线框**：参考实测中心 x≈125.9/345.1、y≈10.2/135.1，描边比候选深（参考暗核 15–67 vs 候选 144）。改为 `x=126.4 y=${oy+0.6} w=219.2 h=124.6 stroke=#333333 sw=1.6 dash="4,3" blur=0.3`。单独实测 19.374→19.333（-0.04）、SSIM +0.006。
+3. **多边形描边柔化**：所有 `poly` 的 `blur=0.4 → 0.5`（实测 19.225→19.170，-0.055；SSIM/IoU 均升）。
+4. **右列 4 张宫殿图边框**：参考实测为 2px 近黑线（外 100 / 内 15），候选为均匀 80。改为 `stroke=#000000 sw=1.6 blur=0.2` 并右/下移 0.2px。单独实测 19.092→18.918（-0.174）、SSIM 0.6540→0.6569。
+5. **右面板 Transformer 外框**：参考实测左 x≈654.2、右 x≈888.5、上 y≈205.5、下 y≈395.7（原候选 656/888/205/396）。改为 `x=654.3 y=205.5 w=234.2 h=190.2`。单独实测 18.902→18.845（-0.057）、SSIM 0.6574→0.6606。
+6. **左面板梯形描边**：`stroke=#6a6470 → #3a3a44`（参考暗核 8–67 vs 候选 45–96）。实测 18.845→18.838（-0.007）。
+7. **文字逐行校准**：
+   - `Bounding Boxes`：参考 70×9 @ (660,85)，候选 61×7 @ (663,88)；改 `Arial Narrow 12, x=659, y=93, blur=0.4`（区域 38.85→28.93，整图 -0.037）。
+   - `The l-th Transformer Layer`（midR）：参考 115×9 @ (514,267)，候选 107×8 @ (511,265)；改 `x=513 y=275 size=11.0`（整图 -0.021）。
+   - `Layer-Wise Concept Tokens`（右）：参考起点 763，候选 761；`x=760→762`（-0.010）。
+   - `Noise Estimation`：参考起点 915，候选 914；`x=917→918`（-0.007）。
+   - `V* dog`（左行 1）：参考起点 68，候选 71；`x=70→67`（-0.005）。
+8. **实测总收益**：verify meanAbs **19.37 → 18.81**（-0.56）、ssim **0.6371 → 0.6621**、inkIoU **0.723 → 0.733**、diffInk **46654 → 44969**；Chrome meanAbs **20.78 → 19.94**（-0.84）。benchmark SSIM **0.6379 → 0.6630**、ssim_soft **0.7576 → 0.7773**、IoU **0.8236 → 0.8319**、MAE **0.0774 → 0.0752**。分区 meanAbs：左 22.20→21.97、中 19.58→18.91、右 18.71→18.28、右列 10.05→8.25。
 
 ## 3. 残余热点与原因
 
-整体 meanAbs 19.37（PIL 复算 19.73），残差分解：missing 4.09 + extra 3.61 + inkTone 8.04 + bgTone 1.51 + shade 2.48。
-分类贡献：**text+math 8.85 / other（形状/线/网格）10.11 / photo 0.78**；**89% 的残差落在参考墨迹 2px 邻域内**，属于墨迹边缘/色调差异而非背景。
+整体 meanAbs 18.81，残差分解：missing 3.50 + extra 3.64 + inkTone 8.06 + bgTone 1.59 + shade 2.03。按图元类型归因（仅墨迹像素）：text 34% / rect 24.5% / math 13.2% / line 9.9% / polygon 9.4% / path 2.7% / circle 0.9%。
 
 | 来源 | 对 meanAbs 贡献 | 原因 |
 | --- | --- | --- |
-| text+math | **8.85** | 参考文字是 JPEG 锐化后的 Calibri 风格，暗核接近纯黑（min 0–40），候选 Calibri regular + blur 0.4–0.6 的暗核只有 55–104；字形/字距仍有 1px 级差异。加粗（stroke/bold）会同时加宽字形，在字形未完全重合时反而增加 extraInk |
-| other（形状/线/网格） | **10.11** | 参考 JPEG 边缘有振铃/光晕，候选矢量 + blur 0.4 的描边偏浅（如 midL 梯形描边暗部 107 vs 参考 68、网格线 100 vs 65）；midL token 方块/箭头、midR token 方块、Q/attention 网格、梯形与横条位置/粗细差 0.5–1px |
-| photo | 0.78 | 9 张 1:1 无损 `asset`，残差来自 JPEG 解码差异（左 2.4–3.4、中 4.7–5.4、右 3.8–6.1） |
-| backgroundTone + shade | 3.99 | 参考文字/线条周围 JPEG 振铃与光晕；候选 blur 在纯白背景上留下浅灰晕（ref>250 处候选 248.5） |
+| text | ~6.0 | 参考是 GDI 风格锐化渲染（1px 暗核 L 0–40），候选 Inkscape/Cairo 亚像素渲染 + blur 0.6（暗核 55–104）。逐行测量显示字宽/位置大多已对齐（如 `Task Learner` 各字母位置一致），差异在**栅格化**：参考竖笔落在整像素列（列暗度峰值 17），候选竖笔被亚像素劈成两列（8+9）。降 blur 会同时放大字形错位（实测 blur 0.3/0.4/0.5 均比 0.6 差），加 stroke 会加宽字形（实测均差）。 |
+| rect / line / polygon | ~7.7 | 虚线框、边框、网格线、token 方块、蓝条等几何位置已逐项校准到 ≤0.5px，但参考 JPEG 边缘有振铃/光晕、暗核更黑；候选 blur 0.4–0.5 的描边仍偏浅（如蓝条左缘参考 62 vs 候选 80、右缘 131/142 vs 148/150）。 |
+| math | ~2.3 | 参考为 Cambria Math 风格，候选 Times New Roman；`{ŷ^l_{g+1}}^L_{l=1}`、`{ΔW^l_{g+1}}^L_{l=1}`、`Δθ_{g+1}` 字形/上下标位置差 1–2px。 |
+| backgroundTone + shade | 3.62 | 参考墨迹周围 JPEG 振铃（候选纯白 255 处参考均值 242，其中 17.6% 像素落在 240–245）；候选 blur 在纯白背景上留下浅灰晕。 |
+| photo | 0.78 | 9 张 1:1 无损 `asset`，残差来自 JPEG 解码差异。 |
 
-最差 16×16 块（平均绝对差）：`(944,192)=74.8`、`(896,240)=71.7`、`(944,96)=70.5`、`(800,16)=67.0`、`(560,176)=66.2`、`(608,48)=63.3`、`(704,32)=60.5`、`(896,144)=60.2`、`(576,176)=59.3`、`(752,32)=59.2`。
-- `(944,192)`/`(896,240)`/`(944,96)`/`(896,144)`：右面板说明文字（`Region Text Prompt`、`All Learned...`、`Bounding Boxes` 等），参考更黑更锐；
-- `(608,48)`/`(512,48)`/`(576,48)`：midR 4 个 token 方块图案与 `\hat{y}` 数学标签；
-- `(560,176)`/`(576,176)`/`(592,144)`/`(528,144)`：midR `\mathcal{M}`/`Weight`/`ΔW^l` 与语义关系矩阵；
-- `(384,128..224)`/`(336,208)`/`(352,272)`：midL 竖排标签、token 方块/箭头、梯形与横条；
-- `(800,16)`/`(704,32)`/`(752,32)`/`(816,80)`：右面板 `Initial Text Prompt`、`Layer-Wise Concept Tokens` 与绿色梯形。
+最差 16×16 块：`(944,192)=74.7`、`(896,240)=71.7`、`(944,96)=70.4`、`(800,16)=67.0`、`(560,176)=66.2`、`(608,48)=63.4`、`(704,32)=60.5`、`(896,144)=60.2`、`(752,32)=59.2`、`(576,176)=58.9`。集中在右面板说明文字（`Region Text Prompt`、`All Learned...`、`Bounding Boxes` 等）、midR token 方块/`\hat{y}`、midR `\mathcal{M}`/`Weight`/`ΔW^l`、midL 竖排标签与 token 方块。
 
-**Oracle 上限**：把参考像素直接拷入候选的 text+math 区域 → meanAbs 10.61；拷入 other 区域 → 9.39；拷入 photo → 19.12。即 text+math 与 other 各需再降约 30% 才能到 14，当前字形/边缘差异下难以达到。
+**Oracle 上限（沿用 r7 实测）**：把参考像素直接拷入候选的 text+math 区域 → meanAbs 10.61；拷入 other 区域 → 9.39；拷入 photo → 19.12。即 text+math 与 other 各需再降约 30% 才能到 14。
 
 已尝试但未采用/无收益（本轮实测）：
-- 全局 text `stroke` sw=0.15–0.4、全局 Calibri `weight=bold`：meanAbs 20.3–20.9（变差），虽 SSIM 可到 0.631；
-- 全局 text blur 0.3/0.4：meanAbs 20.2–20.5（变差）；仅大字号 Calibri 降到 0.4 有正收益；
-- 全局 shape `sw` ×1.2/×1.4、描边色 ×0.85/×0.7：meanAbs 20.1–21.2（变差；sw×1.2 可把 SSIM 提到 0.632）；
-- shape blur 0.5：meanAbs 19.97 但 SSIM 0.6263（变差）；0.6/0.8 更差；
-- Q/attention 网格改深色 `#41365a` + 填充 `#d9c9e6`：meanAbs 19.94→19.85（回退后更好），放弃；
-- midL token 方块改 13×13/深描边、箭头 sw 1.5/arrow_size 5：中面板 20.68→20.79，回退；
-- 左面板宏 token 方块改 13×13：19.75→19.73（回退更好），回退；
-- 左面板 `Layer-Wise Concept Tokens` 改 Calibri 12.4：19.78 vs Arial 10.0 的 19.73，保留 Arial；
-- `Text Prompt` 改 Arial 10.5：与 Calibri 12.2 持平（19.81），保留 Calibri；
-- Arial Narrow 全局 blur 0.3/0.4/0.5：19.83–20.03（基本持平）；
-- 右面板 `V1/V2/V3` 加深颜色：20.00（无收益）；
-- `The l-th Transformer Layer`（右）/`Layer-Wise Regional Cross-Attention`/`Noise Estimation`/`Bounding Boxes` blur 0.4：均持平；
-- `iterate.mjs --propose align`：32 条提案仅接受 1 条（-0.01）。
+- 全局/单行 text 降 blur（0/0.2/0.3/0.4/0.5）：均比 blur 0.6 差（如 `Task Learner` 区域 32.7→35.9/39.4/41.5）；
+- text `weight=bold`（Arial/Calibri/Arial Narrow，blur 0–0.5）：均差（`Layer-Wise Concept Tokens` 44.2→47.6–59.0；`Bounding Boxes` 38.9→52.7–70.2）；
+- text 同色 `stroke` sw=0.2/0.3 配 blur 0.3–0.6：均差（`Task Learner` 32.7→33.7–42.9）；
+- 按类型降 blur：rect 0.2/0.3（19.225→19.362/19.338）、line 0.2（→19.239）、path 0.2（→19.229）、circle 0.2（→19.231）、poly 0.2/0.3（→19.284/19.278）均差；仅 poly 0.5 正收益；
+- 右面板虚线框（507,23）几何+加深：18.902→18.918（差）；中/右绿色梯形加深描边：18.845→18.865/18.866（差）；左梯形加粗 sw=1.1：18.916（差）；
+- `of The l-th Layer` 11.9→12.6：19.092→19.116（差）；`Region Text Prompt` 11.7→11.2：18.838→18.901（差）；左 `Text Prompt` 12.2→12.8：18.844（差）；`V* Style`/`V* Cat` 放大到 12.4：18.822/18.823（略差）；左任务标签 `V* dog`/`V* Cat` 左移：18.845（差）；
+- 右面板 6 行区域提示文字 11.4→10.5：仅 -0.003（`Sitting on The Throne` 单行区域 38.2→32.5，但整图收益极小，未保留）；
+- 全局子像素平移 ±0.25/±0.5px：均差（0 偏移最优，说明整体已对齐）。
 
 ## 4. 引擎 gap 清单（缺什么 → 证据 → 建议）
 
-1. **`inspect.mjs` 宽度估算把 `size` 当 pt 乘 1.25，而 SVG 按 px 渲染**：`Layer-Wise Concept Tokens` 9.97 估算 137.1px，实际渲染 108px（PIL 实测 Calibri 9.97=110px）。导致 inspect/iterate 的宽度/对齐判断偏差 25%。建议按 px 计算或与引擎共用 `font-metrics`。
-2. **文字无「只加粗不加宽」的中间字重**：参考是 JPEG 锐化后的 Calibri（暗核 0–40），候选 regular 暗核 55–104；`stroke=` 会同时外扩字形，在字形未完全重合时增加 extraInk（全局 stroke 均变差）。建议支持 `weight=500/600` 或 `embolden=`（只加粗笔画、不扩外框）。
-3. **`text blur=` 是整字形高斯，无法模拟 JPEG 的「锐利暗核 + 振铃光晕」**：降 blur 会加暗核但边缘变锐（与参考光晕不符），升 blur 则暗核消失。建议提供 `sharpen=` 或 `halo=` 之类的后处理，或允许 `blur` 与 `stroke` 独立控制边缘。
-4. **`math` 默认 Times，参考为 Cambria Math**：`\mathcal{M}`、`\hat{y}`、`ΔW` 字形/宽度不同；本轮 `math font="Cambria Math"` 在 r6 实测无收益，但 `\hat{}` 帽子位置与 `\mathcal` 字形仍偏。
-5. **`asset` 照片与参考 JPEG 的软边/色差**：照片区平均差 2.4–6.1（中面板输出图 4.7–5.4 最高），1:1 无损 PNG 已是最优；若参考本身是低质量 JPEG，无法进一步逼近。
+1. **文字无「只加粗不加宽」的中间字重，且无 GDI 式 hinting**：参考是整像素对齐的 1px 暗核（列暗度峰值 17），候选 Cairo 亚像素渲染把竖笔劈成两列（8+9），blur 0.6 又把暗核抬到 55–104；`weight=bold` 会加宽字形（`Layer-Wise Concept Tokens` 宽 123→132，参考 136 但位置错位），`stroke=` 同样外扩。建议支持 `weight=500/600` 或 `embolden=`（只加粗笔画、不扩外框），以及可选 `hint=1`（整像素字形定位）。
+2. **`text blur=` 是整字形高斯，无法模拟 JPEG 的「锐利暗核 + 振铃光晕」**：降 blur 加暗核但边缘变锐（与参考光晕不符），升 blur 暗核消失。建议提供 `sharpen=` 或 `halo=` 后处理。
+3. **`inspect.mjs` 宽度估算把 `size` 当 pt 乘 1.25，而 SVG 按 px 渲染**：`Layer-Wise Concept Tokens` 9.97 估算 137.1px，实际渲染 108px（PIL 实测 Calibri 9.97=110px）。建议按 px 计算或与引擎共用 `font-metrics`。
+4. **`math` 默认 Times，参考为 Cambria Math**：`\mathcal{M}`、`\hat{y}`、`ΔW` 字形/宽度不同；`math font="Cambria Math"` 实测无收益，但 `\hat{}` 帽子位置与 `\mathcal` 字形仍偏。
+5. **`asset` 照片与参考 JPEG 的软边/色差**：照片区平均差 2.4–6.1，1:1 无损 PNG 已是最优。
 6. **`heatmap` Noise Map 已足够好**（区域平均差 2.7），无需 gap。
 
 ## 5. 结论
 
-本轮按实测把左/中/右三面板的文字字号/字体/位置、公式字号、midR token 方块图案与位置、左面板箭头与省略号做了局部精修，并对大字号 Calibri 文字采用「blur 0.4 + 同色 stroke sw=0.2」组合（单行实测正收益）。指标继续改善：verify meanAbs **19.64 → 19.37**（-0.27）、ssim **0.6289 → 0.6374**、inkIoU **0.717 → 0.723**；benchmark SSIM **0.6297 → 0.6381**、ssim_soft **0.7460 → 0.7578**、IoU **0.8179 → 0.8236**、MAE **0.0784 → 0.0774**；`structure_gate=true`、`mosaic_cells=42`、`flat_assets=0`。
+本轮按逐元素实测做了 8 组局部精修：中面板虚线外框几何/描边/虚线节距、左面板 3 行虚线框、多边形描边柔化、右列宫殿图边框、右面板 Transformer 外框、左梯形描边，以及 5 行文字的尺寸/位置。指标继续改善：verify meanAbs **19.37 → 18.81**（-0.56）、ssim **0.6371 → 0.6621**、inkIoU **0.723 → 0.733**；Chrome meanAbs **20.78 → 19.94**；benchmark SSIM **0.6379 → 0.6630**、ssim_soft **0.7576 → 0.7773**、IoU **0.8236 → 0.8319**、MAE **0.0774 → 0.0752**；`structure_gate=true`、`mosaic_cells=42`、`flat_assets=0`、complexity 通过。
 
-但 verify meanAbs 仍未达到 ≤14 的硬门（差 5.37），benchmark 的 SSIM/IoU/MAE 也未过 pixel_gate。Oracle 实验表明即使 text+math 或 other 任一区域完全用参考像素替换，整图也只能到 10.6/9.4，当前差距主要来自**参考 JPEG 锐化后的文字暗核与候选模糊矢量之间的系统性色调/边缘差异**（inkTone 8.04 + missing/extra 7.70）以及**形状/线条描边偏浅**（other 10.11）。未下调任何阈值或修改共享脚本；差距与 gap 清单已如实记录。
+但 verify meanAbs 仍未达到 ≤14 的硬门（差 4.81），benchmark 的 SSIM/IoU/MAE 也未过 pixel_gate。Oracle 实验表明即使 text+math 或 other 任一区域完全用参考像素替换，整图也只能到 10.6/9.4；当前差距主要来自**参考 JPEG 锐化后的文字暗核与候选亚像素模糊矢量之间的系统性栅格化差异**（inkTone 8.06 + missing/extra 7.14）以及**形状/线条描边偏浅**。未下调任何阈值或修改共享脚本；差距与 gap 清单已如实记录。
