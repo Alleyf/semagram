@@ -3,7 +3,7 @@
   "originals": 48,
   "hand_drawn": 19,
   "hand_drawn_evaluated": 19,
-  "hand_drawn_pass": 5,
+  "hand_drawn_pass": 9,
   "imported": 29,
   "imported_pass": 8,
   "missing": 0,
@@ -192,7 +192,7 @@
           "text": 23,
           "path": 140,
           "rect": 51,
-          "ellipse": 12,
+          "ellipse": 10,
           "polygon": 0,
           "polyline": 0,
           "line": 0,
@@ -203,10 +203,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.851560652256012,
-        "mae": 0.038063108921051025,
+        "ssim": 0.8515917658805847,
+        "mae": 0.038048259913921356,
         "foreground_iou": 0.9900138092104653,
-        "ssim_soft": 0.9237348437309265
+        "ssim_soft": 0.9237635731697083
       },
       "reference_size": [
         814,
@@ -295,24 +295,24 @@
       "compile": {
         "format": "semagram",
         "svg_counts": {
-          "text": 68,
+          "text": 70,
           "path": 69,
-          "rect": 470,
-          "ellipse": 37,
-          "polygon": 15,
+          "rect": 60,
+          "ellipse": 29,
+          "polygon": 16,
           "polyline": 0,
-          "line": 105,
-          "image": 0,
-          "g": 71
+          "line": 102,
+          "image": 3,
+          "g": 77
         },
-        "mosaic_cells": 443
+        "mosaic_cells": 28
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.3502196967601776,
-        "mae": 0.10084797441959381,
-        "foreground_iou": 0.6981227223855603,
-        "ssim_soft": 0.5338121056556702
+        "ssim": 0.40751710534095764,
+        "mae": 0.09307972341775894,
+        "foreground_iou": 0.6994284081166048,
+        "ssim_soft": 0.587683379650116
       },
       "reference_size": [
         480,
@@ -322,9 +322,9 @@
         480,
         266
       ],
-      "mosaic_cells": 443,
-      "mosaic_suspect": true,
-      "structure_gate": false,
+      "mosaic_cells": 28,
+      "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "framework",
       "provenance": "hand-drawn",
       "source_size": [
@@ -348,24 +348,24 @@
       "compile": {
         "format": "semagram",
         "svg_counts": {
-          "text": 210,
-          "path": 153,
+          "text": 178,
+          "path": 206,
           "rect": 43,
           "ellipse": 0,
           "polygon": 3,
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 61
+          "g": 47
         },
         "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.813088595867157,
-        "mae": 0.037100110203027725,
+        "ssim": 0.8195056915283203,
+        "mae": 0.03673599287867546,
         "foreground_iou": 0.9194707152414549,
-        "ssim_soft": 0.8958056569099426
+        "ssim_soft": 0.8991790413856506
       },
       "reference_size": [
         1010,
@@ -445,8 +445,8 @@
       "category": "pipeline",
       "split": "reserved",
       "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -455,23 +455,23 @@
         "format": "semagram",
         "svg_counts": {
           "text": 33,
-          "path": 48,
-          "rect": 1189,
+          "path": 56,
+          "rect": 27,
           "ellipse": 0,
-          "polygon": 11,
+          "polygon": 5,
           "polyline": 0,
           "line": 3,
-          "image": 0,
-          "g": 92
+          "image": 17,
+          "g": 112
         },
-        "mosaic_cells": 1166
+        "mosaic_cells": 4
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8034284114837646,
-        "mae": 0.037546537816524506,
-        "foreground_iou": 0.9633610645618698,
-        "ssim_soft": 0.8851014971733093
+        "ssim": 0.9037458896636963,
+        "mae": 0.023008035495877266,
+        "foreground_iou": 0.9855256398634152,
+        "ssim_soft": 0.9493238925933838
       },
       "reference_size": [
         994,
@@ -481,9 +481,9 @@
         994,
         532
       ],
-      "mosaic_cells": 1166,
-      "mosaic_suspect": true,
-      "structure_gate": false,
+      "mosaic_cells": 4,
+      "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "pipeline",
       "provenance": "hand-drawn",
       "source_size": [
@@ -551,8 +551,8 @@
       "category": "conceptual",
       "split": "validation",
       "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -562,22 +562,22 @@
         "svg_counts": {
           "text": 153,
           "path": 18,
-          "rect": 8080,
+          "rect": 160,
           "ellipse": 4,
           "polygon": 3,
           "polyline": 0,
           "line": 21,
-          "image": 0,
-          "g": 18
+          "image": 18,
+          "g": 36
         },
-        "mosaic_cells": 7920
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9029286503791809,
-        "mae": 0.029032038524746895,
-        "foreground_iou": 0.9209852018195428,
-        "ssim_soft": 0.9614198803901672
+        "ssim": 0.9247748255729675,
+        "mae": 0.02473554201424122,
+        "foreground_iou": 0.9250828771875723,
+        "ssim_soft": 0.9676084518432617
       },
       "reference_size": [
         1224,
@@ -587,9 +587,9 @@
         1224,
         488
       ],
-      "mosaic_cells": 7920,
-      "mosaic_suspect": true,
-      "structure_gate": false,
+      "mosaic_cells": 0,
+      "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
       "source_size": [
@@ -613,24 +613,24 @@
       "compile": {
         "format": "semagram",
         "svg_counts": {
-          "text": 193,
+          "text": 154,
           "path": 30,
-          "rect": 926,
+          "rect": 142,
           "ellipse": 10,
           "polygon": 8,
           "polyline": 0,
-          "line": 338,
-          "image": 0,
+          "line": 182,
+          "image": 16,
           "g": 72
         },
-        "mosaic_cells": 885
+        "mosaic_cells": 117
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.6711551547050476,
-        "mae": 0.06397820264101028,
-        "foreground_iou": 0.9281670163757634,
-        "ssim_soft": 0.8142743110656738
+        "ssim": 0.7557253241539001,
+        "mae": 0.04535123333334923,
+        "foreground_iou": 0.9549989234192205,
+        "ssim_soft": 0.8732513785362244
       },
       "reference_size": [
         480,
@@ -640,9 +640,9 @@
         480,
         196
       ],
-      "mosaic_cells": 885,
-      "mosaic_suspect": true,
-      "structure_gate": false,
+      "mosaic_cells": 117,
+      "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
       "source_size": [
@@ -773,23 +773,23 @@
         "format": "semagram",
         "svg_counts": {
           "text": 129,
-          "path": 106,
+          "path": 72,
           "rect": 10,
-          "ellipse": 10,
+          "ellipse": 7,
           "polygon": 0,
           "polyline": 0,
-          "line": 166,
-          "image": 0,
-          "g": 491
+          "line": 114,
+          "image": 4,
+          "g": 366
         },
         "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.7695972323417664,
-        "mae": 0.054139770567417145,
-        "foreground_iou": 0.9839702052680422,
-        "ssim_soft": 0.8757105469703674
+        "ssim": 0.8056721091270447,
+        "mae": 0.045053880661726,
+        "foreground_iou": 0.9849291033941213,
+        "ssim_soft": 0.9124814867973328
       },
       "reference_size": [
         480,
@@ -869,8 +869,8 @@
       "category": "teaser",
       "split": "validation",
       "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -880,22 +880,22 @@
         "svg_counts": {
           "text": 92,
           "path": 20,
-          "rect": 1384,
+          "rect": 34,
           "ellipse": 0,
           "polygon": 2,
           "polyline": 0,
           "line": 22,
-          "image": 0,
-          "g": 1554
+          "image": 6,
+          "g": 210
         },
-        "mosaic_cells": 1350
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8810288906097412,
-        "mae": 0.025831863284111023,
-        "foreground_iou": 0.9626721029181242,
-        "ssim_soft": 0.9508848190307617
+        "ssim": 0.9015986323356628,
+        "mae": 0.02256915532052517,
+        "foreground_iou": 0.9640876816220714,
+        "ssim_soft": 0.9574893116950989
       },
       "reference_size": [
         912,
@@ -905,9 +905,9 @@
         912,
         495
       ],
-      "mosaic_cells": 1350,
-      "mosaic_suspect": true,
-      "structure_gate": false,
+      "mosaic_cells": 0,
+      "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
       "source_size": [
@@ -933,22 +933,22 @@
         "svg_counts": {
           "text": 211,
           "path": 49,
-          "rect": 1487,
-          "ellipse": 0,
+          "rect": 4733,
+          "ellipse": 170,
           "polygon": 2,
           "polyline": 0,
           "line": 0,
           "image": 0,
           "g": 33
         },
-        "mosaic_cells": 1450
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8121664524078369,
-        "mae": 0.043986689299345016,
-        "foreground_iou": 0.847364974518122,
-        "ssim_soft": 0.8632957935333252
+        "ssim": 0.8220070004463196,
+        "mae": 0.040329694747924805,
+        "foreground_iou": 0.8670314305329963,
+        "ssim_soft": 0.873771607875824
       },
       "reference_size": [
         1185,
@@ -958,9 +958,9 @@
         1185,
         583
       ],
-      "mosaic_cells": 1450,
-      "mosaic_suspect": true,
-      "structure_gate": false,
+      "mosaic_cells": 0,
+      "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
       "source_size": [
@@ -975,8 +975,8 @@
       "category": "architecture",
       "split": "hd",
       "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -986,22 +986,22 @@
         "svg_counts": {
           "text": 87,
           "path": 97,
-          "rect": 12318,
+          "rect": 62,
           "ellipse": 0,
           "polygon": 8,
           "polyline": 0,
           "line": 95,
-          "image": 0,
-          "g": 12042
+          "image": 11,
+          "g": 21
         },
-        "mosaic_cells": 12032
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9287331700325012,
-        "mae": 0.015007632784545422,
-        "foreground_iou": 0.9203424811492327,
-        "ssim_soft": 0.9600083827972412
+        "ssim": 0.9395171999931335,
+        "mae": 0.01329263299703598,
+        "foreground_iou": 0.9205870329490639,
+        "ssim_soft": 0.9645796418190002
       },
       "reference_size": [
         1551,
@@ -1011,9 +1011,9 @@
         1551,
         1360
       ],
-      "mosaic_cells": 12032,
-      "mosaic_suspect": true,
-      "structure_gate": false,
+      "mosaic_cells": 0,
+      "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "architecture",
       "provenance": "hand-drawn",
       "source_size": [

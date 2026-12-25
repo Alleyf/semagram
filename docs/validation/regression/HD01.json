@@ -1,18 +1,63 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-24T18:03:00.419Z",
+ "createdAt": "2026-12-25T00:47:44.236Z",
  "input": "../../../benchmark/candidates/HD01_hand.sema",
  "reference": "../../../benchmark/originals/HD01.jpg",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "99f85cc0c990f729ba6a9988799c2abd3a2c0c03e1a4e983c6efe1ec04f7daa5"
+  "html": "d1ac6b519261b4ffb1afc0a695455bd3a8d49b2a8d858d50f99ec8b8c4cc7a7f"
  },
  "digests": {
-  "input": "65409f84e62804af942abe1162ca9c5f366a3ba27e1975ebd1b2feef35b4601c",
+  "input": "cbb9ef6c82b37d29631c070182cffb74ddae20f01ba21f9ee0b15af2b73a997a",
   "reference": "587daeb3995b67b73b4477e256367ec15520e706567ec7b2459e6ab1d60b2265",
-  "assets": []
+  "assets": [
+   {
+    "src": "./assets/HD01_glimpse1.png",
+    "sha256": "4197630e1e616d39ee29f14a51bb27f4cca86f020780fe0d81e58e09981427e1"
+   },
+   {
+    "src": "./assets/HD01_glimpse2.png",
+    "sha256": "7d51816d289bccf88d1cf4472150af3855c9211f7b33f33d71ab0d6deb0d5d73"
+   },
+   {
+    "src": "./assets/HD01_glimpse3.png",
+    "sha256": "bc353de568bcf877fab84137f117879c15bf652fec0a96cfe3818e03cd5ccced"
+   },
+   {
+    "src": "./assets/HD01_canvas1.png",
+    "sha256": "256c350ab1d4773942e06b4f9a94809b89a838112674022ecbd3b622a7199726"
+   },
+   {
+    "src": "./assets/HD01_canvas2.png",
+    "sha256": "b1e51308ad118c8c921a17f831d03abd2b380e7fd7cf3e934a5f6335c3c659d8"
+   },
+   {
+    "src": "./assets/HD01_canvas3.png",
+    "sha256": "905e7b37e92fa2ce176b46273c449c4b92b347ff625fa2bc1157bafdb0a2c06d"
+   },
+   {
+    "src": "./assets/HD01_canvas2b.png",
+    "sha256": "6d5f68a1438f276b731bc7f39dc2522395bd88990f386b2b53bd1fec8d2daf1f"
+   },
+   {
+    "src": "./assets/HD01_canvas3b.png",
+    "sha256": "9bb0bca8fa2dc8e33f3c8d9df6c551d9dbe147b4cdc9b892966f5dd9fb386cf8"
+   },
+   {
+    "src": "./assets/HD01_photo1.png",
+    "sha256": "768c7961f897ff9bcac6cbd370d9cfb4845f977430d27c192839dfaff0e6c072"
+   },
+   {
+    "src": "./assets/HD01_photo2.png",
+    "sha256": "e44546e10d407bff89345ad3a9c049a2e5670598e186fdee425d4f902d11ad88"
+   },
+   {
+    "src": "./assets/HD01_photo3.png",
+    "sha256": "e8b9e66ab8ad9f9f0bd25e39cf3ab192994b96716c5f1dd13bc620032196ca9f"
+   }
+  ]
  },
  "canvas": {
   "w": 1551,
@@ -64,7 +109,8 @@
   "format": "semagram",
   "counts": {
    "line": 95,
-   "rect": 12317,
+   "rect": 61,
+   "asset": 11,
    "poly": 8,
    "path": 78,
    "text": 60,
@@ -73,11 +119,11 @@
   "edges": 0,
   "formulas": 6,
   "formulaDigest": "ad5bfee2c4775ca16d12131125c312752dee1f52506fe54208ec491c7d12f057",
-  "pictures": 0,
+  "pictures": 11,
   "groups": 0,
-  "ids": 0,
-  "overlappingBoxes": 56686,
-  "nativeObjects": 12564
+  "ids": 11,
+  "overlappingBoxes": 319,
+  "nativeObjects": 319
  },
  "gate": {
   "maxMean": 14,
@@ -85,29 +131,29 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 3.92,
-  "inkIoU": 0.912,
-  "diffInkPixels": 40683,
+  "meanAbs": 3.47,
+  "inkIoU": 0.914,
+  "diffInkPixels": 39510,
   "tiles": [
    {
     "tile": 0,
-    "mean": 3.5,
+    "mean": 2.8,
     "mismatch": 3073
    },
    {
     "tile": 1,
-    "mean": 2.92,
-    "mismatch": 2702
+    "mean": 2.5,
+    "mismatch": 2589
    },
    {
     "tile": 2,
-    "mean": 3.3,
+    "mean": 2.78,
     "mismatch": 3781
    },
    {
     "tile": 3,
-    "mean": 4.43,
-    "mismatch": 3068
+    "mean": 2.88,
+    "mismatch": 2674
    },
    {
     "tile": 4,
@@ -131,23 +177,23 @@
    },
    {
     "tile": 8,
-    "mean": 4.59,
-    "mismatch": 3555
+    "mean": 4.27,
+    "mismatch": 3339
    },
    {
     "tile": 9,
-    "mean": 4.59,
-    "mismatch": 3207
+    "mean": 4.08,
+    "mismatch": 3090
    },
    {
     "tile": 10,
-    "mean": 4.64,
-    "mismatch": 4283
+    "mean": 4.13,
+    "mismatch": 4189
    },
    {
     "tile": 11,
-    "mean": 5.66,
-    "mismatch": 4710
+    "mean": 4.8,
+    "mismatch": 4471
    }
   ],
   "hotspots": [
@@ -155,13 +201,13 @@
     "x": 512,
     "y": 624,
     "diffPx": 182,
-    "share": 0.004
+    "share": 0.005
    },
    {
     "x": 1056,
     "y": 624,
     "diffPx": 180,
-    "share": 0.004
+    "share": 0.005
    },
    {
     "x": 1120,
