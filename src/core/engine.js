@@ -1104,6 +1104,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         if (a.detail) canvas.detail = a.detail;
         if (a.rect_rx !== undefined) canvas.rect_rx = a.rect_rx;
         if (a.zone_rx !== undefined) canvas.zone_rx = a.zone_rx;
+        if (a.blur !== undefined) canvas.blur = num(a.blur, 0);
         return;
       }
       if (line.startsWith("edge ")) {
@@ -1842,6 +1843,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const arrowColors = new Set([theme.ink, "#b45309", "#475569", "#d97706", "#1e293b", "#111827", "#dc2626", "#7c3aed", "#3b82c4", "#f59e0b", "#16a34a", "#0ea5e9", "#64748b"]);
     edges.forEach(e => arrowColors.add(resolveColor(e.attrs.color, theme, theme.ink)));
     items.filter(i => i.type === "path").forEach(i => arrowColors.add(resolveColor(i.attrs.stroke, theme, theme.ink)));
+    items.forEach(i => { if (i.attrs && i.attrs.arrow_color) arrowColors.add(resolveColor(i.attrs.arrow_color, theme, theme.ink)); });
     const arrowMarkers = new Set();
     const arrowMarker = (c, size, width, units) => {
       const sz = Math.max(1, Number(size) || 6);
@@ -2360,7 +2362,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "path": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width, a.arrow_units);
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(a.arrow_color ? resolveColor(a.arrow_color, theme, theme.ink) : st, a.arrow_size, a.arrow_width, a.arrow_units);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
@@ -2372,7 +2374,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "line": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width, a.arrow_units);
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(a.arrow_color ? resolveColor(a.arrow_color, theme, theme.ink) : st, a.arrow_size, a.arrow_width, a.arrow_units);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
@@ -2963,14 +2965,19 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       [14, 54, canvas.w - 14].forEach(lx => { gridSvg += `<line x1="${lx}" y1="0" x2="${lx}" y2="${canvas.h}" stroke="#dc2626" stroke-opacity="0.35" stroke-dasharray="4,3" stroke-width="1"/>`; });
     }
 
+    // canvas blur= softens the whole drawing at once (a raster reference exported at low
+    // resolution is uniformly soft); per-element blur= stays available for local softness.
+    const cBlur = canvas.blur ? Math.max(0.1, Math.min(20, Number(canvas.blur) || 0)) : 0;
+    const cBlurDef = cBlur ? `<filter id="fb_canvas" filterUnits="userSpaceOnUse" x="0" y="0" width="${canvas.w}" height="${canvas.h}"><feGaussianBlur stdDeviation="${cBlur}"/></filter>` : "";
+    const cBlurOpen = cBlur ? `<g filter="url(#fb_canvas)">` : "", cBlurClose = cBlur ? "</g>" : "";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.w}" height="${canvas.h}" viewBox="0 0 ${canvas.w} ${canvas.h}" preserveAspectRatio="xMidYMid meet">
-      <defs>${defs}</defs>
+      <defs>${defs}${cBlurDef}</defs>
       <rect width="${canvas.w}" height="${canvas.h}" fill="${esc(bg)}"/>
       ${gridSvg}
-      <g id="layer_back">${layers.back.join("")}</g>
+      ${cBlurOpen}<g id="layer_back">${layers.back.join("")}</g>
       <g id="layer_mid">${layers.mid.join("")}</g>
       <g id="layer_edges">${edgeSvgs.join("")}</g>
-      <g id="layer_front">${layers.front.join("")}</g>
+      <g id="layer_front">${layers.front.join("")}</g>${cBlurClose}
     </svg>`;
     for (const atom of missingAtoms) lintWarnings.push(`Missing asset/atom: ${atom}`);
     return { svg, canvas, doc, count: items.length + edges.length, errors, lintWarnings, missingAtoms: [...missingAtoms] };

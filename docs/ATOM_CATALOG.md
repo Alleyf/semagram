@@ -106,6 +106,7 @@ clock` 走专用分支）。
 | `asset` `opacity=`/`blur=` | `asset` 属性 | A02（asset 无 blur/opacity） | §30 |
 | 通用图标集 +32 个（`cloud recycle trophy question pencil thumbs_up thumbs_down docs microscope angry heart star snowflake hourglass eye target flag key link bell calendar folder download upload chat mail lightning wifi battery video music image`） | 图标原子沉淀 | F02（cloud/recycle）、F03（trophy/question/pencil/thumbs/docs/microscope/angry）、A02（snowflake/hourglass） | §30 |
 | `bin/font-metrics.mjs` 按字面字体族读取本机 TTF 的 `hmtx` 真实字宽（Calibri/Cambria/Comic Sans MS/Segoe UI/Georgia/Consolas 等 20 族），`math font=` 与 `text` 度量不再一律按 Times 估算 | 度量修复 | S03（`math font=` 只改字形不改度量）、F03（Comic Sans 宽度） | `bin/font-metrics.mjs` |
+| canvas `blur=<px>` 整张画布统一柔化；`arrow_color=` 箭头颜色独立于描边色 | canvas / `line`/`path` 属性 | P01 #4（无画布级 blur）、P01（灰杆黑头需拆两元素） | §31 |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 

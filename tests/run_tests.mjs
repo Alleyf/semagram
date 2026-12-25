@@ -478,4 +478,13 @@ assert.equal(iconRes.errors.length, 0, `icon compile errors: ${iconRes.errors.jo
 assert.equal((iconRes.svg.match(/<g transform="translate\(/g) || []).length >= iconNames.length, true, "every icon must emit a glyph group");
 assert.ok(!iconRes.svg.includes("undefined"), "no icon may emit undefined geometry");
 
+// 31. canvas-level blur and arrow_color
+const canvasBlurDsl = `canvas w=160 h=80 bg=#ffffff blur=0.6
+line x1=20 y1=30 x2=120 y2=30 stroke=#64748b sw=2 arrow=end arrow_size=8 arrow_color=#111827`;
+const canvasBlurRes = Semagram.compile(canvasBlurDsl, Semagram.themes.original);
+assert.equal(canvasBlurRes.errors.length, 0, `canvas blur compile errors: ${canvasBlurRes.errors.join("; ")}`);
+assert.ok(/<filter id="fb_canvas" filterUnits="userSpaceOnUse" x="0" y="0" width="160" height="80"><feGaussianBlur stdDeviation="0\.6"\/><\/filter>/.test(canvasBlurRes.svg), "canvas blur= must emit a canvas-sized filter");
+assert.ok(/<g filter="url\(#fb_canvas\)"><g id="layer_back">/.test(canvasBlurRes.svg), "canvas blur= must wrap the drawing layers");
+assert.ok(/marker-end="url\(#arr_111827_8\)"/.test(canvasBlurRes.svg), "arrow_color= must colour the marker independently of the stroke");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

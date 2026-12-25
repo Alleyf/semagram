@@ -1,7 +1,7 @@
 # Semagram DSL 语法速查（LLM 友好版）
 
 ## 画布、图层与主题
-- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体；`rect_rx=0` 设定 `rect` 省略 `rx` 时的默认圆角（默认 8），`zone_rx=` 设定 `zone` 默认圆角（默认 12）；元素显式 `rx=` 始终优先）
+- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体；`rect_rx=0` 设定 `rect` 省略 `rx` 时的默认圆角（默认 8），`zone_rx=` 设定 `zone` 默认圆角（默认 12）；元素显式 `rx=` 始终优先；`blur=<px>` 整张画布统一柔化（包住四个图层，用于参考本身是低分辨率导出、整体偏软的图；局部柔化仍用元素级 `blur=`））
 - `layer=back|mid|front`（默认 `mid`）
 - 相对锚点：`x=nodeA.r+16`、`cy=nodeA.cy`、`y=nodeA.b+12`
 - 内置主题：`original`、`neurips`、`cvpr`、`nature`、`science`、`dark`
@@ -39,7 +39,7 @@ end
 
 ## 图元总览
 - 容器：`zone`（默认虚线框，支持 `dash=`、`dashoffset=`）、`banner`（`target=id` 自动等高）
-- 几何：`rect`（`label="..."`、`\n` 换行、`rot`、`font=sans|serif`、`dash=`、`dashoffset=`、`blur=`；`fill=c0->c1` 线性渐变，`dir=right|down|left|up` 默认 `right`，SVG 与 PPTX 均导出原生渐变）、`circle`、`dot`、`ellipse`（默认径向渐变软色块；`solid=1` 输出纯色填充，可配 `opacity=`；`rot=` 绕中心旋转，`dash=`/`dashoffset=` 描边虚线；`blur=` 为像素 σ，整只椭圆（填充+描边）包进一个 `userSpaceOnUse` 高斯滤镜）、`poly`、`star`、`brace`（竖向 `dir=left|right`，横向 `dir=up|down` 用 `w=` 跨度、`h=` 深度）、`line`（`x1 y1 x2 y2 stroke sw dash dashoffset arrow arrow_size arrow_width arrow_units linecap blur`；`arrow_units=px` 让 `arrow_size` 变成绝对像素、不随 `sw` 缩放；**虚线配 `linecap=round` 会吃掉小间隙**，细虚线用 `linecap=butt`）
+- 几何：`rect`（`label="..."`、`\n` 换行、`rot`、`font=sans|serif`、`dash=`、`dashoffset=`、`blur=`；`fill=c0->c1` 线性渐变，`dir=right|down|left|up` 默认 `right`，SVG 与 PPTX 均导出原生渐变）、`circle`、`dot`、`ellipse`（默认径向渐变软色块；`solid=1` 输出纯色填充，可配 `opacity=`；`rot=` 绕中心旋转，`dash=`/`dashoffset=` 描边虚线；`blur=` 为像素 σ，整只椭圆（填充+描边）包进一个 `userSpaceOnUse` 高斯滤镜）、`poly`、`star`、`brace`（竖向 `dir=left|right`，横向 `dir=up|down` 用 `w=` 跨度、`h=` 深度）、`line`（`x1 y1 x2 y2 stroke sw dash dashoffset arrow arrow_size arrow_width arrow_units linecap blur`；`arrow_units=px` 让 `arrow_size` 变成绝对像素、不随 `sw` 缩放；`arrow_color=` 让箭头颜色独立于描边色（灰杆黑头）；**虚线配 `linecap=round` 会吃掉小间隙**，细虚线用 `linecap=butt`）
 - `ellipse`：`fill=none` 只描边（不生成径向渐变）；`solid=1` 纯色填充；`rot=` 绕中心旋转；`opacity=` 填充透明度。
 - 流程与结构：`edge a -> b`（自动边界裁剪，`halo=1`、`label="..."`、`dash=`）、`path d="..."`（`arrow=end|both`、`arrow_size=` 独立于 `sw`、`arrow_width=` 箭头宽窄、`linecap=round|butt|square`、`dashoffset=`、`blur=`）、`block_arrow`、`vec`（`dir=h|v`、`n=`、`cw=`/`ch=`）、`slab`（闭合 2.5D 张量板，`tilt` 自动钳制到 `[0, 0.55]`）
 - 科学数据：`scatter`（支持 `data=dataset_name` 或真实 CSV/JSON 导入）、`bars`、`curve`、`heatmap`（`values="v0,v1,…"` 内联数值，行优先，`;`/`,`/空白分隔，可配 `vmin`/`vmax` 归一化；`cols`/`rows` 最小 1，支持单行/单列；`gap=` 格间隙默认 1、`rx=` 格圆角默认 2、`pad=` 底部标签预留默认 18、`colors="#fff,#f7fbff,#08306b"` 自定义色带（线性插值，优先于 `palette=`）、`label_size=`、`blur=<px>` 对单元格整体做高斯柔化（用于拟合 JPEG/缩略图参考的软边））、`radar`、`donut`/`pie`（`cx cy r ri values colors`，`ri=0` 即饼图；`start=` 起始角默认 -90、`gap=` 扇区间隙角度、`stroke=`/`sw=` 扇区描边、`labels="a,b,c"` 或 `pct=1` 百分比标签、`label_out=1` 标签外置、`center=` 中心文字；SVG 与 PPTX 共用）
