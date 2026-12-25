@@ -235,4 +235,25 @@ if (has("ffmpeg") && chromePath()) {
     assert.match(raster.stdout, /OK scene/);
   } else console.log("skip mixed-scene test (benchmark candidate missing)");
 }
+// 8) style audit: typographic scale, stroke/radius consistency and near-miss alignment
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-style-"));
+  const sema = path.join(tmp, "noisy.sema");
+  const rows = [];
+  for (let i = 0; i < 9; i++) rows.push(`text x=${10 + i * 0.7} y=${20 + i * 14} size=${8 + i} text="t${i}"`);
+  for (let i = 0; i < 12; i++) rows.push(`rect x=${12 + i * 0.6} y=${140 + i * 20} w=40 h=12 rx=${(i % 7) + 1} fill=#dbeafe stroke=#1e293b sw=${0.8 + (i % 7) * 0.3}`);
+  fs.writeFileSync(sema, `canvas w=300 h=320 bg=#ffffff\n` + rows.join("\n"));
+  const res = auditStyle(sema);
+  assert.ok(res.typeSizes > 7, `expected >7 distinct type sizes, got ${res.typeSizes}`);
+  assert.ok(res.warnings.some((w) => w.startsWith("typeSizes=")), "style audit must flag too many type sizes");
+  assert.ok(res.warnings.some((w) => w.startsWith("strokeWidths=")), "style audit must flag too many stroke widths");
+  assert.ok(res.warnings.some((w) => w.startsWith("radii=")), "style audit must flag too many radii");
+  assert.ok(res.nearAlign > 12 && res.warnings.some((w) => w.startsWith("nearAlign=")), `style audit must flag near-miss alignment (got ${res.nearAlign})`);
+  const clean = path.join(tmp, "clean.sema");
+  fs.writeFileSync(clean, `canvas w=300 h=120 bg=#ffffff\ntext x=20 y=30 size=14 text="Title"\ntext x=20 y=60 size=11 text="body"\nrect x=20 y=70 w=120 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2\nrect x=160 y=70 w=120 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
+  const ok = auditStyle(clean);
+  assert.ok(!ok.warnings.some((w) => /^(typeSizes|strokeWidths|radii|nearAlign)=/.test(w)), `clean figure must not trip the scale checks: ${ok.warnings.join(" | ")}`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 console.log("tooling tests OK");
