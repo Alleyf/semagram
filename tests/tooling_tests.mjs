@@ -334,6 +334,130 @@ math x=20 y=140 size=12 expr="a_i + b^2"`);
   assert.equal(mathComp.status, 0, mathComp.stderr);
   const mathRes = auditStyle(mathSema, mathSvg);
   assert.equal(mathRes.typeSizes, 4, `math internals must not add type sizes (got ${mathRes.typeSizes})`);
+  // standalone .sema runs auto-compile a temporary SVG so SVG-level checks still run
+  const autoRes = auditStyle(sema);
+  assert.equal(autoRes.svgChecks, true, "standalone .sema must auto-compile for SVG-level checks");
+  assert.ok(autoRes.typeSizes > 7 && autoRes.warnings.some((w) => w.startsWith("typeSizes=")), "standalone .sema must report SVG-level type sizes");
+  const cliAuto = run("style-audit.mjs", [sema, "--json"]);
+  assert.equal(cliAuto.status, 0, cliAuto.stderr);
+  const cliAutoRep = JSON.parse(cliAuto.stdout);
+  assert.equal(cliAutoRep.svgChecks, true, "style-audit CLI with only .sema must run SVG-level checks");
+  assert.ok(cliAutoRep.typeSizes > 7);
+  // #475569 is the STYLE_GUIDE weak-text token, not a gray annotation; #94a3b8 still counts as gray
+  const graySema = path.join(tmp, "gray.sema");
+  fs.writeFileSync(graySema, `canvas w=800 h=200 bg=#ffffff
+text x=20 y=30 size=12 color=#475569 text="tick 1"
+text x=20 y=50 size=12 color=#475569 text="tick 2"
+text x=20 y=70 size=12 color=#475569 text="tick 3"
+text x=20 y=90 size=12 color=#475569 text="tick 4"
+text x=20 y=110 size=12 color=#475569 text="tick 5"
+text x=20 y=130 size=12 color=#475569 text="tick 6"
+text x=20 y=150 size=12 color=#111827 text="ink"
+text x=20 y=170 size=12 color=#94a3b8 text="gray"`);
+  const graySvg = path.join(tmp, "gray.svg");
+  const grayComp = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), graySema, "-o", graySvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(grayComp.status, 0, grayComp.stderr);
+  const grayRes = auditStyle(graySema, graySvg);
+  assert.equal(grayRes.grayTextPct, 13, `#475569 must be excluded from gray text (got ${grayRes.grayTextPct}%)`);
+  assert.ok(!grayRes.warnings.some((w) => w.startsWith("grayText=")));
+  // median text threshold: single-column 760–900px uses 1.15%W, double-column 1100–1400px uses 1.0%W
+  const wideSema = path.join(tmp, "wide.sema");
+  fs.writeFileSync(wideSema, `canvas w=1200 h=200 bg=#ffffff\ntext x=20 y=40 size=12 text="wide body"\n`);
+  const wideSvg = path.join(tmp, "wide.svg");
+  spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), wideSema, "-o", wideSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  const wideRes = auditStyle(wideSema, wideSvg);
+  assert.equal(wideRes.medianTextThreshold, 1, "double-column canvas must use the 1.0% threshold");
+  assert.equal(wideRes.medianTextPctW, 1);
+  assert.ok(!wideRes.warnings.some((w) => w.startsWith("type=1:")), `12px on a 1200px canvas is 1.0%W and must pass: ${wideRes.warnings.join(" | ")}`);
+  const wideSmall = path.join(tmp, "wide_small.sema");
+  fs.writeFileSync(wideSmall, `canvas w=1200 h=200 bg=#ffffff\ntext x=20 y=40 size=11 text="wide small"\n`);
+  const wideSmallSvg = path.join(tmp, "wide_small.svg");
+  spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), wideSmall, "-o", wideSmallSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  const wideSmallRes = auditStyle(wideSmall, wideSmallSvg);
+  assert.ok(wideSmallRes.warnings.some((w) => w.startsWith("type=1:")), "11px on a 1200px canvas is below 1.0%W");
+  const narrowSema = path.join(tmp, "narrow.sema");
+  fs.writeFileSync(narrowSema, `canvas w=800 h=200 bg=#ffffff\ntext x=20 y=40 size=9 text="narrow small"\n`);
+  const narrowSvg = path.join(tmp, "narrow.svg");
+  spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), narrowSema, "-o", narrowSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  const narrowRes = auditStyle(narrowSema, narrowSvg);
+  assert.equal(narrowRes.medianTextThreshold, 1.15, "single-column canvas must use the 1.15% threshold");
+  assert.ok(narrowRes.warnings.some((w) => w.startsWith("type=1:")), "9px on an 800px canvas is below 1.15%W");
+  // dots legend: new legend words or a text within 24px of a dot count as a legend
+  const dotRows = Array.from({ length: 6 }, (_, i) => `circle cx=${40 + i * 30} cy=40 r=5 fill=#1d4ed8 stroke=#1e293b`);
+  const dotsSema = path.join(tmp, "dots.sema");
+  fs.writeFileSync(dotsSema, `canvas w=300 h=120 bg=#ffffff\n` + dotRows.join("\n"));
+  const dotsRes = auditStyle(dotsSema);
+  assert.ok(dotsRes.warnings.some((w) => w.startsWith("dots=")), "dots without legend must warn");
+  const dotsNear = path.join(tmp, "dots_near.sema");
+  fs.writeFileSync(dotsNear, `canvas w=300 h=120 bg=#ffffff\n` + dotRows.join("\n") + `\ntext x=44 y=44 size=10 text="Ours"`);
+  const dotsNearRes = auditStyle(dotsNear);
+  assert.ok(!dotsNearRes.warnings.some((w) => w.startsWith("dots=")), "a text within 24px of a dot counts as a legend");
+  const dotsWord = path.join(tmp, "dots_word.sema");
+  fs.writeFileSync(dotsWord, `canvas w=300 h=120 bg=#ffffff\n` + dotRows.join("\n") + `\ntext x=220 y=100 size=10 text="Dataset"`);
+  const dotsWordRes = auditStyle(dotsWord);
+  assert.ok(!dotsWordRes.warnings.some((w) => w.startsWith("dots=")), "dataset/method/baseline/ours/model legend words must count");
+  // stroke-width stats skip stroke="none" and internal atom widths (vec/curve/bars); tokens sw is author-level
+  const swSema = path.join(tmp, "sw.sema");
+  fs.writeFileSync(swSema, `canvas w=420 h=320 bg=#ffffff
+rect x=20 y=20 w=80 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2
+rect x=120 y=20 w=80 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.8
+rect x=220 y=20 w=80 h=30 rx=4 fill=#dbeafe stroke="none" sw=3.0
+vec x=20 y=80 n=4 cw=12 ch=12 fill=#dbeafe stroke=#1e293b
+curve x=20 y=120 w=160 h=100 values="1,2,3" stroke=#1d4ed8
+bars x=220 y=120 w=140 h=100 values="3,5,2"
+tokens x=20 y=260 items="a,b" w=30 h=20 gap=4 fill=#dbeafe stroke=#1e293b sw=1.4`);
+  const swSvg = path.join(tmp, "sw.svg");
+  const swComp = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), swSema, "-o", swSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(swComp.status, 0, swComp.stderr);
+  const swRes = auditStyle(swSema, swSvg);
+  assert.equal(swRes.strokeWidths, 3, `only author stroke widths (1.2, 1.8, tokens 1.4) count; got ${swRes.strokeWidths}`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+// 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-detail-"));
+  const pure = path.join(tmp, "pure_data.sema");
+  fs.writeFileSync(pure, `canvas w=600 h=240 bg=#ffffff
+bars x=20 y=20 w=160 h=120 values="3,5,2"
+curve x=200 y=20 w=160 h=120 values="1,2,3"
+heatmap x=380 y=20 w=160 h=120 cols=4 rows=3 gap=1 rx=2 pad=0`);
+  const pureRun = run("figure-audit.mjs", [pure, "--json"]);
+  assert.equal(pureRun.status, 0, pureRun.stderr + pureRun.stdout);
+  const pureRep = JSON.parse(pureRun.stdout);
+  assert.equal(pureRep.pass, true);
+  assert.equal(pureRep.pureData, true);
+  assert.equal(pureRep.thresholds.minRich, 3);
+  assert.equal(pureRep.thresholds.minTypes, 2);
+  assert.equal(pureRep.rich, 3);
+  assert.equal(pureRep.microTypes, 3);
+  const polyBars = path.join(tmp, "poly_bars.sema");
+  fs.writeFileSync(polyBars, `canvas w=600 h=240 bg=#ffffff
+poly role=bars pts="20,140 40,140 40,60 20,60" fill=#1d4ed8 stroke=#1e293b
+poly role=bars pts="60,140 80,140 80,40 60,40" fill=#1d4ed8 stroke=#1e293b
+poly role=bars pts="100,140 120,140 120,80 100,80" fill=#1d4ed8 stroke=#1e293b
+curve x=200 y=20 w=160 h=120 values="1,2,3"`);
+  const polyRun = run("figure-audit.mjs", [polyBars, "--json"]);
+  assert.equal(polyRun.status, 0, polyRun.stderr + polyRun.stdout);
+  const polyRep = JSON.parse(polyRun.stdout);
+  assert.equal(polyRep.pass, true);
+  assert.equal(polyRep.blocks.bars, 3, "poly role=bars must count as bars");
+  assert.equal(polyRep.rich, 4);
+  const heavy = path.join(tmp, "text_heavy.sema");
+  fs.writeFileSync(heavy, `canvas w=600 h=240 bg=#ffffff
+bars x=20 y=20 w=160 h=120 values="3,5,2"
+curve x=200 y=20 w=160 h=120 values="1,2,3"
+heatmap x=380 y=20 w=160 h=120 cols=4 rows=3 gap=1 rx=2 pad=0
+rect x=20 y=160 w=100 h=30 rx=4 fill=#dbeafe stroke=#1e293b label="A"
+rect x=140 y=160 w=100 h=30 rx=4 fill=#dbeafe stroke=#1e293b label="B"
+rect x=260 y=160 w=100 h=30 rx=4 fill=#dbeafe stroke=#1e293b label="C"`);
+  const heavyRun = run("figure-audit.mjs", [heavy, "--json"]);
+  assert.equal(heavyRun.status, 1);
+  const heavyRep = JSON.parse(heavyRun.stdout);
+  assert.equal(heavyRep.pass, false, "text-box stacking must not get the pure-data threshold");
+  assert.equal(heavyRep.pureData, false);
+  const wkm = run("figure-audit.mjs", ["examples/wkm_agent_planning.sema", "--json"]);
+  assert.equal(wkm.status, 1);
+  assert.equal(JSON.parse(wkm.stdout).pass, false, "the text-box-heavy counterexample must keep failing");
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 9) review SSIM matches the gate definition (identical frames = 1, a shifted frame < 1)

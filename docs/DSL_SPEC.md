@@ -39,7 +39,7 @@ end
 
 ## 图元总览
 - 容器：`zone`（默认虚线框，支持 `dash=`、`dashoffset=`、`shadow=`）、`banner`（`target=id` 自动等高）
-- 几何：`rect`（`label="..."`、`\n` 换行、`rot`、`font=sans|serif`、`dash=`、`dashoffset=`、`blur=`（像素 σ；`blur=0` 不输出滤镜，正 σ 保留两位小数）、`shadow=`；`fill=c0->c1` 线性渐变，`dir=right|down|left|up` 默认 `right`，SVG 与 PPTX 均导出原生渐变）、`circle`（`dash=`/`dashoffset=` 描边虚线、`shadow=`、`fill=radial:c0->c1` 径向渐变）、`dot`、`ellipse`（默认径向渐变软色块；`fill=radial:c0->c1` 显式径向渐变；`solid=1` 输出纯色填充，可配 `opacity=`；`rot=` 绕中心旋转，`dash=`/`dashoffset=` 描边虚线；`shadow=`；`blur=` 为像素 σ，整只椭圆（填充+描边）包进一个 `userSpaceOnUse` 高斯滤镜）、`poly`、`star`、`brace`（竖向 `dir=left|right`，横向 `dir=up|down` 用 `w=` 跨度、`h=` 深度）、`line`（`x1 y1 x2 y2 stroke sw dash dashoffset arrow arrow_size arrow_width arrow_units linecap blur`；`arrow_units=px` 让 `arrow_size` 变成绝对像素、不随 `sw` 缩放；`arrow_color=` 让箭头颜色独立于描边色（灰杆黑头）；**虚线配 `linecap=round` 会吃掉小间隙**，细虚线用 `linecap=butt`）
+- 几何：`rect`（`label="..."`、`\n` 换行、`rot`、`font=sans|serif`、`dash=`、`dashoffset=`、`blur=`（像素 σ；`blur=0` 不输出滤镜，正 σ 保留两位小数）、`shadow=`；`fill=c0->c1` 线性渐变，`dir=right|down|left|up` 默认 `right`，SVG 与 PPTX 均导出原生渐变）、`circle`（`dash=`/`dashoffset=` 描边虚线、`shadow=`、`fill=radial:c0->c1` 径向渐变）、`dot`、`ellipse`（默认径向渐变软色块；`fill=radial:c0->c1` 显式径向渐变；`solid=1` 输出纯色填充，可配 `opacity=`；`rot=` 绕中心旋转，`dash=`/`dashoffset=` 描边虚线；`shadow=`；`blur=` 为像素 σ，整只椭圆（填充+描边）包进一个 `userSpaceOnUse` 高斯滤镜）、`poly`（`role=bars` 声明为柱状图微图，计入 `detail-audit`）、`star`、`brace`（竖向 `dir=left|right`，横向 `dir=up|down` 用 `w=` 跨度、`h=` 深度）、`line`（`x1 y1 x2 y2 stroke sw dash dashoffset arrow arrow_size arrow_width arrow_units linecap blur`；`arrow_units=px` 让 `arrow_size` 变成绝对像素、不随 `sw` 缩放；`arrow_color=` 让箭头颜色独立于描边色（灰杆黑头）；**虚线配 `linecap=round` 会吃掉小间隙**，细虚线用 `linecap=butt`）
 - `ellipse`：`fill=none` 只描边（不生成径向渐变）；`fill=radial:c0->c1` 显式径向渐变（SVG `<radialGradient>`，PPTX `<a:gradFill><a:path path="circle">`）；`solid=1` 纯色填充；`rot=` 绕中心旋转；`opacity=` 填充透明度。
 - 阴影与径向渐变：`shadow="dx,dy,blur,opacity"`（如 `shadow="4,6,8,0.25"`），`shadow=1` 使用默认 `2,2,3,0.18`，`shadow=0` 关闭；支持 `rect`/`zone`/`circle`/`ellipse`/`text`/`math`（以及 `poly`/`asset`/`box3d`）。SVG 输出带足够留白的 `userSpaceOnUse` 滤镜（`feGaussianBlur`+`feOffset`+`feFlood`+`feComposite`+`feMerge`，Inkscape 兼容）；PPTX 输出原生 `<a:outerShdw>`（`blurRad`/`dist`/`dir`/`alpha`）。`circle`/`ellipse` 的径向渐变语法为 `fill=radial:c0->c1`（与线性渐变 `fill=c0->c1` 一致）。
 - 流程与结构：`edge a -> b`（自动边界裁剪，`halo=1`、`label="..."`、`dash=`）、`path d="..."`（`arrow=end|both`、`arrow_size=` 独立于 `sw`、`arrow_width=` 箭头宽窄、`arrow_units=px`、`arrow_color=` 箭头颜色独立于描边色、`linecap=round|butt|square`、`dashoffset=`、`blur=`）、`block_arrow`、`vec`（`dir=h|v`、`n=`、`cw=`/`ch=`）、`slab`（闭合 2.5D 张量板，`tilt` 自动钳制到 `[0, 0.55]`）
@@ -62,6 +62,11 @@ node .workbuddy/skills/semagram-figure/scripts/pptx-audit.mjs out.pptx --font ar
 node .workbuddy/skills/semagram-figure/scripts/verify.mjs input.sema --ref ref.png --outdir out/check --strict  # 编译→渲染→审计→复核
 node .workbuddy/skills/semagram-figure/scripts/iterate.mjs input.sema --design --write  # 无参考图：按 lint/style-audit/geometry 告警自动精修（网格、字号/线宽/圆角、文字越界、对比度）
 ```
+
+## 质检工具口径
+- `style-audit.mjs`：只传 `.sema` 时自动编译临时 SVG 再跑 SVG 级检查（`grayText`/`strokeWidths`/`typeSizes`/`nearAlign` 等）；`#475569` 弱文字不计入灰字；中位字号阈值按画布宽度分档（单栏 760–900px ≥1.15%W，双栏 1100–1400px ≥1.0%W，900–1100px 线性过渡）；`dots` 图例词含 `subject|candidate|query|known|emerging|legend|dataset|method|baseline|ours|model`，或圆点 24px 内存在 `text`；`stroke-width` 统计跳过 `stroke="none"` 与 `curve`/`vec`/`bars`/`heatmap`/`boxplot`/`radar`/`hop_graph`/`vec_col`/`slab`/`module` 等原子内部线宽（`tokens` 的 `sw=` 仍计入）。
+- `bin/geometry.mjs`：`circle`/`dot`/`ellipse`/`op`/`star`/`radar`/`hop_graph` 用锚点 `cx/cy`、`text`/`math` 用锚点 `x/y` 参与 `alignment` 统计（不再用估算框边）；`tokens` 按 `items` 展开为每个芯片的 `rect` + 居中 `text`（与渲染同公式 `x + i*(w+gap)`），overlap/contrast/alignment 覆盖每个 token。
+- `figure-audit.mjs`（`detail-audit`）：`bars`/`heatmap`/`curve`/`scatter`/`boxplot`/`radar` 以及 `poly role=bars` 计入微图；纯数据图（数据图元 ≥3、文本框 ≤1 且数据图元占微图一半以上）阈值降为 `micro ≥ 3 / types ≥ 2`，文本框堆砌图仍按 `micro ≥ 6 / types ≥ 3 / ratio ≥ 0.4` 拒绝。
 
 ## 插件 API（`window.Semagram`）
 - `Semagram.parse(dsl)` / `Semagram.compile(dsl, opts)` / `Semagram.lint(dsl)`

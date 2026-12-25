@@ -2207,7 +2207,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const cols = (a.colors || "#dbeafe,#93c5fd,#60a5fa").split(","), labs = a.labels ? a.labels.split(",") : [], tlabs = a.top_labels ? a.top_labels.split(",") : [];
           for (let i = 0; i < n; i++) {
             const rx = isH ? x + i * cw : x, ry = isH ? y : y + i * ch;
-            s += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.95"/>`;
+            s += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.95" data-prim="vec"/>`;
             const vw = parseWeight(a.weight, "600"), lsz = num(a.label_size, 11.5);
             if (labs[i]) s += `<text x="${(rx + cw / 2).toFixed(1)}" y="${(ry + ch / 2 + lsz * 0.34).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${lsz}" font-weight="${vw}" font-style="italic" fill="#111827">${esc(labs[i])}</text>`;
             if (tlabs[i]) s += `<text x="${(rx + cw / 2).toFixed(1)}" y="${(ry - 4).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.top_size, 10.5)}" font-weight="${parseWeight(a.top_weight, vw)}" fill="${theme.ink}">${esc(tlabs[i])}</text>`;
@@ -2227,14 +2227,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const capX = x + dx;
           // Closed watertight top face: shares exact edges with side face top and end-cap top
           const topC = cols[0];
-          s += `<polygon points="${x.toFixed(1)},${y.toFixed(1)} ${(x + cap).toFixed(1)},${y.toFixed(1)} ${(capX + cap).toFixed(1)},${(y + dy).toFixed(1)} ${capX.toFixed(1)},${(y + dy).toFixed(1)}" fill="${topC}" fill-opacity="0.86" stroke="${theme.ink}" stroke-width="0.8" stroke-linejoin="round"/>`;
+          s += `<polygon points="${x.toFixed(1)},${y.toFixed(1)} ${(x + cap).toFixed(1)},${y.toFixed(1)} ${(capX + cap).toFixed(1)},${(y + dy).toFixed(1)} ${capX.toFixed(1)},${(y + dy).toFixed(1)}" fill="${topC}" fill-opacity="0.86" stroke="${theme.ink}" stroke-width="0.8" stroke-linejoin="round" data-prim="slab"/>`;
           for (let i = 0; i < n; i++) {
             const oy = y + i * sh, c = cols[i % cols.length];
             // Wide slanted side bar (long horizontal bar in perspective)
-            s += `<polygon points="${x.toFixed(1)},${oy.toFixed(1)} ${capX.toFixed(1)},${(oy + dy).toFixed(1)} ${capX.toFixed(1)},${(oy + dy + sh).toFixed(1)} ${x.toFixed(1)},${(oy + sh).toFixed(1)}" fill="${c}" stroke="${theme.ink}" stroke-width="0.75" stroke-linejoin="round"/>`;
+            s += `<polygon points="${x.toFixed(1)},${oy.toFixed(1)} ${capX.toFixed(1)},${(oy + dy).toFixed(1)} ${capX.toFixed(1)},${(oy + dy + sh).toFixed(1)} ${x.toFixed(1)},${(oy + sh).toFixed(1)}" fill="${c}" stroke="${theme.ink}" stroke-width="0.75" stroke-linejoin="round" data-prim="slab"/>`;
             // Vertical right end-cap face
             const cy0 = oy + dy;
-            s += `<rect x="${capX.toFixed(1)}" y="${cy0.toFixed(1)}" width="${cap.toFixed(1)}" height="${sh.toFixed(1)}" fill="${c}" fill-opacity="0.95" stroke="${theme.ink}" stroke-width="0.75"/>`;
+            s += `<rect x="${capX.toFixed(1)}" y="${cy0.toFixed(1)}" width="${cap.toFixed(1)}" height="${sh.toFixed(1)}" fill="${c}" fill-opacity="0.95" stroke="${theme.ink}" stroke-width="0.75" data-prim="slab"/>`;
             if (labs[i]) {
               const lx = lPos === "cap" ? capX + cap / 2 : x + dx / 2;
               const ly = lPos === "cap" ? cy0 + sh / 2 : oy + dy / 2 + sh / 2;
@@ -2346,7 +2346,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const ang = angleAt(i);
               return `${(cx + Math.cos(ang) * rr).toFixed(1)},${(cy + Math.sin(ang) * rr).toFixed(1)}`;
             }).join(" ");
-            s += `<polygon points="${pts}" fill="${lv === levels ? "#f8fafc" : "none"}" stroke="#cbd5e1" stroke-width="${lv === levels ? 1.1 : 0.8}"/>`;
+            s += `<polygon points="${pts}" fill="${lv === levels ? "#f8fafc" : "none"}" stroke="#cbd5e1" stroke-width="${lv === levels ? 1.1 : 0.8}" data-prim="radar"/>`;
           }
           // Spokes + axis labels
           axes.forEach((lbl, i) => {
@@ -2367,11 +2367,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const ang = angleAt(i), v = vals[i] ?? 0;
               return `${(cx + Math.cos(ang) * rad * v).toFixed(1)},${(cy + Math.sin(ang) * rad * v).toFixed(1)}`;
             }).join(" ");
-            s += `<polygon points="${pts}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
+            s += `<polygon points="${pts}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" data-prim="radar"/>`;
             vals.forEach((v, i) => {
               if (i >= k) return;
               const ang = angleAt(i);
-              s += `<circle cx="${(cx + Math.cos(ang) * rad * v).toFixed(1)}" cy="${(cy + Math.sin(ang) * rad * v).toFixed(1)}" r="3.2" fill="${col}" stroke="#ffffff" stroke-width="0.9"/>`;
+              s += `<circle cx="${(cx + Math.cos(ang) * rad * v).toFixed(1)}" cy="${(cy + Math.sin(ang) * rad * v).toFixed(1)}" r="3.2" fill="${col}" stroke="#ffffff" stroke-width="0.9" data-prim="radar"/>`;
             });
           });
           break;
@@ -2453,7 +2453,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               s += `<line x1="${(cx - boxW * 0.3).toFixed(1)}" y1="${mapY(mn).toFixed(1)}" x2="${(cx + boxW * 0.3).toFixed(1)}" y2="${mapY(mn).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
               // IQR box
               const yTop = mapY(q3), yBot = mapY(q1);
-              s += `<rect x="${(cx - boxW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${boxW.toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" rx="2.5" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.35"/>`;
+              s += `<rect x="${(cx - boxW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${boxW.toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" rx="2.5" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.35" data-prim="boxplot"/>`;
               // Median line
               const yMed = mapY(med);
               s += `<line x1="${(cx - boxW / 2).toFixed(1)}" y1="${yMed.toFixed(1)}" x2="${(cx + boxW / 2).toFixed(1)}" y2="${yMed.toFixed(1)}" stroke="${col}" stroke-width="2.2"/>`;
@@ -2476,22 +2476,22 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const labelW = Math.max(0, num(a.label_w, 46));
             const hox = x + labelW, hoy = y + 8, hpw = Math.max(1, w - labelW - 10), hph = h - 16;
             const hstep = hph / vals.length, hbh = hstep * 0.62;
-            s += `<line x1="${hox}" y1="${hoy}" x2="${hox}" y2="${hoy + hph}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+            s += `<line x1="${hox}" y1="${hoy}" x2="${hox}" y2="${hoy + hph}" stroke="${theme.ink}" stroke-width="1.2" data-prim="bars"/>`;
             vals.forEach((v, i) => {
               const bwid = (v / maxV) * hpw, by = hoy + i * hstep + (hstep - hbh) / 2;
-              s += `<rect x="${hox}" y="${by.toFixed(1)}" width="${bwid.toFixed(1)}" height="${hbh.toFixed(1)}" rx="2" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.6"/>`;
+              s += `<rect x="${hox}" y="${by.toFixed(1)}" width="${bwid.toFixed(1)}" height="${hbh.toFixed(1)}" rx="2" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.6" data-prim="bars"/>`;
               if (!/^(0|false|no)$/i.test(String(a.value_labels ?? ""))) s += `<text x="${(hox + bwid + 4).toFixed(1)}" y="${(by + hbh / 2 + 3.2).toFixed(1)}" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
               if (labs[i]) s += `<text x="${hox - 5}" y="${(by + hbh / 2 + 3.2).toFixed(1)}" text-anchor="end" font-size="${blsz}" fill="${blcol}">${esc(labs[i])}</text>`;
             });
             break;
           }
           const ox = x + 28, oy = y + h - 22, pw = w - 36, ph = h - 32;
-          s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
-          s += `<line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+          s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="bars"/>`;
+          s += `<line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="bars"/>`;
           const step = pw / vals.length, bw = step * 0.62;
           vals.forEach((v, i) => {
             const bh = (v / maxV) * ph, bx = ox + i * step + (step - bw) / 2, by = oy - bh;
-            s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.6"/>`;
+            s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.6" data-prim="bars"/>`;
             if (errs[i]) {
               const eh = (errs[i] / maxV) * ph, mx = bx + bw / 2;
               s += `<line x1="${mx}" y1="${by-eh}" x2="${mx}" y2="${by+eh}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${mx-4}" y1="${by-eh}" x2="${mx+4}" y2="${by-eh}" stroke="${theme.ink}" stroke-width="1.2"/>`;
@@ -2643,7 +2643,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           }
           if (!(ymax > ymin)) ymax = ymin + 1;
           const mapY = (v) => oy - ((v - ymin) / (ymax - ymin)) * ph;
-          if (showAxes) s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+          if (showAxes) s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="curve"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="curve"/>`;
           const ytickRaw = a.yticks ?? a.y_ticks;
           if (ytickRaw !== undefined && ytickRaw !== null && String(ytickRaw).trim() !== "") {
             const raw = String(ytickRaw).trim();
@@ -2657,7 +2657,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             };
             for (const tv of ticks) {
               const ty = mapY(tv);
-              s += `<line x1="${(ox - 3).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox}" y2="${ty.toFixed(1)}" stroke="${theme.ink}" stroke-width="0.8"/>`;
+              s += `<line x1="${(ox - 3).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox}" y2="${ty.toFixed(1)}" stroke="${theme.ink}" stroke-width="0.8" data-prim="curve"/>`;
               s += `<text x="${(ox - 5).toFixed(1)}" y="${(ty + clsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${clsz}" fill="${clcol}">${fmtTick(tv)}</text>`;
             }
           }
@@ -2667,11 +2667,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             if (si === 0 && ci.length === vals.length) {
               const up = vals.map((v, i) => `${pts[i][0].toFixed(1)},${mapY(v + ci[i]).toFixed(1)}`);
               const dn = vals.map((v, i) => `${pts[i][0].toFixed(1)},${mapY(Math.max(ymin, v - ci[i])).toFixed(1)}`).reverse();
-              s += `<polygon points="${up.concat(dn).join(" ")}" fill="${sr.color}" fill-opacity="0.22"/>`;
+              s += `<polygon points="${up.concat(dn).join(" ")}" fill="${sr.color}" fill-opacity="0.22" data-prim="curve"/>`;
             }
-            s += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${sr.color}" stroke-width="${lineSw}"/>`;
+            s += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${sr.color}" stroke-width="${lineSw}" data-prim="curve"/>`;
             pts.forEach((p, i) => {
-              if (showMarker && markerR > 0) s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${markerR}" fill="${sr.color}"${markerStroke ? ` stroke="${markerStroke}" stroke-width="0.9"` : ""}/>`;
+              if (showMarker && markerR > 0) s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${markerR}" fill="${sr.color}"${markerStroke ? ` stroke="${markerStroke}" stroke-width="0.9" data-prim="curve"` : " data-prim=\"curve\""}/>`;
               if (si === 0 && labs[i]) s += `<text x="${p[0].toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${clsz}" fill="${clcol}">${esc(labs[i])}</text>`;
             });
           });
@@ -3134,7 +3134,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const st = resolveColor(a.stroke, theme, "#1e293b"), nr = num(a.node_r, 8.5);
           s = "";
           for (let ri = rings; ri >= 1; ri--) {
-            s += `<circle cx="${cx}" cy="${cy}" r="${ri * rStep}" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,2.5"/>`;
+            s += `<circle cx="${cx}" cy="${cy}" r="${ri * rStep}" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,2.5" data-prim="hop_graph"/>`;
           }
           const pts = [{ x: cx, y: cy, ring: 0, label: a.center_label || "" }];
           const counts = String(a.counts || "5,8").split(",").map(Number);
@@ -3168,7 +3168,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           });
           pts.forEach(p => {
             const fl = cCols[Math.min(p.ring, cCols.length - 1)] || "#fde047";
-            s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${nr}" fill="${fl}" stroke="${st}" stroke-width="1.2"/>`;
+            s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${nr}" fill="${fl}" stroke="${st}" stroke-width="1.2" data-prim="hop_graph"/>`;
             if (p.label) s += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3.2).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="9.5" font-weight="700" fill="#1d4ed8">${esc(p.label)}</text>`;
           });
           if (a.ring_labels) {
@@ -3183,9 +3183,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const x = num(a.x), y = num(a.y), n = Math.max(2, Math.round(num(a.n, 5))), r = num(a.r, 5.5), gap = num(a.gap, 14);
           const fl = resolveColor(a.fill, theme, "#4ade80"), st = resolveColor(a.stroke, theme, "#1e293b");
           const h = (n - 1) * gap + r * 2 + 8, w = r * 2 + 8;
-          s = `<rect x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w}" height="${h}" rx="${(w / 2).toFixed(1)}" fill="#f8fafc" stroke="${st}" stroke-width="1.2"/>`;
+          s = `<rect x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w}" height="${h}" rx="${(w / 2).toFixed(1)}" fill="#f8fafc" stroke="${st}" stroke-width="1.2" data-prim="vec_col"/>`;
           for (let i = 0; i < n; i++) {
-            s += `<circle cx="${x}" cy="${(y + r + 4 + i * gap).toFixed(1)}" r="${r}" fill="${fl}" stroke="${st}" stroke-width="0.9"/>`;
+            s += `<circle cx="${x}" cy="${(y + r + 4 + i * gap).toFixed(1)}" r="${r}" fill="${fl}" stroke="${st}" stroke-width="0.9" data-prim="vec_col"/>`;
           }
           if (a.label) s += `<text x="${x}" y="${(y + h + 14).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.label_size, 11)}" font-weight="700" fill="${resolveColor(a.label_color, theme, st)}">${esc(a.label)}</text>`;
           break;
@@ -3370,6 +3370,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             });
             if (lvl >= 3) s += `<text x="${x + w / 2}" y="${y + h - 7}" text-anchor="middle" font-family="${MATH_FONT}" font-size="7.6" fill="#475569">${esc(a.formula || "z = σ(W_g [h ∥ m]) ⊙ m + (1 − g) ⊙ h")}</text>`;
           }
+          s = `<g data-prim="module">${s}</g>`;
           break;
         }
         case "rsi_atom": {

@@ -9,6 +9,7 @@ import { parseArgs, findRoot } from "./_lib.mjs";
 import { loadElements } from "./_elements.mjs";
 
 const RICH_DSL = new Set(["heatmap", "curve", "bars", "grouped_bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "icon", "wave", "math", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack", "tokens"]);
+const DATA_ATOMS = new Set(["bars", "heatmap", "curve", "scatter", "boxplot", "radar"]);
 
 function countBlocks(blocks, stats) {
   for (const b of blocks || []) {
@@ -18,9 +19,13 @@ function countBlocks(blocks, stats) {
   }
 }
 function verdict(kind, stats, microTypesList, textBlocks, opts, extra = {}) {
-  const minRich = Number(opts["min-rich"] ?? 6), minTypes = Number(opts["min-types"] ?? 3), minRatio = Number(opts["min-ratio"] ?? 0.4);
   const rich = microTypesList.reduce((a, t) => a + (stats[t] || 0), 0);
   const microTypes = microTypesList.filter((t) => (stats[t] || 0) > 0).length;
+  const dataAtoms = extra.dataAtoms ?? [...DATA_ATOMS].reduce((a, t) => a + (stats[t] || 0), 0);
+  const pureData = dataAtoms >= 3 && textBlocks <= 1 && dataAtoms >= rich * 0.5;
+  const minRich = Number(opts["min-rich"] ?? (pureData ? 3 : 6));
+  const minTypes = Number(opts["min-types"] ?? (pureData ? 2 : 3));
+  const minRatio = Number(opts["min-ratio"] ?? 0.4);
   const ratio = rich + textBlocks > 0 ? rich / (rich + textBlocks) : 1;
   const reasons = [];
   if (rich < minRich) reasons.push(`micro-visuals ${rich} < ${minRich}`);
@@ -28,10 +33,10 @@ function verdict(kind, stats, microTypesList, textBlocks, opts, extra = {}) {
   if (ratio < minRatio) reasons.push(`micro ratio ${ratio.toFixed(2)} < ${minRatio} (text blocks dominate)`);
   const pass = reasons.length === 0;
   return {
-    kind, pass, rich, microTypes, textBlocks, ratio: Number(ratio.toFixed(3)),
+    kind, pass, rich, microTypes, textBlocks, ratio: Number(ratio.toFixed(3)), dataAtoms, pureData,
     blocks: stats, thresholds: { minRich, minTypes, minRatio },
     detail: pass
-      ? `micro=${rich} types=${microTypes} textBlocks=${textBlocks} ratio=${ratio.toFixed(2)}`
+      ? `micro=${rich} types=${microTypes} textBlocks=${textBlocks} ratio=${ratio.toFixed(2)}${pureData ? " (pure-data thresholds)" : ""}`
       : `text-box heavy: ${reasons.join("; ")} — add mechanism micro-visuals (heatmap / curve / bars / graph / tensor / tokens / chain / merge / layers / vec / db / formula)`,
     ...extra,
   };
@@ -67,10 +72,15 @@ export async function auditFigure(file, opts = {}) {
   }
   const srcEls = await loadElements(abs, root);
   const stats = {};
-  for (const e of srcEls.elements) stats[e.type] = (stats[e.type] || 0) + 1;
+  let dataAtoms = 0;
+  for (const e of srcEls.elements) {
+    const t = e.type === "poly" && e.role === "bars" ? "bars" : e.type;
+    stats[t] = (stats[t] || 0) + 1;
+    if (DATA_ATOMS.has(t)) dataAtoms++;
+  }
   const textBoxes = srcEls.elements.filter((e) => e.type === "rect" && e.label).length;
   const micro = [...RICH_DSL];
-  const r = verdict("semagram", stats, micro, textBoxes, opts, { micro });
+  const r = verdict("semagram", stats, micro, textBoxes, opts, { micro, dataAtoms });
   return { file: abs, ...r };
 }
 

@@ -183,8 +183,18 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const coverage = clamp01(unionArea(ink.map(a => a.box)) / canvasArea);
 
   // 5) Alignment: distance of atom edges to the grid, and how many edges share a line with another.
-  const edgesOf = ink.flatMap(a => [a.box[0], a.box[2]]);
-  const edgesY = ink.flatMap(a => [a.box[1], a.box[3]]);
+  //    Circles and text use their layout anchor (cx/cy, x/y) instead of estimated box edges, so a
+  //    marker radius or a text width estimate does not drag the grid hit rate down.
+  const edgesOf = [], edgesY = [];
+  for (const a of ink) {
+    if (Array.isArray(a.anchor) && a.anchor.length === 2 && a.anchor.every(Number.isFinite)) {
+      edgesOf.push(a.anchor[0]);
+      edgesY.push(a.anchor[1]);
+    } else {
+      edgesOf.push(a.box[0], a.box[2]);
+      edgesY.push(a.box[1], a.box[3]);
+    }
+  }
   const dev = v => { const m = Math.abs(v / T.gridStep - Math.round(v / T.gridStep)) * T.gridStep; return m; };
   const allDev = [...edgesOf, ...edgesY].map(dev);
   const sortedDev = [...allDev].sort((a, b) => a - b);
