@@ -1913,6 +1913,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const detailName = String(opts.detail || doc.canvas.detail || "medium").toLowerCase();
     const activeDetailRank = DETAIL_RANK[detailName] || 2;
     solveConstraints(doc);
+    // Relative anchors resolve after the parse-time snap pass; snap text/math anchors again so
+    // labels placed from another box's edge still land on the grid.
+    if (doc.canvas.snap) {
+      const g = doc.canvas.snap;
+      for (const it of doc.items) {
+        if (it.type !== "text" && it.type !== "math") continue;
+        for (const k of ["x", "y"]) {
+          const v = it.attrs[k];
+          if (v !== undefined && Number.isFinite(Number(v))) it.attrs[k] = String(Math.round(Number(v) / g) * g);
+        }
+      }
+    }
     const preflightWarnings = runLint(doc, theme);
     if (!(canvasValid(doc.canvas))) doc.errors.push("Invalid canvas dimensions (must be positive and <= 20000)");
     doc.items = doc.items.filter(it => it.attrs.hidden!=='1' && passesDetail(it.attrs, activeDetailRank));
@@ -2443,7 +2455,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const blsz = num(a.label_size, 9.5), blcol = resolveColor(a.label_color, theme, theme.muted);
           if (String(a.dir || "").toLowerCase() === "h") {
             // Horizontal bars: category labels on the left, value at the bar end.
-            const hox = x + 46, hoy = y + 8, hpw = w - 56, hph = h - 16;
+            const labelW = Math.max(0, num(a.label_w, 46));
+            const hox = x + labelW, hoy = y + 8, hpw = Math.max(1, w - labelW - 10), hph = h - 16;
             const hstep = hph / vals.length, hbh = hstep * 0.62;
             s += `<line x1="${hox}" y1="${hoy}" x2="${hox}" y2="${hoy + hph}" stroke="${theme.ink}" stroke-width="1.2"/>`;
             vals.forEach((v, i) => {
@@ -2480,6 +2493,23 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const ox = x + 32, oy = y + h - 22, pw = w - 42, ph = h - 32;
           const maxV = Math.max(...vals.map((v, i) => v + (ci[i] || 0))) * 1.1 || 1;
           s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+          const ytickRaw = a.yticks ?? a.y_ticks;
+          if (ytickRaw !== undefined && ytickRaw !== null && String(ytickRaw).trim() !== "") {
+            const raw = String(ytickRaw).trim();
+            const n = Math.max(2, Math.min(10, Math.round(Number(raw))));
+            const ticks = /^[\d.]+$/.test(raw)
+              ? Array.from({ length: n }, (_, i) => (maxV * i) / (n - 1))
+              : raw.split(",").map(Number).filter(Number.isFinite);
+            const fmtTick = (v) => {
+              const s = Math.abs(v) >= 10 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2);
+              return s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+            };
+            for (const tv of ticks) {
+              const ty = oy - (tv / maxV) * ph;
+              s += `<line x1="${(ox - 3).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox}" y2="${ty.toFixed(1)}" stroke="${theme.ink}" stroke-width="0.8"/>`;
+              s += `<text x="${(ox - 5).toFixed(1)}" y="${(ty + clsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${clsz}" fill="${clcol}">${fmtTick(tv)}</text>`;
+            }
+          }
           const pts = vals.map((v, i) => [ox + (i / Math.max(1, vals.length - 1)) * pw, oy - (v / maxV) * ph]);
           if (ci.length === vals.length) {
             const up = vals.map((v, i) => `${pts[i][0].toFixed(1)},${(oy - ((v + ci[i]) / maxV) * ph).toFixed(1)}`);
@@ -2487,8 +2517,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             s += `<polygon points="${up.concat(dn).join(" ")}" fill="${c}" fill-opacity="0.22"/>`;
           }
           s += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+          const showMarker = !/^(0|false|no)$/i.test(String(a.marker ?? "1"));
+          const markerR = Math.max(0, num(a.marker_size, 3));
           pts.forEach((p, i) => {
-            s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
+            if (showMarker && markerR > 0) s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${markerR}" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
             if (labs[i]) s += `<text x="${p[0].toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${clsz}" fill="${clcol}">${esc(labs[i])}</text>`;
           });
           if (a.xlabel) s += `<text x="${ox + pw / 2}" y="${oy + 26}" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.xlabel)}</text>`;
@@ -2540,7 +2572,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
           const cols = Math.max(1, Math.round(num(a.cols, 6))), rows = Math.max(1, Math.round(num(a.rows, 5)));
           const gap = Math.max(0, num(a.gap, 1)), cellRx = Math.max(0, num(a.rx, 2)), pad = Math.max(0, num(a.pad, 18));
-          const cw = w / cols, ch = (h - pad) / rows;
+          const hlsz = num(a.label_size, 9.5), hlcol = resolveColor(a.label_color, theme, theme.muted);
+          const labelPad = Math.max(0, num(a.label_pad, 4));
+          // xlabels need a row under the grid; pad=0 must not push them past the heatmap bottom.
+          const effPad = a.xlabels ? Math.max(pad, hlsz + labelPad) : pad;
+          const cw = w / cols, ch = (h - effPad) / rows;
           const customCols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : null;
           const cellColor = (v) => {
             if (!customCols || !customCols.length) return cmap(v, a.palette || "viridis");
@@ -2582,7 +2618,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const [R, G, B] = cellRgb(valueAt(r, c)), k = (r * cols + c) * 3;
               rgb[k] = R; rgb[k + 1] = G; rgb[k + 2] = B;
             }
-            cellsSvg = `<image data-prim="heatmap" x="${x}" y="${y}" width="${w}" height="${(h - pad).toFixed(1)}" preserveAspectRatio="none" href="${pngDataUri(cols, rows, rgb)}"/>`;
+            cellsSvg = `<image data-prim="heatmap" x="${x}" y="${y}" width="${w}" height="${(h - effPad).toFixed(1)}" preserveAspectRatio="none" href="${pngDataUri(cols, rows, rgb)}"/>`;
           } else {
             for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
               cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(valueAt(r, c))}" rx="${cellRx}"/>`;
@@ -2590,20 +2626,19 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           }
           // blur=<px> softens the cells so a crisp heatmap can match a JPEG/thumbnail reference.
           s += a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${cellsSvg}</g>` : cellsSvg;
-          const hlsz = num(a.label_size, 9.5), hlcol = resolveColor(a.label_color, theme, theme.muted);
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
             s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
           });
           // xlabels/ylabels name the columns/rows below and left of the grid; colorbar=1 adds a
           // vertical ramp with the value range, so a heatmap reads as a chart instead of a texture.
           if (a.xlabels) a.xlabels.split(",").slice(0, cols).forEach((lb, c) => {
-            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${(y + h - pad + hlsz + 2).toFixed(1)}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
+            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${(y + h - effPad + hlsz + 2).toFixed(1)}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
           });
           if (a.ylabels) a.ylabels.split(",").slice(0, rows).forEach((lb, r) => {
-            s += `<text x="${(x - 4).toFixed(1)}" y="${(y + r * ch + ch / 2 + hlsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
+            s += `<text x="${(x - labelPad).toFixed(1)}" y="${(y + r * ch + ch / 2 + hlsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
           });
           if (/^(1|true|yes)$/i.test(String(a.colorbar ?? ""))) {
-            const cbx = x + w + 8, cbw = 8, steps = 24, cbh = h - pad;
+            const cbx = x + w + 8, cbw = 8, steps = 24, cbh = h - effPad;
             for (let k = 0; k < steps; k++) {
               const v = 1 - (k + 0.5) / steps;
               s += `<rect x="${cbx}" y="${(y + (k / steps) * cbh).toFixed(1)}" width="${cbw}" height="${(cbh / steps + 0.6).toFixed(1)}" fill="${cellColor(v)}"/>`;
@@ -3181,7 +3216,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           // The blur filter region is in page coordinates (userSpaceOnUse), so it must sit on a
           // group that carries no transform; on the translated group Inkscape reads the region in
           // local coordinates and clips the whole formula away.
-          let mOut = `<g${mOp}${mBlur}${mStroke}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${mathInner}</g></g>`;
+          let mOut = `<g data-prim="math" data-size="${sz}"><g${mOp}${mBlur}${mStroke}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${mathInner}</g></g></g>`;
           const mSh = shadowSpec(a.shadow);
           if (mSh) mOut = `<g filter="url(#${shadowFilter(mSh, ox, num(a.y) - sz * 1.1, ox + res.w, num(a.y) + sz * 0.5)})">${mOut}</g>`;
           s = mOut;

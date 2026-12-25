@@ -35,6 +35,33 @@ assert.equal(near.status, 0, near.stderr);
 const nr = JSON.parse(near.stdout);
 assert.ok(nr.elements.length > 0 && nr.elements.every(e => e.dist <= 28));
 
+// 2b) inspect width estimation: px + installed font metrics, not a pt*1.25 guess
+{
+  const { textWidth } = await import(pathToFileURL(path.join(S, "_elements.mjs")).href);
+  const { systemWidth, metricStatus } = await import(pathToFileURL(path.join(root, "bin", "font-metrics.mjs")).href);
+  const sample = "Layer-Wise Concept Tokens";
+  const fallback = (ch, f) => (Number((/([\d.]+)px/.exec(f) || [])[1]) || 12) * 0.55;
+  assert.equal(textWidth(sample, 9.97, false, "Calibri"), systemWidth(sample, "9.97px Calibri", fallback), "inspect text width must match bin/font-metrics");
+  systemWidth("iiii", "10px Arial", () => 5.5);
+  if (Object.values(metricStatus()).some(v => v === "hmtx")) {
+    assert.ok(textWidth("iiii", 10, false, "Arial") < textWidth("WWWW", 10, false, "Arial"), "width estimation must use proportional glyph advances");
+  }
+  if (process.platform === "win32") {
+    const w = textWidth(sample, 9.97, false, "Calibri");
+    assert.ok(w > 95 && w < 125, `Calibri 9.97px width should be ~108px, got ${w}`);
+  }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-inspect-"));
+  const f = path.join(tmp, "w.sema");
+  fs.writeFileSync(f, `canvas w=400 h=120 bg=#ffffff font=calibri\ntext x=20 y=40 size=10 text="${sample}"\n`);
+  const r = run("inspect.mjs", [f, "--json"]);
+  assert.equal(r.status, 0, r.stderr);
+  const el = JSON.parse(r.stdout).elements.find(e => e.type === "text");
+  assert.ok(Math.abs(el.w - textWidth(sample, 10, false, "Calibri")) < 0.2, "inspect element width must use the same px metrics");
+  const txt = run("inspect.mjs", [f]);
+  assert.ok(txt.stdout.includes(" 10px"), "inspect must report text size in px, not pt");
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
 // 3) probe geometry (needs ffmpeg)
 if (has("ffmpeg")) {
   const ref = path.join(root, "docs", "assets", "zrllm_paper_ref.png");
@@ -295,6 +322,18 @@ rect x=20 y=60 w=80 h=20 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
   assert.equal(iconComp.status, 0, iconComp.stderr);
   const iconRes = auditStyle(iconSema, iconSvg);
   assert.equal(iconRes.strokeWidths, 1, `icon internals must not count as figure stroke widths (got ${iconRes.strokeWidths})`);
+  // formula internals (scripts, fractions, limits, roots) must not inflate the type scale
+  const mathSema = path.join(tmp, "math.sema");
+  fs.writeFileSync(mathSema, `canvas w=320 h=160 bg=#ffffff
+text x=20 y=30 size=14 text="Title"
+text x=20 y=60 size=11 text="body"
+math x=20 y=100 size=16 expr="\\sum_{k=1}^{3} \\frac{x_k^2}{\\sqrt{y_k}}"
+math x=20 y=140 size=12 expr="a_i + b^2"`);
+  const mathSvg = path.join(tmp, "math.svg");
+  const mathComp = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), mathSema, "-o", mathSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(mathComp.status, 0, mathComp.stderr);
+  const mathRes = auditStyle(mathSema, mathSvg);
+  assert.equal(mathRes.typeSizes, 4, `math internals must not add type sizes (got ${mathRes.typeSizes})`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 9) review SSIM matches the gate definition (identical frames = 1, a shifted frame < 1)

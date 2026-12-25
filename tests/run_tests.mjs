@@ -556,7 +556,7 @@ assert.ok(/<filter id="sh_\d+" filterUnits="userSpaceOnUse"[^>]*><feGaussianBlur
 assert.ok(/<g filter="url\(#sh_\d+\)"><rect x="20" y="20" width="120" height="40" rx="8"/.test(r8Svg), "rect shadow must wrap the shape in its filter group");
 assert.ok(/<filter id="sh_\d+"[^>]*><feGaussianBlur in="SourceAlpha" stdDeviation="3"\/><feOffset dx="2" dy="2" result="off"\/><feFlood flood-color="#0f172a" flood-opacity="0\.18"\/>/.test(r8Svg), "shadow=1 must use the 2,2,3,0.18 default");
 assert.ok(/<g filter="url\(#sh_\d+\)"><text[^>]*fill="#fef08a" stroke="#fef08a"[^>]*>Halo shadow<\/text>/.test(r8Svg), "text shadow must wrap the halo+fill text");
-assert.ok(/<g filter="url\(#sh_\d+\)"><g><g transform="translate\(20\.0, 240\.0\)">/.test(r8Svg), "math shadow must wrap the formula group");
+assert.ok(/<g filter="url\(#sh_\d+\)"><g data-prim="math" data-size="[^"]+"><g><g transform="translate\(20\.0, 240\.0\)">/.test(r8Svg), "math shadow must wrap the formula group");
 assert.ok(/<radialGradient id="rg_\d+" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"\/><stop offset="100%" stop-color="#1d4ed8"\/><\/radialGradient>/.test(r8Svg), "circle fill=radial:c0->c1 must emit a radialGradient");
 assert.ok(/<circle cx="200" cy="50" r="24" fill="url\(#rg_\d+\)"/.test(r8Svg), "circle radial gradient must reference its gradient");
 assert.ok(/<radialGradient id="rg_\d+" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde68a"\/><stop offset="100%" stop-color="#f97316"\/><\/radialGradient>/.test(r8Svg), "ellipse fill=radial:c0->c1 must emit a radialGradient");
@@ -585,5 +585,32 @@ for (const id of ["r1", "z1", "c1", "e1"]) assert.ok(r8Trace.get(id).approximati
 assert.ok(r8Trace.get("m1").approximations.includes("halo"), "math halo must be marked as a PPTX approximation");
 assert.ok(!r8Trace.get("t1").approximations.includes("halo"), "text halo is native in PPTX and must not be marked approximate");
 assert.ok(r8Trace.get("b1").shapeIds.length >= 2 && r8Trace.get("b2").shapeIds.length >= 3, "badge must export its label, text and icon as native shapes");
+// 37. canvas snap=4 also snaps text/math anchors resolved from relative anchors
+const snapTextDsl = `canvas w=300 h=120 bg=#ffffff snap=4
+rect id=a x=13 y=11 w=41 h=21 fill=#eee
+text x=a.r+6 y=a.b+7 size=12 text="Hi"
+math x=a.cx y=a.cy size=14 expr="x"`;
+const snapTextRes = Semagram.compile(snapTextDsl, Semagram.themes.original);
+assert.equal(snapTextRes.errors.length, 0, `snap text compile errors: ${snapTextRes.errors.join("; ")}`);
+const snapTextTag = /<text[^>]*x="([\d.]+)" y="([\d.]+)"[^>]*>Hi<\/text>/.exec(snapTextRes.svg);
+assert.ok(snapTextTag && Number(snapTextTag[1]) % 4 === 0 && Number(snapTextTag[2]) % 4 === 0, `snap=4 must snap relative text anchors (got ${snapTextTag?.[1]},${snapTextTag?.[2]})`);
+const snapMathTag = /<g data-prim="math" data-size="14"><g[^>]*><g transform="translate\(([\d.]+), ([\d.]+)\)"/.exec(snapTextRes.svg);
+assert.ok(snapMathTag && Number(snapMathTag[1]) % 4 === 0 && Number(snapMathTag[2]) % 4 === 0, `snap=4 must snap relative math anchors (got ${snapMathTag?.[1]},${snapMathTag?.[2]})`);
+
+// 38. chart label options: heatmap label_pad + pad=0 xlabels, bars label_w, curve yticks/marker
+const chartOptDsl = `canvas w=300 h=140 bg=#ffffff
+heatmap x=20 y=20 w=80 h=60 cols=3 rows=2 pad=0 xlabels="a,b,c" ylabels="r1,r2" label_size=10 label_pad=6
+bars x=10 y=10 w=140 h=80 values="0.9,0.6" labels="long,short" dir=h label_w=70
+curve x=10 y=10 w=160 h=100 values="0.9,0.6,0.3" yticks="0,0.5,1" marker=1`;
+const chartOptRes = Semagram.compile(chartOptDsl, Semagram.themes.original);
+assert.equal(chartOptRes.errors.length, 0, `chart option compile errors: ${chartOptRes.errors.join("; ")}`);
+assert.ok(chartOptRes.svg.includes('y="76.0"'), "heatmap pad=0 xlabels must stay inside the heatmap/canvas");
+assert.ok(chartOptRes.svg.includes('x="14.0"'), "heatmap label_pad= must offset ylabels from the grid");
+assert.ok(/<rect x="80" y="[^"]+" width="53\.6"/.test(chartOptRes.svg), "bars dir=h label_w= must widen the label slot");
+assert.ok(chartOptRes.svg.includes(">0.5<") && chartOptRes.svg.includes(">1<"), "curve yticks= must render y-axis tick labels");
+assert.equal((chartOptRes.svg.match(/<circle /g) || []).length, 3, "curve marker=1 must draw one dot per data point");
+const noMarker = Semagram.compile(`canvas w=200 h=100 bg=#ffffff\ncurve x=10 y=10 w=140 h=70 values="0.9,0.6,0.3" marker=0`, Semagram.themes.original);
+assert.equal(noMarker.errors.length, 0, `curve marker=0 compile errors: ${noMarker.errors.join("; ")}`);
+assert.equal((noMarker.svg.match(/<circle /g) || []).length, 0, "curve marker=0 must suppress data-point dots");
 
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

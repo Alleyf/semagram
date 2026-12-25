@@ -11,6 +11,9 @@
 //        [--rounds 5] [--render-budget 24] [--min-gain 0.005] [--outdir out] [--write] [--design] [--json]
 //
 //   node iterate.mjs <fig.sema|fig.scene.json> --ref ref.png --propose add|align|palette|remove
+//   node iterate.mjs <fig.sema> --design [--write] [--outdir out] [--json]
+//        (no --ref: refine lint/style-audit/geometry warnings — grid, type/stroke/radius scale,
+//         text overflow, contrast — and keep each local fix only when the warning score drops)
 //
 // edits.json: { version: 1, edits: [ { reason, hypothesis, ops: [ {op:"shift", id|line, dx, dy}
 //              | {op:"set", id|line, attr, value} | {op:"replace", id|line, from, to}
@@ -19,7 +22,7 @@
 //              | {op:"add", value, parent, index} ] } ] }       -- Scene: same, as a real node
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { run, which, parseArgs, ensureDir, tempDir, imageSize, rawRgba, findRoot } from "./_lib.mjs";
 import { loadElements } from "./_elements.mjs";
 import { compileFigure } from "./compile.mjs";
@@ -221,6 +224,374 @@ export function applyEdit(source, edit, scene) {
   return { text: lines.join("\n") };
 }
 
+
+// ---- design refinement (no reference image) ---------------------------------------------
+// A description-only figure has no reference to diff against. Its defects are the measurable
+// ones lint/style-audit/geometry already report: text past the canvas, off-grid geometry,
+// too many type/stroke/radius levels, and unreadable contrast. Each proposal fixes one of
+// those locally and is kept only when the combined warning score drops.
+function parseLineAttrs(line) {
+  const attrs = [];
+  let i = 0;
+  const n = line.length;
+  while (i < n && !/\s/.test(line[i])) i++;
+  while (i < n) {
+    while (i < n && /\s/.test(line[i])) i++;
+    if (i >= n) break;
+    const start = i;
+    while (i < n && !/\s|=/.test(line[i])) i++;
+    const key = line.slice(start, i);
+    if (line[i] !== "=") continue;
+    i++;
+    let value = "";
+    if (line[i] === '"' || line[i] === "'") {
+      const q = line[i++], vs = i;
+      while (i < n && line[i] !== q) i++;
+      value = line.slice(vs, i);
+      if (line[i] === q) i++;
+    } else {
+      const vs = i;
+      while (i < n && !/\s/.test(line[i])) i++;
+      value = line.slice(vs, i);
+    }
+    attrs.push({ key, value, start, end: i });
+  }
+  return attrs;
+}
+function dslAttr(line, key) {
+  const hit = parseLineAttrs(line).find(a => a.key === key);
+  return hit ? hit.value : null;
+}
+const plainText = raw => String(raw ?? "").replace(/\{#([^:}]+):([^}]*)\}/g, "$2").replace(/\$([^$]*)\$/g, "$1");
+const setAttrOp = (line, attr, value) => ({ op: "set", line, attr, value });
+const addAttrOp = (line, type, attr, value) => ({ op: "replace", line, from: `${type} `, to: `${type} ${attr}=${value} ` });
+
+function designOverflowEdits({ source, lint, canvas }) {
+  const lines = source.split(/\r?\n/);
+  const edits = [];
+  const used = new Set();
+  const findLine = (type, pred) => {
+    for (let i = 0; i < lines.length; i++) {
+      if (used.has(i)) continue;
+      const t = lines[i].trim();
+      if (!new RegExp(`^${type}\\b`).test(t)) continue;
+      if (pred(t, i)) return i;
+    }
+    return -1;
+  };
+  for (const w of lint || []) {
+    let m = /^越界: text "(.+?)" 超出画布 \((-?[\d.]+)\.\.(-?[\d.]+)\)/.exec(w);
+    if (m) {
+      const prefix = m[1], left = Number(m[2]), right = Number(m[3]);
+      const i = findLine("text", t => plainText(dslAttr(t, "text")).startsWith(prefix));
+      if (i < 0) continue;
+      const t = lines[i].trim();
+      const x = Number(dslAttr(t, "x"));
+      if (!Number.isFinite(x)) continue;
+      if (right - left > canvas.w - 8) continue;
+      let nx = x;
+      if (right > canvas.w - 4) nx = x - (right - (canvas.w - 4));
+      if (left < 4) nx = x + (4 - left);
+      const grid = canvas.snap || 4;
+      nx = Math.floor(nx / grid) * grid;
+      if (Math.abs(nx - x) < 0.01) continue;
+      used.add(i);
+      edits.push({
+        reason: `text on line ${i + 1} overflows the canvas (${left}..${right})`,
+        hypothesis: `moving it to x=${nx} keeps the label inside the canvas`,
+        source: "design",
+        ops: [setAttrOp(i + 1, "x", nx)],
+      });
+      continue;
+    }
+    m = /^越界: (text|math) \((-?[\d.]+),(-?[\d.]+)\)/.exec(w);
+    if (m) {
+      const type = m[1], px = Number(m[2]), py = Number(m[3]);
+      const i = findLine(type, t => Math.abs(Number(dslAttr(t, "x")) - px) < 0.01 && Math.abs(Number(dslAttr(t, "y")) - py) < 0.01);
+      if (i < 0) continue;
+      const t = lines[i].trim();
+      const nx = Math.max(4, Math.min(canvas.w - 4, px)), ny = Math.max(4, Math.min(canvas.h - 4, py));
+      const ops = [];
+      if (Math.abs(nx - px) > 0.01) ops.push(setAttrOp(i + 1, "x", nx));
+      if (Math.abs(ny - py) > 0.01) ops.push(setAttrOp(i + 1, "y", ny));
+      if (!ops.length) continue;
+      used.add(i);
+      edits.push({
+        reason: `${type} anchor on line ${i + 1} sits outside the canvas (${px},${py})`,
+        hypothesis: `clamping it to (${nx},${ny}) keeps the element on the canvas`,
+        source: "design",
+        ops,
+      });
+    }
+  }
+  return edits;
+}
+
+function designGridEdits({ source, style, geometry, canvas }) {
+  const near = style?.nearAlign || 0;
+  const alignBad = geometry?.advisories?.alignment === false;
+  if (near <= 12 && !alignBad) return [];
+  const grid = canvas.snap || 4;
+  const lines = source.split(/\r?\n/);
+  const ops = [];
+  const keys = ["x", "y", "w", "h", "cx", "cy", "x1", "y1", "x2", "y2"];
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t || t.startsWith("#") || /^(canvas|row|col|grid|stack|dag|def|use|end|edge)\b/.test(t)) continue;
+    for (const k of keys) {
+      const v = dslAttr(t, k);
+      if (v === null || !Number.isFinite(Number(v))) continue;
+      const n = Number(v), r = Math.round(n / grid) * grid;
+      if (Math.abs(r - n) > 0.01) ops.push(setAttrOp(i + 1, k, r));
+    }
+  }
+  if (!ops.length) return [];
+  return [{
+    reason: `geometry is off the ${grid}px grid (nearAlign=${near}${alignBad ? ", geometry alignment advisory" : ""})`,
+    hypothesis: `snapping coordinates to the ${grid}px grid aligns shared edges and gaps`,
+    source: "design",
+    ops,
+  }];
+}
+
+function designSizeEdits({ source, style }) {
+  if (!(style?.typeSizes > 7)) return [];
+  const lines = source.split(/\r?\n/);
+  const entries = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    const m = /^(text|math)\b/.exec(t);
+    if (!m) continue;
+    const raw = dslAttr(t, "size");
+    const size = raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : (m[1] === "math" ? 13 : 12.5);
+    entries.push({ i, type: m[1], size, has: raw !== null });
+  }
+  if (entries.length < 2) return [];
+  const counts = new Map();
+  for (const e of entries) counts.set(e.size, (counts.get(e.size) || 0) + 1);
+  const canonical = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 5).map(([s]) => s);
+  const edits = [];
+  for (const e of entries) {
+    if (canonical.includes(e.size)) continue;
+    const target = canonical.reduce((best, c) => Math.abs(c - e.size) < Math.abs(best - e.size) ? c : best, canonical[0]);
+    edits.push({
+      reason: `${e.type} on line ${e.i + 1} uses size ${e.size}, outside the figure's ${canonical.length}-level type scale`,
+      hypothesis: `setting size=${target} reduces the type scale to the dominant sizes`,
+      source: "design",
+      ops: [e.has ? setAttrOp(e.i + 1, "size", target) : addAttrOp(e.i + 1, e.type, "size", target)],
+    });
+  }
+  return edits;
+}
+
+function designStrokeEdits({ source, style }) {
+  if (!(style?.strokeWidths > 6)) return [];
+  const lines = source.split(/\r?\n/);
+  const entries = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t || t.startsWith("#")) continue;
+    const raw = dslAttr(t, "sw");
+    if (raw === null || !Number.isFinite(Number(raw))) continue;
+    entries.push({ i, value: Number(raw) });
+  }
+  if (entries.length < 2) return [];
+  const counts = new Map();
+  for (const e of entries) counts.set(e.value, (counts.get(e.value) || 0) + 1);
+  const canonical = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3).map(([v]) => v);
+  const edits = [];
+  for (const e of entries) {
+    if (canonical.includes(e.value)) continue;
+    const target = canonical.reduce((best, c) => Math.abs(c - e.value) < Math.abs(best - e.value) ? c : best, canonical[0]);
+    edits.push({
+      reason: `line ${e.i + 1} uses sw=${round(e.value)}, outside the figure's ${canonical.length}-level stroke scale`,
+      hypothesis: `setting sw=${round(target)} unifies stroke widths`,
+      source: "design",
+      ops: [setAttrOp(e.i + 1, "sw", target)],
+    });
+  }
+  return edits;
+}
+
+function designRadiusEdits({ source, style }) {
+  if (!(style?.radii > 5)) return [];
+  const lines = source.split(/\r?\n/);
+  const entries = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t || t.startsWith("#")) continue;
+    const raw = dslAttr(t, "rx");
+    if (raw === null || !Number.isFinite(Number(raw))) continue;
+    entries.push({ i, value: Number(raw) });
+  }
+  if (entries.length < 2) return [];
+  const counts = new Map();
+  for (const e of entries) counts.set(e.value, (counts.get(e.value) || 0) + 1);
+  const canonical = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3).map(([v]) => v);
+  const edits = [];
+  for (const e of entries) {
+    if (canonical.includes(e.value)) continue;
+    const target = canonical.reduce((best, c) => Math.abs(c - e.value) < Math.abs(best - e.value) ? c : best, canonical[0]);
+    edits.push({
+      reason: `line ${e.i + 1} uses rx=${round(e.value)}, outside the figure's ${canonical.length}-level radius scale`,
+      hypothesis: `setting rx=${round(target)} unifies corner radii`,
+      source: "design",
+      ops: [setAttrOp(e.i + 1, "rx", target)],
+    });
+  }
+  return edits;
+}
+
+function designContrastEdits({ source, geometry }) {
+  const violations = geometry?.contrast?.violations || [];
+  if (!violations.length) return [];
+  const lines = source.split(/\r?\n/);
+  const edits = [];
+  const used = new Set();
+  const lum = hex => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  };
+  for (const v of violations) {
+    let idx = -1;
+    if (v.id) idx = lines.findIndex((l, i) => !used.has(i) && dslAttr(l.trim(), "id") === v.id);
+    if (idx < 0 && v.text) {
+      const prefix = String(v.text).slice(0, 12);
+      idx = lines.findIndex((l, i) => {
+        if (used.has(i)) return false;
+        const t = l.trim();
+        if (!/^(text|math)\b/.test(t)) return false;
+        return plainText(dslAttr(t, "text") ?? dslAttr(t, "expr")).startsWith(prefix);
+      });
+    }
+    if (idx < 0) continue;
+    const bgLum = lum(v.background);
+    const target = bgLum !== null && bgLum > 0.5 ? "#111827" : "#ffffff";
+    const t = lines[idx].trim();
+    const type = /^(text|math)\b/.exec(t)?.[1];
+    if (!type) continue;
+    const hasColor = dslAttr(t, "color") !== null;
+    used.add(idx);
+    edits.push({
+      reason: `text on line ${idx + 1} has contrast ${v.ratio}:1 against ${v.background} (needs ${v.required}:1)`,
+      hypothesis: `setting color=${target} reaches the WCAG contrast floor`,
+      source: "design",
+      ops: [hasColor ? setAttrOp(idx + 1, "color", target) : addAttrOp(idx + 1, type, "color", target)],
+    });
+  }
+  return edits;
+}
+
+function designScore({ lint, style, geometry }) {
+  let s = (lint?.length || 0) * 2;
+  if (style) {
+    s += (style.nearAlign || 0) + (style.typeSizes || 0) + (style.strokeWidths || 0) + (style.radii || 0);
+    s += (style.warnings?.length || 0) * 0.25;
+  }
+  if (geometry) {
+    s += (geometry.overlap?.count || 0) * 3 + (geometry.crossings?.count || 0) * 2
+      + (geometry.labels?.occluded || 0) * 3 + (geometry.contrast?.violations?.length || 0) * 3;
+    if (geometry.advisories) {
+      if (!geometry.advisories.alignment) s += 2;
+      if (!geometry.advisories.hierarchy) s += 1;
+      if (!geometry.advisories.colorblind) s += 1;
+    }
+  }
+  return round(s, 3);
+}
+const designStyleSummary = s => s ? { warnings: s.warnings, nearAlign: s.nearAlign, typeSizes: s.typeSizes, strokeWidths: s.strokeWidths, radii: s.radii } : null;
+const designGeoSummary = g => g ? {
+  pass: g.pass, overlap: g.overlap?.count, crossings: g.crossings?.count,
+  occludedLabels: g.labels?.occluded, contrastViolations: g.contrast?.violations?.length, advisories: g.advisories,
+} : null;
+
+async function measureDesign(text, { input, outdir, theme, font, tag }) {
+  const dir = path.join(outdir, "rounds");
+  ensureDir(dir);
+  const ext = /\.json$/i.test(input) ? ".scene.json" : ".sema";
+  const tmp = path.join(path.dirname(input), `_iterate_${tag}${ext}`);
+  const svg = path.join(dir, `${tag}.svg`);
+  fs.writeFileSync(tmp, text, "utf8");
+  try {
+    const comp = await compileFigure({ _: [tmp], o: svg, theme, font });
+    if (!comp.ok) return { ok: false, errors: comp.errors, file: svg };
+    const { auditStyle } = await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), "style-audit.mjs")).href);
+    const style = auditStyle(tmp, svg);
+    let geometry = null;
+    try {
+      const { geometryOf } = await import(pathToFileURL(path.join(findRoot(), "bin", "geometry.mjs")).href);
+      geometry = geometryOf(tmp, { theme });
+    } catch { geometry = null; }
+    const lint = comp.lint || [];
+    return { ok: true, svg, lint, style, geometry, score: designScore({ lint, style, geometry }), canvas: comp.canvas };
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
+async function designIterate(opts, { input, originalText, outdir, roundsBudget, theme, font, isScene, baseScene }) {
+  const baseline = await measureDesign(originalText, { input, outdir, theme, font, tag: "r000" });
+  if (!baseline.ok) throw new Error("baseline does not compile: " + baseline.errors.join("; "));
+  const canvasLine = originalText.split(/\r?\n/).find(l => l.trim().startsWith("canvas")) || "";
+  const snapM = /\bsnap=([\d.]+)/.exec(canvasLine);
+  const canvas = { w: baseline.canvas?.w || 1000, h: baseline.canvas?.h || 600, snap: snapM ? Math.max(1, Number(snapM[1])) : 0 };
+  const proposals = [];
+  if (!isScene) {
+    proposals.push(...designGridEdits({ source: originalText, style: baseline.style, geometry: baseline.geometry, canvas }));
+    proposals.push(...designOverflowEdits({ source: originalText, lint: baseline.lint, canvas }));
+    proposals.push(...designSizeEdits({ source: originalText, style: baseline.style }));
+    proposals.push(...designStrokeEdits({ source: originalText, style: baseline.style }));
+    proposals.push(...designRadiusEdits({ source: originalText, style: baseline.style }));
+    proposals.push(...designContrastEdits({ source: originalText, geometry: baseline.geometry }));
+  }
+  let best = { text: originalText, scene: baseScene, lint: baseline.lint, style: baseline.style, geometry: baseline.geometry, score: baseline.score, tag: "r000" };
+  const rounds = [];
+  let index = 0;
+  while (index < proposals.length && rounds.length < roundsBudget) {
+    const edit = proposals[index++];
+    let applied;
+    try { applied = applyEdit(best.text, edit, best.scene); }
+    catch (e) {
+      rounds.push({ round: rounds.length + 1, edit, decision: "invalid-edit", reason: e.message, before: { score: best.score }, after: null });
+      continue;
+    }
+    const tag = `r${String(rounds.length + 1).padStart(3, "0")}`;
+    const next = await measureDesign(applied.text, { input, outdir, theme, font, tag });
+    const accept = next.ok && next.score < best.score - 1e-9;
+    const entry = {
+      round: rounds.length + 1, edit, decision: accept ? "accept" : "reject",
+      reason: next.ok
+        ? (accept ? `design score ${best.score} -> ${next.score}` : `no design score gain (${best.score} -> ${next.score})`)
+        : "candidate did not compile: " + next.errors.join("; "),
+      before: { score: best.score, lint: best.lint.length, style: designStyleSummary(best.style), geometry: designGeoSummary(best.geometry) },
+      after: next.ok ? { score: next.score, lint: next.lint.length, style: designStyleSummary(next.style), geometry: designGeoSummary(next.geometry) } : null,
+      artifact: next.file,
+    };
+    if (accept) best = { text: applied.text, scene: applied.scene ?? best.scene, lint: next.lint, style: next.style, geometry: next.geometry, score: next.score, tag };
+    rounds.push(entry);
+  }
+  const stoppedBy = index >= proposals.length ? "edits-exhausted" : "round-budget";
+  const accepted = rounds.filter(r => r.decision === "accept").length;
+  const report = {
+    kind: "semagram-iterate/1", input, ref: null, mode: "design", design: true,
+    budget: { rounds: roundsBudget, renders: rounds.length + 1, used: rounds.length + 1 },
+    stoppedBy,
+    baseline: { score: baseline.score, lint: baseline.lint, style: designStyleSummary(baseline.style), geometry: designGeoSummary(baseline.geometry) },
+    rounds, accepted, rejected: rounds.filter(r => r.decision === "reject").length,
+    final: {
+      score: best.score, lint: best.lint, style: designStyleSummary(best.style), geometry: designGeoSummary(best.geometry),
+      source: path.join(outdir, "best" + (isScene ? ".scene.json" : ".sema")),
+    },
+    artifacts: outdir,
+    limitations: "Design refinement fixes measurable lint/style/geometry warnings without a reference image; it cannot judge scientific meaning or visual taste.",
+  };
+  fs.writeFileSync(path.join(outdir, "report.json"), JSON.stringify(report, null, 1));
+  fs.writeFileSync(report.final.source, rebaseAssets(best.text, path.dirname(input), outdir), "utf8");
+  if (opts.write) fs.writeFileSync(input, best.text, "utf8");
+  return report;
+}
 
 // Rebase relative asset references (src="assets/x.png") from the input's directory to the output's.
 function rebaseAssets(text, fromDir, toDir) {
@@ -691,8 +1062,6 @@ function addEdits({ candidatePng, refFile, fit, candidateSize, canvas, isScene, 
 export async function iterate(opts) {
   const input = path.resolve(opts.input || opts._[0] || "");
   if (!input || !fs.existsSync(input)) throw new Error("input file required");
-  const ref = path.resolve(opts.ref || "");
-  if (!opts.ref || !fs.existsSync(ref)) throw new Error("--ref reference image required");
   const root = findRoot();
   const outdir = path.resolve(opts.outdir || path.join(path.dirname(input), "iterate_out"));
   ensureDir(outdir);
@@ -704,6 +1073,13 @@ export async function iterate(opts) {
   const isScene = /\.json$/i.test(input);
   const originalText = fs.readFileSync(input, "utf8");
   const baseScene = isScene ? JSON.parse(originalText) : null;
+  // --design without a reference is warning-driven refinement: lint/style-audit/geometry
+  // proposals need no pixels, so it works on description-only figures.
+  if (design && !opts.ref) {
+    return await designIterate(opts, { input, originalText, outdir, roundsBudget, theme, font, isScene, baseScene });
+  }
+  const ref = path.resolve(opts.ref || "");
+  if (!opts.ref || !fs.existsSync(ref)) throw new Error("--ref reference image required (or pass --design for warning-driven refinement)");
   let edits = [];
   if (opts.edits) {
     const spec = JSON.parse(fs.readFileSync(path.resolve(opts.edits), "utf8"));
@@ -821,7 +1197,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const rep = await iterate(opts);
     if (opts.json) console.log(JSON.stringify(rep));
-    else {
+    else if (rep.mode === "design" && rep.design) {
+      console.log(`ITERATE design ${rep.input}  score ${rep.baseline.score} -> ${rep.final.score}  accepted ${rep.accepted}/${rep.rounds.length}  stopped by ${rep.stoppedBy}`);
+      for (const r of rep.rounds) console.log(`  [${r.decision === "accept" ? " ok " : r.decision === "reject" ? "drop" : r.decision}] ${r.round}. ${r.reason}`);
+      console.log(`  best source: ${rep.final.source}${opts.write ? " (written to input)" : " (pass --write to replace the input)"}`);
+    } else {
       console.log(`ITERATE gate ${rep.final.pass ? "PASS" : "BELOW"} ${rep.input}  ${rep.baseline.metrics.meanAbs} -> ${rep.final.metrics.meanAbs}  accepted ${rep.accepted}/${rep.rounds.length}  stopped by ${rep.stoppedBy}`);
       const rs = rep.final.metrics.residual;
       if (rs) console.log(`  residual: missing=${rs.missingInk}% extra=${rs.extraInk}% inkTone=${rs.toneInInk}% bgTone=${rs.backgroundTone}% shade=${rs.shade}%`);
@@ -836,7 +1216,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       }
       console.log(`  best source: ${rep.final.source}${opts.write ? " (written to input)" : " (pass --write to replace the input)"}`);
     }
-    if (opts.strict && !rep.final.pass) process.exitCode = 1;
+    if (opts.strict && rep.final.pass === false) process.exitCode = 1;
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;
