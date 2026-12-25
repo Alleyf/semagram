@@ -515,6 +515,8 @@ assert.ok(tokRes.svg.includes(">[CLS]<") && tokRes.svg.includes(">[SEP]<"), "tok
 assert.ok(/<rect x="12\.0" y="12\.0" width="40" height="20"/.test(tokRes.svg), "canvas snap=4 must round geometry to the grid");
 assert.ok(tokRes.svg.includes(">−log<"), "\log must render as an upright function name, not a stray backslash");
 assert.ok(/<g stroke="#111827" stroke-width="0\.40" stroke-linejoin="round" paint-order="stroke"><g transform="translate\(/.test(tokRes.svg), "math stroke= must thicken the formula behind the fill");
+const tokPptx = Semagram.exportNativePptx(tokDsl, Semagram.themes.original);
+assert.ok(tokPptx && tokPptx.shapeCount > 0 && !(tokPptx.issues || []).length, `tokens must export to native PPTX shapes: ${JSON.stringify((tokPptx?.issues || []).slice(0, 2))}`);
 
 // 34. lint: rich-text markers are stripped in warnings, and text past the canvas edge is flagged
 const overflowDsl = `canvas w=200 h=80 bg=#ffffff
