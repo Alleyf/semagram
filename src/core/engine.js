@@ -1105,6 +1105,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         if (a.rect_rx !== undefined) canvas.rect_rx = a.rect_rx;
         if (a.zone_rx !== undefined) canvas.zone_rx = a.zone_rx;
         if (a.blur !== undefined) canvas.blur = num(a.blur, 0);
+        if (a.snap !== undefined) canvas.snap = Math.max(1, num(a.snap, 4));
         return;
       }
       if (line.startsWith("edge ")) {
@@ -1122,6 +1123,16 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       items.push(item);
       if (item.id) byId.set(item.id, item);
     });
+    // canvas snap=<n>: round geometry to a grid so hand-placed boxes share edges and gaps.
+    if (canvas.snap) {
+      const g = canvas.snap, keys = ["x", "y", "w", "h", "cx", "cy", "x1", "y1", "x2", "y2"];
+      items.forEach(it => {
+        for (const k of keys) {
+          const v = it.attrs[k];
+          if (v !== undefined && Number.isFinite(Number(v))) it.attrs[k] = String(Math.round(Number(v) / g) * g);
+        }
+      });
+    }
     return { canvas, items, edges, byId, errors };
   }
 
@@ -1352,6 +1363,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
       .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
+      .replace(/\\(log|ln|exp|sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|max|min|arg|argmax|argmin|softmax|sigmoid|det|lim|sup|inf|Pr|dim|mod|gcd)\b/g, "$1")
       .replaceAll("\\leq", "≤").replaceAll("\\geq", "≥").replaceAll("\\ne", "≠")
       .replaceAll("\\top", "⊤").replaceAll("\\perp", "⊥").replaceAll("\\mid", "|").replaceAll("\\Vert", "‖")
       .replaceAll("\\propto", "∝").replaceAll("\\sim", "∼").replaceAll("\\equiv", "≡")
@@ -2351,6 +2363,21 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           if (a.ylabel) s += `<text transform="translate(${x + 10}, ${y + ph / 2 + 6}) rotate(-90)" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.ylabel)}</text>`;
           break;
         }
+        case "tokens": {
+          // A row of token chips: the token sequence is the most repeated micro-visual in
+          // architecture figures, so it is one atom instead of N rect+text pairs.
+          const tx0 = num(a.x), ty0 = num(a.y), tw = num(a.w, 34), th = num(a.h, 20), tgap = num(a.gap, 4), trx = num(a.rx, 4);
+          const titems = String(a.items || a.labels || "x_1,x_2,x_3").split(",").map(v => v.trim()).filter(Boolean);
+          const tcols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : [resolveColor(a.fill, theme, "#e0f2fe")];
+          const tst = a.stroke === "none" ? "none" : resolveColor(a.stroke, theme, theme.ink), tsw = num(a.sw, 1.2);
+          const tsz = num(a.size, 10.5), tcol = resolveColor(a.color, theme, theme.ink), tff = textFont(a);
+          titems.forEach((t, i) => {
+            const bx = tx0 + i * (tw + tgap);
+            s += `<rect x="${bx.toFixed(1)}" y="${ty0.toFixed(1)}" width="${tw}" height="${th}" rx="${trx}" fill="${tcols[i % tcols.length]}" stroke="${tst}" stroke-width="${tsw}"/>`;
+            s += `<text x="${(bx + tw / 2).toFixed(1)}" y="${(ty0 + th / 2 + tsz * 0.36).toFixed(1)}" text-anchor="middle" font-family="${tff}" font-size="${tsz}" fill="${tcol}">${esc(t)}</text>`;
+          });
+          break;
+        }
         case "heatmap": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
           const cols = Math.max(1, Math.round(num(a.cols, 6))), rows = Math.max(1, Math.round(num(a.rows, 5)));
@@ -2938,10 +2965,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);
           const mOp = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           const mBlur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, ox, num(a.y) - sz * 1.1, ox + res.w, num(a.y) + sz * 0.5)})"` : "";
+          // Same faux-bold as text: a same-colour stroke behind the fill thickens thin math glyphs.
+          const mStroke = a.stroke && a.stroke !== "none"
+            ? ` stroke="${resolveColor(a.stroke, theme, mCol)}" stroke-width="${num(a.sw, Math.max(0.15, sz * 0.03)).toFixed(2)}" stroke-linejoin="round" paint-order="stroke"`
+            : "";
           // The blur filter region is in page coordinates (userSpaceOnUse), so it must sit on a
           // group that carries no transform; on the translated group Inkscape reads the region in
           // local coordinates and clips the whole formula away.
-          s = `<g${mOp}${mBlur}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g></g>`;
+          s = `<g${mOp}${mBlur}${mStroke}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g></g>`;
           break;
         }
         default: errors.push(`L${it.line}: unknown primitive ${it.type}`);
