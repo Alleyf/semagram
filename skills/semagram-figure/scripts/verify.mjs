@@ -110,6 +110,26 @@ export async function verifyAll(opts) {
     steps.push({ name: "geometry", ok: null, detail: `skipped (${e.message})` });
   }
 
+  // Complexity: a figure that needs thousands of primitives or megabytes of SVG is over-detailed
+  // (a rasterised texture, a per-cell grid, a traced bitmap) rather than drawn with atoms.
+  try {
+    const svgText = fs.readFileSync(svg, "utf8");
+    const counts = {};
+    for (const m of svgText.matchAll(/<(text|path|rect|ellipse|polygon|polyline|line|image)[\s>]/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    const primitives = Object.values(counts).reduce((a, b) => a + b, 0);
+    const maxType = Math.max(0, ...Object.values(counts));
+    const bytes = Buffer.byteLength(svgText);
+    const maxPrimitives = Number(opts["max-primitives"] || 1500);
+    const maxPerType = Number(opts["max-per-type"] || 800);
+    const maxBytes = Number(opts["max-svg-kb"] || 1536) * 1024;
+    const ok = primitives <= maxPrimitives && maxType <= maxPerType && bytes <= maxBytes;
+    const breakdown = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${v}`).join(" ");
+    steps.push({ name: "complexity", ok, detail: `primitives=${primitives} (${breakdown}) svg=${(bytes / 1024).toFixed(0)}KB; limits ${maxPrimitives}/${maxPerType}/${(maxBytes / 1024).toFixed(0)}KB${ok ? "" : " (over limit: simplify with atoms/assets)"}` });
+    report.complexity = { primitives, counts, bytes, maxPrimitives, maxPerType, maxBytes, ok };
+  } catch (e) {
+    steps.push({ name: "complexity", ok: null, detail: `skipped (${e.message})` });
+  }
+
   const compileOk = report.compile.ok;
   const pptxOk = !report.pptxAudit || report.pptxAudit.valid;
   const reviewOk = !report.review || report.review.pass || !opts.strict || report.reviewMode === "design";
@@ -117,7 +137,8 @@ export async function verifyAll(opts) {
   const detailOk = !report.detailAudit || report.detailAudit.pass || report.detailAudit.skipped || !opts.strict;
   const parityOk = !report.officeParity || (report.officeParity.pass && !report.officeParity.candidateScaled);
   const geometryOk = !report.geometry || report.geometry.pass || !opts.geometry;
-  report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk && geometryOk && (!opts.release || parityOk);
+  const complexityOk = !report.complexity || report.complexity.ok;
+  report.ok = compileOk && pptxOk && reviewOk && lintOk && detailOk && geometryOk && complexityOk && (!opts.release || parityOk);
   report.strict = !!opts.strict;
   const r = report.review;
   const replica = !!r && !opts.design;

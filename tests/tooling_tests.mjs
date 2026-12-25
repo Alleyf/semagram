@@ -162,6 +162,28 @@ if (has("ffmpeg")) {
     const br = JSON.parse(fs.readFileSync(path.join(tmp, "report.json"), "utf8"));
     assert.ok(br.steps.some(s => s.name === "detail-audit" && s.ok === false));
     assert.equal(br.detailAudit.pass, false);
+    // complexity gate: a dense heatmap rasterises to one <image>; a gapped grid of 1600 rects is over the limit
+    const dense = path.join(tmp, "dense.sema");
+    const vals = Array.from({ length: 40 * 40 }, (_, i) => (i % 7) / 6).join(",");
+    fs.writeFileSync(dense, `canvas w=200 h=200 bg=#ffffff\nheatmap x=10 y=10 w=120 h=120 cols=40 rows=40 gap=0 rx=0 pad=0 values="${vals}"\n`);
+    const denseSvg = path.join(tmp, "dense.svg");
+    const dc = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), dense, "-o", denseSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+    assert.equal(dc.status, 0, dc.stderr);
+    const denseText = fs.readFileSync(denseSvg, "utf8");
+    assert.equal((denseText.match(/<rect data-prim="heatmap"/g) || []).length, 0, "a dense heatmap must not emit one rect per cell");
+    assert.equal((denseText.match(/<image data-prim="heatmap"/g) || []).length, 1, "a dense heatmap must emit one raster image");
+    const sparse = path.join(tmp, "sparse.sema");
+    fs.writeFileSync(sparse, `canvas w=200 h=200 bg=#ffffff\nheatmap x=10 y=10 w=120 h=120 cols=4 rows=3 gap=1 rx=0 pad=0\n`);
+    const sparseSvg = path.join(tmp, "sparse.svg");
+    spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), sparse, "-o", sparseSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+    assert.equal((fs.readFileSync(sparseSvg, "utf8").match(/<rect data-prim="heatmap"/g) || []).length, 12, "a sparse heatmap keeps one editable rect per cell");
+    const gapped = path.join(tmp, "gapped.sema");
+    fs.writeFileSync(gapped, `canvas w=200 h=200 bg=#ffffff\nheatmap x=10 y=10 w=120 h=120 cols=40 rows=40 gap=1 rx=0 pad=0\n`);
+    const cv = run("verify.mjs", [gapped, "--outdir", path.join(tmp, "cx"), "--fast", "--design", "--strict", "--no-detail", "--no-style"]);
+    assert.equal(cv.status, 1, "1600 rects must fail the complexity gate");
+    const cr = JSON.parse(fs.readFileSync(path.join(tmp, "cx", "report.json"), "utf8"));
+    assert.equal(cr.complexity.ok, false);
+    assert.ok(cr.complexity.primitives >= 1600);
     fs.rmSync(tmp, { recursive: true, force: true });
   } else console.log("skip verify fast-mode test (Chrome not found)");
 } else console.log("skip verify fast-mode test (ffmpeg not found)");

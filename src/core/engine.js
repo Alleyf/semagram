@@ -53,6 +53,46 @@
     return esc(Object.hasOwn(extra, v) ? extra[v] : v);
   }
 
+  // Minimal PNG encoder (stored deflate blocks): a dense heatmap grid becomes one <image> instead
+  // of thousands of <rect> cells, so the SVG stays small while the values stay in the source.
+  const PNG_CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const pngCrc32 = (bytes, start, end) => { let c = 0xffffffff; for (let i = start; i < end; i++) c = PNG_CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function pngDataUri(w, h, rgb) {
+    const stride = w * 3, raw = new Uint8Array((stride + 1) * h);
+    for (let y = 0; y < h; y++) raw.set(rgb.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+    const blocks = Math.max(1, Math.ceil(raw.length / 65535));
+    const z = new Uint8Array(2 + raw.length + blocks * 5 + 4);
+    let p = 0; z[p++] = 0x78; z[p++] = 0x01;
+    for (let b = 0; b < blocks; b++) {
+      const off = b * 65535, len = Math.min(65535, raw.length - off);
+      z[p++] = b === blocks - 1 ? 1 : 0; z[p++] = len & 0xff; z[p++] = len >>> 8; z[p++] = (~len) & 0xff; z[p++] = ((~len) >>> 8) & 0xff;
+      z.set(raw.subarray(off, off + len), p); p += len;
+    }
+    let a = 1, bsum = 0;
+    for (let i = 0; i < raw.length; i++) { a = (a + raw[i]) % 65521; bsum = (bsum + a) % 65521; }
+    z[p++] = bsum >>> 24; z[p++] = (bsum >>> 16) & 0xff; z[p++] = (bsum >>> 8) & 0xff; z[p++] = bsum & 0xff;
+    const out = new Uint8Array(8 + 25 + 12 + z.length + 12);
+    let o = 0;
+    const put = (arr) => { out.set(arr, o); o += arr.length; };
+    const chunk = (type, data) => {
+      const len = data.length, buf = new Uint8Array(12 + len);
+      buf[0] = len >>> 24; buf[1] = (len >>> 16) & 0xff; buf[2] = (len >>> 8) & 0xff; buf[3] = len & 0xff;
+      buf[4] = type.charCodeAt(0); buf[5] = type.charCodeAt(1); buf[6] = type.charCodeAt(2); buf[7] = type.charCodeAt(3);
+      buf.set(data, 8);
+      const c = pngCrc32(buf, 4, 8 + len);
+      buf[8 + len] = c >>> 24; buf[9 + len] = (c >>> 16) & 0xff; buf[10 + len] = (c >>> 8) & 0xff; buf[11 + len] = c & 0xff;
+      put(buf);
+    };
+    put([137, 80, 78, 71, 13, 10, 26, 10]);
+    const ihdr = new Uint8Array(13);
+    ihdr[0] = w >>> 24; ihdr[1] = (w >>> 16) & 0xff; ihdr[2] = (w >>> 8) & 0xff; ihdr[3] = w & 0xff;
+    ihdr[4] = h >>> 24; ihdr[5] = (h >>> 16) & 0xff; ihdr[6] = (h >>> 8) & 0xff; ihdr[7] = h & 0xff;
+    ihdr[8] = 8; ihdr[9] = 2;
+    chunk("IHDR", ihdr); chunk("IDAT", z); chunk("IEND", new Uint8Array(0));
+    let s = ""; for (let i = 0; i < out.length; i += 0x8000) s += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
+    return "data:image/png;base64," + (typeof btoa === "function" ? btoa(s) : Buffer.from(out).toString("base64"));
+  }
+
   // ===== Shared `wave` geometry (SVG renderer + native PPTX export) =====
   // Backward-compatible attributes: x y w h rx fill stroke sw color wave_sw label
   // Generic attributes added for arbitrary waveforms:
@@ -2421,15 +2461,37 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const vals = a.values !== undefined ? String(a.values).split(/[;,\s]+/).map(Number).filter(Number.isFinite) : null;
           const vlo = vals && vals.length ? (a.vmin !== undefined ? num(a.vmin) : Math.min(...vals)) : 0;
           const vhi = vals && vals.length ? (a.vmax !== undefined ? num(a.vmax) : Math.max(...vals)) : 1;
-          let cellsSvg = "";
-          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const cellRgb = (v) => {
+            if (!customCols || !customCols.length) { const c = parseColor(cmap(v, a.palette || "viridis")); return c ? [c.r, c.g, c.b] : [0, 0, 0]; }
+            if (customCols.length === 1) { const c = parseColor(customCols[0]); return c ? [c.r, c.g, c.b] : [0, 0, 0]; }
+            const t = v * (customCols.length - 1), i = Math.min(customCols.length - 2, Math.floor(t)), f = t - i;
+            const p0 = parseColor(customCols[i]), p1 = parseColor(customCols[i + 1]);
+            if (!p0 || !p1) { const c = parseColor(customCols[i]); return c ? [c.r, c.g, c.b] : [0, 0, 0]; }
+            return [Math.round(p0.r + (p1.r - p0.r) * f), Math.round(p0.g + (p1.g - p0.g) * f), Math.round(p0.b + (p1.b - p0.b) * f)];
+          };
+          const valueAt = (r, c) => {
             let v;
             if (vals && vals.length) {
               const raw = vals[(r * cols + c) % vals.length];
               v = vhi > vlo ? (raw - vlo) / (vhi - vlo) : 0.5;
             } else v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
-            v = Math.max(0, Math.min(1, v));
-            cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
+            return Math.max(0, Math.min(1, v));
+          };
+          // A dense grid with no gaps is one raster <image> (values stay in the source, the SVG stays
+          // small); sparse grids keep one editable <rect> per cell.
+          const dense = cols * rows > 256 && gap === 0 && cellRx === 0;
+          let cellsSvg = "";
+          if (dense) {
+            const rgb = new Uint8Array(cols * rows * 3);
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+              const [R, G, B] = cellRgb(valueAt(r, c)), k = (r * cols + c) * 3;
+              rgb[k] = R; rgb[k + 1] = G; rgb[k + 2] = B;
+            }
+            cellsSvg = `<image data-prim="heatmap" x="${x}" y="${y}" width="${w}" height="${(h - pad).toFixed(1)}" preserveAspectRatio="none" href="${pngDataUri(cols, rows, rgb)}"/>`;
+          } else {
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+              cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(valueAt(r, c))}" rx="${cellRx}"/>`;
+            }
           }
           // blur=<px> softens the cells so a crisp heatmap can match a JPEG/thumbnail reference.
           s += a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${cellsSvg}</g>` : cellsSvg;
@@ -3453,6 +3515,7 @@ end`,
           }
           if (p.rotation) shapes[shapes.length-1]=shapes.at(-1).replace('<a:xfrm>',`<a:xfrm rot="${Math.round(p.rotation*60000)}">`);
         } else if (p.text) drawText(name,p.text,...p.origin,num(a['font-size'],12)*p.k,a['text-anchor'],fill,+a['font-weight']>=600,p.rotation);
+        else if (p.image) { if (!addPic(name,p.image.x,p.image.y,p.image.w,p.image.h,p.image.href)) throw Error('unsupported image'); }
       }
       if (shapes.length-start>1) groupShapes(start,base);
     }
