@@ -5,110 +5,121 @@ Reference: `benchmark/references/C03.webp` (480×196, gallery thumbnail)
 Canvas: `w=480 h=196 bg=#ffffff font=arial rect_rx=0`
 Exported SVG: `docs/validation/hand_drawn/C03.svg` (from the previous round; not regenerated this round because `pixel_gate` still fails on SSIM)
 
-## Final metrics (round 7)
+## Final metrics (round 8)
 
 | Check | Result | Gate |
 | --- | --- | --- |
-| `verify.mjs --fast --strict` (default renderer) | **PASS** — `meanAbs=9.84`, `ssim=0.8544`, `inkIoU=0.873`, `inkIoU_soft=0.850`, `diffInk=5702` | meanAbs ≤ 14 (met), inkIoU ≥ 0.45 (met) |
-| `verify.mjs --fast --strict --renderer inkscape` | **PASS** — `meanAbs=9.19`, `ssim=0.8676`, `inkIoU=0.879`, `inkIoU_soft=0.855`, `diffInk=5502` | same rasteriser as benchmark |
-| Residual decomposition (default / inkscape) | `missing=3.2% extra=1.5% inkTone=47.0% bgTone=5.5% shade=42.8%` / `missing=2.0% extra=2.2% inkTone=42.7% bgTone=6.5% shade=46.7%` | — |
+| `verify.mjs --fast --strict` (default renderer) | **PASS** — `meanAbs=9.27`, `ssim=0.8721`, `inkIoU=0.889`, `inkIoU_soft=0.859`, `diffInk=5017` | meanAbs ≤ 14 (met), inkIoU ≥ 0.45 (met) |
+| `verify.mjs --fast --strict --renderer inkscape` | **PASS** — `meanAbs=8.69`, `ssim=0.8866`, `inkIoU=0.899`, `inkIoU_soft=0.863`, `diffInk=4562` | same rasteriser as benchmark |
+| Residual decomposition (default / inkscape) | `missing=0.2% extra=1.6% inkTone=44.5% bgTone=4.4% shade=49.2%` / `missing=0.2% extra=1.9% inkTone=39.0% bgTone=5.0% shade=54.0%` | — |
 | Geometry check | **PASS** — `overlap=0 crossings=0 labels=0/0 contrast=8.39` | met |
-| Benchmark SSIM | **0.870277** | ≥ 0.90 (not met, −0.030) |
-| Benchmark `ssim_soft` (diagnostic) | **0.934227** | not gated (above 0.90) |
-| Benchmark MAE | **0.035961** | ≤ 0.05 (met) |
-| Benchmark foreground IoU | **0.963907** | ≥ 0.85 (met) |
-| Structure gate | **True** — text=147, path=44, rect=13640, ellipse=10, polygon=8, polyline=0, line=194, image=1, g=135 (geom=13896) | met |
+| Complexity check | **PASS** — `primitives=562` (line=194 text=147 rect=142 path=45 image=16 ellipse=10 polygon=8), `svg=141KB` | ≤ 1500 / ≤ 800 per type / ≤ 1.5MB |
+| Benchmark SSIM | **0.890103** | ≥ 0.90 (not met, −0.0099) |
+| Benchmark `ssim_soft` (diagnostic) | **0.941685** | not gated (above 0.90) |
+| Benchmark MAE | **0.032414** | ≤ 0.05 (met) |
+| Benchmark foreground IoU | **0.973168** | ≥ 0.85 (met) |
+| Structure gate | **True** — text=147, path=45, rect=142, ellipse=10, polygon=8, polyline=0, line=194, image=16, g=137 (geom=417) | met |
 | `mosaic_cells` / `mosaic_suspect` | **117 / False** | ≤ 400 (met) |
 | `flat_assets` | **0** | diagnostic |
-| `pixel_gate` | **False** (`pixel_gate_failed`, SSIM 0.8703 < 0.90) | — |
+| `pixel_gate` | **False** (`pixel_gate_failed`, SSIM 0.8901 < 0.90) | — |
 
-Compared with the start of this round: verify meanAbs 10.91 → **9.84** (default) / 10.22 → **9.19** (inkscape),
-inkIoU 0.852 → **0.873**, inkIoU_soft 0.828 → **0.850**, diffInk 6715 → **5702**; benchmark SSIM
-0.811662 → **0.870277**, ssim_soft 0.908549 → **0.934227**, MAE 0.040126 → **0.035961**, IoU
-0.961951 → **0.963907**, `mosaic_cells` 117 → 117, `flat_assets` 0 → 0.
+Compared with the start of this round: verify meanAbs 9.30 → **9.27** (default) / 9.19 → **8.69** (inkscape),
+inkIoU 0.879 → **0.899**, inkIoU_soft 0.854 → **0.863**, diffInk 5509 → **4562**; benchmark SSIM
+0.869183 → **0.890103**, ssim_soft 0.933505 → **0.941685**, MAE 0.036321 → **0.032414**, IoU
+0.963860 → **0.973168**, `mosaic_cells` 117 → 117, `flat_assets` 0 → 0.
 
-The SSIM gate (0.90) is still not reached, but the gap halved (0.088 → 0.030). `ssim_soft` is now
-**0.9342**, and the residual is still dominated by inkTone + shade = 89% of the residual (crisp vector
-vs blurry webp), with missing/extra down to 2.0% / 2.2%. No canvas-level blur was added and no
-thresholds were changed.
+The SSIM gate (0.90) is still not reached, but the gap closed from 0.031 to **0.0099** (+0.0209 this
+round). The residual is still dominated by shade (54%) + inkTone (39%) = 93% (crisp vector vs blurry
+webp), with missing/extra down to 0.2% / 1.9%. No canvas-level blur was added and no thresholds were
+changed.
 
 ## What changed this round
 
-### 1. Ellipse (b): centre, radii, rotation and blur re-fitted (largest gain)
+The round-7 report concluded the remaining loss was "crisp vector vs blurry webp". This round showed
+that a large part of it was actually **sub-pixel misalignment of 1px features**: the reference is a
+downscaled thumbnail, so its 1px lines sit at arbitrary sub-pixel positions, and SSIM on 1px lines is
+extremely sensitive to 0.2–0.5px offsets (a global 0.5px shift drops SSIM from 0.869 to 0.79). Measuring
+each feature's sub-pixel position in the reference and moving the candidate's coordinates to match gave
+most of the gain.
 
-The previous round had `cx=103 cy=129`, radii ×1.0, `rot=-30.2`, `blur=0.8`. Measuring the ring dark
-minima as a function of angle showed the candidate rings were ~1px too large on the left/bottom side
-(centre shifted), and that the reference ring edges are sharper than `blur=0.8` once the geometry is
-aligned. Re-fitted to `cx=103.75 cy=129.5`, radii ×0.989 (`82.78/41.64`, `69.72/34.62`, `55.38/27.69`,
-`42.03/20.77`, `27.69/13.85`), `rot=-29.9`, `blur=0.45`.
+### 1. a-grid line sub-pixel alignment (largest gain, +0.0074)
 
-Result: SSIM 0.81166 → **0.84462** (+0.0330), ellipse region SSIM 0.705 → **0.865**.
-Breakdown of the gain: centre shift +0.0144, radius scale +0.0045, blur 0.8→0.45 +0.0040,
-rotation −30.2→−29.9 +0.0011.
+Measured the dark-minimum position of every a-grid line in the reference vs candidate (12 grids × 10
+lines). The reference grids are not on the same 7px lattice as the candidate: grid 2 is +0.25–0.42px
+right, grid 1 is −0.08–0.10px left, grid 3 is −0.03–0.05px left, grid 5 is +0.02–0.07px right, and
+grid 4 (27px wide) has non-uniform line positions (`381.25, 388.11, 394.80, 401.99, 408.66`). Horizontal
+lines are −0.05px (row 1), +0.03px (row 2), +0.12px (row 3).
 
-### 2. a_i / y_i labels: font, subscript metrics, baseline and faux-bold
+Applied per-grid/per-row `use agrid gx=… gy=…` offsets and explicit grid-4 line coordinates.
+Result: SSIM 0.869183 → **0.876610** (+0.00743), MAE 0.03632 → 0.03434, IoU 0.9639 → 0.9732.
+Breakdown: grid 2 +0.3 (+0.00251), grid 1 −0.1 (+0.00064), grid 3 −0.05 (+0.00008), grid 5 +0.05
+(+0.00010), row `gy` offsets (+0.00077), grid 4 explicit lines (+0.00301). a-grid SSIM 0.904 → 0.941.
 
-- All 30 labels now use `font="Constantia"` (previously only a_1/a_2/y_1/y_2 did; the rest fell back
-  to Times).
-- `script_scale=0.5` (default 0.64; the reference subscripts are ~4px tall, not 5–6px) and
-  `script_drop=0.16` (default 0.24).
-- All 30 labels shifted down by 0.75px (`y=15.2/45.2/77.2/107.2/139.2/169.2`).
-- `stroke=#2a3640 sw=0.15` faux-bold.
+### 2. c-panel horizontal dashed lines (+0.0049)
 
-Result: SSIM 0.84462 → **0.86155** (+0.0169), soft 0.9207 → 0.9307, MAE 0.0384 → 0.0371.
-Breakdown: baseline shift +0.0086, script_scale 0.5 +0.0011, script_drop 0.16 +0.0010,
-faux-bold +0.0008, Constantia +0.0002.
+The reference dash is ~7px dash / ~1px gap (period 8), not `5,3`; the line sits at y≈67.4 / 129.4 (not
+67.5 / 129.5) and is a blue-grey `#94a0b2` (blended with the blue panel), not `#8a8a8a`.
+`dash="7,1"`, `y=67.4/129.4`, `stroke=#94a0b2`: SSIM 0.880307 → **0.885237** (+0.00493).
 
-### 3. Ellipse (b) labels and dashed axes
+### 3. c-panel `a_i =` / `y_i =` label x positions (+0.0024)
 
-- `a_1` moved from `(162,92)` to `(185,87)` — the reference label sits at the right end of the a_1
-  axis (x=185–189, y=84–88), not near the centre. +0.0012.
-- `e_2` y 74 → 73 (+0.0002); `y` x 147 → 145 (+0.0001).
-- Dashed axes re-measured: `e1` `dash="3,2.5"` → `"9,1.5"`, `e2` `"3,2.5"` → `"6.5,1.5"`,
-  `a1`/`a2` `"3,2.5"` → `"4,1.5"`. Combined +0.0019.
+Per-column x sweep showed the 4th column (`a_4`, `y_4`) was 0.5–1.0px too far right (its label box SSIM
+was 0.58–0.70 vs 0.75–0.87 for the others), `a_2` was 0.5px too far left, and `y_1` 0.5px too far right.
+Moved `a_4`/`y_4` to x=364.5, `a_2` to 271.5, `y_1` to 225.0: SSIM 0.877555 → **0.879984** (+0.00243).
+c-label SSIM 0.851 → 0.877.
 
-### 4. Panel borders: dash period, phase and blur
+### 4. Band arrowheads (+0.0020)
 
-The reference dash period is ~8.0–8.1px with ~5.3px dashes (not 6px dashes / 8px period). Changed
-all 12 border lines from `dash="6,2" blur=0.4` to per-border `dash="5.3,2.7–2.8"` (period 8.0–8.1)
-and `blur=0.25`; retuned `dashoffset` per border (`ab_left b` 0 → −3, `c_bot` 0 → −1, `c_left` 1 → 0,
-others ±0–1). Corner arcs `blur=0.4` → `0.25`.
+The reference arrowhead base is at x≈463.25 (not 462), spans y=47–62 (not 46.5–61.5), and its tip is at
+y≈55.0 (not 54.5). Moved the 3 band paths' arrowhead base/top/bottom/tip accordingly: SSIM 0.887689 →
+**0.889675** (+0.00199). Arrowhead SSIM 0.59–0.68 → 0.85.
 
-Result: SSIM 0.86155 → **0.87028** (+0.0087), MAE 0.0371 → 0.0360, IoU 0.96195 → 0.96391.
-Breakdown: dash 6,2 → 5.3,2.77 +0.0018, per-border periods +0.0005, offsets +0.0017,
-blur 0.4 → 0.25 +0.0006, plus the a-grid fill and output-block changes below.
+### 5. a-grid line colour (+0.0010)
 
-### 5. a-grid cell fills
+`stroke=#947394` → `#8a6a8a` (the reference line core is darker once the position is aligned):
+SSIM 0.885532 → **0.886536** (+0.00100).
 
-All 24 distinct pink cell fills re-measured from the reference cell centres (3×3 interior mean) and
-updated (e.g. `#f2cbf0` → `#f7d0f3`, `#e29bdf` → `#e89fde`, `#d36cc8` → `#d871cc`,
-`#cc76e3` → `#d375d8`). Result: SSIM 0.86378 → 0.86412 (+0.0003), MAE 0.03696 → 0.03686.
+### 6. Ellipse axes e1/e2 and a1/a2 (+0.0010)
 
-### 6. Output block (a), dots, band labels, titles
+- `e1`: dash `"9,1.5"` → `"2.5,1"`, stroke `#7a8a6a` → `#6a7a5a`; `e2`: dash `"6.5,1.5"` → `"2,1"`,
+  stroke `#6a7a5a` → `#5a6a4a`. The reference axes are short-dash (~2.5px dash / 1px gap), not long-dash.
+  +0.00038.
+- `a1`/`a2`: `sw=0.8` → `1.0`, dash `"4,1.5"` → `"2.5,1"`, stroke `#8a6a4a` → `#806040`, `opacity=0.55`
+  → `0.45`. +0.00057.
 
-- Output block top face `#ffd5b9` → `#f5c2a4`; bottom shadow `h=2.0 opacity=0.5 blur=0.5` →
-  `h=1.2 opacity=0.35 blur=0.4` (the shadow was too dark and extended to y=61; the reference shadow
-  is one row at y=60). +0.0006.
-- `...` dots x 457 → 458.5 (+0.0007).
-- AR/VAR/BAR label sizes 8.5/8.5/9 → 8.0/8.0/8.5 (+0.0002).
-- `(c)` title: `stroke=#3a3a3a sw=0.2`, `blur=0.5` → `0.4` (+0.0007); `(a)`/`(b)` title size
-  6.5 → 6.45 (+0.0002).
+### 7. Ellipse centre, panel fills, titles, seq bars, dots (+0.0021 combined)
 
-### 7. Tried and reverted (kept out of the final candidate)
+- Ellipse centre `cx=103.75 cy=129.5` → `103.65/129.55` (+0.00029); ring `sw=0.8` → `0.9` (+0.00008).
+- Panel fills: b `#f8e2d3` → `#fae4d5`, c `#dbe8f6` → `#ddeaf7` (+0.00032).
+- `(b)` title: `stroke=#2a2a2a sw=0.1`, `blur=0.5` → `0.4` (+0.00034); `(c)` title `blur=0.4` → `0.45`
+  (+0.00005).
+- Sequence bars: added bottom shadow rects (`h=1.0 opacity=0.25 blur=0.4`) and text `stroke` `sw=0.2`
+  (+0.00030).
+- `...` dots: y −0.5, `size=9` → `9.5`, `blur=0.5` → `0.4` (+0.00075).
+- AR/VAR/BAR label sizes 8.0/8.0/8.5 → 7.5/7.5/8.0 (+0.00006).
 
-- **Canvas `blur=0.15–0.4`**: SSIM 0.8102–0.8108 vs 0.81166 baseline (all worse; global blur lowers
-  the crisp a-grid/y-grid contrast more than it helps the soft edges).
-- **Ellipse at the old centre**: blur 0.4–0.7 / 0.9–1.2, sw 1.0–1.4, darker strokes, rx/ry aspect
-  ratio ±0.5–1%: all worse. (At the corrected centre, blur 0.45 is optimal; 0.5–1.0 are worse.)
-- **a-grid lines**: `blur=0.4–0.6`, wider `sw` 1.6–2.0, lighter colours, and a lighter 2.4px halo
-  underlay line: all worse (SSIM 0.777–0.806 vs 0.8117). The reference line core is crisp; spreading
-  it lowers local contrast more than the halo gains.
-- **Output block math `stroke` sw=0.15–0.35**, output-label x/y shifts: neutral or worse.
-- **a_i/y_i `script_scale` 0.7–0.9, `script_drop` 0.0–0.1, dx ±0.5**: worse.
-- **`(c)` title**: size 6.3–6.4, `letter_spacing` −0.05/−0.1, darker colour `#1a1a1a`/`#111111`,
-  `font=Constantia`: all worse. **`(b)` title**: y=135/137, `letter_spacing=0.3`: worse.
-- **Band labels `font=times`**, AR band bottom 57.2, seq-bar top-face geometry, dots y shift,
-  a1/a2 axis opacity 0.65–0.85 / darker colours: all slightly worse.
+### 8. Tried and reverted (kept out of the final candidate)
+
+- **Global a-grid line shift** (dx/dy ±0.2–0.5 applied to all grids): all worse (0.844–0.868); the
+  per-grid offsets are essential.
+- **y-grid heatmap sub-pixel shifts** (±0.2–0.5): worse (0.866–0.867 vs 0.869); shifting the rasterised
+  `<image>` resamples it.
+- **y-grid `heatmap blur=` 0.2–0.5**: worse (0.8870–0.8820 vs 0.8874).
+- **a-grid line `blur=` 0.1–0.3**: +0.00004 only (0.1 and 0.2 identical), not kept.
+- **a-grid cell fill shift** with the lines: −0.00004.
+- **Ellipse fill colour re-measure** (bands 1–4): −0.00007; **ring stroke colour scaling** 0.75–1.1:
+  worse; **ring `sw` 1.0/1.1**: worse; **ellipse scale ±0.5–1%**: worse.
+- **Output block**: label size 6.0 optimal (6.4–7.2 worse), label stroke `sw=0.1` +0.00006 only, label
+  x/y shifts worse, top/right face colour re-measure worse, `blur=0.4` optimal.
+- **Sequence bar text size** 7.8/8.1 worse; **band label font** Times/Cambria/Georgia worse than Constantia.
+- **c-label `script_drop=0.22` globally**: −0.00068; **`script_scale=0.8` + no-space `expr` globally**:
+  −0.00011 (per-label optimum varies; single-label gain did not generalise).
+- **Title fonts** (Constantia/Cambria/Georgia/Palatino/Book Antiqua/Garamond/Liberation/DejaVu): all
+  worse than Times New Roman; **label fonts** (Times/Georgia/Cambria/Palatino/Century/Sitka/Noto/Caladea/
+  Amiri): all worse than Constantia.
+- **Panel border dash/colour/sw/blur sweeps**: the per-border tuned periods (2.7–2.8) beat any uniform
+  dash; `#8c8c8c`, `sw=1.0`, `blur=0.25` optimal.
+- **Ellipse arrows** `sw`/`arrow_size`: current values optimal.
 
 ## Residual hotspots and causes
 
@@ -116,38 +127,43 @@ Final regional SSIM (benchmark render):
 
 | Region | SSIM | Area | Deficit share | Main cause |
 | --- | --- | --- | --- | --- |
-| (c) a-grids row 1 / row 2 / row 3 | 0.898 / 0.895 / 0.879 | 51.4% | 55% | 1px crisp grid lines vs reference 1px core + soft halo; pink cell edges lack the reference's JPEG halo |
-| (b) ellipse | 0.865 | 24.6% | 27% | Ring edges (blur 0.45 vs reference ~1px transition); (b) title at x=13 |
-| (c) title | 0.622 | 2.6% | 7.4% | Reference title is bolder/darker and its glyph spacing differs; candidate text is ~4px longer |
-| (a) output block | 0.782 | 3.9% | 6.5% | Thin math labels vs bold serif; top-face grid lines thinner |
-| (a) sequence bars | 0.812 | 4.2% | 5.9% | Top-face/outline geometry and fill gradient |
-| (c) bands | 0.912 | 5.1% | 3.3% | Band edges and AR/VAR/BAR glyph width |
-| (a) input block | 0.916 | 4.2% | 2.6% | Embedded patch asset (MAD ~6.4, webp decode shift) |
-| rest (borders, dots, labels) | 0.82 | 11.2% | 14.8% | 1px dash-phase residuals on panel borders; `...` dots; y_4 labels |
+| (b) ellipse (rings + fills + axes + labels) | 0.874 | 22.0% | 25.2% | Ring strokes vary in darkness by angle in the ref (JPEG); fills carry JPEG noise (flat-area floor ~0.05–0.08 mean loss); ring edge blur |
+| (c) a-grids | 0.953 | 13.4% | 5.8% | 1px crisp lines vs reference soft 1px core + halo; cell fills lack JPEG halo |
+| (c) y-grids | 0.968 | 14.3% | 4.2% | 30×30 heatmap quantisation + JPEG noise |
+| (c) `a_i`/`y_i` labels | 0.877 | 7.9% | 8.8% | Reference subscript is larger (5px vs 3px) and glyph shapes differ; Constantia is the closest installed face |
+| (c) bands + AR/VAR/BAR | 0.918 | 15.2% | 11.4% | Overlaps y-grid bottom rows; band edges/arrowheads now aligned |
+| (c) left/right margins + dots | 0.86–0.91 | 9.4% | 9.3% | JPEG noise floor in flat panel; dots are 1–2px features |
+| (a) output block | 0.771 | 2.9% | 6.1% | Thin math labels vs bold serif; top/right face edges |
+| (a) sequence bars | 0.802 | 3.4% | 6.2% | Text boldness, bottom edge/shadow |
+| (a) input block | 0.952 | 3.1% | 1.4% | Embedded patch asset (webp decode shift) |
+| panel borders | 0.919 | 10.0% | 7.4% | Reference has JPEG bright ringing halos next to the dark dashes; candidate has no halo |
+| (a)/(b)/(c) titles | 0.651 | 3.7% | 11.7% | Blurry bold serif vs crisp; glyph-level mismatch |
+| (c) dashed dividers | 0.855 | 1.2% | 1.6% | — |
 
-The remaining gap is still inkTone (42.7%) + shade (46.7%) = 89% of the residual: the reference is a
-blurry webp thumbnail and the candidate is a crisp vector drawing. The a-grids (51% of the image) and
-the ellipse (25%) are now well aligned; pushing SSIM further would need either per-line soft halos
-that the engine cannot express without lowering local contrast, or matching the reference's JPEG
-chroma noise. No canvas-level blur was added to game SSIM and no thresholds were changed.
+The remaining gap is still shade (54%) + inkTone (39%) = 93% of the residual. Flat-area JPEG noise alone
+accounts for ~15% of the total loss (mean loss 0.05–0.08 in flat fills), which cannot be reproduced
+without adding noise. The rest is 1px feature softness and glyph-shape mismatch. No canvas-level blur was
+added to game SSIM and no thresholds were changed.
 
 ## Engine gap list
 
 1. **`math` subscripts are single-character unless braced** (carried over). `expr="y_10"` renders `y`
    with subscript `1` followed by a full-size `0`; `expr="y_{10}"` is required.
 2. **`math` `blur=` filter region** (carried over; not retried this round).
-3. **`heatmap` colour ramp is 1D** (carried over; y-grids are already 0.96).
-4. **`heatmap` has no compact encoding for fine grids** (carried over; 13,500 rects, 1.45 MB SVG).
+3. **`heatmap` colour ramp is 1D** (carried over; y-grids are already 0.968).
+4. **`heatmap` has no compact encoding for fine grids** (carried over; now auto-rasterised to `<image>`).
 5. **`heatmap` `blur` filter region is `-10%..120%`** (carried over).
 6. **`rect` has no `linecap` control** (carried over).
 7. **`math` labels render thinner than bold serif reference glyphs** (carried over; `stroke=`/`sw=`
-   now helps slightly on the a_i/y_i labels, +0.0008).
+   helps slightly on the a_i/y_i labels).
 8. **`crop_asset.mjs` / ffmpeg yuv420p→RGB decode differs from PIL's webp decode** (carried over).
-9. **`ellipse blur=` interacts strongly with geometry alignment.** At the old centre `blur=0.8` was
-   optimal; after correcting the centre/radii the optimal σ dropped to 0.45. Worth noting for other
-   replicas: re-fit blur after moving geometry.
-10. **`line blur=` works correctly** (userSpaceOnUse filter box padded by 4σ+14); the a-grid line
-    blur regressions are a fidelity result, not a filter bug.
-11. **`text stroke=`/`sw=` works on rotated titles**; **`math stroke=`/`sw=`** works on labels;
-    **`math script_scale=`/`script_drop=`** work as documented (including values below the default
-    drop). No new engine gaps found this round.
+9. **`ellipse blur=` interacts strongly with geometry alignment** (carried over).
+10. **`line blur=` on a-grid lines gave identical SSIM for 0.1 and 0.2** (+0.00004 only); either the
+    filter is quantised or the effect is below the 1px line's contrast. Worth checking the filter
+    `stdDeviation` quantisation for small σ on `line`.
+11. **`math` subscript size and advance are coupled**: the reference subscript is ~5px tall (script_scale
+    ≈0.8) while the `=` sits 1px left of the candidate's; increasing `script_scale` pushes `=` right and
+    removing the space (`expr="a_1="`) overshoots. A thin-space control or decoupling subscript advance
+    from glyph size would let the labels match.
+12. **Rasterised `heatmap` cannot be sub-pixel shifted** without resampling the `<image>`; the y-grids
+    sit on integer coordinates and any 0.2–0.5px shift lowers SSIM.
