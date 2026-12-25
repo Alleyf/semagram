@@ -458,4 +458,24 @@ assert.ok(/<filter id="fbb_\d+" filterUnits="userSpaceOnUse"[^>]*><feGaussianBlu
 assert.ok(/<marker id="arr_111827_9_px"[^>]*markerUnits="userSpaceOnUse"/.test(weightRes.svg), "arrow_units=px must pin the marker to user units");
 assert.ok(/<marker id="arr_111827" viewBox="0 0 10 10"[^>]*markerWidth="6"/.test(weightRes.svg), "default markers must stay stroke-width scaled");
 
+// 30. math script metrics / blur / opacity, asset opacity, and the extended icon set
+const scriptDsl = `canvas w=240 h=120 bg=#ffffff
+math x=10 y=30 size=16 expr="x_i^2" script_scale=0.72 script_drop=0.3 script_raise=0.5
+math x=10 y=60 size=16 expr="a-b" blur=0.4 opacity=0.8
+asset x=120 y=10 w=40 h=30 opacity=0.5 blur=0.5 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="`;
+const scriptRes = Semagram.compile(scriptDsl, Semagram.themes.original);
+assert.equal(scriptRes.errors.length, 0, `script compile errors: ${scriptRes.errors.join("; ")}`);
+assert.ok(/font-size="11\.52"/.test(scriptRes.svg), "script_scale=0.72 must size the script at 0.72 of 16px");
+assert.ok(/y="4\.8"/.test(scriptRes.svg), "script_drop=0.3 must drop the subscript by 0.3 of the base size");
+assert.ok(/y="-8\.0"/.test(scriptRes.svg), "script_raise=0.5 must raise the superscript by 0.5 of the base size");
+assert.ok(scriptRes.svg.includes(">a−b<"), "a hyphen in math must render as a minus sign");
+assert.ok(/<g transform="translate\([^)]*\)" opacity="0\.8" filter="url\(#fbb_\d+\)">/.test(scriptRes.svg), "math must honour blur= and opacity=");
+assert.ok(/<image [^>]*opacity="0\.5" filter="url\(#fbb_\d+\)"/.test(scriptRes.svg), "asset must honour opacity= and blur=");
+const iconNames = ["cloud","recycle","trophy","question","pencil","thumbs_up","thumbs_down","docs","microscope","angry","heart","star","snowflake","hourglass","eye","target","flag","key","link","bell","calendar","folder","download","upload","chat","mail","lightning","wifi","battery","video","music","image"];
+const iconDsl = `canvas w=400 h=200 bg=#ffffff\n` + iconNames.map((n, i) => `icon kind=${n} x=${(i % 8) * 48 + 10} y=${Math.floor(i / 8) * 48 + 10} size=24`).join("\n");
+const iconRes = Semagram.compile(iconDsl, Semagram.themes.original);
+assert.equal(iconRes.errors.length, 0, `icon compile errors: ${iconRes.errors.join("; ")}`);
+assert.equal((iconRes.svg.match(/<g transform="translate\(/g) || []).length >= iconNames.length, true, "every icon must emit a glyph group");
+assert.ok(!iconRes.svg.includes("undefined"), "no icon may emit undefined geometry");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
