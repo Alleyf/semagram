@@ -469,7 +469,7 @@ assert.ok(/font-size="11\.52"/.test(scriptRes.svg), "script_scale=0.72 must size
 assert.ok(/y="4\.8"/.test(scriptRes.svg), "script_drop=0.3 must drop the subscript by 0.3 of the base size");
 assert.ok(/y="-8\.0"/.test(scriptRes.svg), "script_raise=0.5 must raise the superscript by 0.5 of the base size");
 assert.ok(scriptRes.svg.includes(">a−b<"), "a hyphen in math must render as a minus sign");
-assert.ok(/<g transform="translate\([^)]*\)" opacity="0\.8" filter="url\(#fbb_\d+\)">/.test(scriptRes.svg), "math must honour blur= and opacity=");
+assert.ok(/<g opacity="0\.8" filter="url\(#fbb_\d+\)"><g transform="translate\([^)]*\)">/.test(scriptRes.svg), "math must honour blur= and opacity=, with the page-space filter outside the translate group");
 assert.ok(/<image [^>]*opacity="0\.5" filter="url\(#fbb_\d+\)"/.test(scriptRes.svg), "asset must honour opacity= and blur=");
 const iconNames = ["cloud","recycle","trophy","question","pencil","thumbs_up","thumbs_down","docs","microscope","angry","heart","star","snowflake","hourglass","eye","target","flag","key","link","bell","calendar","folder","download","upload","chat","mail","lightning","wifi","battery","video","music","image"];
 const iconDsl = `canvas w=400 h=200 bg=#ffffff\n` + iconNames.map((n, i) => `icon kind=${n} x=${(i % 8) * 48 + 10} y=${Math.floor(i / 8) * 48 + 10} size=24`).join("\n");

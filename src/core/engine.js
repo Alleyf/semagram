@@ -2938,7 +2938,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);
           const mOp = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           const mBlur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, ox, num(a.y) - sz * 1.1, ox + res.w, num(a.y) + sz * 0.5)})"` : "";
-          s = `<g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})"${mOp}${mBlur}>${res.svg}</g>`;
+          // The blur filter region is in page coordinates (userSpaceOnUse), so it must sit on a
+          // group that carries no transform; on the translated group Inkscape reads the region in
+          // local coordinates and clips the whole formula away.
+          s = `<g${mOp}${mBlur}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g></g>`;
           break;
         }
         default: errors.push(`L${it.line}: unknown primitive ${it.type}`);
