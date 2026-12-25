@@ -7,6 +7,15 @@
 //
 // Usage: node style-audit.mjs fig.sema [compiled.svg] [--json]
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { findRoot } from "./_lib.mjs";
+
+// #475569 is the STYLE_GUIDE weak-text token (dark slate ink), not a gray annotation.
+const GRAY_EXEMPT = new Set(["#475569"]);
+// Internal stroke widths of composite atoms are not author-chosen line weights.
+const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module"]);
 
 const hex2rgb = (h) => {
   const n = parseInt(String(h).replace("#", ""), 16);
@@ -20,6 +29,18 @@ const NEAR_WHITE = (hex) => {
   return lumOf(hex2rgb(m[1])) > 0.955 && chromaOf(hex2rgb(m[1])) < 0.06;
 };
 const HUE_FAMILY = (h) => (h < 20 || h >= 330 ? "red" : h < 45 ? "orange" : h < 70 ? "yellow" : h < 165 ? "green" : h < 200 ? "cyan" : h < 260 ? "blue" : "purple");
+
+function compileTempSvg(file) {
+  const root = findRoot();
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-style-"));
+  const svg = path.join(tmpDir, "out.svg");
+  const r = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), path.resolve(file), "-o", svg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  if (r.status !== 0 || !fs.existsSync(svg)) {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    return { svg: null, error: String(r.stderr || r.stdout || "compile failed").trim().slice(0, 200) };
+  }
+  return { svg, cleanup: () => fs.rmSync(tmpDir, { recursive: true, force: true }) };
+}
 
 export function auditStyle(file, svgPath) {
   const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith("#"));
@@ -60,11 +81,25 @@ export function auditStyle(file, svgPath) {
     warnings.push(`history=${skewCards} skew cards: 历史/序列输入建议画成 3–4 张倾斜堆叠快照（poly 四角 + 白 halo/阴影），放在相关段左侧`);
   }
 
-  // 4) legend hygiene: coloured node dots without any legend words
-  const dots = lines.filter((l) => /^(dot|circle)\b/.test(l.trim())).length;
-  const hasLegend = lines.some((l) => /^text\b/.test(l.trim()) && /subject|candidate|query|known|emerging|legend/i.test(l));
+  // 4) legend hygiene: coloured node dots without any legend words or a nearby label
+  const dotLines = lines.filter((l) => /^(dot|circle)\b/.test(l.trim()));
+  const dots = dotLines.length;
+  const textLines = lines.filter((l) => /^text\b/.test(l.trim()));
+  const legendWords = /subject|candidate|query|known|emerging|legend|dataset|method|baseline|ours|model/i;
+  const hasLegendWord = textLines.some((l) => legendWords.test(l));
+  const nearLegend = dotLines.some((dl) => {
+    const cx = Number((/\bcx=(-?[\d.]+)/.exec(dl) || /\bx=(-?[\d.]+)/.exec(dl) || [])[1]);
+    const cy = Number((/\bcy=(-?[\d.]+)/.exec(dl) || /\by=(-?[\d.]+)/.exec(dl) || [])[1]);
+    if (!Number.isFinite(cx) || !Number.isFinite(cy)) return false;
+    return textLines.some((tl) => {
+      const tx = Number((/\bx=(-?[\d.]+)/.exec(tl) || [])[1]);
+      const ty = Number((/\by=(-?[\d.]+)/.exec(tl) || [])[1]);
+      return Number.isFinite(tx) && Number.isFinite(ty) && Math.hypot(tx - cx, ty - cy) <= 24;
+    });
+  });
+  const hasLegend = hasLegendWord || nearLegend;
   m.dots = dots;
-  if (dots >= 6 && !hasLegend) warnings.push(`dots=${dots} 但未见 legend 文案：给节点颜色配一行图例（subject / candidate / query）`);
+  if (dots >= 6 && !hasLegend) warnings.push(`dots=${dots} 但未见 legend 文案：给节点颜色配一行图例（subject / candidate / query / dataset / method / baseline / ours / model，或圆点 24px 内放标签）`);
 
   // 5) prose captions: top-venue figures label with noun phrases, not sentences
   let prose = [];
@@ -87,97 +122,128 @@ export function auditStyle(file, svgPath) {
   if (dashed > 6) warnings.push(`dashed=${dashed}: 虚线容器过多；只让真正的分组（段/分支）用虚线，其余用实线或留白分组`);
 
   // ---------- SVG-level checks (colour / ink / typography) ----------
-  if (svgPath && fs.existsSync(svgPath)) {
-    const svg = fs.readFileSync(svgPath, "utf8");
-    const W = Number((/width="([\d.]+)"/.exec(svg) || [])[1] || cw);
-    const texts = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((x) => ({ a: x[1], t: x[2] }));
-    // A formula emits one <text> per glyph, script, fraction and limit; only its main size
-    // belongs to the figure's type scale. Skip text inside data-prim="math" groups and count
-    // the group's data-size once.
-    const sizes = [];
-    let mathDepth = 0;
-    for (const m of svg.matchAll(/<(\/?)(g|text)\b([^>]*)>/g)) {
-      const closing = m[1] === "/", tag = m[2], attrs = m[3];
-      if (tag === "g") {
-        if (closing) { if (mathDepth > 0) mathDepth--; }
-        else if (/data-prim="math"/.test(attrs)) {
-          const sz = Number((/data-size="([\d.]+)"/.exec(attrs) || [])[1]);
-          if (Number.isFinite(sz)) sizes.push(sz);
-          mathDepth++;
-        } else if (mathDepth > 0) mathDepth++;
-      } else if (!closing && mathDepth === 0) {
-        sizes.push(Number((/font-size="([\d.]+)"/.exec(attrs) || [])[1] || 12));
-      }
+  // Standalone runs on a .sema compile a temporary SVG so the SVG-level checks still run.
+  let svgFile = svgPath && fs.existsSync(svgPath) ? svgPath : null;
+  let cleanupSvg = null;
+  let svgError = null;
+  if (!svgFile && /\.(sema|semagram)$/i.test(file)) {
+    try {
+      const compiled = compileTempSvg(file);
+      svgFile = compiled.svg;
+      cleanupSvg = compiled.cleanup || null;
+      svgError = compiled.error || null;
+    } catch (e) {
+      svgError = e.message;
     }
-    sizes.sort((a, b) => a - b);
-    const med = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 12;
-    m.medianTextPctW = Number((100 * med / W).toFixed(2));
-    const gray = texts.filter((x) => {
-      const f = (/fill="(#[0-9a-fA-F]{6})"/.exec(x.a) || [])[1];
-      if (!f) return false;
-      const c = hex2rgb(f);
-      return lumOf(c) > 0.32 && chromaOf(c) < 0.16;
-    });
-    m.grayTextPct = Math.round(100 * gray.length / Math.max(1, texts.length));
-    if (m.medianTextPctW < 1.15) warnings.push(`type=1: 中位字号仅 ${m.medianTextPctW}% 画布宽（顶会原图约 1.8–2.4%）；减少同屏元素或放大字号，别用 12px 塞满`);
-    if (m.grayTextPct > 18) warnings.push(`grayText=${m.grayTextPct}%: 正文偏灰；正文用墨色 #111827/#1f2937，灰色只给次要注释`);
-
-    // Icon glyphs are drawn inside translate+scale groups with their own 24x24 stroke widths;
-    // they are one atom, so their internals must not inflate the figure's stroke-width count.
-    const svgBody = svg.replace(/<g transform="translate\([^)]*\) scale\([^)]*\)">[\s\S]*?<\/g>/g, "");
-    const els = [...svgBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
-    let ink = 0, tot = 0;
-    const fills = new Set();
-    const famCount = {};
-    for (const a of els) {
-      const sf = (/stroke="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
-      if (sf && sf.toLowerCase() !== "#ffffff") {
-        tot++;
-        const c = hex2rgb(sf);
-        if (lumOf(c) < 0.38 && chromaOf(c) < 0.18) ink++;
+  }
+  m.svgChecks = Boolean(svgFile);
+  if (!svgFile) {
+    if (svgError) warnings.push(`svgChecks=skipped: ${svgError}`);
+  } else {
+    try {
+      const svg = fs.readFileSync(svgFile, "utf8");
+      const W = Number((/width="([\d.]+)"/.exec(svg) || [])[1] || cw);
+      const texts = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((x) => ({ a: x[1], t: x[2] }));
+      // A formula emits one <text> per glyph, script, fraction and limit; only its main size
+      // belongs to the figure's type scale. Skip text inside data-prim="math" groups and count
+      // the group's data-size once.
+      const sizes = [];
+      let mathDepth = 0;
+      for (const m of svg.matchAll(/<(\/?)(g|text)\b([^>]*)>/g)) {
+        const closing = m[1] === "/", tag = m[2], attrs = m[3];
+        if (tag === "g") {
+          if (closing) { if (mathDepth > 0) mathDepth--; }
+          else if (/data-prim="math"/.test(attrs)) {
+            const sz = Number((/data-size="([\d.]+)"/.exec(attrs) || [])[1]);
+            if (Number.isFinite(sz)) sizes.push(sz);
+            mathDepth++;
+          } else if (mathDepth > 0) mathDepth++;
+        } else if (!closing && mathDepth === 0) {
+          sizes.push(Number((/font-size="([\d.]+)"/.exec(attrs) || [])[1] || 12));
+        }
       }
-      const fl = (/fill="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
-      if (fl && fl.toLowerCase() !== "#ffffff") {
-        const c = hex2rgb(fl);
-        if (lumOf(c) < 0.955) {
-          fills.add(fl.toLowerCase());
-          const [r, g, b] = c.map((v) => v / 255);
-          const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-          if (d >= 0.08) {
-            let h = mx === r ? (((g - b) / d) % 6) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
-            h = (h * 60 + 360) % 360;
-            const fam = HUE_FAMILY(h);
-            famCount[fam] = (famCount[fam] || 0) + 1;
+      sizes.sort((a, b) => a - b);
+      const med = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 12;
+      m.medianTextPctW = Number((100 * med / W).toFixed(2));
+      // Single-column figures (760–900px) need 1.15%W; double-column figures (1100–1400px) 1.0%W.
+      const medianThreshold = W <= 900 ? 1.15 : W >= 1100 ? 1.0 : 1.15 - 0.15 * (W - 900) / 200;
+      m.medianTextThreshold = Number(medianThreshold.toFixed(2));
+      const gray = texts.filter((x) => {
+        const f = (/fill="(#[0-9a-fA-F]{6})"/.exec(x.a) || [])[1];
+        if (!f || GRAY_EXEMPT.has(f.toLowerCase())) return false;
+        const c = hex2rgb(f);
+        return lumOf(c) > 0.32 && chromaOf(c) < 0.16;
+      });
+      m.grayTextPct = Math.round(100 * gray.length / Math.max(1, texts.length));
+      if (m.medianTextPctW < medianThreshold) warnings.push(`type=1: 中位字号仅 ${m.medianTextPctW}% 画布宽（阈值 ${m.medianTextThreshold}%，单栏 1.15% / 双栏 1.0%；顶会原图约 1.8–2.4%）；减少同屏元素或放大字号，别用 12px 塞满`);
+      if (m.grayTextPct > 18) warnings.push(`grayText=${m.grayTextPct}%: 正文偏灰；正文用墨色 #111827/#1f2937，灰色只给次要注释`);
+
+      // Icon glyphs are drawn inside translate+scale groups with their own 24x24 stroke widths;
+      // they are one atom, so their internals must not inflate the figure's stroke-width count.
+      const svgBody = svg.replace(/<g transform="translate\([^)]*\) scale\([^)]*\)">[\s\S]*?<\/g>/g, "");
+      const els = [...svgBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
+      const swBody = svgBody.replace(/<g data-prim="module">[\s\S]*?<\/g>/g, "");
+      const swEls = [...swBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
+      let ink = 0, tot = 0;
+      const fills = new Set();
+      const famCount = {};
+      for (const a of els) {
+        const sf = (/stroke="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
+        if (sf && sf.toLowerCase() !== "#ffffff") {
+          tot++;
+          const c = hex2rgb(sf);
+          if (lumOf(c) < 0.38 && chromaOf(c) < 0.18) ink++;
+        }
+        const fl = (/fill="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
+        if (fl && fl.toLowerCase() !== "#ffffff") {
+          const c = hex2rgb(fl);
+          if (lumOf(c) < 0.955) {
+            fills.add(fl.toLowerCase());
+            const [r, g, b] = c.map((v) => v / 255);
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+            if (d >= 0.08) {
+              let h = mx === r ? (((g - b) / d) % 6) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+              h = (h * 60 + 360) % 360;
+              const fam = HUE_FAMILY(h);
+              famCount[fam] = (famCount[fam] || 0) + 1;
+            }
           }
         }
       }
-    }
-    const inkPct = Math.round(100 * ink / Math.max(1, tot));
-    m.inkStrokePct = inkPct;
-    m.fills = fills.size;
-    m.hueFamilies = Object.values(famCount).filter((v) => v >= 3).length;
-    if (inkPct < 40) warnings.push(`inkOutline=${inkPct}%: 结构件描边以彩色为主（顶会图多为墨色描边 + 彩色填充）；把圆角模块/容器描边改为 #1e293b sw≥1.4`);
-    if (m.fills > 60) warnings.push(`fills=${m.fills}: 填充色过多（>60 种）；矩阵/条可共用同一渐变阶，其余合并到 ≤4 色系`);
-    if (m.hueFamilies > 4) warnings.push(`hues=${m.hueFamilies}: 色系超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
+      const inkPct = Math.round(100 * ink / Math.max(1, tot));
+      m.inkStrokePct = inkPct;
+      m.fills = fills.size;
+      m.hueFamilies = Object.values(famCount).filter((v) => v >= 3).length;
+      if (inkPct < 40) warnings.push(`inkOutline=${inkPct}%: 结构件描边以彩色为主（顶会图多为墨色描边 + 彩色填充）；把圆角模块/容器描边改为 #1e293b sw≥1.4`);
+      if (m.fills > 60) warnings.push(`fills=${m.fills}: 填充色过多（>60 种）；矩阵/条可共用同一渐变阶，其余合并到 ≤4 色系`);
+      if (m.hueFamilies > 4) warnings.push(`hues=${m.hueFamilies}: 色系超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
 
-    // 8) typographic / stroke / radius scale: a hand-made figure keeps one small scale
-    const distinctSizes = [...new Set(sizes.map((v) => Math.round(v * 10) / 10))];
-    m.typeSizes = distinctSizes.length;
-    if (distinctSizes.length > 7) warnings.push(`typeSizes=${distinctSizes.length}: 字号种类过多（>7）；顶会图通常 3–5 级（标题/正文/注释/微标签）`);
-    const textColors = new Set(texts.map((x) => (/fill="(#[0-9a-fA-F]{6})"/.exec(x.a) || [])[1]).filter(Boolean));
-    m.textColors = textColors.size;
-    if (textColors.size > 5) warnings.push(`textColors=${textColors.size}: 文字颜色超过 5 种；正文墨色 + 1–2 个强调色足够`);
-    const sws = new Set(), rxs = new Set();
-    for (const a of els) {
-      const sw = (/stroke-width="([\d.]+)"/.exec(a) || [])[1];
-      if (sw && Number(sw) > 0) sws.add(Number(sw));
-      const rx = (/rx="([\d.]+)"/.exec(a) || [])[1];
-      if (rx && Number(rx) > 0) rxs.add(Number(rx));
+      // 8) typographic / stroke / radius scale: a hand-made figure keeps one small scale
+      const distinctSizes = [...new Set(sizes.map((v) => Math.round(v * 10) / 10))];
+      m.typeSizes = distinctSizes.length;
+      if (distinctSizes.length > 7) warnings.push(`typeSizes=${distinctSizes.length}: 字号种类过多（>7）；顶会图通常 3–5 级（标题/正文/注释/微标签）`);
+      const textColors = new Set(texts.map((x) => (/fill="(#[0-9a-fA-F]{6})"/.exec(x.a) || [])[1]).filter(Boolean));
+      m.textColors = textColors.size;
+      if (textColors.size > 5) warnings.push(`textColors=${textColors.size}: 文字颜色超过 5 种；正文墨色 + 1–2 个强调色足够`);
+      const sws = new Set(), rxs = new Set();
+      for (const a of swEls) {
+        const prim = (/data-prim="([^"]+)"/.exec(a) || [])[1];
+        if (!(prim && INTERNAL_PRIMS.has(prim)) && !/stroke="none"/.test(a)) {
+          const sw = (/stroke-width="([\d.]+)"/.exec(a) || [])[1];
+          if (sw && Number(sw) > 0) sws.add(Number(sw));
+        }
+      }
+      for (const a of els) {
+        const rx = (/rx="([\d.]+)"/.exec(a) || [])[1];
+        if (rx && Number(rx) > 0) rxs.add(Number(rx));
+      }
+      m.strokeWidths = sws.size;
+      if (sws.size > 6) warnings.push(`strokeWidths=${sws.size}: 线宽种类过多（>6）；用 1–2 个主值（如 1.2 细线 / 1.8 结构线）`);
+      m.radii = rxs.size;
+      if (rxs.size > 5) warnings.push(`radii=${rxs.size}: 圆角半径种类过多（>5）；统一到 2–3 个值`);
+    } finally {
+      if (cleanupSvg) cleanupSvg();
     }
-    m.strokeWidths = sws.size;
-    if (sws.size > 6) warnings.push(`strokeWidths=${sws.size}: 线宽种类过多（>6）；用 1–2 个主值（如 1.2 细线 / 1.8 结构线）`);
-    m.radii = rxs.size;
-    if (rxs.size > 5) warnings.push(`radii=${rxs.size}: 圆角半径种类过多（>5）；统一到 2–3 个值`);
   }
 
   // 9) near-miss alignment: edges 0.5–3px apart read as sloppy rather than intentional.
@@ -207,7 +273,7 @@ export function auditStyle(file, svgPath) {
   m.nearAlign = nearMiss(xs) + nearMiss(ys);
   if (m.nearAlign > 12) warnings.push(`nearAlign=${m.nearAlign}: 有 ${m.nearAlign} 处边线相差 0.5–3px（看起来像没对齐）；把同组元素吸附到同一 x/y 或同一间距`);
 
-  const detail = warnings.length ? warnings.join(" | ") : "ok (bands, panels, history, legend, ink, type, palette)";
+  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette)" : "ok (DSL checks only; SVG-level checks skipped)";
   return { warnings, detail, ...m };
 }
 

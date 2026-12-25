@@ -121,8 +121,11 @@ function sceneAtoms(scene) {
     const style = a.style || {};
     const kind = a.type === "text" || a.type === "math" ? "text" : a.type === "image" ? "image" : a.type === "path" || a.type === "polyline" || a.type === "line" ? "stroke" : "shape";
     const poly = a.type === "polygon" && a.geometry?.points ? worldPoints(a.matrix, a.geometry.points.map(p => [Number(p[0]), Number(p[1])])) : null;
+    const anchor = a.type === "text" || a.type === "math"
+      ? worldPoints(a.matrix, [[0, 0]])[0]
+      : a.type === "ellipse" ? worldPoints(a.matrix, [[Number(a.w) / 2 || 0, Number(a.h) / 2 || 0]])[0] : null;
     return {
-      id: a.id, type: a.type, kind, box: worldBox(a.matrix, localBox(a)), poly,
+      id: a.id, type: a.type, kind, box: worldBox(a.matrix, localBox(a)), anchor, poly,
       fill: style.fill && style.fill !== "none" ? style.fill : null, stroke: style.stroke && style.stroke !== "none" ? style.stroke : null,
       strokeWidth: Number(style.strokeWidth) || 1, alpha: a.alpha ?? 1,
       text: a.text ?? null, fontSize: Number(style.fontSize) || (a.type === "math" ? Number(a.fontSize) || 16 : 12),
@@ -169,7 +172,7 @@ export function dslAtoms(engine, source, theme) {
   for (const it of ordered) {
     const a = it.attrs || {};
     const type = it.type;
-    let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null;
+    let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null, anchor = null;
     if (type === "text") {
       kind = "text";
       const size = num(a, "size", 12), lines = strip(a.text).split("\n");
@@ -178,6 +181,7 @@ export function dslAtoms(engine, source, theme) {
       const x = num(a, "x", 0), y = num(a, "y", 0);
       const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
       box = [left, y - size, left + w, y + (lines.length - 1) * size * 1.25 + size * 0.25];
+      anchor = [x, y];
       fill = resolve(a.color, THEME.ink); text = strip(a.text); fontSize = size; fontWeight = a.weight || "normal"; fontFamily = family; align = a.align || "start";
       runs = runsOf(a.text, fill);
     } else if (type === "math") {
@@ -186,14 +190,15 @@ export function dslAtoms(engine, source, theme) {
       const w = mathRenderedWidth(expr, size), x = num(a, "x", 0), y = num(a, "y", 0);
       const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
       box = [left, y - size, left + w, y + size * 0.25];
+      anchor = [x, y];
       fill = resolve(a.color, THEME.ink); text = expr; fontSize = size; fontFamily = "Times New Roman"; align = a.align || "start";
       runs = [{ text: expr, fill }];
     } else if (type === "circle" || type === "dot") {
       const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0);
-      box = [cx - r, cy - r, cx + r, cy + r]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+      box = [cx - r, cy - r, cx + r, cy + r]; anchor = [cx, cy]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
     } else if (type === "ellipse") {
       const cx = num(a, "cx", 0), cy = num(a, "cy", 0), rx = num(a, "rx", 0), ry = num(a, "ry", 0);
-      box = [cx - rx, cy - ry, cx + rx, cy + ry]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+      box = [cx - rx, cy - ry, cx + rx, cy + ry]; anchor = [cx, cy]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
     } else if (type === "path") {
       kind = "stroke"; box = pathExtent(a.d); stroke = resolve(a.stroke, null);
     } else if (type === "brace") {
@@ -213,18 +218,39 @@ export function dslAtoms(engine, source, theme) {
       const x = num(a, "x", 0), y = num(a, "y", 0), n = num(a, "n", 1), r = num(a, "r", 5), gap = num(a, "gap", 14);
       box = [x - r, y - r, x + r, y + (n - 1) * gap + r]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
     } else if (type === "star") {
-      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0); box = [cx - r, cy - r, cx + r, cy + r]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0); box = [cx - r, cy - r, cx + r, cy + r]; anchor = [cx, cy]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
     } else if (type === "op") {
-      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), rx = num(a, "rx", 0), ry = num(a, "ry", 0); box = [cx - rx, cy - ry, cx + rx, cy + ry]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), rx = num(a, "rx", 0), ry = num(a, "ry", 0); box = [cx - rx, cy - ry, cx + rx, cy + ry]; anchor = [cx, cy]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
     } else if (type === "wave") {
       const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
     } else if (type === "curve") {
       const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h]; fill = resolve(a.fill, null); stroke = resolve(a.c ?? a.stroke, null);
     } else if (type === "hop_graph") {
       const cx = num(a, "cx", 0), cy = num(a, "cy", 0), rings = num(a, "rings", 1), step = num(a, "r_step", 30), r = num(a, "node_r", 6);
-      const reach = rings * step + r; box = [cx - reach, cy - reach, cx + reach, cy + reach];
+      const reach = rings * step + r; box = [cx - reach, cy - reach, cx + reach, cy + reach]; anchor = [cx, cy];
     } else if (type === "radar") {
-      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0); box = [cx - r, cy - r, cx + r, cy + r];
+      const cx = num(a, "cx", 0), cy = num(a, "cy", 0), r = num(a, "r", 0); box = [cx - r, cy - r, cx + r, cy + r]; anchor = [cx, cy];
+    } else if (type === "tokens") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 34), h = num(a, "h", 20), gap = num(a, "gap", 4);
+      const items = String(a.items || a.labels || "x_1,x_2,x_3").split(",").map(v => v.trim()).filter(Boolean);
+      const cols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : [resolve(a.fill, "#e0f2fe")];
+      const st = a.stroke === "none" ? null : resolve(a.stroke, THEME.ink);
+      const sw = num(a, "sw", 1.2), size = num(a, "size", 10.5), color = resolve(a.color, THEME.ink), alpha = num(a, "opacity", 1);
+      const fontRaw = String(a.font || (doc.canvas && doc.canvas.font) || res.canvas?.font || "").trim();
+      const family = /^(sans|arial)$/i.test(fontRaw) ? "Arial" : /^(times|serif|math)$/i.test(fontRaw) || !fontRaw ? "Times New Roman" : fontRaw;
+      items.forEach((t, i) => {
+        const bx = x + i * (w + gap), cx = bx + w / 2, cy = y + h / 2;
+        atoms.push({
+          id: it.id ? `${it.id}:${i}` : null, type: "rect", kind: "shape", box: [bx, y, bx + w, y + h], poly: null,
+          fill: cols[i % cols.length], stroke: st, strokeWidth: sw, alpha, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+        });
+        const tw = estimateTextWidth(t, `${size}px ${family}`);
+        atoms.push({
+          id: it.id ? `${it.id}:${i}:text` : null, type: "text", kind: "text", box: [cx - tw / 2, cy - size * 0.7, cx + tw / 2, cy + size * 0.3], anchor: [cx, cy], poly: null,
+          fill: color, stroke: null, strokeWidth: 1, alpha, text: t, fontSize: size, fontWeight: "normal", fontFamily: family, align: "middle", runs: [{ text: t, fill: color }],
+        });
+      });
+      continue;
     } else if (a.x !== undefined && a.y !== undefined && a.w !== undefined && a.h !== undefined) {
       const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h];
       fill = resolve(a.fill, type === "rsi_atom" ? a.color : null); stroke = resolve(a.stroke, null);
@@ -232,7 +258,7 @@ export function dslAtoms(engine, source, theme) {
     if (!box || !box.every(Number.isFinite)) continue;
     const poly = type === "poly" ? String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite)) : null;
     atoms.push({
-      id: it.id || null, type, kind, box, poly: poly && poly.length >= 3 ? poly : null, fill, stroke, strokeWidth: num(a, "sw", 1), alpha: num(a, "opacity", 1),
+      id: it.id || null, type, kind, box, anchor: anchor && anchor.every(Number.isFinite) ? anchor : null, poly: poly && poly.length >= 3 ? poly : null, fill, stroke, strokeWidth: num(a, "sw", 1), alpha: num(a, "opacity", 1),
       text, fontSize, fontWeight, fontFamily, align, runs,
     });
   }

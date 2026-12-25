@@ -1,0 +1,145 @@
+# Agent Planning with World Knowledge Model (Qiao et al., NeurIPS 2024) — main figure
+# Generated from the paper text only (Abstract / Introduction / Method), no reference image.
+# (a) Traditional agent planning: LLM policy, blind trial-and-error + hallucinatory actions
+# (b) Agent planning with WKM: global task knowledge + local state knowledge + kNN retrieval
+canvas w=1160 h=640 bg=#ffffff font=arial rect_rx=0 snap=4
+
+# ---------- figure title ----------
+text x=24 y=36 size=20 weight=700 color=#111827 text="Traditional Agent Planning vs. Planning with World Knowledge Model"
+
+# ================= (a) Traditional agent planning =================
+rect x=20 y=52 w=496 h=568 rx=8 fill=#ffffff stroke=#1e293b sw=1.2
+circle cx=52 cy=84 r=14 fill=#be123c stroke=none sw=1.2
+text x=52 y=88 size=13.5 weight=700 align=middle color=#ffffff text="(a)"
+text x=76 y=92 size=16 weight=700 color=#111827 text="Traditional agent planning"
+text x=76 y=112 size=12 color=#334155 text="No world knowledge"
+
+# task instruction
+text x=36 y=132 size=12 color=#334155 text="Task instruction"
+rect x=36 y=140 w=320 h=36 rx=6 fill=#eff6ff stroke=#1d4ed8 sw=1.2
+text x=48 y=164 size=13.5 weight=700 color=#111827 text="Put a clean egg in the microwave"
+math x=372 y=164 size=13.5 color=#111827 expr="u"
+line x1=196 y1=176 x2=196 y2=196 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+
+# LLM agent policy
+rect x=36 y=200 w=320 h=76 rx=6 fill=#f8fafc stroke=#1e293b sw=1.2
+icon kind=robot x=48 y=212 size=24 color=#1e293b accent=#be123c
+text x=80 y=224 size=13.5 weight=700 color=#111827 text="LLM agent"
+math x=164 y=224 size=13.5 color=#111827 expr="\pi_{\theta}"
+text x=80 y=244 size=12 color=#334155 text="next-token prediction"
+math x=80 y=264 size=13.5 color=#111827 expr="a_{t+1} \sim \pi_{\theta}(\cdot \mid h_t)"
+
+# history tokens
+text x=36 y=296 size=12 color=#334155 text="Trajectory"
+math x=100 y=296 size=12 color=#334155 expr="h_t"
+tokens x=36 y=304 w=52 h=28 gap=8 rx=4 items="u,a0,o0,a1,o1,…" colors="#dbeafe,#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0" size=13.5 color=#111827 stroke=#1e293b sw=1.0
+
+# trial-and-error trajectory
+text x=36 y=352 size=12 color=#334155 text="Trial-and-error"
+rect x=36 y=360 w=208 h=28 rx=6 fill=#fff1f2 stroke=#be123c sw=1.0
+icon kind=cross x=44 y=368 size=14 color=#be123c
+text x=64 y=380 size=13.5 color=#111827 text="go to countertop"
+rect x=36 y=396 w=208 h=28 rx=6 fill=#fff1f2 stroke=#be123c sw=1.0
+icon kind=cross x=44 y=404 size=14 color=#be123c
+text x=64 y=416 size=13.5 color=#111827 text="go to fridge"
+rect x=36 y=432 w=208 h=28 rx=6 fill=#fff1f2 stroke=#be123c sw=1.0
+icon kind=cross x=44 y=440 size=14 color=#be123c
+text x=64 y=452 size=13.5 color=#111827 text="heat egg (unclean)"
+rect x=36 y=468 w=208 h=28 rx=6 fill=#f0fdfa stroke=#0f766e sw=1.0
+icon kind=tick x=44 y=476 size=14 color=#0f766e
+text x=64 y=488 size=13.5 color=#111827 text="clean egg in sinkbasin"
+path d="M 256 496 C 276 460 276 396 256 360" fill=none stroke=#be123c sw=1.2 dash="4,3" arrow=end arrow_size=6 arrow_units=px
+
+# agent action probabilities (hallucinated action dominates)
+text x=292 y=352 size=12 color=#334155 text="Agent probabilities"
+bars x=292 y=360 w=208 h=132 values="0.62,0.24,0.14" labels="heat,clean,take" colors="#be123c,#cbd5e1,#cbd5e1" label_size=13.5 label_color=#334155
+math x=292 y=512 size=13.5 color=#111827 expr="P_{\mathrm{agent}}(\mathcal{A}_u)"
+text x=292 y=532 size=12 color=#be123c text="hallucinated action"
+
+# success rate curve (blind trial-and-error)
+text x=36 y=520 size=12 color=#334155 text="Success rate (%)"
+curve x=36 y=528 w=464 h=72 values="6,8,9,10,11,12" labels="0,10,20,30,40,50" color=#be123c label_size=13.5 label_color=#334155
+text x=76 y=540 size=12 color=#be123c text="blind trial-and-error"
+
+# ================= (b) Agent planning with WKM =================
+rect x=544 y=52 w=600 h=568 rx=8 fill=#ffffff stroke=#1e293b sw=1.2
+circle cx=576 cy=84 r=14 fill=#0f766e stroke=none sw=1.2
+text x=576 y=88 size=13.5 weight=700 align=middle color=#ffffff text="(b)"
+text x=600 y=92 size=16 weight=700 color=#111827 text="Agent planning with WKM"
+text x=600 y=112 size=12 color=#334155 text="Global + local knowledge"
+
+# ---- global task knowledge ----
+rect x=560 y=136 w=160 h=44 rx=6 fill=#eff6ff stroke=#1d4ed8 sw=1.2
+text x=572 y=156 size=13.5 color=#111827 text="Put a clean egg"
+text x=572 y=172 size=13.5 color=#111827 text="in the microwave"
+text x=560 y=200 size=12 color=#334155 text="Task instruction"
+line x1=720 y1=158 x2=744 y2=158 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+rect x=744 y=136 w=128 h=44 rx=6 fill=#f0fdfa stroke=#0f766e sw=1.2
+icon kind=brain x=752 y=148 size=22 color=#0f766e
+text x=780 y=156 size=13.5 weight=700 color=#111827 text="WKM"
+math x=780 y=172 size=12 color=#111827 expr="\pi_{\phi}"
+text x=744 y=200 size=12 color=#0f766e text="global prior"
+line x1=872 y1=158 x2=896 y2=158 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+rect x=896 y=124 w=232 h=124 rx=6 fill=#ffffff stroke=#b45309 sw=1.2
+rect x=896 y=124 w=8 h=124 rx=0 fill=#b45309 stroke=none sw=1.2
+text x=908 y=144 size=13.5 weight=700 color=#111827 text="Task knowledge"
+math x=1016 y=144 size=13.5 color=#111827 expr="κ"
+icon kind=pin x=908 y=156 size=14 color=#b45309
+text x=928 y=168 size=13.5 color=#111827 text="egg likely in fridge"
+circle cx=916 cy=188 r=8 fill=#b45309 stroke=none sw=1.2
+text x=916 y=192 size=13.5 weight=700 align=middle color=#ffffff text="1"
+text x=932 y=192 size=13.5 color=#111827 text="locate & take egg"
+circle cx=916 cy=212 r=8 fill=#b45309 stroke=none sw=1.2
+text x=916 y=216 size=13.5 weight=700 align=middle color=#ffffff text="2"
+text x=932 y=216 size=13.5 color=#111827 text="clean in sinkbasin"
+circle cx=916 cy=236 r=8 fill=#b45309 stroke=none sw=1.2
+text x=916 y=240 size=13.5 weight=700 align=middle color=#ffffff text="3"
+text x=932 y=240 size=13.5 color=#111827 text="heat in microwave"
+
+# task knowledge is concatenated into the history
+path d="M 1012 248 L 1012 260 L 624 260 L 624 272" fill=none stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+
+# ---- local state knowledge ----
+text x=560 y=264 size=12 color=#334155 text="Trajectory"
+tokens x=560 y=272 w=40 h=28 gap=4 rx=4 items="u,κ,a0,o0,a1,o1" colors="#dbeafe,#fef3c7,#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0" size=13.5 color=#111827 stroke=#1e293b sw=1.0
+
+rect x=560 y=320 w=124 h=56 rx=6 fill=#f0fdfa stroke=#0f766e sw=1.2
+icon kind=brain x=568 y=332 size=22 color=#0f766e
+text x=596 y=344 size=13.5 weight=700 color=#111827 text="WKM"
+math x=596 y=364 size=12 color=#111827 expr="\pi_{\phi}"
+rect x=696 y=320 w=124 h=56 rx=6 fill=#f8fafc stroke=#1e293b sw=1.2
+icon kind=robot x=704 y=332 size=22 color=#1e293b accent=#be123c
+text x=732 y=344 size=13.5 weight=700 color=#111827 text="Agent"
+math x=732 y=364 size=12 color=#111827 expr="\pi_{\theta}"
+line x1=622 y1=300 x2=622 y2=320 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+line x1=758 y1=300 x2=758 y2=320 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+path d="M 820 348 L 832 348 L 832 308 L 840 308" fill=none stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+line x1=622 y1=376 x2=622 y2=396 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+text x=696 y=392 size=12 color=#0f766e text="local state"
+
+rect x=560 y=396 w=260 h=72 rx=6 fill=#eff6ff stroke=#1d4ed8 sw=1.2
+rect x=560 y=396 w=8 h=72 rx=0 fill=#1d4ed8 stroke=none
+text x=572 y=416 size=13.5 weight=700 color=#111827 text="State knowledge"
+math x=692 y=416 size=13.5 color=#111827 expr="s_t"
+text x=572 y=436 size=13.5 color=#111827 text="Found and took the egg."
+text x=572 y=456 size=13.5 color=#111827 text="Next: clean egg in sink."
+
+# kNN retrieval over the state knowledge base
+line x1=640 y1=468 x2=640 y2=492 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+text x=664 y=484 size=12 color=#334155 text="kNN over"
+math x=724 y=484 size=12 color=#334155 expr="\mathcal{B}"
+heatmap x=604 y=492 w=160 h=80 cols=6 rows=2 gap=2 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" xlabels="e1,e2,e3,e4,e5,e6" ylabels="sim,match" label_size=13.5 label_color=#334155 colorbar=1 values="0.92,0.88,0.81,0.34,0.22,0.15, 1,1,1,0,0,0"
+
+# ---- action probabilities and weighted prediction ----
+math x=840 y=284 size=13.5 color=#111827 expr="P_{\mathrm{agent}}"
+bars x=840 y=292 w=280 h=76 dir=h values="0.50,0.35,0.15" labels="heat,clean,take" colors="#be123c,#cbd5e1,#cbd5e1" label_size=13.5 label_color=#334155 label_w=52
+math x=840 y=388 size=13.5 color=#111827 expr="P_{\mathrm{know}}"
+bars x=840 y=396 w=280 h=76 dir=h values="0.67,0.33,0.00" labels="clean,take,heat" colors="#1d4ed8,#cbd5e1,#cbd5e1" label_size=13.5 label_color=#334155 label_w=52
+path d="M 764 572 L 828 572 L 828 434 L 840 434" fill=none stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+
+math x=840 y=512 size=13.5 color=#111827 expr="a_{t+1} = \arg\max_{\alpha \in \mathcal{A}_u}"
+math x=1076 y=512 size=12 color=#334155 expr="\gamma=0.4"
+math x=840 y=536 size=13.5 color=#111827 expr="\gamma p_{\mathrm{agent}} + (1-\gamma) p_{\mathrm{know}}"
+rect x=840 y=552 w=264 h=36 rx=6 fill=#f0fdfa stroke=#0f766e sw=1.2
+icon kind=tick x=852 y=564 size=16 color=#0f766e
+text x=876 y=576 size=13.5 weight=700 color=#111827 text="clean egg in sinkbasin"

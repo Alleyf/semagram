@@ -105,6 +105,16 @@ try {
   assert.equal(palette.advisories.colorblind, false);
   assert.equal(palette.pass, true, "palette and colour-blind checks are advisory, not fatal");
 
+  // 7b) alignment uses layout anchors for circles and text, not estimated box edges
+  const anchored = analyzeGeometry({ ...base, atoms: [
+    { id: "c1", type: "circle", kind: "shape", box: [97, 97, 103, 103], anchor: [100, 100], fill: "#1d4ed8", stroke: "#111827", alpha: 1 },
+    { id: "c2", type: "circle", kind: "shape", box: [97, 145, 103, 151], anchor: [100, 148], fill: "#1d4ed8", stroke: "#111827", alpha: 1 },
+    { id: "t1", type: "text", kind: "text", box: [10, 10, 47, 26], anchor: [20, 20], fill: "#111827", fontSize: 12, fontWeight: "normal" },
+    { id: "t2", type: "text", kind: "text", box: [10, 60, 47, 76], anchor: [20, 60], fill: "#111827", fontSize: 12, fontWeight: "normal" },
+  ] });
+  assert.equal(anchored.alignment.withinTolerance, 1, "circle/text anchors on the 4px grid must hit 100%");
+  assert.ok(anchored.alignment.sharedEdgeFraction >= 0.5, `anchors sharing x/y lines must count as shared (got ${anchored.alignment.sharedEdgeFraction})`);
+
   // 8) CLI end to end: clean DSL passes, defects fail, --check exits non-zero
   const clean = write("clean.sema", 'canvas w=400 h=200 bg=#ffffff\nrect x=20 y=20 w=120 h=44 rx=6 fill=#eef2ff stroke=#334155\nrect x=220 y=20 w=120 h=44 rx=6 fill=#eef2ff stroke=#334155\ntext x=40 y=40 size=12 color=#1e293b text="Alpha"\ntext x=240 y=40 size=12 color=#1e293b text="Beta"\n');
   const cleanRun = run([clean, "--json"]);
@@ -125,6 +135,29 @@ try {
   assert.equal(brokenReport.pass, false);
   const allow = run([broken]);
   assert.equal(allow.status, 0, "report-only mode exits zero without --check");
+
+  // 8b) tokens expand into one chip + one text atom per item, so overlap/contrast/alignment cover them
+  const tokensFile = write("tokens.sema", 'canvas w=400 h=160 bg=#ffffff\ntokens x=40 y=40 items="[CLS],the,cat,[SEP]" w=40 h=24 gap=4 colors="#dbeafe,#ccfbf1" stroke=#1e293b sw=1.2 size=10.5 color=#111827\n');
+  const tokensRun = run([tokensFile, "--json"]);
+  assert.equal(tokensRun.status, 0, tokensRun.stderr);
+  const tokensReport = JSON.parse(tokensRun.stdout);
+  assert.equal(tokensReport.counts.atoms, 8, "4 token chips + 4 token labels");
+  assert.equal(tokensReport.counts.text, 4, "token labels must be checked as text");
+  assert.equal(tokensReport.contrast.checked, 4, "token labels must be checked for contrast");
+  assert.equal(tokensReport.overlap.count, 0);
+  assert.equal(tokensReport.alignment.withinTolerance, 1, "token chips and anchors sit on the 4px grid");
+  const tokensLow = write("tokens_low.sema", 'canvas w=400 h=160 bg=#ffffff\ntokens x=40 y=40 items="a,b" w=40 h=24 gap=4 fill=#dbeafe stroke=#1e293b sw=1.2 size=10.5 color=#cbd5e1\n');
+  const tokensLowRun = run([tokensLow, "--json"]);
+  assert.equal(tokensLowRun.status, 0, tokensLowRun.stderr);
+  const tokensLowReport = JSON.parse(tokensLowRun.stdout);
+  assert.ok(tokensLowReport.contrast.violations.length >= 2, "low-contrast token labels must be reported");
+
+  // 8c) CLI alignment: circle cx/cy and text x/y anchors on the grid pass even when the circle radius is 3
+  const anchorFile = write("anchor.sema", 'canvas w=400 h=200 bg=#ffffff\ncircle cx=100 cy=100 r=3 fill=#1d4ed8 stroke=#111827\ntext x=20 y=20 size=12 color=#111827 text="A"\n');
+  const anchorRun = run([anchorFile, "--json"]);
+  assert.equal(anchorRun.status, 0, anchorRun.stderr);
+  const anchorReport = JSON.parse(anchorRun.stdout);
+  assert.equal(anchorReport.alignment.withinTolerance, 1, "circle cx/cy and text x/y anchors on the grid must pass alignment");
 
   // 9) CLI on a Scene figure: the audit path is the same one layers uses
   const sceneFile = write("scene.scene.json", JSON.stringify({

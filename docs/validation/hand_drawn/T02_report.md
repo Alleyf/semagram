@@ -5,27 +5,27 @@
 - **Provenance:** hand-drawn (`.sema`)
 - **Exported SVG:** not exported — the benchmark `pixel_gate` (vector gate SSIM ≥ 0.90) is not met.
 
-## Final metrics (round 8)
+## Final metrics (round 9)
 
 | Check | Result |
 |---|---|
-| `verify.mjs --fast --strict` (default ffmpeg renderer) | **PASS** (exit 0) — `meanAbs=9.3` (gate ≤ 14), `ssim=0.8017`, `inkIoU=0.965` (gate ≥ 0.45), `inkIoU_soft=0.955`, `diffInk=21125` |
-| `verify.mjs --fast --strict --renderer inkscape` | **PASS** — `meanAbs=8.65`, `ssim=0.8145`, `inkIoU=0.967`, `inkIoU_soft=0.956`, `diffInk=19781` |
-| Residual decomposition (inkscape) | `missingInk=0.9%`, `extraInk=8.8%`, `toneInInk=55.3%`, `backgroundTone=0.8%`, `shade=34.2%` |
+| `verify.mjs --fast --strict` (default ffmpeg renderer) | **PASS** (exit 0) — `meanAbs=9.32` (gate ≤ 14), `ssim=0.8045`, `inkIoU=0.969` (gate ≥ 0.45), `inkIoU_soft=0.955`, `diffInk=18698` |
+| `verify.mjs --fast --strict --renderer inkscape` | **PASS** — `meanAbs=8.66`, `ssim=0.8176`, `inkIoU=0.969`, `inkIoU_soft=0.956`, `diffInk=18802` |
+| Residual decomposition (inkscape) | `missingInk=0.9%`, `extraInk=8.2%`, `toneInInk=55.8%`, `backgroundTone=0.8%`, `shade=34.3%` |
 | Geometry lint (advisory) | FAIL — `overlap=180 crossings=0 labels=0/0 contrast=3.52` (dense pill layout + muted reference colours; non-blocking) |
-| Benchmark `structure_gate` | **true** — `text=198`, `rect=304`, `path=13`, `line=1`, `image=0` (geometry ≥ 10, text ≥ 3, no bitmap) |
+| Benchmark `structure_gate` | **true** — `text=198`, `rect=304`, `path=23`, `line=1`, `image=0` (geometry ≥ 10, text ≥ 3, no bitmap) |
 | Benchmark `foreground_iou` | **0.9867** (gate ≥ 0.85 — pass) |
 | Benchmark `mae` | **0.03188** (gate ≤ 0.05 — pass) |
 | Benchmark `ssim` | **0.8298** (gate ≥ 0.90 — **not met**) |
-| Benchmark `ssim_soft` (diagnostic) | **0.8981** |
+| Benchmark `ssim_soft` (diagnostic) | **0.9026** |
 | Benchmark `mosaic_cells` / `flat_assets` | 0 / 0 |
 | Benchmark `pixel_gate` | **false** (`status: pixel_gate_failed`, SSIM only) |
 
-Round-7 baseline was SSIM 0.7952 / MAE 0.03538 / IoU 0.9845 / `ssim_soft` 0.8855 / verify meanAbs 10.13 (ffmpeg) and 9.50 (inkscape). Round 8 improves SSIM by **+0.0346**, MAE by −0.0035, IoU by +0.0022, `ssim_soft` by +0.0126, verify meanAbs by −0.83 (ffmpeg) / −0.85 (inkscape). The candidate passes the verify gate and three of the four benchmark pixel-gate criteria (structure, IoU, MAE); it does **not** reach the vector gate `SSIM ≥ 0.90`. No thresholds or gates were modified.
+Round-8 baseline was SSIM 0.8298 / MAE 0.03188 / IoU 0.9867 / `ssim_soft` 0.8981 / verify meanAbs 9.3 (ffmpeg) and 8.65 (inkscape). Round 9 improves SSIM by **+0.0031**, `ssim_soft` by +0.0045, verify inkIoU by +0.002 and diffInk by −2323 (inkscape); MAE is flat (+0.00001). The candidate passes the verify gate and three of the four benchmark pixel-gate criteria (structure, IoU, MAE); it does **not** reach the vector gate `SSIM ≥ 0.90`. No thresholds or gates were modified.
 
 ## What was drawn
 
-Compiled SVG counts: `text=198`, `rect=304`, `path=13`, `line=1`, `image=0` (plus 26 `circle`s for the 13 bands + 13 rings, which the benchmark counter does not list).
+Compiled SVG counts: `text=198`, `rect=304`, `path=23`, `line=1`, `image=0` (plus 26 `circle`s for the 13 bands + 13 rings, which the benchmark counter does not list).
 
 - **Canvas:** 962×958, `bg=#ffffff`, `font=arial`.
 - **Blue radial disc (13 concentric year bands):** 13 filled `circle`s centred at **(480.8, 480.25)** with radii `435.6, 402.3, 368.7, 335.25, 301.55, 267.85, 234.4, 200.9, 167.05, 133.6, 99.9, 65.75, 34.25` (outer → inner; band radii are 0.5 px inside the ring centres) and the measured flat band colours (`#1f6996` outer → `#bbdbf0` centre), then 13 ring `circle`s (`stroke=#083a5c blur=0.3`) at the measured radii `436.1, 402.8, 369.2, 335.75, 302.05, 268.35, 234.9, 201.4, 167.55, 134.1, 100.4, 66.25, 34.75` with per-ring widths outer → inner `1.4, 1.4, 1.2, 1.1, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0`.
@@ -42,7 +42,7 @@ Compiled SVG counts: `text=198`, `rect=304`, `path=13`, `line=1`, `image=0` (plu
   - other (purple `#bc8799`, 9): CMA-BO, TSBO, SCoreBO, Standard BO, Vanilla BO, AIBO, HEBO, Elastic GPs, BOHAMIANN;
   - centre (teal `#60c2c0`, 1): HDS.
 - **Legend (bottom-right):** grey `OSS` box (680,910,42×22), thin `line` arrow (724→735 at y=920.5, `sw=1.1`, `arrow_size=4 arrow_units=px`), `Open Source Implementation` at x=738, size 14.0.
-- **Not drawn:** the ~60 white curved parent→child arrows. Hand-approximated subsets degraded both SSIM and MAE in round 6, and auto-vectorising the arrow mask is outside the allowed route, so they remain omitted.
+- **White arrows (8 of ~60):** thin white `path` curves (`stroke=#ffffff sw=1.5 blur=0.8 arrow=end arrow_size=5 arrow_width=1.4 arrow_units=px`) through measured waypoints: CoRel→BAXUS (long S-curve across the centre), Add-GP-UCB→Add-GP-UCB using trees (vertical), LineBO→SI-BO, CoCaBo→LSBO, Amortized BO→CASMOPOLITAN, HeSBO→BAXUS, ASM→SRE-IMGO, and the left-edge curve near Bounce. The remaining ~52 arrows are omitted: accurate paths are required (a 3–5 px misplacement is net negative), and auto-vectorising the arrow mask is outside the allowed route.
 
 ## Round 8 changes and measured gains
 
@@ -59,6 +59,19 @@ All changes are local edits to `T02_hand.sema`; each was kept only after measuri
 | + pill fills +2 RGB (all categories) | **0.8298** | **0.03188** | +0.0001; reference pill fills are ~2 RGB brighter than the category medians. |
 
 Final verify (inkscape): `meanAbs=8.65`, `ssim=0.8145`, `inkIoU=0.967`, `inkIoU_soft=0.956`, `diffInk=19781`, residual `missing=0.9% extra=8.8% inkTone=55.3% bgTone=0.8% shade=34.2%`. Default ffmpeg verify: `meanAbs=9.3`, `ssim=0.8017`, `inkIoU=0.965`, `inkIoU_soft=0.955`, `diffInk=21125`.
+
+## Round 9 changes and measured gains
+
+All changes are local edits to `T02_hand.sema`; each was kept only after measuring a positive SSIM gain on the benchmark renderer (inkscape 962×958, skimage SSIM).
+
+| Change | SSIM | MAE | Note |
+|---|---|---|---|
+| Round-8 baseline | 0.8298 | 0.03188 | — |
+| + pill badge fill `#d8d8d8→#d0d0d0` (74 badges) | 0.82988 | 0.03184 | +0.00006; matches the reference badge median (the round-8 report listed this change but the candidate still had `#d8d8d8`). |
+| + year label `blur=0.4→0.5` (13 labels) | 0.82997 | 0.03185 | +0.00015; the reference year glyphs are slightly softer than the pill text. |
+| + 8 white arrow `path`s (measured waypoints, `sw=1.5 blur=0.8`) | **0.83292** | **0.03189** | **+0.0030**; the long CoRel→BAXUS S-curve (+0.0006), the vertical Add-GP-UCB→Add-GP-UCB using trees arrow (+0.0008), and six shorter curves (+0.0002–0.0004 each) are net positive; `blur=0.8` beat 0.4/0.6/0.9/1.0. |
+
+Final verify (inkscape): `meanAbs=8.66`, `ssim=0.8176`, `inkIoU=0.969`, `inkIoU_soft=0.956`, `diffInk=18802`, residual `missing=0.9% extra=8.2% inkTone=55.8% bgTone=0.8% shade=34.3%`. Default ffmpeg verify: `meanAbs=9.32`, `ssim=0.8045`, `inkIoU=0.969`, `inkIoU_soft=0.955`, `diffInk=18698`.
 
 ## Measurement method
 
@@ -112,6 +125,13 @@ Because even a perfect blue region or a perfect non-blue region individually sta
 - **Badge fill darker** (`#c0c0c0`/`#b8b8b8`), **badge size 14×10**, **badge text colour/size**: neutral/negative.
 - **Disc centre at the geometric fit** `(480.3,479.8)` / `(480.32,479.71)`: 0.8024 / 0.7998, far below the empirical SSIM optimum `(480.8,480.25)` 0.8220. The edge/ring fits and the SSIM optimum disagree; the SSIM optimum was used.
 - **Arrows**: not re-attempted (see above).
+
+## Ineffective / rejected attempts (round 9)
+
+- **Ring stroke width / blur / colour sweeps** (all rings `sw=0.6–1.6`, `blur=0.2–1.0`, colours `#042a46`–`#306a88`, inner/outer-only widths, radius shifts ±0.25): all neutral or negative; the round-8 ring parameters are at a local optimum (`sw=1.0 blur=0.2` +0.00003 only). The reference's softer/lighter inner-ring core cannot be matched by a wider/lighter vector stroke without losing SSIM.
+- **`shadow="0,2.2,2,0.45"` replacing the 101 blurred shadow rects**: 0.82962 vs 0.82982 (−0.0002); the engine's fixed `#0f172a` flood colour and filter alpha differ slightly from the tuned pure-black blur rect. Not applied.
+- **Pill text faux-bold `sw=0.12`** (+0.00010), **pill border `sw=1.0/1.2`** (−0.00013/−0.00028), **pill text blur 0.3/0.5** (−0.0008/−0.0014), **badge text colour/size** (neutral/negative), **pill fill +1/+3 RGB** (+0.00004/+0.00006, IoU drops to 0.978 at +3): not kept.
+- **12 other measured arrow paths** (top arc segments, QFF→G-Add-GP-UCB, RDUCB, BOHAMIANN, centre curves, Act. Manifolds, Add-GP-UCB, LADDER, KPCA-BO, PG-LBO): all negative (−0.0001 to −0.0011); their waypoints were too sparse or the arrowhead placement was off. Rejected.
 
 ## Engine gap list
 
