@@ -526,4 +526,10 @@ const overflowLint = Semagram.lint(overflowDsl);
 assert.ok(overflowLint.some(w => /越界: text/.test(w)), `lint must flag text past the canvas edge: ${overflowLint.join(" | ")}`);
 assert.ok(!overflowLint.some(w => /\{#ff0000/.test(w)), "lint warnings must not print raw rich-text markers");
 
+// 35. \sum with an upper limit renders both limits and leaves no literal ^{
+const sumRes = Semagram.compile(`canvas w=200 h=60 bg=#ffffff\nmath x=10 y=40 size=16 expr="N = \\sum_{k=1}^{3} n_k"`, Semagram.themes.original);
+assert.equal(sumRes.errors.length, 0, `sum compile errors: ${sumRes.errors.join("; ")}`);
+assert.ok(!sumRes.svg.includes("^{") && !sumRes.svg.includes(">^<"), "\\sum_{}^{} must parse the upper limit");
+assert.ok(sumRes.svg.includes(">3<") && sumRes.svg.includes(">k<"), "\\sum must render both limits");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

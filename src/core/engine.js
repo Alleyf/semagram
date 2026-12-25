@@ -1608,10 +1608,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const subSz = size * 0.62;
           const sumW = measureW("∑", size * 1.48, font, fwStr);
           const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr, upright, font, sc);
-          const bw = Math.max(sumW, subL.w);
+          // \sum_{k}^{n}: the upper limit sits above the operator, like the lower limit below it.
+          let supL = null, endIdx = sB.end;
+          if (expr[endIdx] === "^") {
+            endIdx++;
+            let arg = "";
+            if (expr[endIdx] === "{") { const b = readBraced(expr, endIdx); if (b) { arg = b.val; endIdx = b.end; } }
+            else if (endIdx < expr.length) { arg = expr[endIdx]; endIdx++; }
+            if (arg) supL = layoutMathToken(arg, subSz, 0, 0, ink, fwStr, upright, font, sc);
+          }
+          const bw = Math.max(sumW, subL.w, supL ? supL.w : 0);
           svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
           svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
-          cx += bw + 4; i = sB.end; continue;
+          if (supL) svg += `<g transform="translate(${(cx + (bw - supL.w) / 2).toFixed(1)}, ${(y - size * 1.05).toFixed(1)})">${supL.svg}</g>`;
+          cx += bw + 4; i = endIdx; continue;
         }
       }
       if (expr[i] === "{" || expr[i] === "}") {
