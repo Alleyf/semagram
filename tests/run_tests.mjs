@@ -487,4 +487,21 @@ assert.ok(/<filter id="fb_canvas" filterUnits="userSpaceOnUse" x="0" y="0" width
 assert.ok(/<g filter="url\(#fb_canvas\)"><g id="layer_back">/.test(canvasBlurRes.svg), "canvas blur= must wrap the drawing layers");
 assert.ok(/marker-end="url\(#arr_111827_8\)"/.test(canvasBlurRes.svg), "arrow_color= must colour the marker independently of the stroke");
 
+// 32. chart atoms: horizontal bars, label size/colour, heatmap axis labels + colorbar, math symbols
+const chart2Dsl = `canvas w=420 h=220 bg=#ffffff
+bars x=10 y=10 w=120 h=90 values="0.9,0.6,0.3" labels="a,b,c" dir=h label_size=11 label_color=#334155
+curve x=150 y=10 w=120 h=90 values="0.9,0.6,0.4" labels="1,2,3" xlabel="step" label_size=11
+heatmap x=300 y=10 w=80 h=60 cols=3 rows=2 values="0,1,2,3,4,5" xlabels="x1,x2,x3" ylabels="r1,r2" colorbar=1 label_size=8
+math x=10 y=150 size=14 expr="A \\top B \\mid C \\perp D \\propto E \\Rightarrow F \\ell \\hbar \\emptyset \\otimes \\int \\degree"`;
+const chart2Res = Semagram.compile(chart2Dsl, Semagram.themes.original);
+assert.equal(chart2Res.errors.length, 0, `chart compile errors: ${chart2Res.errors.join("; ")}`);
+assert.ok(/<rect x="56" y="[^"]+" width="[^"]+" height="[^"]+" rx="2" fill="#94a3b8"/.test(chart2Res.svg), "bars dir=h must grow from the left axis");
+assert.ok(chart2Res.svg.includes('font-size="11" font-weight="600"'), "bars label_size= must size the value labels");
+assert.ok(chart2Res.svg.includes('fill="#334155"'), "bars label_color= must colour the category labels");
+assert.ok(chart2Res.svg.includes(">x1<") && chart2Res.svg.includes(">r2<"), "heatmap xlabels/ylabels must render");
+assert.ok(chart2Res.svg.includes(">5<") && chart2Res.svg.includes(">0<"), "heatmap colorbar=1 must label the value range");
+for (const sym of ["⊤", "|", "⊥", "∝", "⇒", "ℓ", "ℏ", "∅", "⊗", "∫", "°"]) {
+  assert.ok(chart2Res.svg.includes(sym), `math symbol ${sym} must render`);
+}
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

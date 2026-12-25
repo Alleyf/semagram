@@ -94,6 +94,8 @@ try {
   assert.ok(Math.abs(filled.whitespace.coverage - 0.25) < 0.01);
   const palette = analyzeGeometry({ ...base, atoms: [shape("a", [0, 0, 50, 50], { fill: "#f87171", stroke: "#4ade80" })] });
   assert.equal(palette.palette.chromatic, 2);
+  const ink = analyzeGeometry({ ...base, atoms: [shape("a", [0, 0, 50, 50], { fill: "#f87171", stroke: "#1e293b" }), shape("b", [60, 0, 110, 50], { fill: "#334155" })] });
+  assert.equal(ink.palette.chromatic, 1, "near-black ink strokes must not count as palette accents");
   assert.equal(palette.colorblind.deuteranopia.length, 1);
   assert.equal(palette.advisories.colorblind, false);
   assert.equal(palette.pass, true, "palette and colour-blind checks are advisory, not fatal");

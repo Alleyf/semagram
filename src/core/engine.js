@@ -1352,6 +1352,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
       .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
+      .replaceAll("\\leq", "≤").replaceAll("\\geq", "≥").replaceAll("\\ne", "≠")
+      .replaceAll("\\top", "⊤").replaceAll("\\perp", "⊥").replaceAll("\\mid", "|").replaceAll("\\Vert", "‖")
+      .replaceAll("\\propto", "∝").replaceAll("\\sim", "∼").replaceAll("\\equiv", "≡")
+      .replaceAll("\\ll", "≪").replaceAll("\\gg", "≫").replaceAll("\\star", "⋆")
+      .replaceAll("\\dagger", "†").replaceAll("\\ell", "ℓ").replaceAll("\\hbar", "ℏ")
+      .replaceAll("\\emptyset", "∅").replaceAll("\\notin", "∉").replaceAll("\\subset", "⊂").replaceAll("\\supset", "⊃")
+      .replaceAll("\\wedge", "∧").replaceAll("\\vee", "∨").replaceAll("\\neg", "¬")
+      .replaceAll("\\Rightarrow", "⇒").replaceAll("\\Leftarrow", "⇐").replaceAll("\\Leftrightarrow", "⇔")
+      .replaceAll("\\leftrightarrow", "↔").replaceAll("\\rightarrow", "→").replaceAll("\\leftarrow", "←")
+      .replaceAll("\\mapsto", "↦").replaceAll("\\uparrow", "↑").replaceAll("\\downarrow", "↓")
+      .replaceAll("\\vdots", "⋮").replaceAll("\\ddots", "⋱").replaceAll("\\prime", "′").replaceAll("\\degree", "°")
+      .replaceAll("\\bullet", "•").replaceAll("\\otimes", "⊗").replaceAll("\\int", "∫").replaceAll("\\oint", "∮")
       .replaceAll("\\{", "{").replaceAll("\\}", "}")
       .replaceAll("\\cup", "∪").replaceAll("\\cap", "∩")
       .replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
@@ -2284,6 +2296,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const labs = a.labels ? a.labels.split(",") : [];
           const cols = a.colors ? a.colors.split(",") : ["#94a3b8", theme.known, theme.query, theme.clsGreen];
           const maxV = Math.max(...vals.map((v, i) => v + (errs[i] || 0))) * 1.12 || 1;
+          const blsz = num(a.label_size, 9.5), blcol = resolveColor(a.label_color, theme, theme.muted);
+          if (String(a.dir || "").toLowerCase() === "h") {
+            // Horizontal bars: category labels on the left, value at the bar end.
+            const hox = x + 46, hoy = y + 8, hpw = w - 56, hph = h - 16;
+            const hstep = hph / vals.length, hbh = hstep * 0.62;
+            s += `<line x1="${hox}" y1="${hoy}" x2="${hox}" y2="${hoy + hph}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+            vals.forEach((v, i) => {
+              const bwid = (v / maxV) * hpw, by = hoy + i * hstep + (hstep - hbh) / 2;
+              s += `<rect x="${hox}" y="${by.toFixed(1)}" width="${bwid.toFixed(1)}" height="${hbh.toFixed(1)}" rx="2" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.6"/>`;
+              s += `<text x="${(hox + bwid + 4).toFixed(1)}" y="${(by + hbh / 2 + 3.2).toFixed(1)}" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
+              if (labs[i]) s += `<text x="${hox - 5}" y="${(by + hbh / 2 + 3.2).toFixed(1)}" text-anchor="end" font-size="${blsz}" fill="${blcol}">${esc(labs[i])}</text>`;
+            });
+            break;
+          }
           const ox = x + 28, oy = y + h - 22, pw = w - 36, ph = h - 32;
           s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
           s += `<line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
@@ -2295,8 +2321,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const eh = (errs[i] / maxV) * ph, mx = bx + bw / 2;
               s += `<line x1="${mx}" y1="${by-eh}" x2="${mx}" y2="${by+eh}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${mx-4}" y1="${by-eh}" x2="${mx+4}" y2="${by-eh}" stroke="${theme.ink}" stroke-width="1.2"/>`;
             }
-            s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5 - (errs[i] ? (errs[i]/maxV)*ph : 0)).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${theme.ink}">${v}</text>`;
-            if (labs[i]) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="10" fill="${theme.muted}">${esc(labs[i])}</text>`;
+            s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5 - (errs[i] ? (errs[i]/maxV)*ph : 0)).toFixed(1)}" text-anchor="middle" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
+            if (labs[i]) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${blsz + 0.5}" fill="${blcol}">${esc(labs[i])}</text>`;
           });
           break;
         }
@@ -2306,6 +2332,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const ci = a.ci ? a.ci.split(",").map(Number) : [];
           const labs = a.labels ? a.labels.split(",") : [];
           const c = resolveColor(a.color, theme, theme.clsGreen);
+          const clsz = num(a.label_size, 9.5), clcol = resolveColor(a.label_color, theme, theme.muted);
           const ox = x + 32, oy = y + h - 22, pw = w - 42, ph = h - 32;
           const maxV = Math.max(...vals.map((v, i) => v + (ci[i] || 0))) * 1.1 || 1;
           s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
@@ -2318,10 +2345,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           s += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
           pts.forEach((p, i) => {
             s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
-            if (labs[i]) s += `<text x="${p[0].toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="9.5" fill="${theme.muted}">${esc(labs[i])}</text>`;
+            if (labs[i]) s += `<text x="${p[0].toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${clsz}" fill="${clcol}">${esc(labs[i])}</text>`;
           });
-          if (a.xlabel) s += `<text x="${ox + pw / 2}" y="${oy + 26}" text-anchor="middle" font-size="10" fill="${theme.muted}">${esc(a.xlabel)}</text>`;
-          if (a.ylabel) s += `<text transform="translate(${x + 10}, ${y + ph / 2 + 6}) rotate(-90)" text-anchor="middle" font-size="10" fill="${theme.muted}">${esc(a.ylabel)}</text>`;
+          if (a.xlabel) s += `<text x="${ox + pw / 2}" y="${oy + 26}" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.xlabel)}</text>`;
+          if (a.ylabel) s += `<text transform="translate(${x + 10}, ${y + ph / 2 + 6}) rotate(-90)" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.ylabel)}</text>`;
           break;
         }
         case "heatmap": {
@@ -2356,9 +2383,27 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           }
           // blur=<px> softens the cells so a crisp heatmap can match a JPEG/thumbnail reference.
           s += a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${cellsSvg}</g>` : cellsSvg;
+          const hlsz = num(a.label_size, 9.5), hlcol = resolveColor(a.label_color, theme, theme.muted);
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
-            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${num(a.label_size, 9.5)}" fill="${theme.muted}">${esc(lb)}</text>`;
+            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
           });
+          // xlabels/ylabels name the columns/rows below and left of the grid; colorbar=1 adds a
+          // vertical ramp with the value range, so a heatmap reads as a chart instead of a texture.
+          if (a.xlabels) a.xlabels.split(",").slice(0, cols).forEach((lb, c) => {
+            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${(y + h - pad + hlsz + 2).toFixed(1)}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
+          });
+          if (a.ylabels) a.ylabels.split(",").slice(0, rows).forEach((lb, r) => {
+            s += `<text x="${(x - 4).toFixed(1)}" y="${(y + r * ch + ch / 2 + hlsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
+          });
+          if (/^(1|true|yes)$/i.test(String(a.colorbar ?? ""))) {
+            const cbx = x + w + 8, cbw = 8, steps = 24, cbh = h - pad;
+            for (let k = 0; k < steps; k++) {
+              const v = 1 - (k + 0.5) / steps;
+              s += `<rect x="${cbx}" y="${(y + (k / steps) * cbh).toFixed(1)}" width="${cbw}" height="${(cbh / steps + 0.6).toFixed(1)}" fill="${cellColor(v)}"/>`;
+            }
+            s += `<text x="${cbx + cbw + 3}" y="${(y + hlsz * 0.8).toFixed(1)}" font-size="${hlsz}" fill="${hlcol}">${Number(vhi.toFixed(2))}</text>`;
+            s += `<text x="${cbx + cbw + 3}" y="${(y + cbh).toFixed(1)}" font-size="${hlsz}" fill="${hlcol}">${Number(vlo.toFixed(2))}</text>`;
+          }
           break;
         }
         case "path": {
