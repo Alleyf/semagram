@@ -1,16 +1,16 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-25T01:36:12.430Z",
+ "createdAt": "2026-12-25T03:06:24.193Z",
  "input": "../../../benchmark/candidates/F02_hand.sema",
  "reference": "../../../benchmark/references/F02.webp",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "fa8a53af581c06764f2c787ac0a76cec28f8b9f432421e45cd9400d77ff68d91"
+  "html": "37f9728e0a73503149c82161be65b299718c1a419f5b1bfd0cae00251b8eb7b2"
  },
  "digests": {
-  "input": "061810740d6086a4530048ab2ab6fff9c24f4351a94bfe2b023eeede0628d458",
+  "input": "8ed4c2d96a22da65ac3f76e582a36902086f2d8defd6da2c6e185f0d5b46d013",
   "reference": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
   "assets": []
  },
@@ -63,12 +63,12 @@
  "inventory": {
   "format": "semagram",
   "counts": {
-   "rect": 62,
-   "poly": 16,
+   "rect": 83,
+   "line": 104,
+   "poly": 18,
    "text": 70,
-   "line": 99,
-   "circle": 110,
-   "path": 39,
+   "circle": 105,
+   "path": 29,
    "icon": 2,
    "ellipse": 21,
    "heatmap": 3
@@ -79,8 +79,8 @@
   "pictures": 0,
   "groups": 0,
   "ids": 3,
-  "overlappingBoxes": 1005,
-  "nativeObjects": 422
+  "overlappingBoxes": 1042,
+  "nativeObjects": 435
  },
  "gate": {
   "maxMean": 14,
@@ -88,106 +88,106 @@
   "pass": false
  },
  "metrics": {
-  "meanAbs": 24.53,
-  "inkIoU": 0.441,
-  "diffInkPixels": 26785,
+  "meanAbs": 20.94,
+  "inkIoU": 0.479,
+  "diffInkPixels": 25433,
   "tiles": [
    {
     "tile": 0,
-    "mean": 24.11,
-    "mismatch": 1733
+    "mean": 22.61,
+    "mismatch": 1805
    },
    {
     "tile": 1,
-    "mean": 25.04,
-    "mismatch": 2275
+    "mean": 19.17,
+    "mismatch": 1935
    },
    {
     "tile": 2,
-    "mean": 25.87,
-    "mismatch": 2579
+    "mean": 22,
+    "mismatch": 2461
    },
    {
     "tile": 3,
-    "mean": 20.37,
-    "mismatch": 2430
+    "mean": 17.21,
+    "mismatch": 2452
    },
    {
     "tile": 4,
-    "mean": 27.61,
-    "mismatch": 2212
+    "mean": 22.68,
+    "mismatch": 2111
    },
    {
     "tile": 5,
-    "mean": 25.08,
-    "mismatch": 2344
+    "mean": 22.14,
+    "mismatch": 2290
    },
    {
     "tile": 6,
-    "mean": 27,
-    "mismatch": 2800
+    "mean": 21.93,
+    "mismatch": 2170
    },
    {
     "tile": 7,
-    "mean": 33.1,
-    "mismatch": 2852
+    "mean": 26.07,
+    "mismatch": 2446
    },
    {
     "tile": 8,
-    "mean": 15.28,
-    "mismatch": 1371
+    "mean": 15.21,
+    "mismatch": 1414
    },
    {
     "tile": 9,
-    "mean": 22.82,
-    "mismatch": 1819
+    "mean": 20.04,
+    "mismatch": 1762
    },
    {
     "tile": 10,
-    "mean": 23.84,
-    "mismatch": 2284
+    "mean": 20.68,
+    "mismatch": 2212
    },
    {
     "tile": 11,
-    "mean": 24.08,
-    "mismatch": 2086
+    "mean": 21.47,
+    "mismatch": 2375
    }
   ],
   "hotspots": [
    {
-    "x": 336,
-    "y": 96,
-    "diffPx": 159,
+    "x": 32,
+    "y": 128,
+    "diffPx": 154,
     "share": 0.006
-   },
-   {
-    "x": 240,
-    "y": 80,
-    "diffPx": 147,
-    "share": 0.005
    },
    {
     "x": 384,
     "y": 64,
-    "diffPx": 141,
-    "share": 0.005
+    "diffPx": 148,
+    "share": 0.006
    },
    {
-    "x": 320,
-    "y": 112,
-    "diffPx": 139,
-    "share": 0.005
-   },
-   {
-    "x": 368,
-    "y": 96,
-    "diffPx": 138,
-    "share": 0.005
-   },
-   {
-    "x": 352,
+    "x": 400,
     "y": 176,
-    "diffPx": 129,
+    "diffPx": 143,
+    "share": 0.006
+   },
+   {
+    "x": 240,
+    "y": 176,
+    "diffPx": 135,
+    "share": 0.005
+   },
+   {
+    "x": 400,
+    "y": 16,
+    "diffPx": 134,
+    "share": 0.005
+   },
+   {
+    "x": 240,
+    "y": 80,
+    "diffPx": 134,
     "share": 0.005
    }
   ]
