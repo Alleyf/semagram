@@ -134,7 +134,35 @@ export async function alignSource(opts) {
   const candGray = toGray(rawRgba(ffmpeg, candFile, W, H, cs.w !== W || cs.h !== H));
 
   const { elements } = await loadElements(source, root);
-  const targets = elements.filter(e => (e.type === "text" || e.type === "math") && e.label);
+  // Text and math carry a label, so their window is the glyph run. Geometry (rect/line/path/…)
+  // has no label but the same ink-profile probe works on its own box; it is opt-in because
+  // overlapping shapes make a single box's profile ambiguous.
+  const alignTypes = String(opts.types || "text,math").split(",").map(t => t.trim()).filter(Boolean);
+  const targets = elements.filter(e => alignTypes.includes(e.type) && (e.type === "text" || e.type === "math" ? e.label : e.w >= 3 && e.h >= 3));
+  // Macro-expanded atoms live on a body line that every instance shares, so a shift there would
+  // move all instances (or nothing, when the coordinate is a ${param}). Their position is owned
+  // by the `use` line's x=/y= arguments when the body interpolates ${x}/${y}; only then is the
+  // proposal addressable, and it targets the `use` line instead of the body.
+  const srcLines = /\.sema$/i.test(source) ? fs.readFileSync(source, "utf8").split(/\r?\n/) : null;
+  const macroTarget = (e) => {
+    if (!e.macro || !srcLines) return { line: e.line ?? null, patchable: true };
+    const useText = srcLines[e.macro.useLine - 1] || "";
+    const hasXY = /\bx=-?[\d.]+/.test(useText) && /\by=-?[\d.]+/.test(useText);
+    const defIdx = srcLines.findIndex(l => l.trim().startsWith("def " + e.macro.name + " ") || l.trim() === "def " + e.macro.name);
+    let usesParams = false;
+    if (defIdx >= 0) {
+      const body = [];
+      for (let i = defIdx + 1; i < srcLines.length; i++) {
+        if (srcLines[i].trim() === "end" || (srcLines[i].trim() && !/^\s/.test(srcLines[i]))) break;
+        body.push(srcLines[i]);
+      }
+      const defText = body.join("\n");
+      usesParams = /\$\{\s*x\s*\}/.test(defText) && /\$\{\s*y\s*\}/.test(defText);
+    }
+    return hasXY && usesParams
+      ? { line: e.macro.useLine, patchable: true, macro: e.macro.name }
+      : { line: e.macro.useLine, patchable: false, macro: e.macro.name, reason: "macro position is not driven by use-line x=/y= arguments" };
+  };
   const items = [];
   for (const e of targets) {
     const pad = 4;
@@ -160,8 +188,10 @@ export async function alignSource(opts) {
     // The search moves the reference window, so the element has to move by the same amount.
     const dx = colGain > minGain ? colBest.shift : 0;
     const dy = rowGain > minGain ? rowBest.shift : 0;
+    const tgt = macroTarget(e);
     items.push({
-      line: e.line ?? null, id: e.id ?? null, type: e.type, label: e.label.slice(0, 60),
+      line: tgt.line, id: e.id ?? null, type: e.type, label: e.label.slice(0, 60),
+      ...(tgt.macro ? { macro: tgt.macro, patchable: tgt.patchable, ...(tgt.reason ? { macroNote: tgt.reason } : {}) } : {}),
       x: Math.round(e.x), y: Math.round(e.y), ink: [box.w, box.h],
       dx, dy,
       rowErr: Number((Number.isFinite(rowBest.err) ? rowBest.err : 0).toFixed(3)),
@@ -170,7 +200,16 @@ export async function alignSource(opts) {
       moved: (dx || dy) !== 0,
     });
   }
-  const proposals = items.filter(i => i.moved);
+  // One `use` line moves every atom of its instance together, so several atoms proposing
+  // different shifts for the same instance collapse to the strongest single proposal.
+  const bestByLine = new Map();
+  for (const it of items) {
+    if (!it.moved || it.patchable === false) continue;
+    const key = it.line ?? ("id:" + it.id);
+    const prev = bestByLine.get(key);
+    if (!prev || (it.rowGain + it.colGain) > (prev.rowGain + prev.colGain)) bestByLine.set(key, it);
+  }
+  const proposals = [...bestByLine.values()];
   const result = {
     source, ref: refFile, cand: candFile, shift, minGain,
     items, proposals: proposals.length, total: items.length, applied: false, verified: null,

@@ -797,15 +797,16 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return out;
   }
 
-  function expandLayoutContainers(lines, lineNos) {
+  function expandLayoutContainers(lines, lineNos, macroOf) {
     const nos = lineNos || lines.map((_, i) => i + 1);
-    const out = [], outNos = [];
-    const push = (line, no) => { out.push(line); outNos.push(no); };
+    const mos = macroOf || lines.map(() => null);
+    const out = [], outNos = [], outMacro = [];
+    const push = (line, no, mo) => { out.push(line); outNos.push(no); outMacro.push(mo || null); };
     let i = 0;
     while (i < lines.length) {
       const ln = lines[i].trim();
       const m = ln.match(/^(row|col|grid|stack|dag)\b(.*)$/);
-      if (!m) { push(lines[i], nos[i]); i++; continue; }
+      if (!m) { push(lines[i], nos[i], mos[i]); i++; continue; }
       const kind = m[1], a = parseAttrs(m[2] || "");
       const gap = num(a.gap, 16);
       const gapX = num(a.gapx, gap), gapY = num(a.gapy, gap);
@@ -826,7 +827,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const body = [];
       i++;
       while (i < lines.length && lines[i].trim() !== "end") {
-        if (lines[i].trim() && !lines[i].trim().startsWith("#")) body.push({ text: lines[i].trim(), no: nos[i] });
+        if (lines[i].trim() && !lines[i].trim().startsWith("#")) body.push({ text: lines[i].trim(), no: nos[i], mo: mos[i] });
         i++;
       }
       if (i < lines.length && lines[i].trim() === "end") i++;
@@ -912,7 +913,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       let gIdx = 0;
       const stackOut = [];
       placed.forEach((it, rawIdx) => {
-        if (!it.cmd) { push(it.line, it.no); return; }
+        if (!it.cmd) { push(it.line, it.no, it.mo); return; }
         let px = curX, py = curY;
         if (kind === "row") {
           py = a.align === "center" ? curY + (maxH - it.h) / 2 : curY;
@@ -937,14 +938,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         } else {
           line = `${it.cmd}${it.rest} x=${px.toFixed(1)} y=${py.toFixed(1)}`;
         }
-        if (kind === "stack") stackOut.push({ line, no: it.no }); else push(line, it.no);
+        if (kind === "stack") stackOut.push({ line, no: it.no, mo: it.mo }); else push(line, it.no, it.mo);
       });
       if (kind === "stack") {
         if (frontFirst) stackOut.reverse();
-        stackOut.forEach(s => push(s.line, s.no));
+        stackOut.forEach(s => push(s.line, s.no, s.mo));
       }
     }
-    return { lines: out, lineNos: outNos };
+    return { lines: out, lineNos: outNos, macroOf: outMacro };
   }
 
   // Arithmetic inside macro placeholders: ${x+cw*2}, ${y-h/2}, ${(w-gap)/2}.
@@ -968,7 +969,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
   function expandMacros(code, lineMap) {
     const lines = code.split(/\r?\n/);
     const macros = Object.create(null);
-    const out = [], outNos = [];
+    const out = [], outNos = [], outMacro = [];
     const noOf = i => (lineMap && lineMap[i]) || i + 1;
     for (let i = 0; i < lines.length; i++) {
       const raw = lines[i], tr = raw.trim();
@@ -990,7 +991,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const name = parts[0];
         const args = parseAttrs(parts.slice(1).join(" "));
         const mac = macros[name];
-        if (!mac) { out.push(raw); outNos.push(noOf(i)); continue; }
+        if (!mac) { out.push(raw); outNos.push(noOf(i)); outMacro.push(null); continue; }
         const pfx = args.id ? args.id + "_" : name + "_" + i + "_";
         const merged = { ...mac.defaults, ...args };
         // Collect local IDs defined inside macro body for clean namespacing
@@ -999,6 +1000,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const idm = bl.text.match(/\bid=([A-Za-z0-9_]+)/);
           if (idm) localIds.add(idm[1]);
         });
+        const origin = { name, useLine: noOf(i), bodyLine: null };
         mac.body.forEach(bl => {
           let s = bl.text.replace(/\$\{([^}]+)\}/g, (_, expr) => {
             const ex = expr.trim();
@@ -1013,13 +1015,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           });
           out.push(s);
           outNos.push(bl.no);
+          outMacro.push({ ...origin, bodyLine: bl.no });
         });
         continue;
       }
       out.push(raw);
       outNos.push(noOf(i));
+      outMacro.push(null);
     }
-    return { code: out.join("\n"), lines: outNos };
+    return { code: out.join("\n"), lines: outNos, macroOf: outMacro };
   }
 
   // Preserve literal line breaks inside quoted DSL attributes before macro/layout expansion.
@@ -1050,9 +1054,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
   function parseDSL(code) {
     const normalized = normalizeMultiline(code);
     const mx = expandMacros(normalized.code, normalized.lineMap);
-    const lx = expandLayoutContainers(mx.code.split(/\r?\n/), mx.lines);
+    const lx = expandLayoutContainers(mx.code.split(/\r?\n/), mx.lines, mx.macroOf);
     const expanded = lx.lines.join("\n");
     const lineNos = lx.lineNos;
+    const macroOf = lx.macroOf || [];
     const canvas = { w: 1160, h: 622, bg: "bg" };
     const items = [], edges = [], errors = normalized.unterminated ? ["Unterminated quoted DSL attribute"] : [];
     const byId = new Map();
@@ -1081,6 +1086,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const type = line.slice(0, sp);
       const attrs = parseAttrs(line.slice(sp + 1));
       const item = { type, attrs, id: attrs.id || null, line: srcLine };
+      if (macroOf[idx]) item.macro = macroOf[idx];
       items.push(item);
       if (item.id) byId.set(item.id, item);
     });
@@ -1295,6 +1301,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
   function normalizeMathSymbols(expr) {
     return String(expr || "")
       .replaceAll("\\|", "‖")
+      .replace(/\\left\s*\./g, "").replace(/\\right\s*\./g, "")
       .replaceAll("\\left", "").replaceAll("\\right", "")
       .replaceAll("\\qquad", "  ").replaceAll("\\quad", " ")
       .replaceAll("\\langle", "⟨").replaceAll("\\rangle", "⟩")
@@ -1470,12 +1477,36 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           continue;
         }
       }
-      if (expr.startsWith("\\hat{", i)) {
-        const hB = readBraced(expr, i + 4);
+      // Accents are drawn as strokes over the base glyph: a font's combining mark sits off-centre
+      // and scales with the glyph's own metrics, so the hat/bar/tilde/vec never lands where the
+      // reference puts it. Strokes centre on the base advance and clear the x-height or cap-height.
+      const accentCmd = /^\\(hat|bar|tilde|vec)\{/.exec(expr.slice(i));
+      if (accentCmd) {
+        const cmd = accentCmd[1];
+        const hB = readBraced(expr, i + accentCmd[0].length - 1);
         if (hB) {
           const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr, upright, font);
           svg += `<g transform="translate(${cx.toFixed(1)}, ${y.toFixed(1)})">${inner.svg}</g>`;
-          svg += `<text x="${(cx + inner.w * 0.5).toFixed(1)}" y="${(y - size * 0.58).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 0.72).toFixed(1)}" fill="${ink}">ˆ</text>`;
+          const acx = cx + inner.w * 0.5;
+          const sw = Math.max(0.9, size * 0.085);
+          const tall = /^[A-Z0-9]/.test(hB.val.trim());
+          const lift = tall ? 0.95 : 0.72;
+          if (cmd === "bar") {
+            const bw = Math.max(size * 0.42, inner.w * 0.78);
+            svg += `<line x1="${(acx - bw / 2).toFixed(1)}" y1="${(y - size * lift).toFixed(1)}" x2="${(acx + bw / 2).toFixed(1)}" y2="${(y - size * lift).toFixed(1)}" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round"/>`;
+          } else if (cmd === "hat") {
+            const hw = Math.max(size * 0.46, inner.w * 0.62);
+            const top = y - size * lift;
+            svg += `<path d="M ${(acx - hw / 2).toFixed(1)} ${(top + hw * 0.34).toFixed(1)} L ${acx.toFixed(1)} ${top.toFixed(1)} L ${(acx + hw / 2).toFixed(1)} ${(top + hw * 0.34).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          } else if (cmd === "tilde") {
+            const tw = Math.max(size * 0.46, inner.w * 0.66);
+            const ty = y - size * lift;
+            svg += `<path d="M ${(acx - tw / 2).toFixed(1)} ${(ty + size * 0.05).toFixed(1)} Q ${(acx - tw / 4).toFixed(1)} ${(ty - size * 0.11).toFixed(1)} ${acx.toFixed(1)} ${ty.toFixed(1)} T ${(acx + tw / 2).toFixed(1)} ${(ty - size * 0.04).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round"/>`;
+          } else {
+            const vw = Math.max(size * 0.5, inner.w * 0.72);
+            const vy = y - size * lift;
+            svg += `<path d="M ${(acx - vw / 2).toFixed(1)} ${vy.toFixed(1)} L ${(acx + vw / 2).toFixed(1)} ${vy.toFixed(1)} M ${(acx + vw / 2 - size * 0.2).toFixed(1)} ${(vy - size * 0.12).toFixed(1)} L ${(acx + vw / 2).toFixed(1)} ${vy.toFixed(1)} L ${(acx + vw / 2 - size * 0.2).toFixed(1)} ${(vy + size * 0.12).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          }
           cx += inner.w; i = hB.end;
           let exW = 0;
           while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
@@ -1778,15 +1809,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     edges.forEach(e => arrowColors.add(resolveColor(e.attrs.color, theme, theme.ink)));
     items.filter(i => i.type === "path").forEach(i => arrowColors.add(resolveColor(i.attrs.stroke, theme, theme.ink)));
     const arrowMarkers = new Set();
-    const arrowMarker = (c, size, width) => {
+    const arrowMarker = (c, size, width, units) => {
       const sz = Math.max(1, Number(size) || 6);
       const wd = Math.max(0.2, Number(width) || 1);
+      const px = String(units || "").toLowerCase() === "px";
       const base = `arr_${c.replace(/[^a-zA-Z0-9]/g, "")}`;
-      const id = sz === 6 && wd === 1 ? base : wd === 1 ? `${base}_${String(sz).replace(/\./g, "_")}` : `${base}_${String(sz).replace(/\./g, "_")}_${String(wd).replace(/\./g, "_")}`;
+      const id = (sz === 6 && wd === 1 && !px ? base : wd === 1 ? `${base}_${String(sz).replace(/\./g, "_")}` : `${base}_${String(sz).replace(/\./g, "_")}_${String(wd).replace(/\./g, "_")}`) + (px ? "_px" : "");
       if (!arrowMarkers.has(id)) {
         arrowMarkers.add(id);
         const half = 3.6 * wd;
-        defs += `<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="${sz}" markerHeight="${sz}" orient="auto-start-reverse"><path d="M 0 ${(5 - half).toFixed(2)} L 9 5 L 0 ${(5 + half).toFixed(2)} z" fill="${c}"/></marker>`;
+        // Default markerUnits scales the head with stroke-width; arrow_units=px pins it to
+        // user units so arrow_size is an absolute pixel size independent of sw.
+        defs += `<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="${sz}" markerHeight="${sz}"${px ? ` markerUnits="userSpaceOnUse"` : ""} orient="auto-start-reverse"><path d="M 0 ${(5 - half).toFixed(2)} L 9 5 L 0 ${(5 + half).toFixed(2)} z" fill="${c}"/></marker>`;
       }
       return id;
     };
@@ -1852,20 +1886,24 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "ellipse": {
           const fc = resolveColor(a.fill, theme, theme.query), al = num(a.alpha, 0.45);
-          const filt = a.blur ? ` filter="url(#f_blur${Math.min(14, Math.max(11, Math.round(num(a.blur))))})"` : "";
           const rot = num(a.rot, 0);
-          const tf = rot ? ` transform="rotate(${rot} ${num(a.cx)} ${num(a.cy)})"` : "";
+          const ecx = num(a.cx), ecy = num(a.cy), erx = num(a.rx, 40), ery = num(a.ry, 30);
+          const tf = rot ? ` transform="rotate(${rot} ${ecx} ${ecy})"` : "";
+          let inner = "";
           if (String(a.fill || "").toLowerCase() === "none") {
-            s = "";
+            inner = "";
           } else if (a.solid === "1") {
             const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
-            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="${fc}"${op}${filt}${tf}/>`;
+            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="${fc}"${op}${tf}/>`;
           } else {
             const gid = `rg_${gradIdx++}`;
             defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${fc}" stop-opacity="${al}"/><stop offset="100%" stop-color="${fc}" stop-opacity="0.03"/></radialGradient>`;
-            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="url(#${gid})"${filt}${tf}/>`;
+            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="url(#${gid})"${tf}/>`;
           }
-          if (a.stroke) s += `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${tf}/>`;
+          if (a.stroke) inner += `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${tf}/>`;
+          // blur= is a pixel sigma on the whole ellipse (fill and stroke), like every other atom;
+          // the old quantised glow filter turned blur=0.3 into sigma 5.5.
+          s = a.blur && inner ? `<g filter="url(#${blurFilterBox(a.blur, ecx - erx, ecy - ery, ecx + erx, ecy + ery)})">${inner}</g>` : inner;
           break;
         }
         case "rect": {
@@ -2286,7 +2324,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "path": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width);
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width, a.arrow_units);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
@@ -2298,7 +2336,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "line": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width);
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width, a.arrow_units);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
@@ -2430,15 +2468,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const lsVal = a.letter_spacing !== undefined ? a.letter_spacing : a.ls;
           const ls = lsVal !== undefined ? ` letter-spacing="${num(lsVal)}"` : "";
           const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          // Faux-bold: a same-colour stroke behind the fill thickens glyph cores when the
+          // reference face is heavier than any installed weight (paint-order keeps counters open).
+          const tStroke = a.stroke && a.stroke !== "none"
+            ? ` stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, Math.max(0.2, sz * 0.03)).toFixed(2)}" stroke-linejoin="round" paint-order="stroke"`
+            : "";
           const rawTxt = String(a.text || "");
           const parts = rawTxt.split(/\\n|\n/);
           if (parts.length > 1) {
             const lh = sz * num(a.lh, 1.15);
             const y0 = (rot !== 0 ? 0 : y) - ((parts.length - 1) * lh) / 2;
-            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}>` +
+            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}${tStroke}>` +
               parts.map((pt, i) => `<tspan x="${rot !== 0 ? 0 : x}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("") + `</text>`;
           } else {
-            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}>${renderRichSpans(rawTxt)}</text>`;
+            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}${tStroke}>${renderRichSpans(rawTxt)}</text>`;
           }
           break;
         }

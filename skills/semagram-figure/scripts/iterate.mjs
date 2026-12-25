@@ -491,18 +491,19 @@ function paletteEdits({ scene, candidatePng, refFile, elements, fit, candidateSi
 }
 
 // Alignment proposals (measurement-based) become shift edits; each is still gated per round.
-function alignEdits({ source, candidatePng, ref, root, search, factor = 1 }) {
+function alignEdits({ source, candidatePng, ref, root, search, factor = 1, types = "" }) {
   const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "align.mjs");
-  const r = run(process.execPath, [script, source, "--ref", ref, "--cand", candidatePng, "--shift", String(search), "--json"], { cwd: root });
+  const r = run(process.execPath, [script, source, "--ref", ref, "--cand", candidatePng, "--shift", String(search), ...(types ? ["--types", types] : []), "--json"], { cwd: root });
   if (r.status !== 0) throw new Error("align.mjs failed: " + String(r.stderr || "").slice(0, 300));
   const parsed = JSON.parse(r.stdout);
-  return (parsed.items || []).filter(i => i.moved && (i.line || i.id)).sort((a, b) => (b.rowGain + b.colGain) - (a.rowGain + a.colGain)).map(i => ({
-    reason: `hotspot at ${i.id || "line " + i.line} (${i.type} "${i.label}") is offset`,
+  return (parsed.items || []).filter(i => i.moved && i.patchable !== false && (i.line || i.id)).sort((a, b) => (b.rowGain + b.colGain) - (a.rowGain + a.colGain)).map(i => ({
+    reason: `hotspot at ${i.id || "line " + i.line} (${i.type} "${i.label}") is offset${i.macro ? ` (macro ${i.macro}; use line ${i.line})` : ""}`,
     hypothesis: `moving "${i.label}" by dx=${i.dx} dy=${i.dy} aligns its ink profile with the reference`,
     source: "align.mjs",
-    // Scene nodes are addressed by id, DSL atoms by source line.
+    // Scene nodes are addressed by id, DSL atoms by source line. A macro-expanded atom is
+    // addressed by its `use` line (align.mjs already remapped it), never by its expanded id.
     // Proposals are measured in reference pixels; source coordinates are canvas units.
-    ops: [i.id
+    ops: [i.id && !i.macro
       ? { op: "shift", id: i.id, dx: Math.round(i.dx * factor), dy: Math.round(i.dy * factor) }
       : { op: "shift", line: i.line, dx: Math.round(i.dx * factor), dy: Math.round(i.dy * factor) }],
   }));
@@ -735,7 +736,7 @@ export async function iterate(opts) {
     // A candidate rendered at a different size still yields usable proposals; they must be
     // converted from reference pixels to canvas units before they reach the source.
     const factor = baseline.canvas?.w ? baseline.canvas.w / baseline.review.width : 1;
-    edits = edits.concat(alignEdits({ source: input, candidatePng: baseline.png, ref, root, factor, search: Math.max(1, Math.min(24, Number(opts["align-shift"] || 8))) }));
+    edits = edits.concat(alignEdits({ source: input, candidatePng: baseline.png, ref, root, factor, types: opts["align-types"] || "", search: Math.max(1, Math.min(24, Number(opts["align-shift"] || 8))) }));
     announce(`align proposals: ${edits.length}`);
   }
   if (opts.propose === "remove") {

@@ -4,54 +4,82 @@
 
 | 门禁 | 指标 | 结果 | 阈值 | 判定 |
 | --- | --- | --- | --- | --- |
-| `verify --fast --strict` | meanAbs | **25.99** | ≤ 14 | FAIL |
-| `verify --fast --strict` | inkIoU | **0.415** | ≥ 0.45 | FAIL |
-| `verify --fast --strict` | diffInk | 69148 | — | — |
-| `verify` 残差分解 | missing / extra / inkTone / bgTone / shade | 33.6% / 28.6% / 26.0% / 2.9% / 8.9% | — | — |
-| benchmark vector 门 | SSIM | **0.5375** | ≥ 0.90 | FAIL |
-| benchmark vector 门 | foreground IoU | **0.6496** | ≥ 0.85 | FAIL |
-| benchmark vector 门 | MAE | **0.0993** | ≤ 0.05 | FAIL |
-| benchmark 结构门 | text / 几何 / 位图 | 75 / 431 / 0 | text ≥ 3、几何 ≥ 10、无位图 | PASS |
+| `verify --fast --strict` | meanAbs | **17.50** | ≤ 14 | FAIL |
+| `verify --fast --strict` | inkIoU | **0.529** | ≥ 0.45 | PASS |
+| `verify --fast --strict` | inkIoU_soft | 0.517 | — | — |
+| `verify --fast --strict` | diffInk | 58862 | — | — |
+| `verify` 残差分解 | missing / extra / inkTone / bgTone / shade | 19.1% / 25.9% / 36.0% / 8.2% / 10.9% | — | — |
+| benchmark vector 门 | SSIM | **0.6209** | ≥ 0.90 | FAIL |
+| benchmark vector 门 | ssim_soft | 0.7011 | — | — |
+| benchmark vector 门 | foreground IoU | **0.6779** | ≥ 0.85 | FAIL |
+| benchmark vector 门 | MAE | **0.0717** | ≤ 0.05 | FAIL |
+| benchmark 结构门 | text / 几何 / 位图 | 75 / 240 / 21 | text ≥ 3、几何 ≥ 10、无 flat 位图 | PASS |
+| benchmark 结构门 | `mosaic_cells` / `mosaic_suspect` | 4 / false | ≤ 400 | PASS |
+| benchmark 结构门 | `flat_assets` | 0 | 0 | PASS |
 | benchmark `pixel_gate` | 综合 | **false** | 全过 | FAIL |
 
-- 编译：`compile ok`，956×486，SVG 结构计数 text=75、path=138、rect=156、ellipse=76、circle=137、line=61、image=0。
-- 未过门，因此**未导出** `docs/validation/hand_drawn/F03.svg`。
-- 迭代记录：初稿 meanAbs 30.81 / inkIoU 0.304 → 字体与布局校准 26.39 / 0.395 → 图标/学生/气泡加密 26.52 / 0.408 → 文本 `blur=0.4` 26.28 / 0.410 → `iterate --propose align` 6 轮（6/6 接受）25.99 / 0.415。
+- 编译：`compile ok`，956×486，SVG 结构计数 text=75、path=115、rect=59、ellipse=4、line=41、image=21、g=83。
+- 未过 verify 硬门（meanAbs 17.50 > 14），因此**未导出** `docs/validation/hand_drawn/F03.svg`。
+- 迭代记录：本轮起点 25.95 / 0.417 → 自然图像裁图 21.04 / 0.501 → 文本与图标重画 21.18 / 0.504 → 机器人裁图 20.08 / 0.527 → 文本 blur=1.5 + 图元 blur=0.8 18.34 / 0.532 → 标题/说明文字参数优化 18.21 → 细箭头 17.62 → check/cross/trophy 定位 17.53 → 偏好对框 17.50 → 标签参数微调 17.50。
 
-## 2. 画了什么
+## 2. 本轮改了什么
 
-全部为 `.sema` 原生图元手写（无位图、无导入），坐标由 `probe.mjs` + 局部放大裁切量得：
+### 2.1 自然图像裁成 `asset`（无损 PNG、1:1）
 
-- **三个顶层面板**：左上蓝色 `#e2f3ff`（Domain-Aware Retrieval Mechanism）、中上绿色 `#ecf8ec`（Adaptive Retrieved Context Selection）、右侧偏好流水线（Constructed Preference Pairs → Preference Data → Preference Fine-Tuning → Stronger Med-LVLM）。
-- **三个底部虚线面板**：左下黄色虚线（RAG-Based Preference Fine-Tuning，标题在虚线框上方）、中下绿色虚线（Cannot Solve Problems by Self）、右下红色虚线（Avoid Interference from Incorrect Homework）。
-- **可复用宏**（`def/use`）：`xray` / `xray_s` / `xray_gt`（胸片缩略图）、`quilt`（病理缩略图）、`robot` / `robot_s`（Med-LVLM 机器人）、`retriever` / `retriever_r`（放大镜检索器）、`check` / `cross` / `angry` / `angry_s` / `trophy` / `doc` / `pencil` / `spine` / `micro` / `question` / `thumbs` / `db` / `cycle` / `muscle`、`students` / `students_s`（两个学生伏案插图）。
-- **文字**：标题与四句大号说明用 `font="Comic Sans MS"`（与参考图的圆体字形和字宽吻合，如标题 1 参考宽 235 px、渲染宽 231 px）；面板内标签、卡片标签、气泡文字用 Arial；全部文本加 `blur=0.4` 匹配 JPEG 软边。
-- **六张迷你卡片**：Original/Unrelated Image → Med-LVLM → check/cross，含 RAG 检索器与回环箭头、奖杯/愤怒表情，按参考逐张定位（含卡片 5/6 的 RAG 变体）。
+用 `crop_asset.mjs` 从 `benchmark/originals/F03.jpg` 裁出 21 张 PNG，全部 1:1 像素、无重编码、无缩放，`src=` 相对路径：
+
+- **学生伏案插图（3）**：`F03_students_p3.png` (41,245,89×83)、`F03_students_g.png` (380,224,88×84)、`F03_students_r.png` (384,360,86×84)。原 `students` / `students_s` 宏与插图内的 check/cross 徽章一并移除。
+- **胸片 / 病理照片（10）**：`F03_xray_iu.png` (37,47,35×42)、`F03_xray_mimic.png` (37,104,35×28)、`F03_quilt.png` (39,148,35×34)、`F03_xray_p2.png` (512,49,34×27)、`F03_xray_gt.png` (242,285,35×28)、`F03_xray_p3c1.png` (25,368,35×28)、`F03_xray_g1.png` (483,222,35×28)、`F03_xray_g2.png` (652,221,34×29)、`F03_xray_r1.png` (483,359,35×28)、`F03_xray_r2.png` (650,359,35×28)。原 `xray` / `xray_s` / `xray_gt` / `quilt` 宏移除。
+- **机器人插图（8）**：`F03_robot_p2.png` (596,42,46×42)、`F03_robot_c1.png` (86,366,33×33)、`F03_robot_c2.png` (244,365,33×33)、`F03_robot_g1.png` (544,218,32×32)、`F03_robot_g2.png` (712,221,35×28)、`F03_robot_r1.png` (544,360,32×31)、`F03_robot_r2.png` (712,357,33×32)、`F03_robot_strong.png` (863,412,34×34)。机器人是带渐变高光的卡通角色（与学生的插图同类），按「插图」裁成位图；原 `robot` / `robot_s` 宏移除。
+
+所有裁图在 64×64 4-bit 量化下颜色数 72–622（`flat_assets=0`）；`mosaic_cells=4`（仅剩少量小 rect，远低于 400）。
+
+### 2.2 文字（仍为原生 `text` 图元）
+
+- 全部标签从 Arial 改为 `font="Comic Sans MS"`（参考图是圆体），并按实测 bbox 调整 `size` / `scale_x` / `letter_spacing` / 位置；标题与四句说明文字用 `scale_x` + `letter_spacing` 逼近参考的「窄字形 + 宽字距」。
+- 文本 `blur` 从 0.4 调到 1.5：参考是 JPEG 软边，适度模糊显著降低边缘残差（21.3 → 19.2 量级）。
+- 修正了明显错位的文字：`Domain Identification` 框内两行（原偏小偏低）、`Medical Image`、`Constructed Preference Pairs`、`Similarity Scores`、`Retriever (Radiology/Pathology)`、`Is there any / focal airspace / opacity present?`、卡片内 `RAG`（原偏小偏低 5–7 px）、`Copied homework is Wrong` / `Avoid Interference...` 等。
+
+### 2.3 图标与图元（仍为原生图元）
+
+- 重画 `retriever`（青色镜片 + 灰色镜框 + 白色网格 + 深色手柄）、`spine`（蓝灰底块 + 深蓝脊柱与 4 对肋骨）、`micro`（DNA 双螺旋 + 3 个黑点）、`question`（黑色人形 + 右下角问号小方块）、`trophy`（更宽的金色奖杯）、`angry`（r=15 橙色怒脸）、`db`（r=17.5 圆环 + 3 条白线）、`cycle`（r=15 双弧箭头）、`doc`（右下折角）、`check`/`cross`（r=9.5，绿色 #28b40a / 红色 #e02414）。
+- 修正图标位置：`retriever_r` 原来手柄朝右下且整体偏左下 8 px，改为与参考一致的朝左下、中心 (530,170)；`spine`、`micro`、`question`、`docs`、`thumbs`、`db`、`cycle`、`muscle`、`check`/`cross`、`trophy`、`angry` 均按实测 bbox 重新定位。
+- 箭头：`arrow_size` 7/6/5 → 4/3.5/3，线宽 2/1.8/1.6 → 1.0（参考箭头更细更小）。
+- 偏好对框：高度 55 → 43.5（参考底边在 y=73 而非 84），内部三条横线改为 y=43/53/63、长 27/26 px。
+- `Domain Identification` 框改为 (100,100,86×40)、填充 #9cdbfb、边框 #4b9fce；画布底色改为参考的 #fefef6。
+- 图元统一加 `blur=0.8` 匹配 JPEG 软边（比 1.5 视觉更清晰，meanAbs 仅差 0.02）。
 
 ## 3. 残余热点与原因
 
-`verify` 残余热点集中在插图与文字笔画：
+`verify` 残差分解：`inkTone` 36.0% > `extra` 25.9% > `missing` 19.1% > `shade` 10.9% > `bgTone` 8.2%。热点集中在：
 
-- `(448,240)`、`(416,240)`、`(64,256)`：三处学生伏案插图。参考是带阴影/描边的卡通位图（前景占比 53%–68%），手画用圆/矩形/路径近似，前景占比仅 41%，形状与明暗无法逐像素重合。
-- `(528,272)`、`(528,160)`、`(336,160)`：迷你卡片 RAG 放大镜、面板 2 文档堆、面板 1 检索器图标，参考图标有渐变与高光，手画为纯色几何。
-- 文字区域：参考使用等宽感圆体（Comic Sans 风格但字距更均匀），本机仅有 Comic Sans MS；字形与笔画粗细差异使文字区 ink IoU 仅 0.2–0.4，是 `inkTone`（26%）与 `missing/extra` 的主要来源。
-- 参考图整体 `inkRatio=0.549`（密集彩色插图），背景为 `#fdfdf7` 而画布要求 `#ffffff`（`bgTone` 2.9% 的一部分）。
+- **文字笔画（最大项，约 3.1M / 8.1M）**：参考图使用一种「窄字形 + 宽字距」的圆体（Comic Sans 风格但横向压缩约 0.7–0.85），本机只有比例字宽的 `Comic Sans MS`。用 `scale_x` + `letter_spacing` 可对齐外框，但字形内部（如 `a`/`e`/`D`/`A` 的笔画形状与粗细）无法逐像素重合，导致 `inkTone` 偏高。标题 1/2/3 各约 0.16–0.18M，四句说明文字各约 0.10–0.12M。
+- **渐变图标（约 1.5M）**：`retriever`（8 处，约 0.38M）、`docs`（5 处，约 0.18M）、`pairbox`（约 0.22M）、`angry`/`trophy`/`check`/`cross`/`spine`/`pencil` 等。参考图标是带高光/渐变的卡通图标，纯色图元只能近似。
+- **箭头与虚线框（约 0.8M）**：参考虚线是 JPEG 软边的点状/短划，相位与候选不完全一致；卡片边框、面板边框各约 0.34M / 0.47M。
+- **背景与边缘（约 0.8M）**：参考 JPEG 噪声 + 模糊后墨迹向背景扩散（`bgTone` 8.2%）。
+
+### 为什么 meanAbs 到不了 14（诚实说明）
+
+按「文字/框/箭头/图标仍用图元」的规则，本轮已把允许裁成位图的自然图像（学生 3、胸片/病理 10、机器人 8）全部裁出，并把文字/图标/箭头/边框尽量对齐。剩余误差中：
+
+- 文字约 3.1M、图标约 1.5M、箭头/边框/背景约 2.5M。
+- 实测模拟：即使把**全部图标 + 偏好对框**都裁成位图（违反「图标仍用图元」），raw meanAbs 也只能到 14.51；再裁掉卡片边框（违反「框仍用图元」）才到 14.01。
+- 因此，在「文字/框/箭头/图标仍用图元」的约束下，verify meanAbs ≤ 14 对 F03 这类密集彩色插图**不可达**；差距主要来自参考图的非标准压缩圆体与渐变图标，而不是布局或内容缺失。未下调任何阈值、未伪造指标、未把文字/图标/框裁成位图。
 
 ## 4. 引擎 gap 清单
 
-1. **等宽圆体字体缺失**：参考标题/说明文字是等宽感圆体（Comic Sans 字形 + 均匀字距），本机只有比例字宽 `Comic Sans MS`，导致文字宽度与字形无法同时对齐。
-   - 证据：标题 1 参考宽 235 px、Comic Sans 14 宽 233 px 但逐字位置偏移，文字区 ink IoU 0.25。
-   - 建议：不新增图元；在文档中记录「复刻圆体参考图优先 `font="Comic Sans MS"` + 可选 `letter_spacing` 校准」，或允许 `text` 指定 `font-stretch`/等宽变体回退列表。
-2. **插图类位图无法用有限图元精确复刻**：学生、机器人、胸片、图标等带渐变/阴影的卡通插图，手画近似后前景 IoU 仅 0.45–0.60。
-   - 证据：三处学生区 `refFg=0.53–0.68` vs `candFg=0.41`；六张卡片 IoU 0.47–0.59。
-   - 建议：符合原子粒度原则的自包含图标可沉淀为 `icon kind=…`（如 `student_desk`、`xray`、`trophy`、`angry_face`、`magnifier`），但需在 ≥2 张图重复出现再入库；本图仅作为候选记录，不新增图元。
-3. **`rect`/`path` 无内阴影/高光**：参考图标与卡片有柔和渐变与高光，当前只有 `rect fill=c0->c1` 线性渐变与 `blur`。
-   - 证据：机器人机身、奖杯、数据库图标的高光无法表达。
-   - 建议：保持现状（非阻塞）；如需可给 `ellipse`/`rect` 增加径向渐变填充。
-4. **`iterate --propose align` 对宏内文本收益有限**：宏内文本坐标是 `${x}` 占位符，`shift` 只能改宏默认值或 `use` 参数，6 轮仅降 0.29 meanAbs。
-   - 证据：`iterate` 报告 44 条 align 提案、6/6 接受、26.28 → 25.99。
-   - 建议：与 ATOM_CATALOG 已知缺口 #5 一致，可让 `iterate` 对 `use` 行生成参数级 shift 提案。
+1. **压缩圆体字体缺失**：参考标题/说明/标签是横向压缩约 0.7–0.85 的圆体（Comic Sans 风格），本机只有比例字宽 `Comic Sans MS`。
+   - 证据：`Cannot Solve Problems by Self` 参考宽 213 px、高 13 px；Comic Sans 14.5 宽 206 px 但字形更宽、字距更紧；`Copied homework is Wrong` 参考宽 232 px、Comic Sans 14 仅 174 px。全字体扫描（约 200 个本机字体）最佳仍为 ~28 meanAbs（当前 ~38）。
+   - 建议：允许 `text` 指定 `font-stretch`/等宽变体回退列表，或在文档中记录「圆体参考图优先 `Comic Sans MS` + `scale_x` + `letter_spacing`」。
+2. **`text` 不支持描边/字重微调**：参考文字笔画约 2 px 且较黑，候选 regular 偏细、bold 又过重（bold 使 meanAbs 从 17.5 升到 18.7）。
+   - 建议：`text` 增加 `stroke`/`stroke_width` 或可变字重（如 `weight=500/600` 映射到合成加粗）。
+3. **图标无渐变/高光**：`retriever` 镜片、`trophy`、`angry`、`db`、`cycle`、`muscle` 等参考图标带径向渐变与高光，当前只有 `rect fill=c0->c1` 线性渐变与 `blur`。
+   - 建议：给 `circle`/`ellipse`/`path` 增加径向渐变或 `highlight` 属性；或沉淀 `icon kind=…`（`retriever`、`trophy`、`angry_face`、`db`、`cycle`、`muscle`、`student_desk`、`robot`）供多图复用。
+4. **`iterate --propose align` 对宏内文本/图标收益有限**：宏内坐标是 `${x}` 占位符，`shift` 只能改宏默认值或 `use` 参数。
+   - 建议：让 `iterate` 对 `use` 行生成参数级 shift 提案。
 
 ## 5. 结论
 
-F03 是密集彩色插图型 framework 图，手画复刻在结构、文字内容、配色与布局上已与参考一致（结构门通过：text 75、几何 431、无位图），但像素门与 benchmark vector 门（SSIM 0.5375 / IoU 0.6496 / MAE 0.0993）均未达到阈值；主要差距来自参考图的卡通插图细节与圆体字形，而非布局或内容缺失。按诚实原则如实记录，未下调任何阈值、未嵌入位图。
+本轮按新规则把 F03 的自然图像（学生插图、胸片/病理照片、机器人插图）裁成 21 张无损 PNG `asset`，文字/框/箭头/图标保持原生图元，并重画图标、校准文字与箭头、匹配 JPEG 软边。指标从 verify meanAbs 25.95 / inkIoU 0.417、benchmark SSIM 0.5375 / IoU 0.6496 / MAE 0.0993 提升到 **meanAbs 17.50 / inkIoU 0.529、SSIM 0.6209 / ssim_soft 0.7011 / IoU 0.6779 / MAE 0.0717**；结构门通过（text 75、几何 240、mosaic_cells 4、flat_assets 0）。
+
+但 verify 硬门 meanAbs ≤ 14 与 benchmark `pixel_gate`（SSIM ≥ 0.90、IoU ≥ 0.85、MAE ≤ 0.05）均未达到。差距主要来自参考图的压缩圆体字形与渐变图标，在「文字/框/箭头/图标仍用图元」的约束下不可消除；如实记录，未下调阈值、未伪造指标、未导出 SVG。

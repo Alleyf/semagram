@@ -1,18 +1,27 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-25T01:35:49.146Z",
+ "createdAt": "2026-12-25T03:06:14.372Z",
  "input": "../../../benchmark/candidates/C01_hand.sema",
  "reference": "../../../benchmark/originals/C01.jpg",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "fa8a53af581c06764f2c787ac0a76cec28f8b9f432421e45cd9400d77ff68d91"
+  "html": "37f9728e0a73503149c82161be65b299718c1a419f5b1bfd0cae00251b8eb7b2"
  },
  "digests": {
-  "input": "75e5b6030c7adbe219c3c801c9ceffb019163b3470528e349895d7ada3f353ca",
+  "input": "8fb87a004da1eadd132a27844185634fb6eba08ea523b7398625aca588d1d64b",
   "reference": "8ae74c0975194e1395a5ccd2ca36ab973f5d5f66c4f7d059ae0708e4ed10499f",
-  "assets": []
+  "assets": [
+   {
+    "src": "./assets/C01_photo.png",
+    "sha256": "2dc205eefe08f769e5c236292fb892a237657ebfba597a98c9dd99e65bde1db4"
+   },
+   {
+    "src": "./assets/C01_pylogo.png",
+    "sha256": "46d28d4ff8a29bf88a6f70c525196be7a1ce400b3b546c9dda5475977e132d02"
+   }
+  ]
  },
  "canvas": {
   "w": 1148,
@@ -65,20 +74,21 @@
   "counts": {
    "path": 30,
    "circle": 36,
-   "text": 98,
-   "line": 38,
-   "rect": 60,
-   "poly": 19,
+   "text": 108,
+   "line": 34,
+   "rect": 29,
+   "poly": 14,
+   "asset": 2,
    "math": 6
   },
   "edges": 0,
   "formulas": 6,
   "formulaDigest": "9435b1501a6103f208f902a0e70c57883d5b2e94e1644122856cf5d452945171",
-  "pictures": 0,
+  "pictures": 2,
   "groups": 0,
-  "ids": 0,
-  "overlappingBoxes": 2192,
-  "nativeObjects": 287
+  "ids": 2,
+  "overlappingBoxes": 2052,
+  "nativeObjects": 259
  },
  "gate": {
   "maxMean": 14,
@@ -86,107 +96,107 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 11.84,
-  "inkIoU": 0.672,
-  "diffInkPixels": 37762,
+  "meanAbs": 9.39,
+  "inkIoU": 0.747,
+  "diffInkPixels": 27994,
   "tiles": [
    {
     "tile": 0,
-    "mean": 6.25,
-    "mismatch": 1969
+    "mean": 3.95,
+    "mismatch": 845
    },
    {
     "tile": 1,
-    "mean": 10.27,
-    "mismatch": 2598
+    "mean": 9.08,
+    "mismatch": 2040
    },
    {
     "tile": 2,
-    "mean": 12.96,
-    "mismatch": 2517
+    "mean": 8.66,
+    "mismatch": 2088
    },
    {
     "tile": 3,
-    "mean": 15.56,
-    "mismatch": 3624
+    "mean": 9.89,
+    "mismatch": 2781
    },
    {
     "tile": 4,
-    "mean": 11.47,
-    "mismatch": 3636
+    "mean": 8.85,
+    "mismatch": 2579
    },
    {
     "tile": 5,
-    "mean": 10.42,
-    "mismatch": 2216
+    "mean": 9.37,
+    "mismatch": 1612
    },
    {
     "tile": 6,
-    "mean": 11.77,
-    "mismatch": 2839
+    "mean": 10.76,
+    "mismatch": 2430
    },
    {
     "tile": 7,
-    "mean": 18.05,
-    "mismatch": 5978
+    "mean": 13.14,
+    "mismatch": 3766
    },
    {
     "tile": 8,
-    "mean": 9.31,
-    "mismatch": 1938
+    "mean": 7.28,
+    "mismatch": 1496
    },
    {
     "tile": 9,
-    "mean": 8.79,
-    "mismatch": 1876
+    "mean": 8.46,
+    "mismatch": 1685
    },
    {
     "tile": 10,
-    "mean": 10.48,
-    "mismatch": 2789
+    "mean": 9.73,
+    "mismatch": 2443
    },
    {
     "tile": 11,
-    "mean": 16.75,
-    "mismatch": 5782
+    "mean": 13.5,
+    "mismatch": 4229
    }
   ],
   "hotspots": [
    {
-    "x": 912,
-    "y": 272,
-    "diffPx": 130,
-    "share": 0.003
-   },
-   {
-    "x": 80,
-    "y": 80,
-    "diffPx": 128,
-    "share": 0.003
-   },
-   {
     "x": 960,
     "y": 112,
-    "diffPx": 128,
-    "share": 0.003
-   },
-   {
-    "x": 864,
-    "y": 416,
-    "diffPx": 128,
-    "share": 0.003
+    "diffPx": 127,
+    "share": 0.005
    },
    {
     "x": 976,
     "y": 112,
     "diffPx": 126,
-    "share": 0.003
+    "share": 0.005
    },
    {
-    "x": 1104,
-    "y": 224,
-    "diffPx": 126,
-    "share": 0.003
+    "x": 864,
+    "y": 416,
+    "diffPx": 104,
+    "share": 0.004
+   },
+   {
+    "x": 960,
+    "y": 256,
+    "diffPx": 102,
+    "share": 0.004
+   },
+   {
+    "x": 1024,
+    "y": 64,
+    "diffPx": 100,
+    "share": 0.004
+   },
+   {
+    "x": 944,
+    "y": 112,
+    "diffPx": 98,
+    "share": 0.004
    }
   ]
  },

@@ -28,12 +28,24 @@ export function mapHotspots(hotspots, elements, grid) {
 }
 
 // Ink extent of one RGBA frame, on the same darkness threshold the gate itself uses.
+// A JPEG reference carries isolated noise pixels just under the threshold; a single one at the
+// frame edge would stretch the ink box by a pixel and trigger a whole-image rescale. Only ink
+// that touches another ink pixel (4-neighbour) counts as content, so 1px lines survive while
+// lone noise pixels do not.
 function inkBox(buf, W, H) {
-  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  const ink = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4;
     const l = buf[i + 3] < 128 ? 255 : 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
-    if (l < 215) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (l < 215) ink[y * W + x] = 1;
+  }
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!ink[y * W + x]) continue;
+    const linked = (x > 0 && ink[y * W + x - 1]) || (x < W - 1 && ink[y * W + x + 1]) ||
+      (y > 0 && ink[(y - 1) * W + x]) || (y < H - 1 && ink[(y + 1) * W + x]);
+    if (!linked) continue;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
   }
   return x1 < x0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }

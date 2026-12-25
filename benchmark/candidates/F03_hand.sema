@@ -1,482 +1,345 @@
 # Semantic hand-drawn replica of F03 (framework): domain-aware retrieval + adaptive context selection + RAG-based preference fine-tuning.
 # Measured from benchmark/originals/F03.jpg (956x486) with probe.mjs + zoomed crops.
-canvas w=956 h=486 bg=#ffffff font=arial
+canvas w=956 h=486 bg=#fefef6 font=arial
 
 # --- reusable macros ---------------------------------------------------------
-def xray x=0 y=0
-  rect x=${x} y=${y} w=30 h=40 rx=0 fill=#f2f2f2 stroke=#999999 sw=0.6
-  ellipse cx=${x+9} cy=${y+18} rx=6 ry=12 fill=#4a4a4a stroke=none solid=1
-  ellipse cx=${x+21} cy=${y+18} rx=6 ry=12 fill=#4a4a4a stroke=none solid=1
-  rect x=${x+14} y=${y+6} w=2.5 h=26 rx=0 fill=#f6f6f6 stroke=none
-  rect x=${x+3} y=${y+33} w=24 h=5 rx=0 fill=#8a8a8a stroke=none
-  path d="M ${x+4} ${y+11} Q ${x+9} ${y+14} ${x+13} ${y+11} M ${x+17} ${y+11} Q ${x+21} ${y+14} ${x+26} ${y+11} M ${x+4} ${y+16} Q ${x+9} ${y+19} ${x+13} ${y+16} M ${x+17} ${y+16} Q ${x+21} ${y+19} ${x+26} ${y+16}" stroke=#b8b8b8 sw=1.2 fill=none
+def retriever cx=0 cy=0 r=13
+  circle cx=${cx} cy=${cy} r=${r} fill=#4aa8c0 stroke=#8a9aa0 sw=2.5 blur=0.8
+  circle cx=${cx} cy=${cy} r=${r-3} fill=#6fc8d8 stroke=none blur=0.8
+  path d="M ${cx-r+3} ${cy} L ${cx+r-3} ${cy} M ${cx} ${cy-r+3} L ${cx} ${cy+r-3}" stroke=#ffffff sw=1.6 fill=none blur=0.8
+  path d="M ${cx-r+4} ${cy-r*0.45} Q ${cx} ${cy-r*0.2} ${cx+r-4} ${cy-r*0.45} M ${cx-r+4} ${cy+r*0.45} Q ${cx} ${cy+r*0.2} ${cx+r-4} ${cy+r*0.45}" stroke=#ffffff sw=1.2 fill=none blur=0.8
+  line x1=${cx-r+2} y1=${cy+r-2} x2=${cx-r-8} y2=${cy+r+8} stroke=#3a4a50 sw=4.5 linecap=round blur=0.8
 
-def xray_s x=0 y=0
-  rect x=${x} y=${y} w=36 h=27 rx=0 fill=#f2f2f2 stroke=#999999 sw=0.6
-  ellipse cx=${x+11} cy=${y+12} rx=7 ry=9 fill=#4a4a4a stroke=none solid=1
-  ellipse cx=${x+25} cy=${y+12} rx=7 ry=9 fill=#4a4a4a stroke=none solid=1
-  rect x=${x+17} y=${y+4} w=2.5 h=19 rx=0 fill=#f6f6f6 stroke=none
-  rect x=${x+4} y=${y+22} w=28 h=4 rx=0 fill=#8a8a8a stroke=none
-  path d="M ${x+5} ${y+8} Q ${x+11} ${y+11} ${x+16} ${y+8} M ${x+20} ${y+8} Q ${x+25} ${y+11} ${x+31} ${y+8}" stroke=#b8b8b8 sw=1 fill=none
+def check cx=0 cy=0 r=9.5
+  circle cx=${cx} cy=${cy} r=${r} fill=#28b40a stroke=none blur=0.8
+  path d="M ${cx-4.5} ${cy} L ${cx-1} ${cy+3.5} L ${cx+4.5} ${cy-3.5}" stroke=#ffffff sw=2.4 fill=none blur=0.8
 
-def xray_gt x=0 y=0
-  rect x=${x} y=${y} w=36 h=28 rx=0 fill=#f2f2f2 stroke=#999999 sw=0.6
-  ellipse cx=${x+11} cy=${y+13} rx=7 ry=10 fill=#4a4a4a stroke=none solid=1
-  ellipse cx=${x+25} cy=${y+13} rx=7 ry=10 fill=#4a4a4a stroke=none solid=1
-  rect x=${x+17} y=${y+4} w=2.5 h=20 rx=0 fill=#f6f6f6 stroke=none
-  rect x=${x+4} y=${y+23} w=28 h=4 rx=0 fill=#8a8a8a stroke=none
-  path d="M ${x+5} ${y+8} Q ${x+11} ${y+11} ${x+16} ${y+8} M ${x+20} ${y+8} Q ${x+25} ${y+11} ${x+31} ${y+8}" stroke=#b8b8b8 sw=1 fill=none
+def cross cx=0 cy=0 r=9.5
+  circle cx=${cx} cy=${cy} r=${r} fill=#e02414 stroke=none blur=0.8
+  path d="M ${cx-4.5} ${cy-4.5} L ${cx+4.5} ${cy+4.5} M ${cx+4.5} ${cy-4.5} L ${cx-4.5} ${cy+4.5}" stroke=#ffffff sw=2.4 fill=none blur=0.8
 
-def quilt x=0 y=0
-  rect x=${x} y=${y} w=30 h=35 rx=0 fill=#7a5587 stroke=#5a3a66 sw=0.6
-  circle cx=${x+8} cy=${y+9} r=4 fill=#b07ab8 stroke=none
-  circle cx=${x+21} cy=${y+7} r=3.5 fill=#d8a0c8 stroke=none
-  circle cx=${x+15} cy=${y+18} r=5 fill=#5a2a6a stroke=none
-  circle cx=${x+7} cy=${y+26} r=4 fill=#c88ab8 stroke=none
-  circle cx=${x+23} cy=${y+25} r=4.5 fill=#966999 stroke=none
-  circle cx=${x+14} cy=${y+30} r=3 fill=#d8a0c8 stroke=none
-
-def robot cx=0 cy=0
-  line x1=${cx} y1=${cy-13} x2=${cx} y2=${cy-17} stroke=#2a5a66 sw=1.5
-  circle cx=${cx} cy=${cy-18} r=2.2 fill=#f0a030 stroke=#c07a10 sw=0.8
-  rect x=${cx-8} y=${cy-13} w=16 h=11 rx=4.5 fill=#7fd0dc stroke=#2a5a66 sw=1.2
-  circle cx=${cx-3.5} cy=${cy-8} r=2.1 fill=#ffffff stroke=none
-  circle cx=${cx+3.5} cy=${cy-8} r=2.1 fill=#ffffff stroke=none
-  circle cx=${cx-3.5} cy=${cy-8} r=1.0 fill=#1a3a44 stroke=none
-  circle cx=${cx+3.5} cy=${cy-8} r=1.0 fill=#1a3a44 stroke=none
-  rect x=${cx-10} y=${cy-2} w=20 h=15 rx=5.5 fill=#4fb8c9 stroke=#2a5a66 sw=1.2
-  circle cx=${cx-2.2} cy=${cy+4.5} r=2.3 fill=#e8506a stroke=none
-  circle cx=${cx+2.2} cy=${cy+4.5} r=2.3 fill=#e8506a stroke=none
-  path d="M ${cx-4} ${cy+5.5} L ${cx} ${cy+10} L ${cx+4} ${cy+5.5} Z" fill=#e8506a stroke=none
-  circle cx=${cx-13} cy=${cy+1.5} r=3.2 fill=#7fd0dc stroke=#2a5a66 sw=1
-  circle cx=${cx+13} cy=${cy+1.5} r=3.2 fill=#7fd0dc stroke=#2a5a66 sw=1
-  rect x=${cx-6.5} y=${cy+13} w=4.5 h=4.5 rx=1 fill=#2a5a66 stroke=none
-  rect x=${cx+2} y=${cy+13} w=4.5 h=4.5 rx=1 fill=#2a5a66 stroke=none
-
-def robot_s cx=0 cy=0
-  line x1=${cx} y1=${cy-12} x2=${cx} y2=${cy-16} stroke=#2a5a66 sw=1.4
-  circle cx=${cx} cy=${cy-17} r=2.2 fill=#f0a030 stroke=#c07a10 sw=0.7
-  rect x=${cx-8} y=${cy-12} w=16 h=11 rx=4.5 fill=#7fd0dc stroke=#2a5a66 sw=1.2
-  circle cx=${cx-3.5} cy=${cy-7.5} r=2.1 fill=#ffffff stroke=none
-  circle cx=${cx+3.5} cy=${cy-7.5} r=2.1 fill=#ffffff stroke=none
-  circle cx=${cx-3.5} cy=${cy-7.5} r=1.0 fill=#1a3a44 stroke=none
-  circle cx=${cx+3.5} cy=${cy-7.5} r=1.0 fill=#1a3a44 stroke=none
-  rect x=${cx-10} y=${cy-2} w=20 h=15 rx=5.5 fill=#4fb8c9 stroke=#2a5a66 sw=1.2
-  circle cx=${cx-2.2} cy=${cy+4.5} r=2.3 fill=#e8506a stroke=none
-  circle cx=${cx+2.2} cy=${cy+4.5} r=2.3 fill=#e8506a stroke=none
-  path d="M ${cx-4} ${cy+5.5} L ${cx} ${cy+10} L ${cx+4} ${cy+5.5} Z" fill=#e8506a stroke=none
-  circle cx=${cx-13} cy=${cy+1.5} r=3.2 fill=#7fd0dc stroke=#2a5a66 sw=1
-  circle cx=${cx+13} cy=${cy+1.5} r=3.2 fill=#7fd0dc stroke=#2a5a66 sw=1
-  rect x=${cx-6.5} y=${cy+13} w=4.5 h=4.5 rx=1 fill=#2a5a66 stroke=none
-  rect x=${cx+2} y=${cy+13} w=4.5 h=4.5 rx=1 fill=#2a5a66 stroke=none
-
-def retriever cx=0 cy=0 r=14
-  circle cx=${cx} cy=${cy} r=${r} fill=#e8f4fa stroke=#3a6a80 sw=2
-  circle cx=${cx} cy=${cy} r=${r-3} fill=#cfe8f4 stroke=none
-  path d="M ${cx-4} ${cy} L ${cx+4} ${cy} M ${cx} ${cy-4} L ${cx} ${cy+4}" stroke=#3a8fd0 sw=2.2
-  line x1=${cx-r+2} y1=${cy+r-2} x2=${cx-r-7} y2=${cy+r+7} stroke=#4a5a66 sw=4 linecap=round
-
-def retriever_r cx=0 cy=0 r=12
-  circle cx=${cx} cy=${cy} r=${r} fill=#e8f4fa stroke=#3a6a80 sw=2
-  circle cx=${cx} cy=${cy} r=${r-3} fill=#cfe8f4 stroke=none
-  path d="M ${cx-4} ${cy} L ${cx+4} ${cy} M ${cx} ${cy-4} L ${cx} ${cy+4}" stroke=#3a8fd0 sw=2.2
-  line x1=${cx+r-2} y1=${cy+r-2} x2=${cx+r+7} y2=${cy+r+7} stroke=#4a5a66 sw=4 linecap=round
-
-def check cx=0 cy=0 r=9
-  circle cx=${cx} cy=${cy} r=${r} fill=#35b84a stroke=none
-  path d="M ${cx-4} ${cy} L ${cx-1} ${cy+3} L ${cx+4} ${cy-3}" stroke=#ffffff sw=2.2 fill=none
-
-def cross cx=0 cy=0 r=9
-  circle cx=${cx} cy=${cy} r=${r} fill=#e83a2a stroke=none
-  path d="M ${cx-4} ${cy-4} L ${cx+4} ${cy+4} M ${cx+4} ${cy-4} L ${cx-4} ${cy+4}" stroke=#ffffff sw=2.2 fill=none
-
-def angry cx=0 cy=0 r=12
-  circle cx=${cx} cy=${cy} r=${r} fill=#f59a1e stroke=#c47a10 sw=1
-  path d="M ${cx-7} ${cy-3} L ${cx-2} ${cy-1} M ${cx+7} ${cy-3} L ${cx+2} ${cy-1}" stroke=#3a2a10 sw=1.6
-  circle cx=${cx-4} cy=${cy+1} r=1.4 fill=#3a2a10 stroke=none
-  circle cx=${cx+4} cy=${cy+1} r=1.4 fill=#3a2a10 stroke=none
-  path d="M ${cx-5} ${cy+7} Q ${cx} ${cy+3} ${cx+5} ${cy+7}" stroke=#3a2a10 sw=1.8 fill=none
+def angry cx=0 cy=0 r=15
+  circle cx=${cx} cy=${cy} r=${r} fill=#f59a1e stroke=#c47a10 sw=1 blur=0.8
+  path d="M ${cx-8} ${cy-4} L ${cx-2} ${cy-1} M ${cx+8} ${cy-4} L ${cx+2} ${cy-1}" stroke=#3a2a10 sw=1.8 blur=0.8
+  circle cx=${cx-4.5} cy=${cy+1} r=1.6 fill=#3a2a10 stroke=none blur=0.8
+  circle cx=${cx+4.5} cy=${cy+1} r=1.6 fill=#3a2a10 stroke=none blur=0.8
+  path d="M ${cx-6} ${cy+8} Q ${cx} ${cy+3} ${cx+6} ${cy+8}" stroke=#3a2a10 sw=2 fill=none blur=0.8
 
 def angry_s cx=0 cy=0 r=8
-  circle cx=${cx} cy=${cy} r=${r} fill=#f59a1e stroke=#c47a10 sw=0.8
-  path d="M ${cx-5} ${cy-2} L ${cx-1} ${cy-1} M ${cx+5} ${cy-2} L ${cx+1} ${cy-1}" stroke=#3a2a10 sw=1.2
-  circle cx=${cx-3} cy=${cy+1} r=1 fill=#3a2a10 stroke=none
-  circle cx=${cx+3} cy=${cy+1} r=1 fill=#3a2a10 stroke=none
-  path d="M ${cx-3.5} ${cy+5} Q ${cx} ${cy+2.5} ${cx+3.5} ${cy+5}" stroke=#3a2a10 sw=1.3 fill=none
+  circle cx=${cx} cy=${cy} r=${r} fill=#f59a1e stroke=#c47a10 sw=0.8 blur=0.8
+  path d="M ${cx-5} ${cy-2} L ${cx-1} ${cy-1} M ${cx+5} ${cy-2} L ${cx+1} ${cy-1}" stroke=#3a2a10 sw=1.2 blur=0.8
+  circle cx=${cx-3} cy=${cy+1} r=1 fill=#3a2a10 stroke=none blur=0.8
+  circle cx=${cx+3} cy=${cy+1} r=1 fill=#3a2a10 stroke=none blur=0.8
+  path d="M ${cx-3.5} ${cy+5} Q ${cx} ${cy+2.5} ${cx+3.5} ${cy+5}" stroke=#3a2a10 sw=1.3 fill=none blur=0.8
 
 def trophy cx=0 cy=0
-  path d="M ${cx-8} ${cy-12} L ${cx+8} ${cy-12} L ${cx+6} ${cy-2} Q ${cx+5} ${cy+4} ${cx} ${cy+4} Q ${cx-5} ${cy+4} ${cx-6} ${cy-2} Z" fill=#f0b030 stroke=#c08a18 sw=1
-  path d="M ${cx-8} ${cy-9} Q ${cx-14} ${cy-9} ${cx-13} ${cy-4} Q ${cx-12} ${cy} ${cx-6} ${cy}" stroke=#f0b030 sw=2 fill=none
-  path d="M ${cx+8} ${cy-9} Q ${cx+14} ${cy-9} ${cx+13} ${cy-4} Q ${cx+12} ${cy} ${cx+6} ${cy}" stroke=#f0b030 sw=2 fill=none
-  rect x=${cx-2} y=${cy+4} w=4 h=6 rx=0 fill=#e8a020 stroke=none
-  rect x=${cx-7} y=${cy+10} w=14 h=4 rx=1 fill=#c08a18 stroke=none
-  rect x=${cx-9} y=${cy+14} w=18 h=3 rx=1 fill=#8a6a20 stroke=none
+  path d="M ${cx-9} ${cy-10} L ${cx+9} ${cy-10} L ${cx+7} ${cy-1} Q ${cx+6} ${cy+3} ${cx} ${cy+3} Q ${cx-6} ${cy+3} ${cx-7} ${cy-1} Z" fill=#f5c542 stroke=#d8a020 sw=1 blur=0.8
+  path d="M ${cx-9} ${cy-7} Q ${cx-14} ${cy-7} ${cx-13} ${cy-2} Q ${cx-12} ${cy+1} ${cx-7} ${cy+1}" stroke=#f5c542 sw=2 fill=none blur=0.8
+  path d="M ${cx+9} ${cy-7} Q ${cx+14} ${cy-7} ${cx+13} ${cy-2} Q ${cx+12} ${cy+1} ${cx+7} ${cy+1}" stroke=#f5c542 sw=2 fill=none blur=0.8
+  rect x=${cx-2} y=${cy+3} w=4 h=5 rx=0 fill=#e8b030 stroke=none blur=0.8
+  rect x=${cx-7} y=${cy+8} w=14 h=3.5 rx=1 fill=#d8a020 stroke=none blur=0.8
+  rect x=${cx-10} y=${cy+11.5} w=20 h=3 rx=1 fill=#8a6a20 stroke=none blur=0.8
 
 def doc x=0 y=0
-  rect x=${x} y=${y} w=17 h=25 rx=1.5 fill=#f4f4f0 stroke=#444444 sw=1.5
-  path d="M ${x+3} ${y+5} L ${x+14} ${y+5} M ${x+3} ${y+10} L ${x+14} ${y+10} M ${x+3} ${y+15} L ${x+11} ${y+15}" stroke=#666666 sw=1.5
-  rect x=${x+3} y=${y+18} w=5 h=5 rx=0 fill=#d8d8d0 stroke=#666666 sw=0.8
+  rect x=${x} y=${y} w=19 h=25 rx=1.5 fill=#f4f4f0 stroke=#555555 sw=1.5 blur=0.8
+  path d="M ${x+3} ${y+5} L ${x+15} ${y+5} M ${x+3} ${y+10} L ${x+15} ${y+10} M ${x+3} ${y+15} L ${x+12} ${y+15}" stroke=#777777 sw=1.5 blur=0.8
+  path d="M ${x+13} ${y+25} L ${x+19} ${y+19} L ${x+19} ${y+25} Z" fill=#d8d8d0 stroke=#555555 sw=1 blur=0.8
 
 def pencil cx=0 cy=0 s=1
-  path d="M ${cx-8*s} ${cy+6*s} L ${cx+5*s} ${cy-7*s} L ${cx+8*s} ${cy-4*s} L ${cx-5*s} ${cy+9*s} Z" fill=#f5c542 stroke=#b08a20 sw=0.8
-  path d="M ${cx-8*s} ${cy+6*s} L ${cx-5*s} ${cy+9*s} L ${cx-10*s} ${cy+11*s} Z" fill=#e8a070 stroke=#8a5a30 sw=0.6
+  path d="M ${cx-9*s} ${cy+7*s} L ${cx+6*s} ${cy-8*s} L ${cx+9*s} ${cy-5*s} L ${cx-6*s} ${cy+10*s} Z" fill=#f5c542 stroke=#b08a20 sw=0.8 blur=0.8
+  path d="M ${cx-9*s} ${cy+7*s} L ${cx-6*s} ${cy+10*s} L ${cx-11*s} ${cy+12*s} Z" fill=#e8a070 stroke=#8a5a30 sw=0.6 blur=0.8
 
 def spine cx=0 cy=0
-  rect x=${cx-2} y=${cy-10} w=4 h=20 rx=2 fill=#4a6a9a stroke=none
-  path d="M ${cx-2} ${cy-7} Q ${cx-9} ${cy-8} ${cx-10} ${cy-5} M ${cx+2} ${cy-7} Q ${cx+9} ${cy-8} ${cx+10} ${cy-5} M ${cx-2} ${cy-3} Q ${cx-9} ${cy-4} ${cx-10} ${cy-1} M ${cx+2} ${cy-3} Q ${cx+9} ${cy-4} ${cx+10} ${cy-1} M ${cx-2} ${cy+1} Q ${cx-9} ${cy} ${cx-10} ${cy+3} M ${cx+2} ${cy+1} Q ${cx+9} ${cy} ${cx+10} ${cy+3} M ${cx-2} ${cy+5} Q ${cx-8} ${cy+4} ${cx-9} ${cy+7} M ${cx+2} ${cy+5} Q ${cx+8} ${cy+4} ${cx+9} ${cy+7}" stroke=#4a6a9a sw=2 fill=none
+  rect x=${cx-9} y=${cy-8} w=18 h=18 rx=3 fill=#8a9cb0 stroke=none blur=0.8
+  rect x=${cx-2} y=${cy-10} w=4 h=20 rx=2 fill=#3a5078 stroke=none blur=0.8
+  path d="M ${cx-2} ${cy-6} Q ${cx-7} ${cy-7} ${cx-8} ${cy-4} M ${cx+2} ${cy-6} Q ${cx+7} ${cy-7} ${cx+8} ${cy-4} M ${cx-2} ${cy-2} Q ${cx-7} ${cy-3} ${cx-8} ${cy} M ${cx+2} ${cy-2} Q ${cx+7} ${cy-3} ${cx+8} ${cy} M ${cx-2} ${cy+2} Q ${cx-7} ${cy+1} ${cx-8} ${cy+4} M ${cx+2} ${cy+2} Q ${cx+7} ${cy+1} ${cx+8} ${cy+4} M ${cx-2} ${cy+6} Q ${cx-7} ${cy+5} ${cx-8} ${cy+8} M ${cx+2} ${cy+6} Q ${cx+7} ${cy+5} ${cx+8} ${cy+8}" stroke=#3a5078 sw=2 fill=none blur=0.8
 
 def micro cx=0 cy=0
-  circle cx=${cx-6} cy=${cy-4} r=4 fill=#2a2a2a stroke=none
-  circle cx=${cx+3} cy=${cy-6} r=4 fill=#2a2a2a stroke=none
-  circle cx=${cx+7} cy=${cy+2} r=4 fill=#2a2a2a stroke=none
-  circle cx=${cx-2} cy=${cy+5} r=4 fill=#2a2a2a stroke=none
-  circle cx=${cx-10} cy=${cy+4} r=2.5 fill=#e87a9a stroke=none
-  circle cx=${cx+1} cy=${cy-1} r=2 fill=#e87a9a stroke=none
+  path d="M ${cx-8} ${cy-9} Q ${cx-4} ${cy-6} ${cx-8} ${cy-3} Q ${cx-4} ${cy} ${cx-8} ${cy+3} Q ${cx-4} ${cy+6} ${cx-8} ${cy+9} M ${cx-4} ${cy-9} Q ${cx-8} ${cy-6} ${cx-4} ${cy-3} Q ${cx-8} ${cy} ${cx-4} ${cy+3} Q ${cx-8} ${cy+6} ${cx-4} ${cy+9}" stroke=#2a2a2a sw=1.6 fill=none blur=0.8
+  circle cx=${cx+2} cy=${cy-1} r=4 fill=#1a1a1a stroke=none blur=0.8
+  circle cx=${cx+9} cy=${cy-1} r=4 fill=#1a1a1a stroke=none blur=0.8
+  circle cx=${cx+5.5} cy=${cy+6} r=4 fill=#1a1a1a stroke=none blur=0.8
 
 def question cx=0 cy=0
-  circle cx=${cx} cy=${cy-6} r=5 fill=#222222 stroke=none
-  path d="M ${cx-8} ${cy+10} Q ${cx-8} ${cy+1} ${cx} ${cy+1} Q ${cx+8} ${cy+1} ${cx+8} ${cy+10} Z" fill=#222222 stroke=none
-  text blur=0.4 x=${cx+9} y=${cy+3} size=11 weight=bold color=#222222 text="?"
+  circle cx=${cx} cy=${cy-6} r=5.5 fill=#111111 stroke=none blur=0.8
+  circle cx=${cx+1} cy=${cy-7.5} r=1.5 fill=#dddddd stroke=none blur=0.8
+  path d="M ${cx-8} ${cy+10} Q ${cx-8} ${cy+1} ${cx} ${cy+1} Q ${cx+8} ${cy+1} ${cx+8} ${cy+10} Z" fill=#111111 stroke=none blur=0.8
+  rect x=${cx+8} y=${cy+2} w=9 h=9 rx=1 fill=#666666 stroke=none blur=0.8
+  text x=${cx+12.5} y=${cy+9} size=8 weight=bold color=#ffffff align=middle text="?"
 
 def thumbs cx=0 cy=0
-  rect x=${cx-8} y=${cy-2} w=6 h=10 rx=1 fill=#f5c542 stroke=#b08a20 sw=0.8
-  path d="M ${cx-2} ${cy+8} L ${cx-2} ${cy-1} Q ${cx+1} ${cy-5} ${cx+3} ${cy-9} Q ${cx+6} ${cy-8} ${cx+5} ${cy-2} L ${cx+9} ${cy-2} Q ${cx+11} ${cy-2} ${cx+10} ${cy+1} L ${cx+8} ${cy+8} Z" fill=#f5c542 stroke=#b08a20 sw=0.8
+  rect x=${cx-8} y=${cy-2} w=6 h=10 rx=1 fill=#f5c542 stroke=#b08a20 sw=0.8 blur=0.8
+  path d="M ${cx-2} ${cy+8} L ${cx-2} ${cy-1} Q ${cx+1} ${cy-5} ${cx+3} ${cy-9} Q ${cx+6} ${cy-8} ${cx+5} ${cy-2} L ${cx+9} ${cy-2} Q ${cx+11} ${cy-2} ${cx+10} ${cy+1} L ${cx+8} ${cy+8} Z" fill=#f5c542 stroke=#b08a20 sw=0.8 blur=0.8
 
 def db cx=0 cy=0
-  circle cx=${cx} cy=${cy} r=18 fill=none stroke=#f07a68 sw=3.5
-  path d="M ${cx+12} ${cy-14} L ${cx+18} ${cy-8} L ${cx+9} ${cy-7} Z" fill=#f07a68 stroke=none
-  ellipse cx=${cx} cy=${cy-8} rx=12 ry=4.5 fill=#f07a68 stroke=none solid=1
-  rect x=${cx-12} y=${cy-8} w=24 h=18 rx=0 fill=#f07a68 stroke=none
-  ellipse cx=${cx} cy=${cy+10} rx=12 ry=4.5 fill=#f07a68 stroke=none solid=1
-  path d="M ${cx-12} ${cy-2} Q ${cx} ${cy+3} ${cx+12} ${cy-2} M ${cx-12} ${cy+4} Q ${cx} ${cy+9} ${cx+12} ${cy+4}" stroke=#ffffff sw=1.8 fill=none
+  circle cx=${cx} cy=${cy} r=17.5 fill=none stroke=#e07a68 sw=3.2 blur=0.8
+  path d="M ${cx+11} ${cy-14} L ${cx+17} ${cy-8} L ${cx+8} ${cy-7} Z" fill=#e07a68 stroke=none blur=0.8
+  ellipse cx=${cx} cy=${cy-8} rx=11 ry=4 fill=#e07a68 stroke=none solid=1 blur=0.8
+  rect x=${cx-11} y=${cy-8} w=22 h=17 rx=0 fill=#e07a68 stroke=none blur=0.8
+  ellipse cx=${cx} cy=${cy+9} rx=11 ry=4 fill=#e07a68 stroke=none solid=1 blur=0.8
+  path d="M ${cx-11} ${cy-3} Q ${cx} ${cy+1} ${cx+11} ${cy-3} M ${cx-11} ${cy+3} Q ${cx} ${cy+7} ${cx+11} ${cy+3} M ${cx-11} ${cy+8} Q ${cx} ${cy+12} ${cx+11} ${cy+8}" stroke=#ffffff sw=1.6 fill=none blur=0.8
 
 def cycle cx=0 cy=0
-  path d="M ${cx-14} ${cy-3} A 14 14 0 0 1 ${cx+11} ${cy-9}" stroke=#3a8fd0 sw=3.5 fill=none linecap=round
-  path d="M ${cx+14} ${cy+3} A 14 14 0 0 1 ${cx-11} ${cy+9}" stroke=#3a8fd0 sw=3.5 fill=none linecap=round
-  path d="M ${cx+15} ${cy-13} L ${cx+15} ${cy-4} L ${cx+6} ${cy-6} Z" fill=#3a8fd0 stroke=none
-  path d="M ${cx-15} ${cy+13} L ${cx-15} ${cy+4} L ${cx-6} ${cy+6} Z" fill=#3a8fd0 stroke=none
+  path d="M ${cx-15} ${cy-3} A 15 15 0 0 1 ${cx+12} ${cy-9}" stroke=#4a8fd8 sw=4 fill=none linecap=round blur=0.8
+  path d="M ${cx+15} ${cy+3} A 15 15 0 0 1 ${cx-12} ${cy+9}" stroke=#4a8fd8 sw=4 fill=none linecap=round blur=0.8
+  path d="M ${cx+16} ${cy-14} L ${cx+16} ${cy-4} L ${cx+6} ${cy-6} Z" fill=#4a8fd8 stroke=none blur=0.8
+  path d="M ${cx-16} ${cy+14} L ${cx-16} ${cy+4} L ${cx-6} ${cy+6} Z" fill=#4a8fd8 stroke=none blur=0.8
 
 def muscle cx=0 cy=0
-  path d="M ${cx-12} ${cy+10} Q ${cx-14} ${cy-2} ${cx-6} ${cy-6} Q ${cx-2} ${cy-14} ${cx+6} ${cy-10} Q ${cx+14} ${cy-6} ${cx+10} ${cy+2} Q ${cx+14} ${cy+8} ${cx+6} ${cy+10} Z" fill=#e8702a stroke=#c05a18 sw=1
-  path d="M ${cx-2} ${cy-2} Q ${cx+2} ${cy-6} ${cx+6} ${cy-3}" stroke=#c05a18 sw=1.5 fill=none
-
-def students x=0 y=0
-  rect x=${x+2} y=${y+50} w=14 h=22 rx=2 fill=#8aa6b8 stroke=#4a6070 sw=1
-  rect x=${x+84} y=${y+38} w=14 h=22 rx=2 fill=#8aa6b8 stroke=#4a6070 sw=1
-  rect x=${x+4} y=${y+58} w=12 h=5 rx=1 fill=#e8a04a stroke=#b06a20 sw=0.8
-  rect x=${x+86} y=${y+46} w=12 h=5 rx=1 fill=#e8a04a stroke=#b06a20 sw=0.8
-  circle cx=${x+28} cy=${y+28} r=10 fill=#f5c9a0 stroke=#8a5a3a sw=1
-  ellipse cx=${x+28} cy=${y+20} rx=12 ry=9 fill=#2a2a3a stroke=none solid=1
-  rect x=${x+16} y=${y+37} w=24 h=18 rx=5 fill=#e85b74 stroke=#a83a50 sw=1
-  path d="M ${x+16} ${y+42} L ${x+8} ${y+48} M ${x+40} ${y+42} L ${x+48} ${y+46}" stroke=#f5c9a0 sw=3.5 linecap=round
-  rect x=${x+20} y=${y+55} w=16 h=12 rx=2 fill=#3a6a9a stroke=#2a4a6a sw=0.8
-  ellipse cx=${x+24} cy=${y+70} rx=5 ry=3 fill=#2a3a4a stroke=none solid=1
-  ellipse cx=${x+34} cy=${y+70} rx=5 ry=3 fill=#2a3a4a stroke=none solid=1
-  circle cx=${x+68} cy=${y+18} r=10 fill=#f5c9a0 stroke=#8a5a3a sw=1
-  ellipse cx=${x+68} cy=${y+10} rx=12 ry=9 fill=#f5c542 stroke=none solid=1
-  rect x=${x+56} y=${y+27} w=24 h=18 rx=5 fill=#3a8fd0 stroke=#2a6a9a sw=1
-  path d="M ${x+56} ${y+32} L ${x+48} ${y+38} M ${x+80} ${y+32} L ${x+88} ${y+36}" stroke=#f5c9a0 sw=3.5 linecap=round
-  rect x=${x+60} y=${y+45} w=16 h=12 rx=2 fill=#3a6a9a stroke=#2a4a6a sw=0.8
-  ellipse cx=${x+64} cy=${y+60} rx=5 ry=3 fill=#2a3a4a stroke=none solid=1
-  ellipse cx=${x+74} cy=${y+60} rx=5 ry=3 fill=#2a3a4a stroke=none solid=1
-  rect x=${x+8} y=${y+48} w=46 h=10 rx=2 fill=#e8a04a stroke=#b06a20 sw=1
-  line x1=${x+14} y1=${y+58} x2=${x+14} y2=${y+88} stroke=#5a7a8a sw=3.5
-  line x1=${x+48} y1=${y+58} x2=${x+48} y2=${y+88} stroke=#5a7a8a sw=3.5
-  rect x=${x+50} y=${y+38} w=48 h=10 rx=2 fill=#e8a04a stroke=#b06a20 sw=1
-  line x1=${x+56} y1=${y+48} x2=${x+56} y2=${y+78} stroke=#5a7a8a sw=3.5
-  line x1=${x+92} y1=${y+48} x2=${x+92} y2=${y+78} stroke=#5a7a8a sw=3.5
-  rect x=${x+10} y=${y+36} w=16 h=18 rx=1 fill=#ffffff stroke=#888888 sw=0.8
-  path d="M ${x+13} ${y+40} L ${x+23} ${y+40} M ${x+13} ${y+44} L ${x+23} ${y+44} M ${x+13} ${y+48} L ${x+21} ${y+48}" stroke=#777777 sw=1
-  rect x=${x+54} y=${y+26} w=16 h=18 rx=1 fill=#ffffff stroke=#888888 sw=0.8
-  path d="M ${x+57} ${y+30} L ${x+67} ${y+30} M ${x+57} ${y+34} L ${x+67} ${y+34} M ${x+57} ${y+38} L ${x+65} ${y+38}" stroke=#777777 sw=1
-
-def students_s x=0 y=0
-  rect x=${x+2} y=${y+40} w=12 h=18 rx=2 fill=#8aa6b8 stroke=#4a6070 sw=0.8
-  rect x=${x+70} y=${y+30} w=12 h=18 rx=2 fill=#8aa6b8 stroke=#4a6070 sw=0.8
-  rect x=${x+4} y=${y+46} w=10 h=4 rx=1 fill=#e8a04a stroke=#b06a20 sw=0.6
-  rect x=${x+72} y=${y+36} w=10 h=4 rx=1 fill=#e8a04a stroke=#b06a20 sw=0.6
-  circle cx=${x+24} cy=${y+22} r=8.5 fill=#f5c9a0 stroke=#8a5a3a sw=0.9
-  ellipse cx=${x+24} cy=${y+15} rx=10 ry=7.5 fill=#2a2a3a stroke=none solid=1
-  rect x=${x+13} y=${y+30} w=21 h=15 rx=4 fill=#e85b74 stroke=#a83a50 sw=0.9
-  path d="M ${x+13} ${y+34} L ${x+6} ${y+39} M ${x+34} ${y+34} L ${x+41} ${y+37}" stroke=#f5c9a0 sw=3 linecap=round
-  rect x=${x+17} y=${y+44} w=14 h=10 rx=2 fill=#3a6a9a stroke=#2a4a6a sw=0.7
-  ellipse cx=${x+20} cy=${y+56} rx=4.5 ry=2.5 fill=#2a3a4a stroke=none solid=1
-  ellipse cx=${x+29} cy=${y+56} rx=4.5 ry=2.5 fill=#2a3a4a stroke=none solid=1
-  circle cx=${x+57} cy=${y+14} r=8.5 fill=#f5c9a0 stroke=#8a5a3a sw=0.9
-  ellipse cx=${x+57} cy=${y+7} rx=10 ry=7.5 fill=#f5c542 stroke=none solid=1
-  rect x=${x+46} y=${y+22} w=21 h=15 rx=4 fill=#3a8fd0 stroke=#2a6a9a sw=0.9
-  path d="M ${x+46} ${y+26} L ${x+39} ${y+31} M ${x+67} ${y+26} L ${x+74} ${y+29}" stroke=#f5c9a0 sw=3 linecap=round
-  rect x=${x+50} y=${y+36} w=14 h=10 rx=2 fill=#3a6a9a stroke=#2a4a6a sw=0.7
-  ellipse cx=${x+53} cy=${y+48} rx=4.5 ry=2.5 fill=#2a3a4a stroke=none solid=1
-  ellipse cx=${x+62} cy=${y+48} rx=4.5 ry=2.5 fill=#2a3a4a stroke=none solid=1
-  rect x=${x+6} y=${y+38} w=39 h=8 rx=2 fill=#e8a04a stroke=#b06a20 sw=0.9
-  line x1=${x+11} y1=${y+46} x2=${x+11} y2=${y+70} stroke=#5a7a8a sw=3
-  line x1=${x+40} y1=${y+46} x2=${x+40} y2=${y+70} stroke=#5a7a8a sw=3
-  rect x=${x+42} y=${y+30} w=40 h=8 rx=2 fill=#e8a04a stroke=#b06a20 sw=0.9
-  line x1=${x+47} y1=${y+38} x2=${x+47} y2=${y+62} stroke=#5a7a8a sw=3
-  line x1=${x+77} y1=${y+38} x2=${x+77} y2=${y+62} stroke=#5a7a8a sw=3
-  rect x=${x+8} y=${y+28} w=13 h=15 rx=1 fill=#ffffff stroke=#888888 sw=0.7
-  path d="M ${x+11} ${y+32} L ${x+18} ${y+32} M ${x+11} ${y+36} L ${x+18} ${y+36}" stroke=#777777 sw=0.9
-  rect x=${x+45} y=${y+20} w=13 h=15 rx=1 fill=#ffffff stroke=#888888 sw=0.7
-  path d="M ${x+48} ${y+24} L ${x+55} ${y+24} M ${x+48} ${y+28} L ${x+55} ${y+28}" stroke=#777777 sw=0.9
+  path d="M ${cx-12} ${cy+10} Q ${cx-14} ${cy-2} ${cx-6} ${cy-6} Q ${cx-2} ${cy-14} ${cx+6} ${cy-10} Q ${cx+14} ${cy-6} ${cx+10} ${cy+2} Q ${cx+14} ${cy+8} ${cx+6} ${cy+10} Z" fill=#e06830 stroke=#c05a18 sw=1 blur=0.8
+  path d="M ${cx-2} ${cy-2} Q ${cx+2} ${cy-6} ${cx+6} ${cy-3}" stroke=#c05a18 sw=1.5 fill=none blur=0.8
 
 # --- panels ------------------------------------------------------------------
-rect x=10 y=8 w=440 h=194 rx=4 fill=#e2f3ff stroke=none
-rect x=451 y=11 w=367 h=189 rx=4 fill=#ecf8ec stroke=none
-rect x=15 y=237 w=328 h=234 rx=4 fill=#fffef4 stroke=#f5c842 sw=2.5 dash="8,6"
-rect x=352 y=210 w=458 h=129 rx=4 fill=#fbfdf9 stroke=#7fd4b8 sw=2.5 dash="8,6"
-rect x=352 y=346 w=457 h=127 rx=4 fill=#fffbf9 stroke=#f28b82 sw=2.5 dash="8,6"
+rect x=10 y=8 w=440 h=194 rx=4 fill=#e2f3ff stroke=none blur=0.8
+rect x=451 y=11 w=367 h=189 rx=4 fill=#ecf8ec stroke=none blur=0.8
+rect x=15 y=237 w=328 h=234 rx=4 fill=#fffef4 stroke=#f5c842 sw=2.5 dash="8,6" blur=0.8
+rect x=352 y=210 w=458 h=129 rx=4 fill=#fbfdf9 stroke=#7fd4b8 sw=2.5 dash="8,6" blur=0.8
+rect x=352 y=346 w=457 h=127 rx=4 fill=#fffbf9 stroke=#f28b82 sw=2.5 dash="8,6" blur=0.8
 
 # --- panel 1: domain-aware retrieval ----------------------------------------
-circle cx=28 cy=23 r=10 fill=#2f8fe8 stroke=none
-text blur=0.4 x=28 y=27.5 size=13 weight=bold color=#ffffff align=middle text="1"
-text blur=0.4 x=47 y=28 size=14 font="Comic Sans MS" color=#111111 text="Domain-Aware Retrieval Mechanism"
+circle cx=28 cy=23 r=10 fill=#2f8fe8 stroke=none blur=0.8
+text blur=1.5 x=28 y=27.5 size=13 weight=bold color=#ffffff align=middle text="1"
+text blur=1.5 x=46 y=29.5 size=13 scale_x=1.17 letter_spacing=0.6 font="Comic Sans MS" color=#111111 text="Domain-Aware Retrieval Mechanism"
 
-text blur=0.4 x=25 y=66 size=11.5 color=#111111 align=middle rot=-90 text="IU-Xray"
-text blur=0.4 x=25 y=116 size=11.5 color=#111111 align=middle rot=-90 text="MIMIC"
-text blur=0.4 x=25 y=166 size=11.5 color=#111111 align=middle rot=-90 text="Quilt"
-use xray id=xr_iu x=38 y=47
-use xray id=xr_mimic x=38 y=98
-use quilt id=xr_quilt x=38 y=148
+text blur=1.5 x=28 y=68 size=10.5 scale_x=1.1 font="Comic Sans MS" color=#111111 align=middle rot=-90 text="IU-Xray"
+text blur=1.5 x=27 y=118 size=10.4 scale_x=1.2 font="Comic Sans MS" color=#111111 align=middle rot=-90 text="MIMIC"
+text blur=1.5 x=28 y=166.5 size=10.3 scale_x=0.93 font="Comic Sans MS" color=#111111 align=middle rot=-90 text="Quilt"
+asset id=xr_iu x=37 y=47 w=35 h=42 src="./assets/F03_xray_iu.png"
+asset id=xr_mimic x=37 y=104 w=35 h=28 src="./assets/F03_xray_mimic.png"
+asset id=xr_quilt x=39 y=148 w=35 h=34 src="./assets/F03_quilt.png"
 
-rect x=102 y=102 w=83 h=38 rx=0 fill=#9ad9fc stroke=#2b7fc4 sw=1.5
-text blur=0.4 x=143.5 y=118 size=11.5 color=#111111 align=middle text="Domain"
-text blur=0.4 x=143.5 y=132 size=11.5 color=#111111 align=middle text="Identification"
+rect x=100 y=100 w=86 h=40 rx=0 fill=#9cdbfb stroke=#4b9fce sw=1.5 blur=0.8
+text blur=1.5 x=144 y=118.5 size=18.5 scale_x=0.78 font="Comic Sans MS" color=#111111 align=middle text="Domain"
+text blur=1.5 x=144 y=134 size=18.4 scale_x=0.66 font="Comic Sans MS" color=#111111 align=middle text="Identification"
 
-line x1=68 y1=78 x2=100 y2=112 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=68 y1=118 x2=100 y2=120 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=68 y1=160 x2=100 y2=130 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=186 y1=105 x2=216 y2=76 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=186 y1=120 x2=216 y2=118 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=186 y1=135 x2=216 y2=156 stroke=#111111 sw=2 arrow=end arrow_size=7
+line x1=68 y1=78 x2=100 y2=112 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=68 y1=118 x2=100 y2=120 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=68 y1=160 x2=100 y2=130 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=186 y1=105 x2=216 y2=76 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=186 y1=120 x2=216 y2=118 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=186 y1=135 x2=216 y2=156 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
 
-use spine id=sp_top cx=229 cy=71
-text blur=0.4 x=243 y=75 size=12.5 font="Comic Sans MS" color=#111111 text="Radiology"
-use spine id=sp_mid cx=229 cy=122
-text blur=0.4 x=243 y=126 size=12.5 font="Comic Sans MS" color=#111111 text="Radiology"
-use micro id=mi_bot cx=228 cy=164
-text blur=0.4 x=243 y=171 size=12.5 font="Comic Sans MS" color=#111111 text="Pathology"
+use spine id=sp_top cx=229 cy=70
+text blur=1.5 x=243 y=75 size=13.0 letter_spacing=0.4 scale_x=0.84 font="Comic Sans MS" color=#111111 text="Radiology"
+use spine id=sp_mid cx=227 cy=121
+text blur=1.5 x=242 y=126.2 size=10.8 letter_spacing=0.8 scale_x=0.98 font="Comic Sans MS" color=#111111 text="Radiology"
+use micro id=mi_bot cx=231 cy=165
+text blur=1.5 x=242 y=172 size=13.0 letter_spacing=0.8 scale_x=0.92 font="Comic Sans MS" color=#111111 text="Pathology"
 
-line x1=300 y1=74 x2=333 y2=88 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=302 y1=122 x2=333 y2=106 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=300 y1=166 x2=333 y2=164 stroke=#111111 sw=2 arrow=end arrow_size=7
+line x1=300 y1=74 x2=333 y2=88 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=302 y1=122 x2=333 y2=106 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=300 y1=166 x2=333 y2=164 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
 
-use retriever id=ret_top cx=351 cy=93 r=11
-text blur=0.4 x=368 y=92 size=13 font="Comic Sans MS" color=#111111 text="Retriever"
-text blur=0.4 x=358 y=108 size=13.5 font="Comic Sans MS" color=#111111 text="(Radiology)"
-use retriever id=ret_bot cx=340 cy=164 r=11
-text blur=0.4 x=368 y=160 size=13 font="Comic Sans MS" color=#111111 text="Retriever"
-text blur=0.4 x=358 y=176 size=13.5 font="Comic Sans MS" color=#111111 text="(Pathology)"
+use retriever id=ret_top cx=352 cy=92 r=13
+text blur=1.5 x=367 y=97.5 size=15.4 letter_spacing=0.4 scale_x=0.89 font="Comic Sans MS" color=#111111 text="Retriever"
+text blur=1.5 x=358 y=109 size=13.0 letter_spacing=0.8 scale_x=1.1 font="Comic Sans MS" color=#111111 text="(Radiology)"
+use retriever id=ret_bot cx=344 cy=164 r=12
+text blur=1.5 x=369 y=161 size=11.5 letter_spacing=0.4 scale_x=0.96 font="Comic Sans MS" color=#111111 text="Retriever"
+text blur=1.5 x=359 y=177 size=15.0 scale_x=0.92 font="Comic Sans MS" color=#111111 text="(Pathology)"
 
 # --- panel 2: adaptive retrieved context selection --------------------------
-circle cx=464 cy=23 r=10 fill=#2f8fe8 stroke=none
-text blur=0.4 x=464 y=27.5 size=13 weight=bold color=#ffffff align=middle text="2"
-text blur=0.4 x=483 y=28 size=14 font="Comic Sans MS" color=#111111 text="Adaptive Retrieved Context Selection"
+circle cx=464 cy=23 r=10 fill=#2f8fe8 stroke=none blur=0.8
+text blur=1.5 x=464 y=27.5 size=13 weight=bold color=#ffffff align=middle text="2"
+text blur=1.5 x=482 y=29.5 size=13.8 scale_x=0.95 letter_spacing=0.6 font="Comic Sans MS" color=#111111 text="Adaptive Retrieved Context Selection"
 
-text blur=0.4 x=486 y=58 size=11 color=#111111 align=middle text="Medical"
-text blur=0.4 x=484 y=74 size=11 color=#111111 align=middle text="Image"
-use xray id=xr_p2 x=508 y=38
-text blur=0.4 x=490 y=114 size=11 color=#111111 align=middle text="Domain"
-text blur=0.4 x=490 y=127 size=11 color=#111111 align=middle text="Label"
-use spine id=sp_p2 cx=524 cy=116
-text blur=0.4 x=490 y=179 size=11 color=#111111 align=middle text="Retriever"
-use retriever_r id=ret_p2 cx=522 cy=178 r=12
+text blur=1.5 x=486 y=59 size=11 scale_x=1.1 font="Comic Sans MS" color=#111111 align=middle text="Medical"
+text blur=1.5 x=484 y=73 size=11 scale_x=1.06 font="Comic Sans MS" color=#111111 align=middle text="Image"
+asset id=xr_p2 x=512 y=49 w=34 h=27 src="./assets/F03_xray_p2.png"
+text blur=1.5 x=490 y=114 size=11 scale_x=1.1 font="Comic Sans MS" color=#111111 align=middle text="Domain"
+text blur=1.5 x=490 y=127 size=11 scale_x=1.1 font="Comic Sans MS" color=#111111 align=middle text="Label"
+use spine id=sp_p2 cx=523 cy=115
+text blur=1.5 x=490 y=180 size=11.5 scale_x=0.92 font="Comic Sans MS" color=#111111 align=middle text="Retriever"
+use retriever id=ret_p2 cx=530 cy=170 r=12
 
-text blur=0.4 x=614 y=46 size=11 color=#111111 align=middle text="Med-LVLM"
-use robot id=rob_p2 cx=616 cy=62
-use question id=q_p2 cx=682 cy=60
-text blur=0.4 x=684 y=81 size=11 color=#111111 align=middle text="Question"
+text blur=1.5 x=613 y=45 size=10.5 scale_x=0.88 font="Comic Sans MS" color=#111111 align=middle text="Med-LVLM"
+asset id=rob_p2 x=596 y=42 w=46 h=42 src="./assets/F03_robot_p2.png"
+use question id=q_p2 cx=685 cy=60
+text blur=1.5 x=684 y=81 size=11 font="Comic Sans MS" color=#111111 align=middle text="Question"
 
-rect x=713 y=41 w=100 h=48 rx=2 fill=#f4fbf4 stroke=#7fd4b8 sw=2.5 dash="3,2"
-text blur=0.4 x=763 y=58 size=11.5 color=#111111 align=middle text="Is there any"
-text blur=0.4 x=763 y=70 size=11.5 color=#111111 align=middle text="focal airspace"
-text blur=0.4 x=763 y=82 size=11.5 color=#111111 align=middle text="opacity present?"
+rect x=713 y=41 w=100 h=48 rx=2 fill=#f4fbf4 stroke=#7fd4b8 sw=2.5 dash="3,2" blur=0.8
+text blur=1.5 x=763 y=56 size=14 scale_x=0.8 font="Comic Sans MS" color=#111111 align=middle text="Is there any"
+text blur=1.5 x=763 y=69 size=14 scale_x=0.8 font="Comic Sans MS" color=#111111 align=middle text="focal airspace"
+text blur=1.5 x=763 y=82 size=14 scale_x=0.8 font="Comic Sans MS" color=#111111 align=middle text="opacity present?"
 
-use doc id=doc_a1 x=584 y=97
-use doc id=doc_a2 x=620 y=97
-text blur=0.4 x=608 y=114 size=11 weight=bold color=#111111 align=middle text="..."
-text blur=0.4 x=610 y=133 size=12 weight=bold color=#111111 align=middle text="Adaptive-k Reports"
-use thumbs id=th_p2 cx=677 cy=123
+use doc id=doc_a1 x=584 y=94
+use doc id=doc_a2 x=620 y=94
+text blur=1.5 x=608 y=114 size=11 font="Comic Sans MS" weight=bold color=#111111 align=middle text="..."
+text blur=1.5 x=610 y=134 size=13.5 letter_spacing=0.8 scale_x=0.84 font="Comic Sans MS" weight=bold color=#111111 align=middle text="Adaptive-k Reports"
+use thumbs id=th_p2 cx=676 cy=126
 
-use doc id=doc_t1 x=578 y=160
-use doc id=doc_t2 x=600 y=160
-use doc id=doc_t3 x=640 y=160
-text blur=0.4 x=629 y=180 size=11 weight=bold color=#111111 align=middle text="..."
-text blur=0.4 x=623 y=199 size=12 color=#111111 align=middle text="Top-k Reports"
+use doc id=doc_t1 x=578 y=157
+use doc id=doc_t2 x=600 y=157
+use doc id=doc_t3 x=640 y=157
+text blur=1.5 x=629 y=180 size=11 font="Comic Sans MS" weight=bold color=#111111 align=middle text="..."
+text blur=1.5 x=624 y=197 size=10.5 scale_x=0.82 font="Comic Sans MS" color=#111111 align=middle text="Top-k Reports"
 
-rect x=733 y=168 w=7 h=14 rx=0 fill=#555555 stroke=none
-rect x=741 y=154 w=7 h=28 rx=0 fill=#555555 stroke=none
-rect x=750 y=163 w=7 h=19 rx=0 fill=#555555 stroke=none
-rect x=758 y=172 w=7 h=10 rx=0 fill=#555555 stroke=none
-text blur=0.4 x=749 y=197 size=12.5 color=#111111 align=middle text="Similarity Scores"
+rect x=733 y=168 w=7 h=14 rx=0 fill=#555555 stroke=none blur=0.8
+rect x=741 y=154 w=7 h=28 rx=0 fill=#555555 stroke=none blur=0.8
+rect x=750 y=163 w=7 h=19 rx=0 fill=#555555 stroke=none blur=0.8
+rect x=758 y=172 w=7 h=10 rx=0 fill=#555555 stroke=none blur=0.8
+text blur=1.5 x=748 y=198 size=11.0 scale_x=0.75 font="Comic Sans MS" color=#111111 align=middle text="Similarity Scores"
 
-line x1=542 y1=58 x2=594 y2=58 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=674 y1=58 x2=636 y2=58 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=524 y1=80 x2=524 y2=100 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=524 y1=132 x2=524 y2=162 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=538 y1=178 x2=584 y2=178 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=614 y1=95 x2=614 y2=78 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=614 y1=158 x2=614 y2=142 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=718 y1=178 x2=662 y2=178 stroke=#111111 sw=2 arrow=end arrow_size=7
-line x1=700 y1=152 x2=646 y2=132 stroke=#f08a8a sw=1.5 arrow=end arrow_size=6
+line x1=542 y1=58 x2=594 y2=58 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=674 y1=58 x2=636 y2=58 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=524 y1=80 x2=524 y2=100 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=524 y1=132 x2=524 y2=162 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=538 y1=178 x2=584 y2=178 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=614 y1=95 x2=614 y2=78 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=614 y1=158 x2=614 y2=142 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=718 y1=178 x2=662 y2=178 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+line x1=700 y1=152 x2=646 y2=132 stroke=#f08a8a sw=1.5 arrow=end arrow_size=3.5 blur=0.8
 
 # --- right column: preference pipeline --------------------------------------
-rect x=825 y=29 w=115 h=55 rx=2 fill=#d5d4d5 stroke=#222222 sw=1.5
-rect x=832 y=33 w=33 h=35 rx=3 fill=#749299 stroke=none
-rect x=846 y=40 w=15 h=2 rx=0 fill=#2a3a40 stroke=none
-rect x=846 y=46 w=15 h=2 rx=0 fill=#2a3a40 stroke=none
-rect x=846 y=52 w=15 h=2 rx=0 fill=#2a3a40 stroke=none
+rect x=826 y=29.5 w=114 h=43.5 rx=2 fill=#d5d4d5 stroke=#222222 sw=2 blur=0.8
+rect x=829 y=32 w=33 h=34 rx=3 fill=#749299 stroke=none blur=0.8
+rect x=835 y=43 w=27 h=2 rx=0 fill=#2a3a40 stroke=none blur=0.8
+rect x=835 y=53 w=27 h=2 rx=0 fill=#2a3a40 stroke=none blur=0.8
+rect x=835 y=63 w=27 h=2 rx=0 fill=#2a3a40 stroke=none blur=0.8
 use trophy id=tr_pair cx=843 cy=42
-rect x=890 y=34 w=34 h=34 rx=3 fill=#f67b68 stroke=none
-rect x=905 y=42 w=14 h=2 rx=0 fill=#7a2a20 stroke=none
-rect x=905 y=48 w=14 h=2 rx=0 fill=#7a2a20 stroke=none
-rect x=905 y=54 w=14 h=2 rx=0 fill=#7a2a20 stroke=none
-use angry_s id=an_pair cx=906 cy=44 r=8
+rect x=890 y=32 w=34 h=34 rx=3 fill=#f67b68 stroke=none blur=0.8
+rect x=895 y=43 w=26 h=2 rx=0 fill=#7a2a20 stroke=none blur=0.8
+rect x=895 y=53 w=26 h=2 rx=0 fill=#7a2a20 stroke=none blur=0.8
+rect x=895 y=63 w=26 h=2 rx=0 fill=#7a2a20 stroke=none blur=0.8
+use angry_s id=an_pair cx=906 cy=44 r=10
 
-text blur=0.4 x=884 y=88 size=12 color=#111111 align=middle text="Constructed"
-text blur=0.4 x=882 y=104 size=12 color=#111111 align=middle text="Preference Pairs"
-line x1=884 y1=110 x2=884 y2=168 stroke=#111111 sw=2 arrow=end arrow_size=7
+text blur=1.5 x=878 y=88 size=12 scale_x=0.83 font="Comic Sans MS" color=#111111 align=middle text="Constructed"
+text blur=1.5 x=883 y=104 size=12 scale_x=0.97 font="Comic Sans MS" color=#111111 align=middle text="Preference Pairs"
+line x1=884 y1=110 x2=884 y2=168 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
 use db id=db_pd cx=880 cy=198
-text blur=0.4 x=882 y=228 size=12 color=#111111 align=middle text="Preference Data"
-line x1=884 y1=236 x2=884 y2=294 stroke=#111111 sw=2 arrow=end arrow_size=7
-use cycle id=cy_pft cx=881 cy=315
-text blur=0.4 x=882 y=342 size=12 color=#111111 align=middle text="Preference"
-text blur=0.4 x=882 y=357 size=12 color=#111111 align=middle text="Fine-Tuning"
-line x1=884 y1=370 x2=884 y2=410 stroke=#111111 sw=2 arrow=end arrow_size=7
-use robot_s id=rob_strong cx=878 cy=428
-use muscle id=mu_strong cx=912 cy=424
-text blur=0.4 x=876 y=461 size=12 color=#111111 align=middle text="Stronger Med-LVLM"
+text blur=1.5 x=883 y=230 size=12 scale_x=0.96 font="Comic Sans MS" color=#111111 align=middle text="Preference Data"
+line x1=884 y1=236 x2=884 y2=294 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+use cycle id=cy_pft cx=880 cy=316
+text blur=1.5 x=882.5 y=343 size=12 scale_x=0.95 font="Comic Sans MS" color=#111111 align=middle text="Preference"
+text blur=1.5 x=882 y=357 size=12 font="Comic Sans MS" color=#111111 align=middle text="Fine-Tuning"
+line x1=884 y1=370 x2=884 y2=410 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+asset id=rob_strong x=863 y=412 w=34 h=34 src="./assets/F03_robot_strong.png"
+use muscle id=mu_strong cx=914 cy=429
+text blur=1.5 x=876.5 y=460 size=12 scale_x=0.97 font="Comic Sans MS" color=#111111 align=middle text="Stronger Med-LVLM"
 
 # --- panel 3: RAG-based preference fine-tuning ------------------------------
-circle cx=28 cy=223 r=10 fill=#2f8fe8 stroke=none
-text blur=0.4 x=28 y=227.5 size=13 weight=bold color=#ffffff align=middle text="3"
-text blur=0.4 x=47 y=229 size=14 font="Comic Sans MS" color=#111111 text="RAG-Based Preference Fine-Tuning"
+circle cx=28 cy=223 r=10 fill=#2f8fe8 stroke=none blur=0.8
+text blur=1.5 x=28 y=227.5 size=13 weight=bold color=#ffffff align=middle text="3"
+text blur=1.5 x=46 y=229 size=14 scale_x=0.9 letter_spacing=0.6 font="Comic Sans MS" color=#111111 text="RAG-Based Preference Fine-Tuning"
 
-rect x=25 y=289 w=17 h=23 rx=3 fill=#7f9bb5 stroke=none
-text blur=0.4 x=33.5 y=305 size=12 weight=bold color=#ffffff align=middle text="1"
-use students id=stu_p3 x=32 y=235
-use check id=ck_p3a cx=48 cy=266 r=7
-use check id=ck_p3b cx=80 cy=253 r=7
+rect x=25 y=289 w=17 h=23 rx=3 fill=#7f9bb5 stroke=none blur=0.8
+text blur=1.5 x=33.5 y=305 size=12 weight=bold color=#ffffff align=middle text="1"
+asset id=stu_p3 x=41 y=245 w=89 h=83 src="./assets/F03_students_p3.png"
 
-rect x=207 y=243 w=124 h=83 rx=2 fill=#fffdf5 stroke=#e8a33d sw=1.5
-text blur=0.4 x=215 y=282 size=11 weight=bold color=#e08a1e align=middle rot=-90 text="Ground-Truth"
-rect x=246 y=245 w=28 h=23 rx=0 fill=#6b6b6b stroke=none
-use cross id=cr_gt cx=310 cy=260 r=10
-text blur=0.4 x=260 y=279 size=11 color=#111111 align=middle text="Unrelated Image"
-use xray_gt id=xr_gt x=241 y=284
-use check id=ck_gt cx=310 cy=301 r=10
-text blur=0.4 x=260 y=320 size=11 color=#111111 align=middle text="Original Image"
+rect x=207 y=243 w=124 h=83 rx=2 fill=#fffdf5 stroke=#e8a33d sw=1.5 blur=0.8
+text blur=1.5 x=215 y=282 size=11 font="Comic Sans MS" weight=bold color=#e08a1e align=middle rot=-90 text="Ground-Truth"
+rect x=246 y=245 w=28 h=23 rx=0 fill=#6b6b6b stroke=none blur=0.8
+use cross id=cr_gt cx=311 cy=262 r=9.5
+text blur=1.5 x=260 y=279 size=11 font="Comic Sans MS" color=#111111 align=middle text="Unrelated Image"
+asset id=xr_gt x=242 y=285 w=35 h=28 src="./assets/F03_xray_gt.png"
+use check id=ck_gt cx=309.5 cy=302 r=9.5
+text blur=1.5 x=260 y=320 size=11 font="Comic Sans MS" color=#111111 align=middle text="Original Image"
 
-text blur=0.4 x=165 y=342 size=14 font="Comic Sans MS" color=#222222 align=middle text="Direct Copy Homework from Others"
-text blur=0.4 x=156 y=358 size=15.5 font="Comic Sans MS" color=#e8942a align=middle text="Think it by Self"
+text blur=1.5 x=165 y=342 size=14 font="Comic Sans MS" color=#222222 align=middle text="Direct Copy Homework from Others"
+text blur=1.5 x=156 y=358 size=15.5 font="Comic Sans MS" color=#e8942a align=middle text="Think it by Self"
 use pencil id=pe_p3 cx=230 cy=351
 
 # panel 3 left card
-rect x=21 y=366 w=155 h=86 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2"
-use xray_s id=xr_c1 x=26 y=369
-text blur=0.4 x=44 y=405 size=11 color=#111111 align=middle text="Original"
-text blur=0.4 x=44 y=417 size=11 color=#111111 align=middle text="Image"
-line x1=64 y1=387 x2=84 y2=387 stroke=#111111 sw=2 arrow=end arrow_size=7
-use robot_s id=rob_c1 cx=104 cy=387
-line x1=122 y1=387 x2=148 y2=387 stroke=#111111 sw=2 arrow=end arrow_size=7
-use check id=ck_c1 cx=161 cy=387 r=10
-text blur=0.4 x=106 y=414 size=12 color=#111111 align=middle text="Med-LVLM"
+rect x=21 y=366 w=155 h=86 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2" blur=0.8
+asset id=xr_c1 x=25 y=368 w=35 h=28 src="./assets/F03_xray_p3c1.png"
+text blur=1.5 x=43 y=405 size=11 scale_x=0.9 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=1.5 x=42.5 y=417 size=11 scale_x=0.87 font="Comic Sans MS" color=#111111 align=middle text="Image"
+line x1=64 y1=387 x2=84 y2=387 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+asset id=rob_c1 x=86 y=366 w=33 h=33 src="./assets/F03_robot_c1.png"
+line x1=122 y1=387 x2=148 y2=387 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+use check id=ck_c1 cx=160 cy=387 r=9.5
+text blur=1.5 x=106 y=414 size=12 font="Comic Sans MS" color=#111111 align=middle text="Med-LVLM"
 use retriever id=ret_c1 cx=74 cy=435 r=10
-path d="M 46 419 Q 46 436 62 437" stroke=#111111 sw=1.8 fill=none arrow=end arrow_size=6
-path d="M 84 431 Q 100 426 104 416" stroke=#111111 sw=1.8 fill=none arrow=end arrow_size=6
-text blur=0.4 x=110 y=446 size=12 weight=bold color=#111111 align=middle text="RAG"
-use trophy id=tr_c1 cx=155 cy=438
+path d="M 46 419 Q 46 436 62 437" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
+path d="M 84 431 Q 100 426 104 416" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
+text blur=1.5 x=108 y=447 size=18 scale_x=0.78 font="Comic Sans MS" weight=bold color=#111111 align=middle text="RAG"
+use trophy id=tr_c1 cx=155.5 cy=439
 
 # panel 3 right card
-rect x=178 y=366 w=160 h=86 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2"
-rect x=188 y=373 w=25 h=22 rx=0 fill=#6b6b6b stroke=none
-text blur=0.4 x=202 y=404 size=11 color=#111111 align=middle text="Unrelated"
-text blur=0.4 x=202 y=416 size=11 color=#111111 align=middle text="Image"
-line x1=216 y1=387 x2=238 y2=387 stroke=#111111 sw=2 arrow=end arrow_size=7
-use robot_s id=rob_c2 cx=260 cy=387
-line x1=278 y1=387 x2=304 y2=387 stroke=#111111 sw=2 arrow=end arrow_size=7
-use check id=ck_c2 cx=317 cy=387 r=10
-text blur=0.4 x=260 y=414 size=12 color=#111111 align=middle text="Med-LVLM"
+rect x=178 y=366 w=160 h=86 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2" blur=0.8
+rect x=188 y=373 w=25 h=22 rx=0 fill=#6b6b6b stroke=none blur=0.8
+text blur=1.5 x=205 y=404 size=11 scale_x=0.86 font="Comic Sans MS" color=#111111 align=middle text="Unrelated"
+text blur=1.5 x=206 y=416 size=11 scale_x=0.88 font="Comic Sans MS" color=#111111 align=middle text="Image"
+line x1=216 y1=387 x2=238 y2=387 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+asset id=rob_c2 x=244 y=365 w=33 h=33 src="./assets/F03_robot_c2.png"
+line x1=278 y1=387 x2=304 y2=387 stroke=#111111 sw=1 arrow=end arrow_size=4 blur=0.8
+use check id=ck_c2 cx=320 cy=383.5 r=9.5
+text blur=1.5 x=260 y=414 size=12 font="Comic Sans MS" color=#111111 align=middle text="Med-LVLM"
 use retriever id=ret_c2 cx=231 cy=435 r=10
-path d="M 202 418 Q 202 434 219 436" stroke=#111111 sw=1.8 fill=none arrow=end arrow_size=6
-path d="M 241 431 Q 256 426 260 416" stroke=#111111 sw=1.8 fill=none arrow=end arrow_size=6
-text blur=0.4 x=266 y=446 size=12 weight=bold color=#111111 align=middle text="RAG"
-use angry id=an_c2 cx=317 cy=442 r=14
+path d="M 202 418 Q 202 434 219 436" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
+path d="M 241 431 Q 256 426 260 416" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
+text blur=1.5 x=265.5 y=447 size=18 scale_x=0.78 font="Comic Sans MS" weight=bold color=#111111 align=middle text="RAG"
+use angry id=an_c2 cx=318 cy=444 r=15
 
 # --- green panel: cannot solve problems by self -----------------------------
-rect x=359 y=278 w=18 h=20 rx=3 fill=#7f9bb5 stroke=none
-text blur=0.4 x=368 y=293 size=12 weight=bold color=#ffffff align=middle text="2"
-use students_s id=stu_g x=382 y=229
-use check id=ck_ga cx=388 cy=247 r=7
-use cross id=cr_gb cx=423 cy=234 r=7
+rect x=359 y=278 w=18 h=20 rx=3 fill=#7f9bb5 stroke=none blur=0.8
+text blur=1.5 x=368 y=293 size=12 weight=bold color=#ffffff align=middle text="2"
+asset id=stu_g x=380 y=224 w=88 h=84 src="./assets/F03_students_g.png"
 
-rect x=479 y=221 w=148 h=78 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2"
-use xray_s id=xr_g1 x=484 y=222
-text blur=0.4 x=502 y=256 size=10.5 color=#111111 align=middle text="Original"
-text blur=0.4 x=502 y=267 size=10.5 color=#111111 align=middle text="Image"
-line x1=520 y1=237 x2=540 y2=237 stroke=#111111 sw=2 arrow=end arrow_size=6
-use robot_s id=rob_g1 cx=562 cy=236
-line x1=580 y1=237 x2=606 y2=237 stroke=#111111 sw=2 arrow=end arrow_size=6
-use check id=ck_g1 cx=619 cy=237 r=10
-text blur=0.4 x=565 y=264 size=11.5 color=#111111 align=middle text="Med-LVLM"
+rect x=479 y=221 w=148 h=78 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2" blur=0.8
+asset id=xr_g1 x=483 y=222 w=35 h=28 src="./assets/F03_xray_g1.png"
+text blur=1.5 x=502 y=256 size=10.5 scale_x=0.94 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=1.5 x=501.5 y=267 size=10.5 scale_x=0.91 font="Comic Sans MS" color=#111111 align=middle text="Image"
+line x1=520 y1=237 x2=540 y2=237 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+asset id=rob_g1 x=544 y=218 w=32 h=32 src="./assets/F03_robot_g1.png"
+line x1=580 y1=237 x2=606 y2=237 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+use check id=ck_g1 cx=616 cy=237 r=9.5
+text blur=1.5 x=565 y=264 size=11.5 font="Comic Sans MS" color=#111111 align=middle text="Med-LVLM"
 use retriever id=ret_g1 cx=531 cy=278 r=10
-path d="M 504 269 Q 504 282 519 283" stroke=#111111 sw=1.6 fill=none arrow=end arrow_size=5
-path d="M 541 275 Q 556 270 560 260" stroke=#111111 sw=1.6 fill=none arrow=end arrow_size=5
-text blur=0.4 x=562 y=293 size=11 weight=bold color=#111111 align=middle text="RAG"
+path d="M 504 269 Q 504 282 519 283" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
+path d="M 541 275 Q 556 270 560 260" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
+text blur=1.5 x=559.5 y=293 size=18 scale_x=0.78 font="Comic Sans MS" weight=bold color=#111111 align=middle text="RAG"
 use trophy id=tr_g1 cx=611 cy=280
 
-rect x=644 y=221 w=158 h=78 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2"
-use xray_s id=xr_g2 x=652 y=222
-text blur=0.4 x=670 y=256 size=10.5 color=#111111 align=middle text="Original"
-text blur=0.4 x=670 y=267 size=10.5 color=#111111 align=middle text="Image"
-line x1=687 y1=237 x2=709 y2=237 stroke=#111111 sw=2 arrow=end arrow_size=6
-use robot_s id=rob_g2 cx=730 cy=236
-line x1=748 y1=237 x2=774 y2=237 stroke=#111111 sw=2 arrow=end arrow_size=6
-use cross id=cr_g2 cx=787 cy=237 r=10
-text blur=0.4 x=730 y=264 size=11.5 color=#111111 align=middle text="Med-LVLM"
-use angry id=an_g2 cx=785 cy=280 r=14
+rect x=644 y=221 w=158 h=78 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2" blur=0.8
+asset id=xr_g2 x=652 y=221 w=34 h=29 src="./assets/F03_xray_g2.png"
+text blur=1.5 x=670 y=256 size=10.5 scale_x=0.91 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=1.5 x=670 y=267 size=10.5 scale_x=0.91 font="Comic Sans MS" color=#111111 align=middle text="Image"
+line x1=687 y1=237 x2=709 y2=237 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+asset id=rob_g2 x=712 y=221 w=35 h=28 src="./assets/F03_robot_g2.png"
+line x1=748 y1=237 x2=774 y2=237 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+use cross id=cr_g2 cx=787 cy=237 r=9.5
+text blur=1.5 x=739 y=264 size=11.5 scale_x=1.07 font="Comic Sans MS" color=#111111 align=middle text="Med-LVLM"
+use angry id=an_g2 cx=783.5 cy=280 r=15
 
-text blur=0.4 x=597 y=316 size=14.5 font="Comic Sans MS" color=#111111 align=middle text="Cannot Solve Problems by Self"
-text blur=0.4 x=585 y=334 size=14 font="Comic Sans MS" color=#3aa76d align=middle text="Learn How to Copy"
+text blur=1.5 x=597.5 y=318 size=14.3 scale_x=0.95 letter_spacing=0.6 font="Comic Sans MS" color=#111111 align=middle text="Cannot Solve Problems by Self"
+text blur=1.5 x=595 y=335 size=15.3 scale_x=0.99 font="Comic Sans MS" color=#3aa76d align=middle text="Learn How to Copy"
 use pencil id=pe_g cx=660 cy=330
 
 # --- red panel: avoid interference from incorrect homework ------------------
-rect x=359 y=412 w=18 h=20 rx=3 fill=#7f9bb5 stroke=none
-text blur=0.4 x=375 y=431 size=12 weight=bold color=#ffffff align=middle text="3"
-use students_s id=stu_r x=382 y=364
-use cross id=cr_ra cx=388 cy=382 r=7
-use cross id=cr_rb cx=423 cy=369 r=7
+rect x=359 y=412 w=18 h=20 rx=3 fill=#7f9bb5 stroke=none blur=0.8
+text blur=1.5 x=375 y=431 size=12 weight=bold color=#ffffff align=middle text="3"
+asset id=stu_r x=384 y=360 w=86 h=84 src="./assets/F03_students_r.png"
 
-rect x=479 y=358 w=148 h=76 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2"
-use xray_s id=xr_r1 x=484 y=360
-text blur=0.4 x=502 y=394 size=10.5 color=#111111 align=middle text="Original"
-text blur=0.4 x=502 y=405 size=10.5 color=#111111 align=middle text="Image"
-line x1=520 y1=377 x2=540 y2=377 stroke=#111111 sw=2 arrow=end arrow_size=6
-use robot_s id=rob_r1 cx=562 cy=374
-line x1=580 y1=377 x2=606 y2=377 stroke=#111111 sw=2 arrow=end arrow_size=6
-use check id=ck_r1 cx=619 cy=377 r=10
-text blur=0.4 x=565 y=405 size=11.5 color=#111111 align=middle text="Med-LVLM"
+rect x=479 y=358 w=148 h=76 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2" blur=0.8
+asset id=xr_r1 x=483 y=359 w=35 h=28 src="./assets/F03_xray_r1.png"
+text blur=1.5 x=502 y=394 size=10.5 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=1.5 x=502 y=405 size=10.5 font="Comic Sans MS" color=#111111 align=middle text="Image"
+line x1=520 y1=377 x2=540 y2=377 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+asset id=rob_r1 x=544 y=360 w=32 h=31 src="./assets/F03_robot_r1.png"
+line x1=580 y1=377 x2=606 y2=377 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+use check id=ck_r1 cx=615 cy=378 r=9.5
+text blur=1.5 x=565 y=405 size=11.5 font="Comic Sans MS" color=#111111 align=middle text="Med-LVLM"
 use retriever id=ret_r1 cx=531 cy=416 r=10
-path d="M 504 407 Q 504 420 519 421" stroke=#111111 sw=1.6 fill=none arrow=end arrow_size=5
-path d="M 541 413 Q 556 408 560 398" stroke=#111111 sw=1.6 fill=none arrow=end arrow_size=5
-text blur=0.4 x=562 y=431 size=11 weight=bold color=#111111 align=middle text="RAG"
-use trophy id=tr_r1 cx=611 cy=416
+path d="M 504 407 Q 504 420 519 421" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
+path d="M 541 413 Q 556 408 560 398" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
+text blur=1.5 x=563 y=431 size=18 scale_x=0.78 font="Comic Sans MS" weight=bold color=#111111 align=middle text="RAG"
+use trophy id=tr_r1 cx=610 cy=418
 
-rect x=644 y=358 w=158 h=76 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2"
-use xray_s id=xr_r2 x=652 y=360
-text blur=0.4 x=670 y=394 size=10.5 color=#111111 align=middle text="Original"
-text blur=0.4 x=670 y=397 size=10.5 color=#111111 align=middle text="Image"
-line x1=687 y1=377 x2=709 y2=377 stroke=#111111 sw=2 arrow=end arrow_size=6
-use robot_s id=rob_r2 cx=730 cy=374
-line x1=748 y1=377 x2=774 y2=377 stroke=#111111 sw=2 arrow=end arrow_size=6
-use cross id=cr_r2 cx=787 cy=377 r=10
-text blur=0.4 x=730 y=405 size=11.5 color=#111111 align=middle text="Med-LVLM"
+rect x=644 y=358 w=158 h=76 rx=2 fill=#fffef8 stroke=#222222 sw=2 dash="2,2" blur=0.8
+asset id=xr_r2 x=650 y=359 w=35 h=28 src="./assets/F03_xray_r2.png"
+text blur=1.5 x=669.5 y=394 size=10.5 scale_x=0.89 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=1.5 x=670 y=397 size=10.5 font="Comic Sans MS" color=#111111 align=middle text="Image"
+line x1=687 y1=377 x2=709 y2=377 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+asset id=rob_r2 x=712 y=357 w=33 h=32 src="./assets/F03_robot_r2.png"
+line x1=748 y1=377 x2=774 y2=377 stroke=#111111 sw=1 arrow=end arrow_size=3.5 blur=0.8
+use cross id=cr_r2 cx=783 cy=375 r=9.5
+text blur=1.5 x=730 y=405 size=11.5 font="Comic Sans MS" color=#111111 align=middle text="Med-LVLM"
 use retriever id=ret_r2 cx=704 cy=416 r=10
-path d="M 672 407 Q 672 420 689 421" stroke=#111111 sw=1.6 fill=none arrow=end arrow_size=5
-path d="M 715 413 Q 726 408 730 398" stroke=#111111 sw=1.6 fill=none arrow=end arrow_size=5
-text blur=0.4 x=732 y=431 size=11 weight=bold color=#111111 align=middle text="RAG"
-use angry id=an_r2 cx=785 cy=416 r=14
+path d="M 672 407 Q 672 420 689 421" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
+path d="M 715 413 Q 726 408 730 398" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
+text blur=1.5 x=728.5 y=431 size=18 scale_x=0.78 font="Comic Sans MS" weight=bold color=#111111 align=middle text="RAG"
+use angry id=an_r2 cx=781 cy=419 r=15
 
-text blur=0.4 x=598 y=451 size=14 font="Comic Sans MS" color=#111111 align=middle text="Copied homework is Wrong"
-text blur=0.4 x=590 y=468 size=12.3 font="Comic Sans MS" color=#e05a4f align=middle text="Avoid Interference from Incorrect Homework"
+text blur=1.5 x=617 y=453 size=14.9 scale_x=0.98 letter_spacing=-0.3 font="Comic Sans MS" color=#111111 align=middle text="Copied homework is Wrong"
+text blur=1.5 x=588 y=471 size=14.4 scale_x=0.9 letter_spacing=0.6 font="Comic Sans MS" color=#e05a4f align=middle text="Avoid Interference from Incorrect Homework"
 use pencil id=pe_r cx=755 cy=460 s=0.7
