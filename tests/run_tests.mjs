@@ -393,4 +393,16 @@ assert.ok(assetRes.svg.includes('clip-path="url(#cp_10_10_60)"'), "asset clip=ro
 const assetPptx = Semagram.exportNativePptx(assetDsl, Semagram.themes.original);
 assert.ok(assetPptx && assetPptx.shapeCount > 0, "asset must export to PPTX");
 
+// 26. stroke-only ellipse, bold rich span, escaped braces in math
+const miscDsl = `canvas w=200 h=100 bg=#ffffff
+ellipse id=e1 cx=40 cy=40 rx=20 ry=12 fill=none stroke=#b91c1c sw=1.5
+text x=10 y=70 size=12 text="a {b:bold} word"
+math x=10 y=92 size=13 expr="\\{x\\} + 1"`;
+const miscRes = Semagram.compile(miscDsl, Semagram.themes.original);
+assert.equal(miscRes.errors.length, 0, `misc compile errors: ${miscRes.errors.join("; ")}`);
+assert.ok(!miscRes.svg.includes("<radialGradient"), "ellipse fill=none must not emit a radial gradient");
+assert.ok(/<ellipse cx="40" cy="40" rx="20" ry="12" fill="none" stroke="#b91c1c"/.test(miscRes.svg), "ellipse fill=none must draw the stroke only");
+assert.ok(miscRes.svg.includes('<tspan font-weight="700">bold</tspan>'), "{b:word} must render a bold span");
+assert.ok(miscRes.svg.includes(">{<") && miscRes.svg.includes(">}<"), "escaped braces in math must render as glyphs");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

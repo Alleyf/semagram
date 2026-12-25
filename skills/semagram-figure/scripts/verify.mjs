@@ -34,7 +34,7 @@ export async function verifyAll(opts) {
   const steps = [];
   const report = { input: absInput, outdir, font: opts.font || "arial", theme: opts.theme || "original", mode: fast ? "fast" : "full", steps };
 
-  const comp = await compileFigure({ input: absInput, o: svg, png, pptx, font: opts.font || "arial", theme: opts.theme || "original", check: !!opts.check });
+  const comp = await compileFigure({ input: absInput, o: svg, png, pptx, font: opts.font || "arial", theme: opts.theme || "original", check: !!opts.check, renderer: opts.renderer });
   steps.push({ name: "compile", ok: comp.ok, detail: comp.ok ? `${comp.format}; ${comp.pngSize?.w || "?"}x${comp.pngSize?.h || "?"}` : comp.errors.join("; ") });
   report.compile = comp;
   if (!comp.ok) {

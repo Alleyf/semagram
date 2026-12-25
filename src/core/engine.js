@@ -1265,7 +1265,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const inner = str.slice(i + 1, end), cp = inner.indexOf(":");
           if (cp !== -1) {
             const key = inner.slice(0, cp), val = inner.slice(cp + 1);
-            out += key === "u" ? `<tspan text-decoration="underline">${esc(val)}</tspan>` : `<tspan fill="${esc(key)}">${esc(val)}</tspan>`;
+            out += key === "u" ? `<tspan text-decoration="underline">${esc(val)}</tspan>`
+              : key === "b" ? `<tspan font-weight="700">${esc(val)}</tspan>`
+              : `<tspan fill="${esc(key)}">${esc(val)}</tspan>`;
             i = end + 1; continue;
           }
         }
@@ -1311,6 +1313,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
       .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
+      .replaceAll("\\{", "{").replaceAll("\\}", "}")
       .replaceAll("\\cup", "∪").replaceAll("\\cap", "∩")
       .replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
       .replace(/\\in(?![a-zA-Z])/g, "∈").replace(/\\to(?![a-zA-Z])/g, "→");
@@ -1848,7 +1851,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const filt = a.blur ? ` filter="url(#f_blur${Math.min(14, Math.max(11, Math.round(num(a.blur))))})"` : "";
           const rot = num(a.rot, 0);
           const tf = rot ? ` transform="rotate(${rot} ${num(a.cx)} ${num(a.cy)})"` : "";
-          if (a.solid === "1") {
+          if (String(a.fill || "").toLowerCase() === "none") {
+            s = "";
+          } else if (a.solid === "1") {
             const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
             s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="${fc}"${op}${filt}${tf}/>`;
           } else {
