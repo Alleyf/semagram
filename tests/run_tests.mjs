@@ -405,4 +405,12 @@ assert.ok(/<ellipse cx="40" cy="40" rx="20" ry="12" fill="none" stroke="#b91c1c"
 assert.ok(miscRes.svg.includes('<tspan font-weight="700">bold</tspan>'), "{b:word} must render a bold span");
 assert.ok(miscRes.svg.includes(">{<") && miscRes.svg.includes(">}<"), "escaped braces in math must render as glyphs");
 
+// 27. \mathit{} renders multi-character italic math
+const itDsl = `canvas w=160 h=40 bg=#ffffff
+math x=10 y=24 size=14 expr="E_{\\mathit{CLS}} + \\mathit{mal}"`;
+const itRes = Semagram.compile(itDsl, Semagram.themes.original);
+assert.equal(itRes.errors.length, 0, `mathit compile errors: ${itRes.errors.join("; ")}`);
+assert.ok(/font-style="italic"[^>]*>CLS</.test(itRes.svg), "\mathit{CLS} must render multi-character italic");
+assert.ok(/font-style="italic"[^>]*>mal</.test(itRes.svg), "\mathit{mal} must render italic");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

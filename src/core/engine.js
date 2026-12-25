@@ -1437,7 +1437,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     let cx = x, i = 0, svg = "";
     while (i < expr.length) {
       if (/\s/.test(expr[i])) { cx += size * 0.28; i++; continue; }
-      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|text|operatorname)\{/.exec(expr.slice(i));
+      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|mathit|text|operatorname)\{/.exec(expr.slice(i));
       if (styleCmd) {
         const b = readBraced(expr, i + styleCmd[0].length - 1);
         if (b) {
@@ -1447,6 +1447,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const out = [...b.val].map(ch => map[ch] || ch).join("");
             const bw = measureW(out, size, font, fwStr, "normal");
             svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="normal" font-size="${size}" fill="${ink}">${esc(out)}</text>`;
+            cx += bw; i = b.end;
+          } else if (cmd === "mathit") {
+            const bw = measureW(b.val, size, font, fwStr, "italic");
+            svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="italic" font-size="${size}" fill="${ink}">${esc(b.val)}</text>`;
             cx += bw; i = b.end;
           } else {
             const inner = layoutMathToken(b.val, size, cx, y, ink, cmd === "mathbf" ? "700" : fwStr, true, font);
