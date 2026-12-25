@@ -2042,7 +2042,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "asset": {
           // Hybrid vector + raster sticker/illustration asset (auto-inlined by CLI as base64 data URI)
           const x = num(a.x), y = num(a.y), w = num(a.w, 120), h = num(a.h, 120);
-          const fit = a.fit === "cover" ? "xMidYMid slice" : "xMidYMid meet";
+          const fit = a.fit === "cover" ? "xMidYMid slice" : a.fit === "stretch" ? "none" : "xMidYMid meet";
           const src = String(a.src || "");
           const uri = (window._semagramMedia && window._semagramMedia[src]) || (src.startsWith("data:") ? src : src);
           const filt = a.shadow === "1" ? ' filter="url(#f_soft)"' : "";

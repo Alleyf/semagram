@@ -390,6 +390,9 @@ const assetRes = Semagram.compile(assetDsl, Semagram.themes.original);
 assert.equal(assetRes.errors.length, 0, `asset compile errors: ${assetRes.errors.join("; ")}`);
 assert.ok(/<image href="data:image\/png;base64,/.test(assetRes.svg), "asset must emit an embedded <image>");
 assert.ok(assetRes.svg.includes('clip-path="url(#cp_10_10_60)"'), "asset clip=round must emit a clipPath");
+const stretchRes = Semagram.compile(`canvas w=120 h=80 bg=#ffffff
+asset id=ph x=10 y=10 w=60 h=50 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" fit=stretch`, Semagram.themes.original);
+assert.ok(stretchRes.svg.includes('preserveAspectRatio="none"'), "asset fit=stretch must not preserve aspect ratio");
 const assetPptx = Semagram.exportNativePptx(assetDsl, Semagram.themes.original);
 assert.ok(assetPptx && assetPptx.shapeCount > 0, "asset must export to PPTX");
 
