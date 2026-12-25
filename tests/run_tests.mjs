@@ -516,4 +516,12 @@ assert.ok(/<rect x="12\.0" y="12\.0" width="40" height="20"/.test(tokRes.svg), "
 assert.ok(tokRes.svg.includes(">−log<"), "\log must render as an upright function name, not a stray backslash");
 assert.ok(/<g stroke="#111827" stroke-width="0\.40" stroke-linejoin="round" paint-order="stroke"><g transform="translate\(/.test(tokRes.svg), "math stroke= must thicken the formula behind the fill");
 
+// 34. lint: rich-text markers are stripped in warnings, and text past the canvas edge is flagged
+const overflowDsl = `canvas w=200 h=80 bg=#ffffff
+text x=190 y=30 size=12 text="a label that runs off the right edge"
+text x=10 y=60 size=12 text="{#ff0000:red} {b:bold} ok"`;
+const overflowLint = Semagram.lint(overflowDsl);
+assert.ok(overflowLint.some(w => /越界: text/.test(w)), `lint must flag text past the canvas edge: ${overflowLint.join(" | ")}`);
+assert.ok(!overflowLint.some(w => /\{#ff0000/.test(w)), "lint warnings must not print raw rich-text markers");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

@@ -272,10 +272,13 @@ if (has("ffmpeg") && chromePath()) {
     return b;
   };
   const a = mk(0);
-  assert.equal(Number(ssimOf(a, a, W, H).toFixed(4)), 1, "identical frames must score SSIM 1");
-  const shifted = ssimOf(a, mk(2), W, H);
+  const same = ssimOf(a, a, W, H);
+  assert.equal(Number(same.ssim.toFixed(4)), 1, "identical frames must score SSIM 1");
+  assert.equal(same.tiles.length, 12, "SSIM must be reported per 3x4 tile");
+  assert.ok(same.tiles.every(v => v === null || Number(v.toFixed(4)) === 1), "identical tiles must score 1");
+  const shifted = ssimOf(a, mk(2), W, H).ssim;
   assert.ok(shifted > 0.5 && shifted < 0.98, `a 2px shift must lower SSIM (got ${shifted.toFixed(3)})`);
   const flat = Buffer.alloc(W * H * 4, 255);
-  assert.ok(ssimOf(a, flat, W, H) < 0.5, "a blank frame must score low against content");
+  assert.ok(ssimOf(a, flat, W, H).ssim < 0.5, "a blank frame must score low against content");
 }
 console.log("tooling tests OK");

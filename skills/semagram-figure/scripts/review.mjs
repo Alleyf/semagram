@@ -130,6 +130,7 @@ export function ssimOf(A, B, W, H) {
   const reflect = (i, n) => { let v = i; while (v < 0 || v >= n) { if (v < 0) v = -v; if (v >= n) v = 2 * n - 2 - v; } return v; };
   const chan = (buf, k, ch) => (buf[k + 3] < 128 ? 1 : buf[k + ch] / 255);
   let total = 0, count = 0;
+  const tileSum = new Float64Array(12), tileN = new Float64Array(12);
   for (let ch = 0; ch < 3; ch++) {
     const x = new Float64Array(rw * rh), y = new Float64Array(rw * rh);
     for (let j = 0; j < rh; j++) {
@@ -159,12 +160,19 @@ export function ssimOf(A, B, W, H) {
         const mx = box(ix, x0, y0) / n, my = box(iy, x0, y0) / n;
         const vx = covNorm * (box(ixx, x0, y0) / n - mx * mx), vy = covNorm * (box(iyy, x0, y0) / n - my * my);
         const cxy = covNorm * (box(ixy, x0, y0) / n - mx * my);
-        total += ((2 * mx * my + C1) * (2 * cxy + C2)) / ((mx * mx + my * my + C1) * (vx + vy + C2));
+        const v = ((2 * mx * my + C1) * (2 * cxy + C2)) / ((mx * mx + my * my + C1) * (vx + vy + C2));
+        total += v;
         count++;
+        const ti = Math.floor(y0 * 3 / H) * 4 + Math.floor(x0 * 4 / W);
+        tileSum[ti] += v;
+        tileN[ti]++;
       }
     }
   }
-  return count ? total / count : 1;
+  return {
+    ssim: count ? total / count : 1,
+    tiles: Array.from(tileSum, (v, i) => (tileN[i] ? Number((v / tileN[i]).toFixed(4)) : null)),
+  };
 }
 
 export async function reviewImages(opts) {
@@ -231,7 +239,8 @@ export async function reviewImages(opts) {
   const meanAbs = sumAbs / (W * H);
   const union = inkRef + inkCand - inkInter;
   const inkIoU = union ? inkInter / union : 1;
-  const ssim = ssimOf(A, B, W, H);
+  const ssimRes = ssimOf(A, B, W, H);
+  const ssim = ssimRes.ssim;
   let hotspots = [...cells.entries()]
     .map(([k, n]) => { const [x, y] = k.split(",").map(Number); return { x, y, diffPx: n, share: Number((n / Math.max(1, diffInk)).toFixed(3)) }; })
     .sort((a, b) => b.diffPx - a.diffPx).slice(0, 12);
@@ -265,7 +274,7 @@ export async function reviewImages(opts) {
     inkIoU: Number(inkIoU.toFixed(3)),
     inkIoU_soft: Number((softUnion ? softInter / softUnion : 1).toFixed(3)),
     inkRef, inkCand, diffInkPixels: diffInk,
-    tiles: tiles.map(t => ({mean: t.sum / Math.max(1,t.n), mismatch: t.mismatch})),
+    tiles: tiles.map((t, i) => ({mean: t.sum / Math.max(1,t.n), mismatch: t.mismatch, ssim: ssimRes.tiles[i]})),
     hotspots, mapped,
     residual: { share: residualShare, abs: residualAbs },
     thresholds: { maxMean, minIoU },

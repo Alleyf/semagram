@@ -1679,7 +1679,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         // Print readability check at single-column 240pt scale (~0.21..0.3 scale for wide figs)
         const sz = num(it.attrs.size, 12.5);
         const ptDouble = sz * (504 / canvas.w);
-        if (canvas.profile !== 'screen' && ptDouble < 5.0) warns.push(`字号偏小: "${(it.attrs.text || it.attrs.expr || "").slice(0,12)}" 双栏仅 ${ptDouble.toFixed(1)}pt`);
+        const plain = String(it.attrs.text || it.attrs.expr || "").replace(/\{(?:#[0-9a-fA-F]{3,6}|u|b):([^}]*)\}/g, "$1");
+        if (canvas.profile !== 'screen' && ptDouble < 5.0) warns.push(`字号偏小: "${plain.slice(0,12)}" 双栏仅 ${ptDouble.toFixed(1)}pt`);
+        // A label that runs past the canvas edge is clipped in the export, not just crowded.
+        if (it.type === "text" && plain) {
+          const rawFont = String(it.attrs.font || "").trim();
+          const fkw = (f) => f === "times" || f === "serif" ? FONT_SERIF : f === "sans" || f === "arial" ? FONT_SANS : f === "math" ? MATH_FONT : null;
+          const ff = fkw(rawFont.toLowerCase()) || rawFont || fkw(String(canvas.font || "").toLowerCase()) || String(canvas.font || "") || FONT_SANS;
+          const wt = parseWeight(it.attrs.weight, "400");
+          const lines = plain.split(/\\n|\n/);
+          const wMax = Math.max(...lines.map(l => measureW(l, sz, ff, wt, /^(1|true|yes)$/i.test(String(it.attrs.italic ?? "")) ? "italic" : "normal")));
+          const sx = it.attrs.scale_x !== undefined ? num(it.attrs.scale_x, 1) : 1;
+          const left = it.attrs.align === "middle" ? px - wMax * sx / 2 : it.attrs.align === "end" ? px - wMax * sx : px;
+          if (left + wMax * sx > canvas.w + 1.5 || left < -1.5) warns.push(`越界: text "${plain.slice(0,12)}" 超出画布 (${left.toFixed(0)}..${(left + wMax * sx).toFixed(0)})`);
+        }
       }
     });
     // Duplicate ID check & missing dataset reference check
