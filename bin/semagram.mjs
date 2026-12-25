@@ -5,6 +5,7 @@ import path from "node:path";
 import vm from "node:vm";
 import {systemWidth,metricStatus} from './font-metrics.mjs';
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const htmlPath = path.resolve(__dirname, "..", "semagram.html");
@@ -38,7 +39,15 @@ export function estimateTextWidth(text, font = "") {
 }
 export function loadEngine(htmlFile) {
   const file = htmlFile || htmlPath;
-  // The workbench is build output, not a tracked file: say so instead of raising ENOENT.
+  // The workbench is build output, not a tracked file. A fresh checkout (or a new worktree)
+  // has no semagram.html yet, so build it once on demand instead of failing the first compile.
+  if (!fs.existsSync(file)) {
+    const build = path.resolve(__dirname, "..", "scripts", "build.mjs");
+    if (fs.existsSync(build)) {
+      const r = spawnSync(process.execPath, [build], { cwd: path.resolve(__dirname, ".."), encoding: "utf8" });
+      if (r.status !== 0) throw new Error(`Missing ${path.basename(file)} and the build failed: ${String(r.stderr || r.stdout || "").slice(0, 200)}`);
+    }
+  }
   if (!fs.existsSync(file)) throw new Error(`Missing ${path.basename(file)} (a build artifact). Run "npm run build" first.`);
   const html = fs.readFileSync(file, "utf8");
   const m = html.match(/<script>([\s\S]*?)<\/script>/);

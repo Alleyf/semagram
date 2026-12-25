@@ -138,7 +138,49 @@ export function auditStyle(file, svgPath) {
     if (inkPct < 40) warnings.push(`inkOutline=${inkPct}%: 结构件描边以彩色为主（顶会图多为墨色描边 + 彩色填充）；把圆角模块/容器描边改为 #1e293b sw≥1.4`);
     if (m.fills > 60) warnings.push(`fills=${m.fills}: 填充色过多（>60 种）；矩阵/条可共用同一渐变阶，其余合并到 ≤4 色系`);
     if (m.hueFamilies > 4) warnings.push(`hues=${m.hueFamilies}: 色系超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
+
+    // 8) typographic / stroke / radius scale: a hand-made figure keeps one small scale
+    const distinctSizes = [...new Set(sizes.map((v) => Math.round(v * 10) / 10))];
+    m.typeSizes = distinctSizes.length;
+    if (distinctSizes.length > 7) warnings.push(`typeSizes=${distinctSizes.length}: 字号种类过多（>7）；顶会图通常 3–5 级（标题/正文/注释/微标签）`);
+    const textColors = new Set(texts.map((x) => (/fill="(#[0-9a-fA-F]{6})"/.exec(x.a) || [])[1]).filter(Boolean));
+    m.textColors = textColors.size;
+    if (textColors.size > 5) warnings.push(`textColors=${textColors.size}: 文字颜色超过 5 种；正文墨色 + 1–2 个强调色足够`);
+    const sws = new Set(), rxs = new Set();
+    for (const a of els) {
+      const sw = (/stroke-width="([\d.]+)"/.exec(a) || [])[1];
+      if (sw && Number(sw) > 0) sws.add(Number(sw));
+      const rx = (/rx="([\d.]+)"/.exec(a) || [])[1];
+      if (rx && Number(rx) > 0) rxs.add(Number(rx));
+    }
+    m.strokeWidths = sws.size;
+    if (sws.size > 6) warnings.push(`strokeWidths=${sws.size}: 线宽种类过多（>6）；用 1–2 个主值（如 1.2 细线 / 1.8 结构线）`);
+    m.radii = rxs.size;
+    if (rxs.size > 5) warnings.push(`radii=${rxs.size}: 圆角半径种类过多（>5）；统一到 2–3 个值`);
   }
+
+  // 9) near-miss alignment: edges 0.5–3px apart read as sloppy rather than intentional
+  const xs = [], ys = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(rect|zone|text|asset|image)\b/.test(t)) continue;
+    const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+    const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1]);
+    const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1]);
+    if (Number.isFinite(x)) xs.push(x);
+    if (Number.isFinite(y)) ys.push(y);
+    if (Number.isFinite(x) && Number.isFinite(w)) xs.push(x + w);
+    if (Number.isFinite(y) && Number.isFinite(h)) ys.push(y + h);
+  }
+  const nearMiss = (vals) => {
+    const u = [...new Set(vals.map((v) => Math.round(v * 10) / 10))].sort((a, b) => a - b);
+    let n = 0;
+    for (let i = 1; i < u.length; i++) { const d = u[i] - u[i - 1]; if (d > 0.4 && d <= 3) n++; }
+    return n;
+  };
+  m.nearAlign = nearMiss(xs) + nearMiss(ys);
+  if (m.nearAlign > 12) warnings.push(`nearAlign=${m.nearAlign}: 有 ${m.nearAlign} 处边线相差 0.5–3px（看起来像没对齐）；把同组元素吸附到同一 x/y 或同一间距`);
 
   const detail = warnings.length ? warnings.join(" | ") : "ok (bands, panels, history, legend, ink, type, palette)";
   return { warnings, detail, ...m };

@@ -102,6 +102,15 @@ clock` 走专用分支）。
 | `math` 重音 `\hat`/`\bar`/`\tilde`/`\vec` 画成居中笔画（不再用字体重音符号）；`\left.`/`\right.` 空定界符 | `math` 语法 | A02 #3、P01 | §28 |
 | 宏展开元素带 `macro={name,useLine,bodyLine}`；`align`/`iterate --propose align` 对宏实例改 `use` 行 `x=`/`y=`，不再误改共享宏体行；`--align-types` 可纳入几何图元 | QA 能力 | F01 #3、C02 | `tests/run_tests.mjs` §28 |
 | `review` ink-fit 的 ink box 只统计与相邻墨迹相连的像素（4 邻域），单个 JPEG 噪声像素不再触发整图缩放 | QA 修复 | P03 #2 | `skills/semagram-figure/scripts/review.mjs` |
+| `math` `blur=`/`opacity=`、`script_scale=`/`script_drop=`/`script_raise=`；数学模式 `-` → 减号 `−` | `math` 属性/语法 | S03（下标 0.64 vs 参考 0.72、math 无 blur）、P01（`-` 渲染成短连字符） | §30 |
+| `asset` `opacity=`/`blur=` | `asset` 属性 | A02（asset 无 blur/opacity） | §30 |
+| 通用图标集 +32 个（`cloud recycle trophy question pencil thumbs_up thumbs_down docs microscope angry heart star snowflake hourglass eye target flag key link bell calendar folder download upload chat mail lightning wifi battery video music image`） | 图标原子沉淀 | F02（cloud/recycle）、F03（trophy/question/pencil/thumbs/docs/microscope/angry）、A02（snowflake/hourglass） | §30 |
+| `bin/font-metrics.mjs` 按字面字体族读取本机 TTF 的 `hmtx` 真实字宽（Calibri/Cambria/Comic Sans MS/Segoe UI/Georgia/Consolas 等 20 族），`math font=` 与 `text` 度量不再一律按 Times 估算 | 度量修复 | S03（`math font=` 只改字形不改度量）、F03（Comic Sans 宽度） | `bin/font-metrics.mjs` |
+| canvas `blur=<px>` 整张画布统一柔化；`arrow_color=` 箭头颜色独立于描边色 | canvas / `line`/`path` 属性 | P01 #4（无画布级 blur）、P01（灰杆黑头需拆两元素） | §31 |
+| `bars dir=h` 横向条、`bars`/`curve` `label_size=`/`label_color=`、`heatmap xlabels/ylabels/colorbar=1` | 图表原子补缺 | 生成路径（pipeline_rag / conceptual_compare 的 gap 清单：图表内部字号写死、缺横向条、热图无行列标签与色条） | §32 |
+| `math` 符号补齐 40+（`\top \mid \perp \propto \sim \equiv \ll \gg \star \dagger \ell \hbar \emptyset \subset \supset \notin \wedge \vee \neg \Rightarrow \Leftarrow \Leftrightarrow \leftrightarrow \rightarrow \leftarrow \mapsto \uparrow \downarrow \vdots \ddots \prime \degree \bullet \otimes \int \oint \leq \geq \ne`） | `math` 语法 | 生成路径（`\top`/`\mid` 缺失） | §32 |
+| `geometry` 的 `isChromatic` 排除近黑墨色（`#1e293b`/`#334155` 不再计入 chromatic 与色盲检查） | QA 修复 | 生成路径（深墨描边被计入彩色，palette advisory 误报） | `tests/geometry_tests.mjs` |
+| `loadEngine` 在缺 `semagram.html` 时自动构建一次（新 worktree 首次编译不再报错） | 工具修复 | 生成路径（新 worktree 首次 verify 需先 `npm run build`） | `bin/semagram.mjs` |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 

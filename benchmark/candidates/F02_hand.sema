@@ -216,10 +216,18 @@ def proto cx=0 cy=0 col=#f2c0c0 n=1
 end
 
 def smiley cx=0 cy=0 w=18 h=18
-  rect blur=0.8 x=${cx-w/2} y=${cy-h/2} w=${w} h=${h} rx=4 fill=#f8d21a stroke=#e8c010 sw=0.8
-  circle blur=0.8 cx=${cx-w*0.19} cy=${cy-h*0.08} r=1.1 fill=#5a3a10 stroke=none
-  circle blur=0.8 cx=${cx+w*0.19} cy=${cy-h*0.08} r=1.1 fill=#5a3a10 stroke=none
-  path blur=0.8 d="M ${cx-w*0.32} ${cy+h*0.06} Q ${cx} ${cy+h*0.50} ${cx+w*0.32} ${cy+h*0.06} Q ${cx} ${cy+h*0.24} ${cx-w*0.32} ${cy+h*0.06} Z" fill=#7a3a10 stroke=#5a2a08 sw=0.8
+  rect blur=0.8 x=${cx-w/2} y=${cy-h/2} w=${w} h=${h} rx=4 fill=#f8cc1a stroke=#e8b010 sw=0.8
+  path blur=0.8 d="M ${cx-w*0.30} ${cy-h*0.02} Q ${cx-w*0.20} ${cy-h*0.16} ${cx-w*0.10} ${cy-h*0.02}" stroke=#5a3a10 sw=1.0 fill=none
+  path blur=0.8 d="M ${cx+w*0.10} ${cy-h*0.02} Q ${cx+w*0.20} ${cy-h*0.16} ${cx+w*0.30} ${cy-h*0.02}" stroke=#5a3a10 sw=1.0 fill=none
+  path blur=0.8 d="M ${cx-w*0.22} ${cy+h*0.16} Q ${cx} ${cy+h*0.34} ${cx+w*0.22} ${cy+h*0.16}" stroke=#5a3a10 sw=1.0 fill=none
+end
+
+def smiley2 cx=0 cy=0 w=20 h=22
+  rect blur=0.8 x=${cx-w/2} y=${cy-h/2} w=${w} h=${h} rx=5 fill=#f8cc1a stroke=#e8b010 sw=0.8
+  path blur=0.8 d="M ${cx-w*0.28} ${cy-h*0.10} Q ${cx-w*0.18} ${cy-h*0.20} ${cx-w*0.08} ${cy-h*0.10}" stroke=#5a3a10 sw=1.0 fill=none
+  path blur=0.8 d="M ${cx+w*0.08} ${cy-h*0.10} Q ${cx+w*0.18} ${cy-h*0.20} ${cx+w*0.28} ${cy-h*0.10}" stroke=#5a3a10 sw=1.0 fill=none
+  path blur=0.8 d="M ${cx-w*0.28} ${cy+h*0.02} Q ${cx} ${cy+h*0.04} ${cx+w*0.28} ${cy+h*0.02} Q ${cx+w*0.26} ${cy+h*0.34} ${cx} ${cy+h*0.36} Q ${cx-w*0.26} ${cy+h*0.34} ${cx-w*0.28} ${cy+h*0.02} Z" fill=#6a2a10 stroke=#4a1a08 sw=0.8
+  path blur=0.8 d="M ${cx-w*0.16} ${cy+h*0.26} Q ${cx} ${cy+h*0.20} ${cx+w*0.16} ${cy+h*0.26} Q ${cx} ${cy+h*0.34} ${cx-w*0.16} ${cy+h*0.26} Z" fill=#e04030 stroke=none
 end
 
 def badge cx=0 cy=0 col=#f0305f label=1 r=9.5
@@ -248,7 +256,7 @@ text blur=0.8 x=36 y=31 size=7.5 scale_x=0.92 font="Comic Sans MS" weight=bold i
 rect blur=0.8 x=22 y=36 w=48 h=42 rx=2 fill=#fffdf0 stroke=#e8dfb0 sw=0.8
 
 use topoY id=g_y1 ox=24.2 oy=48
-text blur=0.8 x=23 y=86.5 size=9.5 scale_x=0.96 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="{V, E, A, X}"
+text blur=0.8 x=22 y=86.5 size=9.5 scale_x=1.02 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="{V, E, A, X}"
 rect blur=0.8 x=22 y=94 w=48 h=34 rx=2 fill=#fffdf0 stroke=#e8dfb0 sw=0.8
 use topo2 id=g_y2 ox=33 oy=88.5
 text blur=0.8 x=38 y=135 size=10.5 scale_x=1.0 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="N ×"
@@ -282,7 +290,7 @@ path blur=0.8 d="M 181 61 L 186 66 M 186 61 L 181 66" stroke=#c85060 sw=1.2 fill
 text blur=0.8 x=185 y=69 size=6.0 scale_x=0.85 font="Comic Sans MS" weight=bold color=#50b080 text="Drop edges"
 circle blur=0.8 cx=214 cy=63 r=2.8 fill=#d8e6f8 stroke=#8aa8d8 sw=1.1
 text blur=0.8 x=218 y=69 size=6.0 scale_x=0.95 font="Comic Sans MS" weight=bold color=#58a878 text="Mask nodes"
-icon kind=sync x=234 y=8 size=15 color=#4cb86a
+icon kind=recycle x=233 y=7 size=17 color=#5cb86a
 
 # --- top-middle: Local / Global Topology Encoding ---------------------------
 rect blur=0.8 x=92 y=84 w=64 h=44 rx=3 fill=#f8f4ff stroke=#c1b9cc sw=0.9 dash="3,2"
@@ -303,7 +311,7 @@ text blur=0.8 x=168 y=140.5 size=8.0 scale_x=0.78 font="Comic Sans MS" weight=bo
 # --- GNN column --------------------------------------------------------------
 text blur=0.8 x=260 y=27 size=9.5 font="Comic Sans MS" weight=bold italic=1 color=#a83840 text="GNN"
 rect blur=0.8 x=263 y=33 w=13 h=25 rx=1 fill=#fbd9b0->#f9c88a dir=down stroke=none
-text blur=0.8 x=279 y=46.5 size=7.5 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle rot=90 text="Embedding"
+text blur=0.8 x=278 y=46.5 size=7.5 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle rot=90 text="Embedding"
 text blur=0.8 x=279 y=67 size=8.5 font="Comic Sans MS" weight=bold color=#b84048 align=middle text="H"
 rect blur=0.8 x=266 y=71 w=11 h=4 fill=#e06848 stroke=none
 rect blur=0.8 x=269.5 y=67.5 w=4 h=11 fill=#e06848 stroke=none
@@ -381,9 +389,9 @@ text blur=0.8 x=125 y=216 size=7.5 scale_x=0.72 font="Comic Sans MS" weight=bold
 text blur=0.8 x=137 y=225 size=7.5 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Graphs"
 rect blur=0.8 x=118 y=226 w=53 h=12 rx=2 fill=#fbf3ca stroke=#555555 sw=1.0
 text blur=0.8 x=144.5 y=235 size=7.2 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="TopK₁(SHᵀ/√dₖ)"
-path blur=0.8 d="M 196 160 C 197 154, 207 151, 217 155 C 223 150, 236 151, 243 158 C 250 161, 252 169, 248 175 C 246 181, 239 184, 231 183 C 223 185, 211 185, 203 183 C 194 182, 188 176, 189 169 C 189 164, 192 161, 196 160 Z" fill=#b8e8f0 stroke=#6ab0cc sw=0.9
-path blur=0.8 d="M 193 162 C 194 156, 204 153, 214 157 C 220 152, 233 153, 240 160 C 247 163, 249 171, 245 177 C 243 183, 236 186, 228 185 C 220 187, 208 187, 200 185 C 191 184, 185 178, 186 171 C 186 166, 189 163, 193 162 Z" fill=#b0e6ee stroke=#6ab0cc sw=0.9
-path blur=0.8 d="M 190 163 C 191 157, 201 154, 211 158 C 217 153, 230 154, 237 161 C 244 164, 246 172, 242 178 C 240 184, 233 187, 225 186 C 217 188, 205 188, 197 186 C 188 185, 182 179, 183 172 C 183 167, 186 164, 190 163 Z" fill=#a8e2ea stroke=#6ab0cc sw=1.0
+path blur=0.8 d="M 196 160 C 197 154, 207 151, 217 155 C 223 150, 236 151, 243 158 C 250 161, 252 169, 248 175 C 246 181, 239 184, 231 183 C 223 185, 211 185, 203 183 C 194 182, 188 176, 189 169 C 189 164, 192 161, 196 160 Z" fill=#b8e8f0 stroke=#7ab8cc sw=0.6
+path blur=0.8 d="M 193 162 C 194 156, 204 153, 214 157 C 220 152, 233 153, 240 160 C 247 163, 249 171, 245 177 C 243 183, 236 186, 228 185 C 220 187, 208 187, 200 185 C 191 184, 185 178, 186 171 C 186 166, 189 163, 193 162 Z" fill=#b0e6ee stroke=#7ab8cc sw=0.6
+path blur=0.8 d="M 190 163 C 191 157, 201 154, 211 158 C 217 153, 230 154, 237 161 C 244 164, 246 172, 242 178 C 240 184, 233 187, 225 186 C 217 188, 205 188, 197 186 C 188 185, 182 179, 183 172 C 183 167, 186 164, 190 163 Z" fill=#a8e2ea stroke=#7ab8cc sw=0.7
 path blur=0.8 d="M 203 178 A 9 9 0 0 1 218 176" stroke=#7a7a7a sw=2.4 fill=none arrow=end arrow_size=4
 path blur=0.8 d="M 220 182 A 9 9 0 0 1 205 184" stroke=#7a7a7a sw=2.4 fill=none arrow=end arrow_size=4
 text blur=0.8 x=183 y=179 size=9.5 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="K × Prototypes"
@@ -404,14 +412,14 @@ text blur=0.8 x=355 y=174 size=7.8 font="Comic Sans MS" weight=bold color=#1a1a1
 poly blur=0.8 pts="349,172 352,172 358,177.5 352,183 349,183 352,177.5" fill=#ffffff stroke=#555555 sw=0.9
 path blur=0.8 d="M 275 197 L 275 200 L 341 200 L 341 197 M 305 200 L 308 203 L 311 200" stroke=#b4aac8 sw=1.1 fill=none
 text blur=0.8 x=306.5 y=214 size=7.5 scale_x=0.8 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a align=middle text="2N × Graphs"
-text blur=0.8 x=377 y=162 size=8.0 scale_x=0.85 font="Comic Sans MS" weight=bold color=#b06070 text="(5, 6, 6, 8, 8, 3, 7, 7)"
-rect blur=0.8 x=374 y=165 w=80 h=16 rx=3 fill=#fbf3ca stroke=#555555 sw=1.0
-text blur=0.8 x=414 y=173 size=7.5 scale_x=0.82 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="The {#c85060:activation} times of"
-text blur=0.8 x=414 y=180.5 size=7.5 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="each prototype"
-text blur=0.8 x=414 y=190 size=7.2 scale_x=0.95 font="Comic Sans MS" weight=bold color=#a890d8 align=middle text="2N × TopK₁ / K = 6"
-rect blur=0.8 x=374 y=195 w=80 h=16 rx=3 fill=#fbf3ca stroke=#555555 sw=1.0
-text blur=0.8 x=414 y=203 size=7.5 scale_x=0.82 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="{#c85060:Average} frequency of"
-text blur=0.8 x=414 y=210.5 size=7.5 scale_x=0.88 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="Prototypes"
+text blur=0.8 x=377 y=162 size=8.0 scale_x=0.85 font="Comic Sans MS" weight=bold color=#9a4858 text="(5, 6, 6, 8, 8, 3, 7, 7)"
+rect blur=0.8 x=373 y=164 w=82 h=19 rx=3 fill=#fbf3ca stroke=#444444 sw=1.1
+text blur=0.8 x=413 y=172 size=7.5 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="The {#c85060:activation} times of"
+text blur=0.8 x=413 y=180.5 size=7.5 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="each prototype"
+text blur=0.8 x=413 y=190 size=6.8 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a78b8 align=middle text="2N × TopK₁ / K = 6"
+rect blur=0.8 x=373 y=194 w=82 h=19 rx=3 fill=#fbf3ca stroke=#444444 sw=1.1
+text blur=0.8 x=413.5 y=203 size=7.5 scale_x=0.86 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="{#c85060:Average} frequency of"
+text blur=0.8 x=413.5 y=210.5 size=7.5 scale_x=0.72 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="Prototypes"
 poly blur=0.8 pts="361,173 366,173 371,178 366,183 361,183 364,178" fill=#ffffff stroke=#555555 sw=0.9
 rect blur=0.8 x=295 y=220 w=122 h=14 rx=4 fill=#e4e6f8 stroke=#555555 sw=1.0
 text blur=0.8 x=355 y=230 size=8.0 scale_x=1.15 font="Comic Sans MS" weight=bold italic=1 color=#8a6fc0 align=middle text="{#8a6fc0:Load} {#b05060:Balance} {#8a6fc0:Optimization}"
@@ -437,5 +445,5 @@ circle blur=0.8 cx=451 cy=244 r=1.8 fill=#c05040 stroke=none
 text blur=0.8 x=458 y=248 size=7.0 font="Comic Sans MS" weight=bold color=#905860 text=")"
 
 # --- emoji faces -------------------------------------------------------------
-use smiley id=sm_top cx=72.5 cy=140.5
-use smiley id=sm_right cx=463.5 cy=152.5 w=20 h=22
+use smiley id=sm_top cx=73 cy=141 w=17.5 h=17.5
+use smiley2 id=sm_right cx=464 cy=152.5 w=19.5 h=21

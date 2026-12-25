@@ -47,7 +47,9 @@ export function isChromatic(c) {
   const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b);
   if (max - min < 18) return false;
   const l = luminance(c);
-  return l > 0.02 && l < 0.9;
+  // Near-black ink (#1e293b, #334155) carries a faint blue cast but reads as outline, not as a
+  // palette accent, so it must not inflate the chromatic count or trip the colour-blind check.
+  return l > 0.06 && l < 0.9;
 }
 function rgbToLab(c) {
   const r = linear(c.r), g = linear(c.g), b = linear(c.b);

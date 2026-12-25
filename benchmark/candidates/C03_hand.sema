@@ -18,118 +18,140 @@ def agrid gx=0 gy=0
   line x1=${gx+28.5} y1=${gy+0.5} x2=${gx+28.5} y2=${gy+28.5} stroke=#947394 sw=1.2
 
 # --- panels -----------------------------------------------------------------
-rect x=5 y=5 w=187.5 h=61 rx=4 fill=#d9efd2 stroke=#c8c8c8 sw=1.0
-rect x=5 y=5 w=187.5 h=64 rx=4 fill=none stroke=#b0b0b0 sw=1.0 dash="5,3" dashoffset=4.2 blur=0.4
-rect x=5 y=69 w=187.5 h=122.5 rx=4 fill=#f8e2d3 stroke=#c8c8c8 sw=1.0
-rect x=5 y=69 w=187.5 h=122.5 rx=4 fill=none stroke=#b0b0b0 sw=1.0 dash="5,3" dashoffset=4.2 blur=0.4
-rect x=195.5 y=5 w=279 h=186.5 rx=4 fill=#dbe8f6 stroke=#c8c8c8 sw=1.0
-rect x=195.5 y=5 w=279 h=186.5 rx=4 fill=none stroke=#b0b0b0 sw=1.0 dash="5,3" dashoffset=3.7 blur=0.4
+rect x=5 y=5 w=187.3 h=60.900000000000006 rx=4 fill=#d9efd2 stroke=none sw=1.0
+rect x=5 y=69 w=187.3 h=122.9 rx=4 fill=#f8e2d3 stroke=none sw=1.0
+rect x=195.15 y=5 w=279.65 h=186.8 rx=4 fill=#dbe8f6 stroke=none sw=1.0
+line x1=9.05 y1=5.05 x2=188.3 y2=5.05 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=7 linecap=butt blur=0.4
+line x1=9.05 y1=65.9 x2=188.3 y2=65.9 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=3 linecap=butt blur=0.4
+line x1=5.05 y1=9.05 x2=5.05 y2=61.900000000000006 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=1 linecap=butt blur=0.4
+line x1=192.3 y1=9.05 x2=192.3 y2=61.900000000000006 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=6 linecap=butt blur=0.4
+path d="M 9.05 5.05 A 4 4 0 0 0 5.05 9.05" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 188.3 5.05 A 4 4 0 0 1 192.3 9.05" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 192.3 61.900000000000006 A 4 4 0 0 1 188.3 65.9" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 9.05 65.9 A 4 4 0 0 1 5.05 61.900000000000006" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+line x1=9.05 y1=68.8 x2=188.3 y2=68.8 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=7 linecap=butt blur=0.4
+line x1=9.05 y1=191.9 x2=188.3 y2=191.9 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=6 linecap=butt blur=0.4
+line x1=5.05 y1=72 x2=5.05 y2=187.9 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=0 linecap=butt blur=0.4
+line x1=192.3 y1=72 x2=192.3 y2=187.9 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=5 linecap=butt blur=0.4
+path d="M 9.05 68.8 A 4 4 0 0 0 5.05 72.8" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 188.3 68.8 A 4 4 0 0 1 192.3 72.8" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 192.3 187.9 A 4 4 0 0 1 188.3 191.9" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 9.05 191.9 A 4 4 0 0 1 5.05 187.9" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+line x1=199.15 y1=5.05 x2=470.8 y2=5.05 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=6 linecap=butt blur=0.4
+line x1=199.15 y1=191.8 x2=470.8 y2=191.8 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=0 linecap=butt blur=0.4
+line x1=195.15 y1=9.05 x2=195.15 y2=187.8 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=1 linecap=butt blur=0.4
+line x1=474.8 y1=9.05 x2=474.8 y2=187.8 stroke=#8c8c8c sw=1.0 dash="6,2" dashoffset=1 linecap=butt blur=0.4
+path d="M 199.15 5.05 A 4 4 0 0 0 195.15 9.05" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 470.8 5.05 A 4 4 0 0 1 474.8 9.05" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 474.8 187.8 A 4 4 0 0 1 470.8 191.8" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
+path d="M 199.15 191.8 A 4 4 0 0 1 195.15 187.8" fill=none stroke=#8c8c8c sw=1.0 blur=0.4
 line x1=196 y1=67.5 x2=474 y2=67.5 stroke=#8a8a8a sw=1 dash="5,3"
 line x1=196 y1=129.5 x2=474 y2=129.5 stroke=#8a8a8a sw=1 dash="5,3"
 
 # --- (a) linear transform ---------------------------------------------------
-text x=12 y=35 size=6.5 weight=bold font=times color=#1a1a1a align=middle rot=-90 text="(a) Linear transform"
+text x=12 y=35 size=6.5 weight=bold font=times color=#1a1a1a align=middle rot=-90 blur=0.5 text="(a) Linear transform"
 
 # input 3D patch block
-poly pts="17,15 21,10 65,10 60,15" fill=#9fd6ee stroke=#2e6a8a sw=0.8
-poly pts="60,15 65,10 65,55 60,60" fill=#6aa5c4 stroke=#2e6a8a sw=0.8
+poly pts="17,15 21,10.7 65.7,10.7 60,15" fill=#9fd6ee stroke=#2e6a8a sw=1.0 blur=0.4
+poly pts="60,15 65.7,10.7 65.7,55 60,60" fill=#6aa5c4 stroke=#2e6a8a sw=1.0 blur=0.4
 asset id=inpatch x=16 y=14 w=46 h=48 src="./assets/inpatch.png"
-line x1=27.75 y1=15 x2=31.75 y2=10 stroke=#2e6a8a sw=0.6
-line x1=38.5 y1=15 x2=42.5 y2=10 stroke=#2e6a8a sw=0.6
-line x1=49.25 y1=15 x2=53.25 y2=10 stroke=#2e6a8a sw=0.6
-line x1=60 y1=26.25 x2=65 y2=21.25 stroke=#2e6a8a sw=0.6
-line x1=60 y1=37.5 x2=65 y2=32.5 stroke=#2e6a8a sw=0.6
-line x1=60 y1=48.75 x2=65 y2=43.75 stroke=#2e6a8a sw=0.6
+line x1=27.75 y1=15 x2=31.75 y2=10.7 stroke=#2e6a8a sw=0.6
+line x1=38.5 y1=15 x2=42.5 y2=10.7 stroke=#2e6a8a sw=0.6
+line x1=49.25 y1=15 x2=53.25 y2=10.7 stroke=#2e6a8a sw=0.6
+line x1=60 y1=26.25 x2=65.7 y2=21.25 stroke=#2e6a8a sw=0.6
+line x1=60 y1=37.5 x2=65.7 y2=32.5 stroke=#2e6a8a sw=0.6
+line x1=60 y1=48.75 x2=65.7 y2=43.75 stroke=#2e6a8a sw=0.6
 
 # sequence x bar
 poly pts="75,15 80,10.5 91,10.5 86,15" fill=#a8daeb stroke=#2e6a8a sw=0.8
 poly pts="86.5,15 91.5,10.5 91.5,54.5 86.5,59.5" fill=#6fa5c5 stroke=#2e6a8a sw=0.9
 rect x=75.5 y=15.5 w=11 h=44 rx=0 fill=#8ccdeb stroke=#2e6a8a sw=0.9
-text x=83 y=37 size=7.5 weight=bold font=times color=#1a2a3a align=middle rot=-90 text="sequence x"
+text x=83 y=37 size=7.5 weight=bold font=times color=#1a2a3a align=middle rot=-90 text="sequence x" blur=0.5
 
 # sequence y bar
 poly pts="115,15 119,10.5 131,10.5 127,15" fill=#ffd5c5 stroke=#a85a3a sw=0.8
 poly pts="126.5,15 131.5,10.5 131.5,54.5 126.5,59.5" fill=#cca088 stroke=#a85a3a sw=0.9
 rect x=115.5 y=15.5 w=11 h=44 rx=0 fill=#f6c7aa stroke=#a85a3a sw=0.9
-text x=122.5 y=37 size=7.5 weight=bold font=times color=#3a1a10 align=middle rot=-90 text="sequence y"
+text x=122.5 y=37 size=7.5 weight=bold font=times color=#3a1a10 align=middle rot=-90 text="sequence y" blur=0.5
 
 # output 3D block
-poly pts="141,15 145,10 189,10 185,15" fill=#ffd6be stroke=#b06a45 sw=0.8
-poly pts="185,15 189,10 189,55 185,59" fill=#cd9e80 stroke=#b06a45 sw=0.8
-rect x=141.5 y=15.5 w=44 h=44 rx=0 fill=#fac7af stroke=#b77353 sw=1.0
-line x1=152.5 y1=15.5 x2=152.5 y2=59.5 stroke=#b77353 sw=1.0
-line x1=163.5 y1=15.5 x2=163.5 y2=59.5 stroke=#b77353 sw=1.0
-line x1=174.5 y1=15.5 x2=174.5 y2=59.5 stroke=#b77353 sw=1.0
-line x1=141.5 y1=26.5 x2=185.5 y2=26.5 stroke=#b77353 sw=1.0
-line x1=141.5 y1=37.5 x2=185.5 y2=37.5 stroke=#b77353 sw=1.0
-line x1=141.5 y1=48.5 x2=185.5 y2=48.5 stroke=#b77353 sw=1.0
+poly pts="141,15 145,10 190,10 185,15" fill=#ffd5b9 stroke=#b06a45 sw=0.8 blur=0.4
+poly pts="185,15 190,10 190,55 185,59" fill=#d7a080 stroke=#b06a45 sw=0.8 blur=0.4
+rect x=141.5 y=15.5 w=44 h=44 rx=0 fill=#fac7aa stroke=#b77d59 sw=1.0 blur=0.4
+rect x=142 y=59.5 w=43.5 h=2.0 rx=0 fill=#5a5a5a opacity=0.5 blur=0.5
+line x1=152.5 y1=15.5 x2=152.5 y2=59.5 stroke=#b77d59 sw=1.0
+line x1=163.5 y1=15.5 x2=163.5 y2=59.5 stroke=#b77d59 sw=1.0
+line x1=174.5 y1=15.5 x2=174.5 y2=59.5 stroke=#b77d59 sw=1.0
+line x1=141.5 y1=26.5 x2=185.5 y2=26.5 stroke=#b77d59 sw=1.0
+line x1=141.5 y1=37.5 x2=185.5 y2=37.5 stroke=#b77d59 sw=1.0
+line x1=141.5 y1=48.5 x2=185.5 y2=48.5 stroke=#b77d59 sw=1.0
 line x1=152.5 y1=15 x2=156.5 y2=10 stroke=#b06a45 sw=0.6
 line x1=163.5 y1=15 x2=167.5 y2=10 stroke=#b06a45 sw=0.6
 line x1=174.5 y1=15 x2=178.5 y2=10 stroke=#b06a45 sw=0.6
-line x1=185 y1=26.5 x2=189 y2=21.5 stroke=#b06a45 sw=0.6
-line x1=185 y1=37.5 x2=189 y2=32.5 stroke=#b06a45 sw=0.6
-line x1=185 y1=48.5 x2=189 y2=43.5 stroke=#b06a45 sw=0.6
-math x=148 y=23 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_1"
-math x=158.5 y=23 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_2"
-math x=169.5 y=23 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_3"
-math x=180.5 y=23 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_4"
-math x=148 y=34 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_5"
-math x=158.5 y=34 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_6"
-math x=169.5 y=34 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_7"
-math x=180.5 y=34 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_8"
-math x=148 y=45 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_9"
-math x=158.5 y=45 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_10"
-math x=169.5 y=45 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_11"
-math x=180.5 y=45 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_12"
-math x=148 y=56 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_13"
-math x=158.5 y=56 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_14"
-math x=169.5 y=56 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_15"
-math x=180.5 y=56 size=6.0 weight=bold align=middle color=#3a1a0a expr="y_16"
+line x1=185 y1=26.5 x2=190 y2=21.5 stroke=#b06a45 sw=0.6
+line x1=185 y1=37.5 x2=190 y2=32.5 stroke=#b06a45 sw=0.6
+line x1=185 y1=48.5 x2=190 y2=43.5 stroke=#b06a45 sw=0.6
+math x=148 y=23 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_1"
+math x=158.5 y=23 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_2"
+math x=169.5 y=23 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_3"
+math x=180.5 y=23 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_4"
+math x=148 y=34 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_5"
+math x=158.5 y=34 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_6"
+math x=169.5 y=34 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_7"
+math x=180.5 y=34 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_8"
+math x=148 y=45 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_9"
+math x=158.5 y=45 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_{10}"
+math x=169.5 y=45 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_{11}"
+math x=180.5 y=45 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_{12}"
+math x=148 y=56 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_{13}"
+math x=158.5 y=56 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_{14}"
+math x=169.5 y=56 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_{15}"
+math x=180.5 y=56 size=6.0 weight=bold align=middle color=#3a1a0a script_scale=0.8 script_drop=0.14 expr="y_{16}"
 
 # arrows + y = Ax
-line x1=65 y1=34.5 x2=74 y2=34.5 stroke=#1a1a1a sw=1.2 arrow=end arrow_size=3.5
-path d="M 94 33.5 L 106.5 33.5 L 106.5 31.5 L 111 35 L 106.5 38.5 L 106.5 36.5 L 94 36.5 Z" fill=#f4f4f4 stroke=#1a1a1a sw=1.0
-line x1=131 y1=34.5 x2=140 y2=34.5 stroke=#1a1a1a sw=1.2 arrow=end arrow_size=3.5
-text x=94 y=29 size=7.0 weight=bold font=times color=#1a1a1a text="y = Ax"
+line x1=65 y1=34.8 x2=73.5 y2=34.8 stroke=#2a2a2a sw=1.0 arrow=end arrow_size=3.2
+path d="M 94.3 33.5 L 110.5 33.5 L 110.5 32.5 L 113.8 34.5 L 110.5 36.5 L 94.3 36.5 Z" fill=#bec6be stroke=#5a6a55 sw=0.9
+line x1=131 y1=34.8 x2=139.5 y2=34.8 stroke=#2a2a2a sw=1.0 arrow=end arrow_size=3.2
+text x=93.5 y=29 size=7.0 weight=bold font=times color=#1a1a1a stroke=#1a1a1a sw=0.2 text="y = Ax" blur=0.4
 
 # --- (b) tokens as projections on basis -------------------------------------
-text x=12 y=130 size=6.5 weight=bold font=times color=#2a2a2a align=middle rot=-90 text="(b) Tokens as projections on basis"
+text x=12 y=130 size=6.5 weight=bold font=times color=#2a2a2a align=middle rot=-90 blur=0.5 text="(b) Tokens as projections on basis"
 
-ellipse cx=103 cy=129 rx=83.7 ry=42.1 rot=-30.2 solid=1 fill=#d6d6b3 stroke=#8a8a6a sw=0.8
-ellipse cx=103 cy=129 rx=70.5 ry=35 rot=-30.2 solid=1 fill=#baca97 stroke=#6f8a52 sw=0.8
-ellipse cx=103 cy=129 rx=56 ry=28 rot=-30.2 solid=1 fill=#a6c484 stroke=#64804a sw=0.8
-ellipse cx=103 cy=129 rx=42.5 ry=21 rot=-30.2 solid=1 fill=#95bb74 stroke=#5a7a42 sw=0.8
-ellipse cx=103 cy=129 rx=28 ry=14 rot=-30.2 solid=1 fill=#88b867 stroke=#52723c sw=0.8
+ellipse cx=103 cy=129 rx=83.7 ry=42.1 rot=-30.2 solid=1 fill=#d6d6b3 stroke=#8a8a6a sw=0.8 blur=0.8
+ellipse cx=103 cy=129 rx=70.5 ry=35 rot=-30.2 solid=1 fill=#baca97 stroke=#6f8a52 sw=0.8 blur=0.8
+ellipse cx=103 cy=129 rx=56 ry=28 rot=-30.2 solid=1 fill=#a6c484 stroke=#64804a sw=0.8 blur=0.8
+ellipse cx=103 cy=129 rx=42.5 ry=21 rot=-30.2 solid=1 fill=#95bb74 stroke=#5a7a42 sw=0.8 blur=0.8
+ellipse cx=103 cy=129 rx=28 ry=14 rot=-30.2 solid=1 fill=#88b867 stroke=#52723c sw=0.8 blur=0.8
 
-line x1=14 y1=129.5 x2=190 y2=129.5 stroke=#a3978e sw=0.9 dash="3,2.5"
-line x1=104 y1=72 x2=104 y2=190 stroke=#4a5a3a sw=1.1 dash="3,2.5"
-line x1=69.4 y1=70 x2=139.6 y2=192 stroke=#c09a88 sw=0.8 dash="3,2.5"
-line x1=16 y1=180 x2=190 y2=79 stroke=#c09a88 sw=0.8 dash="3,2.5"
-line x1=134 y1=80 x2=134 y2=129 stroke=#5a5a4a sw=0.8 dash="2.5,2"
-line x1=103.5 y1=90 x2=134 y2=90 stroke=#5a5a4a sw=0.8 dash="2.5,2"
+line x1=14 y1=129.5 x2=190 y2=129.5 stroke=#7a8a6a sw=0.9 dash="3,2.5"
+line x1=104 y1=72 x2=104 y2=190 stroke=#6a7a5a sw=1.0 dash="3,2.5"
+line x1=69.4 y1=70 x2=139.6 y2=192 stroke=#8a6a4a sw=0.8 dash="3,2.5" opacity=0.55
+line x1=16 y1=180 x2=190 y2=79 stroke=#8a6a4a sw=0.8 dash="3,2.5" opacity=0.55
+line x1=131.5 y1=80 x2=131.5 y2=129 stroke=#7a8a6a sw=0.7 dash="2,2"
+line x1=103.5 y1=90 x2=134 y2=90 stroke=#7a8a6a sw=0.7 dash="2,2"
 
-line x1=103.5 y1=129 x2=133 y2=80 stroke=#2f5a18 sw=1.3 arrow=end arrow_size=3.0
+line x1=103.5 y1=129 x2=132 y2=82 stroke=#2f5a18 sw=1.3 arrow=end arrow_size=2.6
 line x1=103.5 y1=129 x2=145 y2=106 stroke=#6f8a3a sw=1.3 arrow=end arrow_size=3.0
-line x1=103.5 y1=129 x2=132 y2=129 stroke=#3e7134 sw=1.2 arrow=end arrow_size=2.8
+line x1=103.5 y1=129.2 x2=132 y2=129.2 stroke=#356a2e sw=1.0 arrow=end arrow_size=2.8
 line x1=104 y1=129 x2=104 y2=90 stroke=#4a7a3a sw=1.2 arrow=end arrow_size=2.8
 
-math x=62 y=76 size=6.5 weight=bold expr="a_2"
-math x=100 y=73 size=6.5 weight=bold expr="e_2"
-math x=160 y=90 size=6.5 weight=bold expr="a_1"
-math x=181 y=134 size=6.5 weight=bold expr="e_1"
-math x=136 y=81 size=7.2 weight=bold expr="x"
+math x=63 y=73 size=6.5 weight=bold expr="a_2"
+math x=97 y=74 size=6.5 weight=bold expr="e_2"
+math x=162 y=92 size=6.5 weight=bold expr="a_1"
+math x=185 y=135 size=6.5 weight=bold expr="e_1"
+math x=132 y=81 size=7.2 weight=bold expr="x"
 math x=147 y=107 size=7.2 weight=bold expr="y"
 
 # --- (c) autoregressive modeling with different transform matrix A ----------
-text x=202 y=98 size=6.45 weight=bold font=times color=#3a3a3a align=middle rot=-90 text="(c) Autoregressive modeling with different transform matrix A"
+text x=202 y=98 size=6.45 weight=bold font=times color=#3a3a3a align=middle rot=-90 blur=0.5 text="(c) Autoregressive modeling with different transform matrix A"
 
 # yellow arrow bands
-path d="M 210.5 51 L 462 51 L 462 47 L 470 54.5 L 462 61 L 462 58 L 210.5 58 Z" fill=#fcf61c stroke=#3a3a14 sw=1.4
-path d="M 210.5 113 L 462 113 L 462 109 L 470 116.5 L 462 123 L 462 120 L 210.5 120 Z" fill=#fcf61c stroke=#3a3a14 sw=1.4
-path d="M 210.5 175 L 462 175 L 462 171 L 470 178.5 L 462 185 L 462 182 L 210.5 182 Z" fill=#fcf61c stroke=#3a3a14 sw=1.4
-text x=211 y=57 size=9 weight=bold font=times color=#2a2a10 text="AR"
-text x=211 y=119 size=9 weight=bold font=times color=#2a2a10 text="VAR"
-text x=211 y=181 size=9 weight=bold font=times color=#2a2a10 text="BAR"
+path d="M 210.5 51.3 L 462 51.3 L 462 46.5 L 470 54.5 L 462 61.5 L 462 58.2 L 210.5 58.2 Z" fill=#fcf61c stroke=#3a3a14 sw=1.1
+path d="M 210.5 113.3 L 462 113.3 L 462 108.5 L 470 116.5 L 462 123.5 L 462 120.2 L 210.5 120.2 Z" fill=#fcf61c stroke=#3a3a14 sw=1.1
+path d="M 210.5 175.3 L 462 175.3 L 462 170.5 L 470 178.5 L 462 185.5 L 462 182.2 L 210.5 182.2 Z" fill=#fcf61c stroke=#3a3a14 sw=1.1
+text x=213 y=57 size=8.5 weight=bold font=Constantia color=#2a2a10 text="AR" blur=0.4
+text x=213 y=119 size=8.5 weight=bold font=Constantia color=#2a2a10 text="VAR" blur=0.4
+text x=211 y=181 size=9 weight=bold font=Constantia color=#2a2a10 text="BAR" blur=0.4
 
 rect x=241 y=7 w=29 h=29 rx=0 fill=#fffbfd stroke=none
 rect x=287 y=7 w=29 h=29 rx=0 fill=#fffbfd stroke=none
@@ -262,11 +284,11 @@ rect x=434 y=138 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 rect x=441 y=138 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 rect x=448 y=138 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 rect x=427 y=145 w=7 h=7 rx=0 fill=#dc6bd6 stroke=none
-rect x=434 y=145 w=7 h=7 rx=0 fill=#dc6bd6 stroke=none
+rect x=434 y=145 w=7 h=7 rx=0 fill=#e39ae0 stroke=none
 rect x=441 y=145 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 rect x=448 y=145 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 rect x=427 y=152 w=7 h=7 rx=0 fill=#d96ed0 stroke=none
-rect x=434 y=152 w=7 h=7 rx=0 fill=#dc6bd6 stroke=none
+rect x=434 y=152 w=7 h=7 rx=0 fill=#e69fe3 stroke=none
 rect x=441 y=152 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 rect x=448 y=152 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 
@@ -334,41 +356,41 @@ line x1=401.5 y1=131.5 x2=401.5 y2=159.5 stroke=#947394 sw=1.2
 line x1=408.5 y1=131.5 x2=408.5 y2=159.5 stroke=#947394 sw=1.2
 
 # a_i / y_i labels
-math x=225.0 y=14.5 size=8.2 weight=bold color=#2a3640 expr="a_1 ="
-math x=271.0 y=14.5 size=8.2 weight=bold color=#2a3640 expr="a_2 ="
+math x=225.0 y=14.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="a_1 ="
+math x=271.0 y=14.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="a_2 ="
 math x=318.0 y=14.5 size=8.2 weight=bold color=#2a3640 expr="a_3 ="
 math x=365.0 y=14.5 size=8.2 weight=bold color=#2a3640 expr="a_4 ="
 math x=411.0 y=14.5 size=8.2 weight=bold color=#2a3640 expr="a_5 ="
-math x=225.5 y=44.5 size=8.2 weight=bold color=#2a3640 expr="y_1 ="
-math x=271.5 y=44.5 size=8.2 weight=bold color=#2a3640 expr="y_2 ="
+math x=225.5 y=44.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="y_1 ="
+math x=271.5 y=44.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="y_2 ="
 math x=318.5 y=44.5 size=8.2 weight=bold color=#2a3640 expr="y_3 ="
 math x=365.5 y=44.5 size=8.2 weight=bold color=#2a3640 expr="y_4 ="
 math x=411.5 y=44.5 size=8.2 weight=bold color=#2a3640 expr="y_5 ="
-math x=225.0 y=76.5 size=8.2 weight=bold color=#2a3640 expr="a_1 ="
-math x=271.0 y=76.5 size=8.2 weight=bold color=#2a3640 expr="a_2 ="
+math x=225.0 y=76.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="a_1 ="
+math x=271.0 y=76.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="a_2 ="
 math x=318.0 y=76.5 size=8.2 weight=bold color=#2a3640 expr="a_3 ="
 math x=365.0 y=76.5 size=8.2 weight=bold color=#2a3640 expr="a_4 ="
 math x=411.0 y=76.5 size=8.2 weight=bold color=#2a3640 expr="a_5 ="
-math x=225.5 y=106.5 size=8.2 weight=bold color=#2a3640 expr="y_1 ="
-math x=271.5 y=106.5 size=8.2 weight=bold color=#2a3640 expr="y_2 ="
+math x=225.5 y=106.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="y_1 ="
+math x=271.5 y=106.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="y_2 ="
 math x=318.5 y=106.5 size=8.2 weight=bold color=#2a3640 expr="y_3 ="
 math x=365.5 y=106.5 size=8.2 weight=bold color=#2a3640 expr="y_4 ="
 math x=411.5 y=106.5 size=8.2 weight=bold color=#2a3640 expr="y_5 ="
-math x=225.0 y=138.5 size=8.2 weight=bold color=#2a3640 expr="a_1 ="
-math x=271.0 y=138.5 size=8.2 weight=bold color=#2a3640 expr="a_2 ="
+math x=225.0 y=138.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="a_1 ="
+math x=271.0 y=138.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="a_2 ="
 math x=318.0 y=138.5 size=8.2 weight=bold color=#2a3640 expr="a_3 ="
 math x=365.0 y=138.5 size=8.2 weight=bold color=#2a3640 expr="a_4 ="
 math x=411.0 y=138.5 size=8.2 weight=bold color=#2a3640 expr="a_5 ="
-math x=225.5 y=168.5 size=8.2 weight=bold color=#2a3640 expr="y_1 ="
-math x=271.5 y=168.5 size=8.2 weight=bold color=#2a3640 expr="y_2 ="
+math x=225.5 y=168.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="y_1 ="
+math x=271.5 y=168.5 size=8.2 weight=bold font="Constantia" color=#2a3640 expr="y_2 ="
 math x=318.5 y=168.5 size=8.2 weight=bold color=#2a3640 expr="y_3 ="
 math x=365.5 y=168.5 size=8.2 weight=bold color=#2a3640 expr="y_4 ="
 math x=411.5 y=168.5 size=8.2 weight=bold color=#2a3640 expr="y_5 ="
 
 # ellipses
-text x=457 y=15 size=9 weight=bold font=times color=#1a1a1a text="..."
-text x=457 y=49 size=9 weight=bold font=times color=#1a1a1a text="..."
-text x=457 y=77 size=9 weight=bold font=times color=#1a1a1a text="..."
-text x=457 y=111 size=9 weight=bold font=times color=#1a1a1a text="..."
-text x=457 y=139 size=9 weight=bold font=times color=#1a1a1a text="..."
-text x=457 y=173 size=9 weight=bold font=times color=#1a1a1a text="..."
+text x=457 y=15 size=9 weight=bold font=times color=#1a1a1a text="..." blur=0.5
+text x=457 y=49 size=9 weight=bold font=times color=#1a1a1a text="..." blur=0.5
+text x=457 y=77 size=9 weight=bold font=times color=#1a1a1a text="..." blur=0.5
+text x=457 y=111 size=9 weight=bold font=times color=#1a1a1a text="..." blur=0.5
+text x=457 y=139 size=9 weight=bold font=times color=#1a1a1a text="..." blur=0.5
+text x=457 y=173 size=9 weight=bold font=times color=#1a1a1a text="..." blur=0.5
