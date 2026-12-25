@@ -23,7 +23,7 @@
 | 增 | DSL `{op:"insert", id|line, text, before}`；Scene `{op:"add", value, parent, index}` | 补画缺失图元/节点 |
 | 删 | DSL `{op:"remove", id|line}`；Scene `{op:"remove", id}` | 去掉多余图元/节点（删 group 连带子树） |
 
-自动提案：`--propose align`（文字/公式位移）、`--propose palette`（逐形状取参考色）、`--propose remove`
+自动提案：`--propose align`（文字/公式位移；`--align-types text,math,rect,line,path` 可把几何图元也纳入；宏实例自动改 `use` 行）、`--propose palette`（逐形状取参考色）、`--propose remove`
 （候选有墨、参考无墨的区域 → 覆盖该区域的元素）。
 
 **门禁与回滚**：每轮只应用一条编辑 → 重渲染 → 整图门禁裁决（`meanAbs` 下降、`inkIoU` 不降、`diffInk` 不增、

@@ -96,6 +96,12 @@ clock` 走专用分支）。
 | benchmark 诊断字段 `ssim_soft`（双图 σ=1px 模糊后的 SSIM，仅诊断、不参与门禁） | QA 能力 | P01/P02/S02/T01/T02 的「锐利矢量 vs JPEG」差距量化 | `scripts/benchmark.py` |
 | `crop_asset.mjs` 裁参考图照片区域并输出 `asset` 行（相对 `src=`，CLI/verify 自动内联 data URI） | 工具/流程 | HD01/C02/S02/P03/S03/C03/F02 的色块网格 | `tests/run_tests.mjs` §25 |
 | benchmark 结构门：允许 `<image>`（照片嵌入位图），`mosaic_cells`（≤8px 纯色 rect）> 400 判 `mosaic_suspect` 并失败 | QA 门禁 | 色块糊图捷径 | `scripts/benchmark.py` |
+| `text stroke=`/`sw=` 同色描边加粗（faux-bold，`paint-order="stroke"`） | `text` 属性 | P02（参考字核比 bold 更粗）、A01 #5 | §29 |
+| `ellipse blur=` 改为像素 σ 且整只椭圆（填充+描边）共用滤镜（旧实现把 `blur=0.3` 量化成 σ 5.5） | 渲染修复 | T01（描边椭圆无法柔边）、F02（`blur=0.3` 被放大） | §29 |
+| `arrow_units=px` 让 `arrow_size` 为绝对像素、不随 `sw` 缩放 | `line`/`path` 属性 | C01 #3、P02 | §29 |
+| `math` 重音 `\hat`/`\bar`/`\tilde`/`\vec` 画成居中笔画（不再用字体重音符号）；`\left.`/`\right.` 空定界符 | `math` 语法 | A02 #3、P01 | §28 |
+| 宏展开元素带 `macro={name,useLine,bodyLine}`；`align`/`iterate --propose align` 对宏实例改 `use` 行 `x=`/`y=`，不再误改共享宏体行；`--align-types` 可纳入几何图元 | QA 能力 | F01 #3、C02 | `tests/run_tests.mjs` §28 |
+| `review` ink-fit 的 ink box 只统计与相邻墨迹相连的像素（4 邻域），单个 JPEG 噪声像素不再触发整图缩放 | QA 修复 | P03 #2 | `skills/semagram-figure/scripts/review.mjs` |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
@@ -104,18 +110,17 @@ clock` 走专用分支）。
 2. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
 3. **照片/自然图像**：按用户决定，照片**保留为嵌入位图**（`asset` + `crop_asset.mjs` 裁图），不再用纯色网格近似；
    结构门已允许 `<image>` 并拒绝色块网格（`mosaic_cells > 400`）。
-4. **宏内元素的 `shift` 与算术插值**（A02 #5）：宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改，
-   也不支持 `${x+cw*2}` 这类算术；需要改宏默认值或 `use` 参数（`set`/`replace` 可用）。
+4. ~~**宏内元素的 `shift` 与算术插值**（A02 #5）~~ → 占位符算术 `${x+cw*2}` 已支持；宏实例的 `align`/`shift` 现在改 `use` 行的 `x=`/`y=`（宏体用 `${x}`/`${y}` 时）。
 5. **`blur`、`scale_x` 与字面字体只作用于 SVG**：PPTX 导出仍按 `--font arial|times` 声明字体、不写软边/压缩
    （审计只认 Arial/Times/宋体/Cambria Math）。
 6. **无 group/canvas 级 `blur` 与 group opacity**（P01 #1/#4）：逐元素 `blur=` 在形状上会降低 SSIM，
    低对比 mesh/细线纹理缺少「整组降对比」原语。
 7. **`text` 下划线只能整节点**（S02 #3）：局部下划线需手工 `line`。
-8. **`arrow_size` 随 strokeWidth 缩放**（C01 #3）：marker 用默认 `markerUnits`，不是像素绝对值。
+8. ~~**`arrow_size` 随 strokeWidth 缩放**（C01 #3）~~ → 已支持 `arrow_units=px`（默认仍按 `sw` 缩放，兼容既有图）。
 9. **无裁剪/遮罩**（A02 #6）：超出容器的图形只能手工裁坐标。
 10. **Times 无 semibold/medium 字重**（P01 #3）：`weight=500/600` 渲染为 regular，`bold` 过重。
 11. **`verify` 的 inkIoU 用硬阈值（L<215）**（S02 #4）：加 `blur` 后 meanAbs 改善但 inkIoU 下降，
     可考虑补一个软掩膜诊断字段（不参与门禁）。
 12. **无逐边 dash 相位自动拟合**（T01）：`dashoffset` 只能手调。
 13. **无 OpenFlights/DBpedia/DBLP/PubChem 等 logo 原子**（T01）：按粒度原则，出现 ≥2 张图再沉淀。
-14. **`math` 的 `\hat` 帽子偏移**（A02 #3）：参考 Cambria Math 更宽。
+14. ~~**`math` 的 `\hat` 帽子偏移**（A02 #3）~~ → 重音改为居中笔画（`\hat`/`\bar`/`\tilde`/`\vec`），宽度随基字符自适应。

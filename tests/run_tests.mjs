@@ -50,8 +50,9 @@ const mathTest = Semagram.compile(
 );
 assert.equal(mathTest.errors.length, 0);
 assert.ok(!/‖[A-Za-z]‖/.test(mathTest.svg), "Math unit test must NOT interleave ‖!");
-assert.ok(mathTest.svg.includes("Subject:") && mathTest.svg.includes("≤") && mathTest.svg.includes("ˆ"),
-  "Math unit test must render Subject:, ≤, and circumflex accent ˆ!");
+assert.ok(mathTest.svg.includes("Subject:") && mathTest.svg.includes("≤") &&
+  /<path d="M [^"]+ L [^"]+ L [^"]+" fill="none" stroke="#111827" stroke-width="[^"]+" stroke-linecap="round" stroke-linejoin="round"\/>/.test(mathTest.svg) && !mathTest.svg.includes("ˆ"),
+  "Math unit test must render Subject:, ≤, and a stroked circumflex accent (not a font glyph)!");
 
 // 3. Real data binding on scatter
 Semagram.registerData("demo_pts", [[0, 0, 0], [5, 5, 1], [10, 10, 0], [2, 8, 1]]);
@@ -418,5 +419,43 @@ const itRes = Semagram.compile(itDsl, Semagram.themes.original);
 assert.equal(itRes.errors.length, 0, `mathit compile errors: ${itRes.errors.join("; ")}`);
 assert.ok(/font-style="italic"[^>]*>CLS</.test(itRes.svg), "\mathit{CLS} must render multi-character italic");
 assert.ok(/font-style="italic"[^>]*>mal</.test(itRes.svg), "\mathit{mal} must render italic");
+
+// 28. macro origin tracking, stroked math accents, and \left./\right. delimiters
+const macroDsl = `canvas w=200 h=120 bg=#ffffff
+def chip x=10 y=10 w=40 h=20
+  rect x=\${x} y=\${y} w=\${w} h=\${h} rx=0 fill=#dbeafe stroke=none
+  text x=\${x+4} y=\${y+14} size=10 text="c"
+end
+use chip x=20 y=30
+use chip x=120 y=70`;
+const macroDoc = Semagram.parse(macroDsl);
+const macroItems = macroDoc.items.filter(i => i.macro);
+assert.equal(macroItems.length, 4, "macro-expanded atoms must carry their origin");
+assert.deepEqual([...new Set(macroItems.map(i => i.macro.useLine))], [6, 7], "macro origin must point at the use line");
+assert.deepEqual([...new Set(macroItems.map(i => i.macro.name))], ["chip"], "macro origin must name the macro");
+assert.ok(macroDoc.items.every(i => i.macro || i.type === "canvas"), "only macro-expanded atoms carry macro origin");
+const accentDsl = `canvas w=220 h=80 bg=#ffffff
+math x=10 y=30 size=16 expr="\\hat{y} + \\bar{x} + \\tilde{z} + \\vec{v}"
+math x=10 y=60 size=16 expr="\\left( a \\right. + \\left. b \\right)"`;
+const accentRes = Semagram.compile(accentDsl, Semagram.themes.original);
+assert.equal(accentRes.errors.length, 0, `accent compile errors: ${accentRes.errors.join("; ")}`);
+assert.ok(!accentRes.svg.includes("ˆ") && !accentRes.svg.includes("˜"), "accents must be stroked, not font combining marks");
+assert.equal((accentRes.svg.match(/stroke-linejoin="round"\/>/g) || []).length >= 2, true, "hat and vec must draw as stroked paths");
+assert.ok(/<line [^>]*stroke-linecap="round"\/>/.test(accentRes.svg), "\\bar must draw as a stroked line");
+assert.ok(!accentRes.svg.includes(">. <") && !accentRes.svg.includes(">.<"), "\\left./\\right. must not leave a literal period");
+
+// 29. text stroke (faux-bold), pixel-sigma ellipse blur, and arrow_units=px
+const weightDsl = `canvas w=240 h=120 bg=#ffffff
+text x=10 y=24 size=14 text="heavy" stroke=#111827 sw=0.5
+ellipse cx=60 cy=70 rx=20 ry=10 fill=#fbe9a8 solid=1 blur=0.3 stroke=#b45309 sw=1
+line x1=120 y1=30 x2=200 y2=30 stroke=#111827 sw=3 arrow=end arrow_size=9 arrow_units=px`;
+const weightRes = Semagram.compile(weightDsl, Semagram.themes.original);
+assert.equal(weightRes.errors.length, 0, `weight compile errors: ${weightRes.errors.join("; ")}`);
+assert.ok(/<text[^>]*stroke="#111827" stroke-width="0.50" stroke-linejoin="round" paint-order="stroke"/.test(weightRes.svg), "text stroke= must thicken glyphs behind the fill");
+assert.ok(!/<ellipse[^>]*filter="url\(#f_blur/.test(weightRes.svg), "ellipse blur must not use the quantised glow filter");
+assert.ok(/<g filter="url\(#fbb_\d+\)"><ellipse cx="60" cy="70" rx="20" ry="10" fill="#fbe9a8"\/><ellipse cx="60" cy="70" rx="20" ry="10" fill="none" stroke="#b45309"/.test(weightRes.svg), "ellipse blur must wrap fill and stroke in one pixel-sigma filter");
+assert.ok(/<filter id="fbb_\d+" filterUnits="userSpaceOnUse"[^>]*><feGaussianBlur stdDeviation="0.3"\/>/.test(weightRes.svg), "ellipse blur=0.3 must be sigma 0.3, not a quantised glow");
+assert.ok(/<marker id="arr_111827_9_px"[^>]*markerUnits="userSpaceOnUse"/.test(weightRes.svg), "arrow_units=px must pin the marker to user units");
+assert.ok(/<marker id="arr_111827" viewBox="0 0 10 10"[^>]*markerWidth="6"/.test(weightRes.svg), "default markers must stay stroke-width scaled");
 
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

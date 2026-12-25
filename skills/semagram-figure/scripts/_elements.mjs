@@ -178,7 +178,7 @@ export function dslElements(doc) {
       box = { x: num("x"), y: num("y"), w: num("w") || 0, h: num("h") || 0 };
     }
     if (box && !label) label = a.label || a.text || a.expr || "";
-    if (box) push({ id: it.id || null, type, line: it.line || null, ...box, size, label });
+    if (box) push({ id: it.id || null, type, line: it.line || null, macro: it.macro || null, ...box, size, label });
   }
   for (const e of doc?.edges || []) {
     const a = e.attrs || {};
