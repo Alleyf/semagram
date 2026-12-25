@@ -23,6 +23,7 @@ export function itemBox(it){
     if(it.type==='line'&&finite(a.x1)&&finite(a.y1)&&finite(a.x2)&&finite(a.y2))return [Math.min(n('x1'),n('x2')),Math.min(n('y1'),n('y2')),Math.max(n('x1'),n('x2')),Math.max(n('y1'),n('y2'))];
     if(finite(a.w)&&finite(a.h))return box(n('x'),n('y'),n('w'),n('h'));
     if(it.type==='icon'&&finite(a.size))return box(n('x'),n('y'),n('size')*1.2,n('size')*1.2);
+    if(it.type==='illustration'){const s=finite(a.size)?n('size'):finite(a.w)?n('w'):finite(a.h)?n('h'):96;return box(n('x'),n('y'),finite(a.w)?n('w'):s,finite(a.h)?n('h'):s);}
     if(it.type==='brace')return /^(up|down)$/i.test(String(a.dir||''))?box(n('x'),Math.min(n('y'),n('y')+n('h')),n('w')||100,Math.abs(n('h')||24)):box(n('x')-4,n('y'),8,n('h'));
     if(it.type==='vec'&&finite(a.n)&&finite(a.cw)&&finite(a.ch))return box(n('x'),n('y'),a.dir==='h'?n('n')*n('cw'):n('cw'),a.dir==='h'?n('ch'):n('n')*n('ch'));
     if(it.type==='text'||it.type==='math'){

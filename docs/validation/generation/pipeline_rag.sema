@@ -1,107 +1,114 @@
-# Retrieval-augmented generation pipeline (round 7 polish)
-# 4 stages on a 4px grid: Query Encoder -> Retriever -> Reranker -> Generator
-canvas w=900 h=260 bg=#ffffff font=arial rect_rx=0 snap=4
+# Retrieval-Augmented Generation (RAG) pipeline — top-conference style (round 10)
+# 4 pastel stage panels (Query -> Retrieve -> Rerank -> Generate), large illustrations,
+# gradient header bars, soft shadows, 3D top-k slab, 4-level type scale on a 4px grid.
+canvas w=1000 h=600 bg=#ffffff font=arial rect_rx=0 snap=4
 
-# ---- stage containers (4 equal-height zones, 16px gaps) ----
-zone id=z1 x=12 y=8 w=152 h=244 rx=10 fill=#ffffff stroke=#334155 sw=1.0 dash="4,3"
-zone id=z2 x=180 y=8 w=256 h=244 rx=10 fill=#ffffff stroke=#334155 sw=1.0 dash="4,3"
-zone id=z3 x=452 y=8 w=180 h=244 rx=10 fill=#ffffff stroke=#334155 sw=1.0 dash="4,3"
-zone id=z4 x=648 y=8 w=240 h=244 rx=10 fill=#ffffff stroke=#334155 sw=1.0 dash="4,3"
+# ---------- figure title ----------
+text x=24 y=40 size=20 weight=700 color=#111827 text="Retrieval-Augmented Generation Pipeline"
+text x=976 y=40 size=11 align=end color=#334155 text="Query → Retrieve → Rerank → Generate"
 
-# ---- stage headers ----
-circle cx=28 cy=28 r=8 fill=#be123c stroke=none
-text x=28 y=32 size=10.5 weight=700 align=middle color=#ffffff text="1"
-text x=44 y=32 size=13.5 weight=700 color=#111827 text="Query Encoder"
-circle cx=196 cy=28 r=8 fill=#1d4ed8 stroke=none
-text x=196 y=32 size=10.5 weight=700 align=middle color=#ffffff text="2"
-text x=212 y=32 size=13.5 weight=700 color=#111827 text="Retriever"
-circle cx=468 cy=28 r=8 fill=#b45309 stroke=none
-text x=468 y=32 size=10.5 weight=700 align=middle color=#ffffff text="3"
-text x=484 y=32 size=13.5 weight=700 color=#111827 text="Reranker"
-circle cx=660 cy=28 r=8 fill=#0f766e stroke=none
-text x=660 y=32 size=10.5 weight=700 align=middle color=#ffffff text="4"
-text x=676 y=32 size=13.5 weight=700 color=#111827 text="Generator"
+# ================= pastel stage panels =================
+panel x=24 y=64 w=226 h=512 rx=16 fill=#eaf4ff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=266 y=64 w=226 h=512 rx=16 fill=#e9f8ee stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=508 y=64 w=226 h=512 rx=16 fill=#fff1e0 stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=750 y=64 w=226 h=512 rx=16 fill=#fdeef2 stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
 
-# ================= Stage 1: Query Encoder =================
-rect x=24 y=48 w=40 h=20 rx=6 fill=#f1f5f9 stroke=#be123c sw=1.0
-text x=44 y=64 size=10.5 align=middle color=#111827 text="What"
-rect x=68 y=48 w=40 h=20 rx=6 fill=#f1f5f9 stroke=#be123c sw=1.0
-text x=88 y=64 size=10.5 align=middle color=#111827 text="causes"
-rect x=112 y=48 w=40 h=20 rx=6 fill=#f1f5f9 stroke=#be123c sw=1.0
-text x=132 y=64 size=10.5 align=middle color=#111827 text="fever?"
-line x1=88 y1=72 x2=88 y2=84 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
-rect x=28 y=88 w=120 h=32 rx=6 fill=#f1f5f9 stroke=#be123c sw=1.5
-text x=48 y=108 size=12 weight=700 color=#111827 text="Query Encoder"
-line x1=88 y1=124 x2=88 y2=136 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
-vec x=40 y=144 n=6 cw=16 ch=28 dir=h colors="#ffe4e6,#fecdd3,#fda4af,#fb7185,#e11d48,#be123c"
-text x=48 y=188 size=10.5 color=#334155 text="dense query vector"
-math x=44 y=224 size=12 align=start color=#111827 expr="q = E(Q) ∈ ℝ^{d}"
+# ================= stage 1: Query =================
+rect x=32 y=72 w=210 h=40 rx=12 fill=#dbeafe->#93c5fd stroke=#1e293b sw=1.0
+circle cx=52 cy=92 r=14 fill=#1d4ed8 stroke=none
+text x=52 y=96 size=13 weight=700 align=middle color=#ffffff text="1"
+text x=72 y=96 size=16 weight=700 color=#111827 text="Query"
 
-# ================= Stage 2: Retriever =================
-text x=196 y=48 size=10.5 color=#334155 text="Vector index"
-heatmap x=196 y=56 w=80 h=72 cols=6 rows=5 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" ylabels="d1,d2,d3,d4,d5" label_size=10.5 label_color=#334155 values="0.9,0.8,0.7,0.6,0.8,0.7, 0.8,0.2,0.6,0.3,0.7,0.4, 0.3,0.5,0.2,0.4,0.3,0.6, 0.1,0.3,0.2,0.1,0.4,0.2, 0.5,0.1,0.4,0.6,0.2,0.3"
-vec x=196 y=140 n=6 cw=10 ch=16 dir=h colors="#ffe4e6,#fecdd3,#fda4af,#fb7185,#e11d48,#be123c"
-math x=264 y=156 size=12 align=start color=#111827 expr="q"
-math x=196 y=176 size=12 align=start color=#111827 expr="D ∈ ℝ^{N×d}"
-text x=284 y=48 size=10.5 color=#334155 text="Retrieval scores"
-bars x=284 y=56 w=140 h=72 values="0.91,0.84,0.72,0.31" colors="#1d4ed8,#3b82f6,#60a5fa,#cbd5e1" label_size=10.5 label_color=#334155
-line x1=312 y1=80 x2=416 y2=80 stroke=#be123c sw=1.0 dash="3,2" linecap=butt
-math x=416 y=84 size=10.5 align=start color=#be123c expr="\tau"
-text x=284 y=144 size=10.5 color=#334155 text="Top-k documents"
-rect x=284 y=152 w=44 h=52 rx=6 fill=#f8fafc stroke=#1e293b sw=1.5
-rect x=292 y=160 w=28 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-rect x=292 y=168 w=20 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-rect x=292 y=176 w=24 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-math x=296 y=196 size=12 align=start color=#111827 expr="d_1"
-rect x=332 y=152 w=44 h=52 rx=6 fill=#f8fafc stroke=#1e293b sw=1.5
-rect x=340 y=160 w=28 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-rect x=340 y=168 w=20 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-rect x=340 y=176 w=24 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-math x=344 y=196 size=12 align=start color=#111827 expr="d_2"
-rect x=380 y=152 w=44 h=52 rx=6 fill=#f8fafc stroke=#1e293b sw=1.5
-rect x=388 y=160 w=28 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-rect x=388 y=168 w=20 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-rect x=388 y=176 w=24 h=4 rx=2 fill=#8a8f98 stroke=none sw=1.0
-math x=392 y=196 size=12 align=start color=#111827 expr="d_3"
-math x=284 y=224 size=12 align=start color=#111827 expr="s_i = \langle q, d_i \rangle"
+illustration kind=document x=88 y=124 size=96 shadow=1
+text x=136 y=236 size=11 align=middle color=#334155 text="User query"
+tokens x=44 y=248 w=56 h=28 gap=8 rx=8 items="What,causes,fever?" colors="#ffffff,#ffffff,#ffffff" size=13 color=#111827 stroke=#1e293b sw=1.0
+line x1=136 y1=280 x2=136 y2=296 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
 
-# ================= Stage 3: Reranker =================
-rect x=468 y=48 w=144 h=32 rx=6 fill=#f1f5f9 stroke=#b45309 sw=1.5
-text x=500 y=68 size=12 weight=700 color=#111827 text="Cross-Encoder"
-line x1=540 y1=80 x2=540 y2=96 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
-text x=464 y=92 size=10.5 color=#334155 text="Rerank scores"
-bars x=464 y=100 w=156 h=88 values="0.93,0.61,0.27" colors="#b45309,#d97706,#f59e0b" label_size=10.5 label_color=#334155
-text x=512 y=184 size=10.5 align=middle color=#334155 text="d2"
-text x=552 y=184 size=10.5 align=middle color=#334155 text="d1"
-text x=592 y=184 size=10.5 align=middle color=#334155 text="d3"
-math x=484 y=224 size=12 align=start color=#111827 expr="s_i = f_{\theta}(q, d_i)"
+rect x=44 y=300 w=184 h=44 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=gear x=56 y=306 size=36 color=#1d4ed8 style=duotone
+text x=104 y=328 size=13 weight=700 color=#111827 text="Query Encoder"
+line x1=136 y1=348 x2=136 y2=364 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
 
-# ================= Stage 4: Generator =================
-rect x=660 y=48 w=48 h=20 rx=6 fill=#f1f5f9 stroke=#0f766e sw=1.0
-text x=684 y=64 size=10.5 align=middle color=#111827 text="fever"
-rect x=716 y=48 w=48 h=20 rx=6 fill=#f1f5f9 stroke=#0f766e sw=1.0
-text x=740 y=64 size=10.5 align=middle color=#111827 text="viral"
-rect x=772 y=48 w=48 h=20 rx=6 fill=#f1f5f9 stroke=#0f766e sw=1.0
-text x=796 y=64 size=10.5 align=middle color=#111827 text="infection"
-rect x=828 y=48 w=48 h=20 rx=6 fill=#f1f5f9 stroke=#0f766e sw=1.0
-text x=852 y=64 size=10.5 align=middle color=#111827 text="…"
-line x1=768 y1=72 x2=768 y2=88 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
-rect x=660 y=92 w=216 h=32 rx=6 fill=#f1f5f9 stroke=#0f766e sw=1.5
-icon kind=chat x=724 y=96 size=20 color=#0f766e
-text x=760 y=112 size=12 weight=700 color=#111827 text="Generator"
-line x1=768 y1=124 x2=768 y2=140 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
-rect x=660 y=144 w=216 h=64 rx=6 fill=#ffffff stroke=#1e293b sw=1.5
-text x=672 y=160 size=10.5 weight=700 color=#0f766e text="Answer"
-text x=672 y=180 size=10.5 color=#111827 text="Likely cause: viral"
-text x=672 y=196 size=10.5 color=#111827 text="infection"
-text x=716 y=196 size=10.5 weight=700 color=#0f766e text="[1][2]."
-rect x=812 y=156 w=48 h=20 rx=6 fill=#f1f5f9 stroke=#0f766e sw=1.0
-text x=836 y=172 size=10.5 weight=700 align=middle color=#0f766e text="d2"
-rect x=812 y=180 w=48 h=20 rx=6 fill=#f1f5f9 stroke=#0f766e sw=1.0
-text x=836 y=196 size=10.5 weight=700 align=middle color=#0f766e text="d1"
-math x=740 y=224 size=12 align=start color=#111827 expr="y = G(q, C)"
+vec x=76 y=368 n=6 cw=20 ch=32 dir=h colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8"
+text x=136 y=420 size=11 align=middle color=#334155 text="Dense query vector"
+math x=136 y=448 size=13 align=middle color=#111827 expr="q = E(Q) ∈ ℝ^{d}"
 
-# ---- cross-stage flow arrows ----
-line x1=166 y1=156 x2=178 y2=156 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
-line x1=438 y1=156 x2=450 y2=156 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
-line x1=634 y1=156 x2=646 y2=156 stroke=#1e293b sw=1.5 arrow=end arrow_size=6 arrow_units=px
+rect x=44 y=472 w=184 h=72 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=search x=56 y=488 size=36 color=#1d4ed8 style=duotone
+text x=104 y=496 size=13 weight=700 color=#111827 text="Intent"
+text x=104 y=520 size=13 color=#334155 text="fever cause"
+
+# ================= stage 2: Retrieve =================
+rect x=274 y=72 w=210 h=40 rx=12 fill=#dcfce7->#86efac stroke=#1e293b sw=1.0
+circle cx=292 cy=92 r=14 fill=#15803d stroke=none
+text x=292 y=96 size=13 weight=700 align=middle color=#ffffff text="2"
+text x=312 y=96 size=16 weight=700 color=#111827 text="Retrieve"
+
+illustration kind=database x=332 y=124 size=96 shadow=1
+text x=380 y=236 size=11 align=middle color=#334155 text="Vector index"
+heatmap x=316 y=248 w=120 h=96 cols=6 rows=4 gap=1 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" ylabels="d1,d2,d3,d4" label_size=11 label_color=#334155 values="0.92,0.85,0.74,0.62,0.55,0.48, 0.80,0.72,0.66,0.58,0.50,0.42, 0.45,0.38,0.52,0.60,0.44,0.36, 0.22,0.30,0.18,0.26,0.34,0.20"
+text x=380 y=372 size=11 align=middle color=#334155 text="Retrieval scores"
+bars x=286 y=384 w=188 h=96 values="0.91,0.84,0.72,0.31" colors="#15803d,#22c55e,#86efac,#cbd5e1" label_size=11 label_color=#334155
+box3d x=304 y=496 w=152 h=28 depth=8 fill=#dcfce7 top=#e9f8ee side=#86efac stroke=#1e293b sw=1.5 label="Top-k docs" label_size=13 label_color=#111827
+math x=380 y=552 size=13 align=middle color=#111827 expr="s_i = ⟨q, d_i⟩"
+
+# ================= stage 3: Rerank =================
+rect x=516 y=72 w=210 h=40 rx=12 fill=#ffedd5->#fdba74 stroke=#1e293b sw=1.0
+circle cx=532 cy=92 r=14 fill=#b45309 stroke=none
+text x=532 y=96 size=13 weight=700 align=middle color=#ffffff text="3"
+text x=552 y=96 size=16 weight=700 color=#111827 text="Rerank"
+
+illustration kind=magnifier x=572 y=124 size=96 shadow=1
+text x=620 y=236 size=11 align=middle color=#334155 text="Cross-encoder"
+
+rect x=528 y=248 w=184 h=48 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=target x=540 y=256 size=36 color=#b45309 style=duotone
+text x=588 y=276 size=13 weight=700 color=#111827 text="Cross-Encoder"
+line x1=620 y1=300 x2=620 y2=316 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+
+bars x=528 y=320 w=184 h=112 values="0.93,0.61,0.27" colors="#b45309,#d97706,#fdba74" label_size=11 label_color=#334155
+text x=580 y=428 size=11 align=middle color=#334155 text="d2"
+text x=628 y=428 size=11 align=middle color=#334155 text="d1"
+text x=680 y=428 size=11 align=middle color=#334155 text="d3"
+text x=620 y=448 size=11 align=middle color=#334155 text="Rerank scores"
+math x=620 y=476 size=13 align=middle color=#111827 expr="s_i = f_{\theta}(q, d_i)"
+
+rect x=528 y=496 w=184 h=56 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+text x=540 y=516 size=13 weight=700 color=#111827 text="Top-2 context"
+rect x=540 y=524 w=48 h=24 rx=8 fill=#ffedd5 stroke=#1e293b sw=1.0
+text x=564 y=540 size=13 align=middle color=#111827 text="d2"
+rect x=596 y=524 w=48 h=24 rx=8 fill=#ffedd5 stroke=#1e293b sw=1.0
+text x=620 y=540 size=13 align=middle color=#111827 text="d1"
+
+# ================= stage 4: Generate =================
+rect x=758 y=72 w=210 h=40 rx=12 fill=#ffe4e6->#fda4af stroke=#1e293b sw=1.0
+circle cx=776 cy=92 r=14 fill=#be123c stroke=none
+text x=776 y=96 size=13 weight=700 align=middle color=#ffffff text="4"
+text x=796 y=96 size=16 weight=700 color=#111827 text="Generate"
+
+illustration kind=robot x=808 y=120 size=112 shadow=1
+text x=864 y=248 size=11 align=middle color=#334155 text="Generator"
+tokens x=764 y=260 w=64 h=28 gap=4 rx=8 items="fever,viral,infection" colors="#ffffff,#ffffff,#ffffff" size=13 color=#111827 stroke=#1e293b sw=1.0
+line x1=864 y1=292 x2=864 y2=308 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+
+rect x=768 y=312 w=188 h=44 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=chat x=780 y=318 size=36 color=#be123c style=duotone
+text x=828 y=340 size=13 weight=700 color=#111827 text="Generator"
+line x1=864 y1=360 x2=864 y2=376 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+
+rect x=768 y=380 w=188 h=116 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+text x=780 y=400 size=13 weight=700 color=#be123c text="Answer"
+text x=780 y=424 size=13 color=#111827 text="Viral infection is"
+text x=780 y=444 size=13 color=#111827 text="the likely cause"
+rect x=780 y=456 w=48 h=24 rx=8 fill=#ffe4e6 stroke=#1e293b sw=1.0
+text x=804 y=472 size=13 align=middle color=#111827 text="d2"
+rect x=836 y=456 w=48 h=24 rx=8 fill=#ffe4e6 stroke=#1e293b sw=1.0
+text x=860 y=472 size=13 align=middle color=#111827 text="d1"
+text x=896 y=472 size=13 weight=700 color=#be123c text="[1][2]"
+math x=864 y=524 size=13 align=middle color=#111827 expr="y = G(q, C)"
+text x=864 y=552 size=11 align=middle color=#334155 text="Grounded answer"
+
+# ---------- cross-stage flow arrows ----------
+line x1=250 y1=320 x2=266 y2=320 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+line x1=492 y1=320 x2=508 y2=320 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+line x1=734 y1=320 x2=750 y2=320 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px

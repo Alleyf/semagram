@@ -1,71 +1,111 @@
-# 3D Tensor Training Pipeline — generated from a text description (round 9)
-# Left-to-right 3D tensor pipeline: Input Volume -> Patch Embedding -> Transformer Encoder
-# -> Latent Volume -> Decoder -> Output Volume; attention/token inset in the middle;
-# training-loss curve on the right; role legend along the bottom.
-canvas w=1000 h=460 bg=#ffffff font=arial rect_rx=0 snap=4
+# 3D Tensor Training Pipeline — top-conference figure (round 10)
+# 1000x600 (aspect 1.67). Four pastel panels + gradient title strips + duotone icons:
+#   (1) blue  : 6-stage 3D tensor pipeline (slabs) with dimension labels
+#   (2) amber : training-loss curve (markers, y ticks, axis labels) + chart illustration
+#   (3) teal  : patch tokens + embedding vector + 6x6 attention heatmap (row/col labels, colorbar)
+#   (4) purple: latent bottleneck (network illustration + latent vector)
+# Bottom legend: three colour roles (input / latent / output) + forward-pass arrow.
+canvas w=1000 h=600 bg=#ffffff font=arial rect_rx=0 snap=4
 
-# ---------- title ----------
-text x=24 y=36 size=16 weight=700 color=#111827 text="3D Tensor Training Pipeline"
-text x=24 y=54 size=10.5 color=#475569 text="Patch-based 3D transformer"
+# ---------- header ----------
+text x=28 y=36 size=22 weight=700 color=#111827 text="3D Tensor Training Pipeline"
+text x=28 y=56 size=14 color=#475569 text="Patch-based 3D transformer for volumetric representation learning"
+badge x=796 y=22 w=180 h=28 text="3D Vision Transformer" fill=#eff6ff color=#111827 stroke=#1e293b sw=1.2 size=14 rx=10
 
-# ---------- stage names ----------
-text x=72 y=88 size=12 weight=700 align=middle color=#111827 text="Input Volume"
-text x=200 y=88 size=12 weight=700 align=middle color=#111827 text="Patch Embedding"
-text x=344 y=88 size=12 weight=700 align=middle color=#111827 text="Transformer Encoder"
-text x=480 y=88 size=12 weight=700 align=middle color=#111827 text="Latent Volume"
-text x=596 y=88 size=12 weight=700 align=middle color=#111827 text="Decoder"
-text x=712 y=88 size=12 weight=700 align=middle color=#111827 text="Output Volume"
+# ---------- panel 1: 3D tensor pipeline (blue) ----------
+panel x=24 y=68 w=636 h=232 fill=#eff6ff stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
+rect x=36 y=80 w=608 h=36 rx=10 fill=#dbeafe->#bfdbfe shadow="1,2,4,0.12"
+icon kind=graph x=44 y=80 size=36 color=#1d4ed8 style=duotone
+text x=88 y=104 size=17 weight=700 color=#111827 text="3D Tensor Pipeline"
+math x=632 y=104 size=14 align=end color=#334155 expr="H \times W \times D \to N \times d \to H \times W \times D"
 
-# ---------- 3D tensor slabs (input = blue, encoding = teal, output = amber) ----------
-slab x=40 y=128 w=64 h=80 n=5 cap=16 tilt=0.22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6"
-slab x=172 y=136 w=56 h=64 n=4 cap=14 tilt=0.22 colors="#dbeafe,#93c5fd,#60a5fa,#3b82f6"
-slab x=316 y=136 w=56 h=64 n=4 cap=14 tilt=0.22 colors="#ccfbf1,#99f6e4,#5eead4,#2dd4bf"
-slab x=456 y=144 w=48 h=48 n=3 cap=12 tilt=0.22 colors="#ccfbf1,#5eead4,#14b8a6"
-slab x=568 y=136 w=56 h=64 n=4 cap=14 tilt=0.22 colors="#fef3c7,#fde68a,#fcd34d,#facc15"
-slab x=680 y=128 w=64 h=80 n=5 cap=16 tilt=0.22 colors="#fef3c7,#fde68a,#fcd34d,#facc15,#eab308"
+# stage names
+text x=92 y=144 size=14 weight=700 align=middle color=#111827 text="Input\nVolume"
+text x=192 y=144 size=14 weight=700 align=middle color=#111827 text="Patch\nEmbedding"
+text x=292 y=144 size=14 weight=700 align=middle color=#111827 text="Transformer\nEncoder"
+text x=392 y=144 size=14 weight=700 align=middle color=#111827 text="Latent\nVolume"
+text x=492 y=148 size=14 weight=700 align=middle color=#111827 text="Decoder"
+text x=592 y=144 size=14 weight=700 align=middle color=#111827 text="Output\nVolume"
 
-# ---------- data-flow arrows ----------
-line x1=108 y1=172 x2=168 y2=172 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
-line x1=232 y1=172 x2=312 y2=172 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
-line x1=376 y1=172 x2=452 y2=172 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
-line x1=508 y1=172 x2=564 y2=172 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
-line x1=628 y1=172 x2=676 y2=172 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
+# 3D tensor slabs (blue = input, teal = latent encoding, amber = output)
+slab x=56 y=160 w=68 h=92 n=5 cap=16 tilt=0.24 colors="#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8"
+slab x=160 y=174 w=60 h=78 n=4 cap=14 tilt=0.24 colors="#bfdbfe,#93c5fd,#60a5fa,#3b82f6"
+slab x=260 y=174 w=60 h=78 n=4 cap=14 tilt=0.24 colors="#99f6e4,#5eead4,#2dd4bf,#14b8a6"
+slab x=364 y=190 w=52 h=62 n=3 cap=12 tilt=0.24 colors="#99f6e4,#2dd4bf,#0f766e"
+slab x=460 y=174 w=60 h=78 n=4 cap=14 tilt=0.24 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b"
+slab x=556 y=160 w=68 h=92 n=5 cap=16 tilt=0.24 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b,#d97706"
 
-# ---------- tensor dimensions ----------
-math x=72 y=228 size=12 align=middle color=#334155 expr="H \times W \times D"
-math x=200 y=228 size=12 align=middle color=#334155 expr="N \times d"
-math x=344 y=228 size=12 align=middle color=#334155 expr="N \times d"
-math x=480 y=228 size=12 align=middle color=#334155 expr="N \times d"
-math x=596 y=228 size=12 align=middle color=#334155 expr="N \times d"
-math x=712 y=228 size=12 align=middle color=#334155 expr="H \times W \times D"
+# data-flow arrows
+line x1=128 y1=212 x2=156 y2=212 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=224 y1=212 x2=256 y2=212 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=324 y1=212 x2=360 y2=212 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=420 y1=212 x2=456 y2=212 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=524 y1=212 x2=552 y2=212 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
 
-# ---------- middle inset: patch tokens + attention map ----------
-rect x=192 y=240 w=400 h=144 rx=8 fill=#ffffff stroke=#cbd5e1 sw=1.2
-text x=204 y=264 size=12 weight=700 color=#111827 text="Attention & tokens"
-tokens x=204 y=296 w=28 h=24 gap=4 rx=4 items="p1,p2,p3,p4,p5,p6" fill=#ccfbf1 stroke=#1e293b sw=1.2 size=12 color=#111827
-text x=204 y=340 size=10.5 color=#334155 text="Patch tokens"
-math x=204 y=364 size=12 color=#111827 expr="A = \mathrm{softmax}(QK^{\top}/\sqrt{d})"
-line x1=400 y1=308 x2=420 y2=308 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
-heatmap x=440 y=264 w=108 h=112 cols=6 rows=6 gap=1.5 rx=2 pad=0 vmin=0 vmax=0.6 colors="#f8fafc,#ccfbf1,#5eead4,#14b8a6,#0f766e" xlabels="p1,p2,p3,p4,p5,p6" ylabels="p1,p2,p3,p4,p5,p6" colorbar=1 label_size=12 label_color=#334155 values="0.55,0.15,0.08,0.07,0.08,0.07, 0.12,0.48,0.18,0.08,0.07,0.07, 0.06,0.14,0.50,0.16,0.08,0.06, 0.05,0.07,0.15,0.47,0.17,0.09, 0.06,0.06,0.08,0.16,0.46,0.18, 0.08,0.07,0.06,0.09,0.20,0.50"
+# tensor dimensions
+math x=92 y=276 size=14 align=middle color=#334155 expr="H \times W \times D"
+math x=192 y=276 size=14 align=middle color=#334155 expr="N \times d"
+math x=292 y=276 size=14 align=middle color=#334155 expr="N \times d"
+math x=392 y=276 size=14 align=middle color=#334155 expr="N \times d"
+math x=492 y=276 size=14 align=middle color=#334155 expr="N \times d"
+math x=592 y=276 size=14 align=middle color=#334155 expr="H \times W \times D"
 
-# ---------- right panel: training loss ----------
-rect x=772 y=64 w=204 h=320 rx=8 fill=#ffffff stroke=#cbd5e1 sw=1.2
-icon kind=sync x=784 y=78 size=16 color=#475569
-text x=806 y=92 size=14 weight=700 color=#111827 text="Training loss"
-path d="M832 166.5 L958 166.5" fill=none stroke=#e2e8f0 sw=1.2 dash="3,3" linecap=butt
-path d="M832 242.2 L958 242.2" fill=none stroke=#e2e8f0 sw=1.2 dash="3,3" linecap=butt
-poly pts="832,318 832,136.2 857.2,189.2 882.4,223.3 907.6,243.8 932.8,255.9 958,263.5 958,318" fill=#ccfbf1 alpha=0.35 stroke=none sw=1.2
-curve x=800 y=108 w=168 h=232 values="2.4,1.7,1.25,0.98,0.82,0.72" labels="0,10,20,30,40,50" color=#0f766e label_size=12 label_color=#334155 yticks="0,0.5,1,1.5,2,2.5" marker=1 marker_size=4
-text x=896 y=352 size=10.5 align=middle color=#334155 text="Epoch"
-text x=792 y=220 size=10.5 rot=-90 align=middle color=#334155 text="Loss"
-text x=952 y=248 size=10.5 weight=700 align=end color=#0f766e text="0.72"
+# ---------- panel 2: training loss (amber) ----------
+panel x=676 y=68 w=300 h=232 fill=#fff6df stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
+rect x=688 y=80 w=276 h=36 rx=10 fill=#fde68a->#fcd34d shadow="1,2,4,0.12"
+icon kind=sync x=696 y=80 size=36 color=#b45309 style=duotone
+text x=740 y=104 size=17 weight=700 color=#111827 text="Training Loss"
+math x=952 y=104 size=14 align=end color=#334155 expr="L = 0.72"
+poly pts="736,258 736,146.6 762,176.8 788,197.7 814,210.7 840,219.0 866,224.6 866,258" fill=#f59e0b alpha=0.16 stroke=none
+curve x=704 y=132 w=172 h=148 values="2.4,1.75,1.3,1.02,0.84,0.72" labels="0,10,20,30,40,50" color=#b45309 label_size=12 label_color=#475569 yticks="0,0.5,1,1.5,2,2.5" ymin=0 ymax=2.5 marker=1 marker_r=4 line_sw=2.6
+text x=700 y=196 size=12 rot=-90 align=middle color=#475569 text="Loss"
+text x=800 y=288 size=12 align=middle color=#475569 text="Epoch"
+illustration kind=chart x=884 y=132 size=80 color=#b45309 accent=#f59e0b fill=#ffffff shadow="2,3,6,0.14"
+badge x=900 y=220 w=52 h=24 text="0.72" fill=#ffffff color=#b45309 stroke=#1e293b sw=1.2 size=14 rx=10 weight=700
+text x=928 y=264 size=12 align=middle color=#475569 text="final loss"
+text x=920 y=284 size=12 align=middle color=#475569 text="AdamW, cosine"
 
-# ---------- bottom legend ----------
-line x1=24 y1=396 x2=976 y2=396 stroke=#cbd5e1 sw=1.2
-text x=24 y=420 size=12 weight=700 color=#111827 text="Legend"
-circle cx=92 cy=416 r=5 fill=#1d4ed8 stroke=none sw=1.2
-text x=104 y=420 size=12 color=#334155 text="Input volume"
-circle cx=192 cy=416 r=5 fill=#0f766e stroke=none sw=1.2
-text x=204 y=420 size=12 color=#334155 text="Encoding"
-circle cx=272 cy=416 r=5 fill=#b45309 stroke=none sw=1.2
-text x=284 y=420 size=12 color=#334155 text="Output volume"
+# ---------- panel 3: attention & patch tokens (teal) ----------
+panel x=24 y=316 w=520 h=196 fill=#e6f7f7 stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
+rect x=36 y=328 w=496 h=36 rx=10 fill=#ccfbf1->#5eead4 shadow="1,2,4,0.12"
+icon kind=target x=44 y=328 size=36 color=#0f766e style=duotone
+text x=88 y=352 size=17 weight=700 color=#111827 text="Attention & Patch Tokens"
+math x=520 y=352 size=14 align=end color=#334155 expr="A = \mathrm{softmax}(QK^{\top}/\sqrt{d})"
+text x=44 y=388 size=14 weight=700 color=#111827 text="Patch tokens"
+math x=296 y=388 size=14 align=end color=#334155 expr="N = 36"
+tokens x=44 y=400 w=36 h=30 gap=5 rx=8 items="p1,p2,p3,p4,p5,p6" fill=#f0fdfa stroke=#1e293b sw=1.4 size=14 color=#111827
+text x=44 y=460 size=14 weight=700 color=#111827 text="Token embedding"
+math x=296 y=460 size=14 align=end color=#334155 expr="d = 256"
+vec x=44 y=472 n=8 cw=30 ch=24 colors="#ccfbf1,#99f6e4,#5eead4,#2dd4bf,#14b8a6,#0d9488,#0f766e,#115e59"
+heatmap x=360 y=378 w=108 h=126 cols=6 rows=6 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f0fdfa,#ccfbf1,#5eead4,#14b8a6,#0f766e" xlabels="p1,p2,p3,p4,p5,p6" ylabels="p1,p2,p3,p4,p5,p6" colorbar=1 colorbar_ticks="0,0.5,1" label_size=12 label_color=#475569 label_pad=6 values="0.92,0.14,0.08,0.06,0.05,0.04, 0.12,0.88,0.18,0.09,0.06,0.05, 0.07,0.16,0.90,0.20,0.08,0.06, 0.05,0.08,0.18,0.86,0.22,0.09, 0.04,0.06,0.09,0.20,0.91,0.24, 0.06,0.05,0.07,0.10,0.22,0.89"
+
+# ---------- panel 4: latent bottleneck (purple) ----------
+panel x=560 y=316 w=416 h=196 fill=#f2eefc stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
+rect x=572 y=328 w=392 h=36 rx=10 fill=#ddd6fe->#c4b5fd shadow="1,2,4,0.12"
+icon kind=cpu x=580 y=328 size=36 color=#1d4ed8 style=duotone
+text x=624 y=352 size=17 weight=700 color=#111827 text="Latent Bottleneck"
+math x=952 y=352 size=14 align=end color=#334155 expr="z \in \mathbb{R}^{N \times d}"
+illustration kind=network x=580 y=380 size=100 n=9 color=#0f766e accent=#1d4ed8 fill=#ccfbf1 shadow="2,3,6,0.14"
+text x=632 y=496 size=12 align=middle color=#475569 text="3D latent volume"
+text x=696 y=396 size=14 weight=700 color=#111827 text="Latent code"
+math x=696 y=420 size=14 color=#334155 expr="z \in \mathbb{R}^{N \times d}"
+text x=696 y=444 size=12 color=#475569 text="N = 36 tokens, d = 256"
+box3d x=880 y=396 w=64 h=40 depth=8 fill=#ccfbf1 top=#99f6e4 side=#5eead4 stroke=#1e293b sw=1.2 label="z" label_size=14 label_color=#111827 shadow="2,3,6,0.14"
+vec x=696 y=460 n=10 cw=26 ch=26 colors="#ccfbf1,#99f6e4,#5eead4,#2dd4bf,#14b8a6,#0d9488,#0f766e,#115e59,#134e4a,#0f766e"
+text x=696 y=502 size=12 color=#475569 text="8× spatial compression"
+
+# ---------- bottom legend: three colour roles ----------
+rect x=24 y=528 w=952 h=52 rx=16 fill=#ffffff stroke=#1e293b sw=1.4 shadow="2,3,6,0.12"
+text x=44 y=558 size=14 weight=700 color=#111827 text="Legend"
+rect x=112 y=540 w=28 h=24 rx=8 fill=#60a5fa->#2563eb stroke=#1e293b sw=1.2 shadow="1,2,3,0.18"
+text x=150 y=551 size=14 weight=700 color=#111827 text="Input volume"
+text x=150 y=569 size=12 color=#475569 text="H×W×D voxel grid"
+rect x=292 y=540 w=28 h=24 rx=8 fill=#5eead4->#14b8a6 stroke=#1e293b sw=1.2 shadow="1,2,3,0.18"
+text x=330 y=551 size=14 weight=700 color=#111827 text="Latent encoding"
+text x=330 y=569 size=12 color=#475569 text="N×d patch tokens"
+rect x=472 y=540 w=28 h=24 rx=8 fill=#fcd34d->#f59e0b stroke=#1e293b sw=1.2 shadow="1,2,3,0.18"
+text x=510 y=551 size=14 weight=700 color=#111827 text="Output volume"
+text x=510 y=569 size=12 color=#475569 text="reconstructed H×W×D"
+line x1=684 y1=552 x2=720 y2=552 stroke=#1e293b sw=2.4 arrow=end arrow_size=6 arrow_units=px
+text x=730 y=556 size=14 color=#334155 text="Forward pass"
+badge x=836 y=540 w=124 h=24 text="3D ViT · L = 6" fill=#eff6ff color=#111827 stroke=#1e293b sw=1.2 size=14 rx=10

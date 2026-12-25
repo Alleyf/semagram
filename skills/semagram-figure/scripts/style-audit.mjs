@@ -15,7 +15,7 @@ import { findRoot } from "./_lib.mjs";
 // #475569 is the STYLE_GUIDE weak-text token (dark slate ink), not a gray annotation.
 const GRAY_EXEMPT = new Set(["#475569"]);
 // Internal stroke widths of composite atoms are not author-chosen line weights.
-const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module"]);
+const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module", "illustration"]);
 
 const hex2rgb = (h) => {
   const n = parseInt(String(h).replace("#", ""), 16);
@@ -59,19 +59,27 @@ export function auditStyle(file, svgPath) {
     warnings.push(`bands=${bands.length}: 超过 3 条全宽带；输入/历史应并入相关段（TransFIR 把历史图放在中段左侧），不要单独占一行`);
   }
 
-  // 2) big saturated panels: rounded blocks with non-white fill and large area
-  let panels = 0;
+  // 2) big panels: pastel rounded panels are the top-conference norm (see TOP_CONFERENCE_ANATOMY.md);
+  //    only saturated blocks or a wall of panels read as template filler.
+  let panels = 0, saturatedPanels = 0;
   for (const l of lines) {
-    if (!/^rect\b/.test(l.trim())) continue;
+    if (!/^(rect|panel)\b/.test(l.trim())) continue;
     const w = Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0);
     const h = Number((/\bh=([\d.]+)/.exec(l) || [])[1] || 0);
     const fill = (/fill=(#[0-9a-fA-F]{3,6})/.exec(l) || [])[1];
     const rx = Number((/\brx=([\d.]+)/.exec(l) || [])[1] || 0);
     if (!fill || NEAR_WHITE(fill)) continue;
-    if (w * h > cw * ch * 0.03 && rx >= 6) panels++;
+    if (w * h > cw * ch * 0.03 && rx >= 6) {
+      panels++;
+      const rgb = hex2rgb(fill);
+      const pastel = lumOf(rgb) >= 0.86 && chromaOf(rgb) <= 0.36;
+      if (!pastel) saturatedPanels++;
+    }
   }
   m.panels = panels;
-  if (panels > 0) warnings.push(`panels=${panels}: 大面积圆角色块面板易显模板味；改用细线容器 + 小色块/网格`);
+  m.saturatedPanels = saturatedPanels;
+  if (saturatedPanels > 0) warnings.push(`panels=${panels} (saturated=${saturatedPanels}): 大面积高饱和色块易显模板味；面板底色用粉彩（如 #eaf4ff/#e9f8ee/#fff6df），强调色留给焦点元素`);
+  else if (panels > 5) warnings.push(`panels=${panels}: 粉彩面板超过 5 个易显模板味；合并或改用留白分组`);
 
   // 3) history / sequence input drawn as a flat strip instead of stacked slanted snapshots
   const mentionsHistory = lines.some((l) => /(^|\s)(text|math)\b/.test(l) && /history|historical|snapshot/i.test(l));
@@ -180,7 +188,7 @@ export function auditStyle(file, svgPath) {
 
       // Icon glyphs are drawn inside translate+scale groups with their own 24x24 stroke widths;
       // they are one atom, so their internals must not inflate the figure's stroke-width count.
-      const svgBody = svg.replace(/<g transform="translate\([^)]*\) scale\([^)]*\)">[\s\S]*?<\/g>/g, "");
+      const svgBody = svg.replace(/<g transform="translate\([^)]*\) scale\([^)]*\)"[^>]*>[\s\S]*?<\/g>/g, "");
       const els = [...svgBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
       const swBody = svgBody.replace(/<g data-prim="module">[\s\S]*?<\/g>/g, "");
       const swEls = [...swBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);

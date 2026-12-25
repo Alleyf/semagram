@@ -1,61 +1,82 @@
-# Conceptual comparison figure generated from a text description (round 7 polish)
-# (a) Traditional / (b) Existing improvements / (c) Ours — attention context mechanisms
-canvas w=900 h=300 bg=#ffffff font=arial rect_rx=8 snap=4
+# Conceptual comparison of attention context mechanisms — top-conference style (round 10)
+# (a) Traditional sliding-window / (b) Dense global / (c) Ours learned sparse
+# 3 pastel panels, large illustrations, attention heatmaps, loss curves, verdict cards.
+canvas w=1000 h=600 bg=#ffffff font=arial rect_rx=0 snap=4
 
-# ---------- panel containers ----------
-rect x=20 y=12 w=276 h=236 rx=10 fill=#ffffff stroke=#1e293b sw=1.2
-rect x=312 y=12 w=276 h=236 rx=10 fill=#ffffff stroke=#1e293b sw=1.2
-rect x=604 y=12 w=276 h=236 rx=10 fill=#ffffff stroke=#1e293b sw=1.2
+# ---------- figure title ----------
+text x=24 y=40 size=20 weight=700 color=#111827 text="Attention Context Mechanisms: A Conceptual Comparison"
+text x=976 y=40 size=11 align=end color=#334155 text="same tokens · same scale"
 
-# ---------- (a) Traditional ----------
-circle cx=48 cy=36 r=12 fill=#b45309 stroke=#b45309 sw=1
-text x=48 y=40 size=10.8 weight=bold align=middle color=#ffffff text="(a)"
-text x=64 y=40 size=14 weight=bold color=#111827 text="Traditional"
-text x=64 y=56 size=10.8 color=#334155 text="Sliding-window attention"
-vec x=36 y=68 n=6 cw=28 ch=16 dir=h colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8" labels="t1,t2,t3,t4,t5,t6"
-math x=280 y=84 size=12 align=end color=#111827 expr="\mathcal{O}(n \cdot w)"
-heatmap x=36 y=96 w=96 h=96 cols=6 rows=6 gap=1.5 rx=1.5 pad=0 vmin=0 vmax=1 colors="#e8eef7,#dbeafe,#93c5fd,#3b82f6,#1d4ed8" values="1.0,0.55,0.12,0.02,0.02,0.02, 0.55,1.0,0.55,0.12,0.02,0.02, 0.12,0.55,1.0,0.55,0.12,0.02, 0.02,0.12,0.55,1.0,0.55,0.12, 0.02,0.02,0.12,0.55,1.0,0.55, 0.02,0.02,0.02,0.12,0.55,1.0"
-text x=52 y=208 size=10.8 color=#334155 text="attention map"
-curve x=148 y=96 w=132 h=96 values="0.95,0.90,0.87,0.85,0.84,0.83" color=#b45309
-text x=148 y=112 size=10.8 color=#334155 text="loss"
-text x=280 y=188 size=10.8 align=end color=#334155 text="steps"
-text x=36 y=224 size=10.8 weight=bold color=#111827 text="Local context"
-text x=36 y=236 size=10.8 color=#334155 text="No long-range links"
+# ================= pastel comparison panels =================
+panel x=24 y=64 w=304 h=512 rx=16 fill=#fff1e0 stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=344 y=64 w=304 h=512 rx=16 fill=#eaf4ff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=664 y=64 w=304 h=512 rx=16 fill=#e9f8ee stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
 
-# ---------- (b) Existing improvements ----------
-circle cx=340 cy=36 r=12 fill=#1d4ed8 stroke=#1d4ed8 sw=1
-text x=340 y=40 size=10.8 weight=bold align=middle color=#ffffff text="(b)"
-text x=356 y=40 size=14 weight=bold color=#111827 text="Existing improvements"
-text x=356 y=56 size=10.8 color=#334155 text="Dense global attention"
-vec x=328 y=68 n=6 cw=28 ch=16 dir=h colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8" labels="t1,t2,t3,t4,t5,t6"
-math x=572 y=84 size=12 align=end color=#111827 expr="\mathcal{O}(n^{2})"
-heatmap x=328 y=96 w=96 h=96 cols=6 rows=6 gap=1.5 rx=1.5 pad=0 vmin=0 vmax=1 colors="#e8eef7,#dbeafe,#93c5fd,#3b82f6,#1d4ed8" values="1.0,0.35,0.62,0.28,0.45,0.30, 0.40,1.0,0.30,0.58,0.25,0.42, 0.55,0.28,1.0,0.35,0.60,0.22, 0.30,0.52,0.38,1.0,0.28,0.48, 0.42,0.25,0.58,0.32,1.0,0.36, 0.26,0.44,0.30,0.50,0.34,1.0"
-text x=344 y=208 size=10.8 color=#334155 text="attention map"
-curve x=440 y=96 w=132 h=96 values="0.95,0.78,0.70,0.74,0.64,0.67" color=#1d4ed8
-text x=440 y=112 size=10.8 color=#334155 text="loss"
-text x=572 y=188 size=10.8 align=end color=#334155 text="steps"
-text x=328 y=224 size=10.8 weight=bold color=#111827 text="Global context"
-text x=328 y=236 size=10.8 color=#334155 text="Noisy, costly"
+# ================= (a) Traditional =================
+rect x=32 y=72 w=288 h=40 rx=12 fill=#ffedd5->#fdba74 stroke=#1e293b sw=1.0
+circle cx=52 cy=92 r=14 fill=#b45309 stroke=none
+text x=52 y=96 size=13 weight=700 align=middle color=#ffffff text="(a)"
+text x=76 y=96 size=16 weight=700 color=#111827 text="Traditional"
+text x=32 y=128 size=11 color=#334155 text="Sliding-window attention"
 
-# ---------- (c) Ours ----------
-circle cx=632 cy=36 r=12 fill=#15803d stroke=#15803d sw=1
-text x=632 y=40 size=10.8 weight=bold align=middle color=#ffffff text="(c)"
-text x=648 y=40 size=14 weight=bold color=#111827 text="Ours"
-text x=648 y=56 size=10.8 color=#334155 text="Learned sparse attention"
-vec x=620 y=68 n=6 cw=28 ch=16 dir=h colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8" labels="t1,t2,t3,t4,t5,t6"
-math x=864 y=84 size=12 align=end color=#111827 expr="\mathcal{O}(n \cdot k)"
-heatmap x=620 y=96 w=96 h=96 cols=6 rows=6 gap=1.5 rx=1.5 pad=0 vmin=0 vmax=1 colors="#e8eef7,#dbeafe,#93c5fd,#3b82f6,#1d4ed8" values="1.0,0.02,0.02,0.02,0.02,0.85, 0.02,1.0,0.60,0.02,0.02,0.85, 0.02,0.60,1.0,0.02,0.02,0.85, 0.02,0.02,0.02,1.0,0.55,0.85, 0.02,0.02,0.02,0.55,1.0,0.85, 0.02,0.02,0.02,0.02,0.02,1.0"
-text x=636 y=208 size=10.8 color=#334155 text="attention map"
-curve x=732 y=96 w=132 h=96 values="0.95,0.74,0.55,0.42,0.34,0.30" color=#15803d
-text x=732 y=112 size=10.8 color=#334155 text="loss"
-text x=864 y=188 size=10.8 align=end color=#334155 text="steps"
-text x=620 y=224 size=10.8 weight=bold color=#111827 text="Selective context"
-text x=620 y=236 size=10.8 color=#334155 text="Long-range, low cost"
+illustration kind=network x=128 y=140 size=96 n=6 shadow=1
+text x=176 y=256 size=11 align=middle color=#334155 text="Local window"
+tokens x=48 y=268 w=36 h=28 gap=8 rx=8 items="t1,t2,t3,t4,t5,t6" colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#3b82f6" size=13 color=#111827 stroke=#1e293b sw=1.0
 
-# ---------- bottom conclusion row ----------
-rect x=24 y=260 w=268 h=28 rx=14 fill=#ffffff stroke=#b45309 sw=1.2
-text x=76 y=278 size=12 weight=bold color=#111827 text="Fixed local window → high loss"
-rect x=316 y=260 w=268 h=28 rx=14 fill=#ffffff stroke=#1d4ed8 sw=1.2
-text x=376 y=278 size=12 weight=bold color=#111827 text="Dense global → noisy, costly"
-rect x=608 y=260 w=268 h=28 rx=14 fill=#ffffff stroke=#15803d sw=1.2
-text x=644 y=278 size=12 weight=bold color=#111827 text="Selective sparse → low loss, low cost"
+text x=48 y=312 size=11 color=#334155 text="Attention map"
+text x=184 y=312 size=11 color=#334155 text="Loss"
+heatmap x=48 y=320 w=120 h=112 cols=6 rows=6 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="1.0,0.55,0.12,0.02,0.02,0.02, 0.55,1.0,0.55,0.12,0.02,0.02, 0.12,0.55,1.0,0.55,0.12,0.02, 0.02,0.12,0.55,1.0,0.55,0.12, 0.02,0.02,0.12,0.55,1.0,0.55, 0.02,0.02,0.02,0.12,0.55,1.0"
+curve x=184 y=328 w=120 h=104 values="0.95,0.90,0.87,0.85,0.84,0.83" labels="0,2k,4k" color=#b45309 label_size=11 label_color=#334155
+math x=176 y=456 size=13 align=middle color=#111827 expr="\mathcal{O}(n \cdot w)"
+
+rect x=40 y=472 w=272 h=88 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=cross x=52 y=488 size=36 color=#b45309 style=filled
+text x=100 y=500 size=13 weight=700 color=#111827 text="Local context"
+text x=100 y=524 size=13 color=#334155 text="No long-range links"
+text x=100 y=548 size=11 color=#334155 text="Fixed window"
+
+# ================= (b) Dense global =================
+rect x=352 y=72 w=288 h=40 rx=12 fill=#dbeafe->#93c5fd stroke=#1e293b sw=1.0
+circle cx=372 cy=92 r=14 fill=#1d4ed8 stroke=none
+text x=372 y=96 size=13 weight=700 align=middle color=#ffffff text="(b)"
+text x=396 y=96 size=16 weight=700 color=#111827 text="Dense global"
+text x=352 y=128 size=11 color=#334155 text="Dense global attention"
+
+illustration kind=network x=448 y=140 size=96 n=9 shadow=1
+text x=496 y=256 size=11 align=middle color=#334155 text="Full attention"
+tokens x=368 y=268 w=36 h=28 gap=8 rx=8 items="t1,t2,t3,t4,t5,t6" colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#3b82f6" size=13 color=#111827 stroke=#1e293b sw=1.0
+
+text x=368 y=312 size=11 color=#334155 text="Attention map"
+text x=504 y=312 size=11 color=#334155 text="Loss"
+heatmap x=368 y=320 w=120 h=112 cols=6 rows=6 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="1.0,0.35,0.62,0.28,0.45,0.30, 0.40,1.0,0.30,0.58,0.25,0.42, 0.55,0.28,1.0,0.35,0.60,0.22, 0.30,0.52,0.38,1.0,0.28,0.48, 0.42,0.25,0.58,0.32,1.0,0.36, 0.26,0.44,0.30,0.50,0.34,1.0"
+curve x=504 y=328 w=120 h=104 values="0.95,0.78,0.70,0.74,0.64,0.67" labels="0,2k,4k" color=#1d4ed8 label_size=11 label_color=#334155
+math x=496 y=456 size=13 align=middle color=#111827 expr="\mathcal{O}(n^{2})"
+
+rect x=360 y=472 w=272 h=88 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=warn x=372 y=488 size=36 color=#1d4ed8 style=filled
+text x=420 y=500 size=13 weight=700 color=#111827 text="Global context"
+text x=420 y=524 size=13 color=#334155 text="Noisy, costly"
+text x=420 y=548 size=11 color=#334155 text="Quadratic cost"
+
+# ================= (c) Ours =================
+rect x=672 y=72 w=288 h=40 rx=12 fill=#dcfce7->#86efac stroke=#1e293b sw=1.0
+circle cx=692 cy=92 r=14 fill=#15803d stroke=none
+text x=692 y=96 size=13 weight=700 align=middle color=#ffffff text="(c)"
+text x=716 y=96 size=16 weight=700 color=#111827 text="Ours (sparse)"
+text x=672 y=128 size=11 color=#334155 text="Learned sparse attention"
+
+illustration kind=search_tree x=760 y=136 size=112 depth=2 highlight=left shadow=1
+text x=816 y=256 size=11 align=middle color=#334155 text="Selected context"
+tokens x=688 y=268 w=36 h=28 gap=8 rx=8 items="t1,t2,t3,t4,t5,t6" colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#3b82f6" size=13 color=#111827 stroke=#1e293b sw=1.0
+
+text x=688 y=312 size=11 color=#334155 text="Attention map"
+text x=824 y=312 size=11 color=#334155 text="Loss"
+heatmap x=688 y=320 w=120 h=112 cols=6 rows=6 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="1.0,0.02,0.02,0.02,0.02,0.85, 0.02,1.0,0.60,0.02,0.02,0.85, 0.02,0.60,1.0,0.02,0.02,0.85, 0.02,0.02,0.02,1.0,0.55,0.85, 0.02,0.02,0.02,0.55,1.0,0.85, 0.02,0.02,0.02,0.02,0.02,1.0"
+curve x=824 y=328 w=120 h=104 values="0.95,0.74,0.55,0.42,0.34,0.30" labels="0,2k,4k" color=#15803d label_size=11 label_color=#334155
+math x=816 y=456 size=13 align=middle color=#111827 expr="\mathcal{O}(n \cdot k)"
+
+rect x=680 y=472 w=272 h=88 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=tick x=692 y=488 size=36 color=#15803d style=filled
+text x=740 y=500 size=13 weight=700 color=#111827 text="Selective context"
+text x=740 y=524 size=13 color=#334155 text="Long-range, low cost"
+text x=740 y=548 size=11 color=#334155 text="Learned sparsity"

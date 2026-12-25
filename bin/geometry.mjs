@@ -211,6 +211,9 @@ export function dslAtoms(engine, source, theme) {
       kind = "image"; const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h];
     } else if (type === "icon") {
       const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", 16); box = [x, y, x + s * 1.2, y + s * 1.2]; fill = resolve(a.color, null);
+    } else if (type === "illustration") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", num(a, "w", num(a, "h", 96)));
+      box = [x, y, x + num(a, "w", s), y + num(a, "h", s)]; fill = resolve(a.color, null);
     } else if (type === "vec") {
       const x = num(a, "x", 0), y = num(a, "y", 0), n = num(a, "n", 1), cw = num(a, "cw", 12), ch = num(a, "ch", 12);
       box = [x, y, x + (a.dir === "h" ? n * cw : cw), y + (a.dir === "h" ? ch : n * ch)]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
