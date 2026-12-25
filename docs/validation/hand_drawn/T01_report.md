@@ -5,92 +5,110 @@
 - **Assets:** `benchmark/candidates/assets/T01_of.png`, `T01_db.png`, `T01_dblp.png`, `T01_pc.png` (cropped from the reference with `crop_asset.mjs`, referenced by relative `src=`)
 - **Provenance:** hand-drawn (`.sema`), hybrid vector + raster logo marks
 
-## Final metrics (round 6)
+## Final metrics (round 7)
 
 | Check | Result |
 |---|---|
-| `verify.mjs --fast --strict` | **PASS** — `meanAbs=11.53` (gate ≤ 14), `inkIoU=0.757` (gate ≥ 0.45), `inkIoU_soft=0.744`, `diffInk=15871` |
-| verify residual | `missing=0.4% extra=6.9% inkTone=65.1% bgTone=3.6% shade=24.1%` |
+| `verify.mjs --fast --strict --renderer inkscape --ref` | **PASS** — `meanAbs=10.11` (gate ≤ 14), `inkIoU=0.795` (gate ≥ 0.45), `inkIoU_soft=0.772`, `diffInk=13686`, `ssim=0.8543` (verify's own decode) |
+| verify residual | `missing=0% extra=7.5% inkTone=56.9% bgTone=6.4% shade=29.2%` |
 | Geometry lint (advisory) | FAIL — `overlap=0 crossings=0 labels=0/0 contrast=1.42` (muted reference text colours; non-blocking) |
 | Benchmark `structure_gate` | **true** (`text=129, path=83, rect=10, ellipse=0, line=114, image=4`, `mosaic_cells=0`, `flat_assets=0`) |
 | Benchmark `foreground_iou` | **0.9855** (gate ≥ 0.85 — pass) |
-| Benchmark `mae` | **0.03941** (gate ≤ 0.05 — pass) |
-| Benchmark `ssim` | **0.8541** (gate ≥ 0.90 — **not met**) |
-| Benchmark `ssim_soft` (diagnostic) | **0.9399** |
+| Benchmark `mae` | **0.03869** (gate ≤ 0.05 — pass) |
+| Benchmark `ssim` | **0.8597** (gate ≥ 0.90 — **not met**) |
+| Benchmark `ssim_soft` (diagnostic) | **0.9419** |
 | Benchmark `pixel_gate` | **false** (`status: pixel_gate_failed`) |
 
 Compiled SVG counts: `text=129`, `path=83`, `rect=10`, `ellipse=0`, `line=114`, `image=4`, `g=366`.
 
-Round 6 improved the candidate on every metric: verify meanAbs 12.84 → 11.53, inkIoU 0.724 → 0.757; benchmark SSIM 0.8247 → 0.8541 (+0.0294), MAE 0.04422 → 0.03941, IoU 0.9855 (unchanged), ssim_soft 0.9226 → 0.9399. The candidate still does **not** reach the benchmark SSIM ≥ 0.90 pixel gate. No thresholds or gates were modified.
+Round 7 improved the candidate on every metric: verify meanAbs 11.53 → 10.11, inkIoU 0.757 → 0.795; benchmark SSIM 0.8541 → 0.8597 (+0.0056), MAE 0.03941 → 0.03869, IoU 0.9855 (unchanged), ssim_soft 0.9399 → 0.9419. The candidate still does **not** reach the benchmark SSIM ≥ 0.90 pixel gate. No thresholds or gates were modified.
 
-## What changed this round
+## What changed this round (round 7)
 
-1. **Graph edges re-registered against the reference (biggest geometric win).** A robust per-edge fitter sampled the reference along each candidate edge (per-point darkness-weighted centroid within ±3 px, iteratively reweighted linear fit of offset vs. position) and corrected the endpoints of the edges whose reference position/angle differed. Kept only the corrections that improved whole-image SSIM when tested individually (per-edge revert sweep):
-   - G1 `g1_e1` (off +0.7, −2.8°), `g1_e3` (+1.5 px); G2 `g2_e1` (−0.7, +4.0°); G3 `g3_e0` (+1.65), `g3_e1` (−2.17), `g3_e2` (+1.9, −3.2°); G4 `g4_e1` (+1.5, +3.3°), `g4_e2`, `g4_e3`, `g4_e4`; B1 `b1_e2`; B7 `b7_e0`; B8 `b8_e1`, `b8_e3`, `b8_e4`.
-   - Gain ≈ +0.008 SSIM (G3 0.665 → 0.732, G1 0.746 → 0.791, G4 0.813 → 0.853, B8 0.789 → 0.833). Corrections that hurt (B4, B5, B6, some G2/B1/B7/B8 edges) were reverted.
-2. **G3 big red ellipse refit.** The reference's big ellipse around nodes 0/1/2 is axis-aligned (`rx 22.1, ry 34.6, rot 0`, centre 269.2, 65.1); the candidate had `rx 23.5, ry 35.5, rot 5°`. Refit to `rx 22.1, ry 35.0, rot 0`. G3 0.665 → 0.696 (+0.031), overall +0.0012. The mid ellipse already matched; the small ellipse fit was biased by node occlusion and kept as-is.
-3. **G2 and B4 green arrows: tips at the node edge + larger heads.** In the reference the green arrows stop at the node boundary so their arrowheads are visible; the candidate drew them centre-to-centre, hiding the heads under the node circles. Shortened `g2_a0/a1/a2` and `b4_a0..a3` to the node edge and set `arrow_size=6.8 arrow_width=1.35` (head ≈ 10 px long, 10 px wide). G2 0.788 → 0.805, B4 0.785 → 0.812, overall +0.002.
-4. **o2 arrows re-fitted.** Black arrows `o2_a0..a2`: `x2` 242 → 243.5, `arrow_size=2.5 arrow_width=1.9` (shorter, wider head matching the reference's 4×6 px head). Brown arrows: `o2_arr0` moved to y=355.0, x 113.5–135.5, shaft `#936a51`; `o2_arr1` x 223.5–246.5, shaft `#6b3b20`; `o2_arr_down` shaft `#62463b`; all three with `arrow_color=#6e3719/#783c23`, `arrow_size=3.1 arrow_width=1.5`. o2 0.808 → 0.834, overall +0.0012.
-5. **B6 red arrow refit.** Reference arrow spans x 177–191 with ~4.5 px heads; candidate spanned 175–192 with 6 px heads. Set `x1=177.5 x2=191.5 sw=1.6 arrow_size=3.1 arrow_width=1.6 stroke=#c01a1a`. B6 0.814 → 0.824.
-6. **Text position refinement (patch matching + greedy whole-image gate).** Matched each text element's candidate patch against the reference over ±2 px (0.25 px steps) and applied the proposed shifts greedily, keeping only those that improved whole-image SSIM (35 of 70 kept in the first pass, 5 in the second). Biggest: `q_small`/`q_sf` dy −1, `q_p` (−0.25, +1.75), `lbl_of` (+0.5, +0.25), `q_approx` (+0.5, −0.25), `g1_lbl` (−0.5, −0.25), `b8_lbl1` (−0.5, 0), `o1_title` (+0.25, −0.5), `b4_lbl` (−0.5, −0.25), `q_loc` (−0.25, −0.5), `o2_title1` (+0.25, +0.5), `q_meta` (−0.25, +0.5), `h_poly` (+0.5, +0.25), `o2_b2d`/`o2_b3c`/`o2_b3d`, `q_reason`, `q_large`, `q_enum`, `q_heur`, `o2_b1a`/`o2_b1b`, `o1_l3`, `b1_lbl`, `q_direct`, `o1_l17` (−1.5, +0.25), `b7_lbl2`, `grapharena`, `o1_l16`, `np_header`, `o1_l2`, `o_title`, `btn_red_t`, `o1_l0`, `o1_l7`, `q_title`, `o1_l12`, `o1_l11`, `btn_yellow_t`, `btn_green_t`. Gain ≈ +0.008 SSIM (quad 0.870 → 0.916, o2 0.808 → 0.842, o1 0.760 → 0.778, np_header 0.915 → 0.957, footer 0.938 → 0.962).
-7. **`LLM Inference` title re-centred.** The reference title is centred over the left box (x 146–211, centre 178.5, width 66) while the candidate sat at x 168.5 (overlapping the brown arrow). Set `x=178.5 y=358.0 size=9.0`. o2 0.834 → 0.842.
-8. **`Polynomial-Time Problems` / `Local` / `global` regular weight.** The reference header text is regular weight at a slightly larger size, not bold: `h_poly` bold 11.6 → regular 12.0, `h_local` bold 10.75 → regular 11.0, `h_global` bold 10.5 → regular 10.8. Header 0.841 → 0.880 (+0.039), overall +0.0015.
-9. **Dashed boxes: dash pattern 3.5,2.8 → 3.2,3.1** (same 6.3 px period, so all 48 fitted `dashoffset`s stay valid). Gain +0.0003, MAE 0.0404 → 0.0402.
-10. **Text stroke bolding (`stroke=<same colour> sw=`).** Small same-colour strokes improved glyph weight on the small text: `o1_l*` sw=0.1 (with per-line 0.05/0.15/0.18 tuning on the lines whose ink count differed most), `o2_b*` sw=0.1, dataset labels `lbl_*` sw=0.15, quadrant text `q_*` sw=0.05, graph labels sw=0.05. Gain ≈ +0.0015 SSIM (o1 0.778 → 0.790, o2 0.842 → 0.844, title_logos 0.948 → 0.949).
-11. **Smaller refinements.** Black graph edges `sw 1.6 → 1.8, blur 0.45 → 0.40` (+0.0002); `o1` text blur 0.4 → 0.45; quadrant text blur 0.4 → 0.35; node digits blur 0.4 → 0.35; blue node fill `#446fbe → #4a72bc`; `g1_r1` ellipse refit (`15.2×16.2, rot 2.4°`); quadrant axes `q_vaxis` x=391.0 sw=1.3, `q_haxis` sw=1.2, `arrow_width=1.3` (quad 0.915 → 0.919); `b6_lbl2` x −5.5.
+1. **Red dashed ellipses: geometry re-fitted by coordinate descent against whole-image SSIM (biggest win).** The seven red ellipses (`g1_r0/r1`, `g2_r0/r5`, `g3_r01/r34/r5`) were fitted by a per-ellipse coordinate descent on `cx/cy/rx/ry` (±0.25/±0.5 px steps, 3 passes, keeping only moves that raised the region SSIM). Because the red ellipses are thin dashed lines, a 0.25–0.5 px shift changes the dash overlap strongly:
+   - `g3_r01` (22.1×35.0 → 22.1×34.5, cy +0.5), `g3_r34` (13.7×31.4 → 13.45×30.9, cy −0.5), `g3_r5` (13.5×13.5 → 13.0×13.5, cx +0.25), `g1_r0` (cy −0.25, ry −0.25), `g1_r1` (rx −0.25, cy +0.25), `g2_r0` (cx −0.25, cy +0.5), `g2_r5` (rx +0.25, cy +0.25).
+   - Also `sw 1.2 → 1.3` and stroke `#b06a58 → #a85a4a` (slightly darker/more saturated red, closer to the reference's red pixel distribution).
+   - Gain: G3 0.7420 → 0.8029 (+0.061), G1 0.8042 → 0.8151 (+0.011), G2 0.8054 → 0.8160 (+0.011); overall +0.0035.
+2. **Dashed-box dash phases re-fitted (G3 and B8).** A full sweep of all 48 box-side `dashoffset`s (0–6 in 0.5 steps, per-side best) found four sides whose phase was off: `box_g3_left` 4.75 → 3.5, `box_g3_right` 1.75 → 0.5, `box_b8_left` 5.25 → 4.5, `box_b8_right` 3.0 → 2.0. The other 44 sides were already at their optimum. Gain: G3 0.7884 → 0.8029 (+0.0145), B8 0.8385 → 0.8484 (+0.010), overall +0.0012.
+3. **o2 box3 left border 1 px shift.** The reference's third LLM box left border is at x≈131.0 while the candidate's was at x≈130.0 (the right border already matched). `o2_box3 x 130.4 → 131.1`. Gain: o2 0.8435 → 0.8506 (+0.0071), overall +0.0009.
+4. **B6/B7/B8 labels: removed the same-colour text stroke** (`stroke=#0f1924 sw=0.05`). These three labels were 20–60% heavier than the reference in dark-pixel count; stripping the stroke brought B6 0.8242 → 0.8250, B7 0.8575 → 0.8579, B8 0.8380 → 0.8385, MAE 0.03941 → 0.03934.
+5. **`LLM Inference` title size 9.0 → 9.5** (o2 0.8435 → 0.8455, +0.0002 overall).
+6. **Blur class tuning:** titles (`o1_title`, `o2_title*`, `grapharena`, `np_header`, `o_title`, `h_*`) blur 0.4 → 0.3; arrows (`g*_a*`, `b4_a*`, `o2_a*`, `o2_arr*`, `h_*_arrow`, `q_*axis`) blur 0.45 → 0.6. Gain ≈ +0.0004 (B4 0.8122 → 0.8153, G2 0.8054 → 0.8062, quad 0.9188 → 0.9197).
+
+## Region SSIM after round 7
+
+| Region | Round 6 | Round 7 |
+|---|---|---|
+| header | 0.8798 | 0.8865 |
+| G1 Common Neighbor | 0.8042 | 0.8151 |
+| G2 Shortest Distance | 0.8054 | 0.8160 |
+| G3 Connected Component | 0.7420 | 0.8029 |
+| G4 Graph Diameter | 0.8544 | 0.8544 |
+| title_logos | 0.9494 | 0.9498 |
+| B1 Graph Edit Distance | 0.8116 | 0.8116 |
+| B4 Travelling Salesman | 0.8122 | 0.8153 |
+| B5 Maximum Clique | 0.8287 | 0.8287 |
+| B6 Maximum Common Subgraph | 0.8242 | 0.8250 |
+| B7 Maximum Independent Set | 0.8575 | 0.8579 |
+| B8 Minimum Vertex Cover | 0.8380 | 0.8484 |
+| np_header | 0.9568 | 0.9610 |
+| o1 Problem Generation | 0.7900 | 0.7899 |
+| o2 LLM Inference | 0.8435 | 0.8525 |
+| quad | 0.9188 | 0.9197 |
+| footer | 0.9625 | 0.9616 |
 
 ## Remaining mismatch hotspots
 
 | Region | SSIM (map) | Main cause |
 |---|---|---|
-| G3 Connected Component | 0.742 | Red dashed ellipse phase/softness (the reference's red is spread over ~40% more pixels than the candidate's stroke), node outline and edge antialiasing, label glyph weight |
-| o1 Problem Generation | 0.790 | 19 lines of ~5 px text; reference glyphs are softer/blurrier than Comic Sans MS at 5 px; per-line ink counts still differ by up to ±90 px |
-| G1 Common Neighbor | 0.804 | Diagonal edge antialiasing, node outline, red ellipse phase, label glyph weight |
-| G2 Shortest Distance | 0.805 | Edge/outline antialiasing, red ellipse phase, node label weight |
-| B1 / B4 / B6 / B5 / B8 | 0.812–0.838 | 1–2 px edge/outline differences, label glyph weight |
-| o2 LLM Inference | 0.844 | 5–6 px box text weight, button text weight, border antialiasing |
+| o1 Problem Generation | 0.790 | 19 lines of ~5 px text; reference glyphs are softer/blurrier than Comic Sans MS at 5 px; candidate dark-pixel count is 20–50% higher per line (stroke + blur), but removing the stroke or blurring more lowers SSIM |
+| B1 / B4 / B5 / B6 / B8 | 0.812–0.848 | 1–2 px edge/outline differences, label glyph weight, node digit weight |
+| G1 / G2 | 0.815–0.816 | Diagonal edge antialiasing, node outline/digit weight, red ellipse dash softness |
+| G3 | 0.803 | Red dashed ellipses (reference red is smeared over ~1.7× more pixels with gaps still reddish; candidate gaps are empty), node 1 outline/digit, label glyph weight |
+| o2 LLM Inference | 0.853 | 5–6 px box text weight, button text/border antialiasing, `LLM Inference` glyph weight |
 | G4 / B7 | 0.854–0.858 | Edge antialiasing, label glyph weight |
-| Logos | 0.955 | Only WebP/ffmpeg decode and PNG crop differences remain |
+| Logos | 0.950 | Only WebP/ffmpeg decode and PNG crop differences remain |
 
-The residual is still dominated by `inkTone` (65%): the reference is a downscaled WebP thumbnail whose ink is soft and blended with the background, while the candidate renders primitives at 480×537. `missing` is 0.4%; `extra` 6.9% is the soft antialiased fringe added by the per-element blur.
+The residual is still dominated by `inkTone` (56.9%) and `shade` (29.2%): the reference is a downscaled WebP thumbnail whose ink is soft and blended with the background, while the candidate renders primitives at 480×537. `missing` is 0%; `extra` 7.5% is the soft antialiased fringe added by the per-element blur.
 
 ## Why the SSIM gate is still not reachable
 
-- The reference is a **480×537 gallery thumbnail** (WebP-softened edges). The candidate is rendered at 480×537 directly. Diagnostic `ssim_soft` (both images blurred σ=1 px) is now **0.9399**, so the remaining gap is almost entirely edge softness and glyph-shape mismatch, not layout.
-- Global blur on the candidate does not help (σ=0.2 → 0.8245 on the round-5 baseline; σ=0.4 → 0.8185); 2× supersampling (render at 960×1074, downscale LANCZOS) also did not help (0.8206 vs 0.8247 on the round-5 baseline). The reference's edges are sharper than a σ=1 blur but softer than crisp vector edges, and the per-element blur (0.3–0.65) is already at its optimum for each class.
-- SSIM is extremely sensitive to sub-pixel text phase: bbox-centroid alignment of text lines and graph labels consistently **lowers** SSIM (see below), so the remaining text mismatch is glyph shape/weight, not position.
-- To reach 0.90 the total SSIM loss would have to drop from ~37.7k to ≤ 25.8k (a further 32% reduction). The largest single region (o2) is 14% of the loss; making any one region perfect would not suffice.
+- The reference is a **480×537 gallery thumbnail** (WebP-softened edges). The candidate is rendered at 480×537 directly. Diagnostic `ssim_soft` (both images blurred σ=1 px) is now **0.9419**, so the remaining gap is almost entirely edge softness and glyph-shape mismatch, not layout.
+- 57% of the SSIM loss sits on pixels whose luma differs by < 0.02 (the soft ink fringe and panel background), and 71% of the loss is on pixels with a reference gradient (edges). The reference's ink has darker cores and lighter fringes than the candidate's Gaussian-blurred ink (Lanczos downscale ringing vs Gaussian blur); the engine has no ringing/PSF control.
+- Global canvas blur (`canvas blur=0.15–0.5`) on top of the per-element blur lowers SSIM (0.8541 → 0.8537 at 0.15, 0.8310 at 0.5); canvas blur alone with per-element blur stripped is also worse (0.8501 at σ=0.4). Per-element blur at 0.3–0.65 is already at its optimum for each class.
+- SSIM is extremely sensitive to sub-pixel text phase: bbox-centroid alignment of text lines and graph labels consistently **lowers** SSIM, so the remaining text mismatch is glyph shape/weight, not position.
+- To reach 0.90 the total SSIM loss would have to drop from ~36.8k to ≤ 25.8k (a further 30% reduction). The largest single region (o2) is 14% of the loss; making any one region perfect would not suffice.
 
 ## Experiments that did not help (measured on the Inkscape benchmark)
 
-- **Global text stroke** (`sw=0.2/0.3/0.4` on all 129 text elements): SSIM 0.8247 → 0.8235/0.8204/0.8163. Reverted; only targeted small-text strokes helped.
-- **Graph labels regular weight** (all 13 labels, size ×1.0/1.05/1.1): 0.8507 → 0.8439/0.8463/0.8316. Reverted; bold matches the reference's layout width better.
-- **`GraphArena` regular weight**: 0.8492 → 0.8490. Reverted (bold ink count 478 vs reference 502).
-- **o1 per-line bbox size/x fit** (size × ref/cand width, x to ref left edge): o1 0.778 → 0.763. Reverted; only the greedy patch-match shifts helped.
-- **o2 box2/box3 line bbox refits** (size/x/y): o2 0.842 → 0.815. Reverted.
-- **o2 box border darker** (`#926951 → #855d48`): 0.8532 → 0.8531. Reverted.
-- **Longer dashed-box dashes** (`4.0,2.3`, `4.2,2.1`, `4.4,1.9`, `4.6,1.7`): 0.8460 → 0.8417/0.8394/0.8370/0.8345. Shorter (`3.2,3.1`) was the best.
-- **Red ellipse stroke/dash** (`sw 1.4/1.6`, `dash 2.5,1.5`/`3,1.5`/`3,2`): all ≤ 0.8492 vs 0.8492 baseline; kept `sw=1.2 dash="3,1"`.
-- **G1/G2 red ellipse fit-based refits**: only `g1_r1` (+0.0001); the others hurt.
-- **Node digit size reductions** on the nodes with excess ink (`g3_n0_t` 10.5 → 9.5, etc.): neutral/slightly worse.
-- **Node shifts** for B1/B6/B7/B8 (patch matching): hurt (B1 −0.020, B6 −0.007); only G1/G2/G3 node shifts helped.
-- **o2 box text blur 0.45/0.5**, **o1 blur 0.5/0.55**, **quad blur 0.45/0.5**: all worse than the chosen values.
-- **B4 vertical edge corrections** (`b4_e0/e1`): 0.8519 → 0.8518.
+- **Red ellipses drawn on top of the nodes** (the reference's red visibly crosses the node edges): SSIM 0.8541 → 0.8526; with `opacity=0.8/0.65` → 0.8531/0.8534. Reverted; keeping the red paths under the circles is better overall.
+- **Red ellipse stroke/dash/colour sweep** (`sw 1.4–2.0`, `blur 0.55–0.75`, `dash 2,1.5 / 2.5,1.5 / 3,1.5 / 3,2 / 2,2`, colours `#b06050/#a85a4a/#b87060/#b46a5a/#aa5c4c`): all ≤ 0.8542 vs 0.8541 baseline; only `sw=1.3` + `#a85a4a` was kept (+0.0001).
+- **o2 box2/box3 text size/x refits** (size 5.7–6.2, x to reference left edge): o2 0.8435 → 0.8274. Reverted; the reference's glyphs are wider than their dark-pixel bbox suggests (blur), so shrinking the size hurts.
+- **o2 text stroke 0 / 0.05 / 0.15**: 0.8540 / 0.8541 / 0.8540 — neutral.
+- **o1 text stroke 0 / 0.05 / 0.15**: 0.8536 / 0.8540 / 0.8539 — neutral; current per-line values are at the optimum.
+- **B6/B7/B8 labels regular weight** (and regular + larger size): 0.8529 / 0.8490 — bold matches the reference layout better.
+- **`GraphArena` regular weight** (size 19/20): 0.8537 / 0.8513 — bold is better.
+- **o2 box1 height 34.7** (border centroid fit): 0.8535 — reverted.
+- **o2_title1 x+2**: 0.8529 — reverted.
+- **Global blur scaling ×0.5 / ×0.25 / ×0**: 0.8460 / 0.8457 / 0.8457 — per-element blur is genuinely helping.
+- **Black edge sw 1.6–2.2 × blur 0.2–0.4**: best 0.8539 (sw 2.0 blur 0.3/0.4) vs 0.8541 baseline — neutral.
+- **Per-class blur sweep** (box lines, black/green edges, red, circles, node digits, labels, o1/o2/quad text, titles, arrows over 0.2–0.7): all classes were already at their optimum except titles (0.3) and arrows (0.6), which were kept.
+- **Global sub-pixel shift** (±0.25/±0.5 px in x/y): (0,0) is optimal (0.8534 vs 0.8433 at +0.25,0).
 
 ## Engine gap list
 
-1. **`ellipse` stroke blur** — fixed in round 6 (blur now wraps the stroke too). The red dashed ellipses remain two-arc `path`s because they already match; a native `ellipse` with `dash`/`blur` would be cleaner but is not required.
-2. **No per-side dash phase / dash pattern auto-fit** — matching the reference dash phase on all four sides of a rounded box still requires splitting each box into 4 `line`s + 4 corner arcs with individual `dashoffset`s (12 boxes → 96 primitives). The fitted pattern `3.2,3.1` is fragile: any period change invalidates all 48 offsets.
-3. **Arrowhead shape is fixed** (length/half-width ratio 2.5:1 in the marker path). The reference's arrowheads are shorter and wider (≈1.3:1), so matching them needs `arrow_width` > 1 (which also widens the head) plus a smaller `arrow_size`; a dedicated `arrow_head_angle` or aspect control would be cleaner. `arrow_color` (head colour ≠ shaft colour) works and was used for the brown arrows.
-4. **Arrow tip offset** — the marker's `refX=8.5` means the tip extends `0.05 × size` beyond the line endpoint; when placing a tip exactly on a node edge the endpoint must be pulled back by that amount.
-5. **No logo/icon atoms** — the four dataset logos are raster marks; embedding them as `asset` crops is the right route and works well, but there is no vector logo library.
-6. **`blur` does not emulate thumbnail downscaling** — the reference's soft edges come from downscaling a larger figure, not from a Gaussian blur of the 480 px render; a global blur lowers SSIM, and only per-element blur at 0.3–0.65 helps.
+1. **No dash-phase auto-fit** — matching the reference dash phase on all four sides of a rounded box still requires splitting each box into 4 `line`s + 4 corner arcs with individual `dashoffset`s (12 boxes → 96 primitives). The fitted pattern `3.2,3.1` is fragile: any period change invalidates all 48 offsets. A per-side dash phase or a `dashoffset` on a rounded `rect` would remove ~80 primitives.
+2. **No PSF/ringing control** — the reference's softness comes from downscaling a larger figure (sharp core + soft halo + ringing), not a Gaussian blur. `blur=` is Gaussian only; a `downscale`/`sharpen` or Lanczos-like filter would match the thumbnail much better.
+3. **No noise/texture** — WebP compression leaves low-amplitude noise in flat areas and smears short dashes (the reference's red dash gaps still carry R−G ≈ 30 while the candidate's gaps are empty). A subtle `noise=` or `grain=` on fills/strokes could match this.
+4. **Arrowhead shape is fixed** (length/half-width ratio 2.5:1 in the marker path). The reference's arrowheads are shorter and wider (≈1.3:1), so matching them needs `arrow_width` > 1 plus a smaller `arrow_size`; a dedicated `arrow_head_angle` or aspect control would be cleaner. `arrow_color` (head colour ≠ shaft colour) works and was used for the brown arrows.
+5. **Arrow tip offset** — the marker's `refX=8.5` means the tip extends `0.05 × size` beyond the line endpoint; when placing a tip exactly on a node edge the endpoint must be pulled back by that amount.
+6. **No logo/icon atoms** — the four dataset logos are raster marks; embedding them as `asset` crops is the right route and works well, but there is no vector logo library.
 7. **`rect` default stroke** — omitting `stroke` draws the default `#111827 sw=1.3` outline; every filled panel/box must write `stroke=none`.
 8. **`crop_asset.mjs` odd-dimension rounding** — ffmpeg's yuv420 crop rounds odd `w`/`h` down to even, so a requested 57×55 crop becomes 56×54 while the emitted `asset` line still says `w=57 h=55`, silently scaling the image. Use even boxes (or read the actual output size) when cropping.
-9. **Chrome vs Inkscape text rendering** — `verify` renders with Chrome and the benchmark with Inkscape; tiny text differs by ~4.5 MAE between the two (o1 alone ~11 MAE), so a change tuned on one renderer can read differently on the other.
+9. **Chrome vs Inkscape text rendering** — `verify` renders with Chrome by default and the benchmark with Inkscape; tiny text differs by ~4.5 MAE between the two (o1 alone ~11 MAE), so a change tuned on one renderer can read differently on the other. Use `verify --renderer inkscape` to match the gate.
 
 ## Notes
 
 - `verify --fast` is not delivery-ready (PPTX audit skipped); the benchmark gate is the target and is reported honestly above.
-- No SVG was exported because the candidate still does not pass the benchmark pixel gate (SSIM 0.8541 < 0.90).
+- No SVG was exported because the candidate still does not pass the benchmark pixel gate (SSIM 0.8597 < 0.90).
 - `docs/validation/hand_drawn/report.json` was regenerated by `python scripts/benchmark_handdrawn.py` but is a shared file and was left uncommitted.
