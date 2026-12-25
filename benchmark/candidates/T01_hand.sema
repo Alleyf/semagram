@@ -197,10 +197,10 @@ text id=g4_lbl x=416.5 y=111.0 size=9.25 font="Comic Sans MS" weight=bold color=
 # --- GraphArena title + dataset logos ---
 text id=grapharena x=241.0 y=143.5 size=19.0 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="GraphArena"
 # Dataset logos: raster logo marks cropped from the reference thumbnail (natural-image regions)
-asset id=logo_of x=130 y=150 w=58 h=56 src="./assets/T01_of.png"
-asset id=logo_db x=184 y=150 w=52 h=50 src="./assets/T01_db.png"
-asset id=logo_dblp x=238 y=150 w=48 h=50 src="./assets/T01_dblp.png"
-asset id=logo_pc x=286 y=150 w=52 h=56 src="./assets/T01_pc.png"
+asset id=logo_of x=130 y=150 w=58 h=56 src="./assets/logo_of.png"
+asset id=logo_db x=184 y=150 w=52 h=50 src="./assets/logo_db.png"
+asset id=logo_dblp x=238 y=150 w=48 h=50 src="./assets/logo_dblp.png"
+asset id=logo_pc x=286 y=150 w=52 h=56 src="./assets/logo_pc.png"
 text id=lbl_of x=153.5 y=215.0 size=9.8 font="Comic Sans MS" color=#1f2a2a align=middle text="OpenFlights"
 text id=lbl_db x=211.5 y=215.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="DBpedia"
 text id=lbl_dblp x=262.0 y=216.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="DBLP"

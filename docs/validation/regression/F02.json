@@ -1,6 +1,6 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-25T00:47:39.493Z",
+ "createdAt": "2026-12-25T01:25:40.366Z",
  "input": "../../../benchmark/candidates/F02_hand.sema",
  "reference": "../../../benchmark/references/F02.webp",
  "font": "arial",
@@ -10,22 +10,9 @@
   "html": "d1ac6b519261b4ffb1afc0a695455bd3a8d49b2a8d858d50f99ec8b8c4cc7a7f"
  },
  "digests": {
-  "input": "9242687e8d6f2b0cab0487bd8c40d9b05404a6e554b6457eacfcd4a889a91226",
+  "input": "0e67362a322455d1444fbe1cf699f1d86a7e3ed319aa26e5a02fcf687fafad4c",
   "reference": "3e5fbdbc2252adf25ccc63e90b912c2be6c33b6c721efe6ffca8a98d312aeb68",
-  "assets": [
-   {
-    "src": "./assets/F02_heatmap1.png",
-    "sha256": "5ed1cd5dd05dbe3668d4294e8b14d396425252474f77a8dce3d2a3de7c037b70"
-   },
-   {
-    "src": "./assets/F02_heatmap2.png",
-    "sha256": "a2ab42fc70f03d553fc651cc2d8c59418600dfaaff425ebdd73f554b1906da26"
-   },
-   {
-    "src": "./assets/F02_heatmap3.png",
-    "sha256": "d1802dcbf99ab68e2ab3372d952cd358def29412c3b1fd63cefe3a54c756066f"
-   }
-  ]
+  "assets": []
  },
  "canvas": {
   "w": 480,
@@ -76,7 +63,7 @@
  "inventory": {
   "format": "semagram",
   "counts": {
-   "rect": 59,
+   "rect": 62,
    "poly": 16,
    "text": 70,
    "line": 99,
@@ -84,16 +71,16 @@
    "path": 39,
    "icon": 2,
    "ellipse": 21,
-   "asset": 3
+   "heatmap": 3
   },
   "edges": 0,
   "formulas": 0,
   "formulaDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "pictures": 3,
+  "pictures": 0,
   "groups": 0,
   "ids": 3,
-  "overlappingBoxes": 992,
-  "nativeObjects": 419
+  "overlappingBoxes": 1005,
+  "nativeObjects": 422
  },
  "gate": {
   "maxMean": 14,
@@ -101,9 +88,9 @@
   "pass": false
  },
  "metrics": {
-  "meanAbs": 23.62,
-  "inkIoU": 0.45,
-  "diffInkPixels": 26118,
+  "meanAbs": 24.54,
+  "inkIoU": 0.442,
+  "diffInkPixels": 26627,
   "tiles": [
    {
     "tile": 0,
@@ -127,8 +114,8 @@
    },
    {
     "tile": 4,
-    "mean": 25.25,
-    "mismatch": 2101
+    "mean": 27.76,
+    "mismatch": 2248
    },
    {
     "tile": 5,
@@ -137,8 +124,8 @@
    },
    {
     "tile": 6,
-    "mean": 24.62,
-    "mismatch": 2578
+    "mean": 27.07,
+    "mismatch": 2720
    },
    {
     "tile": 7,
@@ -147,8 +134,8 @@
    },
    {
     "tile": 8,
-    "mean": 11.23,
-    "mismatch": 1194
+    "mean": 15.33,
+    "mismatch": 1341
    },
    {
     "tile": 9,
@@ -157,8 +144,8 @@
    },
    {
     "tile": 10,
-    "mean": 21.69,
-    "mismatch": 2127
+    "mean": 23.74,
+    "mismatch": 2200
    },
    {
     "tile": 11,

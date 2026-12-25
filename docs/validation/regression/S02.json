@@ -1,6 +1,6 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-25T00:47:55.692Z",
+ "createdAt": "2026-12-25T01:25:57.350Z",
  "input": "../../../benchmark/candidates/S02_hand.sema",
  "reference": "../../../benchmark/originals/S02.jpg",
  "font": "arial",
@@ -10,32 +10,32 @@
   "html": "d1ac6b519261b4ffb1afc0a695455bd3a8d49b2a8d858d50f99ec8b8c4cc7a7f"
  },
  "digests": {
-  "input": "e853d87984dffa41ba8806c84cfc0ebb1db80faf8c96c6295a967fad107e9b13",
+  "input": "eb8764441f8b836847cfb1fe3f5d54d26d8014340dd5d41ae587ada8babf5f96",
   "reference": "fccfe653f4e5152d7f1bf021a0db3f196730c9559ba3103b49eb9ff75f8ada81",
   "assets": [
    {
-    "src": "./assets/S02_th1.png",
-    "sha256": "eabf3dec5f7bb5072b5268b96dacb11f872eea9894b583c4f43f69beb721de20"
+    "src": "./assets/th1.png",
+    "sha256": "85d100f9047d267ab05d94c09cee147a24fcab728f6ad5e6206cac08252b8cfe"
    },
    {
-    "src": "./assets/S02_th2.png",
-    "sha256": "87eabd8760bc84c4d5e4b57d7f05c9a44ea3f69bab1a088a2e1e5617c9813cd4"
+    "src": "./assets/th2.png",
+    "sha256": "4dc5d55b39df7276f649da5ab2f8acaf4d1598f606955554a0f62b7f21c40388"
    },
    {
-    "src": "./assets/S02_th3.png",
-    "sha256": "274581470a8d1d0ec873ed07638f54f534874f2c298d8e758db91faa76083758"
+    "src": "./assets/th3.png",
+    "sha256": "2abc618517b1d677c59792faa823e72490768f8dd4cde2d85e8681f7eb68ef1e"
    },
    {
-    "src": "./assets/S02_th4.png",
-    "sha256": "8aa044cc17e26c150ed6585d6c7b498339fd194bf2ff96d976fa8b77c7947f3c"
+    "src": "./assets/th4.png",
+    "sha256": "cdbe641734c4929e4c6bec21be6ab57b25c8e9c1b573cbd5c9bb8bc27c1c4f0e"
    },
    {
-    "src": "./assets/S02_th5.png",
-    "sha256": "4b61a467091022a9a1a65030e14e866e64af9252ffb30e59aa7222a36cc2d680"
+    "src": "./assets/th5.png",
+    "sha256": "4aff528b23315a03d521ebb871ef75b8006049b4f990f9ac0d62f5f85b89ce2a"
    },
    {
-    "src": "./assets/S02_th6.png",
-    "sha256": "cb081e22c49e5088be4b2793bbf8ccb83e8fa891065a060a58b46ccac8f1a83a"
+    "src": "./assets/th6.png",
+    "sha256": "9b5adc511bc89de4fcd0d0ef710f9ef3384c5a86587904e5f24cc85e5fdb5a31"
    }
   ]
  },
@@ -110,9 +110,9 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 6.7,
+  "meanAbs": 6.66,
   "inkIoU": 0.74,
-  "diffInkPixels": 47083,
+  "diffInkPixels": 47121,
   "tiles": [
    {
     "tile": 0,
@@ -121,8 +121,8 @@
    },
    {
     "tile": 1,
-    "mean": 7.94,
-    "mismatch": 3199
+    "mean": 7.88,
+    "mismatch": 3200
    },
    {
     "tile": 2,
@@ -141,8 +141,8 @@
    },
    {
     "tile": 5,
-    "mean": 8.64,
-    "mismatch": 5667
+    "mean": 8.42,
+    "mismatch": 5696
    },
    {
     "tile": 6,
@@ -161,8 +161,8 @@
    },
    {
     "tile": 9,
-    "mean": 6.68,
-    "mismatch": 8890
+    "mean": 6.48,
+    "mismatch": 8898
    },
    {
     "tile": 10,

@@ -13,18 +13,18 @@ rect id=tgt_box x=23.5 y=115.8 w=74.8 h=231.7 rx=0 fill=#87c3d7 stroke=none
 rect id=photo_bg x=99.2 y=33.8 w=247.6 h=318 rx=4 fill=#ffffff stroke=none
 
 # --- left photos (3x4 cat views, embedded assets) -----------------------------
-asset id=p03_L11 x=110 y=46 w=68 h=66 src="./assets/P03_L11.png"
-asset id=p03_L12 x=188 y=46 w=68 h=66 src="./assets/P03_L12.png"
-asset id=p03_L13 x=268 y=54 w=68 h=58 src="./assets/P03_L13.png"
-asset id=p03_L21 x=114 y=120 w=62 h=68 src="./assets/P03_L21.png"
-asset id=p03_L22 x=194 y=126 w=60 h=62 src="./assets/P03_L22.png"
-asset id=p03_L23 x=272 y=128 w=62 h=60 src="./assets/P03_L23.png"
-asset id=p03_L31 x=116 y=198 w=66 h=68 src="./assets/P03_L31.png"
-asset id=p03_L32 x=194 y=204 w=68 h=62 src="./assets/P03_L32.png"
-asset id=p03_L33 x=274 y=208 w=70 h=58 src="./assets/P03_L33.png"
-asset id=p03_L41 x=110 y=270 w=62 h=72 src="./assets/P03_L41.png"
-asset id=p03_L42 x=190 y=274 w=62 h=68 src="./assets/P03_L42.png"
-asset id=p03_L43 x=270 y=282 w=62 h=60 src="./assets/P03_L43.png"
+asset id=p03_L11 x=110 y=46 w=68 h=66 src="./assets/p03_L11.png"
+asset id=p03_L12 x=188 y=46 w=68 h=66 src="./assets/p03_L12.png"
+asset id=p03_L13 x=268 y=54 w=68 h=58 src="./assets/p03_L13.png"
+asset id=p03_L21 x=114 y=120 w=62 h=68 src="./assets/p03_L21.png"
+asset id=p03_L22 x=194 y=126 w=60 h=62 src="./assets/p03_L22.png"
+asset id=p03_L23 x=272 y=128 w=62 h=60 src="./assets/p03_L23.png"
+asset id=p03_L31 x=116 y=198 w=66 h=68 src="./assets/p03_L31.png"
+asset id=p03_L32 x=194 y=204 w=68 h=62 src="./assets/p03_L32.png"
+asset id=p03_L33 x=274 y=208 w=70 h=58 src="./assets/p03_L33.png"
+asset id=p03_L41 x=110 y=270 w=62 h=72 src="./assets/p03_L41.png"
+asset id=p03_L42 x=190 y=274 w=62 h=68 src="./assets/p03_L42.png"
+asset id=p03_L43 x=270 y=282 w=62 h=60 src="./assets/p03_L43.png"
 
 # --- left panel: labels, question box, caption -------------------------------
 text id=src_label x=61.50 y=75 size=15.5 weight=bold color=#000000 align=middle scale_x=0.970 text="Source" letter_spacing=0.07
@@ -61,11 +61,11 @@ text id=top_prog x=471.00 y=69 size=14 weight=bold color=#a05a00 scale_x=0.934 t
 text id=top_rest x=560.75 y=69 size=14 color=#000000 scale_x=1.005 text="infill the 3D asset to make it look like the given subject ..." letter_spacing=0.07
 rect id=white_box x=415.8 y=75.3 w=525.7 h=137 rx=4 fill=#ffffff stroke=none
 
-asset id=p03_R1 x=418 y=102 w=52 h=54 src="./assets/P03_R1.png"
-asset id=p03_R2 x=518 y=102 w=42 h=52 src="./assets/P03_R2.png"
-asset id=p03_R3 x=640 y=102 w=42 h=54 src="./assets/P03_R3.png"
-asset id=p03_R4 x=728 y=100 w=38 h=54 src="./assets/P03_R4.png"
-asset id=p03_R5 x=846 y=100 w=46 h=54 src="./assets/P03_R5.png"
+asset id=p03_R1 x=418 y=102 w=52 h=54 src="./assets/p03_R1.png"
+asset id=p03_R2 x=518 y=102 w=42 h=52 src="./assets/p03_R2.png"
+asset id=p03_R3 x=640 y=102 w=42 h=54 src="./assets/p03_R3.png"
+asset id=p03_R4 x=728 y=100 w=38 h=54 src="./assets/p03_R4.png"
+asset id=p03_R5 x=846 y=100 w=46 h=54 src="./assets/p03_R5.png"
 
 # --- right panel: silhouettes, arrows, icons ---------------------------------
 rect id=sil1_box x=574 y=80 w=47 h=46 rx=0 fill=#000000 stroke=none

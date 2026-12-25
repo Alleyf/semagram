@@ -77,6 +77,20 @@ def compile_candidate(c,out):
     report['svg_counts']={tag:len(root.findall('.//s:'+tag,NS)) for tag in ['text','path','rect','ellipse','polygon','polyline','line','image','g']}
     # Tiny solid rects are mosaic cells (a colour-grid shortcut for photos), counted for the structure gate.
     report['mosaic_cells']=sum(1 for r in root.findall('.//s:rect',NS) if r.get('data-prim')!='heatmap' and float(r.get('width','0') or 0)<=8 and float(r.get('height','0') or 0)<=8)
+    # Diagnostic: an embedded bitmap with very few distinct colours is usually a chart/heatmap/matrix that
+    # should be drawn with primitives (heatmap/rect/bars), not cropped. Photos and logos stay rich in colour.
+    flat=0
+    for im in root.findall('.//s:image',NS):
+        href=im.get('href') or im.get('{http://www.w3.org/1999/xlink}href') or ''
+        m=re.match(r'data:image/[a-z+]+;base64,(.+)$',href)
+        if not m: continue
+        try:
+            import base64
+            pic=Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('RGB').resize((64,64))
+            cols={(r>>4,g>>4,b>>4) for r,g,b in pic.getdata()}
+            if len(cols)<48: flat+=1
+        except Exception: pass
+    report['flat_assets']=flat
     # Raster size cap applies to reference and candidate; use an explicit bounded render width.
     dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,int(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)
     if height<1 or width*height>IMAGE_PIXELS:raise ValueError('candidate render exceeds size limit')
@@ -118,7 +132,7 @@ def evaluate(c,m,locks,root):
         # Photos stay embedded bitmaps (<image>); a figure built from hundreds of tiny solid rects is a
         # mosaic shortcut, not a semantic replica, so it fails the structure gate instead of passing.
         cells=row['compile'].get('mosaic_cells',0)
-        row['mosaic_cells']=cells;row['mosaic_suspect']=cells>400
+        row['mosaic_cells']=cells;row['mosaic_suspect']=cells>400;row['flat_assets']=row['compile'].get('flat_assets',0)
         structure=(sc['text']>=3 and geom>=min_geom and not row['mosaic_suspect']);row['structure_gate']=structure
         row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
         row['status']='pixel_gate_pass_review_pending' if row['pixel_gate'] else 'pixel_gate_failed'

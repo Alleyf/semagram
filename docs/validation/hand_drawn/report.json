@@ -40,7 +40,8 @@
           "image": 0,
           "g": 111
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -59,6 +60,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
@@ -93,7 +95,8 @@
           "image": 0,
           "g": 79
         },
-        "mosaic_cells": 8
+        "mosaic_cells": 8,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -112,6 +115,7 @@
       ],
       "mosaic_cells": 8,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "architecture",
       "provenance": "hand-drawn",
@@ -146,7 +150,8 @@
           "image": 0,
           "g": 15
         },
-        "mosaic_cells": 18
+        "mosaic_cells": 18,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -165,6 +170,7 @@
       ],
       "mosaic_cells": 18,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "architecture",
       "provenance": "hand-drawn",
@@ -199,7 +205,8 @@
           "image": 0,
           "g": 4
         },
-        "mosaic_cells": 1
+        "mosaic_cells": 1,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -218,6 +225,7 @@
       ],
       "mosaic_cells": 1,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "framework",
       "provenance": "hand-drawn",
@@ -252,7 +260,8 @@
           "image": 0,
           "g": 4
         },
-        "mosaic_cells": 25
+        "mosaic_cells": 25,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -271,6 +280,7 @@
       ],
       "mosaic_cells": 25,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "framework",
       "provenance": "hand-drawn",
@@ -297,22 +307,23 @@
         "svg_counts": {
           "text": 70,
           "path": 69,
-          "rect": 60,
+          "rect": 341,
           "ellipse": 29,
           "polygon": 16,
           "polyline": 0,
           "line": 102,
-          "image": 3,
+          "image": 0,
           "g": 77
         },
-        "mosaic_cells": 28
+        "mosaic_cells": 28,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.40751710534095764,
-        "mae": 0.09307972341775894,
-        "foreground_iou": 0.6994284081166048,
-        "ssim_soft": 0.587683379650116
+        "ssim": 0.3821861743927002,
+        "mae": 0.09602957218885422,
+        "foreground_iou": 0.6991819592979516,
+        "ssim_soft": 0.5740630030632019
       },
       "reference_size": [
         480,
@@ -324,6 +335,7 @@
       ],
       "mosaic_cells": 28,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "framework",
       "provenance": "hand-drawn",
@@ -358,7 +370,8 @@
           "image": 0,
           "g": 47
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -377,6 +390,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "pipeline",
       "provenance": "hand-drawn",
@@ -411,7 +425,8 @@
           "image": 0,
           "g": 11
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -430,6 +445,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
@@ -464,7 +480,8 @@
           "image": 17,
           "g": 112
         },
-        "mosaic_cells": 4
+        "mosaic_cells": 4,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -483,6 +500,7 @@
       ],
       "mosaic_cells": 4,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "pipeline",
       "provenance": "hand-drawn",
@@ -517,7 +535,8 @@
           "image": 0,
           "g": 10
         },
-        "mosaic_cells": 3
+        "mosaic_cells": 3,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -536,6 +555,7 @@
       ],
       "mosaic_cells": 3,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
@@ -570,14 +590,15 @@
           "image": 18,
           "g": 36
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9247748255729675,
-        "mae": 0.02473554201424122,
-        "foreground_iou": 0.9250828771875723,
-        "ssim_soft": 0.9676084518432617
+        "ssim": 0.9261445999145508,
+        "mae": 0.024103738367557526,
+        "foreground_iou": 0.9262450813980403,
+        "ssim_soft": 0.9681442379951477
       },
       "reference_size": [
         1224,
@@ -589,6 +610,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
@@ -615,22 +637,23 @@
         "svg_counts": {
           "text": 154,
           "path": 30,
-          "rect": 142,
+          "rect": 397,
           "ellipse": 10,
           "polygon": 8,
           "polyline": 0,
           "line": 182,
-          "image": 16,
+          "image": 1,
           "g": 72
         },
-        "mosaic_cells": 117
+        "mosaic_cells": 117,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.7557253241539001,
-        "mae": 0.04535123333334923,
-        "foreground_iou": 0.9549989234192205,
-        "ssim_soft": 0.8732513785362244
+        "ssim": 0.6568464636802673,
+        "mae": 0.06430238485336304,
+        "foreground_iou": 0.931961950059453,
+        "ssim_soft": 0.8059061169624329
       },
       "reference_size": [
         480,
@@ -642,6 +665,7 @@
       ],
       "mosaic_cells": 117,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
@@ -676,7 +700,8 @@
           "image": 0,
           "g": 4
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -695,6 +720,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
@@ -729,7 +755,8 @@
           "image": 0,
           "g": 4
         },
-        "mosaic_cells": 9
+        "mosaic_cells": 9,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -748,6 +775,7 @@
       ],
       "mosaic_cells": 9,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
@@ -782,14 +810,15 @@
           "image": 4,
           "g": 366
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8056721091270447,
-        "mae": 0.045053880661726,
-        "foreground_iou": 0.9849291033941213,
-        "ssim_soft": 0.9124814867973328
+        "ssim": 0.8057841658592224,
+        "mae": 0.045040857046842575,
+        "foreground_iou": 0.984892789517379,
+        "ssim_soft": 0.9123177528381348
       },
       "reference_size": [
         480,
@@ -801,6 +830,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
@@ -835,7 +865,8 @@
           "image": 0,
           "g": 51
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -854,6 +885,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
@@ -888,14 +920,15 @@
           "image": 6,
           "g": 210
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.9015986323356628,
-        "mae": 0.02256915532052517,
-        "foreground_iou": 0.9640876816220714,
-        "ssim_soft": 0.9574893116950989
+        "ssim": 0.9015843272209167,
+        "mae": 0.022576402872800827,
+        "foreground_iou": 0.9641357640111602,
+        "ssim_soft": 0.9572896361351013
       },
       "reference_size": [
         912,
@@ -907,6 +940,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
@@ -941,7 +975,8 @@
           "image": 0,
           "g": 33
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -960,6 +995,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
@@ -994,7 +1030,8 @@
           "image": 11,
           "g": 21
         },
-        "mosaic_cells": 0
+        "mosaic_cells": 0,
+        "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -1013,6 +1050,7 @@
       ],
       "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "flat_assets": 0,
       "structure_gate": true,
       "pattern": "architecture",
       "provenance": "hand-drawn",

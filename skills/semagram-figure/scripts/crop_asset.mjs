@@ -22,10 +22,12 @@ export function cropAsset(opts) {
   const x = Math.max(0, Math.round(box[0])), y = Math.max(0, Math.round(box[1]));
   const w = Math.min(Math.round(box[2]), full.w - x), h = Math.min(Math.round(box[3]), full.h - y);
   if (w < 1 || h < 1) throw new Error(`--box ${box.join(",")} falls outside the ${full.w}x${full.h} reference`);
-  const fmt = String(opts.format || (out.toLowerCase().endsWith(".png") ? "png" : "jpeg")).toLowerCase();
+  const fmt = String(opts.format || (/\.jpe?g$/i.test(out) ? "jpeg" : "png")).toLowerCase();
   const max = Math.max(0, Number(opts.max || 0));
+  const up = Math.max(1, Number(opts.scale || 1));
   const vf = [`format=rgb24`, `crop=${w}:${h}:${x}:${y}:exact=1`];
-  if (max && Math.max(w, h) > max) vf.push(`scale=${Math.round(w * max / Math.max(w, h))}:${Math.round(h * max / Math.max(w, h))}:flags=lanczos`);
+  if (up > 1) vf.push(`scale=${Math.round(w * up)}:${Math.round(h * up)}:flags=lanczos`);
+  else if (max && Math.max(w, h) > max) vf.push(`scale=${Math.round(w * max / Math.max(w, h))}:${Math.round(h * max / Math.max(w, h))}:flags=lanczos`);
   ensureDir(path.dirname(out));
   const args = ["-y", "-v", "error", "-i", ref, "-vf", vf.join(","), "-frames:v", "1"];
   if (fmt === "jpeg" || fmt === "jpg") args.push("-q:v", String(Math.max(1, Math.min(31, Number(opts.quality || 3)))));

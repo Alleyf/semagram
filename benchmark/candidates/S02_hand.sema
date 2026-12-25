@@ -70,9 +70,9 @@ rect id=tp_blue_g1 x=322 y=103.5 w=298 h=6 rx=0 fill=#ffffff stroke=none blur=0.
 rect id=tp_blue_g2 x=322 y=166.5 w=298 h=6 rx=0 fill=#ffffff stroke=none blur=0.5
 
 # thumbnails (blue rows)
-asset id=th1 x=326 y=50 w=48 h=50 src="./assets/S02_th1.png"
-asset id=th2 x=326 y=114 w=48 h=50 src="./assets/S02_th2.png"
-asset id=th3 x=326 y=178 w=48 h=50 src="./assets/S02_th3.png"
+asset id=th1 x=326 y=50 w=48 h=50 src="./assets/th1.png"
+asset id=th2 x=326 y=114 w=48 h=50 src="./assets/th2.png"
+asset id=th3 x=326 y=178 w=48 h=50 src="./assets/th3.png"
 # blue row 1
 text id=b1q1 x=380.800 y=72.300 size=10 font="Calibri" weight=bold color=#000000 blur=0.4 text="What is the object in the top"
 text id=b1q2 x=381.000 y=83.100 size=10 font="Calibri" weight=bold color=#000000 blur=0.3 text="left part of the image?"
@@ -110,9 +110,9 @@ rect id=tp_orange_g1 x=322 y=306.5 w=298 h=6.5 rx=0 fill=#ffffff stroke=none blu
 rect id=tp_orange_g2 x=322 y=369.5 w=298 h=7 rx=0 fill=#ffffff stroke=none blur=0.5
 
 # thumbnails (orange rows)
-asset id=th4 x=326 y=256 w=62 h=48 src="./assets/S02_th4.png"
-asset id=th5 x=326 y=318 w=62 h=48 src="./assets/S02_th5.png"
-asset id=th6 x=326 y=380 w=62 h=48 src="./assets/S02_th6.png"
+asset id=th4 x=326 y=256 w=62 h=48 src="./assets/th4.png"
+asset id=th5 x=326 y=318 w=62 h=48 src="./assets/th5.png"
+asset id=th6 x=326 y=380 w=62 h=48 src="./assets/th6.png"
 # orange row 4
 text id=o4q1 x=394.350 y=272.300 size=10 font="Calibri" weight=bold color=#000000 blur=0.4 text="What is the color of the hanging"
 text id=o4q2 x=395.750 y=282.800 size=10 font="Calibri" weight=bold color=#000000 blur=0.3 text="and plastic object that the wood"

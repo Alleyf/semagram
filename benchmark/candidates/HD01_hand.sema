@@ -194,17 +194,17 @@ use gray3 x=877.5 y=1014.5
 use gray3 x=1405.5 y=1014.5
 
 # --- embedded image assets (cropped from reference via crop_asset.mjs) -----
-asset id=glimpse1 x=65 y=126 w=132 h=132 src="./assets/HD01_glimpse1.png"
-asset id=glimpse2 x=662 y=126 w=132 h=132 src="./assets/HD01_glimpse2.png"
-asset id=glimpse3 x=1193 y=126 w=132 h=132 src="./assets/HD01_glimpse3.png"
-asset id=canvas1 x=303 y=126 w=132 h=132 src="./assets/HD01_canvas1.png"
-asset id=canvas2 x=865 y=126 w=132 h=132 src="./assets/HD01_canvas2.png"
-asset id=canvas3 x=1393 y=126 w=132 h=132 src="./assets/HD01_canvas3.png"
-asset id=canvas2b x=865 y=1054 w=132 h=132 src="./assets/HD01_canvas2b.png"
-asset id=canvas3b x=1393 y=1054 w=132 h=132 src="./assets/HD01_canvas3b.png"
-asset id=photo1 x=65 y=1054 w=132 h=132 src="./assets/HD01_photo1.png"
-asset id=photo2 x=662 y=1054 w=132 h=132 src="./assets/HD01_photo2.png"
-asset id=photo3 x=1193 y=1054 w=132 h=132 src="./assets/HD01_photo3.png"
+asset id=glimpse1 x=65 y=126 w=132 h=132 src="./assets/glimpse1.png"
+asset id=glimpse2 x=662 y=126 w=132 h=132 src="./assets/glimpse2.png"
+asset id=glimpse3 x=1193 y=126 w=132 h=132 src="./assets/glimpse3.png"
+asset id=canvas1 x=303 y=126 w=132 h=132 src="./assets/canvas1.png"
+asset id=canvas2 x=865 y=126 w=132 h=132 src="./assets/canvas2.png"
+asset id=canvas3 x=1393 y=126 w=132 h=132 src="./assets/canvas3.png"
+asset id=canvas2b x=865 y=1054 w=132 h=132 src="./assets/canvas2b.png"
+asset id=canvas3b x=1393 y=1054 w=132 h=132 src="./assets/canvas3b.png"
+asset id=photo1 x=65 y=1054 w=132 h=132 src="./assets/photo1.png"
+asset id=photo2 x=662 y=1054 w=132 h=132 src="./assets/photo2.png"
+asset id=photo3 x=1193 y=1054 w=132 h=132 src="./assets/photo3.png"
 use red_grid x=303 y=1055
 
 # --- glimpse / canvas vertical arrows ---------------------------------------
