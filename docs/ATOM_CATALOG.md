@@ -121,6 +121,11 @@ clock` 走专用分支）。
 | 径向渐变 `fill=radial:c0->c1`（`circle`/`ellipse`）；SVG `<radialGradient>`，PPTX `<a:gradFill><a:path path="circle">` | 渐变属性 | 第七轮复刻报告 | §36 |
 | 文字光晕 `halo=<color>`/`halo_width=`（`text`/`math`）；SVG 双层文本（同色描边垫底，Inkscape 兼容），PPTX `text` 用原生 `<a:ln>` 文字描边、`math` 标 `halo` approximation | 文本/公式属性 | 第七轮复刻报告（小字在彩色底上的可读性） | §36 |
 | 通用 `badge` 原子（圆角标签 + 文本 + 可选 `icon=`，`x y w h text fill color size rx icon stroke sw pad icon_size icon_color`），加入 PPTX `shared` 集合 | 基础图元补缺 | 第七轮 T02（OSS badge 原子） | §36 |
+| `grouped_bars` 分组柱状图原子（`series="D1:78.4,75.2;D2:..."`、`groups=`、`err=` 误差棒、`colors=`、`value_labels=1`、`ylabel=`、`ymax=`、`grid=1`、`legend=1`；共享坐标轴，每根柱 `<rect data-prim="bars">`，SVG + PPTX 共用） | 基础图元补缺 | 第八轮「按描述生成」报告（多序列柱状图缺失） | §39 |
+| `curve` 多序列 + 可配样式（`series="Ours:1.0,0.7,0.5:#0f766e;Baseline A:..."`、`ymin=`/`ymax=`、`marker_r=`、`line_sw=`、`marker_stroke=`、`axes=0|1`、`legend=1`；单序列 `values=` 行为不变） | 图表原子扩展 | 第八轮「按描述生成」报告（多曲线对比/纵轴不从 0 起） | §39 |
+| `heatmap` 格内数值与色条选项（`cell_labels=1`、`cell_label_size=`、`cell_label_color=auto|#hex`、`colorbar_title=`、`colorbar_ticks=`、`colorbar_w=`；密集栅格化模式仍逐格输出 `<text>`） | 图表原子扩展 | 第八轮「按描述生成」报告（热图缺格内数值/色条标题） | §39 |
+| canvas `snap=<n>` 豁免数据原子（`bars`/`grouped_bars`/`curve`/`heatmap`/`scatter`/`boxplot`/`radar`/`donut`/`pie`/`bubble`/`hop_graph`），任意元素可用 `snap=0` 退出或 `snap=1` 强制吸附；容器/文字仍吸附 | 解析器修复 | 第八轮「按描述生成」报告（snap 破坏图表绘图区） | §39 |
+| `blur=0` 不再输出 0.1px 高斯滤镜；`blurFilter`/`blurFilterBox` 的 `stdDeviation` 保留两位小数（`blur=0.1` 与 `0.2` 在 SVG 中可区分） | 渲染修复 | 第八轮「按描述生成」报告（blur 下限与小 σ 量化） | §39 |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 

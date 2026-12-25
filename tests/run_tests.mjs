@@ -613,4 +613,90 @@ const noMarker = Semagram.compile(`canvas w=200 h=100 bg=#ffffff\ncurve x=10 y=1
 assert.equal(noMarker.errors.length, 0, `curve marker=0 compile errors: ${noMarker.errors.join("; ")}`);
 assert.equal((noMarker.svg.match(/<circle /g) || []).length, 0, "curve marker=0 must suppress data-point dots");
 
+// 39. round 9 drawing gaps: grouped_bars, multi-series curve, heatmap cell labels/colorbar,
+// snap exemption for data atoms, and blur floor / two-decimal sigma
+const r9Dsl = `canvas w=760 h=420 bg=#ffffff
+grouped_bars id=gb x=20 y=20 w=300 h=180 series="D1:78.4,75.2,76.8;D2:70.1,72.3,74.5;D3:65.0,68.2,71.4" groups="Ours,Baseline A,Baseline B" err="D1:1.2,0.8,0.9;D2:1.0,0.7,0.8;D3:1.5,1.1,1.0" colors="#0f766e,#1d4ed8,#b45309" value_labels=1 ylabel="Accuracy (%)" ymax=90 grid=1 legend=1
+curve id=cv x=360 y=20 w=260 h=180 series="Ours:1.0,0.7,0.5:#0f766e;Baseline A:0.9,0.6,0.4:#1d4ed8" ymin=0.3 ymax=1.05 yticks="0.3,0.65,1.05" marker_r=4 line_sw=2.5 marker_stroke=#111827 axes=1 legend=1 labels="1,2,3" xlabel="Step"
+heatmap id=hm x=20 y=240 w=120 h=90 cols=3 rows=2 values="0,1,2,3,4,5" cell_labels=1 cell_label_size=9 cell_label_color=auto colorbar=1 colorbar_title="Score" colorbar_ticks=3 colorbar_w=10
+heatmap id=hmd x=200 y=240 w=120 h=90 cols=20 rows=20 gap=0 rx=0 pad=0 values="0,1,2,3,4,5" cell_labels=1 cell_label_size=4 cell_label_color=#ff0000
+curve id=cv2 x=360 y=240 w=200 h=100 values="0.9,0.6,0.3" marker=0`;
+const r9Res = Semagram.compile(r9Dsl, Semagram.themes.original);
+assert.equal(r9Res.errors.length, 0, `round 9 compile errors: ${r9Res.errors.join("; ")}`);
+const r9Svg = r9Res.svg;
+// grouped_bars: 3 series x 3 groups = 9 editable bars, shared axes, error bars, labels, legend
+assert.equal((r9Svg.match(/<rect data-prim="bars"/g) || []).length, 9, "grouped_bars must emit one editable rect per bar");
+assert.ok(r9Svg.includes('fill="#0f766e"') && r9Svg.includes('fill="#1d4ed8"') && r9Svg.includes('fill="#b45309"'), "grouped_bars colors= must colour each series");
+assert.ok(r9Svg.includes(">78.4<") && r9Svg.includes(">65<"), "grouped_bars value_labels=1 must print each bar value");
+assert.ok(r9Svg.includes(">Ours<") && r9Svg.includes(">Baseline A<"), "grouped_bars groups= must label the x axis");
+assert.ok(r9Svg.includes(">Accuracy (%)<"), "grouped_bars ylabel= must render a rotated y-axis label");
+assert.ok(r9Svg.includes(">D1<") && r9Svg.includes(">D2<") && r9Svg.includes(">D3<"), "grouped_bars legend=1 must name every series");
+assert.ok(r9Svg.includes('stroke="#e2e8f0"'), "grouped_bars grid=1 must draw horizontal grid lines");
+assert.ok(r9Svg.includes(">90<"), "grouped_bars ymax= must set the top of the y axis");
+assert.equal((r9Svg.match(/stroke-width="1\.1"/g) || []).length, 27, "grouped_bars err= must draw stem + two caps per bar");
+// multi-series curve: two polylines, custom style, explicit y range, legend, axes=0
+assert.ok(r9Svg.includes('stroke="#0f766e" stroke-width="2.5"') && r9Svg.includes('stroke="#1d4ed8" stroke-width="2.5"'), "curve series= must draw one styled polyline per series");
+assert.equal((r9Svg.match(/r="4" fill="#0f766e" stroke="#111827"/g) || []).length, 3, "curve marker_r=/marker_stroke= must style every data marker");
+assert.ok(r9Svg.includes(">0.3<") && r9Svg.includes(">0.65<") && r9Svg.includes(">1.05<"), "curve ymin=/ymax= must map explicit y ticks");
+assert.ok(r9Svg.includes(">Ours<") && r9Svg.includes(">Baseline A<"), "curve legend=1 must name every series");
+const noAxes = Semagram.compile(`canvas w=200 h=100 bg=#ffffff\ncurve x=10 y=10 w=140 h=70 series="A:0.8,0.9,0.7" axes=0 marker=0`, Semagram.themes.original);
+assert.equal(noAxes.errors.length, 0, `curve axes=0 compile errors: ${noAxes.errors.join("; ")}`);
+assert.equal((noAxes.svg.match(/<line /g) || []).length, 0, "curve axes=0 must omit the axis lines");
+const fitRange = Semagram.compile(`canvas w=200 h=100 bg=#ffffff\ncurve x=10 y=10 w=140 h=70 series="A:0.8,0.9,0.7" yticks=3`, Semagram.themes.original);
+assert.ok(!fitRange.svg.includes(">0<"), "multi-series curve must fit the data range instead of forcing a zero baseline");
+// heatmap cell labels + colorbar options (sparse and dense raster mode)
+assert.ok(r9Svg.includes(">Score<"), "heatmap colorbar_title= must label the colorbar");
+assert.ok(r9Svg.includes(">2.5<") && r9Svg.includes(">5<") && r9Svg.includes(">0<"), "heatmap colorbar_ticks=3 must print three tick values");
+assert.ok(/<rect x="148" y="[^"]+" width="10"/.test(r9Svg), "heatmap colorbar_w= must size the colorbar");
+assert.ok(r9Svg.includes('fill="#ffffff"') && r9Svg.includes('fill="#111827"'), "heatmap cell_label_color=auto must pick dark/light ink per cell");
+assert.equal((r9Svg.match(/<image data-prim="heatmap"/g) || []).length, 1, "dense heatmap must still rasterise its cells");
+assert.equal((r9Svg.match(/fill="#ff0000"/g) || []).length, 400, "dense heatmap cell_labels=1 must still emit one <text> per cell");
+// snap exemption: data atoms keep exact plot boxes; containers/text still snap; snap=0 opts out
+const snapExemptDsl = `canvas w=400 h=240 bg=#ffffff snap=4
+bars id=b x=13 y=11 w=121 h=83 values="0.9,0.6,0.3"
+grouped_bars id=gb x=13 y=11 w=121 h=83 series="A:1,2;B:2,3" groups="g1,g2"
+curve id=c x=13 y=11 w=121 h=83 values="0.9,0.6,0.3"
+heatmap id=h x=13 y=11 w=121 h=83 cols=3 rows=2 values="0,1,2,3,4,5"
+scatter id=s x=13 y=11 w=121 h=83
+boxplot id=bp x=13 y=11 w=121 h=83 data="0.6,0.7,0.8,0.9;0.5,0.6,0.7,0.8"
+radar id=r cx=201 cy=121 r=50 values="0.8,0.6,0.9,0.7"
+rect id=rc x=13 y=11 w=41 h=21 fill=#eee
+rect id=rc2 x=13 y=11 w=41 h=21 fill=#eee snap=0
+text id=t x=13 y=11 size=12 text="Hi"`;
+const snapExemptRes = Semagram.compile(snapExemptDsl, Semagram.themes.original);
+assert.equal(snapExemptRes.errors.length, 0, `snap exemption compile errors: ${snapExemptRes.errors.join("; ")}`);
+const snapAttrs = (id) => snapExemptRes.doc.items.find(it => it.id === id).attrs;
+for (const id of ["b", "gb", "c", "h", "s", "bp"]) {
+  const at = snapAttrs(id);
+  assert.equal(at.x, "13", `${id} data atom x must not be snapped`);
+  assert.equal(at.y, "11", `${id} data atom y must not be snapped`);
+  assert.equal(at.w, "121", `${id} data atom w must not be snapped`);
+  assert.equal(at.h, "83", `${id} data atom h must not be snapped`);
+}
+assert.equal(snapAttrs("r").cx, "201", "radar cx must not be snapped");
+assert.equal(snapAttrs("r").cy, "121", "radar cy must not be snapped");
+assert.equal(snapAttrs("rc").x, "12", "rect must still snap to the canvas grid");
+assert.equal(snapAttrs("rc").w, "40", "rect width must still snap to the canvas grid");
+assert.equal(snapAttrs("rc2").x, "13", "element-level snap=0 must opt out of canvas snap");
+assert.equal(snapAttrs("t").x, "12", "text anchors must still snap to the canvas grid");
+// blur=0 emits no filter; small sigmas keep two decimals and stay distinguishable
+const blurZero = Semagram.compile(`canvas w=100 h=60 bg=#ffffff\nrect x=10 y=10 w=40 h=20 fill=#eee blur=0\nellipse cx=60 cy=30 rx=10 ry=8 fill=#fde68a solid=1 blur=0\ntext x=10 y=50 size=12 text="x" blur=0`, Semagram.themes.original);
+assert.equal(blurZero.errors.length, 0, `blur=0 compile errors: ${blurZero.errors.join("; ")}`);
+assert.ok(!/filter="url\(#(?:fb|fbb)_/.test(blurZero.svg) && !/<filter id="(?:fb|fbb)_/.test(blurZero.svg), "blur=0 must not emit any Gaussian filter");
+const blurSmall = (b) => Semagram.compile(`canvas w=100 h=60 bg=#ffffff\nrect x=10 y=10 w=40 h=20 fill=#eee blur=${b}\nellipse cx=60 cy=30 rx=10 ry=8 fill=#fde68a solid=1 blur=${b}`, Semagram.themes.original).svg;
+const blur01 = blurSmall("0.1"), blur02 = blurSmall("0.2"), blur015 = blurSmall("0.15");
+assert.ok(/<feGaussianBlur stdDeviation="0\.1"\/>/.test(blur01) && /<feGaussianBlur stdDeviation="0\.2"\/>/.test(blur02), "blur=0.1 and blur=0.2 must emit distinct stdDeviation values");
+assert.ok(/<feGaussianBlur stdDeviation="0\.15"\/>/.test(blur015), "blur=0.15 must keep two decimals");
+assert.ok(/<filter id="fb_0_1"/.test(blur01) && /<filter id="fb_0_2"/.test(blur02), "small blur sigmas must get distinct filter ids");
+const canvasBlurZero = Semagram.compile(`canvas w=100 h=60 bg=#ffffff blur=0\nrect x=10 y=10 w=40 h=20 fill=#eee`, Semagram.themes.original);
+assert.ok(!canvasBlurZero.svg.includes("fb_canvas"), "canvas blur=0 must not emit a canvas filter");
+// PPTX export: grouped_bars/curve/heatmap share the native fragment path with no issues
+const r9Pptx = Semagram.exportNativePptx(r9Dsl, Semagram.themes.original);
+assert.ok(r9Pptx && r9Pptx.shapeCount > 0, "round 9 atoms must export to native PPTX shapes");
+assert.equal((r9Pptx.issues || []).length, 0, `round 9 PPTX export must have no issues: ${JSON.stringify((r9Pptx.issues || []).slice(0, 2))}`);
+const r9Trace = new Map(r9Pptx.trace.map(r => [r.id, r]));
+assert.ok(r9Trace.get("gb").shapeIds.length >= 9, "grouped_bars must export every bar as a native PPTX shape");
+assert.ok(r9Trace.get("cv").shapeIds.length >= 2, "multi-series curve must export its polylines and markers to PPTX");
+assert.ok(r9Trace.get("hm").shapeIds.length >= 6, "heatmap with cell labels must export its cells and labels to PPTX");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
