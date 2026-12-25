@@ -19,19 +19,19 @@ rect x=352 y=347 w=456 h=125 rx=4 fill=#fefef6 stroke=#f4918b sw=2.5 dash="6,6" 
 
 # --- panel 1: domain-aware retrieval ----------------------------------------
 circle cx=27 cy=23 r=10 fill=#2f8fe8 stroke=none blur=0.8
-text blur=0.6 x=28 y=27.5 size=13 weight=bold color=#ffffff align=middle text="1"
-text blur=0.70 x=48.00 y=27.50 size=12.50 scale_x=1.000 letter_spacing=1.41 font="Ink Free" color=#111111 text="Domain-Aware Retrieval Mechanism"
+text blur=0.50 x=28 y=27.5 size=13 weight=bold color=#ffffff align=middle text="1"
+text blur=0.50 x=48.00 y=27.50 size=12.50 scale_x=1.00 letter_spacing=0.00 font="Comic Sans MS" color=#111111 text="Domain-Aware Retrieval Mechanism"
 
-text blur=0.60 x=29.00 y=68.00 size=10.50 scale_x=1.000 letter_spacing=0.91 font="Ink Free" color=#111111 align=middle rot=-90 text="IU-Xray"
-text blur=0.60 x=28.50 y=118.00 size=10.40 scale_x=1.000 letter_spacing=0.40 font="Ink Free" color=#111111 align=middle rot=-90 text="MIMIC"
-text blur=0.60 x=29.50 y=166.50 size=10.30 scale_x=1.000 letter_spacing=0.31 font="Ink Free" color=#111111 align=middle rot=-90 text="Quilt"
+text blur=0.50 x=29.00 y=68.00 size=9.45 scale_x=1.000 letter_spacing=0.5 font="Comic Sans MS" color=#111111 align=middle rot=-90 text="IU-Xray"
+text blur=0.50 x=28.50 y=118.00 size=9.36 scale_x=1.000 letter_spacing=0.5 font="Comic Sans MS" color=#111111 align=middle rot=-90 text="MIMIC"
+text blur=0.50 x=29.50 y=166.50 size=9.27 scale_x=1.000 letter_spacing=0.5 font="Comic Sans MS" color=#111111 align=middle rot=-90 text="Quilt"
 asset id=xr_iu x=37 y=47 w=35 h=42 src="./assets/F03_xray_iu.png"
 asset id=xr_mimic x=37 y=104 w=35 h=28 src="./assets/F03_xray_mimic.png"
 asset id=xr_quilt x=39 y=148 w=35 h=34 src="./assets/F03_quilt.png"
 
 rect x=100 y=100 w=86 h=40 rx=0 fill=#9cdbfb stroke=#4b9fce sw=1.5 blur=0.8
-text blur=0.6 x=145.5 y=116.5 size=13.5 scale_x=0.9 font="Comic Sans MS" color=#111111 align=middle text="Domain"
-text blur=0.60 x=145.50 y=131.50 size=13.50 scale_x=1.000 letter_spacing=-0.83 font="Ink Free" color=#111111 align=middle text="Identification"
+text letter_spacing=0.00 blur=0.45 x=145.5 y=116.5 size=13.50 scale_x=0.96 font="Comic Sans MS" color=#111111 align=middle text="Domain"
+text blur=0.50 x=145.50 y=131.50 size=11.47 scale_x=0.90 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Identification"
 
 line x1=70 y1=74 x2=98 y2=100 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 line x1=74 y1=119.5 x2=102 y2=119.5 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
@@ -41,64 +41,64 @@ line x1=187 y1=121 x2=214 y2=121 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 
 line x1=187 y1=141 x2=205 y2=160 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 
 asset id=sp_top x=216 y=58 w=26 h=26 src="./assets/F03_ic_sp_top.png"
-text blur=0.60 x=243.00 y=75.00 size=13.00 letter_spacing=0.10 scale_x=1.000 font="Ink Free" color=#111111 text="Radiology"
+text blur=0.50 x=243.00 y=75.00 size=13.00 letter_spacing=0.50 scale_x=0.90 font="Comic Sans MS" color=#111111 text="Radiology"
 asset id=sp_mid x=214 y=109 w=26 h=26 src="./assets/F03_ic_sp_mid.png"
-text blur=0.60 x=242.00 y=126.20 size=14.04 letter_spacing=-0.18 scale_x=1.000 font="Ink Free" color=#111111 text="Radiology"
+text blur=0.50 x=242.00 y=126.20 size=12.92 letter_spacing=0.00 scale_x=1.00 font="Comic Sans MS" color=#111111 text="Radiology"
 asset id=mi_bot x=218 y=152 w=24 h=26 src="./assets/F03_ic_mi_bot.png"
-text blur=0.60 x=242.00 y=171.00 size=13.00 letter_spacing=0.69 scale_x=1.000 font="Ink Free" color=#111111 text="Pathology"
+text blur=0.50 x=242.00 y=171.00 size=11.96 letter_spacing=1.00 scale_x=0.90 font="Comic Sans MS" color=#111111 text="Pathology"
 
 line x1=304 y1=76 x2=330 y2=89 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 line x1=306 y1=121 x2=326 y2=106 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 line x1=299 y1=168 x2=330 y2=168 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 
 asset id=ret_top x=334 y=77 w=27 h=36 src="./assets/F03_ic_ret_top.png"
-text blur=0.60 x=365.0 y=95.5 size=15.40 letter_spacing=0.13 scale_x=1.000 font="Ink Free" color=#111111 text=Retriever
-text blur=0.60 x=353.00 y=109.00 size=9.39 letter_spacing=2.63 scale_x=1.250 font="Ink Free" color=#111111 text="(Radiology)"
+text blur=0.50 x=365.0 y=95.5 size=14.17 letter_spacing=1.00 scale_x=0.90 font="Comic Sans MS" color=#111111 text=Retriever
+text blur=0.50 x=353.00 y=109.00 size=8.64 letter_spacing=0.50 scale_x=0.90 font="Comic Sans MS" color=#111111 text="(Radiology)"
 asset id=ret_bot x=328 y=147 w=31 h=34 src="./assets/F03_ic_ret_bot.png"
-text blur=0.60 x=371.00 y=161.00 size=11.50 letter_spacing=0.65 scale_x=1.000 font="Ink Free" color=#111111 text="Retriever"
-text blur=0.60 x=358.50 y=176.0 size=15.00 scale_x=1.000 letter_spacing=0.08 font="Ink Free" color=#111111 text=(Pathology)
+text blur=0.50 x=371.00 y=161.00 size=11.50 letter_spacing=0.50 scale_x=1.00 font="Comic Sans MS" color=#111111 text="Retriever"
+text blur=0.50 x=358.50 y=176.0 size=12.75 scale_x=1.00 letter_spacing=1.00 font="Comic Sans MS" color=#111111 text=(Pathology)
 
 # --- panel 2: adaptive retrieved context selection --------------------------
 circle cx=463 cy=23 r=10 fill=#2f8fe8 stroke=none blur=0.8
-text blur=0.6 x=464 y=27.5 size=13 weight=bold color=#ffffff align=middle text="2"
-text blur=0.60 x=483.00 y=28.50 size=15.12 scale_x=0.850 letter_spacing=1.13 font="Comic Sans MS" color=#111111 text="Adaptive Retrieved Context Selection"
+text blur=0.50 x=464 y=27.5 size=13 weight=bold color=#ffffff align=middle text="2"
+text blur=0.50 x=482.00 y=28.50 size=14.00 scale_x=0.900 letter_spacing=1.30 font="Comic Sans MS" color=#111111 text="Adaptive Retrieved Context Selection"
 
-text blur=0.6 x=486 y=59 size=11 scale_x=1.1 font="Comic Sans MS" color=#111111 align=middle text="Medical"
-text blur=0.60 x=484.00 y=73.00 size=11.00 scale_x=1.000 letter_spacing=0.37 font="Ink Free" color=#111111 align=middle text="Image"
+text letter_spacing=0.00 blur=0.45 x=486 y=59 size=11.88 scale_x=1.04 font="Comic Sans MS" color=#111111 align=middle text="Medical"
+text blur=0.50 x=484.00 y=73.00 size=11.00 scale_x=1.00 letter_spacing=1.00 font="Comic Sans MS" color=#111111 align=middle text="Image"
 asset id=xr_p2 x=512 y=49 w=34 h=27 src="./assets/F03_xray_p2.png"
-text blur=0.60 x=490.00 y=114.00 size=14.30 scale_x=1.000 letter_spacing=-0.61 font="Ink Free" color=#111111 align=middle text="Domain"
-text blur=0.60 x=490.00 y=127.00 size=11.00 scale_x=1.000 letter_spacing=1.17 font="Ink Free" color=#111111 align=middle text="Label"
+text blur=0.50 x=490.00 y=114.00 size=13.16 scale_x=0.90 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Domain"
+text blur=0.50 x=490.00 y=127.00 size=10.12 scale_x=1.00 letter_spacing=1.00 font="Comic Sans MS" color=#111111 align=middle text="Label"
 asset id=sp_p2 x=512 y=102 w=26 h=26 src="./assets/F03_ic_sp_p2.png"
-text blur=0.60 x=490.00 y=180.00 size=13.80 scale_x=1.000 letter_spacing=-1.20 font="Ink Free" color=#111111 align=middle text="Retriever"
+text blur=0.50 x=490.00 y=180.00 size=12.70 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="Retriever"
 asset id=ret_p2 x=517 y=156 w=30 h=33 src="./assets/F03_ic_ret_p2.png"
 
-text blur=0.60 x=614.00 y=45.00 size=10.50 scale_x=1.000 letter_spacing=1.31 font="Ink Free" color=#111111 align=middle text=Med-LVLM
+text blur=0.50 x=614.00 y=45.00 size=10.50 scale_x=1.00 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text=Med-LVLM
 asset id=rob_p2 x=596 y=42 w=46 h=42 src="./assets/F03_robot_p2.png"
 asset id=q_p2 x=672 y=44 w=28 h=28 src="./assets/F03_ic_q_p2.png"
-text blur=0.60 x=684.00 y=81.00 size=11.00 letter_spacing=0.82 font="Ink Free" color=#111111 align=middle text="Question"
+text scale_x=0.90 blur=0.50 x=684.00 y=81.00 size=9.35 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Question"
 
 rect x=713 y=41 w=100 h=48 rx=2 fill=#f4fbf4 stroke=#7fd4b8 sw=2.5 dash="3,2" blur=0.8
-text blur=0.60 x=762.00 y=54.00 size=14.00 scale_x=1.000 letter_spacing=-1.10 font="Ink Free" color=#111111 align=middle text="Is there any"
-text blur=0.60 x=761.00 y=68.00 size=15.40 scale_x=1.000 letter_spacing=-0.93 font="Ink Free" color=#111111 align=middle text="focal airspace"
-text blur=0.60 x=761.50 y=83.00 size=12.60 scale_x=0.977 letter_spacing=-0.21 font="Comic Sans MS" color=#111111 align=middle text="opacity present?"
+text blur=0.50 x=762.00 y=54.00 size=11.90 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="Is there any"
+text blur=0.50 x=761.00 y=68.00 size=13.09 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="focal airspace"
+text blur=0.45 x=761.50 y=83.00 size=12.60 scale_x=0.92 letter_spacing=0.09 font="Comic Sans MS" color=#111111 align=middle text="opacity present?"
 
 use doc id=doc_a1 x=584 y=94
 use doc id=doc_a2 x=620 y=94
-text blur=0.6 x=608 y=114 size=11 font="Comic Sans MS" weight=bold color=#111111 align=middle text="..."
-text blur=0.60 x=612.00 y=132.00 size=11.47 letter_spacing=0.41 scale_x=1.050 font="Comic Sans MS" weight=bold color=#111111 align=middle text="Adaptive-k Reports"
+text blur=0.50 x=608 y=114 size=11 font="Comic Sans MS" weight=bold color=#111111 align=middle text="..."
+text blur=0.45 x=612.00 y=132.00 size=12.39 letter_spacing=0.41 scale_x=0.99 font="Comic Sans MS" weight=bold color=#111111 align=middle text="Adaptive-k Reports"
 asset id=th_p2 x=670 y=114 w=24 h=26 src="./assets/F03_ic_th_p2.png"
 
 use doc id=doc_t1 x=578 y=157
 asset id=doc_t2 x=599 y=157 w=22 h=27 src="./assets/F03_ic_doc_t2.png"
 asset id=doc_t3 x=639 y=157 w=22 h=27 src="./assets/F03_ic_doc_t3.png"
-text blur=0.6 x=629 y=180 size=11 font="Comic Sans MS" weight=bold color=#111111 align=middle text="..."
-text blur=0.60 x=622.50 y=196.50 size=12.50 scale_x=1.000 letter_spacing=0.53 font="Ink Free" color=#111111 align=middle text="Top-k Reports"
+text blur=0.50 x=629 y=180 size=11 font="Comic Sans MS" weight=bold color=#111111 align=middle text="..."
+text blur=0.50 x=622.50 y=196.50 size=11.50 scale_x=1.00 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="Top-k Reports"
 
 rect x=733 y=168 w=7 h=14 rx=0 fill=#555555 stroke=none blur=0.8
 rect x=740 y=154 w=7 h=28 rx=0 fill=#555555 stroke=none blur=0.8
 rect x=749 y=163 w=7 h=19 rx=0 fill=#555555 stroke=none blur=0.8
 rect x=757 y=172 w=7 h=10 rx=0 fill=#555555 stroke=none blur=0.8
-text blur=0.6 x=749.5 y=197 size=12 scale_x=0.94 font="Comic Sans MS" color=#111111 align=middle text="Similarity Scores"
+text letter_spacing=-0.30 blur=0.45 x=749.5 y=197 size=12.00 scale_x=1.00 font="Comic Sans MS" color=#111111 align=middle text="Similarity Scores"
 
 line x1=558 y1=61.5 x2=590 y2=61.5 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 line x1=672 y1=62.5 x2=640 y2=62.5 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
@@ -123,72 +123,72 @@ rect x=895 y=53 w=26 h=2.5 rx=0 fill=#000000 stroke=none blur=0.8
 rect x=895 y=63 w=26 h=2.5 rx=0 fill=#000000 stroke=none blur=0.8
 asset id=an_pair x=893 y=31 w=26 h=26 src="./assets/F03_ic_an_pair.png"
 
-text blur=0.6 x=882.5 y=88.5 size=12 scale_x=0.97 font="Comic Sans MS" color=#111111 align=middle text="Constructed"
-text blur=0.6 x=883 y=104 size=12 scale_x=0.97 font="Comic Sans MS" color=#111111 align=middle text="Preference Pairs"
+text letter_spacing=-0.30 blur=0.45 x=882.5 y=88.5 size=12.00 scale_x=1.03 font="Comic Sans MS" color=#111111 align=middle text="Constructed"
+text letter_spacing=0.00 blur=0.45 x=883 y=104 size=12.00 scale_x=0.97 font="Comic Sans MS" color=#111111 align=middle text="Preference Pairs"
 line x1=880 y1=112 x2=880 y2=170 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=db_pd x=860 y=180 w=40 h=40 src="./assets/F03_ic_db_pd.png"
-text blur=0.60 x=883.00 y=228.00 size=12.00 scale_x=1.000 letter_spacing=0.33 font="Ink Free" color=#111111 align=middle text="Preference Data"
+text blur=0.50 x=883.00 y=228.00 size=10.20 scale_x=1.00 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Preference Data"
 line x1=878.5 y1=242 x2=878.5 y2=298 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=cy_pft x=862 y=298 w=36 h=36 src="./assets/F03_ic_cy_pft.png"
-text blur=0.60 x=882.50 y=343.00 size=14.40 scale_x=1.000 letter_spacing=-0.64 font="Ink Free" color=#111111 align=middle text="Preference"
-text blur=0.6 x=882 y=357 size=12 font="Comic Sans MS" color=#111111 align=middle text="Fine-Tuning"
+text blur=0.50 x=882.50 y=343.00 size=14.40 scale_x=1.000 letter_spacing=-0.64 font="Ink Free" color=#111111 align=middle text="Preference"
+text scale_x=0.94 letter_spacing=0.30 blur=0.45 x=882 y=357 size=12.00 font="Comic Sans MS" color=#111111 align=middle text="Fine-Tuning"
 line x1=880 y1=364 x2=880 y2=412 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=rob_strong x=863 y=412 w=34 h=34 src="./assets/F03_robot_strong.png"
 asset id=mu_strong x=900 y=416 w=30 h=28 src="./assets/F03_ic_mu_strong.png"
-text blur=0.50 x=876.50 y=459.00 size=13.20 scale_x=1.000 letter_spacing=-0.16 font="Ink Free" color=#111111 align=middle text="Stronger Med-LVLM"
+text blur=0.50 x=876.50 y=459.00 size=12.14 scale_x=0.90 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Stronger Med-LVLM"
 
 # --- panel 3: RAG-based preference fine-tuning ------------------------------
 circle cx=27 cy=224 r=10 fill=#2f8fe8 stroke=none blur=0.80
-text blur=0.6 x=28 y=227.5 size=13 weight=bold color=#ffffff align=middle text="3"
-text blur=0.70 x=48.0 y=228.50 size=13.09 scale_x=1.000 letter_spacing=1.19 font="Ink Free" color=#111111 text="RAG-Based Preference Fine-Tuning"
+text blur=0.50 x=28 y=227.5 size=13 weight=bold color=#ffffff align=middle text="3"
+text blur=0.50 x=48.0 y=228.50 size=13.09 scale_x=1.00 letter_spacing=0.50 font="Comic Sans MS" color=#111111 text="RAG-Based Preference Fine-Tuning"
 
 rect x=22 y=292 w=18 h=20 rx=4 fill=#8ea8c3 stroke=none blur=0.5
 text blur=0.5 x=32 y=306.5 size=13 weight=bold color=#ffffff align=middle text="1"
 asset id=stu_p3 x=41 y=245 w=89 h=83 src="./assets/F03_students_p3.png"
 
 rect x=207 y=243 w=124 h=83 rx=2 fill=#fffdf5 stroke=#e8a33d sw=1.5 blur=0.8
-text blur=0.6 x=219 y=282 size=10.5 font="Comic Sans MS" weight=bold color=#e08a1e align=middle rot=-90 scale_x=0.88 text="Ground-Truth"
+text blur=0.50 x=219 y=282 size=10.5 font="Comic Sans MS" weight=bold color=#e08a1e align=middle rot=-90 scale_x=0.88 text="Ground-Truth"
 rect x=247 y=246 w=26 h=24 rx=0 fill=#575456 stroke=none blur=0.5
 asset id=cr_gt x=299 y=250 w=24 h=24 src="./assets/F03_ic_cr_gt.png"
-text blur=0.60 x=260.00 y=279.00 size=10.29 letter_spacing=-0.61 scale_x=1.250 font="Ink Free" color=#111111 align=middle text="Unrelated Image"
+text blur=0.50 x=260.00 y=279.00 size=9.47 letter_spacing=0.00 scale_x=1.00 font="Comic Sans MS" color=#111111 align=middle text="Unrelated Image"
 asset id=xr_gt x=242 y=285 w=35 h=28 src="./assets/F03_xray_gt.png"
 asset id=ck_gt x=298 y=290 w=24 h=24 src="./assets/F03_ic_ck_gt.png"
-text blur=0.60 x=260.00 y=320.00 size=10.2 letter_spacing=0.27 font="Ink Free" color=#111111 align=middle text="Original Image"
+text scale_x=1.00 blur=0.50 x=260.00 y=320.00 size=8.67 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Original Image"
 
-text blur=0.60 x=168.00 y=342.00 size=13.58 letter_spacing=0.77 font="Ink Free" color=#222222 align=middle text="Direct Copy Homework from Others"
-text blur=0.60 x=166.00 y=358.00 size=12.37 letter_spacing=0.39 font="Ink Free" color=#e8942a align=middle scale_x=1.250 text="Think it by Self"
+text scale_x=1.00 blur=0.50 x=168.00 y=342.00 size=13.58 letter_spacing=0.00 font="Comic Sans MS" color=#222222 align=middle text="Direct Copy Homework from Others"
+text blur=0.50 x=166.00 y=358.00 size=11.38 letter_spacing=0.50 font="Comic Sans MS" color=#e8942a align=middle scale_x=0.90 text="Think it by Self"
 asset id=pe_p3 x=223 y=341 w=23 h=24 src="./assets/F03_ic_pe_p3.png"
 
 # panel 3 left card
 rect x=19.5 y=364.5 w=158.5 h=96.5 rx=2 fill=#fffef8 stroke=#111111 sw=2 dash="2,2" blur=0.2
 asset id=xr_c1 x=25.00 y=368.00 w=35 h=28 src="./assets/F03_xray_p3c1.png"
-text blur=0.60 x=39.00 y=407.00 size=11.00 scale_x=1.000 letter_spacing=0.55 font="Ink Free" color=#111111 align=middle text="Original"
-text blur=0.60 x=39.00 y=417.00 size=11.00 scale_x=1.000 letter_spacing=1.50 font="Ink Free" color=#111111 align=middle text="Image"
+text blur=0.50 x=39.00 y=407.00 size=9.35 scale_x=0.90 letter_spacing=1.00 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=0.50 x=39.00 y=417.00 size=9.35 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="Image"
 line x1=62 y1=387 x2=84 y2=387 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=rob_c1 x=86 y=366 w=33 h=33 src="./assets/F03_robot_c1.png"
 line x1=122 y1=387 x2=148 y2=387 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=ck_c1 x=148 y=376 w=24 h=25 src="./assets/F03_ic_ck_c1.png"
-text blur=0.6 x=105.0 y=414 size=12 font="Comic Sans MS" color=#111111 align=middle text=Med-LVLM
+text scale_x=0.94 letter_spacing=-0.30 blur=0.45 x=105.0 y=414 size=12.96 font="Comic Sans MS" color=#111111 align=middle text=Med-LVLM
 asset id=ret_c1 x=63 y=424 w=26 h=27 src="./assets/F03_ic_ret_c1.png"
 path d="M 46 421 Q 46 438 62 439" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
 path d="M 86 433 Q 102 428 106 418" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
-text blur=0.6 x=110 y=447 size=11 scale_x=0.95 letter_spacing=1.0 font=Arial weight=bold color=#111111 align=middle text=RAG
+text blur=0.50 x=110 y=447 size=11 scale_x=0.95 letter_spacing=1.0 font=Arial weight=bold color=#111111 align=middle text=RAG
 asset id=tr_c1 x=142 y=426 w=28 h=28 src="./assets/F03_ic_tr_c1.png"
 
 # panel 3 right card
 rect x=177.5 y=365.5 w=158.5 h=96 rx=2 fill=#fffef8 stroke=#111111 sw=2 dash="2,2" blur=0.2
 rect x=189 y=373.00 w=25 h=22 rx=0 fill=#6b6b6b stroke=none blur=0.80
-text blur=0.60 x=204.50 y=402.00 size=11.00 scale_x=1.000 letter_spacing=1.67 font="Ink Free" color=#111111 align=middle text="Unrelated"
-text blur=0.60 x=206.00 y=414.0 size=11.3 scale_x=1.000 letter_spacing=-1.89 font="Ink Free" color=#111111 align=middle text=Image
+text blur=0.50 x=204.50 y=402.00 size=9.35 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="Unrelated"
+text blur=0.50 x=206.00 y=414.0 size=11.3 scale_x=1.000 letter_spacing=-1.89 font="Ink Free" color=#111111 align=middle text=Image
 line x1=216 y1=383 x2=242 y2=383 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=rob_c2 x=244 y=365 w=33 h=33 src="./assets/F03_robot_c2.png"
 line x1=282 y1=383 x2=308 y2=383 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=ck_c2 x=308 y=372 w=24 h=24 src="./assets/F03_ic_ck_c2.png"
-text blur=0.60 x=264.00 y=412.00 size=12.00 font="Comic Sans MS" color=#111111 align=middle scale_x=0.880 text=Med-LVLM letter_spacing=0.6
+text blur=0.55 x=264.00 y=412.00 size=12.96 font="Comic Sans MS" color=#111111 align=middle scale_x=0.88 text=Med-LVLM letter_spacing=0.30
 asset id=ret_c2 x=219 y=424 w=26 h=27 src="./assets/F03_ic_ret_c2.png"
 path d="M 200 420 Q 200 436 217 438" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
 path d="M 243 433 Q 258 428 262 418" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3.5 blur=0.8
-text blur=0.6 x=268.5 y=445 size=11 scale_x=0.95 font=Arial weight=bold color=#111111 align=middle text=RAG letter_spacing=1.0
+text blur=0.50 x=268.5 y=445 size=11 scale_x=0.95 font=Arial weight=bold color=#111111 align=middle text=RAG letter_spacing=1.0
 asset id=an_c2 x=300 y=426 w=33 h=36 src="./assets/F03_ic_an_c2.png"
 
 # --- green panel: cannot solve problems by self -----------------------------
@@ -198,32 +198,32 @@ asset id=stu_g x=380 y=224 w=88 h=84 src="./assets/F03_students_g.png"
 
 rect dashoffset=1 x=475.5 y=218.5 w=151 h=81.5 rx=2 fill=#fffef8 stroke=#111111 sw=2 dash="2,2" blur=0.2
 asset id=xr_g1 x=483 y=222 w=35 h=28 src="./assets/F03_xray_g1.png"
-text blur=0.60 x=502.00 y=256.00 size=10.50 scale_x=1.000 letter_spacing=0.19 font="Ink Free" color=#111111 align=middle text="Original"
-text blur=0.60 x=501.50 y=267.00 size=10.50 scale_x=1.000 letter_spacing=-0.79 font="Ink Free" color=#111111 align=middle text="Image"
+text blur=0.50 x=502.00 y=256.00 size=9.66 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=0.50 x=501.50 y=267.00 size=8.92 scale_x=0.90 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Image"
 line x1=520 y1=237 x2=542 y2=237 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=rob_g1 x=544 y=218 w=32 h=32 src="./assets/F03_robot_g1.png"
 line x1=577 y1=237 x2=604 y2=237 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=ck_g1 x=604 y=226 w=24 h=25 src="./assets/F03_ic_ck_g1.png"
-text blur=0.60 x=563.0 y=264.00 size=11.50 letter_spacing=0.77 font="Ink Free" color=#111111 align=middle scale_x=1.000 text=Med-LVLM
+text blur=0.50 x=563.0 y=264.00 size=9.78 letter_spacing=1.00 font="Comic Sans MS" color=#111111 align=middle scale_x=1.00 text=Med-LVLM
 asset id=ret_g1 x=519 y=266 w=26 h=27 src="./assets/F03_ic_ret_g1.png"
 path d="M 504 269 Q 504 282 519 283" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
 path d="M 539 273 Q 554 268 558 258" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
-text blur=0.6 x=562 y=296 size=11 scale_x=0.95 letter_spacing=1.0 font=Arial weight=bold color=#111111 align=middle text=RAG
+text blur=0.50 x=562 y=296 size=11 scale_x=0.95 letter_spacing=1.0 font=Arial weight=bold color=#111111 align=middle text=RAG
 asset id=tr_g1 x=597 y=267 w=28 h=28 src="./assets/F03_ic_tr_g1.png"
 
 rect dashoffset=2 x=646 y=218 w=155.5 h=80.5 rx=2 fill=#fffef8 stroke=#111111 sw=2 dash="2,2" blur=0.2
 asset id=xr_g2 x=652 y=221 w=34 h=29 src="./assets/F03_xray_g2.png"
-text blur=0.60 x=666.00 y=256.00 size=10.50 scale_x=1.000 letter_spacing=0.86 font="Ink Free" color=#111111 align=middle text="Original"
-text blur=0.60 x=665.0 y=269.0 size=10.50 scale_x=1.000 letter_spacing=2.19 font="Ink Free" color=#111111 align=middle text=Image
+text blur=0.50 x=666.00 y=256.00 size=10.50 scale_x=1.000 letter_spacing=0.86 font="Ink Free" color=#111111 align=middle text="Original"
+text blur=0.50 x=665.0 y=269.0 size=8.92 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text=Image
 line x1=688 y1=237 x2=712 y2=237 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=rob_g2 x=712 y=221 w=35 h=28 src="./assets/F03_robot_g2.png"
 line x1=749 y1=237 x2=777 y2=237 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=cr_g2 x=775 y=225 w=24 h=24 src="./assets/F03_ic_cr_g2.png"
-text blur=0.60 x=734.00 y=266.0 size=11.50 scale_x=1.000 font="Comic Sans MS" color=#111111 align=middle text=Med-LVLM
+text letter_spacing=-0.30 blur=0.45 x=734.00 y=266.0 size=12.42 scale_x=1.00 font="Comic Sans MS" color=#111111 align=middle text=Med-LVLM
 asset id=an_g2 x=766 y=262 w=32 h=36 src="./assets/F03_ic_an_g2.png"
 
-text blur=0.60 x=593.50 y=315.00 size=14.30 scale_x=1.000 letter_spacing=1.29 font="Ink Free" color=#111111 align=middle text="Cannot Solve Problems by Self"
-text blur=1.10 x=594.50 y=331.50 size=15.30 scale_x=1.000 letter_spacing=1.47 font="Ink Free" color=#3aa76d align=middle text="Learn How to Copy"
+text blur=0.50 x=593.50 y=315.00 size=14.30 scale_x=1.000 letter_spacing=1.29 font="Ink Free" color=#111111 align=middle text="Cannot Solve Problems by Self"
+text blur=0.50 x=594.50 y=331.50 size=13.01 scale_x=0.90 letter_spacing=0.00 font="Comic Sans MS" color=#3aa76d align=middle text="Learn How to Copy"
 asset id=pe_g x=655 y=317 w=20 h=21 src="./assets/F03_ic_pe_g.png"
 
 # --- red panel: avoid interference from incorrect homework ------------------
@@ -233,30 +233,30 @@ asset id=stu_r x=384 y=360 w=86 h=84 src="./assets/F03_students_r.png"
 
 rect dashoffset=3 x=476 y=355 w=150.5 h=82.5 rx=2 fill=#fffef8 stroke=#111111 sw=2 dash="2,2" blur=0.2
 asset id=xr_r1 x=483 y=359 w=35 h=28 src="./assets/F03_xray_r1.png"
-text blur=0.60 x=502.00 y=394.00 size=10.50 letter_spacing=0.52 font="Ink Free" color=#111111 align=middle text="Original"
-text blur=0.60 x=502.00 y=405.00 size=10.50 letter_spacing=-0.10 font="Ink Free" color=#111111 align=middle text="Image"
+text scale_x=1.00 blur=0.50 x=502.00 y=394.00 size=9.66 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text scale_x=0.90 blur=0.50 x=502.00 y=405.00 size=9.66 letter_spacing=1.00 font="Comic Sans MS" color=#111111 align=middle text="Image"
 line x1=520 y1=377.5 x2=542 y2=377.5 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=rob_r1 x=544 y=360 w=32 h=31 src="./assets/F03_robot_r1.png"
 line x1=578 y1=377.5 x2=604 y2=377.5 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=ck_r1 x=604 y=366 w=23 h=24 src="./assets/F03_ic_ck_r1.png"
-text blur=0.60 x=565.00 y=393.50 size=9.9 letter_spacing=0.77 font="Ink Free" color=#111111 align=middle scale_x=1.000 text=Med-LVLM
+text blur=0.50 x=565.00 y=393.50 size=8.42 letter_spacing=0.00 font="Comic Sans MS" color=#111111 align=middle scale_x=0.90 text=Med-LVLM
 asset id=tr_r1 x=596 y=405 w=28 h=28 src="./assets/F03_ic_tr_r1.png"
 
 rect dashoffset=3 x=646 y=355 w=150.5 h=84.5 rx=2 fill=#fffef8 stroke=#111111 sw=2 dash="2,2" blur=0.2
 asset id=xr_r2 x=650 y=359 w=35 h=28 src="./assets/F03_xray_r2.png"
-text blur=0.60 x=666.00 y=394.00 size=10.50 scale_x=1.000 letter_spacing=0.75 font="Ink Free" color=#111111 align=middle text="Original"
-text blur=0.60 x=666.00 y=409.5 size=10.50 letter_spacing=1.81 font="Ink Free" color=#111111 align=middle scale_x=1.000 text=Image
+text blur=0.50 x=666.00 y=394.00 size=8.92 scale_x=1.00 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle text="Original"
+text blur=0.50 x=666.00 y=409.5 size=9.66 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle scale_x=1.00 text=Image
 line x1=687 y1=375.5 x2=711 y2=375.5 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=rob_r2 x=712 y=357 w=33 h=32 src="./assets/F03_robot_r2.png"
 line x1=746 y1=375 x2=773 y2=375 stroke=#111111 sw=1.5 arrow=end arrow_size=6.5 blur=0.5
 asset id=cr_r2 x=772 y=363 w=24 h=24 src="./assets/F03_ic_cr_r2.png"
-text blur=0.60 x=732.50 y=397.5 size=11.50 letter_spacing=0.77 font="Ink Free" color=#111111 align=middle scale_x=1.000 text=Med-LVLM
+text blur=0.50 x=732.50 y=397.5 size=9.78 letter_spacing=0.50 font="Comic Sans MS" color=#111111 align=middle scale_x=0.90 text=Med-LVLM
 asset id=ret_r2 x=693 y=404 w=26 h=27 src="./assets/F03_ic_ret_r2.png"
 path d="M 671 412 Q 671 425 688 426" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
 path d="M 713 411 Q 724 406 728 396" stroke=#111111 sw=1 fill=none arrow=end arrow_size=3 blur=0.8
-text blur=0.6 x=730 y=434 size=11 scale_x=0.95 letter_spacing=1.0 font=Arial weight=bold color=#111111 align=middle text=RAG
+text blur=0.50 x=730 y=434 size=11 scale_x=0.95 letter_spacing=1.0 font=Arial weight=bold color=#111111 align=middle text=RAG
 asset id=an_r2 x=763 y=401 w=32 h=36 src="./assets/F03_ic_an_r2.png"
 
-text blur=0.60 x=594.00 y=450.50 size=13.09 scale_x=1.000 letter_spacing=1.21 font="Ink Free" color=#111111 align=middle text="Copied homework is Wrong"
-text blur=0.40 x=588.00 y=467.50 size=12.00 scale_x=1.28 letter_spacing=0.25 font="Ink Free" color=#e05a4f align=middle text="Avoid Interference from Incorrect Homework"
+text blur=0.50 x=594.00 y=450.50 size=13.09 scale_x=1.00 letter_spacing=1.00 font="Comic Sans MS" color=#111111 align=middle text="Copied homework is Wrong"
+text blur=0.50 x=588.00 y=467.50 size=12.00 scale_x=1.00 letter_spacing=1.00 font="Comic Sans MS" color=#e05a4f align=middle text="Avoid Interference from Incorrect Homework"
 asset id=pe_r x=745 y=455 w=22 h=22 src="./assets/F03_ic_pe_r.png"
