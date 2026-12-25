@@ -5,110 +5,112 @@
 - **Provenance:** hand-drawn (`.sema`)
 - **Exported SVG:** not exported — the benchmark `pixel_gate` (vector gate SSIM ≥ 0.90) is not met.
 
-## Final metrics (round 7)
+## Final metrics (round 8)
 
 | Check | Result |
 |---|---|
-| `verify.mjs --fast --strict` (default ffmpeg renderer) | **PASS** (exit 0) — `meanAbs=10.13` (gate ≤ 14), `inkIoU=0.964` (gate ≥ 0.45), `inkIoU_soft=0.954`, `diffInk=21831` |
-| `verify.mjs --fast --strict --renderer inkscape` | **PASS** — `meanAbs=9.50`, `ssim=0.7807`, `inkIoU=0.966`, `inkIoU_soft=0.954`, `diffInk=20589` |
-| Residual decomposition (inkscape) | `missingInk=0.8%`, `extraInk=9.3%`, `toneInInk=58.6%`, `backgroundTone=0.8%`, `shade=30.5%` |
-| Geometry lint (advisory) | FAIL — `overlap=182 crossings=0 labels=0/0 contrast=3.52` (dense pill layout + muted reference colours; non-blocking) |
+| `verify.mjs --fast --strict` (default ffmpeg renderer) | **PASS** (exit 0) — `meanAbs=9.3` (gate ≤ 14), `ssim=0.8017`, `inkIoU=0.965` (gate ≥ 0.45), `inkIoU_soft=0.955`, `diffInk=21125` |
+| `verify.mjs --fast --strict --renderer inkscape` | **PASS** — `meanAbs=8.65`, `ssim=0.8145`, `inkIoU=0.967`, `inkIoU_soft=0.956`, `diffInk=19781` |
+| Residual decomposition (inkscape) | `missingInk=0.9%`, `extraInk=8.8%`, `toneInInk=55.3%`, `backgroundTone=0.8%`, `shade=34.2%` |
+| Geometry lint (advisory) | FAIL — `overlap=180 crossings=0 labels=0/0 contrast=3.52` (dense pill layout + muted reference colours; non-blocking) |
 | Benchmark `structure_gate` | **true** — `text=198`, `rect=304`, `path=13`, `line=1`, `image=0` (geometry ≥ 10, text ≥ 3, no bitmap) |
-| Benchmark `foreground_iou` | **0.9845** (gate ≥ 0.85 — pass) |
-| Benchmark `mae` | **0.03538** (gate ≤ 0.05 — pass) |
-| Benchmark `ssim` | **0.7952** (gate ≥ 0.90 — **not met**) |
-| Benchmark `ssim_soft` (diagnostic) | **0.8855** |
+| Benchmark `foreground_iou` | **0.9867** (gate ≥ 0.85 — pass) |
+| Benchmark `mae` | **0.03188** (gate ≤ 0.05 — pass) |
+| Benchmark `ssim` | **0.8298** (gate ≥ 0.90 — **not met**) |
+| Benchmark `ssim_soft` (diagnostic) | **0.8981** |
 | Benchmark `mosaic_cells` / `flat_assets` | 0 / 0 |
 | Benchmark `pixel_gate` | **false** (`status: pixel_gate_failed`, SSIM only) |
 
-Round-6 baseline was SSIM 0.7711 / MAE 0.03899 / IoU 0.9819 / `ssim_soft` 0.8669 / verify meanAbs 11.0 (ffmpeg) and 10.38 (inkscape). Round 7 improves SSIM by **+0.0241**, MAE by −0.0036, IoU by +0.0026, `ssim_soft` by +0.0186, verify meanAbs by −0.87 (ffmpeg) / −0.88 (inkscape). The candidate passes the verify gate and three of the four benchmark pixel-gate criteria (structure, IoU, MAE); it does **not** reach the vector gate `SSIM ≥ 0.90`. No thresholds or gates were modified.
+Round-7 baseline was SSIM 0.7952 / MAE 0.03538 / IoU 0.9845 / `ssim_soft` 0.8855 / verify meanAbs 10.13 (ffmpeg) and 9.50 (inkscape). Round 8 improves SSIM by **+0.0346**, MAE by −0.0035, IoU by +0.0022, `ssim_soft` by +0.0126, verify meanAbs by −0.83 (ffmpeg) / −0.85 (inkscape). The candidate passes the verify gate and three of the four benchmark pixel-gate criteria (structure, IoU, MAE); it does **not** reach the vector gate `SSIM ≥ 0.90`. No thresholds or gates were modified.
 
 ## What was drawn
 
 Compiled SVG counts: `text=198`, `rect=304`, `path=13`, `line=1`, `image=0` (plus 26 `circle`s for the 13 bands + 13 rings, which the benchmark counter does not list).
 
 - **Canvas:** 962×958, `bg=#ffffff`, `font=arial`.
-- **Blue radial disc (13 concentric year bands):** 13 filled `circle`s from `r=436.25` to `r=34.5` with the measured flat band colours (`#1f6996` outer → `#bbdbf0` centre), then 13 ring `circle`s (`stroke=#0b3f63 sw=1.4 blur=0.5`, outer `sw=1.8`) at the measured radii `34.75, 66.25, 100.25, 134.25, 167.75, 201.5, 235, 268.5, 302.25, 335.75, 369.5, 403, 436.5` (centre 480,480).
-- **Year labels (13):** `2024`…`2012` on the vertical axis, now `font="Calibri"`, sizes scaled ×0.92 (17.1 → 8.3), shifted +1.5 px right to match the reference glyphs. Each ring line is interrupted by a two-part gap rect split at the ring radius: a 1.5 px outer-colour strip above the ring (white for 2024) and an inner-colour strip below it.
-- **Sector labels (8, rotated):** `Non-linear embeddings` (−37.3°), `Linear embeddings` (45.5°), `Trust regions` (101°), `Adaptive models` (−35.6°), `Variable selection` (198.6°), `Gradient information` (43.3°), `Structured spaces` (−108.7°), `Other` (−74°), size ≈ 14.3–14.5, `blur=0` (round 7; the reference sector labels are crisp, not JPEG-soft).
-- **Method pills (101):** rounded `rect` inset 0.3 px (`x+0.3, y+0.3, w−0.6, h−0.6, rx−0.3`) so the centred stroke lands on the reference border, fill = measured per-category median (`#66dd95`, `#edd967`, `#d56e82`, `#ede6f1`, `#60bfbe`, `#93be94`, `#eeb0a0`, `#ba8597`, `#5ec0be`), dark outline `stroke=0.35×fill sw=1.1`, and a soft drop shadow emulated with a blurred black rect behind each pill (`y+2.2`, `blur=2`, `opacity=0.45`). Centred `text` (Arial 13.5, `blur=0.4`, `stroke=#000000 sw=0.08` faux-bold), plus a small grey `OSS` badge (`rect 12.5×8.5 rx=2.5 fill=#d8d8d8` at `x−1.5, y−0.6` + 4.5 pt `#333333` text) on 74 of them. Grouped by category colour:
-  - non-linear embeddings (green `#66dd95`, 20): CoBO, KPCA-BO, DSO, VAE-BO + Inv, VAE + DML, **LOL-BO** (round 7; was `LBO`), PG-LBO, Weighted R., Deep M. GPs, RTDK-BO, LLMs, LaMBO, LaMBO-2, MGPC-BO, Deep GPs, BO in SG-VAE, LSBO, **Uncert.** (round 7; was `Uncrt.`), Attribute adj., Act. Manifolds;
-  - linear embeddings (yellow `#edd967`, 19): PCA-BO, SILBO, SIR, Closed-form ASM, Quantile-GP, MAVE-BO, REMBO 2.0, Mah. Batch BO, BORING, SRE-IMGO, LineBO, ALEBO, Warped REMBO, BAXUS, HeSBO, Act. Learn, SI-BO, REMBO, ASM;
-  - trust regions (red `#d56e82`, 7): G-STAR, TRIKE, **TuRBO** (round 7; was `TURBO`), MORBO, **TRPBO** (round 7; was `TRPO`), ROBOT, TREGO;
-  - adaptive models (light pink `#ede6f1`, 10): Add-GP-UCB, G-Add-GP-UCB, RPP, Add. substructures, QFF, BO+MCMC, Ensemble BO, RPA-GP, Add-GP-UCB using trees, RDUCB;
-  - variable selection (cyan `#60bfbe`, 7): DSA, Dropout, SOLID, SAASBO, MCTS-VS, GTBO, ECI;
-  - gradient information (muted green `#93be94`, 8): d-KG, FOBO, D-SKIP, Scalable FOBO, GIBO, MPD, P's FOBO, AlgFOO;
-  - structured spaces (salmon `#eeb0a0`, 20): CoCaBo, BOCS, CoRel, BOSS, **MercBO** (round 7; was `MERCBO`), BODI, LADDER, COMBO, GaBO, Prob. Rep., HD-GaBO, BOCK, Bounce, G.M. & Lobato, Amortized BO, HyBO, GAUCHE, CASMOPOLITAN, RMF, AntBO;
-  - other (purple `#ba8597`, 9): CMA-BO, TSBO, SCoreBO, Standard BO, Vanilla BO, AIBO, HEBO, Elastic GPs, BOHAMIANN;
-  - centre (teal `#5ec0be`, 1): HDS.
-- **Legend (bottom-right):** grey `OSS` box (680,910,42×22), thin `line` arrow (724→735 at y=920.5, `sw=1.1`, `arrow_size=4 arrow_units=px`; round 7 replaced the thick `→` glyph), `Open Source Implementation` at x=738, size 14.0 (round 7; was 15.8 and 11% too wide).
+- **Blue radial disc (13 concentric year bands):** 13 filled `circle`s centred at **(480.8, 480.25)** with radii `435.6, 402.3, 368.7, 335.25, 301.55, 267.85, 234.4, 200.9, 167.05, 133.6, 99.9, 65.75, 34.25` (outer → inner; band radii are 0.5 px inside the ring centres) and the measured flat band colours (`#1f6996` outer → `#bbdbf0` centre), then 13 ring `circle`s (`stroke=#083a5c blur=0.3`) at the measured radii `436.1, 402.8, 369.2, 335.75, 302.05, 268.35, 234.9, 201.4, 167.55, 134.1, 100.4, 66.25, 34.75` with per-ring widths outer → inner `1.4, 1.4, 1.2, 1.1, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0`.
+- **Year labels (13):** `2024`…`2012` on the vertical axis, `font="Calibri"`, sizes scaled ×0.92 (17.1 → 8.3), shifted +1.5 px right to match the reference glyphs. Each ring line is interrupted by a two-part gap rect split at the ring radius: a 1.5 px outer-colour strip above the ring (white for 2024) and an inner-colour strip below it.
+- **Sector labels (8, rotated):** `Non-linear embeddings` (−37.3°), `Linear embeddings` (45.5°), `Trust regions` (101°), `Adaptive models` (−35.6°), `Variable selection` (198.6°), `Gradient information` (43.3°), `Structured spaces` (−108.7°), `Other` (−74°), size ≈ 14.3–14.5, `blur=0`.
+- **Method pills (101):** rounded `rect` inset 0.3 px (`x+0.3, y+0.3, w−0.6, h−0.6, rx−0.3`) so the centred stroke lands on the reference border, fill = measured per-category median +2 RGB (`#68df97`, `#efdb69`, `#d77084`, `#efe8f3`, `#62c1c0`, `#95c096`, `#f0b2a2`, `#bc8799`, `#60c2c0`), dark outline `stroke=0.35×fill sw=1.1`, and a soft drop shadow emulated with a blurred black rect behind each pill (`y+2.2`, `blur=2`, `opacity=0.45`). Centred `text` (Arial 13.5, `blur=0.4`, `stroke=#000000 sw=0.08` faux-bold), plus a small grey `OSS` badge (`rect 13×9 rx=2.5 fill=#d0d0d0` at `x−1.5, y−0.1` + 4.5 pt `#333333` text) on 74 of them. Grouped by category colour:
+  - non-linear embeddings (green `#68df97`, 20): CoBO, KPCA-BO, DSO, VAE-BO + Inv, VAE + DML, LOL-BO, PG-LBO, Weighted R., Deep M. GPs, RTDK-BO, LLMs, LaMBO, LaMBO-2, MGPC-BO, Deep GPs, BO in SG-VAE, LSBO, Uncert., Attribute adj., Act. Manifolds;
+  - linear embeddings (yellow `#efdb69`, 19): PCA-BO, SILBO, SIR, Closed-form ASM, Quantile-GP, MAVE-BO, REMBO 2.0, Mah. Batch BO, BORING, SRE-IMGO, LineBO, ALEBO, Warped REMBO, BAXUS, HeSBO, Act. Learn, SI-BO, REMBO, ASM;
+  - trust regions (red `#d77084`, 7): G-STAR, TRIKE, TuRBO, MORBO, TRPBO, ROBOT, TREGO;
+  - adaptive models (light pink `#efe8f3`, 10): Add-GP-UCB, G-Add-GP-UCB, RPP, Add. substructures, QFF, BO+MCMC, Ensemble BO, RPA-GP, Add-GP-UCB using trees, RDUCB;
+  - variable selection (cyan `#62c1c0`, 7): DSA, Dropout, SOLID, SAASBO, MCTS-VS, GTBO, ECI;
+  - gradient information (muted green `#95c096`, 8): d-KG, FOBO, D-SKIP, Scalable FOBO, GIBO, MPD, P's FOBO, AlgFOO;
+  - structured spaces (salmon `#f0b2a2`, 20): CoCaBo, BOCS, CoRel, BOSS, MercBO, BODI, LADDER, COMBO, GaBO, Prob. Rep., HD-GaBO, BOCK, Bounce, G.M. & Lobato, Amortized BO, HyBO, GAUCHE, CASMOPOLITAN, RMF, AntBO;
+  - other (purple `#bc8799`, 9): CMA-BO, TSBO, SCoreBO, Standard BO, Vanilla BO, AIBO, HEBO, Elastic GPs, BOHAMIANN;
+  - centre (teal `#60c2c0`, 1): HDS.
+- **Legend (bottom-right):** grey `OSS` box (680,910,42×22), thin `line` arrow (724→735 at y=920.5, `sw=1.1`, `arrow_size=4 arrow_units=px`), `Open Source Implementation` at x=738, size 14.0.
 - **Not drawn:** the ~60 white curved parent→child arrows. Hand-approximated subsets degraded both SSIM and MAE in round 6, and auto-vectorising the arrow mask is outside the allowed route, so they remain omitted.
 
-## Round 7 changes and measured gains
+## Round 8 changes and measured gains
 
 All changes are local edits to `T02_hand.sema`; each was kept only after measuring a positive SSIM gain on the benchmark renderer (inkscape 962×958, skimage SSIM).
 
 | Change | SSIM | MAE | Note |
 |---|---|---|---|
-| Round-6 baseline | 0.7711 | 0.03899 | — |
-| + pill drop shadow (`rect y+2 blur=2 opacity=0.4 fill=#000000` behind each pill) + measured category fills | 0.7780 | 0.03802 | **+0.0069**; reference pills have a soft shadow extending ~4 px below (measured profile matches within 1 luma unit). |
-| + pill rect inset 0.3 px (stroke lands on the reference border) | 0.7842 | 0.03725 | **+0.0062**; the reference border centre is 0.5 px inside the fill bbox; inset 0.3–0.4 optimal. |
-| + OSS badge geometry 11×7 → 12.5×8.5, shift (−1.5, −0.6), text `#333333` 4.5 pt | 0.7848 | 0.03716 | +0.0006; measured reference badge bbox median 12×8 at dx −1.5, dy −0.6. |
-| + legend text 15.8 → 14.1 pt, `→` glyph → thin `line` arrow | 0.7855 | 0.03701 | +0.0007; reference legend text is 186 px wide vs candidate 207 px. |
-| + 5 text transcription fixes (`LBO`→`LOL-BO`, `Uncrt.`→`Uncert.`, `TURBO`→`TuRBO`, `TRPO`→`TRPBO`, `MERCBO`→`MercBO`) | 0.7868 | 0.03684 | **+0.0013**; found by comparing per-pill text bboxes against the reference and inspecting contact sheets. |
-| + per-pill text tweaks (`MPD` 16.5 pt +2 px, `CoRel` 14.5 pt −2.5,−1, `RPP`/`QFF` 12.0, `TRIKE` 12.5, `letter_spacing` 0.2–0.6 on 10 long labels) | 0.7908 | 0.03626 | **+0.0040**; reference face is 5–10% wider than Arial on several long labels. |
-| + sector labels `blur=0` | 0.7911 | 0.03622 | +0.0003; reference sector labels are crisp. |
-| + year labels `font="Calibri"`, size ×0.92, dx +1.5 | 0.7928 | 0.03594 | **+0.0017**; candidate year glyphs were 2 px taller and ~30–50% heavier than the reference. |
-| + pill border `0.3×fill sw=1.2` → `0.35×fill sw=1.1`, shadow `dy=2.2 opacity=0.45`, badge 12.5×8.5 | 0.7944 | 0.03552 | +0.0016. |
-| + ring `sw=1.5` → `1.4`, legend 14.0 pt, pill text `stroke=#000000 sw=0.08` | **0.7952** | **0.03538** | +0.0008. |
+| Round-7 baseline | 0.7952 | 0.03538 | — |
+| + disc centre `(480,480)` → `(480.8,480.25)` + ring/band radii refit to `436.1, 402.8, 369.2, 335.75, 302.05, 268.35, 234.9, 201.4, 167.55, 134.1, 100.4, 66.25, 34.75` | 0.8220 | 0.03299 | **+0.0268**; the reference disc is off-centre relative to the candidate's initial `(480,480)`. The outer-edge circle fit gave `(480.32,479.71)` and the ring fit `(480.3,479.8)`, but the empirical SSIM optimum is `(480.8,480.25)`; shifting only the disc (not pills/text) was the single largest gain of the round. |
+| + ring stroke `sw=1.4→1.2`, `blur=0.5→0.3`, colour `#0b3f63→#083a5c` | 0.8281 | 0.03232 | **+0.0061**; once centred, narrower/crisper rings match the reference core better. |
+| + per-ring stroke widths outer→inner `1.4, 1.4, 1.2, 1.1, 1.0×9` | 0.8290 | 0.03199 | +0.0009; the reference outer rings are wider than the inner ones. |
+| + band radii −0.5 relative to ring centres | 0.8296 | 0.03191 | +0.0006; the band colour step sits ~0.5 px inside the ring centre. |
+| + badge `12.5×8.5→13×9`, `dy +0.5`, fill `#d8d8d8→#d0d0d0` | 0.8297 | 0.03194 | +0.0002; reference badge bbox median is 13×9. |
+| + pill fills +2 RGB (all categories) | **0.8298** | **0.03188** | +0.0001; reference pill fills are ~2 RGB brighter than the category medians. |
 
-Final verify (inkscape): `meanAbs=9.50`, `ssim=0.7807`, `inkIoU=0.966`, `inkIoU_soft=0.954`, `diffInk=20589`, residual `missing=0.8% extra=9.3% inkTone=58.6% bgTone=0.8% shade=30.5%`. Default ffmpeg verify: `meanAbs=10.13`, `inkIoU=0.964`, `inkIoU_soft=0.954`, `diffInk=21831`.
+Final verify (inkscape): `meanAbs=8.65`, `ssim=0.8145`, `inkIoU=0.967`, `inkIoU_soft=0.956`, `diffInk=19781`, residual `missing=0.9% extra=8.8% inkTone=55.3% bgTone=0.8% shade=34.2%`. Default ffmpeg verify: `meanAbs=9.3`, `ssim=0.8017`, `inkIoU=0.965`, `inkIoU_soft=0.955`, `diffInk=21125`.
 
 ## Measurement method
 
-`probe.mjs --json --max 200` for text lines/palette, plus radial/colour scans over the raw RGBA (ffmpeg rawvideo) to measure the disc centre/radius, the 13 ring radii and band colours, pill fill bboxes/colours (per-category colour masks), year/sector label centres and angles, and the legend. Round 6 added pill border colour sampling and cross-correlation of darkness maps for sector-label shift/rotation. Round 7 added: per-pill fill medians (interior, luma > 140), average pill border/shadow vertical profiles across all 101 pills, aligned badge patch averaging and neutral-pixel badge bbox detection, per-pill text bbox comparison (dark-pixel bbox inside each pill interior), contact-sheet visual verification of all 101 labels, and cross-correlation of year/sector label darkness maps. All coordinates were then written as native primitives.
+`probe.mjs --json --max 200` for text lines/palette, plus radial/colour scans over the raw RGBA (ffmpeg rawvideo) to measure the disc centre/radius, the 13 ring radii and band colours, pill fill bboxes/colours (per-category colour masks), year/sector label centres and angles, and the legend. Round 6 added pill border colour sampling and cross-correlation of darkness maps for sector-label shift/rotation. Round 7 added per-pill fill medians, average pill border/shadow vertical profiles, aligned badge patch averaging, per-pill text bbox comparison, contact-sheet verification of all 101 labels, and cross-correlation of year/sector label darkness maps. Round 8 added: circle fits to the outer disc edge and to each ring's dark core, a 2-D SSIM sweep over disc centre and radius offset, per-ring Gaussian-stroke profile fits (separate inner/outer band colours), per-ring stroke-width sweeps, band-radius offset sweeps, and per-pill fill/text/border/shadow/badge diagnostics. All coordinates were then written as native primitives.
 
 ## Remaining mismatch hotspots and causes
 
-Top verify hotspots (inkscape): `(896,912)` → legend text (L552), `(688,912)`/`(704,912)` → legend `OSS` text/box (L550/L549); `(32,352)` → `Other` label / ring (L84/L21); `(704,864)`/`(688,880)` → outer ring / blue band; `(208,848)` → `Variable selection` label / ring; `(544,560)` → `Add-GP-UCB` pill (L295–L297).
+Top verify hotspots (inkscape): `(896,912)` → legend text (L552), `(32,352)` → `Other` label / ring (L84/L21); `(704,864)`/`(208,848)` → outer ring / blue band; `(544,560)` → `Add-GP-UCB` pill (L297–L295).
 
-SSIM decomposition (skimage map, round-7 candidate):
+SSIM decomposition (skimage map, round-8 candidate):
 
 | Region | Share of pixels | Mean SSIM | Share of SSIM loss | Note |
 |---|---|---|---|---|
-| Pills (fill + border + text + shadow) | 19.1% | 0.70 | ~29% | improved from 0.645 in round 6; remaining is JPEG noise in fills, glyph shape, border/shadow micro-profile |
-| Near ring lines (±3.5 px) | 10.7% | 0.594 | ~20% | thin dark rings vs JPEG-soft reference |
-| Blue disc other (flat bands + halos) | 37.0% | 0.756 | ~42% | dominated by JPEG block noise (±3–10 RGB) around pills/arrows/rings |
-| White background + labels | 34.6% | 0.943 | ~9% | sector/year labels and legend |
+| Pills (expanded mask: fill + border + text + badge + shadow + surround) | 25.0% | 0.715 | ~42% | interior fill 14.1% of loss (JPEG noise, mean SSIM 0.63), text 8.4% (glyph shape / JPEG softness), border 7.6% (mean SSIM 0.85), badge 4.9% (mean SSIM 0.41; 13×9 grey box + 4.5 pt text, JPEG noise dominates), surround 4.5% |
+| Near ring lines (±4 px) | 16.7% | 0.793 | ~20.5% | thin dark rings vs JPEG-soft reference; inner rings 34.75/66.25/134.1 worst (SSIM 0.41–0.64) |
+| White arrows (strict mask) | 3.6% | 0.470 | ~11.3% | ~60 white curves still omitted |
+| White background + labels (outside disc) | 35.1% | 0.953 | ~9.8% | sector labels 2.0%, year labels 1.9%, legend 1.7%, outer edge 1.7%, flat background 5.9% |
+| Flat blue bands | 16.8% | 0.963 | ~3.7% | JPEG block noise (±3–10 RGB) |
 
-Oracle ceilings (round 6, copying the reference's own pixels into the candidate for one class at a time, from the 0.7711 base):
+Oracle ceilings (round 8, copying the reference's own pixels into the candidate for one class at a time, from the 0.8298 base):
 
 | Oracle class | Overall SSIM |
 |---|---|
-| base candidate | 0.7711 |
-| perfect arrows | 0.8031 |
-| perfect white background | 0.7930 |
-| perfect ring neighbourhoods | 0.8439 |
-| perfect pills | 0.8450 |
+| base candidate | 0.8298 |
+| perfect flat blue | 0.8346 |
+| perfect outside | 0.8467 |
+| perfect pills | 0.8704 |
+| perfect rings | 0.8741 |
+| perfect arrows | 0.8818 |
+| perfect rings + arrows | 0.9256 |
+| perfect rings + arrows + pills | 0.9466 |
 
 Dominant irreducible causes:
 
-1. **White arrow network.** ~60 thin white curves radiate from the centre to the pills; they are still missing. Perfect arrows would only raise SSIM to ~0.803, and hand-approximated subsets degraded SSIM/MAE in round 6. Auto-vectorising the reference arrow mask is prohibited by the route.
-2. **Thin high-contrast ring lines vs JPEG softness.** The reference ring cross-section has a narrower dark core than the candidate plus a wider soft tail (JPEG ringing); Gaussian blur cannot reproduce the ringing, and adding a blurred low-opacity halo circle behind each ring lowered SSIM by 0.003–0.006.
-3. **Pill micro-detail.** Fill colours now match the reference medians exactly, the shadow profile matches within ~1 luma unit, and the border is inset to the reference centre; the remaining per-pill SSIM ≈ 0.70 is JPEG noise in the fill, glyph-shape differences (the reference face is 5–10% wider than Arial on long labels), and the reference's dark border core being darker than a 1.1 px vector stroke can render.
-4. **JPEG noise in flat bands and white background.** Flat band colours match the reference medians within 0–2 RGB units, but the reference's block-correlated ±3–10 unit noise cannot be reproduced by flat vector fills.
+1. **White arrow network.** ~60 thin white curves radiate from the centre to the pills; they are still missing. Perfect arrows alone would raise SSIM to ~0.882, and hand-approximated subsets degraded SSIM/MAE in round 6. Auto-vectorising the reference arrow mask is prohibited by the route.
+2. **Thin high-contrast ring lines vs JPEG softness.** The reference ring cross-section has a narrow dark core plus a wider soft tail (JPEG ringing); Gaussian blur cannot reproduce the ringing, and adding a blurred halo circle behind each ring lowered SSIM in round 7. The inner rings are additionally crossed by the year labels and converging arrows.
+3. **Pill micro-detail.** Fill colours match the reference medians (+2 RGB), the shadow profile matches within ~1 luma unit, and the border is inset to the reference centre; the remaining per-pill SSIM ≈ 0.715 is JPEG noise in the fill, glyph-shape differences (the reference face is 5–10% wider than Arial on long labels), and the reference's dark border core being darker than a 1.1 px vector stroke can render. The 74 `OSS` badges are tiny (13×9 px) and their JPEG noise dominates their local SSIM.
+4. **JPEG noise in flat bands and white background.** Flat band colours match the reference medians exactly, but the reference's block-correlated ±3–10 unit noise cannot be reproduced by flat vector fills.
 
 Because even a perfect blue region or a perfect non-blue region individually stays below 0.90, the vector gate `SSIM ≥ 0.90` is not reachable for this 100-pill / 60-arrow radial taxonomy with hand-drawn primitives; it would require near-pixel-identical rendering of every ring, glyph, pill edge and arrow.
 
-## Ineffective / rejected attempts (round 7)
+## Ineffective / rejected attempts (round 8)
 
-- **Ring parameter sweep** (`sw` 1.0–1.6, `blur` 0.4–0.8, colour `#1a3f55`/`#0a3550`/`#123a50`, radius −0.25): narrower rings improve MAE and `ssim_soft` but lower SSIM; only `sw=1.4` gave a small positive (+0.0003) and was kept. Darker ring colours hurt.
-- **Ring halo** (wider blurred low-opacity circle behind each ring, `sw` 3–5, `blur` 1–2, `opacity` 0.15–0.3): SSIM 0.7918 → 0.7858–0.7893. Rejected.
-- **Darker/thicker pill borders** (`stroke_factor` 0.1–0.25, `sw` 1.5–1.8): SSIM 0.765–0.770, MAE worse, although visually closer to the reference's near-black border; the JPEG-blurred reference prefers the current `0.35×fill sw=1.1`. Rejected.
-- **Pill text faux-bold** `sw=0.15–0.2`: no SSIM gain, MAE worse; `sw=0.08` gave +0.0003 and was kept.
-- **Per-pill fill colours** from reference medians: no gain (0.7928 vs 0.7928). Rejected.
-- **Sector label shifts** from cross-correlation (`Adaptive models` +3,−2; `Other` −1,−1; `Non-linear` −1,0; `Gradient` −1,0): SSIM 0.7918 → 0.7909. Rejected.
-- **Badge fill tint** `#d8dde0`, **year label** scale 0.88/0.96 or colour `#111111`, **legend** size 14.2: neutral or negative. Rejected.
+- **Per-pill text tweaks for the 5 worst bbox outliers** (`SCoreBO` 16.5 pt / y−1.5, `MPD` 18.5 pt / x−1, `CoRel` 16.5 pt / x+1, `Warped REMBO` 12.5 pt / y−1, `RPP` 13.5 pt / y−1): all slightly negative (−0.0001 to −0.0009). Rejected.
+- **Pill text blur 0–0.3** (crisper text): −0.0008 to −0.0009; **faux-bold `sw=0.12–0.16`**: +0.0001 only, not kept.
+- **Pill border `sw=0.9/1.0/1.2` and stroke factor `0.3/0.4/0.45`**: neutral/negative (best 0.82880 vs 0.82898).
+- **Pill shadow opacity 0.35–0.52, blur 1.5–2.5, dy ±0.3**: neutral (0.82842–0.82901).
+- **Sector label shifts**: optimal shifts 0 for 6/8 labels; `Gradient information` (−0.5,+1) and `Other` (0,+0.5) small; not applied.
+- **Ring colour gradients per ring**: negative (0.8274–0.8280).
+- **Band delta beyond −0.5** (−0.6/−0.8/−1.0) and **outer band 436.8/437.0**: worse.
+- **Badge fill darker** (`#c0c0c0`/`#b8b8b8`), **badge size 14×10**, **badge text colour/size**: neutral/negative.
+- **Disc centre at the geometric fit** `(480.3,479.8)` / `(480.32,479.71)`: 0.8024 / 0.7998, far below the empirical SSIM optimum `(480.8,480.25)` 0.8220. The edge/ring fits and the SSIM optimum disagree; the SSIM optimum was used.
 - **Arrows**: not re-attempted (see above).
 
 ## Engine gap list
@@ -121,6 +123,7 @@ Because even a perfect blue region or a perfect non-blue region individually sta
 6. **No `OSS` badge atom** — the small grey `OSS` tag appears on 74 pills and in the legend; it is drawn as `rect` + 5 pt `text` (148 primitives). Suggested: `badge text="OSS" x y w h fill color size` atom or `icon kind=oss`.
 7. **`circle` has no `dash`/`dashoffset`** — not needed here, but ring/zone outlines would benefit (already noted in ATOM_CATALOG for `ellipse`).
 8. **`rect blur=` applies to the whole rect (fill + stroke)** — good enough for shadow emulation, but a `shadow=` attribute would avoid the extra primitive and let the shadow sit behind the fill without duplicating geometry.
+9. **Blur floor is 0.1 px** (`Math.max(0.1, ...)` in `blurFilter`/`blurFilterBox`), so `blur=0` still applies a 0.1 px Gaussian; not a blocker, but worth documenting for sub-pixel stroke tuning.
 
 ## Notes
 
