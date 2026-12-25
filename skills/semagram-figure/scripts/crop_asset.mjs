@@ -24,7 +24,7 @@ export function cropAsset(opts) {
   if (w < 1 || h < 1) throw new Error(`--box ${box.join(",")} falls outside the ${full.w}x${full.h} reference`);
   const fmt = String(opts.format || (out.toLowerCase().endsWith(".png") ? "png" : "jpeg")).toLowerCase();
   const max = Math.max(0, Number(opts.max || 0));
-  const vf = [`crop=${w}:${h}:${x}:${y}`];
+  const vf = [`crop=${w}:${h}:${x}:${y}:exact=1`];
   if (max && Math.max(w, h) > max) vf.push(`scale=${Math.round(w * max / Math.max(w, h))}:${Math.round(h * max / Math.max(w, h))}:flags=lanczos`);
   ensureDir(path.dirname(out));
   const args = ["-y", "-v", "error", "-i", ref, "-vf", vf.join(","), "-frames:v", "1"];
