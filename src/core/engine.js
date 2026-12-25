@@ -1105,6 +1105,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         if (a.rect_rx !== undefined) canvas.rect_rx = a.rect_rx;
         if (a.zone_rx !== undefined) canvas.zone_rx = a.zone_rx;
         if (a.blur !== undefined) canvas.blur = num(a.blur, 0);
+        if (a.snap !== undefined) canvas.snap = Math.max(1, num(a.snap, 4));
         return;
       }
       if (line.startsWith("edge ")) {
@@ -1122,6 +1123,16 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       items.push(item);
       if (item.id) byId.set(item.id, item);
     });
+    // canvas snap=<n>: round geometry to a grid so hand-placed boxes share edges and gaps.
+    if (canvas.snap) {
+      const g = canvas.snap, keys = ["x", "y", "w", "h", "cx", "cy", "x1", "y1", "x2", "y2"];
+      items.forEach(it => {
+        for (const k of keys) {
+          const v = it.attrs[k];
+          if (v !== undefined && Number.isFinite(Number(v))) it.attrs[k] = String(Math.round(Number(v) / g) * g);
+        }
+      });
+    }
     return { canvas, items, edges, byId, errors };
   }
 
@@ -1352,6 +1363,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
       .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
+      .replace(/\\(log|ln|exp|sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|max|min|arg|argmax|argmin|softmax|sigmoid|det|lim|sup|inf|Pr|dim|mod|gcd)\b/g, "$1")
       .replaceAll("\\leq", "≤").replaceAll("\\geq", "≥").replaceAll("\\ne", "≠")
       .replaceAll("\\top", "⊤").replaceAll("\\perp", "⊥").replaceAll("\\mid", "|").replaceAll("\\Vert", "‖")
       .replaceAll("\\propto", "∝").replaceAll("\\sim", "∼").replaceAll("\\equiv", "≡")
@@ -1596,10 +1608,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const subSz = size * 0.62;
           const sumW = measureW("∑", size * 1.48, font, fwStr);
           const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr, upright, font, sc);
-          const bw = Math.max(sumW, subL.w);
+          // \sum_{k}^{n}: the upper limit sits above the operator, like the lower limit below it.
+          let supL = null, endIdx = sB.end;
+          if (expr[endIdx] === "^") {
+            endIdx++;
+            let arg = "";
+            if (expr[endIdx] === "{") { const b = readBraced(expr, endIdx); if (b) { arg = b.val; endIdx = b.end; } }
+            else if (endIdx < expr.length) { arg = expr[endIdx]; endIdx++; }
+            if (arg) supL = layoutMathToken(arg, subSz, 0, 0, ink, fwStr, upright, font, sc);
+          }
+          const bw = Math.max(sumW, subL.w, supL ? supL.w : 0);
           svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
           svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
-          cx += bw + 4; i = sB.end; continue;
+          if (supL) svg += `<g transform="translate(${(cx + (bw - supL.w) / 2).toFixed(1)}, ${(y - size * 1.05).toFixed(1)})">${supL.svg}</g>`;
+          cx += bw + 4; i = endIdx; continue;
         }
       }
       if (expr[i] === "{" || expr[i] === "}") {
@@ -1667,7 +1689,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         // Print readability check at single-column 240pt scale (~0.21..0.3 scale for wide figs)
         const sz = num(it.attrs.size, 12.5);
         const ptDouble = sz * (504 / canvas.w);
-        if (canvas.profile !== 'screen' && ptDouble < 5.0) warns.push(`字号偏小: "${(it.attrs.text || it.attrs.expr || "").slice(0,12)}" 双栏仅 ${ptDouble.toFixed(1)}pt`);
+        const plain = String(it.attrs.text || it.attrs.expr || "").replace(/\{(?:#[0-9a-fA-F]{3,6}|u|b):([^}]*)\}/g, "$1");
+        if (canvas.profile !== 'screen' && ptDouble < 5.0) warns.push(`字号偏小: "${plain.slice(0,12)}" 双栏仅 ${ptDouble.toFixed(1)}pt`);
+        // A label that runs past the canvas edge is clipped in the export, not just crowded.
+        if (it.type === "text" && plain) {
+          const rawFont = String(it.attrs.font || "").trim();
+          const fkw = (f) => f === "times" || f === "serif" ? FONT_SERIF : f === "sans" || f === "arial" ? FONT_SANS : f === "math" ? MATH_FONT : null;
+          const ff = fkw(rawFont.toLowerCase()) || rawFont || fkw(String(canvas.font || "").toLowerCase()) || String(canvas.font || "") || FONT_SANS;
+          const wt = parseWeight(it.attrs.weight, "400");
+          const lines = plain.split(/\\n|\n/);
+          const wMax = Math.max(...lines.map(l => measureW(l, sz, ff, wt, /^(1|true|yes)$/i.test(String(it.attrs.italic ?? "")) ? "italic" : "normal")));
+          const sx = it.attrs.scale_x !== undefined ? num(it.attrs.scale_x, 1) : 1;
+          const left = it.attrs.align === "middle" ? px - wMax * sx / 2 : it.attrs.align === "end" ? px - wMax * sx : px;
+          if (left + wMax * sx > canvas.w + 1.5 || left < -1.5) warns.push(`越界: text "${plain.slice(0,12)}" 超出画布 (${left.toFixed(0)}..${(left + wMax * sx).toFixed(0)})`);
+        }
       }
     });
     // Duplicate ID check & missing dataset reference check
@@ -2305,7 +2340,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             vals.forEach((v, i) => {
               const bwid = (v / maxV) * hpw, by = hoy + i * hstep + (hstep - hbh) / 2;
               s += `<rect x="${hox}" y="${by.toFixed(1)}" width="${bwid.toFixed(1)}" height="${hbh.toFixed(1)}" rx="2" fill="${cols[i % cols.length]}" stroke="${theme.ink}" stroke-width="0.6"/>`;
-              s += `<text x="${(hox + bwid + 4).toFixed(1)}" y="${(by + hbh / 2 + 3.2).toFixed(1)}" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
+              if (!/^(0|false|no)$/i.test(String(a.value_labels ?? ""))) s += `<text x="${(hox + bwid + 4).toFixed(1)}" y="${(by + hbh / 2 + 3.2).toFixed(1)}" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
               if (labs[i]) s += `<text x="${hox - 5}" y="${(by + hbh / 2 + 3.2).toFixed(1)}" text-anchor="end" font-size="${blsz}" fill="${blcol}">${esc(labs[i])}</text>`;
             });
             break;
@@ -2321,7 +2356,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const eh = (errs[i] / maxV) * ph, mx = bx + bw / 2;
               s += `<line x1="${mx}" y1="${by-eh}" x2="${mx}" y2="${by+eh}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${mx-4}" y1="${by-eh}" x2="${mx+4}" y2="${by-eh}" stroke="${theme.ink}" stroke-width="1.2"/>`;
             }
-            s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5 - (errs[i] ? (errs[i]/maxV)*ph : 0)).toFixed(1)}" text-anchor="middle" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
+            if (!/^(0|false|no)$/i.test(String(a.value_labels ?? ""))) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5 - (errs[i] ? (errs[i]/maxV)*ph : 0)).toFixed(1)}" text-anchor="middle" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
             if (labs[i]) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${blsz + 0.5}" fill="${blcol}">${esc(labs[i])}</text>`;
           });
           break;
@@ -2349,6 +2384,21 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           });
           if (a.xlabel) s += `<text x="${ox + pw / 2}" y="${oy + 26}" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.xlabel)}</text>`;
           if (a.ylabel) s += `<text transform="translate(${x + 10}, ${y + ph / 2 + 6}) rotate(-90)" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.ylabel)}</text>`;
+          break;
+        }
+        case "tokens": {
+          // A row of token chips: the token sequence is the most repeated micro-visual in
+          // architecture figures, so it is one atom instead of N rect+text pairs.
+          const tx0 = num(a.x), ty0 = num(a.y), tw = num(a.w, 34), th = num(a.h, 20), tgap = num(a.gap, 4), trx = num(a.rx, 4);
+          const titems = String(a.items || a.labels || "x_1,x_2,x_3").split(",").map(v => v.trim()).filter(Boolean);
+          const tcols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : [resolveColor(a.fill, theme, "#e0f2fe")];
+          const tst = a.stroke === "none" ? "none" : resolveColor(a.stroke, theme, theme.ink), tsw = num(a.sw, 1.2);
+          const tsz = num(a.size, 10.5), tcol = resolveColor(a.color, theme, theme.ink), tff = textFont(a);
+          titems.forEach((t, i) => {
+            const bx = tx0 + i * (tw + tgap);
+            s += `<rect x="${bx.toFixed(1)}" y="${ty0.toFixed(1)}" width="${tw}" height="${th}" rx="${trx}" fill="${tcols[i % tcols.length]}" stroke="${tst}" stroke-width="${tsw}"/>`;
+            s += `<text x="${(bx + tw / 2).toFixed(1)}" y="${(ty0 + th / 2 + tsz * 0.36).toFixed(1)}" text-anchor="middle" font-family="${tff}" font-size="${tsz}" fill="${tcol}">${esc(t)}</text>`;
+          });
           break;
         }
         case "heatmap": {
@@ -2938,10 +2988,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);
           const mOp = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           const mBlur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, ox, num(a.y) - sz * 1.1, ox + res.w, num(a.y) + sz * 0.5)})"` : "";
+          // Same faux-bold as text: a same-colour stroke behind the fill thickens thin math glyphs.
+          const mStroke = a.stroke && a.stroke !== "none"
+            ? ` stroke="${resolveColor(a.stroke, theme, mCol)}" stroke-width="${num(a.sw, Math.max(0.15, sz * 0.03)).toFixed(2)}" stroke-linejoin="round" paint-order="stroke"`
+            : "";
           // The blur filter region is in page coordinates (userSpaceOnUse), so it must sit on a
           // group that carries no transform; on the translated group Inkscape reads the region in
           // local coordinates and clips the whole formula away.
-          s = `<g${mOp}${mBlur}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g></g>`;
+          s = `<g${mOp}${mBlur}${mStroke}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g></g>`;
           break;
         }
         default: errors.push(`L${it.line}: unknown primitive ${it.type}`);
@@ -3410,7 +3464,7 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble','donut','pie']);
+    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;

@@ -30,6 +30,26 @@ const resolve = (v, fallback) => {
   return s;
 };
 
+// Rendered width of a formula: the LaTeX source is far wider than the glyphs it draws, so strip
+// commands, braces and script markers down to the visible symbols before measuring.
+const MATH_SYMBOLS = { cdot: "·", times: "×", div: "÷", pm: "±", mp: "∓", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", sim: "∼", to: "→", rightarrow: "→", leftarrow: "←", Rightarrow: "⇒", Leftarrow: "⇐", leftrightarrow: "↔", infty: "∞", partial: "∂", nabla: "∇", sum: "∑", prod: "∏", int: "∫", sqrt: "√", alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", psi: "ψ", omega: "ω", Delta: "Δ", Gamma: "Γ", Lambda: "Λ", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω", ldots: "…", cdots: "⋯", dots: "…", quad: " ", qquad: " ", left: "", right: "", mathit: "", mathbf: "", mathrm: "", text: "", operatorname: "", mathcal: "", mathbb: "" };
+export function mathRenderedWidth(expr, size) {
+  let s = String(expr ?? "");
+  s = s.replace(/\\([A-Za-z]+)/g, (_, name) => {
+    if (Object.hasOwn(MATH_SYMBOLS, name)) return MATH_SYMBOLS[name];
+    let out = "", rest = name;
+    while (rest) {
+      let hit = "";
+      for (let k = rest.length; k > 1; k--) if (Object.hasOwn(MATH_SYMBOLS, rest.slice(0, k))) { hit = rest.slice(0, k); break; }
+      if (hit) { out += MATH_SYMBOLS[hit]; rest = rest.slice(hit.length); }
+      else { out += rest[0]; rest = rest.slice(1); }
+    }
+    return out;
+  });
+  s = s.replace(/\\[,;:! ]/g, " ").replace(/[{}_^]/g, "");
+  return Math.max(1, estimateTextWidth(s, `${size}px Times New Roman`));
+};
+
 // ---------- path extent (control points included: an upper bound on the curve) ----------
 function pathExtent(d) {
   const tokens = String(d).match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
@@ -163,7 +183,7 @@ export function dslAtoms(engine, source, theme) {
     } else if (type === "math") {
       kind = "text";
       const size = num(a, "size", 12), expr = String(a.expr ?? "");
-      const w = estimateTextWidth(expr, `${size}px Times New Roman`), x = num(a, "x", 0), y = num(a, "y", 0);
+      const w = mathRenderedWidth(expr, size), x = num(a, "x", 0), y = num(a, "y", 0);
       const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
       box = [left, y - size, left + w, y + size * 0.25];
       fill = resolve(a.color, THEME.ink); text = expr; fontSize = size; fontFamily = "Times New Roman"; align = a.align || "start";

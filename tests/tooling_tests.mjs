@@ -257,6 +257,44 @@ if (has("ffmpeg") && chromePath()) {
   fs.writeFileSync(clean, `canvas w=300 h=120 bg=#ffffff\ntext x=20 y=30 size=14 text="Title"\ntext x=20 y=60 size=11 text="body"\nrect x=20 y=70 w=120 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2\nrect x=160 y=70 w=120 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
   const ok = auditStyle(clean);
   assert.ok(!ok.warnings.some((w) => /^(typeSizes|strokeWidths|radii|nearAlign)=/.test(w)), `clean figure must not trip the scale checks: ${ok.warnings.join(" | ")}`);
+  // canvas snap=4 rounds the compiled geometry, so the near-miss check must round the same way
+  const snapped = path.join(tmp, "snapped.sema");
+  fs.writeFileSync(snapped, `canvas w=300 h=120 bg=#ffffff snap=4\n` + Array.from({ length: 10 }, (_, i) => `rect x=${13 + i * 0.7} y=${20 + i * 9} w=40 h=12 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`).join("\n"));
+  const snapRes = auditStyle(snapped);
+  assert.ok(snapRes.nearAlign <= 2, `snap=4 must not report near-miss alignment (got ${snapRes.nearAlign})`);
+  // icon internals carry their own 24x24 stroke widths and must not inflate the figure's count
+  const iconSema = path.join(tmp, "icon.sema");
+  fs.writeFileSync(iconSema, `canvas w=200 h=100 bg=#ffffff
+icon kind=cpu x=20 y=20 size=24
+icon kind=cloud x=60 y=20 size=24
+rect x=20 y=60 w=80 h=20 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
+  const iconSvg = path.join(tmp, "icon.svg");
+  const iconComp = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), iconSema, "-o", iconSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(iconComp.status, 0, iconComp.stderr);
+  const iconRes = auditStyle(iconSema, iconSvg);
+  assert.equal(iconRes.strokeWidths, 1, `icon internals must not count as figure stroke widths (got ${iconRes.strokeWidths})`);
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+// 9) review SSIM matches the gate definition (identical frames = 1, a shifted frame < 1)
+{
+  const { ssimOf } = await import(pathToFileURL(path.join(S, "review.mjs")).href);
+  const W = 40, H = 30;
+  const mk = (shift) => {
+    const b = Buffer.alloc(W * H * 4, 255);
+    for (let y = 6; y < 24; y++) for (let x = 8; x < 30; x++) {
+      const i = (y * W + x + shift) * 4;
+      b[i] = 30; b[i + 1] = 41; b[i + 2] = 59; b[i + 3] = 255;
+    }
+    return b;
+  };
+  const a = mk(0);
+  const same = ssimOf(a, a, W, H);
+  assert.equal(Number(same.ssim.toFixed(4)), 1, "identical frames must score SSIM 1");
+  assert.equal(same.tiles.length, 12, "SSIM must be reported per 3x4 tile");
+  assert.ok(same.tiles.every(v => v === null || Number(v.toFixed(4)) === 1), "identical tiles must score 1");
+  const shifted = ssimOf(a, mk(2), W, H).ssim;
+  assert.ok(shifted > 0.5 && shifted < 0.98, `a 2px shift must lower SSIM (got ${shifted.toFixed(3)})`);
+  const flat = Buffer.alloc(W * H * 4, 255);
+  assert.ok(ssimOf(a, flat, W, H).ssim < 0.5, "a blank frame must score low against content");
 }
 console.log("tooling tests OK");

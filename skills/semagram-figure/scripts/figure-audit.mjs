@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, findRoot } from "./_lib.mjs";
 import { loadElements } from "./_elements.mjs";
 
-const RICH_DSL = new Set(["heatmap", "curve", "bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "icon", "wave", "math", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack"]);
+const RICH_DSL = new Set(["heatmap", "curve", "bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "icon", "wave", "math", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack", "tokens"]);
 
 function countBlocks(blocks, stats) {
   for (const b of blocks || []) {

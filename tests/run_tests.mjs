@@ -504,4 +504,32 @@ for (const sym of ["⊤", "|", "⊥", "∝", "⇒", "ℓ", "ℏ", "∅", "⊗", 
   assert.ok(chart2Res.svg.includes(sym), `math symbol ${sym} must render`);
 }
 
+// 33. math faux-bold stroke, tokens atom, canvas snap grid
+const tokDsl = `canvas w=300 h=120 bg=#ffffff snap=4
+tokens x=13 y=11 items="[CLS],the,cat,[SEP]" colors="#dbeafe,#fde68a" w=40 h=20 gap=4 size=10
+math x=10 y=80 size=16 expr="\\mathcal{L} = -\\log p" stroke=#111827 sw=0.4`;
+const tokRes = Semagram.compile(tokDsl, Semagram.themes.original);
+assert.equal(tokRes.errors.length, 0, `tokens compile errors: ${tokRes.errors.join("; ")}`);
+assert.equal((tokRes.svg.match(/rx="4" fill="#dbeafe" stroke="#111827" stroke-width="1.2"/g) || []).length, 2, "tokens must alternate the given colours");
+assert.ok(tokRes.svg.includes(">[CLS]<") && tokRes.svg.includes(">[SEP]<"), "tokens must render every item label");
+assert.ok(/<rect x="12\.0" y="12\.0" width="40" height="20"/.test(tokRes.svg), "canvas snap=4 must round geometry to the grid");
+assert.ok(tokRes.svg.includes(">−log<"), "\log must render as an upright function name, not a stray backslash");
+assert.ok(/<g stroke="#111827" stroke-width="0\.40" stroke-linejoin="round" paint-order="stroke"><g transform="translate\(/.test(tokRes.svg), "math stroke= must thicken the formula behind the fill");
+const tokPptx = Semagram.exportNativePptx(tokDsl, Semagram.themes.original);
+assert.ok(tokPptx && tokPptx.shapeCount > 0 && !(tokPptx.issues || []).length, `tokens must export to native PPTX shapes: ${JSON.stringify((tokPptx?.issues || []).slice(0, 2))}`);
+
+// 34. lint: rich-text markers are stripped in warnings, and text past the canvas edge is flagged
+const overflowDsl = `canvas w=200 h=80 bg=#ffffff
+text x=190 y=30 size=12 text="a label that runs off the right edge"
+text x=10 y=60 size=12 text="{#ff0000:red} {b:bold} ok"`;
+const overflowLint = Semagram.lint(overflowDsl);
+assert.ok(overflowLint.some(w => /越界: text/.test(w)), `lint must flag text past the canvas edge: ${overflowLint.join(" | ")}`);
+assert.ok(!overflowLint.some(w => /\{#ff0000/.test(w)), "lint warnings must not print raw rich-text markers");
+
+// 35. \sum with an upper limit renders both limits and leaves no literal ^{
+const sumRes = Semagram.compile(`canvas w=200 h=60 bg=#ffffff\nmath x=10 y=40 size=16 expr="N = \\sum_{k=1}^{3} n_k"`, Semagram.themes.original);
+assert.equal(sumRes.errors.length, 0, `sum compile errors: ${sumRes.errors.join("; ")}`);
+assert.ok(!sumRes.svg.includes("^{") && !sumRes.svg.includes(">^<"), "\\sum_{}^{} must parse the upper limit");
+assert.ok(sumRes.svg.includes(">3<") && sumRes.svg.includes(">k<"), "\\sum must render both limits");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

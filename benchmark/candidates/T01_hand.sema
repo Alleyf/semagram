@@ -26,8 +26,8 @@ path id=box_g2_c2 d="M 237.5 106.4 A 13 13 0 0 1 224.5 119.4" fill=none stroke=#
 path id=box_g2_c3 d="M 130.5 106.4 A 13 13 0 0 0 143.5 119.4" fill=none stroke=#1e3a1e sw=1.0 dash="3.2,3.1" blur=0.65
 line id=box_g3_top x1=258.5 y1=26.2 x2=338.5 y2=26.2 stroke=#1e3a1e sw=1.0 dash="3.2,3.1" dashoffset=2.75 blur=0.45
 line id=box_g3_bot x1=258.5 y1=118.2 x2=338.5 y2=118.2 stroke=#1e3a1e sw=1.0 dash="3.2,3.1" dashoffset=1.25 blur=0.45
-line id=box_g3_left x1=245.5 y1=39.2 x2=245.5 y2=105.2 stroke=#1e3a1e sw=1.0 dash="3.2,3.1" dashoffset=4.75 blur=0.45
-line id=box_g3_right x1=351.5 y1=39.2 x2=351.5 y2=105.2 stroke=#1e3a1e sw=1.0 dash="3.2,3.1" dashoffset=1.75 blur=0.45
+line id=box_g3_left x1=245.5 y1=39.2 x2=245.5 y2=105.2 stroke=#1e3a1e sw=1.0 dash="3.2,3.1" dashoffset=3.5 blur=0.45
+line id=box_g3_right x1=351.5 y1=39.2 x2=351.5 y2=105.2 stroke=#1e3a1e sw=1.0 dash="3.2,3.1" dashoffset=0.5 blur=0.45
 path id=box_g3_c0 d="M 258.5 26.2 A 13 13 0 0 0 245.5 39.2" fill=none stroke=#1e3a1e sw=1.0 dash="3.2,3.1" blur=0.65
 path id=box_g3_c1 d="M 338.5 26.2 A 13 13 0 0 1 351.5 39.2" fill=none stroke=#1e3a1e sw=1.0 dash="3.2,3.1" blur=0.65
 path id=box_g3_c2 d="M 351.5 105.2 A 13 13 0 0 1 338.5 118.2" fill=none stroke=#1e3a1e sw=1.0 dash="3.2,3.1" blur=0.65
@@ -82,8 +82,8 @@ path id=box_b7_c2 d="M 352.5 305.4 A 13 13 0 0 1 339.5 318.4" fill=none stroke=#
 path id=box_b7_c3 d="M 245.5 305.4 A 13 13 0 0 0 258.5 318.4" fill=none stroke=#253a48 sw=1.0 dash="3.2,3.1" blur=0.65
 line id=box_b8_top x1=373.5 y1=225.8 x2=454.5 y2=225.8 stroke=#253a48 sw=1.0 dash="3.2,3.1" dashoffset=2.75 blur=0.45
 line id=box_b8_bot x1=373.5 y1=318.8 x2=454.5 y2=318.8 stroke=#253a48 sw=1.0 dash="3.2,3.1" dashoffset=3.25 blur=0.45
-line id=box_b8_left x1=360.5 y1=238.8 x2=360.5 y2=305.8 stroke=#253a48 sw=1.0 dash="3.2,3.1" dashoffset=5.25 blur=0.45
-line id=box_b8_right x1=467.5 y1=238.8 x2=467.5 y2=305.8 stroke=#253a48 sw=1.0 dash="3.2,3.1" dashoffset=3.0 blur=0.45
+line id=box_b8_left x1=360.5 y1=238.8 x2=360.5 y2=305.8 stroke=#253a48 sw=1.0 dash="3.2,3.1" dashoffset=4.5 blur=0.45
+line id=box_b8_right x1=467.5 y1=238.8 x2=467.5 y2=305.8 stroke=#253a48 sw=1.0 dash="3.2,3.1" dashoffset=2.0 blur=0.45
 path id=box_b8_c0 d="M 373.5 225.8 A 13 13 0 0 0 360.5 238.8" fill=none stroke=#253a48 sw=1.0 dash="3.2,3.1" blur=0.65
 path id=box_b8_c1 d="M 454.5 225.8 A 13 13 0 0 1 467.5 238.8" fill=none stroke=#253a48 sw=1.0 dash="3.2,3.1" blur=0.65
 path id=box_b8_c2 d="M 467.5 305.8 A 13 13 0 0 1 454.5 318.8" fill=none stroke=#253a48 sw=1.0 dash="3.2,3.1" blur=0.65
@@ -106,11 +106,11 @@ path id=box_o2_c2 d="M 311.8 494.4 A 13 13 0 0 1 299.5 507.4" fill=none stroke=#
 path id=box_o2_c3 d="M 125.5 494.4 A 13 13 0 0 0 138.5 507.4" fill=none stroke=#3a2e26 sw=1.0 dash="3.2,3.1" blur=0.65
 
 # --- header ---
-text id=h_local x=15.5 y=21.0 size=11.0 font="Comic Sans MS" color=#344e2b text="Local" blur=0.4
-line id=h_local_arrow x1=66 y1=17 x2=49 y2=17 stroke=#33402f sw=1.4 arrow=end arrow_size=5 blur=0.45
-text id=h_poly x=241.5 y=19.5 size=12.0 font="Comic Sans MS" color=#344e2b align=middle text="Polynomial-Time Problems" blur=0.4
-line id=h_global_arrow x1=411 y1=17 x2=430 y2=17 stroke=#33402f sw=1.4 arrow=end arrow_size=5 blur=0.45
-text id=h_global x=436.0 y=20.5 size=10.8 font="Comic Sans MS" color=#344e2b text="global" blur=0.4
+text id=h_local x=15.5 y=21.0 size=11.0 font="Comic Sans MS" color=#344e2b text="Local" blur=0.3
+line id=h_local_arrow x1=66 y1=17 x2=49 y2=17 stroke=#33402f sw=1.4 arrow=end arrow_size=5 blur=0.6
+text id=h_poly x=241.5 y=19.5 size=12.0 font="Comic Sans MS" color=#344e2b align=middle text="Polynomial-Time Problems" blur=0.3
+line id=h_global_arrow x1=411 y1=17 x2=430 y2=17 stroke=#33402f sw=1.4 arrow=end arrow_size=5 blur=0.6
+text id=h_global x=436.0 y=20.5 size=10.8 font="Comic Sans MS" color=#344e2b text="global" blur=0.3
 
 # --- G1 Common Neighbor ---
 line id=g1_e0 x1=48.6 y1=42.8 x2=36.6 y2=90.8 stroke=#000000 sw=1.8 blur=0.4
@@ -118,8 +118,8 @@ line id=g1_e1 x1=47.0 y1=44.6 x2=101.2 y2=89.0 stroke=#000000 sw=1.8 blur=0.4
 line id=g1_e2 x1=84.6 y1=41.8 x2=36.6 y2=90.8 stroke=#000000 sw=1.8 blur=0.4
 line id=g1_e3 x1=83.2 y1=42.3 x2=99.2 y2=90.3 stroke=#000000 sw=1.8 blur=0.4
 line id=g1_e4 x1=36.6 y1=90.8 x2=100.6 y2=89.8 stroke=#000000 sw=1.8 blur=0.4
-path id=g1_r0 d="M 50.60 88.30 A 15.0 16.5 0 1 1 20.60 88.30 A 15.0 16.5 0 1 1 50.60 88.30" fill=none stroke=#b06a58 sw=1.2 dash="3,1" blur=0.45
-path id=g1_r1 d="M 116.80 88.73 A 15.2 16.2 2.4 1 1 86.40 87.47 A 15.2 16.2 2.4 1 1 116.80 88.73" fill=none stroke=#b06a58 sw=1.2 dash="3,1" blur=0.45
+path id=g1_r0 d="M 50.35 88.05 A 15.00 16.25 0.0 1 1 20.35 88.05 A 15.00 16.25 0.0 1 1 50.35 88.05" fill=none stroke=#a85a4a sw=1.3 dash="3,1" blur=0.45
+path id=g1_r1 d="M 117.04 89.23 A 14.95 16.20 2.4 1 1 87.16 87.97 A 14.95 16.20 2.4 1 1 117.04 89.23" fill=none stroke=#a85a4a sw=1.3 dash="3,1" blur=0.45
 circle id=g1_n2 cx=48.6 cy=42.8 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
 text id=g1_n2_t x=48.5 y=45.4 size=9.25 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2" blur=0.35
 circle id=g1_n3 cx=84.6 cy=41.8 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
@@ -135,11 +135,11 @@ line id=g2_e0 x1=146.1 y1=65.9 x2=166.1 y2=41.2 stroke=#000000 sw=1.8 blur=0.4
 line id=g2_e1 x1=168.5 y1=41.1 x2=167.6 y2=92.1 stroke=#000000 sw=1.8 blur=0.4
 line id=g2_e2 x1=168.7 y1=92.1 x2=197.5 y2=79.6 stroke=#000000 sw=1.8 blur=0.4
 line id=g2_e3 x1=197.5 y1=79.6 x2=199.9 y2=40.0 stroke=#000000 sw=1.8 blur=0.4
-line id=g2_a0 x1=146.1 y1=65.9 x2=159.6 y2=49.1 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.45
-line id=g2_a1 x1=166.1 y1=41.2 x2=189.6 y2=40.0 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.45
-line id=g2_a2 x1=199.9 y1=40.0 x2=213.9 y2=49.8 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.45
-path id=g2_r0 d="M 159.50 66.70 A 14.0 14.5 0 1 1 131.50 66.70 A 14.0 14.5 0 1 1 159.50 66.70" fill=none stroke=#b06a58 sw=1.2 dash="3,1" blur=0.45
-path id=g2_r5 d="M 235.50 55.20 A 12.5 15.0 0 1 1 210.50 55.20 A 12.5 15.0 0 1 1 235.50 55.20" fill=none stroke=#b06a58 sw=1.2 dash="3,1" blur=0.45
+line id=g2_a0 x1=146.1 y1=65.9 x2=159.6 y2=49.1 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.6
+line id=g2_a1 x1=166.1 y1=41.2 x2=189.6 y2=40.0 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.6
+line id=g2_a2 x1=199.9 y1=40.0 x2=213.9 y2=49.8 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.6
+path id=g2_r0 d="M 159.75 67.20 A 14.00 14.50 0.0 1 1 131.75 67.20 A 14.00 14.50 0.0 1 1 159.75 67.20" fill=none stroke=#a85a4a sw=1.3 dash="3,1" blur=0.45
+path id=g2_r5 d="M 235.75 55.20 A 12.75 15.00 0.0 1 1 210.25 55.20 A 12.75 15.00 0.0 1 1 235.75 55.20" fill=none stroke=#a85a4a sw=1.3 dash="3,1" blur=0.45
 circle id=g2_n1 cx=166.10 cy=41.50 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
 text id=g2_n1_t x=166.10 y=45.20 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1" blur=0.35
 circle id=g2_n4 cx=199.52 cy=40.49 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
@@ -159,9 +159,9 @@ line id=g3_e0 x1=258.5 y1=45.8 x2=258.2 y2=85.5 stroke=#000000 sw=1.8 blur=0.4
 line id=g3_e1 x1=261.6 y1=44.2 x2=285.7 y2=64.7 stroke=#000000 sw=1.8 blur=0.4
 line id=g3_e2 x1=261.6 y1=87.7 x2=284.9 y2=67.1 stroke=#000000 sw=1.8 blur=0.4
 line id=g3_e3 x1=311.2 y1=43.6 x2=310.4 y2=83.1 stroke=#000000 sw=1.8 blur=0.4
-path id=g3_r01 d="M 291.30 65.10 A 22.1 35.0 0 1 1 247.10 65.10 A 22.1 35.0 0 1 1 291.30 65.10" fill=none stroke=#b06a58 sw=1.2 dash="3,1" blur=0.45
-path id=g3_r34 d="M 324.80 63.20 A 13.7 31.4 0 1 1 297.40 63.20 A 13.7 31.4 0 1 1 324.80 63.20" fill=none stroke=#b06a58 sw=1.2 dash="3,1" blur=0.45
-path id=g3_r5 d="M 350.30 59.70 A 13.5 13.5 0 1 1 323.30 59.70 A 13.5 13.5 0 1 1 350.30 59.70" fill=none stroke=#b06a58 sw=1.2 dash="3,1" blur=0.45
+path id=g3_r01 d="M 291.80 65.60 A 22.10 34.50 0.0 1 1 247.60 65.60 A 22.10 34.50 0.0 1 1 291.80 65.60" fill=none stroke=#a85a4a sw=1.3 dash="3,1" blur=0.45
+path id=g3_r34 d="M 324.30 62.70 A 13.45 30.90 0.0 1 1 297.40 62.70 A 13.45 30.90 0.0 1 1 324.30 62.70" fill=none stroke=#a85a4a sw=1.3 dash="3,1" blur=0.45
+path id=g3_r5 d="M 350.05 60.20 A 12.50 13.50 0.0 1 1 325.05 60.20 A 12.50 13.50 0.0 1 1 350.05 60.20" fill=none stroke=#a85a4a sw=1.3 dash="3,1" blur=0.45
 circle id=g3_n0 cx=260.2 cy=45.8 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
 text id=g3_n0_t x=259.2 y=48.5 size=10.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0" blur=0.35
 circle id=g3_n1 cx=259.9 cy=85.5 r=8.9 fill=#4a72bc stroke=#2a2a5e sw=1.6 blur=0.3
@@ -195,7 +195,7 @@ text id=g4_n4_t x=449.7 y=88.6 size=9.0 font="Comic Sans MS" weight=bold color=#
 text id=g4_lbl x=416.5 y=111.0 size=9.25 font="Comic Sans MS" weight=bold color=#1c2b16 align=middle text="Graph Diameter" blur=0.4 stroke=#1c2b16 sw=0.05
 
 # --- GraphArena title + dataset logos ---
-text id=grapharena x=241.25 y=143.75 size=19.0 font="Comic Sans MS" weight=bold color=#0a0f12 align=middle text="GraphArena" blur=0.4
+text id=grapharena x=241.25 y=143.75 size=19.0 font="Comic Sans MS" weight=bold color=#0a0f12 align=middle text="GraphArena" blur=0.3
 # Dataset logos: raster logo marks cropped from the reference thumbnail (natural-image regions)
 asset id=logo_of x=130 y=150 w=58 h=56 src="./assets/logo_of.png"
 asset id=logo_db x=184 y=150 w=52 h=50 src="./assets/logo_db.png"
@@ -233,10 +233,10 @@ text id=b1_lbl x=67.75 y=209.75 size=9.25 font="Comic Sans MS" weight=bold color
 # --- B4 Travelling Salesman ---
 line id=b4_e0 x1=390.7 y1=146.2 x2=390.8 y2=187.4 stroke=#000000 sw=1.8 blur=0.4
 line id=b4_e1 x1=440.3 y1=145.9 x2=440.4 y2=187.3 stroke=#000000 sw=1.8 blur=0.4
-line id=b4_a0 x1=390.7 y1=146.2 x2=430.0 y2=145.9 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.45
-line id=b4_a1 x1=390.8 y1=187.4 x2=430.1 y2=187.3 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.45
-line id=b4_a2 x1=440.4 y1=187.3 x2=398.6 y2=152.7 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.45
-line id=b4_a3 x1=440.3 y1=145.9 x2=398.6 y2=180.9 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.45
+line id=b4_a0 x1=390.7 y1=146.2 x2=430.0 y2=145.9 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.6
+line id=b4_a1 x1=390.8 y1=187.4 x2=430.1 y2=187.3 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.6
+line id=b4_a2 x1=440.4 y1=187.3 x2=398.6 y2=152.7 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.6
+line id=b4_a3 x1=440.3 y1=145.9 x2=398.6 y2=180.9 stroke=#155b1d sw=1.8 arrow=end arrow_size=6.8 arrow_width=1.35 blur=0.6
 circle id=b4_n0 cx=390.7 cy=146.2 r=8.9 fill=#4a72bc stroke=#2a2a5e sw=1.6 blur=0.3
 text id=b4_n0_t x=390.9 y=149.7 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0" blur=0.35
 circle id=b4_n4 cx=440.3 cy=145.9 r=8.9 fill=#4a72bc stroke=#2a2a5e sw=1.6 blur=0.3
@@ -283,8 +283,8 @@ circle id=b6_n1b cx=204.5 cy=258.6 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur
 text id=b6_n1b_t x=204.6 y=262.1 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1" blur=0.35
 circle id=b6_n0b cx=224.4 cy=280.7 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
 text id=b6_n0b_t x=224.5 y=284.2 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0" blur=0.35
-text id=b6_lbl1 x=184.5 y=303.0 size=9.5 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Maximum" blur=0.4 stroke=#0f1924 sw=0.05
-text id=b6_lbl2 x=188.50 y=315.00 size=10.5 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Common Subgraph" blur=0.4 stroke=#0f1924 sw=0.05
+text id=b6_lbl1 x=184.5 y=303.0 size=9.5 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Maximum" blur=0.4
+text id=b6_lbl2 x=188.50 y=315.00 size=10.5 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Common Subgraph" blur=0.4
 
 # --- B7 Maximum Independent Set ---
 line id=b7_e0 x1=265.9 y1=242.6 x2=300.5 y2=261.6 stroke=#000000 sw=1.8 blur=0.4
@@ -301,8 +301,8 @@ circle id=b7_n4 cx=278.0 cy=283.2 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=
 text id=b7_n4_t x=278.1 y=286.7 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4" blur=0.35
 circle id=b7_n3 cx=319.5 cy=283.5 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
 text id=b7_n3_t x=319.6 y=287.0 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3" blur=0.35
-text id=b7_lbl1 x=299.5 y=303.5 size=10.3 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Maximum" blur=0.4 stroke=#0f1924 sw=0.05
-text id=b7_lbl2 x=298.75 y=315.00 size=9.5 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Independent Set" blur=0.4 stroke=#0f1924 sw=0.05
+text id=b7_lbl1 x=299.5 y=303.5 size=10.3 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Maximum" blur=0.4
+text id=b7_lbl2 x=298.75 y=315.00 size=9.5 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Independent Set" blur=0.4
 
 # --- B8 Minimum Vertex Cover ---
 line id=b8_e0 x1=382.1 y1=241.8 x2=426.2 y2=242.6 stroke=#000000 sw=1.8 blur=0.4
@@ -320,14 +320,14 @@ circle id=b8_n0 cx=451.8 cy=264.4 r=8.9 fill=#4a72bc stroke=#2a2a5e sw=1.6 blur=
 text id=b8_n0_t x=452.2 y=268.0 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0" blur=0.35
 circle id=b8_n1 cx=419.4 cy=281.5 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6 blur=0.3
 text id=b8_n1_t x=419.8 y=285.1 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1" blur=0.35
-text id=b8_lbl1 x=414.00 y=304.00 size=9.9 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Minimum" blur=0.4 stroke=#0f1924 sw=0.05
-text id=b8_lbl2 x=415.0 y=316.0 size=9.75 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Vertex Cover" blur=0.4 stroke=#0f1924 sw=0.05
+text id=b8_lbl1 x=414.00 y=304.00 size=9.9 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Minimum" blur=0.4
+text id=b8_lbl2 x=415.0 y=316.0 size=9.75 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Vertex Cover" blur=0.4
 
 # --- NP-Complete Problems header ---
-text id=np_header x=247.75 y=335.25 size=12.0 font="Comic Sans MS" color=#082337 align=middle text="NP-Complete Problems" blur=0.4
+text id=np_header x=247.75 y=335.25 size=12.0 font="Comic Sans MS" color=#082337 align=middle text="NP-Complete Problems" blur=0.3
 
 # --- Orange panel: Problem Generation ---
-text id=o1_title x=68.25 y=358.00 size=9.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Problem Generation" blur=0.4
+text id=o1_title x=68.25 y=358.00 size=9.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Problem Generation" blur=0.3
 text id=o1_l0 x=21.25 y=368.25 size=5.0 font="Comic Sans MS" color=#1e0c04 text="You are required to solve the" blur=0.45 stroke=#1e0c04 sw=0.1
 text id=o1_l1 x=22.5 y=375.5 size=5.5 font="Comic Sans MS" weight=bold color=#1e0c04 text="Maximum Clique Problem for an" blur=0.45 stroke=#1e0c04 sw=0.1
 text id=o1_l2 x=19.00 y=383.25 size=5.2 font="Comic Sans MS" color=#1e0c04 text="undirected academic network," blur=0.45 stroke=#1e0c04 sw=0.1
@@ -349,14 +349,14 @@ text id=o1_l17 x=21.00 y=491.25 size=4.75 font="Comic Sans MS" weight=bold color
 text id=o1_l18 x=17.0 y=498.5 size=5.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="AuthorD, ...]." blur=0.45 stroke=#1e0c04 sw=0.1
 
 # --- Orange panel: LLM Inference + Scorer ---
-text id=o2_title1 x=178.5 y=358.0 size=9.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="LLM Inference" blur=0.4
-text id=o2_title2 x=272.75 y=358.00 size=10.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Scorer" blur=0.4
-line id=o2_arr0 x1=113.5 y1=355.0 x2=135.5 y2=355.0 stroke=#936a51 sw=1.6 arrow=end arrow_color=#6e3719 arrow_size=3.1 arrow_width=1.5 blur=0.45
-line id=o2_arr1 x1=223.5 y1=354.2 x2=246.5 y2=354.2 stroke=#6b3b20 sw=1.6 arrow=end arrow_color=#6e3719 arrow_size=3.1 arrow_width=1.5 blur=0.45
-line id=o2_arr_down x1=66.5 y1=320.5 x2=66.5 y2=345.0 stroke=#62463b sw=1.6 arrow=end arrow_color=#783c23 arrow_size=3.1 arrow_width=1.5 blur=0.45
+text id=o2_title1 x=178.5 y=358.0 size=9.5 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="LLM Inference" blur=0.3
+text id=o2_title2 x=272.75 y=358.00 size=10.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Scorer" blur=0.3
+line id=o2_arr0 x1=113.5 y1=355.0 x2=135.5 y2=355.0 stroke=#936a51 sw=1.6 arrow=end arrow_color=#6e3719 arrow_size=3.1 arrow_width=1.5 blur=0.6
+line id=o2_arr1 x1=223.5 y1=354.2 x2=246.5 y2=354.2 stroke=#6b3b20 sw=1.6 arrow=end arrow_color=#6e3719 arrow_size=3.1 arrow_width=1.5 blur=0.6
+line id=o2_arr_down x1=66.5 y1=320.5 x2=66.5 y2=345.0 stroke=#62463b sw=1.6 arrow=end arrow_color=#783c23 arrow_size=3.1 arrow_width=1.5 blur=0.6
 rect id=o2_box1 x=130.4 y=363.9 w=100.1 h=35.5 rx=6 fill=#fae4d5 stroke=#926951 sw=1.5
 rect id=o2_box2 x=130.4 y=409.8 w=100.1 h=35.1 rx=6 fill=#fae4d5 stroke=#926951 sw=1.5
-rect id=o2_box3 x=130.4 y=459.2 w=100.1 h=35.3 rx=6 fill=#fae4d5 stroke=#926951 sw=1.5
+rect id=o2_box3 x=131.1 y=459.2 w=100.1 h=35.3 rx=6 fill=#fae4d5 stroke=#926951 sw=1.5
 text id=o2_b1a x=136.75 y=380.75 size=6.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="Deepseek-V2:" blur=0.4 stroke=#1e0c04 sw=0.1
 text id=o2_b1b x=179.00 y=380.75 size=6.0 font="Comic Sans MS" color=#1e0c04 text="(Claudiu, Daniel," blur=0.4 stroke=#1e0c04 sw=0.1
 text id=o2_b1c x=136.5 y=388.0 size=6.0 font="Comic Sans MS" color=#1e0c04 text="Nicola, Valentin)" blur=0.4 stroke=#1e0c04 sw=0.1
@@ -375,13 +375,13 @@ rect id=btn_red x=245 y=468 w=64 h=20 rx=4 fill=#fa0202 stroke=#b01a16 sw=1.6
 text id=btn_green_t x=276.75 y=385.00 size=8.5 font="Comic Sans MS" weight=bold color=#c8fcac align=middle text="Correct" blur=0.4
 text id=btn_yellow_t x=277.25 y=431.00 size=8.3 font="Comic Sans MS" weight=bold color=#fff185 align=middle text="Suboptimal" blur=0.4
 text id=btn_red_t x=277.25 y=481.00 size=8.5 font="Comic Sans MS" weight=bold color=#ffb1ad align=middle text="Hallucinatory" blur=0.4
-line id=o2_a0 x1=230 y1=381.5 x2=243.5 y2=381.5 stroke=#000000 sw=1.8 arrow=end arrow_width=1.9 arrow_size=2.5 blur=0.45
-line id=o2_a1 x1=230 y1=427.5 x2=243.5 y2=427.5 stroke=#000000 sw=1.8 arrow=end arrow_width=1.9 arrow_size=2.5 blur=0.45
-line id=o2_a2 x1=230 y1=477 x2=243.5 y2=477 stroke=#000000 sw=1.8 arrow=end arrow_width=1.9 arrow_size=2.5 blur=0.45
+line id=o2_a0 x1=230 y1=381.5 x2=243.5 y2=381.5 stroke=#000000 sw=1.8 arrow=end arrow_width=1.9 arrow_size=2.5 blur=0.6
+line id=o2_a1 x1=230 y1=427.5 x2=243.5 y2=427.5 stroke=#000000 sw=1.8 arrow=end arrow_width=1.9 arrow_size=2.5 blur=0.6
+line id=o2_a2 x1=230 y1=477 x2=243.5 y2=477 stroke=#000000 sw=1.8 arrow=end arrow_width=1.9 arrow_size=2.5 blur=0.6
 
 # --- Reasoning Quadrants ---
-line id=q_vaxis x1=391.0 y1=365 x2=391.0 y2=491 stroke=#9a8a82 sw=1.3 arrow=both arrow_size=6 arrow_width=1.3 blur=0.45
-line id=q_haxis x1=323 y1=425.3 x2=463 y2=425.3 stroke=#9a8a82 sw=1.2 arrow=both arrow_size=6 arrow_width=1.3 blur=0.45
+line id=q_vaxis x1=391.0 y1=365 x2=391.0 y2=491 stroke=#9a8a82 sw=1.3 arrow=both arrow_size=6 arrow_width=1.3 blur=0.6
+line id=q_haxis x1=323 y1=425.3 x2=463 y2=425.3 stroke=#9a8a82 sw=1.2 arrow=both arrow_size=6 arrow_width=1.3 blur=0.6
 text id=q_small x=394.50 y=361.80 size=9.0 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="Small Graphs" blur=0.35 stroke=#1e0c04 sw=0.05
 text id=q_large x=394.00 y=501.25 size=9.4 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="Large Graphs" blur=0.35 stroke=#1e0c04 sw=0.05
 text id=q_sf x=352.50 y=381.50 size=8.1 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="Straight-forward" blur=0.35 stroke=#1e0c04 sw=0.05
@@ -399,7 +399,7 @@ text id=q_approx x=433.50 y=474.25 size=8.4 font="Comic Sans MS" weight=bold col
 text id=q_p x=322.75 y=440.25 size=12.0 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="P" blur=0.35 stroke=#1e0c04 sw=0.05
 text id=q_np x=465.0 y=439.5 size=9.0 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="NP" blur=0.35 stroke=#1e0c04 sw=0.05
 text id=q_title x=397.50 y=523.25 size=12.1 font="Comic Sans MS" color=#522509 align=middle text="Reasoning Quadrants" blur=0.35 stroke=#522509 sw=0.05
-text id=o_title x=147.25 y=523.25 size=12.0 font="Comic Sans MS" color=#4a1c02 align=middle text="Evaluation Framework" blur=0.4
+text id=o_title x=147.25 y=523.25 size=12.0 font="Comic Sans MS" color=#4a1c02 align=middle text="Evaluation Framework" blur=0.3
 
 
 

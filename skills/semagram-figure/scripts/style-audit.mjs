@@ -104,7 +104,10 @@ export function auditStyle(file, svgPath) {
     if (m.medianTextPctW < 1.15) warnings.push(`type=1: 中位字号仅 ${m.medianTextPctW}% 画布宽（顶会原图约 1.8–2.4%）；减少同屏元素或放大字号，别用 12px 塞满`);
     if (m.grayTextPct > 18) warnings.push(`grayText=${m.grayTextPct}%: 正文偏灰；正文用墨色 #111827/#1f2937，灰色只给次要注释`);
 
-    const els = [...svg.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
+    // Icon glyphs are drawn inside translate+scale groups with their own 24x24 stroke widths;
+    // they are one atom, so their internals must not inflate the figure's stroke-width count.
+    const svgBody = svg.replace(/<g transform="translate\([^)]*\) scale\([^)]*\)">[\s\S]*?<\/g>/g, "");
+    const els = [...svgBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
     let ink = 0, tot = 0;
     const fills = new Set();
     const famCount = {};
@@ -159,7 +162,11 @@ export function auditStyle(file, svgPath) {
     if (rxs.size > 5) warnings.push(`radii=${rxs.size}: 圆角半径种类过多（>5）；统一到 2–3 个值`);
   }
 
-  // 9) near-miss alignment: edges 0.5–3px apart read as sloppy rather than intentional
+  // 9) near-miss alignment: edges 0.5–3px apart read as sloppy rather than intentional.
+  // A canvas snap=<n> grid rounds the compiled geometry, so the check rounds the same way.
+  const snapM = /\bsnap=([\d.]+)/.exec(first);
+  const snapG = snapM ? Math.max(1, Number(snapM[1])) : 0;
+  const snapV = (v) => (snapG ? Math.round(v / snapG) * snapG : v);
   const xs = [], ys = [];
   for (const l of lines) {
     const t = l.trim();
@@ -168,10 +175,10 @@ export function auditStyle(file, svgPath) {
     const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
     const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1]);
     const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1]);
-    if (Number.isFinite(x)) xs.push(x);
-    if (Number.isFinite(y)) ys.push(y);
-    if (Number.isFinite(x) && Number.isFinite(w)) xs.push(x + w);
-    if (Number.isFinite(y) && Number.isFinite(h)) ys.push(y + h);
+    if (Number.isFinite(x)) xs.push(snapV(x));
+    if (Number.isFinite(y)) ys.push(snapV(y));
+    if (Number.isFinite(x) && Number.isFinite(w)) xs.push(snapV(x) + snapV(w));
+    if (Number.isFinite(y) && Number.isFinite(h)) ys.push(snapV(y) + snapV(h));
   }
   const nearMiss = (vals) => {
     const u = [...new Set(vals.map((v) => Math.round(v * 10) / 10))].sort((a, b) => a - b);

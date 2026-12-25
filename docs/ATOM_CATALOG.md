@@ -111,6 +111,10 @@ clock` 走专用分支）。
 | `math` 符号补齐 40+（`\top \mid \perp \propto \sim \equiv \ll \gg \star \dagger \ell \hbar \emptyset \subset \supset \notin \wedge \vee \neg \Rightarrow \Leftarrow \Leftrightarrow \leftrightarrow \rightarrow \leftarrow \mapsto \uparrow \downarrow \vdots \ddots \prime \degree \bullet \otimes \int \oint \leq \geq \ne`） | `math` 语法 | 生成路径（`\top`/`\mid` 缺失） | §32 |
 | `geometry` 的 `isChromatic` 排除近黑墨色（`#1e293b`/`#334155` 不再计入 chromatic 与色盲检查） | QA 修复 | 生成路径（深墨描边被计入彩色，palette advisory 误报） | `tests/geometry_tests.mjs` |
 | `loadEngine` 在缺 `semagram.html` 时自动构建一次（新 worktree 首次编译不再报错） | 工具修复 | 生成路径（新 worktree 首次 verify 需先 `npm run build`） | `bin/semagram.mjs` |
+| `tokens` 原子（一行 token 芯片：`items`/`w`/`h`/`gap`/`rx`/`colors`/`fill`/`stroke`/`sw`/`size`/`color`） | 基础图元补缺 | 生成路径（缺 `tokens` 微图）；P01/A02/S03/C02/F03 的 token 行 | §33 |
+| `math stroke=`/`sw=` 同色描边加粗；`\log`/`\exp`/`\sin`/`\max`/`\argmax`/`\softmax` 等函数名渲染为正体（不再残留反斜杠） | `math` 属性/语法 | P01（math 无 faux-bold）、S03（数学字重）、A02 | §33 |
+| canvas `snap=<n>` 几何吸附到网格 | canvas 属性 | 生成路径（缺 4px 网格吸附） | §33 |
+| `review`/`verify` 直接报告 `ssim`（与 benchmark 门禁同定义：7×7 均匀窗、reflect 填充、K1=0.01/K2=0.03、RGB 平均、样本协方差） | QA 能力 | 复刻/生成时无需跑 benchmark 即可看门禁指标（`--renderer inkscape` 与门禁栅格器一致） | `tests/tooling_tests.mjs` §9 |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 

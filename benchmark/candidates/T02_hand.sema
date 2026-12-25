@@ -18,434 +18,535 @@ circle cx=480 cy=480 r=66.0 fill=#aad4ed stroke=none
 circle cx=480 cy=480 r=34.5 fill=#bbdbf0 stroke=none
 
 # --- ring lines -------------------------------------------------------------
-circle cx=480 cy=480 r=436.50 fill=none stroke=#0b3f63 sw=1.8 blur=0.5
-circle cx=480 cy=480 r=403.00 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=369.50 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=335.75 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=302.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=268.50 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=235.00 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=201.50 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=167.75 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=134.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=100.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=66.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
-circle cx=480 cy=480 r=34.75 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=436.50 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=403.00 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=369.50 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=335.75 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=302.25 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=268.50 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=235.00 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=201.50 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=167.75 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=134.25 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=100.25 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=66.25 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
+circle cx=480 cy=480 r=34.75 fill=none stroke=#0b3f63 sw=1.4 blur=0.5
 
 # --- year labels on the vertical axis (outer -> inner) ----------------------
 rect x=455.3 y=42 w=49.4 h=1.5 rx=0 fill=#ffffff stroke=none
 rect x=455.3 y=43.5 w=49.4 h=8.75 rx=0 fill=#1f6996 stroke=none
-text x=480 y=49.0 size=18.6 color=#000000 align=middle text="2024" blur=0.4
+text x=481.5 y=49 size=17.11 color=#000000 align=middle text="2024" font="Calibri" blur=0.4
 rect x=456.2 y=75.5 w=47.6 h=1.5 rx=0 fill=#1f6996 stroke=none
 rect x=456.2 y=77 w=47.6 h=8.35 rx=0 fill=#2375a7 stroke=none
-text x=480 y=82.2 size=17.8 color=#000000 align=middle text="2023" blur=0.4
+text x=481.5 y=82.2 size=16.38 color=#000000 align=middle text="2023" font="Calibri" blur=0.4
 rect x=457.1 y=109 w=45.9 h=1.5 rx=0 fill=#2375a7 stroke=none
 rect x=457.1 y=110.5 w=45.9 h=7.95 rx=0 fill=#2681ba stroke=none
-text x=480 y=115.4 size=17.0 color=#000000 align=middle text="2022" blur=0.4
+text x=481.5 y=115.4 size=15.64 color=#000000 align=middle text="2022" font="Calibri" blur=0.4
 rect x=458.0 y=142.75 w=44.1 h=1.5 rx=0 fill=#2681ba stroke=none
 rect x=458.0 y=144.25 w=44.1 h=7.45 rx=0 fill=#2a8ccb stroke=none
-text x=480 y=148.8 size=16.2 color=#000000 align=middle text="2021" blur=0.4
+text x=481.5 y=148.8 size=14.90 color=#000000 align=middle text="2021" font="Calibri" blur=0.4
 rect x=458.9 y=176.25 w=42.3 h=1.5 rx=0 fill=#2a8ccb stroke=none
 rect x=458.9 y=177.75 w=42.3 h=7.05 rx=0 fill=#3496d3 stroke=none
-text x=480 y=182.1 size=15.4 color=#000000 align=middle text="2020" blur=0.4
+text x=481.5 y=182.1 size=14.17 color=#000000 align=middle text="2020" font="Calibri" blur=0.4
 rect x=459.8 y=210 w=40.5 h=1.5 rx=0 fill=#3496d3 stroke=none
 rect x=459.8 y=211.5 w=40.5 h=6.55 rx=0 fill=#43a0d9 stroke=none
-text x=480 y=215.5 size=14.6 color=#000000 align=middle text="2019" blur=0.4
+text x=481.5 y=215.5 size=13.43 color=#000000 align=middle text="2019" font="Calibri" blur=0.4
 rect x=460.6 y=243.5 w=38.7 h=1.5 rx=0 fill=#43a0d9 stroke=none
 rect x=460.6 y=245 w=38.7 h=6.15 rx=0 fill=#56a8da stroke=none
-text x=480 y=248.7 size=13.8 color=#000000 align=middle text="2018" blur=0.4
+text x=481.5 y=248.7 size=12.70 color=#000000 align=middle text="2018" font="Calibri" blur=0.4
 rect x=461.5 y=277 w=36.9 h=1.5 rx=0 fill=#56a8da stroke=none
 rect x=461.5 y=278.5 w=36.9 h=5.75 rx=0 fill=#67b1de stroke=none
-text x=480 y=281.9 size=13.0 color=#000000 align=middle text="2017" blur=0.4
+text x=481.5 y=281.9 size=11.96 color=#000000 align=middle text="2017" font="Calibri" blur=0.4
 rect x=462.4 y=310.75 w=35.1 h=1.5 rx=0 fill=#67b1de stroke=none
 rect x=462.4 y=312.25 w=35.1 h=5.25 rx=0 fill=#77bbe2 stroke=none
-text x=480 y=315.4 size=12.2 color=#000000 align=middle text="2016" blur=0.4
+text x=481.5 y=315.4 size=11.22 color=#000000 align=middle text="2016" font="Calibri" blur=0.4
 rect x=463.3 y=344.25 w=33.4 h=1.5 rx=0 fill=#77bbe2 stroke=none
 rect x=463.3 y=345.75 w=33.4 h=4.85 rx=0 fill=#87c3e7 stroke=none
-text x=480 y=348.6 size=11.4 color=#000000 align=middle text="2015" blur=0.4
+text x=481.5 y=348.6 size=10.49 color=#000000 align=middle text="2015" font="Calibri" blur=0.4
 rect x=464.2 y=378.25 w=31.6 h=1.5 rx=0 fill=#87c3e7 stroke=none
 rect x=464.2 y=379.75 w=31.6 h=4.35 rx=0 fill=#99caeb stroke=none
-text x=480 y=382.3 size=10.6 color=#000000 align=middle text="2014" blur=0.4
+text x=481.5 y=382.3 size=9.75 color=#000000 align=middle text="2014" font="Calibri" blur=0.4
 rect x=465.1 y=412.25 w=29.7 h=1.5 rx=0 fill=#99caeb stroke=none
 rect x=465.1 y=413.75 w=29.7 h=3.95 rx=0 fill=#aad4ed stroke=none
-text x=480 y=416.0 size=9.8 color=#000000 align=middle text="2013" blur=0.4
+text x=481.5 y=416 size=9.02 color=#000000 align=middle text="2013" font="Calibri" blur=0.4
 rect x=466.0 y=443.75 w=28.1 h=1.5 rx=0 fill=#aad4ed stroke=none
 rect x=466.0 y=445.25 w=28.1 h=3.55 rx=0 fill=#bbdbf0 stroke=none
-text x=480 y=447.2 size=9.0 color=#000000 align=middle text="2012" blur=0.4
+text x=481.5 y=447.2 size=8.28 color=#000000 align=middle text="2012" font="Calibri" blur=0.4
 
 # --- sector labels around the circumference --------------------------------
-text x=198 y=112.1 size=14.3 color=#000000 align=middle rot=-37.3 text="Non-linear embeddings" blur=0.4
-text x=798 y=168.2 size=14.4 color=#000000 align=middle rot=45.5 text="Linear embeddings" blur=0.4
-text x=923 y=564.2 size=14.5 color=#000000 align=middle rot=101 text="Trust regions" blur=0.4
-text x=735 y=862.2 size=14.5 color=#000000 align=middle rot=-35.6 text="Adaptive models" blur=0.4
-text x=363 y=920.2 size=14.5 color=#000000 align=middle rot=198.6 text="Variable selection" blur=0.4
-text x=179 y=830.2 size=14.5 color=#000000 align=middle rot=43.3 text="Gradient information" blur=0.4
-text x=48 y=616.2 size=14.5 color=#000000 align=middle rot=-108.7 text="Structured spaces" blur=0.4
-text x=44 y=361.2 size=14.5 color=#000000 align=middle rot=-74.0 text="Other" blur=0.4
+text x=198 y=112.1 size=14.30 color=#000000 align=middle rot=-37.3 text="Non-linear embeddings" blur=0
+text x=798 y=168.2 size=14.40 color=#000000 align=middle rot=45.5 text="Linear embeddings" blur=0
+text x=923 y=564.2 size=14.50 color=#000000 align=middle rot=101 text="Trust regions" blur=0
+text x=735 y=862.2 size=14.50 color=#000000 align=middle rot=-35.6 text="Adaptive models" blur=0
+text x=363 y=920.2 size=14.50 color=#000000 align=middle rot=198.6 text="Variable selection" blur=0
+text x=179 y=830.2 size=14.50 color=#000000 align=middle rot=43.3 text="Gradient information" blur=0
+text x=48 y=616.2 size=14.50 color=#000000 align=middle rot=-108.7 text="Structured spaces" blur=0
+text x=44 y=361.2 size=14.50 color=#000000 align=middle rot=-74.0 text="Other" blur=0
 
 # --- method pills (grouped by category) -------------------------------------
 # non-linear embeddings
-rect x=279 y=107 w=48 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=303 y=122.7 size=13.5 color=#000000 align=middle text="CoBO" blur=0.4
-rect x=320 y=125 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=325.5 y=130.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=369 y=113 w=72 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=405 y=128.7 size=13.5 color=#000000 align=middle text="KPCA-BO" blur=0.4
-rect x=434 y=131 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=439.5 y=136.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=183 y=130 w=48 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=207 y=145.7 size=13.5 color=#000000 align=middle text="DSO" blur=0.4
-rect x=273 y=146 w=94 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=320 y=161.7 size=13.5 color=#000000 align=middle text="VAE-BO + Inv" blur=0.4
-rect x=360 y=164 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=365.5 y=169.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=280 y=177 w=78 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=319 y=192.2 size=13.5 color=#000000 align=middle text="VAE + DML" blur=0.4
-rect x=351 y=194 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=356.5 y=199.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=210 y=183 w=61 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=240.5 y=198.2 size=13.5 color=#000000 align=middle text="LBO" blur=0.4
-rect x=264 y=200 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=269.5 y=205.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=146 y=203 w=63 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=177.5 y=218.7 size=13.5 color=#000000 align=middle text="PG-LBO" blur=0.4
-rect x=202 y=221 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=207.5 y=226.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=272 y=215 w=89 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=316.5 y=230.2 size=13.5 color=#000000 align=middle text="Weighted R." blur=0.4
-rect x=354 y=232 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=359.5 y=237.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=371 y=209 w=91 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=416.5 y=224.2 size=13.5 color=#000000 align=middle text="Deep M. GPs" blur=0.4
-rect x=117 y=238 w=70 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=152 y=253.2 size=13.5 color=#000000 align=middle text="RTDK-BO" blur=0.4
-rect x=180 y=255 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=185.5 y=260.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=72 y=253 w=49 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=96.5 y=268.7 size=13.5 color=#000000 align=middle text="LLMs" blur=0.4
-rect x=114 y=271 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=119.5 y=276.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=140 y=264 w=57 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=168.5 y=279.2 size=13.5 color=#000000 align=middle text="LaMBO" blur=0.4
-rect x=190 y=281 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=195.5 y=286.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=86 y=287 w=72 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=122 y=302.2 size=13.5 color=#000000 align=middle text="LaMBO-2" blur=0.4
-rect x=151 y=304 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=156.5 y=309.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=223 y=268 w=74 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=260 y=283.2 size=13.5 color=#000000 align=middle text="MGPC-BO" blur=0.4
-rect x=290 y=285 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=295.5 y=290.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=289 y=248 w=79 h=21 rx=10.5 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=328.5 y=263.2 size=13.5 color=#000000 align=middle text="Deep GPs" blur=0.4
-rect x=361 y=265 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=366.5 y=270.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=373 y=247 w=96 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=421 y=262.7 size=13.5 color=#000000 align=middle text="BO in SG-VAE" blur=0.4
-rect x=462 y=265 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=467.5 y=270.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=288 y=298 w=53 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=314.5 y=313.7 size=13.5 color=#000000 align=middle text="LSBO" blur=0.4
-rect x=334 y=316 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=339.5 y=321.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=150 y=313 w=56 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=178 y=328.7 size=13.5 color=#000000 align=middle text="Uncrt." blur=0.4
-rect x=199 y=331 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=204.5 y=336.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=248 y=325 w=98 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=297 y=340.7 size=13.5 color=#000000 align=middle text="Attribute adj." blur=0.4
-rect x=339 y=343 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=344.5 y=348.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=191 y=352 w=104 h=22 rx=11 fill=#61dc93 stroke=#1d422c sw=1.2
-text x=243 y=367.7 size=13.5 color=#000000 align=middle text="Act. Manifolds" blur=0.4
-rect x=288 y=370 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=293.5 y=375.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
+rect x=279.3 y=109.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=279.3 y=107.3 w=47.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=303 y=122.7 size=13.5 color=#000000 align=middle text="CoBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=318.5 y=124.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=324.75 y=130.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=369.3 y=115.5 w=71.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=369.3 y=113.3 w=71.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=405 y=128.7 size=13.5 color=#000000 align=middle text="KPCA-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=432.5 y=130.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=438.75 y=136.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=183.3 y=132.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=183.3 y=130.3 w=47.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=207 y=145.7 size=13.5 color=#000000 align=middle text="DSO" stroke=#000000 sw=0.08 blur=0.4
+rect x=273.3 y=148.5 w=93.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=273.3 y=146.3 w=93.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=320 y=161.7 size=13.5 color=#000000 align=middle text="VAE-BO + Inv" stroke=#000000 sw=0.08 blur=0.4
+rect x=358.5 y=163.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=364.75 y=169.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=280.3 y=179.5 w=77.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=280.3 y=177.3 w=77.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=319 y=192.2 size=13.5 color=#000000 align=middle text="VAE + DML" stroke=#000000 sw=0.08 blur=0.4
+rect x=349.5 y=193.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=355.75 y=199.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=210.3 y=185.5 w=60.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=210.3 y=183.3 w=60.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=240.5 y=198.2 size=13.5 color=#000000 align=middle text="LOL-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=262.5 y=199.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=268.75 y=205.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=146.3 y=205.5 w=62.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=146.3 y=203.3 w=62.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=177.5 y=218.7 size=13.5 color=#000000 align=middle text="PG-LBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=200.5 y=220.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=206.75 y=226.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=272.3 y=217.5 w=88.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=272.3 y=215.3 w=88.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=316.5 y=230.2 size=13.5 color=#000000 align=middle text="Weighted R." stroke=#000000 sw=0.08 blur=0.4
+rect x=352.5 y=231.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=358.75 y=237.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=371.3 y=211.5 w=90.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=371.3 y=209.3 w=90.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=416.5 y=224.2 size=13.5 color=#000000 align=middle text="Deep M. GPs" stroke=#000000 sw=0.08 blur=0.4
+rect x=117.3 y=240.5 w=69.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=117.3 y=238.3 w=69.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=152 y=253.2 size=13.5 color=#000000 align=middle text="RTDK-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=178.5 y=254.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=184.75 y=260.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=72.3 y=255.5 w=48.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=72.3 y=253.3 w=48.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=96.5 y=268.7 size=13.5 color=#000000 align=middle text="LLMs" stroke=#000000 sw=0.08 blur=0.4
+rect x=112.5 y=270.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=118.75 y=276.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=140.3 y=266.5 w=56.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=140.3 y=264.3 w=56.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=168.5 y=279.2 size=13.5 color=#000000 align=middle text="LaMBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=188.5 y=280.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=194.75 y=286.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=86.3 y=289.5 w=71.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=86.3 y=287.3 w=71.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=122 y=302.2 size=13.5 color=#000000 align=middle text="LaMBO-2" stroke=#000000 sw=0.08 blur=0.4
+rect x=149.5 y=303.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=155.75 y=309.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=223.3 y=270.5 w=73.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=223.3 y=268.3 w=73.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=260 y=283.2 size=13.5 color=#000000 align=middle text="MGPC-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=288.5 y=284.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=294.75 y=290.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=289.3 y=250.5 w=78.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=289.3 y=248.3 w=78.4 h=20.4 rx=10.2 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=328.5 y=263.2 size=13.5 color=#000000 align=middle text="Deep GPs" stroke=#000000 sw=0.08 blur=0.4
+rect x=359.5 y=264.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=365.75 y=270.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=373.3 y=249.5 w=95.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=373.3 y=247.3 w=95.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=421 y=262.7 size=13.5 color=#000000 align=middle text="BO in SG-VAE" stroke=#000000 sw=0.08 blur=0.4
+rect x=460.5 y=264.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=466.75 y=270.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=288.3 y=300.5 w=52.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=288.3 y=298.3 w=52.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=314.5 y=313.7 size=13.5 color=#000000 align=middle text="LSBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=332.5 y=315.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=338.75 y=321.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=150.3 y=315.5 w=55.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=150.3 y=313.3 w=55.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=178 y=328.7 size=13.5 color=#000000 align=middle text="Uncert." letter_spacing=0.55 blur=0.4
+rect x=197.5 y=330.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=203.75 y=336.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=248.3 y=327.5 w=97.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=248.3 y=325.3 w=97.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=297 y=340.7 size=13.5 color=#000000 align=middle text="Attribute adj." letter_spacing=0.45 blur=0.4
+rect x=337.5 y=342.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=343.75 y=348.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=191.3 y=354.5 w=103.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=191.3 y=352.3 w=103.4 h=21.4 rx=10.7 fill=#66dd95 stroke=#234d34 sw=1.1
+text x=243 y=367.7 size=13.5 color=#000000 align=middle text="Act. Manifolds" letter_spacing=0.4 blur=0.4
+rect x=286.5 y=369.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=292.75 y=375.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
 # linear embeddings
-rect x=523 y=174 w=63 h=21 rx=10.5 fill=#ecd861 stroke=#46401d sw=1.2
-text x=554.5 y=189.2 size=13.5 color=#000000 align=middle text="PCA-BO" blur=0.4
-rect x=579 y=191 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=584.5 y=196.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=602 y=202 w=48 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=626 y=217.7 size=13.5 color=#000000 align=middle text="SILBO" blur=0.4
-rect x=643 y=220 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=648.5 y=225.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=559 y=223 w=42 h=21 rx=10.5 fill=#ecd861 stroke=#46401d sw=1.2
-text x=580 y=238.2 size=13.5 color=#000000 align=middle text="SIR" blur=0.4
-rect x=594 y=240 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=599.5 y=245.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=614 y=237 w=125 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=676.5 y=252.7 size=13.5 color=#000000 align=middle text="Closed-form ASM" blur=0.4
-rect x=661 y=267 w=86 h=21 rx=10.5 fill=#ecd861 stroke=#46401d sw=1.2
-text x=704 y=282.2 size=13.5 color=#000000 align=middle text="Quantile-GP" blur=0.4
-rect x=832 y=257 w=70 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=867 y=272.7 size=13.5 color=#000000 align=middle text="MAVE-BO" blur=0.4
-rect x=646 y=293 w=80 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=686 y=308.7 size=13.5 color=#000000 align=middle text="REMBO 2.0" blur=0.4
-rect x=745 y=285 w=101 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=795.5 y=300.7 size=13.5 color=#000000 align=middle text="Mah. Batch BO" blur=0.4
-rect x=839 y=303 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=844.5 y=308.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=710 y=316 w=60 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=740 y=331.7 size=13.5 color=#000000 align=middle text="BORING" blur=0.4
-rect x=532 y=332 w=86 h=21 rx=10.5 fill=#ecd861 stroke=#46401d sw=1.2
-text x=575 y=347.2 size=13.5 color=#000000 align=middle text="SRE-IMGO" blur=0.4
-rect x=685 y=343 w=54 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=712 y=358.7 size=13.5 color=#000000 align=middle text="LineBO" blur=0.4
-rect x=732 y=361 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=737.5 y=366.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=743 y=351 w=52 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=769 y=366.7 size=13.5 color=#000000 align=middle text="ALEBO" blur=0.4
-rect x=788 y=369 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=793.5 y=374.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=519 y=371 w=114 h=21 rx=10.5 fill=#ecd861 stroke=#46401d sw=1.2
-text x=576 y=386.2 size=13.5 color=#000000 align=middle text="Warped REMBO" blur=0.4
-rect x=814 y=374 w=53 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=840.5 y=389.7 size=13.5 color=#000000 align=middle text="BAXUS" blur=0.4
-rect x=860 y=392 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=865.5 y=397.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=717 y=403 w=53 h=21 rx=10.5 fill=#ecd861 stroke=#46401d sw=1.2
-text x=743.5 y=418.2 size=13.5 color=#000000 align=middle text="HeSBO" blur=0.4
-rect x=763 y=420 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=768.5 y=425.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=492 y=401 w=74 h=21 rx=10.5 fill=#ecd861 stroke=#46401d sw=1.2
-text x=529 y=416.2 size=13.5 color=#000000 align=middle text="Act. Learn" blur=0.4
-rect x=559 y=418 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=564.5 y=423.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=511 y=423 w=48 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=535 y=438.7 size=13.5 color=#000000 align=middle text="SI-BO" blur=0.4
-rect x=552 y=441 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=557.5 y=446.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=510 y=445 w=56 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=538 y=460.7 size=13.5 color=#000000 align=middle text="REMBO" blur=0.4
-rect x=559 y=463 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=564.5 y=468.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=519 y=279 w=48 h=22 rx=11 fill=#ecd861 stroke=#46401d sw=1.2
-text x=543 y=294.7 size=13.5 color=#000000 align=middle text="ASM" blur=0.4
-rect x=560 y=297 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=565.5 y=302.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
+rect x=523.3 y=176.5 w=62.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=523.3 y=174.3 w=62.4 h=20.4 rx=10.2 fill=#edd967 stroke=#524b24 sw=1.1
+text x=554.5 y=189.2 size=13.5 color=#000000 align=middle text="PCA-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=577.5 y=190.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=583.75 y=196.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=602.3 y=204.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=602.3 y=202.3 w=47.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=626 y=217.7 size=13.5 color=#000000 align=middle text="SILBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=641.5 y=219.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=647.75 y=225.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=559.3 y=225.5 w=41.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=559.3 y=223.3 w=41.4 h=20.4 rx=10.2 fill=#edd967 stroke=#524b24 sw=1.1
+text x=580 y=238.2 size=13.5 color=#000000 align=middle text="SIR" stroke=#000000 sw=0.08 blur=0.4
+rect x=592.5 y=239.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=598.75 y=245.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=614.3 y=239.5 w=124.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=614.3 y=237.3 w=124.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=676.5 y=252.7 size=13.5 color=#000000 align=middle text="Closed-form ASM" letter_spacing=0.45 blur=0.4
+rect x=661.3 y=269.5 w=85.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=661.3 y=267.3 w=85.4 h=20.4 rx=10.2 fill=#edd967 stroke=#524b24 sw=1.1
+text x=704 y=282.2 size=13.5 color=#000000 align=middle text="Quantile-GP" stroke=#000000 sw=0.08 blur=0.4
+rect x=832.3 y=259.5 w=69.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=832.3 y=257.3 w=69.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=867 y=272.7 size=13.5 color=#000000 align=middle text="MAVE-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=646.3 y=295.5 w=79.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=646.3 y=293.3 w=79.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=686 y=308.7 size=13.5 color=#000000 align=middle text="REMBO 2.0" stroke=#000000 sw=0.08 blur=0.4
+rect x=745.3 y=287.5 w=100.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=745.3 y=285.3 w=100.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=795.5 y=300.7 size=13.5 color=#000000 align=middle text="Mah. Batch BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=837.5 y=302.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=843.75 y=308.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=710.3 y=318.5 w=59.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=710.3 y=316.3 w=59.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=740 y=331.7 size=13.5 color=#000000 align=middle text="BORING" stroke=#000000 sw=0.08 blur=0.4
+rect x=532.3 y=334.5 w=85.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=532.3 y=332.3 w=85.4 h=20.4 rx=10.2 fill=#edd967 stroke=#524b24 sw=1.1
+text x=575 y=347.2 size=13.5 color=#000000 align=middle text="SRE-IMGO" letter_spacing=0.6 blur=0.4
+rect x=685.3 y=345.5 w=53.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=685.3 y=343.3 w=53.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=712 y=358.7 size=13.5 color=#000000 align=middle text="LineBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=730.5 y=360.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=736.75 y=366.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=743.3 y=353.5 w=51.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=743.3 y=351.3 w=51.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=769 y=366.7 size=13.5 color=#000000 align=middle text="ALEBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=786.5 y=368.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=792.75 y=374.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=519.3 y=373.5 w=113.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=519.3 y=371.3 w=113.4 h=20.4 rx=10.2 fill=#edd967 stroke=#524b24 sw=1.1
+text x=576 y=386.2 size=13.5 color=#000000 align=middle text="Warped REMBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=814.3 y=376.5 w=52.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=814.3 y=374.3 w=52.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=840.5 y=389.7 size=13.5 color=#000000 align=middle text="BAXUS" stroke=#000000 sw=0.08 blur=0.4
+rect x=858.5 y=391.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=864.75 y=397.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=717.3 y=405.5 w=52.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=717.3 y=403.3 w=52.4 h=20.4 rx=10.2 fill=#edd967 stroke=#524b24 sw=1.1
+text x=743.5 y=418.2 size=13.5 color=#000000 align=middle text="HeSBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=761.5 y=419.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=767.75 y=425.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=492.3 y=403.5 w=73.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=492.3 y=401.3 w=73.4 h=20.4 rx=10.2 fill=#edd967 stroke=#524b24 sw=1.1
+text x=529 y=416.2 size=13.5 color=#000000 align=middle text="Act. Learn" stroke=#000000 sw=0.08 blur=0.4
+rect x=557.5 y=417.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=563.75 y=423.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=511.3 y=425.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=511.3 y=423.3 w=47.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=535 y=438.7 size=13.5 color=#000000 align=middle text="SI-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=550.5 y=440.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=556.75 y=446.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=510.3 y=447.5 w=55.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=510.3 y=445.3 w=55.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=538 y=460.7 size=13.5 color=#000000 align=middle text="REMBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=557.5 y=462.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=563.75 y=468.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=519.3 y=281.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=519.3 y=279.3 w=47.4 h=21.4 rx=10.7 fill=#edd967 stroke=#524b24 sw=1.1
+text x=543 y=294.7 size=13.5 color=#000000 align=middle text="ASM" stroke=#000000 sw=0.08 blur=0.4
+rect x=558.5 y=296.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=564.75 y=302.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
 # trust regions
-rect x=619 y=483 w=59 h=21 rx=10.5 fill=#d5677c stroke=#3f1e25 sw=1.2
-text x=648.5 y=498.2 size=13.5 color=#000000 align=middle text="G-STAR" blur=0.4
-rect x=587 y=506 w=48 h=22 rx=11 fill=#d5677c stroke=#3f1e25 sw=1.2
-text x=611 y=521.7 size=13.5 color=#000000 align=middle text="TRIKE" blur=0.4
-rect x=722 y=445 w=55 h=22 rx=11 fill=#d5677c stroke=#3f1e25 sw=1.2
-text x=749.5 y=460.7 size=13.5 color=#000000 align=middle text="TURBO" blur=0.4
-rect x=770 y=463 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=775.5 y=468.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=785 y=463 w=64 h=21 rx=10.5 fill=#d5677c stroke=#3f1e25 sw=1.2
-text x=817 y=478.2 size=13.5 color=#000000 align=middle text="MORBO" blur=0.4
-rect x=842 y=480 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=847.5 y=485.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=759 y=492 w=54 h=21 rx=10.5 fill=#d5677c stroke=#3f1e25 sw=1.2
-text x=786 y=507.2 size=13.5 color=#000000 align=middle text="TRPO" blur=0.4
-rect x=823 y=517 w=56 h=22 rx=11 fill=#d5677c stroke=#3f1e25 sw=1.2
-text x=851 y=532.7 size=13.5 color=#000000 align=middle text="ROBOT" blur=0.4
-rect x=872 y=535 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=877.5 y=540.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=805 y=601 w=52 h=22 rx=11 fill=#d5677c stroke=#3f1e25 sw=1.2
-text x=831 y=616.7 size=13.5 color=#000000 align=middle text="TREGO" blur=0.4
+rect x=619.3 y=485.5 w=58.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=619.3 y=483.3 w=58.4 h=20.4 rx=10.2 fill=#d56e82 stroke=#4a262d sw=1.1
+text x=648.5 y=498.2 size=13.5 color=#000000 align=middle text="G-STAR" stroke=#000000 sw=0.08 blur=0.4
+rect x=587.3 y=508.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=587.3 y=506.3 w=47.4 h=21.4 rx=10.7 fill=#d56e82 stroke=#4a262d sw=1.1
+text x=611 y=521.7 size=12.5 color=#000000 align=middle text="TRIKE" stroke=#000000 sw=0.08 blur=0.4
+rect x=722.3 y=447.5 w=54.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=722.3 y=445.3 w=54.4 h=21.4 rx=10.7 fill=#d56e82 stroke=#4a262d sw=1.1
+text x=749.5 y=460.7 size=13.5 color=#000000 align=middle text="TuRBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=768.5 y=462.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=774.75 y=468.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=785.3 y=465.5 w=63.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=785.3 y=463.3 w=63.4 h=20.4 rx=10.2 fill=#d56e82 stroke=#4a262d sw=1.1
+text x=817 y=478.2 size=13.5 color=#000000 align=middle text="MORBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=840.5 y=479.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=846.75 y=485.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=759.3 y=494.5 w=53.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=759.3 y=492.3 w=53.4 h=20.4 rx=10.2 fill=#d56e82 stroke=#4a262d sw=1.1
+text x=786 y=507.2 size=13.5 color=#000000 align=middle text="TRPBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=823.3 y=519.5 w=55.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=823.3 y=517.3 w=55.4 h=21.4 rx=10.7 fill=#d56e82 stroke=#4a262d sw=1.1
+text x=851 y=532.7 size=13.5 color=#000000 align=middle text="ROBOT" stroke=#000000 sw=0.08 blur=0.4
+rect x=870.5 y=534.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=876.75 y=540.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=805.3 y=603.5 w=51.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=805.3 y=601.3 w=51.4 h=21.4 rx=10.7 fill=#d56e82 stroke=#4a262d sw=1.1
+text x=831 y=616.7 size=13.5 color=#000000 align=middle text="TREGO" stroke=#000000 sw=0.08 blur=0.4
 # adaptive models
-rect x=536 y=558 w=93 h=22 rx=11 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=582.5 y=573.7 size=13.5 color=#000000 align=middle text="Add-GP-UCB" blur=0.4
-rect x=622 y=576 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=627.5 y=581.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=662 y=596 w=107 h=21 rx=10.5 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=715.5 y=611.2 size=13.5 color=#000000 align=middle text="G-Add-GP-UCB" blur=0.4
-rect x=506 y=625 w=41 h=21 rx=10.5 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=526.5 y=640.2 size=13.5 color=#000000 align=middle text="RPP" blur=0.4
-rect x=562 y=619 w=130 h=21 rx=10.5 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=627 y=634.2 size=13.5 color=#000000 align=middle text="Add. substructures" blur=0.4
-rect x=625 y=652 w=47 h=22 rx=11 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=648.5 y=667.7 size=13.5 color=#000000 align=middle text="QFF" blur=0.4
-rect x=477 y=662 w=81 h=22 rx=11 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=517.5 y=677.7 size=13.5 color=#000000 align=middle text="BO+MCMC" blur=0.4
-rect x=484 y=694 w=96 h=21 rx=10.5 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=532 y=709.2 size=13.5 color=#000000 align=middle text="Ensemble BO" blur=0.4
-rect x=573 y=711 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=578.5 y=716.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=634 y=713 w=62 h=22 rx=11 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=665 y=728.7 size=13.5 color=#000000 align=middle text="RPA-GP" blur=0.4
-rect x=689 y=731 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=694.5 y=736.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=518 y=768 w=168 h=21 rx=10.5 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=602 y=783.2 size=13.5 color=#000000 align=middle text="Add-GP-UCB using trees" blur=0.4
-rect x=679 y=785 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=684.5 y=790.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=596 y=838 w=61 h=22 rx=11 fill=#ece5f0 stroke=#464448 sw=1.2
-text x=626.5 y=853.7 size=13.5 color=#000000 align=middle text="RDUCB" blur=0.4
-rect x=650 y=856 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=655.5 y=861.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
+rect x=536.3 y=560.5 w=92.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=536.3 y=558.3 w=92.4 h=21.4 rx=10.7 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=582.5 y=573.7 size=13.5 color=#000000 align=middle text="Add-GP-UCB" stroke=#000000 sw=0.08 blur=0.4
+rect x=620.5 y=575.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=626.75 y=581.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=662.3 y=598.5 w=106.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=662.3 y=596.3 w=106.4 h=20.4 rx=10.2 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=715.5 y=610.2 size=13.5 color=#000000 align=middle text="G-Add-GP-UCB" letter_spacing=0.2 blur=0.4
+rect x=506.3 y=627.5 w=40.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=506.3 y=625.3 w=40.4 h=20.4 rx=10.2 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=526.5 y=640.2 size=12 color=#000000 align=middle text="RPP" stroke=#000000 sw=0.08 blur=0.4
+rect x=562.3 y=621.5 w=129.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=562.3 y=619.3 w=129.4 h=20.4 rx=10.2 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=627 y=634.2 size=13.5 color=#000000 align=middle text="Add. substructures" letter_spacing=0.45 blur=0.4
+rect x=625.3 y=654.5 w=46.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=625.3 y=652.3 w=46.4 h=21.4 rx=10.7 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=648.5 y=667.7 size=12 color=#000000 align=middle text="QFF" stroke=#000000 sw=0.08 blur=0.4
+rect x=477.3 y=664.5 w=80.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=477.3 y=662.3 w=80.4 h=21.4 rx=10.7 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=517.5 y=677.7 size=13.5 color=#000000 align=middle text="BO+MCMC" stroke=#000000 sw=0.08 blur=0.4
+rect x=484.3 y=696.5 w=95.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=484.3 y=694.3 w=95.4 h=20.4 rx=10.2 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=532 y=709.2 size=13.5 color=#000000 align=middle text="Ensemble BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=571.5 y=710.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=577.75 y=716.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=634.3 y=715.5 w=61.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=634.3 y=713.3 w=61.4 h=21.4 rx=10.7 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=665 y=728.7 size=13.5 color=#000000 align=middle text="RPA-GP" stroke=#000000 sw=0.08 blur=0.4
+rect x=687.5 y=730.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=693.75 y=736.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=518.3 y=770.5 w=167.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=518.3 y=768.3 w=167.4 h=20.4 rx=10.2 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=602 y=783.2 size=13.5 color=#000000 align=middle text="Add-GP-UCB using trees" letter_spacing=0.25 blur=0.4
+rect x=677.5 y=784.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=683.75 y=790.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=596.3 y=840.5 w=60.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=596.3 y=838.3 w=60.4 h=21.4 rx=10.7 fill=#ede6f1 stroke=#525054 sw=1.1
+text x=626.5 y=853.7 size=13.5 color=#000000 align=middle text="RDUCB" stroke=#000000 sw=0.08 blur=0.4
+rect x=648.5 y=855.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=654.75 y=861.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
 # variable selection
-rect x=423 y=605 w=48 h=22 rx=11 fill=#5bc1bf stroke=#1b3939 sw=1.2
-text x=447 y=620.7 size=13.5 color=#000000 align=middle text="DSA" blur=0.4
-rect x=464 y=623 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=469.5 y=628.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=404 y=668 w=65 h=21 rx=10.5 fill=#5bc1bf stroke=#1b3939 sw=1.2
-text x=436.5 y=683.2 size=13.5 color=#000000 align=middle text="Dropout" blur=0.4
-rect x=406 y=734 w=51 h=22 rx=11 fill=#5bc1bf stroke=#1b3939 sw=1.2
-text x=431.5 y=749.7 size=13.5 color=#000000 align=middle text="SOLID" blur=0.4
-rect x=388 y=799 w=64 h=22 rx=11 fill=#5bc1bf stroke=#1b3939 sw=1.2
-text x=420 y=814.7 size=13.5 color=#000000 align=middle text="SAASBO" blur=0.4
-rect x=445 y=817 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=450.5 y=822.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=376 y=833 w=72 h=22 rx=11 fill=#5bc1bf stroke=#1b3939 sw=1.2
-text x=412 y=848.7 size=13.5 color=#000000 align=middle text="MCTS-VS" blur=0.4
-rect x=441 y=851 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=446.5 y=856.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=391 y=862 w=50 h=22 rx=11 fill=#5bc1bf stroke=#1b3939 sw=1.2
-text x=416 y=877.7 size=13.5 color=#000000 align=middle text="GTBO" blur=0.4
-rect x=434 y=880 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=439.5 y=885.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=371 y=895 w=47 h=22 rx=11 fill=#5bc1bf stroke=#1b3939 sw=1.2
-text x=394.5 y=910.7 size=13.5 color=#000000 align=middle text="ECI" blur=0.4
-rect x=411 y=913 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=416.5 y=918.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
+rect x=423.3 y=607.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=423.3 y=605.3 w=47.4 h=21.4 rx=10.7 fill=#60bfbe stroke=#214242 sw=1.1
+text x=447 y=620.7 size=13.5 color=#000000 align=middle text="DSA" stroke=#000000 sw=0.08 blur=0.4
+rect x=462.5 y=622.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=468.75 y=628.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=404.3 y=670.5 w=64.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=404.3 y=668.3 w=64.4 h=20.4 rx=10.2 fill=#60bfbe stroke=#214242 sw=1.1
+text x=436.5 y=683.2 size=13.5 color=#000000 align=middle text="Dropout" letter_spacing=0.3 blur=0.4
+rect x=406.3 y=736.5 w=50.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=406.3 y=734.3 w=50.4 h=21.4 rx=10.7 fill=#60bfbe stroke=#214242 sw=1.1
+text x=431.5 y=749.7 size=13.5 color=#000000 align=middle text="SOLID" stroke=#000000 sw=0.08 blur=0.4
+rect x=388.3 y=801.5 w=63.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=388.3 y=799.3 w=63.4 h=21.4 rx=10.7 fill=#60bfbe stroke=#214242 sw=1.1
+text x=420 y=814.7 size=13.5 color=#000000 align=middle text="SAASBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=443.5 y=816.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=449.75 y=822.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=376.3 y=835.5 w=71.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=376.3 y=833.3 w=71.4 h=21.4 rx=10.7 fill=#60bfbe stroke=#214242 sw=1.1
+text x=412 y=848.7 size=13.5 color=#000000 align=middle text="MCTS-VS" stroke=#000000 sw=0.08 blur=0.4
+rect x=439.5 y=850.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=445.75 y=856.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=391.3 y=864.5 w=49.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=391.3 y=862.3 w=49.4 h=21.4 rx=10.7 fill=#60bfbe stroke=#214242 sw=1.1
+text x=416 y=877.7 size=13.5 color=#000000 align=middle text="GTBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=432.5 y=879.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=438.75 y=885.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=371.3 y=897.5 w=46.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=371.3 y=895.3 w=46.4 h=21.4 rx=10.7 fill=#60bfbe stroke=#214242 sw=1.1
+text x=394.5 y=910.7 size=13.5 color=#000000 align=middle text="ECI" stroke=#000000 sw=0.08 blur=0.4
+rect x=409.5 y=912.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=415.75 y=918.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
 # gradient information
-rect x=322 y=607 w=48 h=22 rx=11 fill=#90be92 stroke=#2b392b sw=1.2
-text x=346 y=622.7 size=13.5 color=#000000 align=middle text="d-KG" blur=0.4
-rect x=363 y=625 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=368.5 y=630.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=338 y=634 w=49 h=22 rx=11 fill=#90be92 stroke=#2b392b sw=1.2
-text x=362.5 y=649.7 size=13.5 color=#000000 align=middle text="FOBO" blur=0.4
-rect x=380 y=652 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=385.5 y=657.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=314 y=662 w=59 h=22 rx=11 fill=#90be92 stroke=#2b392b sw=1.2
-text x=343.5 y=677.7 size=13.5 color=#000000 align=middle text="D-SKIP" blur=0.4
-rect x=366 y=680 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=371.5 y=685.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=176 y=688 w=102 h=21 rx=10.5 fill=#90be92 stroke=#2b392b sw=1.2
-text x=227 y=703.2 size=13.5 color=#000000 align=middle text="Scalable FOBO" blur=0.4
-rect x=271 y=705 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=276.5 y=710.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=233 y=713 w=49 h=22 rx=11 fill=#90be92 stroke=#2b392b sw=1.2
-text x=257.5 y=728.7 size=13.5 color=#000000 align=middle text="GIBO" blur=0.4
-rect x=275 y=731 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=280.5 y=736.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=162 y=727 w=52 h=22 rx=11 fill=#90be92 stroke=#2b392b sw=1.2
-text x=188 y=742.7 size=13.5 color=#000000 align=middle text="MPD" blur=0.4
-rect x=207 y=745 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=212.5 y=750.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=260 y=741 w=71 h=21 rx=10.5 fill=#90be92 stroke=#2b392b sw=1.2
-text x=295.5 y=756.2 size=13.5 color=#000000 align=middle text="P's FOBO" blur=0.4
-rect x=283 y=770 w=65 h=22 rx=11 fill=#90be92 stroke=#2b392b sw=1.2
-text x=315.5 y=785.7 size=13.5 color=#000000 align=middle text="AlgFOO" blur=0.4
+rect x=322.3 y=609.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=322.3 y=607.3 w=47.4 h=21.4 rx=10.7 fill=#93be94 stroke=#334233 sw=1.1
+text x=346 y=622.7 size=13.5 color=#000000 align=middle text="d-KG" stroke=#000000 sw=0.08 blur=0.4
+rect x=361.5 y=624.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=367.75 y=630.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=338.3 y=636.5 w=48.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=338.3 y=634.3 w=48.4 h=21.4 rx=10.7 fill=#93be94 stroke=#334233 sw=1.1
+text x=362.5 y=649.7 size=13.5 color=#000000 align=middle text="FOBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=378.5 y=651.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=384.75 y=657.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=314.3 y=664.5 w=58.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=314.3 y=662.3 w=58.4 h=21.4 rx=10.7 fill=#93be94 stroke=#334233 sw=1.1
+text x=343.5 y=677.7 size=13.5 color=#000000 align=middle text="D-SKIP" stroke=#000000 sw=0.08 blur=0.4
+rect x=364.5 y=679.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=370.75 y=685.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=176.3 y=690.5 w=101.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=176.3 y=688.3 w=101.4 h=20.4 rx=10.2 fill=#93be94 stroke=#334233 sw=1.1
+text x=227 y=703.2 size=13.5 color=#000000 align=middle text="Scalable FOBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=269.5 y=704.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=275.75 y=710.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=233.3 y=715.5 w=48.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=233.3 y=713.3 w=48.4 h=21.4 rx=10.7 fill=#93be94 stroke=#334233 sw=1.1
+text x=257.5 y=728.7 size=13.5 color=#000000 align=middle text="GIBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=273.5 y=730.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=279.75 y=736.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=162.3 y=729.5 w=51.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=162.3 y=727.3 w=51.4 h=21.4 rx=10.7 fill=#93be94 stroke=#334233 sw=1.1
+text x=190 y=742.7 size=16.5 color=#000000 align=middle text="MPD" stroke=#000000 sw=0.08 blur=0.4
+rect x=205.5 y=744.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=211.75 y=750.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=260.3 y=743.5 w=70.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=260.3 y=741.3 w=70.4 h=20.4 rx=10.2 fill=#93be94 stroke=#334233 sw=1.1
+text x=295.5 y=756.2 size=13.5 color=#000000 align=middle text="P's FOBO" letter_spacing=-0.2 blur=0.4
+rect x=283.3 y=772.5 w=64.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=283.3 y=770.3 w=64.4 h=21.4 rx=10.7 fill=#93be94 stroke=#334233 sw=1.1
+text x=315.5 y=785.7 size=13.5 color=#000000 align=middle text="AlgFOO" stroke=#000000 sw=0.08 blur=0.4
 # structured spaces
-rect x=151 y=459 w=60 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=181 y=474.2 size=13.5 color=#000000 align=middle text="CoCaBo" blur=0.4
-rect x=204 y=476 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=209.5 y=481.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=225 y=461 w=48 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=249 y=476.2 size=13.5 color=#000000 align=middle text="BOCS" blur=0.4
-rect x=266 y=478 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=271.5 y=483.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=15 y=462 w=55 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=42.5 y=477.7 size=13.5 color=#000000 align=middle text="CoRel" blur=0.4
-rect x=63 y=480 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=68.5 y=485.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=147 y=483 w=48 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=171 y=498.2 size=13.5 color=#000000 align=middle text="BOSS" blur=0.4
-rect x=199 y=486 w=59 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=228.5 y=501.2 size=13.5 color=#000000 align=middle text="MERCBO" blur=0.4
-rect x=251 y=503 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=256.5 y=508.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=57 y=504 w=48 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=81 y=519.7 size=13.5 color=#000000 align=middle text="BODI" blur=0.4
-rect x=98 y=522 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=103.5 y=527.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=115 y=510 w=64 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=147 y=525.2 size=13.5 color=#000000 align=middle text="LADDER" blur=0.4
-rect x=172 y=527 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=177.5 y=532.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=186 y=510 w=62 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=217 y=525.7 size=13.5 color=#000000 align=middle text="COMBO" blur=0.4
-rect x=241 y=528 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=246.5 y=533.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=195 y=534 w=49 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=219.5 y=549.2 size=13.5 color=#000000 align=middle text="GaBO" blur=0.4
-rect x=237 y=551 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=242.5 y=556.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=81 y=542 w=73 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=117.5 y=557.7 size=13.5 color=#000000 align=middle text="Prob. Rep." blur=0.4
-rect x=147 y=560 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=152.5 y=565.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=156 y=559 w=73 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=192.5 y=574.7 size=13.5 color=#000000 align=middle text="HD-GaBO" blur=0.4
-rect x=222 y=577 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=227.5 y=582.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=241 y=562 w=48 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=265 y=577.7 size=13.5 color=#000000 align=middle text="BOCK" blur=0.4
-rect x=282 y=580 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=287.5 y=585.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=65 y=584 w=56 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=93 y=599.2 size=13.5 color=#000000 align=middle text="Bounce" blur=0.4
-rect x=114 y=601 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=119.5 y=606.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=166 y=585 w=99 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=215.5 y=600.7 size=13.5 color=#000000 align=middle text="G.M. & Lobato" blur=0.4
-rect x=178 y=608 w=98 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=227 y=623.7 size=13.5 color=#000000 align=middle text="Amortized BO" blur=0.4
-rect x=269 y=626 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=274.5 y=631.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=115 y=610 w=49 h=21 rx=10.5 fill=#edae9d stroke=#47342f sw=1.2
-text x=139.5 y=625.2 size=13.5 color=#000000 align=middle text="HyBO" blur=0.4
-rect x=157 y=627 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=162.5 y=632.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=74 y=634 w=64 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=106 y=649.7 size=13.5 color=#000000 align=middle text="GAUCHE" blur=0.4
-rect x=131 y=652 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=136.5 y=657.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=142 y=641 w=112 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=198 y=656.7 size=13.5 color=#000000 align=middle text="CASMOPOLITAN" blur=0.4
-rect x=247 y=659 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=252.5 y=664.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=140 y=665 w=46 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=163 y=680.7 size=13.5 color=#000000 align=middle text="RMF" blur=0.4
-rect x=110 y=687 w=55 h=22 rx=11 fill=#edae9d stroke=#47342f sw=1.2
-text x=137.5 y=702.7 size=13.5 color=#000000 align=middle text="AntBO" blur=0.4
-rect x=158 y=705 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=163.5 y=710.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
+rect x=151.3 y=461.5 w=59.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=151.3 y=459.3 w=59.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=181 y=474.2 size=13.5 color=#000000 align=middle text="CoCaBo" stroke=#000000 sw=0.08 blur=0.4
+rect x=202.5 y=475.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=208.75 y=481.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=225.3 y=463.5 w=47.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=225.3 y=461.3 w=47.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=249 y=476.2 size=13.5 color=#000000 align=middle text="BOCS" stroke=#000000 sw=0.08 blur=0.4
+rect x=264.5 y=477.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=270.75 y=483.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=15.3 y=464.5 w=54.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=15.3 y=462.3 w=54.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=40 y=476.7 size=14.5 color=#000000 align=middle text="CoRel" stroke=#000000 sw=0.08 blur=0.4
+rect x=61.5 y=479.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=67.75 y=485.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=147.3 y=485.5 w=47.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=147.3 y=483.3 w=47.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=171 y=498.2 size=13.5 color=#000000 align=middle text="BOSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=199.3 y=488.5 w=58.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=199.3 y=486.3 w=58.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=228.5 y=501.2 size=13.5 color=#000000 align=middle text="MercBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=249.5 y=502.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=255.75 y=508.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=57.3 y=506.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=57.3 y=504.3 w=47.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=81 y=519.7 size=13.5 color=#000000 align=middle text="BODI" stroke=#000000 sw=0.08 blur=0.4
+rect x=96.5 y=521.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=102.75 y=527.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=115.3 y=512.5 w=63.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=115.3 y=510.3 w=63.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=147 y=525.2 size=13.5 color=#000000 align=middle text="LADDER" stroke=#000000 sw=0.08 blur=0.4
+rect x=170.5 y=526.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=176.75 y=532.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=186.3 y=512.5 w=61.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=186.3 y=510.3 w=61.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=217 y=525.7 size=13.5 color=#000000 align=middle text="COMBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=239.5 y=527.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=245.75 y=533.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=195.3 y=536.5 w=48.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=195.3 y=534.3 w=48.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=219.5 y=549.2 size=13.5 color=#000000 align=middle text="GaBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=235.5 y=550.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=241.75 y=556.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=81.3 y=544.5 w=72.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=81.3 y=542.3 w=72.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=117.5 y=557.7 size=13.5 color=#000000 align=middle text="Prob. Rep." stroke=#000000 sw=0.08 blur=0.4
+rect x=145.5 y=559.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=151.75 y=565.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=156.3 y=561.5 w=72.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=156.3 y=559.3 w=72.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=192.5 y=574.7 size=13.5 color=#000000 align=middle text="HD-GaBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=220.5 y=576.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=226.75 y=582.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=241.3 y=564.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=241.3 y=562.3 w=47.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=265 y=577.7 size=13.5 color=#000000 align=middle text="BOCK" stroke=#000000 sw=0.08 blur=0.4
+rect x=280.5 y=579.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=286.75 y=585.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=65.3 y=586.5 w=55.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=65.3 y=584.3 w=55.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=93 y=599.2 size=13.5 color=#000000 align=middle text="Bounce" stroke=#000000 sw=0.08 blur=0.4
+rect x=112.5 y=600.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=118.75 y=606.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=166.3 y=587.5 w=98.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=166.3 y=585.3 w=98.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=215.5 y=600.7 size=13.5 color=#000000 align=middle text="G.M. & Lobato" letter_spacing=0.25 blur=0.4
+rect x=178.3 y=610.5 w=97.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=178.3 y=608.3 w=97.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=227 y=623.7 size=13.5 color=#000000 align=middle text="Amortized BO" letter_spacing=0.25 blur=0.4
+rect x=267.5 y=625.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=273.75 y=631.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=115.3 y=612.5 w=48.4 h=20.4 rx=10.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=115.3 y=610.3 w=48.4 h=20.4 rx=10.2 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=139.5 y=625.2 size=13.5 color=#000000 align=middle text="HyBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=155.5 y=626.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=161.75 y=632.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=74.3 y=636.5 w=63.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=74.3 y=634.3 w=63.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=106 y=649.7 size=13.5 color=#000000 align=middle text="GAUCHE" stroke=#000000 sw=0.08 blur=0.4
+rect x=129.5 y=651.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=135.75 y=657.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=142.3 y=643.5 w=111.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=142.3 y=641.3 w=111.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=198 y=656.7 size=13.5 color=#000000 align=middle text="CASMOPOLITAN" stroke=#000000 sw=0.08 blur=0.4
+rect x=245.5 y=658.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=251.75 y=664.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=140.3 y=667.5 w=45.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=140.3 y=665.3 w=45.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=163 y=680.7 size=13.5 color=#000000 align=middle text="RMF" stroke=#000000 sw=0.08 blur=0.4
+rect x=110.3 y=689.5 w=54.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=110.3 y=687.3 w=54.4 h=21.4 rx=10.7 fill=#eeb0a0 stroke=#533d38 sw=1.1
+text x=137.5 y=702.7 size=13.5 color=#000000 align=middle text="AntBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=156.5 y=704.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=162.75 y=710.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
 # other
-rect x=29 y=313 w=65 h=23 rx=11.5 fill=#ba8396 stroke=#37272d sw=1.2
-text x=61.5 y=329.2 size=13.5 color=#000000 align=middle text="CMA-BO" blur=0.4
-rect x=87 y=332 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=92.5 y=337.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=95 y=311 w=49 h=22 rx=11 fill=#ba8396 stroke=#37272d sw=1.2
-text x=119.5 y=326.7 size=13.5 color=#000000 align=middle text="TSBO" blur=0.4
-rect x=137 y=329 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=142.5 y=334.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=56 y=350 w=68 h=23 rx=11.5 fill=#ba8396 stroke=#37272d sw=1.2
-text x=90 y=366.2 size=13.5 color=#000000 align=middle text="SCoreBO" blur=0.4
-rect x=117 y=369 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=122.5 y=374.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=14 y=377 w=92 h=23 rx=11.5 fill=#ba8396 stroke=#37272d sw=1.2
-text x=60 y=393.2 size=13.5 color=#000000 align=middle text="Standard BO" blur=0.4
-rect x=99 y=396 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=104.5 y=401.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=13 y=404 w=77 h=23 rx=11.5 fill=#ba8396 stroke=#37272d sw=1.2
-text x=51.5 y=420.2 size=13.5 color=#000000 align=middle text="Vanilla BO" blur=0.4
-rect x=83 y=423 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=88.5 y=428.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=18 y=431 w=45 h=23 rx=11.5 fill=#ba8396 stroke=#37272d sw=1.2
-text x=40.5 y=447.2 size=13.5 color=#000000 align=middle text="AIBO" blur=0.4
-rect x=56 y=450 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=61.5 y=455.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=161 y=398 w=50 h=22 rx=11 fill=#ba8396 stroke=#37272d sw=1.2
-text x=186 y=413.7 size=13.5 color=#000000 align=middle text="HEBO" blur=0.4
-rect x=204 y=416 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=209.5 y=421.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
-rect x=257 y=406 w=80 h=22 rx=11 fill=#ba8396 stroke=#37272d sw=1.2
-text x=297 y=421.7 size=13.5 color=#000000 align=middle text="Elastic GPs" blur=0.4
-rect x=283 y=443 w=93 h=23 rx=11.5 fill=#ba8396 stroke=#37272d sw=1.2
-text x=329.5 y=459.2 size=13.5 color=#000000 align=middle text="BOHAMIANN" blur=0.4
-rect x=369 y=462 w=11 h=7 rx=2 fill=#d8d8d8 stroke=none
-text x=374.5 y=467.25 size=5.0 color=#555555 align=middle text="OSS" blur=0.4
+rect x=29.3 y=315.5 w=64.4 h=22.4 rx=11.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=29.3 y=313.3 w=64.4 h=22.4 rx=11.2 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=61.5 y=329.2 size=13.5 color=#000000 align=middle text="CMA-BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=85.5 y=331.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=91.75 y=337.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=95.3 y=313.5 w=48.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=95.3 y=311.3 w=48.4 h=21.4 rx=10.7 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=119.5 y=326.7 size=13.5 color=#000000 align=middle text="TSBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=135.5 y=328.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=141.75 y=334.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=56.3 y=352.5 w=67.4 h=22.4 rx=11.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=56.3 y=350.3 w=67.4 h=22.4 rx=11.2 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=90 y=366.2 size=13.5 color=#000000 align=middle text="SCoreBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=115.5 y=368.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=121.75 y=374.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=14.3 y=379.5 w=91.4 h=22.4 rx=11.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=14.3 y=377.3 w=91.4 h=22.4 rx=11.2 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=60 y=393.2 size=13.5 color=#000000 align=middle text="Standard BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=97.5 y=395.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=103.75 y=401.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=13.3 y=406.5 w=76.4 h=22.4 rx=11.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=13.3 y=404.3 w=76.4 h=22.4 rx=11.2 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=51.5 y=420.2 size=13.5 color=#000000 align=middle text="Vanilla BO" stroke=#000000 sw=0.08 blur=0.4
+rect x=81.5 y=422.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=87.75 y=428.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=18.3 y=433.5 w=44.4 h=22.4 rx=11.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=18.3 y=431.3 w=44.4 h=22.4 rx=11.2 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=40.5 y=447.2 size=13.5 color=#000000 align=middle text="AIBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=54.5 y=449.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=60.75 y=455.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=161.3 y=400.5 w=49.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=161.3 y=398.3 w=49.4 h=21.4 rx=10.7 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=186 y=413.7 size=13.5 color=#000000 align=middle text="HEBO" stroke=#000000 sw=0.08 blur=0.4
+rect x=202.5 y=415.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=208.75 y=421.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+rect x=257.3 y=408.5 w=79.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=257.3 y=406.3 w=79.4 h=21.4 rx=10.7 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=297 y=421.7 size=13.5 color=#000000 align=middle text="Elastic GPs" stroke=#000000 sw=0.08 blur=0.4
+rect x=283.3 y=445.5 w=92.4 h=22.4 rx=11.2 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=283.3 y=443.3 w=92.4 h=22.4 rx=11.2 fill=#ba8597 stroke=#412e34 sw=1.1
+text x=329.5 y=459.2 size=13.5 color=#000000 align=middle text="BOHAMIANN" stroke=#000000 sw=0.08 blur=0.4
+rect x=367.5 y=461.4 w=12.5 h=8.5 rx=2.5 fill=#d8d8d8 stroke=none
+text x=373.75 y=467.4 size=4.5 color=#333333 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
 # center
-rect x=444 y=498 w=48 h=22 rx=11 fill=#6ebabf stroke=#213739 sw=1.2
-text x=468 y=513.7 size=13.5 color=#000000 align=middle text="HDS" blur=0.4
+rect x=444.3 y=500.5 w=47.4 h=21.4 rx=10.7 fill=#000000 opacity=0.45 blur=2 stroke=none
+rect x=444.3 y=498.3 w=47.4 h=21.4 rx=10.7 fill=#5ec0be stroke=#204342 sw=1.1
+text x=468 y=513.7 size=13.5 color=#000000 align=middle text="HDS" stroke=#000000 sw=0.08 blur=0.4
 
 # --- legend -----------------------------------------------------------------
 rect x=680 y=910 w=42 h=22 rx=4 fill=#d8d8d8 stroke=none
-text x=701 y=926 size=15.5 color=#000000 align=middle text="OSS" blur=0.4
-text x=722 y=926 size=15.5 color=#000000 text="→" blur=0.4
-text x=738 y=927 size=15.8 color=#000000 text="Open Source Implementation" blur=0.4
+text x=701 y=926 size=15.5 color=#000000 align=middle text="OSS" stroke=#000000 sw=0.08 blur=0.4
+line x1=724 y1=920.5 x2=735 y2=920.5 stroke=#333333 sw=1.1 arrow_size=4 arrow_width=1.4 arrow_units=px
+text x=738 y=927 size=14 color=#000000 text="Open Source Implementation" blur=0.4
