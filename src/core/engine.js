@@ -1717,7 +1717,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return String(expr || "")
       .replaceAll("\\|", "‖")
       .replace(/\\left\s*\./g, "").replace(/\\right\s*\./g, "")
-      .replaceAll("\\left", "").replaceAll("\\right", "")
+      .replace(/\\left(?![a-zA-Z])/g, "").replace(/\\right(?![a-zA-Z])/g, "")
       .replaceAll("\\qquad", "  ").replaceAll("\\quad", " ")
       .replaceAll("\\langle", "⟨").replaceAll("\\rangle", "⟩")
       .replaceAll("\\cdots", "⋯").replaceAll("\\ldots", "…").replaceAll("\\dots", "…")

@@ -777,3 +777,10 @@ assert.ok(panelTrace.get("pn").shapeIds.length >= 2 && panelTrace.get("pn2").sha
 assert.equal(panelTrace.get("pn2").approximations.length, 0, "panel shadow must export natively without approximations");
 
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
+
+// 41. math arrows survive the left/right stripping (round 10)
+const arrowRes = Semagram.compile(`canvas w=300 h=60 bg=#ffffff
+math x=10 y=40 size=16 expr="a \\rightarrow b \\leftarrow c \\left( x \\right)"`, Semagram.themes.original);
+assert.equal(arrowRes.errors.length, 0, `arrow compile errors: ${arrowRes.errors.join("; ")}`);
+assert.ok(arrowRes.svg.includes("→") && arrowRes.svg.includes("←"), "rightarrow and leftarrow must render as arrows");
+assert.ok(!arrowRes.svg.includes("arrow"), "left/right stripping must not eat rightarrow/leftarrow");

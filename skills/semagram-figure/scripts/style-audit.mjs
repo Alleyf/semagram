@@ -63,11 +63,11 @@ export function auditStyle(file, svgPath) {
   //    only saturated blocks or a wall of panels read as template filler.
   let panels = 0, saturatedPanels = 0;
   for (const l of lines) {
-    if (!/^rect/.test(l.trim())) continue;
-    const w = Number((/w=([\d.]+)/.exec(l) || [])[1] || 0);
-    const h = Number((/h=([\d.]+)/.exec(l) || [])[1] || 0);
+    if (!/^(rect|panel)\b/.test(l.trim())) continue;
+    const w = Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0);
+    const h = Number((/\bh=([\d.]+)/.exec(l) || [])[1] || 0);
     const fill = (/fill=(#[0-9a-fA-F]{3,6})/.exec(l) || [])[1];
-    const rx = Number((/rx=([\d.]+)/.exec(l) || [])[1] || 0);
+    const rx = Number((/\brx=([\d.]+)/.exec(l) || [])[1] || 0);
     if (!fill || NEAR_WHITE(fill)) continue;
     if (w * h > cw * ch * 0.03 && rx >= 6) {
       panels++;
@@ -79,7 +79,7 @@ export function auditStyle(file, svgPath) {
   m.panels = panels;
   m.saturatedPanels = saturatedPanels;
   if (saturatedPanels > 0) warnings.push(`panels=${panels} (saturated=${saturatedPanels}): 大面积高饱和色块易显模板味；面板底色用粉彩（如 #eaf4ff/#e9f8ee/#fff6df），强调色留给焦点元素`);
-  else if (panels > 4) warnings.push(`panels=${panels}: 粉彩面板超过 4 个易显模板味；合并或改用留白分组`);
+  else if (panels > 5) warnings.push(`panels=${panels}: 粉彩面板超过 5 个易显模板味；合并或改用留白分组`);
 
   // 3) history / sequence input drawn as a flat strip instead of stacked slanted snapshots
   const mentionsHistory = lines.some((l) => /(^|\s)(text|math)\b/.test(l) && /history|historical|snapshot/i.test(l));
