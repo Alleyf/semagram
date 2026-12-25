@@ -1,0 +1,451 @@
+# Semantic hand-drawn replica of T02 (taxonomy): radial taxonomy of high-dimensional BO of discrete sequences.
+# Measured from benchmark/originals/T02.jpg (962x958) with probe.mjs + radial/colour scans.
+canvas w=962 h=958 bg=#ffffff font=arial
+
+# --- blue disc: 13 concentric year bands (outer -> inner) -------------------
+circle cx=480 cy=480 r=436.25 fill=#1f6996 stroke=none
+circle cx=480 cy=480 r=402.75 fill=#2375a7 stroke=none
+circle cx=480 cy=480 r=369.25 fill=#2681ba stroke=none
+circle cx=480 cy=480 r=335.5 fill=#2a8ccb stroke=none
+circle cx=480 cy=480 r=302.0 fill=#3496d3 stroke=none
+circle cx=480 cy=480 r=268.25 fill=#43a0d9 stroke=none
+circle cx=480 cy=480 r=234.75 fill=#56a8da stroke=none
+circle cx=480 cy=480 r=201.25 fill=#67b1de stroke=none
+circle cx=480 cy=480 r=167.5 fill=#77bbe2 stroke=none
+circle cx=480 cy=480 r=134.0 fill=#87c3e7 stroke=none
+circle cx=480 cy=480 r=100.0 fill=#99caeb stroke=none
+circle cx=480 cy=480 r=66.0 fill=#aad4ed stroke=none
+circle cx=480 cy=480 r=34.5 fill=#bbdbf0 stroke=none
+
+# --- ring lines -------------------------------------------------------------
+circle cx=480 cy=480 r=436.50 fill=none stroke=#0b3f63 sw=1.8 blur=0.5
+circle cx=480 cy=480 r=403.00 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=369.50 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=335.75 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=302.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=268.50 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=235.00 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=201.50 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=167.75 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=134.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=100.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=66.25 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+circle cx=480 cy=480 r=34.75 fill=none stroke=#0b3f63 sw=1.5 blur=0.5
+
+# --- year labels on the vertical axis (outer -> inner) ----------------------
+rect x=455.3 y=32.0 w=11.7 h=49.4 rx=0 fill=#ffffff stroke=none
+rect x=455.3 y=43.8 w=49.4 h=8.7 rx=0 fill=#1f6996 stroke=none
+text x=480 y=49.0 size=18.6 color=#000000 align=middle text="2024"
+rect x=456.2 y=65.9 w=11.3 h=47.6 rx=0 fill=#1f6996 stroke=none
+rect x=456.2 y=77.2 w=47.6 h=8.3 rx=0 fill=#2375a7 stroke=none
+text x=480 y=82.2 size=17.8 color=#000000 align=middle text="2023"
+rect x=457.1 y=99.9 w=10.9 h=45.9 rx=0 fill=#2375a7 stroke=none
+rect x=457.1 y=110.8 w=45.9 h=7.9 rx=0 fill=#2681ba stroke=none
+text x=480 y=115.4 size=17.0 color=#000000 align=middle text="2022"
+rect x=458.0 y=134.1 w=10.4 h=44.1 rx=0 fill=#2681ba stroke=none
+rect x=458.0 y=144.5 w=44.1 h=7.4 rx=0 fill=#2a8ccb stroke=none
+text x=480 y=148.8 size=16.2 color=#000000 align=middle text="2021"
+rect x=458.9 y=168.0 w=10.0 h=42.3 rx=0 fill=#2a8ccb stroke=none
+rect x=458.9 y=178.0 w=42.3 h=7.0 rx=0 fill=#3496d3 stroke=none
+text x=480 y=182.1 size=15.4 color=#000000 align=middle text="2020"
+rect x=459.8 y=202.2 w=9.5 h=40.5 rx=0 fill=#3496d3 stroke=none
+rect x=459.8 y=211.8 w=40.5 h=6.5 rx=0 fill=#43a0d9 stroke=none
+text x=480 y=215.5 size=14.6 color=#000000 align=middle text="2019"
+rect x=460.6 y=236.2 w=9.1 h=38.7 rx=0 fill=#43a0d9 stroke=none
+rect x=460.6 y=245.2 w=38.7 h=6.1 rx=0 fill=#56a8da stroke=none
+text x=480 y=248.7 size=13.8 color=#000000 align=middle text="2018"
+rect x=461.5 y=270.1 w=8.7 h=36.9 rx=0 fill=#56a8da stroke=none
+rect x=461.5 y=278.8 w=36.9 h=5.7 rx=0 fill=#67b1de stroke=none
+text x=480 y=281.9 size=13.0 color=#000000 align=middle text="2017"
+rect x=462.4 y=304.3 w=8.2 h=35.1 rx=0 fill=#67b1de stroke=none
+rect x=462.4 y=312.5 w=35.1 h=5.2 rx=0 fill=#77bbe2 stroke=none
+text x=480 y=315.4 size=12.2 color=#000000 align=middle text="2016"
+rect x=463.3 y=338.2 w=7.8 h=33.4 rx=0 fill=#77bbe2 stroke=none
+rect x=463.3 y=346.0 w=33.4 h=4.8 rx=0 fill=#87c3e7 stroke=none
+text x=480 y=348.6 size=11.4 color=#000000 align=middle text="2015"
+rect x=464.2 y=372.7 w=7.3 h=31.6 rx=0 fill=#87c3e7 stroke=none
+rect x=464.2 y=380.0 w=31.6 h=4.3 rx=0 fill=#99caeb stroke=none
+text x=480 y=382.3 size=10.6 color=#000000 align=middle text="2014"
+rect x=465.1 y=407.1 w=6.9 h=29.7 rx=0 fill=#99caeb stroke=none
+rect x=465.1 y=414.0 w=29.7 h=3.9 rx=0 fill=#aad4ed stroke=none
+text x=480 y=416.0 size=9.8 color=#000000 align=middle text="2013"
+rect x=466.0 y=439.0 w=6.5 h=28.1 rx=0 fill=#aad4ed stroke=none
+rect x=466.0 y=445.5 w=28.1 h=3.5 rx=0 fill=#bbdbf0 stroke=none
+text x=480 y=447.2 size=9.0 color=#000000 align=middle text="2012"
+
+# --- sector labels around the circumference --------------------------------
+text x=196 y=114.1 size=14.3 color=#000000 align=middle rot=-37.3 text="Non-linear embeddings"
+text x=801 y=170.2 size=14.4 color=#000000 align=middle rot=45.5 text="Linear embeddings"
+text x=929 y=571.2 size=14.5 color=#000000 align=middle rot=80.0 text="Trust regions"
+text x=734 y=862.2 size=14.5 color=#000000 align=middle rot=-35.6 text="Adaptive models"
+text x=361 y=929.2 size=14.5 color=#000000 align=middle rot=192.6 text="Variable selection"
+text x=183 y=834.2 size=14.5 color=#000000 align=middle rot=45.3 text="Gradient information"
+text x=45 y=622.2 size=14.5 color=#000000 align=middle rot=-102.7 text="Structured spaces"
+text x=44 y=361.2 size=14.5 color=#000000 align=middle rot=-74.0 text="Other"
+
+# --- method pills (grouped by category) -------------------------------------
+# non-linear embeddings
+rect x=279 y=107 w=48 h=22 rx=11 fill=#61dc93 stroke=none
+text x=303 y=122.7 size=13.5 color=#000000 align=middle text="CoBO"
+rect x=324 y=124 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=330.5 y=130.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=369 y=113 w=72 h=22 rx=11 fill=#61dc93 stroke=none
+text x=405 y=128.7 size=13.5 color=#000000 align=middle text="KPCA-BO"
+rect x=438 y=130 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=444.5 y=136.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=183 y=130 w=48 h=22 rx=11 fill=#61dc93 stroke=none
+text x=207 y=145.7 size=13.5 color=#000000 align=middle text="DSO"
+rect x=273 y=146 w=94 h=22 rx=11 fill=#61dc93 stroke=none
+text x=320 y=161.7 size=13.5 color=#000000 align=middle text="VAE-BO + Inv"
+rect x=364 y=163 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=370.5 y=169.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=280 y=177 w=78 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=319 y=192.2 size=13.5 color=#000000 align=middle text="VAE + DML"
+rect x=355 y=193 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=361.5 y=199.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=210 y=183 w=61 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=240.5 y=198.2 size=13.5 color=#000000 align=middle text="LBO"
+rect x=268 y=199 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=274.5 y=205.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=146 y=203 w=63 h=22 rx=11 fill=#61dc93 stroke=none
+text x=177.5 y=218.7 size=13.5 color=#000000 align=middle text="PG-LBO"
+rect x=206 y=220 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=212.5 y=226.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=272 y=215 w=89 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=316.5 y=230.2 size=13.5 color=#000000 align=middle text="Weighted R."
+rect x=358 y=231 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=364.5 y=237.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=371 y=209 w=91 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=416.5 y=224.2 size=13.5 color=#000000 align=middle text="Deep M. GPs"
+rect x=117 y=238 w=70 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=152 y=253.2 size=13.5 color=#000000 align=middle text="RTDK-BO"
+rect x=184 y=254 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=190.5 y=260.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=72 y=253 w=49 h=22 rx=11 fill=#61dc93 stroke=none
+text x=96.5 y=268.7 size=13.5 color=#000000 align=middle text="LLMs"
+rect x=118 y=270 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=124.5 y=276.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=140 y=264 w=57 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=168.5 y=279.2 size=13.5 color=#000000 align=middle text="LaMBO"
+rect x=194 y=280 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=200.5 y=286.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=86 y=287 w=72 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=122 y=302.2 size=13.5 color=#000000 align=middle text="LaMBO-2"
+rect x=155 y=303 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=161.5 y=309.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=223 y=268 w=74 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=260 y=283.2 size=13.5 color=#000000 align=middle text="MGPC-BO"
+rect x=294 y=284 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=300.5 y=290.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=289 y=248 w=79 h=21 rx=10.5 fill=#61dc93 stroke=none
+text x=328.5 y=263.2 size=13.5 color=#000000 align=middle text="Deep GPs"
+rect x=365 y=264 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=371.5 y=270.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=373 y=247 w=96 h=22 rx=11 fill=#61dc93 stroke=none
+text x=421 y=262.7 size=13.5 color=#000000 align=middle text="BO in SG-VAE"
+rect x=466 y=264 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=472.5 y=270.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=288 y=298 w=53 h=22 rx=11 fill=#61dc93 stroke=none
+text x=314.5 y=313.7 size=13.5 color=#000000 align=middle text="LSBO"
+rect x=338 y=315 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=344.5 y=321.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=150 y=313 w=56 h=22 rx=11 fill=#61dc93 stroke=none
+text x=178 y=328.7 size=13.5 color=#000000 align=middle text="Uncrt."
+rect x=203 y=330 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=209.5 y=336.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=248 y=325 w=98 h=22 rx=11 fill=#61dc93 stroke=none
+text x=297 y=340.7 size=13.5 color=#000000 align=middle text="Attribute adj."
+rect x=343 y=342 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=349.5 y=348.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=191 y=352 w=104 h=22 rx=11 fill=#61dc93 stroke=none
+text x=243 y=367.7 size=13.5 color=#000000 align=middle text="Act. Manifolds"
+rect x=292 y=369 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=298.5 y=375.2 size=5.2 color=#555555 align=middle text="OSS"
+# linear embeddings
+rect x=523 y=174 w=63 h=21 rx=10.5 fill=#ecd861 stroke=none
+text x=554.5 y=189.2 size=13.5 color=#000000 align=middle text="PCA-BO"
+rect x=583 y=190 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=589.5 y=196.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=602 y=202 w=48 h=22 rx=11 fill=#ecd861 stroke=none
+text x=626 y=217.7 size=13.5 color=#000000 align=middle text="SILBO"
+rect x=647 y=219 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=653.5 y=225.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=559 y=223 w=42 h=21 rx=10.5 fill=#ecd861 stroke=none
+text x=580 y=238.2 size=13.5 color=#000000 align=middle text="SIR"
+rect x=598 y=239 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=604.5 y=245.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=614 y=237 w=125 h=22 rx=11 fill=#ecd861 stroke=none
+text x=676.5 y=252.7 size=13.5 color=#000000 align=middle text="Closed-form ASM"
+rect x=661 y=267 w=86 h=21 rx=10.5 fill=#ecd861 stroke=none
+text x=704 y=282.2 size=13.5 color=#000000 align=middle text="Quantile-GP"
+rect x=832 y=257 w=70 h=22 rx=11 fill=#ecd861 stroke=none
+text x=867 y=272.7 size=13.5 color=#000000 align=middle text="MAVE-BO"
+rect x=646 y=293 w=80 h=22 rx=11 fill=#ecd861 stroke=none
+text x=686 y=308.7 size=13.5 color=#000000 align=middle text="REMBO 2.0"
+rect x=745 y=285 w=101 h=22 rx=11 fill=#ecd861 stroke=none
+text x=795.5 y=300.7 size=13.5 color=#000000 align=middle text="Mah. Batch BO"
+rect x=843 y=302 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=849.5 y=308.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=710 y=316 w=60 h=22 rx=11 fill=#ecd861 stroke=none
+text x=740 y=331.7 size=13.5 color=#000000 align=middle text="BORING"
+rect x=532 y=332 w=86 h=21 rx=10.5 fill=#ecd861 stroke=none
+text x=575 y=347.2 size=13.5 color=#000000 align=middle text="SRE-IMGO"
+rect x=685 y=343 w=54 h=22 rx=11 fill=#ecd861 stroke=none
+text x=712 y=358.7 size=13.5 color=#000000 align=middle text="LineBO"
+rect x=736 y=360 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=742.5 y=366.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=743 y=351 w=52 h=22 rx=11 fill=#ecd861 stroke=none
+text x=769 y=366.7 size=13.5 color=#000000 align=middle text="ALEBO"
+rect x=792 y=368 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=798.5 y=374.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=519 y=371 w=114 h=21 rx=10.5 fill=#ecd861 stroke=none
+text x=576 y=386.2 size=13.5 color=#000000 align=middle text="Warped REMBO"
+rect x=814 y=374 w=53 h=22 rx=11 fill=#ecd861 stroke=none
+text x=840.5 y=389.7 size=13.5 color=#000000 align=middle text="BAXUS"
+rect x=864 y=391 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=870.5 y=397.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=717 y=403 w=53 h=21 rx=10.5 fill=#ecd861 stroke=none
+text x=743.5 y=418.2 size=13.5 color=#000000 align=middle text="HeSBO"
+rect x=767 y=419 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=773.5 y=425.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=492 y=401 w=74 h=21 rx=10.5 fill=#ecd861 stroke=none
+text x=529 y=416.2 size=13.5 color=#000000 align=middle text="Act. Learn"
+rect x=563 y=417 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=569.5 y=423.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=511 y=423 w=48 h=22 rx=11 fill=#ecd861 stroke=none
+text x=535 y=438.7 size=13.5 color=#000000 align=middle text="SI-BO"
+rect x=556 y=440 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=562.5 y=446.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=510 y=445 w=56 h=22 rx=11 fill=#ecd861 stroke=none
+text x=538 y=460.7 size=13.5 color=#000000 align=middle text="REMBO"
+rect x=563 y=462 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=569.5 y=468.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=519 y=279 w=48 h=22 rx=11 fill=#ecd861 stroke=none
+text x=543 y=294.7 size=13.5 color=#000000 align=middle text="ASM"
+rect x=564 y=296 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=570.5 y=302.2 size=5.2 color=#555555 align=middle text="OSS"
+# trust regions
+rect x=619 y=483 w=59 h=21 rx=10.5 fill=#d5677c stroke=none
+text x=648.5 y=498.2 size=13.5 color=#000000 align=middle text="G-STAR"
+rect x=587 y=506 w=48 h=22 rx=11 fill=#d5677c stroke=none
+text x=611 y=521.7 size=13.5 color=#000000 align=middle text="TRIKE"
+rect x=722 y=445 w=55 h=22 rx=11 fill=#d5677c stroke=none
+text x=749.5 y=460.7 size=13.5 color=#000000 align=middle text="TURBO"
+rect x=774 y=462 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=780.5 y=468.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=785 y=463 w=64 h=21 rx=10.5 fill=#d5677c stroke=none
+text x=817 y=478.2 size=13.5 color=#000000 align=middle text="MORBO"
+rect x=846 y=479 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=852.5 y=485.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=759 y=492 w=54 h=21 rx=10.5 fill=#d5677c stroke=none
+text x=786 y=507.2 size=13.5 color=#000000 align=middle text="TRPO"
+rect x=823 y=517 w=56 h=22 rx=11 fill=#d5677c stroke=none
+text x=851 y=532.7 size=13.5 color=#000000 align=middle text="ROBOT"
+rect x=876 y=534 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=882.5 y=540.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=805 y=601 w=52 h=22 rx=11 fill=#d5677c stroke=none
+text x=831 y=616.7 size=13.5 color=#000000 align=middle text="TREGO"
+# adaptive models
+rect x=536 y=558 w=93 h=22 rx=11 fill=#ece5f0 stroke=none
+text x=582.5 y=573.7 size=13.5 color=#000000 align=middle text="Add-GP-UCB"
+rect x=626 y=575 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=632.5 y=581.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=662 y=596 w=107 h=21 rx=10.5 fill=#ece5f0 stroke=none
+text x=715.5 y=611.2 size=13.5 color=#000000 align=middle text="G-Add-GP-UCB"
+rect x=506 y=625 w=41 h=21 rx=10.5 fill=#ece5f0 stroke=none
+text x=526.5 y=640.2 size=13.5 color=#000000 align=middle text="RPP"
+rect x=562 y=619 w=130 h=21 rx=10.5 fill=#ece5f0 stroke=none
+text x=627 y=634.2 size=13.5 color=#000000 align=middle text="Add. substructures"
+rect x=625 y=652 w=47 h=22 rx=11 fill=#ece5f0 stroke=none
+text x=648.5 y=667.7 size=13.5 color=#000000 align=middle text="QFF"
+rect x=477 y=662 w=81 h=22 rx=11 fill=#ece5f0 stroke=none
+text x=517.5 y=677.7 size=13.5 color=#000000 align=middle text="BO+MCMC"
+rect x=484 y=694 w=96 h=21 rx=10.5 fill=#ece5f0 stroke=none
+text x=532 y=709.2 size=13.5 color=#000000 align=middle text="Ensemble BO"
+rect x=577 y=710 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=583.5 y=716.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=634 y=713 w=62 h=22 rx=11 fill=#ece5f0 stroke=none
+text x=665 y=728.7 size=13.5 color=#000000 align=middle text="RPA-GP"
+rect x=693 y=730 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=699.5 y=736.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=518 y=768 w=168 h=21 rx=10.5 fill=#ece5f0 stroke=none
+text x=602 y=783.2 size=13.5 color=#000000 align=middle text="Add-GP-UCB using trees"
+rect x=683 y=784 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=689.5 y=790.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=596 y=838 w=61 h=22 rx=11 fill=#ece5f0 stroke=none
+text x=626.5 y=853.7 size=13.5 color=#000000 align=middle text="RDUCB"
+rect x=654 y=855 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=660.5 y=861.2 size=5.2 color=#555555 align=middle text="OSS"
+# variable selection
+rect x=423 y=605 w=48 h=22 rx=11 fill=#5bc1bf stroke=none
+text x=447 y=620.7 size=13.5 color=#000000 align=middle text="DSA"
+rect x=468 y=622 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=474.5 y=628.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=404 y=668 w=65 h=21 rx=10.5 fill=#5bc1bf stroke=none
+text x=436.5 y=683.2 size=13.5 color=#000000 align=middle text="Dropout"
+rect x=406 y=734 w=51 h=22 rx=11 fill=#5bc1bf stroke=none
+text x=431.5 y=749.7 size=13.5 color=#000000 align=middle text="SOLID"
+rect x=388 y=799 w=64 h=22 rx=11 fill=#5bc1bf stroke=none
+text x=420 y=814.7 size=13.5 color=#000000 align=middle text="SAASBO"
+rect x=449 y=816 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=455.5 y=822.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=376 y=833 w=72 h=22 rx=11 fill=#5bc1bf stroke=none
+text x=412 y=848.7 size=13.5 color=#000000 align=middle text="MCTS-VS"
+rect x=445 y=850 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=451.5 y=856.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=391 y=862 w=50 h=22 rx=11 fill=#5bc1bf stroke=none
+text x=416 y=877.7 size=13.5 color=#000000 align=middle text="GTBO"
+rect x=438 y=879 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=444.5 y=885.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=371 y=895 w=47 h=22 rx=11 fill=#5bc1bf stroke=none
+text x=394.5 y=910.7 size=13.5 color=#000000 align=middle text="ECI"
+rect x=415 y=912 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=421.5 y=918.2 size=5.2 color=#555555 align=middle text="OSS"
+# gradient information
+rect x=322 y=607 w=48 h=22 rx=11 fill=#90be92 stroke=none
+text x=346 y=622.7 size=13.5 color=#000000 align=middle text="d-KG"
+rect x=367 y=624 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=373.5 y=630.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=338 y=634 w=49 h=22 rx=11 fill=#90be92 stroke=none
+text x=362.5 y=649.7 size=13.5 color=#000000 align=middle text="FOBO"
+rect x=384 y=651 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=390.5 y=657.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=314 y=662 w=59 h=22 rx=11 fill=#90be92 stroke=none
+text x=343.5 y=677.7 size=13.5 color=#000000 align=middle text="D-SKIP"
+rect x=370 y=679 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=376.5 y=685.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=176 y=688 w=102 h=21 rx=10.5 fill=#90be92 stroke=none
+text x=227 y=703.2 size=13.5 color=#000000 align=middle text="Scalable FOBO"
+rect x=275 y=704 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=281.5 y=710.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=233 y=713 w=49 h=22 rx=11 fill=#90be92 stroke=none
+text x=257.5 y=728.7 size=13.5 color=#000000 align=middle text="GIBO"
+rect x=279 y=730 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=285.5 y=736.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=162 y=727 w=52 h=22 rx=11 fill=#90be92 stroke=none
+text x=188 y=742.7 size=13.5 color=#000000 align=middle text="MPD"
+rect x=211 y=744 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=217.5 y=750.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=260 y=741 w=71 h=21 rx=10.5 fill=#90be92 stroke=none
+text x=295.5 y=756.2 size=13.5 color=#000000 align=middle text="P's FOBO"
+rect x=283 y=770 w=65 h=22 rx=11 fill=#90be92 stroke=none
+text x=315.5 y=785.7 size=13.5 color=#000000 align=middle text="AlgFOO"
+# structured spaces
+rect x=151 y=459 w=60 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=181 y=474.2 size=13.5 color=#000000 align=middle text="CoCaBo"
+rect x=208 y=475 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=214.5 y=481.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=225 y=461 w=48 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=249 y=476.2 size=13.5 color=#000000 align=middle text="BOCS"
+rect x=270 y=477 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=276.5 y=483.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=15 y=462 w=55 h=22 rx=11 fill=#edae9d stroke=none
+text x=42.5 y=477.7 size=13.5 color=#000000 align=middle text="CoRel"
+rect x=67 y=479 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=73.5 y=485.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=147 y=483 w=48 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=171 y=498.2 size=13.5 color=#000000 align=middle text="BOSS"
+rect x=199 y=486 w=59 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=228.5 y=501.2 size=13.5 color=#000000 align=middle text="MERCBO"
+rect x=255 y=502 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=261.5 y=508.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=57 y=504 w=48 h=22 rx=11 fill=#edae9d stroke=none
+text x=81 y=519.7 size=13.5 color=#000000 align=middle text="BODI"
+rect x=102 y=521 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=108.5 y=527.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=115 y=510 w=64 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=147 y=525.2 size=13.5 color=#000000 align=middle text="LADDER"
+rect x=176 y=526 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=182.5 y=532.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=186 y=510 w=62 h=22 rx=11 fill=#edae9d stroke=none
+text x=217 y=525.7 size=13.5 color=#000000 align=middle text="COMBO"
+rect x=245 y=527 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=251.5 y=533.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=195 y=534 w=49 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=219.5 y=549.2 size=13.5 color=#000000 align=middle text="GaBO"
+rect x=241 y=550 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=247.5 y=556.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=81 y=542 w=73 h=22 rx=11 fill=#edae9d stroke=none
+text x=117.5 y=557.7 size=13.5 color=#000000 align=middle text="Prob. Rep."
+rect x=151 y=559 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=157.5 y=565.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=156 y=559 w=73 h=22 rx=11 fill=#edae9d stroke=none
+text x=192.5 y=574.7 size=13.5 color=#000000 align=middle text="HD-GaBO"
+rect x=226 y=576 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=232.5 y=582.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=241 y=562 w=48 h=22 rx=11 fill=#edae9d stroke=none
+text x=265 y=577.7 size=13.5 color=#000000 align=middle text="BOCK"
+rect x=286 y=579 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=292.5 y=585.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=65 y=584 w=56 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=93 y=599.2 size=13.5 color=#000000 align=middle text="Bounce"
+rect x=118 y=600 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=124.5 y=606.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=166 y=585 w=99 h=22 rx=11 fill=#edae9d stroke=none
+text x=215.5 y=600.7 size=13.5 color=#000000 align=middle text="G.M. & Lobato"
+rect x=178 y=608 w=98 h=22 rx=11 fill=#edae9d stroke=none
+text x=227 y=623.7 size=13.5 color=#000000 align=middle text="Amortized BO"
+rect x=273 y=625 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=279.5 y=631.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=115 y=610 w=49 h=21 rx=10.5 fill=#edae9d stroke=none
+text x=139.5 y=625.2 size=13.5 color=#000000 align=middle text="HyBO"
+rect x=161 y=626 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=167.5 y=632.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=74 y=634 w=64 h=22 rx=11 fill=#edae9d stroke=none
+text x=106 y=649.7 size=13.5 color=#000000 align=middle text="GAUCHE"
+rect x=135 y=651 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=141.5 y=657.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=142 y=641 w=112 h=22 rx=11 fill=#edae9d stroke=none
+text x=198 y=656.7 size=13.5 color=#000000 align=middle text="CASMOPOLITAN"
+rect x=251 y=658 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=257.5 y=664.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=140 y=665 w=46 h=22 rx=11 fill=#edae9d stroke=none
+text x=163 y=680.7 size=13.5 color=#000000 align=middle text="RMF"
+rect x=110 y=687 w=55 h=22 rx=11 fill=#edae9d stroke=none
+text x=137.5 y=702.7 size=13.5 color=#000000 align=middle text="AntBO"
+rect x=162 y=704 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=168.5 y=710.2 size=5.2 color=#555555 align=middle text="OSS"
+# other
+rect x=29 y=313 w=65 h=23 rx=11.5 fill=#ba8396 stroke=none
+text x=61.5 y=329.2 size=13.5 color=#000000 align=middle text="CMA-BO"
+rect x=91 y=331 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=97.5 y=337.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=95 y=311 w=49 h=22 rx=11 fill=#ba8396 stroke=none
+text x=119.5 y=326.7 size=13.5 color=#000000 align=middle text="TSBO"
+rect x=141 y=328 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=147.5 y=334.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=56 y=350 w=68 h=23 rx=11.5 fill=#ba8396 stroke=none
+text x=90 y=366.2 size=13.5 color=#000000 align=middle text="SCoreBO"
+rect x=121 y=368 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=127.5 y=374.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=14 y=377 w=92 h=23 rx=11.5 fill=#ba8396 stroke=none
+text x=60 y=393.2 size=13.5 color=#000000 align=middle text="Standard BO"
+rect x=103 y=395 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=109.5 y=401.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=13 y=404 w=77 h=23 rx=11.5 fill=#ba8396 stroke=none
+text x=51.5 y=420.2 size=13.5 color=#000000 align=middle text="Vanilla BO"
+rect x=87 y=422 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=93.5 y=428.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=18 y=431 w=45 h=23 rx=11.5 fill=#ba8396 stroke=none
+text x=40.5 y=447.2 size=13.5 color=#000000 align=middle text="AIBO"
+rect x=60 y=449 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=66.5 y=455.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=161 y=398 w=50 h=22 rx=11 fill=#ba8396 stroke=none
+text x=186 y=413.7 size=13.5 color=#000000 align=middle text="HEBO"
+rect x=208 y=415 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=214.5 y=421.2 size=5.2 color=#555555 align=middle text="OSS"
+rect x=257 y=406 w=80 h=22 rx=11 fill=#ba8396 stroke=none
+text x=297 y=421.7 size=13.5 color=#000000 align=middle text="Elastic GPs"
+rect x=283 y=443 w=93 h=23 rx=11.5 fill=#ba8396 stroke=none
+text x=329.5 y=459.2 size=13.5 color=#000000 align=middle text="BOHAMIANN"
+rect x=373 y=461 w=13 h=8 rx=2 fill=#d8d8d8 stroke=none
+text x=379.5 y=467.2 size=5.2 color=#555555 align=middle text="OSS"
+# center
+rect x=444 y=498 w=48 h=22 rx=11 fill=#6ebabf stroke=none
+text x=468 y=513.7 size=13.5 color=#000000 align=middle text="HDS"
+
+# --- legend -----------------------------------------------------------------
+rect x=680 y=910 w=42 h=22 rx=4 fill=#d8d8d8 stroke=none
+text x=701 y=926 size=15.5 color=#000000 align=middle text="OSS"
+text x=729 y=926 size=15.5 color=#000000 align=middle text="→"
+text x=732 y=927 size=15.8 color=#000000 text="Open Source Implementation"

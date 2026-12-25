@@ -1,0 +1,119 @@
+# 原子几何元素目录（Atom Catalog）
+
+本目录记录语义手画复刻沉淀下来的原子图元、图标原子与宏模式，以及从 6 张并行复刻（A01 / A03 / F01 / P01 / S01 / T03）
+的 gap 清单里提炼出的引擎改进与待办。粒度原则见 `docs/REPLICATION_PLAYBOOK.md` 第 5 节：
+
+- **原子 = 不可再分的基础图元**（`rect` / `circle` / `ellipse` / `line` / `poly` / `path` / `text` / `math` / `arrow` /
+  `brace` / `wave` / `zone` / `banner` …）**或自包含的图标/贴图/logo**（`icon kind=…`），整体使用、不再拆。
+- **不是原子**：中间复合体（「带标题和箭头的卡片」「一个面板」）——由原子经 `def/use` 宏或 group 组合，不新增图元。
+- 判定顺序：能再拆成更小且仍有独立语义的图元 → 不是原子；拆开后不能作为整体复用 → 保持整体（icon/logo）；
+  在 ≥2 张不同图里重复出现 → 才值得沉淀为原子或宏。
+
+## 1. 基础图元
+
+| 图元 | 关键属性 | 适用图型 | 实测参数（来自手画复刻） |
+| --- | --- | --- | --- |
+| `rect` | `x y w h rx fill stroke sw dash dashoffset label rot shadow` | 全部 | 直角框显式 `rx=0`；默认 `rx=8`、`stroke=#111827 sw=1.3`，手画时逐条覆盖；`dash="10,6"` + `dashoffset` 对齐虚线相位 |
+| `circle` / `dot` | `cx cy r fill stroke sw alpha label` | 节点、图例点 | 节点环 `r=13 sw=2.6`；`alpha` 仅 `circle`/`poly` 支持 |
+| `ellipse` | `cx cy rx ry fill stroke sw alpha blur solid opacity dash` | 软色块、token 椭圆 | 软色块用 `alpha=0.45 blur=12`（径向渐变）；**新增 `solid=1`** 输出纯色填充（可配 `opacity`），用于 token/圆点类椭圆 |
+| `line` | `x1 y1 x2 y2 stroke sw dash dashoffset arrow arrow_size` | 连线、下划线、坐标轴 | **新增**：文档早已列出但引擎缺分支；直线/箭头不再必须写 `path d="M..L.."` |
+| `path` | `d fill stroke sw dash dashoffset arrow arrow_size` | 曲线、箭头、图标轮廓 | `arrow_size` 独立于 `sw`（默认 6，按 `sw` 缩放）；`dashoffset` 控制虚线相位 |
+| `poly` | `pts fill stroke sw alpha` | 旋转矩形、波形包络、多边形 | 旋转矩形用 4 点 `poly`（`rect rot` 只转 label）；音频包络 238 点 `poly` |
+| `brace` | `x y h w dir stroke sw` | 分组标注、区间 | 竖向 `dir=left/right`；**新增横向 `dir=up/down`**（`w` 跨度、`h` 深度），用于引脚/柱状图上方括号 |
+| `wave` | `x y w h rx pad cycles amp_px t0 t1 frame color wave_sw` | 信号/波形示意 | `frame=0` 无边框；`t0/t1` 截取相位窗口；填充包络仍需 `poly` |
+| `text` | `x y size font weight color align rot underline letter_spacing text` | 全部 | **新增 `letter_spacing`（别名 `ls`）** 匹配参考字宽；**修复**：元素级 `font=` 现在优先于 canvas `font=`（canvas 只设默认字体） |
+| `math` | `x y size expr align color weight` | 公式、符号 | 单字母默认斜体；正体粗体 token 用 `text` + 下标双 text 宏 |
+| `icon` | `kind x y size color accent` | 图标/logo | **新增 `accent` 第二色**（`robot` 机身/天线、`doc_search` 放大镜）；见第 2 节 |
+| `zone` / `banner` | `x y w h rx fill stroke dash dashoffset` / `x y w h fill` | 分区底、侧边标题条 | 分区底 `rx=12`；`banner` 竖排标题 |
+| `block_arrow` | `x y w h dir c0 c1 alpha stroke` | 流程箭头、渐变条 | 唯一原生渐变图元（`c0→c1`） |
+| `box3d` / `slab` / `bubble` / `op` / `vec` / `vec_col` | 见 `docs/DSL_SPEC.md` | teaser、pipeline、taxonomy | 3D 里程碑块、算子徽章、向量条 |
+
+## 2. 图标原子（`icon kind=…`）
+
+自包含、整体复用、不再拆。原有 25 个：`lock flame cpu database brain check warn robot user cross tick gear graph
+doc_search plus_badge gavel scale shield scroll bulb scissors checklist q_bubble sync hazard`（另有 `db gpu server
+clock` 走专用分支）。
+
+**新增 3 个**（来自 S01 / F01 / T03 的 gap 清单，均为自包含图标）：
+
+| kind | 形状 | 来源图 | 说明 |
+| --- | --- | --- | --- |
+| `tools` | 锤子 + 扳手交叉 | S01（×2） | 工具/编辑类图标；`accent` 给手柄上色 |
+| `search` | 放大镜 | S01（×2） | 独立放大镜；`doc_search` 保留文档+放大镜组合 |
+| `pin` | 地图定位针 | F01（×5） | 位置/实体标注 |
+
+`robot` / `doc_search` 支持 `accent` 第二色（`icon kind=robot color=#1f2937 accent=#f97316`）。
+
+## 3. 宏模式（`def/use`，不进图元层）
+
+复合结构一律用宏沉淀；`def` 宏体按缩进结束，**现在也兼容显式 `end` 行**（与 `docs/DSL_SPEC.md` 一致）。
+
+| 宏 | 来源 | 组合 | 说明 |
+| --- | --- | --- | --- |
+| `card3` | A01 | 3 层 `rect` | 堆叠卡片（后层偏移） |
+| `pill` | A01 | `rect rx=13` + `text` | 圆角胶囊标签 |
+| `sub` / `cbox` | A01 | 2×`text` | 下标标签（`T_s`、`V_s`） |
+| `lock` | A03 | `rect` + `path` | 锁图标 |
+| `robot` | F01 / T03 | ~25 图元 | 橙色机器人（内置 `robot` 图标配色不同） |
+| `ring` / `leaf` | F01 | `circle` / `path` | 图节点环、叶节点 |
+| `tok` / `ftok` / `gdot` / `rdot` / `gcirc` / `rcirc` / `bcirc` / `bcircd` / `ztdot` / `ebox` | P01 | `circle`/`rect`/`path`/`text` | token 圆点、半红半蓝 `ztdot`、嵌入框 |
+| `tools` / `magnifier` | S01 | `path`/`circle`/`line` | 工具与放大镜（引擎图标补齐后可改用 `icon`） |
+| `ubuntu` / `android` | T03 | `circle`/`path` | 数据集 logo 近似 |
+
+## 4. 本轮引擎改进（阶段 3）
+
+| 改进 | 类型 | 证据（gap 来源） | 测试 |
+| --- | --- | --- | --- |
+| `line` 图元（含 `arrow`/`arrow_size`/`dash`/`dashoffset`） | 基础图元补缺 | S01 #2、T03 #6 | `tests/run_tests.mjs` §13 |
+| `arrow_size` 独立控制箭头大小 | `path`/`line` 属性 | F01 #1、P01 #7、T03 #4、S01 #2 | §13 |
+| `dashoffset` 虚线相位 | `rect`/`path`/`line`/`zone` 属性 | A01 #3、T03 #9 | §13 |
+| `letter_spacing`（`ls`）字距 | `text` 属性 | S01 #7、A01 #8、A03 #4 | §13 |
+| 元素级 `font=` 优先于 canvas `font=` | 渲染修复 | P01 #1、A03 #1 | §12 / §13 |
+| `ellipse solid=1` 纯色填充 | `ellipse` 属性 | P01 #2 | §13 |
+| `brace dir=up/down` 横向括号 | `brace` 扩展 | F01 #7 | §13 |
+| `icon accent` 第二色 + `tools`/`search`/`pin` | 图标原子 | S01 #5、F01 #5/#6 | §13 |
+| `def/use` 兼容显式 `end` | 解析器修复 | S01 #8、A03 #5 | §13 |
+| `line` 进入 PPTX 原生导出（`shared` 片段路径） | 导出补齐 | — | §13 `exportNativePptx` |
+| `rect fill=c0->c1 dir=right|down|left|up` 线性渐变（SVG + PPTX `gradFill`） | `rect` 属性 | S01 #1、T03 #1、P01 #3、A03 #3 | `tests/run_tests.mjs` §14 |
+| `heatmap values="v0,v1,…"` 内联数值（可配 `vmin`/`vmax` 归一化） | `heatmap` 属性 | A03 #3 | §14 |
+| 宏/布局展开后行号仍指向源文件行（`def` 体行、`use` 行、`row/col/grid/stack/dag` 子行） | 解析器修复 | F01 #3、P01 #8 | §14 |
+| `font="<字体族>"` 字面字体透传（如 `Comic Sans MS`、`Segoe Print`），关键词仍映射 Arial/Times | `text` 字体属性 | T01 #1（手写圆体参考图） | §15 |
+| `ellipse rot=` 绕中心旋转（SVG + PPTX `xfrm rot`）；`ellipse solid=1` 同步 PPTX 纯色填充 | `ellipse` 属性 | T01 #2（旋转红虚线椭圆） | §16 |
+| `arrow_width=` 箭头宽窄（与 `arrow_size` 正交） | `path`/`line` 属性 | T03 #1（参考箭头更宽） | §16 |
+| `linecap=round|butt|square` 线帽 | `path`/`line` 属性 | T03 #2 | §16 |
+| `blur=<px>` 软边（SVG `feGaussianBlur`，`text`/`rect`/`circle`/`poly`/`path`/`line`） | 通用属性 | P01/T01/A01/A03/T03（JPEG 软边参考） | §16 |
+| `math` 支持 `\mathcal`/`\mathbb`/`\mathrm`/`\mathbf`/`\text`（含上下标） | `math` 语法 | A03 #2 | §16 |
+| 质检：`review`/`verify`/`iterate` 输出残差分解 `missingInk/extraInk/toneInInk/backgroundTone/shade`；`iterate --propose add` 对缺失内容提出补画提案；`residual_decompose.mjs` 支持 `.sema` | QA 能力 | 全部 gap 清单 | `tests/iterate_tests.mjs` |
+| `math font=sans|serif|math|<族名>` 切换 SVG 数学字形（PPTX 走 OMML 自带数学字体） | `math` 属性 | P01 #2、A02 #3 | §17 |
+| `wave area=1 area_fill= area_opacity= area_base=` 曲线包络填充（SVG + PPTX） | `wave` 属性 | A01 #1/#9 | §17 |
+| `heatmap cols/rows` 下限放宽到 1（支持单行/单列） | `heatmap` 修复 | 单行热力图 | §17 |
+| `text scale_x=` 水平压缩字形（绕锚点缩放，与 `rot=` 组合；SVG 专用） | `text` 属性 | A02 #1（参考为窄体无衬线） | §18 |
+| `math` 大写希腊字母 `\Gamma \Theta \Lambda \Xi \Pi \Upsilon \Psi` | `math` 语法 | A02 #4 | §18 |
+| `text italic=1` 斜体；`\$` 转义字面美元符（不再被 `$...$` 富文本吞掉） | `text` 属性/富文本 | C01 #1 | §19 |
+| `math \circ`、`\angle` 符号 | `math` 语法 | C01 #2 | §19 |
+| `donut`/`pie` 图表原子（`values colors ri start gap labels pct label_out center`，SVG + PPTX） | 基础图元补缺 | C01 #4（3×5 段环形图） | §19 |
+| canvas `rect_rx=`/`zone_rx=` 默认圆角（元素显式 `rx=` 仍优先） | canvas 属性 | A01 #5、A03 #6、F01 #2、T03 #5、P01 #5 | §20 |
+| benchmark 诊断字段 `ssim_soft`（双图 σ=1px 模糊后的 SSIM，仅诊断、不参与门禁） | QA 能力 | P01/P02/S02/T01/T02 的「锐利矢量 vs JPEG」差距量化 | `scripts/benchmark.py` |
+
+## 5. 已知缺口（按优先级，待后续迭代）
+
+1. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5、P01 #5）：已提供 canvas `rect_rx=0` 统一关闭，
+   但默认值仍保持 8（改默认会影响既有示例）。
+2. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
+3. **照片/自然图像**（A01 #2、T03 #2、A02 #2、C01 #5、S02 #2）：手画路线禁止嵌入位图，只能用原生图元近似；
+   不引入 `mosaic`/`thumb` 这类会变成位图后门的原子（明确排除）。
+4. **宏内元素的 `shift` 与算术插值**（A02 #5）：宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改，
+   也不支持 `${x+cw*2}` 这类算术；需要改宏默认值或 `use` 参数（`set`/`replace` 可用）。
+5. **`blur`、`scale_x` 与字面字体只作用于 SVG**：PPTX 导出仍按 `--font arial|times` 声明字体、不写软边/压缩
+   （审计只认 Arial/Times/宋体/Cambria Math）。
+6. **无 group/canvas 级 `blur` 与 group opacity**（P01 #1/#4）：逐元素 `blur=` 在形状上会降低 SSIM，
+   低对比 mesh/细线纹理缺少「整组降对比」原语。
+7. **`text` 下划线只能整节点**（S02 #3）：局部下划线需手工 `line`。
+8. **`arrow_size` 随 strokeWidth 缩放**（C01 #3）：marker 用默认 `markerUnits`，不是像素绝对值。
+9. **无裁剪/遮罩**（A02 #6）：超出容器的图形只能手工裁坐标。
+10. **Times 无 semibold/medium 字重**（P01 #3）：`weight=500/600` 渲染为 regular，`bold` 过重。
+11. **`verify` 的 inkIoU 用硬阈值（L<215）**（S02 #4）：加 `blur` 后 meanAbs 改善但 inkIoU 下降，
+    可考虑补一个软掩膜诊断字段（不参与门禁）。
+12. **无逐边 dash 相位自动拟合**（T01）：`dashoffset` 只能手调。
+13. **无 OpenFlights/DBpedia/DBLP/PubChem 等 logo 原子**（T01）：按粒度原则，出现 ≥2 张图再沉淀。
+14. **`math` 的 `\hat` 帽子偏移**（A02 #3）：参考 Cambria Math 更宽。

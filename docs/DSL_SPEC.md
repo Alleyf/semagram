@@ -1,7 +1,7 @@
 # Semagram DSL 语法速查（LLM 友好版）
 
 ## 画布、图层与主题
-- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体）
+- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体；`rect_rx=0` 设定 `rect` 省略 `rx` 时的默认圆角（默认 8），`zone_rx=` 设定 `zone` 默认圆角（默认 12）；元素显式 `rx=` 始终优先）
 - `layer=back|mid|front`（默认 `mid`）
 - 相对锚点：`x=nodeA.r+16`、`cy=nodeA.cy`、`y=nodeA.b+12`
 - 内置主题：`original`、`neurips`、`cvpr`、`nature`、`science`、`dark`
@@ -38,14 +38,14 @@ end
 - `stack` 也接受负的 `dx`/`dy`，语义与 `dir` 等价。
 
 ## 图元总览
-- 容器：`zone`（默认虚线框，支持 `dash=`）、`banner`（`target=id` 自动等高）
-- 几何：`rect`（`label="..."`、`\n` 换行、`rot`、`font=sans|serif`）、`circle`、`dot`、`ellipse`、`poly`、`star`、`brace`
-- 流程与结构：`edge a -> b`（自动边界裁剪，`halo=1`、`label="..."`、`dash=`）、`path d="..."`、`block_arrow`、`vec`（`dir=h|v`、`n=`、`cw=`/`ch=`）、`slab`（闭合 2.5D 张量板，`tilt` 自动钳制到 `[0, 0.55]`）
-- 科学数据：`scatter`（支持 `data=dataset_name` 或真实 CSV/JSON 导入）、`bars`、`curve`、`heatmap`、`radar`
-- 波形：`wave`（`x y w h rx fill stroke sw color wave_sw label`；通用波形参数：`frame=0` 只画曲线不画外框、`pad` 曲线左右内边距、`cycles` 周期数（可小数）、`amp` 相对 `(h-14)` 的振幅比例、`amp_px` 绝对振幅（像素，优先于 `amp`）、`phase` 相位（单位：周期）、`t0`/`t1` 归一化起止窗口（用于截取局部波形，如单峰 `cycles=1 t0=0.25 t1=0.75`）、`steps` 采样步数、`lw` 为 `wave_sw` 别名；SVG 与 PPTX 导出共用同一套几何）
-- 工程图标：`icon kind=db|gpu|server|lock|clock` 等
-- 文本与公式：`text`（`\n` 多行、`underline=1`、`{#hex:彩色}`、`font=sans|serif`）、`math`（离线解析 `\frac`、`\sqrt`、`\sum`、`\hat`、希腊字母、嵌套 `_{}`/`^{}`；SVG 为矢量排版，PPTX 导出为原生 OMML 公式，禁止用 `text` 拼公式）
-- 复用宏：`def name ... end` / `use name x=... y=...`
+- 容器：`zone`（默认虚线框，支持 `dash=`、`dashoffset=`）、`banner`（`target=id` 自动等高）
+- 几何：`rect`（`label="..."`、`\n` 换行、`rot`、`font=sans|serif`、`dash=`、`dashoffset=`、`blur=`；`fill=c0->c1` 线性渐变，`dir=right|down|left|up` 默认 `right`，SVG 与 PPTX 均导出原生渐变）、`circle`、`dot`、`ellipse`（默认径向渐变软色块；`solid=1` 输出纯色填充，可配 `opacity=`；`rot=` 绕中心旋转，`dash=`/`dashoffset=` 描边虚线）、`poly`、`star`、`brace`（竖向 `dir=left|right`，横向 `dir=up|down` 用 `w=` 跨度、`h=` 深度）、`line`（`x1 y1 x2 y2 stroke sw dash dashoffset arrow arrow_size arrow_width linecap blur`）
+- 流程与结构：`edge a -> b`（自动边界裁剪，`halo=1`、`label="..."`、`dash=`）、`path d="..."`（`arrow=end|both`、`arrow_size=` 独立于 `sw`、`arrow_width=` 箭头宽窄、`linecap=round|butt|square`、`dashoffset=`、`blur=`）、`block_arrow`、`vec`（`dir=h|v`、`n=`、`cw=`/`ch=`）、`slab`（闭合 2.5D 张量板，`tilt` 自动钳制到 `[0, 0.55]`）
+- 科学数据：`scatter`（支持 `data=dataset_name` 或真实 CSV/JSON 导入）、`bars`、`curve`、`heatmap`（`values="v0,v1,…"` 内联数值，行优先，`;`/`,`/空白分隔，可配 `vmin`/`vmax` 归一化；`cols`/`rows` 最小 1，支持单行/单列；`gap=` 格间隙默认 1、`rx=` 格圆角默认 2、`pad=` 底部标签预留默认 18、`colors="#fff,#f7fbff,#08306b"` 自定义色带（线性插值，优先于 `palette=`）、`label_size=`）、`radar`、`donut`/`pie`（`cx cy r ri values colors`，`ri=0` 即饼图；`start=` 起始角默认 -90、`gap=` 扇区间隙角度、`stroke=`/`sw=` 扇区描边、`labels="a,b,c"` 或 `pct=1` 百分比标签、`label_out=1` 标签外置、`center=` 中心文字；SVG 与 PPTX 共用）
+- 波形：`wave`（`x y w h rx fill stroke sw color wave_sw label`；通用波形参数：`frame=0` 只画曲线不画外框、`pad` 曲线左右内边距、`cycles` 周期数（可小数）、`amp` 相对 `(h-14)` 的振幅比例、`amp_px` 绝对振幅（像素，优先于 `amp`）、`phase` 相位（单位：周期）、`t0`/`t1` 归一化起止窗口（用于截取局部波形，如单峰 `cycles=1 t0=0.25 t1=0.75`）、`steps` 采样步数、`lw` 为 `wave_sw` 别名、`area=1` 在曲线与基线之间填充包络（`area_fill=` 填充色，默认曲线色；`area_opacity=` 默认 0.18；`area_base=` 绝对基线 y，默认波形中心线）；SVG 与 PPTX 导出共用同一套几何）
+- 工程图标：`icon kind=db|gpu|server|lock|clock` 等；`accent=` 给支持双色的图标（`robot`、`doc_search`、`tools`）上第二色；新增 `tools`、`search`、`pin`
+- 文本与公式：`text`（`\n` 多行、`underline=1`、`{#hex:彩色}`、`font=sans|serif` 或任意字面字体族名如 `font="Comic Sans MS"`（元素级 `font=` 优先于 canvas `font=`）、`letter_spacing=`/`ls=` 字距、`italic=1` 斜体、`\$` 转义字面美元符（`$...$` 为斜体富文本、`{#hex:文字}` 为着色富文本、`{u:文字}` 为局部下划线）、`blur=` 软边、`scale_x=` 水平压缩字形（如 0.82 匹配窄体参考字体，绕锚点 x 缩放并与 `rot=` 组合；SVG 专用，PPTX 不写））、`math`（离线解析 `\frac`、`\sqrt`、`\sum`、`\hat`、`\mathcal`/`\mathbb`/`\mathrm`/`\mathbf`/`\text`、希腊字母（含 `\circ`/`\angle` 与 `\Gamma`/`\Theta`/`\Lambda`/`\Xi`/`\Pi`/`\Upsilon`/`\Psi` 等大写）、嵌套 `_{}`/`^{}`；`font=sans|serif|math` 或字面字体族名切换 SVG 字形（默认 Times 数学字体，PPTX 走 OMML 自带数学字体）；SVG 为矢量排版，PPTX 导出为原生 OMML 公式，禁止用 `text` 拼公式）
+- 复用宏：`def name ... end` / `use name x=... y=...`（宏体按缩进结束，显式 `end` 行可选；宏与 `row/col/grid/stack/dag` 展开后，元素的 `line` 仍指向源文件行，`inspect`/`align`/`iterate` 可直接定位；宏体占位符 `\${name}` 支持算术：`\${x+cw*2}`、`\${(w-gap)/2}`、`\${y-h/2}`）
 
 ## CLI 与 PPTX 校验
 ```bash

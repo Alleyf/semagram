@@ -1,0 +1,202 @@
+# Semantic hand-drawn replica of P02 (teaser): chart-to-table bias pipeline.
+# Measured from benchmark/originals/P02.jpg (1155x395) with probe.mjs + pixel scans.
+canvas w=1155 h=395 bg=#ffffff font=arial
+
+# --- dashed group containers --------------------------------------------------
+rect id=part_a_box x=30 y=56 w=694.5 h=317.5 rx=8 fill=none stroke=#d9dee2 sw=1.2 dash="6,3"
+rect id=part_b_box x=732 y=56 w=236 h=317.5 rx=8 fill=none stroke=#d9dee2 sw=1.2 dash="6,3"
+
+# --- top group pills ----------------------------------------------------------
+rect x=21 y=23 w=51 h=30 rx=8 fill=#c2d4eb stroke=none
+text x=46 y=42.5 size=13.2 align=middle color=#111111 text="Part A"
+rect x=730 y=23 w=113 h=30 rx=8 fill=#c1d3ea stroke=none
+text x=787.25 y=42.5 size=13.2 align=middle color=#111111 text="Part B, C, and D"
+
+# --- step pills ---------------------------------------------------------------
+rect x=29 y=66 w=52 h=31 rx=8 fill=#6ab2fd stroke=none
+text x=55.25 y=87 size=13.5 align=middle color=#111111 text="Step 1"
+rect x=263 y=64 w=57 h=34 rx=8 fill=#6ab2fd stroke=none
+text x=291 y=87 size=13.5 align=middle color=#111111 text="Step 2"
+rect x=497 y=66 w=57 h=32 rx=8 fill=#6ab2fd stroke=none
+text x=526.5 y=87 size=13.5 align=middle color=#111111 text="Step 3"
+rect x=740 y=64 w=59 h=33 rx=8 fill=#6ab2fd stroke=none
+text x=768.75 y=87 size=13.5 align=middle color=#111111 text="Step 4"
+rect x=976 y=67 w=77 h=29 rx=8 fill=#fee244 stroke=none
+text x=1014.75 y=87 size=13.5 align=middle color=#111111 text="Evaluation"
+
+# --- panels -------------------------------------------------------------------
+rect id=panel1 x=30 y=100 w=215 h=258 rx=8 fill=none stroke=#7cace2 sw=1.5
+rect id=panel2 x=266 y=100 w=211.5 h=258.5 rx=8 fill=none stroke=#7cace2 sw=1.5
+rect id=panel3 x=500.7 y=100 w=215.6 h=258.5 rx=8 fill=none stroke=#7cace2 sw=1.5
+rect id=panel4 x=743 y=100 w=216 h=258.5 rx=8 fill=none stroke=#7cace2 sw=1.5
+rect id=panel_eval x=978 y=100.3 w=152.5 h=257.2 rx=8 fill=none stroke=#f0dc80 sw=1.5
+
+# --- Step 1: Generate Base Table ---------------------------------------------
+rect x=49 y=109 w=177 h=32 rx=8 fill=#6ab2fd stroke=none
+text x=137.75 y=130.5 size=14.5 weight=bold align=middle color=#111111 text="Generate Base Table"
+rect x=35.5 y=149 w=204.5 h=44.5 rx=6 fill=#0e70e0 stroke=none
+text x=138.75 y=166.5 size=14.5 align=middle color=#ffffff text="Ex)Digit Length = 1 (0 - 16)"
+text x=138.75 y=185.5 size=14.5 align=middle color=#ffffff text="# of Entity = 1 (1 - 6)"
+
+# table 1
+rect x=71.5 y=200 w=132 h=152 rx=0 fill=#ffffff stroke=#444444 sw=1.2
+rect x=71.5 y=200 w=132 h=19.5 rx=0 fill=#cfe2fb stroke=#444444 sw=1.2
+line x1=71.5 y1=219.5 x2=203.5 y2=219.5 stroke=#444444 sw=1.2
+line x1=71.5 y1=238.5 x2=203.5 y2=238.5 stroke=#444444 sw=1.2
+line x1=71.5 y1=257.5 x2=203.5 y2=257.5 stroke=#444444 sw=1.2
+line x1=71.5 y1=276.5 x2=203.5 y2=276.5 stroke=#444444 sw=1.2
+line x1=71.5 y1=295.5 x2=203.5 y2=295.5 stroke=#444444 sw=1.2
+line x1=71.5 y1=314.5 x2=203.5 y2=314.5 stroke=#444444 sw=1.2
+line x1=71.5 y1=333.5 x2=203.5 y2=333.5 stroke=#444444 sw=1.2
+line x1=116 y1=200 x2=116 y2=352 stroke=#444444 sw=1.2
+text x=94.5 y=215.25 size=12.5 align=middle color=#111111 text="Year"
+text x=160.5 y=215.25 size=12.5 align=middle color=#111111 text="United States"
+text x=94.5 y=233.25 size=12.5 align=middle color=#111111 text="2010"
+text x=160.5 y=233.25 size=12.5 align=middle color=#111111 text="9.9568363874"
+text x=94.5 y=252.25 size=12.5 align=middle color=#111111 text="2011"
+text x=160.5 y=252.25 size=12.5 align=middle color=#111111 text="6.7121211059"
+text x=94.5 y=270.25 size=12.5 align=middle color=#111111 text="2012"
+text x=160.5 y=270.25 size=12.5 align=middle color=#111111 text="4.9179293587"
+text x=94.5 y=290.25 size=12.5 align=middle color=#111111 text="2013"
+text x=160.5 y=290.25 size=12.5 align=middle color=#111111 text="3.5073840896"
+text x=94.5 y=308.25 size=12.5 align=middle color=#111111 text="2014"
+text x=160.5 y=308.25 size=12.5 align=middle color=#111111 text="7.6502674547"
+text x=94.5 y=327.25 size=12.5 align=middle color=#111111 text="2015"
+text x=160.5 y=327.25 size=12.5 align=middle color=#111111 text="6.6154682956"
+text x=94.5 y=347.25 size=12.5 align=middle color=#111111 text="2016"
+text x=160.5 y=347.25 size=12.5 align=middle color=#111111 text="8.7489166931"
+
+# --- Step 2: Generate Table with Different Digit Length ----------------------
+rect x=285 y=104 w=177 h=41 rx=8 fill=#6ab2fd stroke=none
+text x=374 y=121.75 size=14.5 weight=bold align=middle color=#111111 text="Generate Table with"
+text x=374 y=141.75 size=14.5 weight=bold align=middle color=#111111 text="Different Digit Length"
+rect x=269.5 y=150.5 w=204.5 h=45 rx=6 fill=#0e70e0 stroke=none
+text x=372.5 y=168.5 size=14.8 align=middle color=#ffffff text="Ex)Digit Length = 3 (0 - 16)"
+text x=372.5 y=187.5 size=14.8 align=middle color=#ffffff text="# of Entity = 1 (1 - 6)"
+
+# table 2
+rect x=305 y=200 w=132 h=152 rx=0 fill=#ffffff stroke=#444444 sw=1.2
+rect x=305 y=200 w=132 h=19.5 rx=0 fill=#cfe2fb stroke=#444444 sw=1.2
+line x1=305 y1=219.5 x2=437 y2=219.5 stroke=#444444 sw=1.2
+line x1=305 y1=238.5 x2=437 y2=238.5 stroke=#444444 sw=1.2
+line x1=305 y1=257.5 x2=437 y2=257.5 stroke=#444444 sw=1.2
+line x1=305 y1=276.5 x2=437 y2=276.5 stroke=#444444 sw=1.2
+line x1=305 y1=295.5 x2=437 y2=295.5 stroke=#444444 sw=1.2
+line x1=305 y1=314.5 x2=437 y2=314.5 stroke=#444444 sw=1.2
+line x1=305 y1=333.5 x2=437 y2=333.5 stroke=#444444 sw=1.2
+line x1=349.5 y1=200 x2=349.5 y2=352 stroke=#444444 sw=1.2
+text x=328 y=215.25 size=12.5 align=middle color=#111111 text="Year"
+text x=394 y=215.25 size=12.5 align=middle color=#111111 text="United States"
+text x=328 y=233.25 size=12.5 align=middle color=#111111 text="2010"
+text x=394 y=233.25 size=12.5 align=middle color=#111111 text="995.68363874"
+text x=328 y=252.25 size=12.5 align=middle color=#111111 text="2011"
+text x=394 y=252.25 size=12.5 align=middle color=#111111 text="671.21211059"
+text x=328 y=270.25 size=12.5 align=middle color=#111111 text="2012"
+text x=394 y=270.25 size=12.5 align=middle color=#111111 text="491.79293587"
+text x=328 y=290.25 size=12.5 align=middle color=#111111 text="2013"
+text x=394 y=290.25 size=12.5 align=middle color=#111111 text="350.73840896"
+text x=328 y=308.25 size=12.5 align=middle color=#111111 text="2014"
+text x=394 y=308.25 size=12.5 align=middle color=#111111 text="765.02674547"
+text x=328 y=327.25 size=12.5 align=middle color=#111111 text="2015"
+text x=394 y=327.25 size=12.5 align=middle color=#111111 text="661.54682956"
+text x=328 y=347.25 size=12.5 align=middle color=#111111 text="2016"
+text x=394 y=347.25 size=12.5 align=middle color=#111111 text="874.89166931"
+
+# --- Step 3: Generate Chart Images -------------------------------------------
+rect x=520 y=109 w=178 h=32 rx=8 fill=#6ab2fd stroke=none
+text x=609.25 y=130.5 size=14.5 weight=bold align=middle color=#111111 text="Generate Chart Images"
+rect x=522 y=146 w=173.5 h=86.5 rx=6 fill=#0e70e0 stroke=none
+text x=534.5 y=164.75 size=14.8 color=#ffffff text="• Line"
+text x=534.5 y=184.75 size=14.8 color=#ffffff text="• Dot"
+text x=534.5 y=205.75 size=14.8 color=#ffffff text="• Bar"
+text x=530.5 y=225.75 size=14.8 color=#ffffff text="Ex) Line"
+
+# chart 3
+line x1=541 y1=240 x2=541 y2=340 stroke=#b0b0b0 sw=1
+line x1=541 y1=340 x2=697 y2=340 stroke=#b0b0b0 sw=1
+line x1=548 y1=240 x2=548 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=572 y1=240 x2=572 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=596 y1=240 x2=596 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=620 y1=240 x2=620 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=644 y1=240 x2=644 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=668 y1=240 x2=668 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=692 y1=240 x2=692 y2=340 stroke=#f5f5f5 sw=0.5
+path d="M 548 240 L 572 271 L 596 289 L 620 301 L 644 262 L 668 270 L 692 249" stroke=#f2d98a sw=1.2 fill=none
+text x=541 y=240 size=6.5 align=end color=#333333 text="1000"
+text x=541 y=260 size=6.5 align=end color=#333333 text="800"
+text x=541 y=281 size=6.5 align=end color=#333333 text="600"
+text x=541 y=301 size=6.5 align=end color=#333333 text="400"
+text x=541 y=322 size=6.5 align=end color=#333333 text="200"
+text x=541 y=342 size=6.5 align=end color=#333333 text="0"
+text x=548 y=349 size=6.5 align=middle color=#333333 text="2010"
+text x=572 y=349 size=6.5 align=middle color=#333333 text="2011"
+text x=596 y=349 size=6.5 align=middle color=#333333 text="2012"
+text x=620 y=349 size=6.5 align=middle color=#333333 text="2013"
+text x=644 y=349 size=6.5 align=middle color=#333333 text="2014"
+text x=667 y=345 size=6.5 align=middle color=#333333 text="2015"
+text x=692 y=349 size=6.5 align=middle color=#333333 text="2016"
+text x=504 y=290 size=7.5 align=middle color=#333333 rot=-90 text="Value"
+text x=620 y=353 size=7.5 align=middle color=#333333 text="Year"
+
+# --- Step 4: Images w/ Other Biases ------------------------------------------
+rect x=760 y=109 w=180 h=32 rx=8 fill=#6ab2fd stroke=none
+text x=850.75 y=130.75 size=14.5 weight=bold align=middle color=#111111 text="Images w/ Other Biases"
+rect x=764.5 y=146.5 w=173.5 h=86 rx=6 fill=#0e70e0 stroke=none
+text x=776.5 y=164.25 size=14.8 color=#ffffff text="• # of Major Ticks (B)"
+text x=776.5 y=185.25 size=14.8 color=#ffffff text="• Ranges (C)"
+text x=776.5 y=205.25 size=14.8 color=#ffffff text="• Formats (D)"
+text x=773.5 y=226.25 size=14.8 color=#ffffff text="Ex) 3 Major Ticks"
+
+# chart 4
+line x1=781 y1=240 x2=781 y2=340 stroke=#b0b0b0 sw=1
+line x1=781 y1=340 x2=939 y2=340 stroke=#b0b0b0 sw=1
+line x1=789 y1=240 x2=789 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=861 y1=240 x2=861 y2=340 stroke=#f5f5f5 sw=0.5
+line x1=933 y1=240 x2=933 y2=340 stroke=#f5f5f5 sw=0.5
+path d="M 789 253 L 813 247 L 837 324 L 861 277 L 885 248 L 909 300 L 933 290" stroke=#f2a8bc sw=1.2 fill=none
+path d="M 789 278 L 813 268 L 837 315 L 861 287 L 885 244 L 909 261 L 933 253" stroke=#f5d98a sw=1.2 fill=none
+path d="M 789 305 L 813 297 L 837 289 L 861 308 L 885 295 L 909 263 L 933 311" stroke=#f2bca0 sw=1.2 fill=none
+text x=781 y=241 size=6.5 align=end color=#333333 text="1000"
+text x=781 y=292 size=6.5 align=end color=#333333 text="500"
+text x=781 y=342 size=6.5 align=end color=#333333 text="0"
+text x=789 y=349 size=6.5 align=middle color=#333333 text="2010"
+text x=813 y=345 size=6.5 align=middle color=#333333 text="2011"
+text x=837 y=349 size=6.5 align=middle color=#333333 text="2012"
+text x=861 y=349 size=6.5 align=middle color=#333333 text="2013"
+text x=885 y=349 size=6.5 align=middle color=#333333 text="2014"
+text x=909 y=349 size=6.5 align=middle color=#333333 text="2015"
+text x=933 y=349 size=6.5 align=middle color=#333333 text="2016"
+text x=744 y=290 size=7.5 align=middle color=#333333 rot=-90 text="Value"
+text x=861 y=353 size=7.5 align=middle color=#333333 text="Year"
+
+# --- Evaluation ---------------------------------------------------------------
+rect x=997 y=104 w=111 h=41.5 rx=6 fill=#fee244 stroke=none
+text x=1053.5 y=122 size=15.2 align=middle color=#111111 text="Chart-to-Table"
+text x=1053.5 y=142 size=15.2 align=middle color=#111111 text="Translation"
+rect x=1021 y=160 w=64 h=47 rx=6 fill=#fff79e stroke=#e8d878 sw=1.0 dash="3,2"
+text x=1054.75 y=190 size=14.5 align=middle color=#111111 text="MLM"
+rect x=997.5 y=229.5 w=113 h=25 rx=5 fill=#fee244 stroke=none
+text x=1054.25 y=247.5 size=14.5 weight=bold align=middle color=#111111 text="TBE Metrics"
+rect x=997.5 y=261.5 w=113 h=83 rx=6 fill=#fee244 stroke=none
+text x=1006.5 y=283.25 size=11.2 color=#111111 text="•"
+text x=1014.5 y=284.25 size=11.2 color=#111111 text="RMS"
+text x=1039.5 y=280.25 size=7.5 color=#111111 text="TBE"
+text x=1053.5 y=285.25 size=7.5 color=#111111 text="F1"
+text x=1006.5 y=300.25 size=11.2 color=#111111 text="•"
+text x=1014.5 y=300.25 size=11.2 color=#111111 text="RMS"
+text x=1038.5 y=297.25 size=7.5 color=#111111 text="TBE"
+text x=1053.5 y=302.25 size=7.5 color=#111111 text="F1"
+text x=1061.5 y=300.25 size=11.2 color=#111111 text="-Sig"
+text x=1006.5 y=316.25 size=11.2 color=#111111 text="• TBE-Raw"
+text x=1006.5 y=332.25 size=11.2 color=#111111 text="• SES"
+
+# --- connectors ---------------------------------------------------------------
+line x1=204 y1=276 x2=304 y2=276 stroke=#3b4046 sw=2.6 arrow=end arrow_size=4.2 arrow_width=1.5
+path d="M 437 276 L 468 276 Q 476 276 478 286 Q 479 293 486 293 L 489 293" stroke=#3b4046 sw=2.6 fill=none arrow=end arrow_size=4.2 arrow_width=1.5
+line x1=700 y1=294 x2=756 y2=294 stroke=#3b4046 sw=2.6 arrow=end arrow_size=4.2 arrow_width=1.5
+path d="M 955 295 L 975 295 Q 981 295 981 289 L 981 190 Q 981 184 987 184 L 1021 184" stroke=#3b4046 sw=2.6 fill=none arrow=end arrow_size=4.2 arrow_width=1.5
+line x1=1053 y1=207 x2=1053 y2=228 stroke=#3b4046 sw=2.6 arrow=end arrow_size=4.2 arrow_width=1.5
+
+# --- Times 100 pill -----------------------------------------------------------
+rect x=214 y=241 w=82 h=26 rx=6 fill=#0d71e4 stroke=none
+text x=255.25 y=259.5 size=14.5 align=middle color=#ffffff text="Times 100"

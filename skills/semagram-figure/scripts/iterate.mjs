@@ -10,14 +10,17 @@
 //   node iterate.mjs <fig.sema|fig.scene.json> --ref ref.png [--edits edits.json] [--propose align]
 //        [--rounds 5] [--render-budget 24] [--min-gain 0.005] [--outdir out] [--write] [--design] [--json]
 //
+//   node iterate.mjs <fig.sema|fig.scene.json> --ref ref.png --propose add|align|palette|remove
+//
 // edits.json: { version: 1, edits: [ { reason, hypothesis, ops: [ {op:"shift", id|line, dx, dy}
 //              | {op:"set", id|line, attr, value} | {op:"replace", id|line, from, to}
 //              | {op:"insert", id|line, text, before}          -- DSL: draw something never drawn
+//              | {op:"remove", id|line}                        -- drop a drawable line / scene node or edge
 //              | {op:"add", value, parent, index} ] } ] }       -- Scene: same, as a real node
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { run, which, parseArgs, ensureDir, tempDir, imageSize, rawRgba } from "./_lib.mjs";
+import { run, which, parseArgs, ensureDir, tempDir, imageSize, rawRgba, findRoot } from "./_lib.mjs";
 import { loadElements } from "./_elements.mjs";
 import { compileFigure } from "./compile.mjs";
 import { reviewImages } from "./review.mjs";
@@ -48,6 +51,16 @@ function applyTextOp(lines, op) {
     return;
   }
   const i = lineIndex(lines, op), text = lines[i];
+  if (op.op === "remove") {
+    // Structural lines carry the canvas or a layout block; deleting one breaks the document
+    // instead of removing a primitive, so they are refused rather than silently accepted.
+    const head = text.trim().split(/\s+/)[0];
+    if (!text.trim() || text.trim().startsWith("#") || ["canvas", "row", "col", "grid", "stack", "dag", "def", "use", "end"].includes(head)) {
+      throw new Error(`line ${i + 1} is structural and cannot be removed`);
+    }
+    lines.splice(i, 1);
+    return;
+  }
   if (op.op === "shift") {
     let next = text;
     if (op.dx) next = next.replace(/\bx=(-?[\d.]+)/, (_, v) => `x=${round(Number(v) + op.dx)}`);
@@ -129,6 +142,48 @@ function applySceneOp(scene, op) {
     container.splice(at, 0, value);
     return;
   }
+  if (op.op === "remove") {
+    const edges = Array.isArray(scene.edges) ? scene.edges : [];
+    const ei = edges.findIndex(e => e && e.id === op.id);
+    if (ei >= 0) { edges.splice(ei, 1); return; }
+    const find = (nodes, prefix) => {
+      for (let i = 0; i < (nodes || []).length; i++) {
+        const n = nodes[i];
+        const own = typeof n?.id === "string" && n.id;
+        const path = own ? prefix + n.id : null;
+        if (path === op.id) return { container: nodes, index: i, path };
+        if (n?.type === "group") {
+          const hit = find(n.children, own ? path + "." : prefix);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    };
+    let hit = find(scene.nodes, "");
+    if (!hit) {
+      // A bare id inside a group is still addressable, matching resolveSceneNode's lookup.
+      const bare = (nodes, prefix) => {
+        for (let i = 0; i < (nodes || []).length; i++) {
+          const n = nodes[i];
+          const own = typeof n?.id === "string" && n.id;
+          const path = own ? prefix + n.id : null;
+          if (own && n.id === op.id) return { container: nodes, index: i, path };
+          const sub = bare(n?.children, own ? path + "." : prefix);
+          if (sub) return sub;
+        }
+        return null;
+      };
+      hit = bare(scene.nodes, "");
+    }
+    if (!hit) throw new Error(`no scene node with id="${op.id}"`);
+    const removed = hit.container[hit.index];
+    hit.container.splice(hit.index, 1);
+    // A connector whose endpoint vanished would fail to compile; it goes with the node.
+    const gone = new Set(subtreePaths(removed, hit.path.slice(0, hit.path.length - String(removed.id).length)));
+    const endpoints = e => [e?.from?.node, e?.to?.node, typeof e?.from === "string" ? e.from : null, typeof e?.to === "string" ? e.to : null].filter(Boolean);
+    scene.edges = edges.filter(e => !endpoints(e).some(id => gone.has(id) || [...gone].some(g => id.startsWith(g + "."))));
+    return;
+  }
   const node = resolveSceneNode(scene, op.id);
   if (!node) throw new Error(`no scene node with id="${op.id}"`);
   if (op.op === "shift") {
@@ -201,6 +256,7 @@ export function decide(before, after, minGain = 0.005, profile = "geometry") {
 }
 const metricsOf = r => ({
   meanAbs: r.meanAbs, inkIoU: r.inkIoU, diffInkPixels: r.diffInkPixels,
+  residual: r.residual?.share,
   tiles: (r.tiles || []).map(t => t.mean),
   hotspots: (r.hotspots || []).slice(0, 6),
 });
@@ -452,12 +508,191 @@ function alignEdits({ source, candidatePng, ref, root, search, factor = 1 }) {
   }));
 }
 
+// Removal proposals: candidate ink that lands on blank reference is content the reference does not
+// have. Each element whose own box is mostly unexplained ink becomes one remove hypothesis; the
+// whole-image gate still decides, so a box that merely overlaps other content is rejected there.
+function removeEdits({ elements, candidatePng, refFile, fit, candidateSize, canvas }) {
+  const ffmpeg = which("ffmpeg");
+  if (!ffmpeg) throw new Error("ffmpeg required for --propose remove");
+  const refSize = imageSize(refFile, ffmpeg);
+  const ref = rawRgba(ffmpeg, refFile, refSize.w, refSize.h, false);
+  const candSize = imageSize(candidatePng, ffmpeg);
+  const cand = rawRgba(ffmpeg, candidatePng, candSize.w, candSize.h, false);
+  const canvasW = Number(canvas?.w) || candSize.w, canvasH = Number(canvas?.h) || candSize.h;
+  const frame = fit || {};
+  const inkFit = frame.ink || { sx: 1, sy: 1, dx: 0, dy: 0 };
+  const s0 = Number(frame.scale || 1), dx0 = Number(frame.dx || 0), dy0 = Number(frame.dy || 0);
+  const px = candSize.w / canvasW, py = candSize.h / canvasH;
+  // Candidate pixels -> reference pixels through the same registration the gate measured with.
+  const toRef = (x, y) => [
+    (x * s0 + dx0) * Number(inkFit.sx || 1) + Number(inkFit.dx || 0),
+    (y * s0 + dy0) * Number(inkFit.sy || 1) + Number(inkFit.dy || 0),
+  ];
+  const lum = (buf, i) => 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+  const edits = [];
+  for (const el of elements || []) {
+    if (!el || !(el.id || el.line) || !(el.w > 0 && el.h > 0)) continue;
+    const x0 = Math.max(0, Math.floor(el.x * px)), x1 = Math.min(candSize.w - 1, Math.ceil((el.x + el.w) * px));
+    const y0 = Math.max(0, Math.floor(el.y * py)), y1 = Math.min(candSize.h - 1, Math.ceil((el.y + el.h) * py));
+    if (x1 < x0 || y1 < y0) continue;
+    let ink = 0, stray = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = (y * candSize.w + x) * 4;
+      if (lum(cand, i) >= 215) continue;
+      ink++;
+      const [fx0, fy0] = toRef(x, y);
+      const fx = Math.min(refSize.w - 1, Math.max(0, Math.round(fx0)));
+      const fy = Math.min(refSize.h - 1, Math.max(0, Math.round(fy0)));
+      const j = (fy * refSize.w + fx) * 4;
+      if (lum(ref, j) >= 215) stray++;
+    }
+    if (ink < 12 || stray / ink < 0.6) continue;
+    const where = el.id || "line " + el.line;
+    edits.push({
+      reason: `${el.type} ${where} draws ${stray}/${ink} ink pixels over blank reference`,
+      hypothesis: `removing ${el.type} ${where} drops content the reference does not have`,
+      source: "remove",
+      area: stray,
+      ops: [el.id ? { op: "remove", id: el.id } : { op: "remove", line: el.line }],
+    });
+  }
+  return edits.sort((a, b) => b.area - a.area);
+}
+
+// Missing-content proposals: reference ink with no candidate ink is content the replica never
+// drew. Dense regions become a filled rect, thin ones a line; sparse regions (text, complex
+// shapes) are left to a person because a solid block there would hurt more than it helps.
+function addEdits({ candidatePng, refFile, fit, candidateSize, canvas, isScene, lastLine }) {
+  const ffmpeg = which("ffmpeg");
+  if (!ffmpeg) throw new Error("ffmpeg required for --propose add");
+  const refSize = imageSize(refFile, ffmpeg);
+  const ref = rawRgba(ffmpeg, refFile, refSize.w, refSize.h, false);
+  const candSize = imageSize(candidatePng, ffmpeg);
+  const cand = rawRgba(ffmpeg, candidatePng, candSize.w, candSize.h, false);
+  const canvasW = Number(canvas?.w) || candSize.w, canvasH = Number(canvas?.h) || candSize.h;
+  const frame = fit || {};
+  const inkFit = frame.ink || { sx: 1, sy: 1, dx: 0, dy: 0 };
+  const s0 = Number(frame.scale || 1), dx0 = Number(frame.dx || 0), dy0 = Number(frame.dy || 0);
+  const px = candSize.w / canvasW, py = candSize.h / canvasH;
+  const toRef = (x, y) => [
+    (x * s0 + dx0) * Number(inkFit.sx || 1) + Number(inkFit.dx || 0),
+    (y * s0 + dy0) * Number(inkFit.sy || 1) + Number(inkFit.dy || 0),
+  ];
+  const toCanvas = (rx, ry) => [
+    (((rx - Number(inkFit.dx || 0)) / Number(inkFit.sx || 1) - dx0) / s0) / px,
+    (((ry - Number(inkFit.dy || 0)) / Number(inkFit.sy || 1) - dy0) / s0) / py,
+  ];
+  const lum = (buf, i) => 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+  const CELL = 8;
+  // Two kinds of missing content: dark/mid ink the candidate never drew, and pale fills the
+  // candidate left as background. They are clustered separately so a panel and the text on it
+  // never merge into one solid block.
+  const inkCells = new Map(), bgCells = new Map();
+  const addCell = (map, x, y, j) => {
+    const key = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+    let c = map.get(key);
+    if (!c) map.set(key, c = { n: 0, x0: x, y0: y, x1: x, y1: y, colors: new Map() });
+    c.n++;
+    if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x;
+    if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y;
+    const k = ((ref[j] >> 3) << 10) | ((ref[j + 1] >> 3) << 5) | (ref[j + 2] >> 3);
+    c.colors.set(k, (c.colors.get(k) || 0) + 1);
+  };
+  for (let y = 0; y < candSize.h; y++) for (let x = 0; x < candSize.w; x++) {
+    const i = (y * candSize.w + x) * 4;
+    const [fx0, fy0] = toRef(x, y);
+    const fx = Math.min(refSize.w - 1, Math.max(0, Math.round(fx0))), fy = Math.min(refSize.h - 1, Math.max(0, Math.round(fy0)));
+    const j = (fy * refSize.w + fx) * 4;
+    const la = lum(ref, j), lb = lum(cand, i);
+    if (lb >= 235 && la < 215) addCell(inkCells, x, y, j);
+    else if (la >= 215 && lb >= 215) {
+      const d = (Math.abs(ref[j] - cand[i]) + Math.abs(ref[j + 1] - cand[i + 1]) + Math.abs(ref[j + 2] - cand[i + 2])) / 3;
+      if (d > 12) addCell(bgCells, x, y, j);
+    }
+  }
+  const hex = k => {
+    const p = v => v.toString(16).padStart(2, "0");
+    return `#${p(((k >> 10) & 31) << 3)}${p(((k >> 5) & 31) << 3)}${p((k & 31) << 3)}`;
+  };
+  const components = (cells) => {
+    const seen = new Set(), comps = [];
+    for (const key of cells.keys()) {
+      if (seen.has(key)) continue;
+      const stack = [key];
+      seen.add(key);
+      const comp = { n: 0, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, colors: new Map() };
+      while (stack.length) {
+        const k = stack.pop();
+        const c = cells.get(k);
+        comp.n += c.n;
+        comp.x0 = Math.min(comp.x0, c.x0); comp.y0 = Math.min(comp.y0, c.y0);
+        comp.x1 = Math.max(comp.x1, c.x1); comp.y1 = Math.max(comp.y1, c.y1);
+        for (const [ck, cv] of c.colors) comp.colors.set(ck, (comp.colors.get(ck) || 0) + cv);
+        const [cx, cy] = k.split(",").map(Number);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nk = `${cx + dx},${cy + dy}`;
+          if (!seen.has(nk) && cells.has(nk)) { seen.add(nk); stack.push(nk); }
+        }
+      }
+      comps.push(comp);
+    }
+    return comps;
+  };
+  const edits = [];
+  let seq = 0;
+  const all = [...components(inkCells).map(c => ({ ...c, kind: "ink" })), ...components(bgCells).map(c => ({ ...c, kind: "bg" }))];
+  for (const c of all.sort((a, b) => b.n - a.n).slice(0, 8)) {
+    if (c.n < 24) continue;
+    const area = (c.x1 - c.x0 + 1) * (c.y1 - c.y0 + 1);
+    const density = c.n / Math.max(1, area);
+    const best = [...c.colors.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!best) continue;
+    const color = hex(best[0]);
+    const [ax, ay] = toCanvas(c.x0, c.y0), [bx, by] = toCanvas(c.x1 + 1, c.y1 + 1);
+    const x = Math.round(Math.min(ax, bx) * 2) / 2, y = Math.round(Math.min(ay, by) * 2) / 2;
+    const w = Math.round((Math.max(ax, bx) - Math.min(ax, bx)) * 2) / 2, h = Math.round((Math.max(ay, by) - Math.min(ay, by)) * 2) / 2;
+    if (!(w > 0 && h > 0)) continue;
+    const thinH = c.kind === "ink" && h <= 5 && w >= 3 * h, thinV = c.kind === "ink" && w <= 5 && h >= 3 * w;
+    if (!(density >= 0.5 || thinH || thinV)) continue;
+    const where = `(${Math.round(x)},${Math.round(y)}) ${Math.round(w)}x${Math.round(h)}`;
+    let ops, what;
+    if (thinH || thinV) {
+      const sw = Math.max(1, Math.round(Math.min(w, h) * 10) / 10);
+      const x1 = x, y1 = y + h / 2, x2 = x + w, y2 = y + h / 2;
+      what = "line";
+      ops = isScene
+        ? [{ op: "add", value: { type: "line", id: `add_${++seq}`, x1, y1, x2, y2, style: { stroke: color, strokeWidth: sw } } }]
+        : [{ op: "insert", line: lastLine, text: `line x1=${x1} y1=${y1} x2=${x2} y2=${y2} stroke=${color} sw=${sw}` }];
+      if (thinV) {
+        ops = isScene
+          ? [{ op: "add", value: { type: "line", id: `add_${++seq}`, x1: x + w / 2, y1: y, x2: x + w / 2, y2: y + h, style: { stroke: color, strokeWidth: sw } } }]
+          : [{ op: "insert", line: lastLine, text: `line x1=${x + w / 2} y1=${y} x2=${x + w / 2} y2=${y + h} stroke=${color} sw=${sw}` }];
+      }
+    } else {
+      what = "rect";
+      ops = isScene
+        ? [{ op: "add", value: { type: "rect", id: `add_${++seq}`, x, y, width: w, height: h, style: { fill: color, stroke: "none" } } }]
+        : [{ op: "insert", line: lastLine, text: `rect x=${x} y=${y} w=${w} h=${h} rx=0 fill=${color} stroke=none` }];
+    }
+    edits.push({
+      reason: c.kind === "bg"
+        ? `reference fill at ${where} differs from the candidate background (${c.n} px, density ${density.toFixed(2)})`
+        : `reference ink at ${where} has no candidate ink (${c.n} px, density ${density.toFixed(2)})`,
+      hypothesis: `adding a ${what} ${color} at ${where} covers content the replica never drew`,
+      source: "add",
+      area: c.n,
+      ops,
+    });
+  }
+  return edits;
+}
+
 export async function iterate(opts) {
   const input = path.resolve(opts.input || opts._[0] || "");
   if (!input || !fs.existsSync(input)) throw new Error("input file required");
   const ref = path.resolve(opts.ref || "");
   if (!opts.ref || !fs.existsSync(ref)) throw new Error("--ref reference image required");
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const root = findRoot();
   const outdir = path.resolve(opts.outdir || path.join(path.dirname(input), "iterate_out"));
   ensureDir(outdir);
   const roundsBudget = Math.max(1, Number(opts.rounds || 5));
@@ -503,7 +738,24 @@ export async function iterate(opts) {
     edits = edits.concat(alignEdits({ source: input, candidatePng: baseline.png, ref, root, factor, search: Math.max(1, Math.min(24, Number(opts["align-shift"] || 8))) }));
     announce(`align proposals: ${edits.length}`);
   }
-  if (!edits.length) throw new Error("no edits: pass --edits <json> or --propose align");
+  if (opts.propose === "remove") {
+    const { elements, canvas } = await loadElements(input, root);
+    const proposals = removeEdits({ elements, candidatePng: baseline.png, refFile: ref,
+      fit: baseline.review.candidateFit, candidateSize: baseline.review.candidateSize,
+      canvas: canvas || baseline.canvas });
+    edits = edits.concat(proposals);
+    announce(`remove proposals: ${edits.length}`);
+  }
+  if (opts.propose === "add") {
+    const { canvas } = await loadElements(input, root);
+    const lastLine = originalText.split(/\r?\n/).length;
+    const proposals = addEdits({ candidatePng: baseline.png, refFile: ref,
+      fit: baseline.review.candidateFit, candidateSize: baseline.review.candidateSize,
+      canvas: canvas || baseline.canvas, isScene, lastLine });
+    edits = edits.concat(proposals);
+    announce(`add proposals: ${edits.length}`);
+  }
+  if (!edits.length) throw new Error("no edits: pass --edits <json> or --propose add|align|palette|remove");
   const allowScaled = !!opts["allow-scaled"];
   if (baseline.review.candidateScaled && !allowScaled) throw new Error(`candidate ${baseline.review.width}x${baseline.review.height} is not at reference size; iterate at native size only (--allow-scaled for hold-out checks, not for delivery)`);
 
@@ -570,6 +822,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (opts.json) console.log(JSON.stringify(rep));
     else {
       console.log(`ITERATE gate ${rep.final.pass ? "PASS" : "BELOW"} ${rep.input}  ${rep.baseline.metrics.meanAbs} -> ${rep.final.metrics.meanAbs}  accepted ${rep.accepted}/${rep.rounds.length}  stopped by ${rep.stoppedBy}`);
+      const rs = rep.final.metrics.residual;
+      if (rs) console.log(`  residual: missing=${rs.missingInk}% extra=${rs.extraInk}% inkTone=${rs.toneInInk}% bgTone=${rs.backgroundTone}% shade=${rs.shade}%`);
       for (const r of rep.rounds) {
         const d = r.delta === null || r.delta === undefined ? "n/a" : (r.delta > 0 ? "+" : "") + r.delta;
         console.log(`  [${r.decision === "accept" ? " ok " : r.decision === "reject" ? "drop" : r.decision}] ${r.round}. ${r.reason}; MAE ${r.before.meanAbs} -> ${r.after ? r.after.meanAbs : "n/a"} (${d})`);

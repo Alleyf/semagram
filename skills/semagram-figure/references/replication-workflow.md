@@ -1,5 +1,9 @@
 # 参考图复刻工作流（测量 → 编写 → 复核）
 
+> **唯一路线：语义手画。** 参考图只用来量图，候选必须由 `.sema` 原生图元手写而成。
+> 栅格描摹（vectorize）已移除；PPTX/PDF 导入的几何不能当作复刻候选（`scripts/benchmark_handdrawn.py`
+> 会把它们排除在通过数之外）。
+
 ## 1. 量图（用 probe，不写临时脚本）
 
 ```bash
@@ -57,11 +61,37 @@ node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.sema \
   --ref ref.png --propose align --align-shift 8 --rounds 6 --render-budget 24
 # 配色偏移用实测提案（仅 Scene）：按填充色分组，取样参考图同位置的色调，逐组过整图门禁
 node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.scene.json   --ref ref.png --propose palette --rounds 20 --raster
+# 多余内容用删除提案：候选有墨、参考无墨的区域映射到覆盖元素，逐条过整图门禁
+node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.sema --ref ref.png --propose remove --rounds 8
 ```
 
-- 每轮只应用一条位移（或 `--edits edits.json` 里的 `set` / `replace`），重渲染后由整图门禁裁决：`meanAbs` 有收益、`inkIoU` 不降、差异墨迹不增、12 区无单区退化，才接受；否则回滚。
+- 每轮只应用一条位移（或 `--edits edits.json` 里的 `set` / `replace` / `insert` / `remove` / `add`），重渲染后由整图门禁裁决：`meanAbs` 有收益、`inkIoU` 不降、差异墨迹不增、12 区无单区退化，才接受；否则回滚。
 - 结果写在 `<outdir>/report.json`：每轮的原因、假设、前后 `meanAbs/inkIoU/diffInk` 与决策，以及结束时仍存在的残余热点（已映射到行号 / 节点 ID）。
 - 输入文件默认不改，确认后才加 `--write`；`best.*` 始终是当前最优版本。
+
+## 4.2 手画覆盖率
+
+```bash
+python scripts/benchmark_handdrawn.py
+```
+
+只统计 metadata 里没有 `source: DrawingML` / `import: PDF display list` 的候选，输出
+`docs/validation/hand_drawn/report.json`：`originals / hand_drawn / hand_drawn_pass / imported / missing`。
+当前基线（e27d98d2）：48 张原图里手画候选 1 张（T01），通过 0 张；其余 38 张是导入、9 张缺候选。
+
+## 4.3 跨图回归门（防自进化恶化）
+
+```bash
+node scripts/regression_gate.mjs            # 检查 docs/validation/regression/baselines.json 里的全部手画基线
+node scripts/regression_gate.mjs --freeze   # 有意更新基线时重新冻结（当前源文件 + 参考图）
+```
+
+- 清单在 `docs/validation/regression/baselines.json`（`id / input / ref / font / theme`），每图基线由
+  `scripts/baseline.mjs freeze` 写到 `docs/validation/regression/<id>.json`（指标、清单、引擎指纹、源/参考摘要）。
+- 判定：允许一图改善，但不允许任何一图退化超过漂移阈值（`meanAbs +0.25`、`inkIoU -0.01`、单 tile `+1.0`、
+  `diffInk +10%`）；公式/图片/连线数量减少视为内容丢失直接失败。
+- 参考图（gallery originals）不随仓库分发：缺参考的用例会被跳过并标注；有原图的环境加 `--require-refs` 强制失败。
+- 引擎改动后先跑回归门，再跑 `npm test`；规则改动（写入 skill/引擎的通用规则）必须在独立留出图上复测并人工确认。
 
 ## 5. 常见偏差与修法
 

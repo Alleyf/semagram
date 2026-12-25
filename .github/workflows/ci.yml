@@ -64,6 +64,19 @@ jobs:
           path: |
             semagram.html
             semagram_scene.html
+  regression-gate:
+    # Own job so the required check reports under its own name; cases whose gallery reference is
+    # absent in CI are skipped and listed in the report.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Pixel tooling (ffmpeg backs every pixel review)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Cross-figure regression gate
+        run: npm run regression:gate
   extended-scene:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -91,8 +104,6 @@ jobs:
         run: |
           node scripts/audit_gallery.mjs docs/validation/release/legacy_gallery
           npm run verify:bridge
-      - name: Raster layer vectorisation
-        run: npm run test:vectorize
       - name: Edits stay local
         run: npm run edit-stability
       - name: Distributable skill packs

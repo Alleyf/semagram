@@ -122,6 +122,12 @@ export async function reviewImages(opts) {
   if (diffOut) ensureDir(path.dirname(diffOut));
 
   let sumAbs = 0, inkRef = 0, inkCand = 0, inkInter = 0, diffInk = 0;
+  // Soft ink masks (diagnostic only): a hard L<215 threshold makes inkIoU drop when a candidate
+  // uses blur/soft edges even while meanAbs improves, so report a graded overlap alongside it.
+  let softInter = 0, softUnion = 0;
+  // Which kind of error carries the gap: missing content, extra content, wrong tone inside ink,
+  // wrong background tone, or sub-threshold shade. A single meanAbs hides which job is next.
+  const residual = { missingInk: 0, extraInk: 0, toneInInk: 0, backgroundTone: 0, shade: 0 };
   const diffBuf = Buffer.alloc(W * H * 4);
   const cells = new Map();
   // Fixed spatial partitions expose local regressions hidden by whole-image means.
@@ -136,6 +142,8 @@ export async function reviewImages(opts) {
       const la = 0.299 * ar + 0.587 * ag + 0.114 * ab;
       const lb = 0.299 * br + 0.587 * bg + 0.114 * bb;
       const ia = la < 215, ib = lb < 215;
+      const wa = Math.max(0, Math.min(1, (235 - la) / 60)), wb = Math.max(0, Math.min(1, (235 - lb) / 60));
+      softInter += Math.min(wa, wb); softUnion += Math.max(wa, wb);
       const tile = tiles[Math.floor(y * 3 / H) * 4 + Math.floor(x * 4 / W)];
       tile.sum += d;
       tile.n++;
@@ -148,6 +156,12 @@ export async function reviewImages(opts) {
         const key = `${Math.floor(x / grid) * grid},${Math.floor(y / grid) * grid}`;
         cells.set(key, (cells.get(key) || 0) + 1);
       }
+      let cls;
+      if (ia && !ib) cls = lb > 235 ? "missingInk" : "toneInInk";
+      else if (ib && !ia) cls = la > 235 ? "extraInk" : "toneInInk";
+      else if (ia && ib) cls = d > 25 ? "toneInInk" : "shade";
+      else cls = d > 12 ? "backgroundTone" : "shade";
+      residual[cls] += d;
       const amp = Math.min(255, d * 3.2);
       diffBuf[i] = 255;
       diffBuf[i + 1] = 255 - amp;
@@ -179,6 +193,8 @@ export async function reviewImages(opts) {
     if (r.status !== 0) throw new Error("Failed to write diff image: " + String(r.stderr || "").slice(0, 200));
   }
   const pass = meanAbs <= maxMean && inkIoU >= minIoU;
+  const residualShare = Object.fromEntries(Object.entries(residual).map(([k, v]) => [k, Number((v / Math.max(1e-9, sumAbs) * 100).toFixed(1))]));
+  const residualAbs = Object.fromEntries(Object.entries(residual).map(([k, v]) => [k, Number((v / (W * H)).toFixed(2))]));
   return {
     ref, cand, width: W, height: H,
     candidateScaled: cs.w !== W || cs.h !== H,
@@ -186,9 +202,11 @@ export async function reviewImages(opts) {
     candidateFit: fit,
     meanAbs: Number(meanAbs.toFixed(2)),
     inkIoU: Number(inkIoU.toFixed(3)),
+    inkIoU_soft: Number((softUnion ? softInter / softUnion : 1).toFixed(3)),
     inkRef, inkCand, diffInkPixels: diffInk,
     tiles: tiles.map(t => ({mean: t.sum / Math.max(1,t.n), mismatch: t.mismatch})),
     hotspots, mapped,
+    residual: { share: residualShare, abs: residualAbs },
     thresholds: { maxMean, minIoU },
     pass,
     diff: diffOut,
@@ -209,7 +227,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const rep = await reviewImages(opts);
     if (opts.json) console.log(JSON.stringify(rep));
     else {
-      console.log(`meanAbs=${rep.meanAbs} inkIoU=${rep.inkIoU} diffInk=${rep.diffInkPixels} ${rep.pass ? "PASS" : "FAIL"}${rep.diff ? " diff=" + rep.diff : ""}`);
+      console.log(`meanAbs=${rep.meanAbs} inkIoU=${rep.inkIoU} inkIoU_soft=${rep.inkIoU_soft} diffInk=${rep.diffInkPixels} ${rep.pass ? "PASS" : "FAIL"}${rep.diff ? " diff=" + rep.diff : ""}`);
       if (rep.hotspots.length) console.log("hotspots: " + rep.hotspots.map(hotspotText).join(" "));
       if (rep.hotspots.length && !rep.mapped) console.log("hint: add --map <source> to map hotspots to element IDs / DSL lines");
     }

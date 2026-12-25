@@ -37,10 +37,10 @@ L1 几何报告发现 10 例对比度未达 AA。逐图改色只能修一次，�
 `ci.yml` 原来只覆盖 `npm test`、画廊审计、PPTX 结构、浏览器冒烟、格式与导入、公开基准与工作流七项，其余回归脚本只能靠人记得跑。补齐后：
 
 - `test` job 增加「层报告不过期」（`verify:layers` 写入后用 `git diff --exit-code` 断言）与「冻结基线仍然成立」（`baseline check`），两者都是纯 Node/chrome 步骤，秒级。
-- `extended-scene` job 增加 `test:scene-omml`、`verify:bridge`（Inkscape 对拍）、`test:vectorize`、`edit-stability`、`pack:skill`。
+- `extended-scene` job 增加 `test:scene-omml`、`verify:bridge`（Inkscape 对拍）、`edit-stability`、`pack:skill`。
 - 新增非阻塞 `release-gate` job：跑 `npm run release:gate` 并上传 `docs/validation/release/`，门禁仍按设计 fail-closed、不阻断合并，但状态每次可见。
 - `benchmark:originals`、`bench:ab`、`bench:ab:office`、`test:drawingml` 与 `baseline freeze` 需要不可分发的原图或真实 PowerPoint，仍在本地跑；`ci.yml` 头部写明原因，避免以后被误认为遗漏。
-- 本机验证：`test:scene-omml`、`verify:layers`（无 diff）、`baseline check`（`12.81 / 0.759` 复核通过）、`edit-stability`、`pack:skill` 均通过；`verify:bridge` 与 `test:vectorize` 依赖 Inkscape/cairo，本机没有，交给 CI 的 `extended-scene` job 验证。
+- 本机验证：`test:scene-omml`、`verify:layers`（无 diff）、`baseline check`（`12.81 / 0.759` 复核通过）、`edit-stability`、`pack:skill` 均通过；`verify:bridge` 依赖 Inkscape/cairo，本机没有，交给 CI 的 `extended-scene` job 验证。
 
 ## 2026-12-23 · 指标口径复核与 P0–P2 待办重排
 

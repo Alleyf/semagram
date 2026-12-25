@@ -61,7 +61,9 @@ export async function verifyAll(opts) {
     const ref = path.resolve(opts.ref);
     const review = await reviewImages({ ref, cand: png, out: path.join(outdir, "diff.png"), grid: opts.grid || 16, "max-mean": opts["max-mean"], "min-iou": opts["min-iou"], map: opts["no-map"] ? null : (opts.map || opts.source || absInput) });
     const design = !!opts.design;
-    steps.push({ name: design ? "review(design)" : "review", ok: design ? null : review.pass, detail: `meanAbs=${review.meanAbs} inkIoU=${review.inkIoU} diffInk=${review.diffInkPixels}${design ? " (advisory; reference-guided design)" : review.pass ? "" : " (below threshold)"}` });
+    const rs = review.residual?.share;
+    const rline = rs ? ` residual: missing=${rs.missingInk}% extra=${rs.extraInk}% inkTone=${rs.toneInInk}% bgTone=${rs.backgroundTone}% shade=${rs.shade}%` : "";
+    steps.push({ name: design ? "review(design)" : "review", ok: design ? null : review.pass, detail: `meanAbs=${review.meanAbs} inkIoU=${review.inkIoU} inkIoU_soft=${review.inkIoU_soft} diffInk=${review.diffInkPixels}${rline}${design ? " (advisory; reference-guided design)" : review.pass ? "" : " (below threshold)"}` });
     report.review = review;
     if (design) report.reviewMode = "design";
   } else {

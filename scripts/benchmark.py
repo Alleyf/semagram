@@ -4,7 +4,7 @@ Requires Node 18+, Inkscape (for browser-like SVG rasterization), Pillow, numpy,
 """
 import argparse, hashlib, json, pathlib, subprocess, tempfile, urllib.request, urllib.parse, io, sys, re
 import numpy as np
-from PIL import Image, ImageOps, ImageChops
+from PIL import Image, ImageOps, ImageChops, ImageFilter
 from skimage.metrics import structural_similarity
 from xml.etree import ElementTree as ET
 ROOT=pathlib.Path(__file__).resolve().parents[1]; BASE=ROOT/'benchmark'; MANIFEST=BASE/'manifest.json'; LIMIT=15_000_000; IMAGE_PIXELS=20_000_000
@@ -64,10 +64,16 @@ def white(im):
 
 def compile_candidate(c,out):
     scene=local(c['candidate_file']);svg=out/'candidate.svg';png=out/'candidate_native.png';
-    args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if c['mode']=='vector' else [])
+    # Hand-drawn .sema sources compile through the DSL engine; Scene JSON through the scene compiler.
+    if scene.suffix.lower()=='.sema':
+        args=['node',str(ROOT/'bin/semagram.mjs'),str(scene),'-o',str(svg)]
+    else:
+        args=['node',str(ROOT/'bin/scene.mjs'),str(scene),'-o',str(svg)]+(['--vector-only'] if c['mode']=='vector' else [])
     proc=subprocess.run(args,capture_output=True,text=True,timeout=60)
     if proc.returncode:raise ValueError(proc.stderr[-4000:])
-    report=json.loads(proc.stderr);tree=ET.parse(svg);root=tree.getroot();
+    try:report=json.loads(proc.stderr)
+    except Exception:report={'format':'semagram' if scene.suffix.lower()=='.sema' else 'scene'}
+    tree=ET.parse(svg);root=tree.getroot();
     report['svg_counts']={tag:len(root.findall('.//s:'+tag,NS)) for tag in ['text','path','rect','ellipse','polygon','polyline','line','image','g']}
     # Raster size cap applies to reference and candidate; use an explicit bounded render width.
     dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,int(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)
@@ -100,9 +106,13 @@ def evaluate(c,m,locks,root):
         refim=white(Image.open(io.BytesIO(data)));native=white(Image.open(png));fit=ImageOps.pad(native,refim.size,method=Image.Resampling.LANCZOS,color='white',centering=(.5,.5))
         x=np.asarray(refim,dtype=np.float32)/255;y=np.asarray(fit,dtype=np.float32)/255
         a=np.min(x,axis=2)<.92;b=np.min(y,axis=2)<.92;union=np.logical_or(a,b).sum()
-        metrics={'ssim':float(structural_similarity(x,y,channel_axis=2,data_range=1.0)),'mae':float(np.abs(x-y).mean()),'foreground_iou':float(np.logical_and(a,b).sum()/union) if union else 1.0};row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
+        metrics={'ssim':float(structural_similarity(x,y,channel_axis=2,data_range=1.0)),'mae':float(np.abs(x-y).mean()),'foreground_iou':float(np.logical_and(a,b).sum()/union) if union else 1.0}
+        # Diagnostic only (never part of the gate): SSIM after blurring both images to sigma=1px, which
+        # separates a structure mismatch from the crisp-vector-vs-JPEG softness gap.
+        xs=np.asarray(refim.filter(ImageFilter.GaussianBlur(1.0)),dtype=np.float32)/255;ys=np.asarray(fit.filter(ImageFilter.GaussianBlur(1.0)),dtype=np.float32)/255
+        metrics['ssim_soft']=float(structural_similarity(xs,ys,channel_axis=2,data_range=1.0));row['metrics']=metrics;row['reference_size']=list(refim.size);row['candidate_size']=list(native.size)
         refim.save(out/'reference.png');fit.save(out/'candidate_fit.png');Image.blend(refim,fit,.5).save(out/'overlay.png');ImageChops.difference(refim,fit).save(out/'difference.png')
-        t=m['thresholds'][c['mode']];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if c['mode']=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (c['mode']!='vector' or sc['image']==0));row['structure_gate']=structure
+        t=m['thresholds'][c['mode']];sc=row['compile']['svg_counts'];geom=sum(sc[k] for k in ['path','rect','ellipse','polygon','polyline','line','image']);min_geom=3 if c['mode']=='mixed' else 10;structure=(sc['text']>=3 and geom>=min_geom and (c['mode']!='vector' or sc['image']==0));row['structure_gate']=structure;row['mosaic_suspect']=sc.get('rect',0)>1500
         row['pixel_gate']=metrics['ssim']>=t['ssim_min'] and metrics['mae']<=t['mae_max'] and metrics['foreground_iou']>=t['iou_min'] and structure
         row['status']='pixel_gate_pass_review_pending' if row['pixel_gate'] else 'pixel_gate_failed'
         return row

@@ -100,13 +100,13 @@
     brain:    (c) => `<circle cx="9" cy="10" r="4" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="15" cy="10" r="4" fill="none" stroke="${c}" stroke-width="1.8"/><path d="M9 14v4M15 14v4M12 6v12" stroke="${c}" stroke-width="1.6"/>`,
     check:    (c) => `<circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="2"/><path d="M8 12l3 3 5-6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
     warn:       (c) => `<path d="M12 3l9 17H3z" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="14" stroke="${c}" stroke-width="2"/><circle cx="12" cy="17" r="1" fill="${c}"/>`,
-    robot:      (c) => `<line x1="12" y1="3" x2="12" y2="7" stroke="${c}" stroke-width="1.8"/><circle cx="12" cy="2.6" r="1.4" fill="#f59e0b" stroke="${c}" stroke-width="0.9"/><rect x="4" y="7" width="16" height="12" rx="3.2" fill="#e0f2fe" stroke="${c}" stroke-width="1.8"/><circle cx="9" cy="12" r="1.6" fill="#dc2626"/><circle cx="15" cy="12" r="1.6" fill="#dc2626"/><line x1="8.5" y1="16" x2="15.5" y2="16" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><rect x="1.5" y="10.5" width="2.5" height="5" rx="1" fill="${c}"/><rect x="20" y="10.5" width="2.5" height="5" rx="1" fill="${c}"/>`,
+    robot:      (c, accent) => `<line x1="12" y1="3" x2="12" y2="7" stroke="${c}" stroke-width="1.8"/><circle cx="12" cy="2.6" r="1.4" fill="${accent || "#f59e0b"}" stroke="${c}" stroke-width="0.9"/><rect x="4" y="7" width="16" height="12" rx="3.2" fill="${accent || "#e0f2fe"}" stroke="${c}" stroke-width="1.8"/><circle cx="9" cy="12" r="1.6" fill="#dc2626"/><circle cx="15" cy="12" r="1.6" fill="#dc2626"/><line x1="8.5" y1="16" x2="15.5" y2="16" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><rect x="1.5" y="10.5" width="2.5" height="5" rx="1" fill="${c}"/><rect x="20" y="10.5" width="2.5" height="5" rx="1" fill="${c}"/>`,
     user:       (c) => `<rect x="2" y="2" width="20" height="20" rx="3" fill="#fef3c7" stroke="none"/><circle cx="12" cy="9.2" r="4" fill="#e0b892" stroke="${c}" stroke-width="1.2"/><path d="M5.5 20.5c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2" fill="#d4a373" stroke="${c}" stroke-width="1.2"/>`,
     cross:      (c) => `<path d="M5 5l14 14M19 5L5 19" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`,
     tick:       (c) => `<path d="M4 13l5 5L20 6" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
     gear:       (c) => `<circle cx="12" cy="12" r="4" fill="#e2e8f0" stroke="${c}" stroke-width="1.8"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="3.1 2.55"/>`,
     graph:      (c) => `<circle cx="6" cy="12" r="2.8" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="1.7"/><circle cx="18" cy="6.5" r="2.8" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="1.7"/><circle cx="18" cy="17.5" r="2.8" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="1.7"/><line x1="8.6" y1="10.8" x2="15.4" y2="7.7" stroke="${c}" stroke-width="1.7"/><line x1="8.6" y1="13.2" x2="15.4" y2="16.3" stroke="${c}" stroke-width="1.7"/>`,
-    doc_search: (c) => `<rect x="3" y="3" width="12" height="17" rx="1.8" fill="#ffffff" stroke="${c}" stroke-width="1.7"/><line x1="6" y1="7.5" x2="12" y2="7.5" stroke="${c}" stroke-width="1.4"/><line x1="6" y1="11" x2="12" y2="11" stroke="${c}" stroke-width="1.4"/><line x1="6" y1="14.5" x2="9.5" y2="14.5" stroke="${c}" stroke-width="1.4"/><circle cx="16.5" cy="14" r="3.8" fill="#f8fafc" stroke="${c}" stroke-width="1.7"/><line x1="19.3" y1="16.8" x2="22" y2="19.5" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+    doc_search: (c, accent) => `<rect x="3" y="3" width="12" height="17" rx="1.8" fill="#ffffff" stroke="${c}" stroke-width="1.7"/><line x1="6" y1="7.5" x2="12" y2="7.5" stroke="${c}" stroke-width="1.4"/><line x1="6" y1="11" x2="12" y2="11" stroke="${c}" stroke-width="1.4"/><line x1="6" y1="14.5" x2="9.5" y2="14.5" stroke="${c}" stroke-width="1.4"/><circle cx="16.5" cy="14" r="3.8" fill="#f8fafc" stroke="${accent || c}" stroke-width="1.7"/><line x1="19.3" y1="16.8" x2="22" y2="19.5" stroke="${accent || c}" stroke-width="2" stroke-linecap="round"/>`,
     plus_badge: (c) => `<circle cx="12" cy="12" r="9.5" fill="${c}" stroke="none"/><path d="M12 7v10M7 12h10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`,
     gavel:      (c) => `<rect x="4" y="6" width="9" height="5" rx="1.2" transform="rotate(-35 8.5 8.5)" fill="#d97706" stroke="${c}" stroke-width="1.3"/><line x1="9" y1="10" x2="17" y2="18" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="18.5" width="9" height="2.6" rx="1" fill="#b45309" stroke="${c}" stroke-width="1"/>`,
     scale:      (c) => `<line x1="12" y1="4" x2="12" y2="20" stroke="${c}" stroke-width="1.8"/><line x1="5" y1="7.5" x2="19" y2="7.5" stroke="${c}" stroke-width="1.8"/><path d="M5 7.5L2.5 14h5L5 7.5zM19 7.5L16.5 14h5L19 7.5z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/><line x1="8" y1="20" x2="16" y2="20" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
@@ -117,6 +117,9 @@
     checklist:  (c) => `<rect x="4" y="3" width="16" height="18" rx="2" fill="#f8fafc" stroke="${c}" stroke-width="1.4"/><path d="M7.5 8l1.3 1.3L11 7M7.5 12.5l1.3 1.3 2.2-2.3" fill="none" stroke="#16a34a" stroke-width="1.4" stroke-linecap="round"/><line x1="13" y1="8.2" x2="17" y2="8.2" stroke="${c}" stroke-width="1.3"/><line x1="13" y1="12.7" x2="17" y2="12.7" stroke="${c}" stroke-width="1.3"/><line x1="7.5" y1="17" x2="17" y2="17" stroke="${c}" stroke-width="1.2"/>`,
     q_bubble:   (c) => `<path d="M4 5.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.5V16.5H6a2 2 0 0 1-2-2v-9z" fill="#fef3c7" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><text x="12" y="13.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="${c}">Q</text>`,
     sync:       (c) => `<path d="M5 10a7 7 0 0 1 12-3l2-2v5h-5l2-2a5 5 0 0 0-8.6 2.2" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 14a7 7 0 0 1-12 3l-2 2v-5h5l-2 2a5 5 0 0 0 8.6-2.2" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    tools:    (c, accent) => `<path d="M14.5 3.5a4.5 4.5 0 0 0-5.9 5.9L3 15l3 3 5.6-5.6a4.5 4.5 0 0 0 5.9-5.9l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 13l7 7" stroke="${accent || c}" stroke-width="2" stroke-linecap="round"/>`,
+    search:   (c) => `<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="${c}" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+    pin:      (c) => `<path d="M12 2.5c-3.6 0-6.5 2.9-6.5 6.5 0 4.8 6.5 12.5 6.5 12.5s6.5-7.7 6.5-12.5c0-3.6-2.9-6.5-6.5-6.5z" fill="none" stroke="${c}" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.4" fill="${c}"/>`,
     hazard:     (c) => `<path d="M12 3.5l9.2 16.5H2.8L12 3.5z" fill="#fde68a" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><line x1="12" y1="9.5" x2="12" y2="14" stroke="#92400e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="#92400e"/>`
   };
 
@@ -794,13 +797,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return out;
   }
 
-  function expandLayoutContainers(lines) {
-    const out = [];
+  function expandLayoutContainers(lines, lineNos) {
+    const nos = lineNos || lines.map((_, i) => i + 1);
+    const out = [], outNos = [];
+    const push = (line, no) => { out.push(line); outNos.push(no); };
     let i = 0;
     while (i < lines.length) {
       const ln = lines[i].trim();
       const m = ln.match(/^(row|col|grid|stack|dag)\b(.*)$/);
-      if (!m) { out.push(lines[i]); i++; continue; }
+      if (!m) { push(lines[i], nos[i]); i++; continue; }
       const kind = m[1], a = parseAttrs(m[2] || "");
       const gap = num(a.gap, 16);
       const gapX = num(a.gapx, gap), gapY = num(a.gapy, gap);
@@ -821,7 +826,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const body = [];
       i++;
       while (i < lines.length && lines[i].trim() !== "end") {
-        if (lines[i].trim() && !lines[i].trim().startsWith("#")) body.push(lines[i].trim());
+        if (lines[i].trim() && !lines[i].trim().startsWith("#")) body.push({ text: lines[i].trim(), no: nos[i] });
         i++;
       }
       if (i < lines.length && lines[i].trim() === "end") i++;
@@ -831,17 +836,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const nodeMap = new Map();
         const links = [];
         body.forEach(bl => {
-          const nm = bl.match(/^node\s+([a-zA-Z0-9_]+)\b(.*)$/);
+          const nm = bl.text.match(/^node\s+([a-zA-Z0-9_]+)\b(.*)$/);
           if (nm) {
             const na = parseAttrs(nm[2] || "");
             const nw = num(na.w, 120), nh = num(na.h, 42);
-            const obj = { id: nm[1], rest: nm[2] || "", attrs: na, w: nw, h: nh, layer: 0 };
+            const obj = { id: nm[1], rest: nm[2] || "", attrs: na, w: nw, h: nh, layer: 0, no: bl.no };
             nodes.push(obj);
             nodeMap.set(obj.id, obj);
             return;
           }
-          const lm = bl.match(/^link\s+([a-zA-Z0-9_]+)\s*->\s*([a-zA-Z0-9_]+)\b(.*)$/);
-          if (lm) links.push({ from: lm[1], to: lm[2], rest: lm[3] || "" });
+          const lm = bl.text.match(/^link\s+([a-zA-Z0-9_]+)\s*->\s*([a-zA-Z0-9_]+)\b(.*)$/);
+          if (lm) links.push({ from: lm[1], to: lm[2], rest: lm[3] || "", no: bl.no });
         });
         // Relax layers up to |V| passes (cycle-safe)
         for (let pass = 0; pass < nodes.length + 1; pass++) {
@@ -871,26 +876,26 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const fill = n.attrs.fill ? "" : " fill=#f8fafc";
             const stroke = n.attrs.stroke ? "" : " stroke=#475569";
             const rx = n.attrs.rx ? "" : " rx=8";
-            out.push(`rect id=${n.id}${n.rest}${fill}${stroke}${rx} x=${(lx + (colW - n.w) / 2).toFixed(1)} y=${lyY.toFixed(1)}`);
+            push(`rect id=${n.id}${n.rest}${fill}${stroke}${rx} x=${(lx + (colW - n.w) / 2).toFixed(1)} y=${lyY.toFixed(1)}`, n.no);
             lyY += n.h + gapY;
           });
           lx += colW + gapX;
         });
         links.forEach(lk => {
           const tail = lk.rest && lk.rest.trim() ? ` ${lk.rest.trim()}` : "";
-          out.push(`edge ${lk.from} -> ${lk.to}${tail}`);
+          push(`edge ${lk.from} -> ${lk.to}${tail}`, lk.no);
         });
         continue;
       }
       let maxH = 0, maxW = 0;
       const placed = body.map(bl => {
-        const sp = bl.match(/^([a-z_]+)\b(.*)$/);
-        if (!sp) return { line: bl, w: 0, h: 0 };
+        const sp = bl.text.match(/^([a-z_]+)\b(.*)$/);
+        if (!sp) return { line: bl.text, w: 0, h: 0, no: bl.no };
         const ba = parseAttrs(sp[2] || "");
         const bw = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.w, 100);
         const bh = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.h, 44);
         maxW = Math.max(maxW, bw); maxH = Math.max(maxH, bh);
-        return { cmd: sp[1], rest: sp[2] || "", attrs: ba, w: bw, h: bh };
+        return { cmd: sp[1], rest: sp[2] || "", attrs: ba, w: bw, h: bh, no: bl.no };
       });
       // For grid, compute max cell width/height per column/row for crisp alignment
       const colWidths = [], rowHeights = [];
@@ -907,7 +912,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       let gIdx = 0;
       const stackOut = [];
       placed.forEach((it, rawIdx) => {
-        if (!it.cmd) { out.push(it.line); return; }
+        if (!it.cmd) { push(it.line, it.no); return; }
         let px = curX, py = curY;
         if (kind === "row") {
           py = a.align === "center" ? curY + (maxH - it.h) / 2 : curY;
@@ -932,19 +937,39 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         } else {
           line = `${it.cmd}${it.rest} x=${px.toFixed(1)} y=${py.toFixed(1)}`;
         }
-        if (kind === "stack") stackOut.push(line); else out.push(line);
+        if (kind === "stack") stackOut.push({ line, no: it.no }); else push(line, it.no);
       });
       if (kind === "stack") {
         if (frontFirst) stackOut.reverse();
-        out.push(...stackOut);
+        stackOut.forEach(s => push(s.line, s.no));
       }
     }
-    return out;
+    return { lines: out, lineNos: outNos };
   }
-  function expandMacros(code) {
+
+  // Arithmetic inside macro placeholders: ${x+cw*2}, ${y-h/2}, ${(w-gap)/2}.
+  function evalMacroExpr(expr, env) {
+    const toks = String(expr).match(/\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|[+\-*/()]/g);
+    if (!toks || toks.join("") !== String(expr).replace(/\s+/g, "")) return null;
+    let pos = 0;
+    const peek = () => toks[pos];
+    const factor = () => {
+      const t = toks[pos++];
+      if (t === "(") { const v = sum(); if (toks[pos] === ")") pos++; return v; }
+      if (t === "-") return -factor();
+      if (/^\d/.test(t)) return Number(t);
+      if (t in env) { const n = Number(env[t]); if (Number.isFinite(n)) return n; }
+      throw new Error("bad");
+    };
+    const term = () => { let v = factor(); while (peek() === "*" || peek() === "/") { const op = toks[pos++]; const r = factor(); v = op === "*" ? v * r : v / r; } return v; };
+    const sum = () => { let v = term(); while (peek() === "+" || peek() === "-") { const op = toks[pos++]; const r = term(); v = op === "+" ? v + r : v - r; } return v; };
+    try { const v = sum(); return pos === toks.length && Number.isFinite(v) ? v : null; } catch { return null; }
+  }
+  function expandMacros(code, lineMap) {
     const lines = code.split(/\r?\n/);
     const macros = Object.create(null);
-    const out = [];
+    const out = [], outNos = [];
+    const noOf = i => (lineMap && lineMap[i]) || i + 1;
     for (let i = 0; i < lines.length; i++) {
       const raw = lines[i], tr = raw.trim();
       if (tr.startsWith("def ")) {
@@ -954,8 +979,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const body = [];
         while (i + 1 < lines.length && (/^\s+/.test(lines[i + 1]) || !lines[i + 1].trim())) {
           i++;
-          if (lines[i].trim()) body.push(lines[i].trim());
+          if (lines[i].trim()) body.push({ text: lines[i].trim(), no: noOf(i) });
         }
+        if (i + 1 < lines.length && lines[i + 1].trim() === "end") i++;
         macros[name] = { defaults, body };
         continue;
       }
@@ -964,25 +990,21 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const name = parts[0];
         const args = parseAttrs(parts.slice(1).join(" "));
         const mac = macros[name];
-        if (!mac) { out.push(raw); continue; }
+        if (!mac) { out.push(raw); outNos.push(noOf(i)); continue; }
         const pfx = args.id ? args.id + "_" : name + "_" + i + "_";
         const merged = { ...mac.defaults, ...args };
         // Collect local IDs defined inside macro body for clean namespacing
         const localIds = new Set();
         mac.body.forEach(bl => {
-          const idm = bl.match(/\bid=([A-Za-z0-9_]+)/);
+          const idm = bl.text.match(/\bid=([A-Za-z0-9_]+)/);
           if (idm) localIds.add(idm[1]);
         });
         mac.body.forEach(bl => {
-          let s = bl.replace(/\$\{([^}]+)\}/g, (_, expr) => {
+          let s = bl.text.replace(/\$\{([^}]+)\}/g, (_, expr) => {
             const ex = expr.trim();
             if (ex in merged) return merged[ex];
-            const pm = ex.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*([+\-])\s*(\d+(?:\.\d+)?)$/);
-            if (pm && pm[1] in merged) {
-              const b = Number(merged[pm[1]]), d = Number(pm[3]);
-              return String(pm[2] === "+" ? b + d : b - d);
-            }
-            return ex;
+            const v = evalMacroExpr(ex, merged);
+            return v === null ? ex : String(Number(v.toFixed(4)));
           });
           localIds.forEach(lid => {
             s = s.replace(new RegExp(`\\bid=${lid}\\b`, "g"), `id=${pfx}${lid}`);
@@ -990,64 +1012,75 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             s = s.replace(new RegExp(`(->\\s*)${lid}\\b`, "g"), `$1${pfx}${lid}`);
           });
           out.push(s);
+          outNos.push(bl.no);
         });
         continue;
       }
       out.push(raw);
+      outNos.push(noOf(i));
     }
-    return out.join("\n");
+    return { code: out.join("\n"), lines: outNos };
   }
 
   // Preserve literal line breaks inside quoted DSL attributes before macro/layout expansion.
   function normalizeMultiline(code) {
     let out = "", quote = "", waitingValue = false, comment = false, lineStart = true;
+    const lineMap = [1];
+    let origLine = 1;
     for (let i = 0; i < code.length; i++) {
       const c = code[i];
-      if (comment) { out += c; if (c === "\n") { comment = false; lineStart = true; } continue; }
+      if (comment) { out += c; if (c === "\n") { comment = false; lineStart = true; origLine++; lineMap.push(origLine); } continue; }
       if (quote) {
         if (c === quote && code[i-1] !== "\\") quote = "";
         if (c === "\r" && code[i+1] === "\n") continue;
-        out += c === "\n" ? "\\n" : c;
+        if (c === "\n") { origLine++; out += "\\n"; continue; }
+        out += c;
         continue;
       }
       if (lineStart && c === "#") { comment = true; out += c; continue; }
-      if (c === "\n") { waitingValue = false; lineStart = true; out += c; continue; }
+      if (c === "\n") { waitingValue = false; lineStart = true; origLine++; lineMap.push(origLine); out += c; continue; }
       if (!/\s/.test(c)) lineStart = false;
       if (waitingValue && (c === '"' || c === "'")) { quote = c; waitingValue = false; }
       else if (c === "=") waitingValue = true;
       else if (!/\s/.test(c)) waitingValue = false;
       out += c;
     }
-    return { code: out, unterminated: Boolean(quote) };
+    return { code: out, unterminated: Boolean(quote), lineMap };
   }
   function parseDSL(code) {
     const normalized = normalizeMultiline(code);
-    const expanded = expandLayoutContainers(expandMacros(normalized.code).split(/\r?\n/)).join("\n");
+    const mx = expandMacros(normalized.code, normalized.lineMap);
+    const lx = expandLayoutContainers(mx.code.split(/\r?\n/), mx.lines);
+    const expanded = lx.lines.join("\n");
+    const lineNos = lx.lineNos;
     const canvas = { w: 1160, h: 622, bg: "bg" };
     const items = [], edges = [], errors = normalized.unterminated ? ["Unterminated quoted DSL attribute"] : [];
     const byId = new Map();
 
     expanded.split(/\r?\n/).forEach((raw, idx) => {
       const line = raw.trim();
+      const srcLine = lineNos[idx] || idx + 1;
       if (!line || line.startsWith("#")) return;
       if (line.startsWith("canvas ")) {
         const a = parseAttrs(line.slice(7));
         canvas.w = num(a.w, canvas.w); canvas.h = num(a.h, canvas.h); canvas.bg = a.bg || canvas.bg; canvas.font = a.font || canvas.font || "";
         if (a.profile) canvas.profile = a.profile;
         if (a.detail) canvas.detail = a.detail;
+        if (a.rect_rx !== undefined) canvas.rect_rx = a.rect_rx;
+        if (a.zone_rx !== undefined) canvas.zone_rx = a.zone_rx;
         return;
       }
       if (line.startsWith("edge ")) {
         const m = line.match(/^edge\s+(\S+)\s*->\s*(\S+)(.*)$/);
-        if (!m) { errors.push(`L${idx + 1}: 无法解析 edge`); return; }
-        edges.push({ line:idx+1, from: m[1], to: m[2], attrs: parseAttrs(m[3] || "") });
+        if (!m) { errors.push(`L${srcLine}: 无法解析 edge`); return; }
+        edges.push({ line: srcLine, from: m[1], to: m[2], attrs: parseAttrs(m[3] || "") });
         return;
       }
       const sp = line.indexOf(" ");
-      if (sp === -1) { errors.push(`L${idx + 1}: 缺少属性 (${line})`); return; }
+      if (sp === -1) { errors.push(`L${srcLine}: 缺少属性 (${line})`); return; }
       const type = line.slice(0, sp);
       const attrs = parseAttrs(line.slice(sp + 1));
-      const item = { type, attrs, id: attrs.id || null, line: idx + 1 };
+      const item = { type, attrs, id: attrs.id || null, line: srcLine };
       items.push(item);
       if (item.id) byId.set(item.id, item);
     });
@@ -1230,9 +1263,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const end = str.indexOf("}", i);
         if (end !== -1) {
           const inner = str.slice(i + 1, end), cp = inner.indexOf(":");
-          if (cp !== -1) { out += `<tspan fill="${esc(inner.slice(0, cp))}">${esc(inner.slice(cp + 1))}</tspan>`; i = end + 1; continue; }
+          if (cp !== -1) {
+            const key = inner.slice(0, cp), val = inner.slice(cp + 1);
+            out += key === "u" ? `<tspan text-decoration="underline">${esc(val)}</tspan>` : `<tspan fill="${esc(key)}">${esc(val)}</tspan>`;
+            i = end + 1; continue;
+          }
         }
       }
+      if (str[i] === "\\" && (str[i + 1] === "$" || str[i + 1] === "{" || str[i + 1] === "}")) { out += esc(str[i + 1]); i += 2; continue; }
       if (str[i] === "$") {
         const end = str.indexOf("$", i + 1);
         if (end !== -1) { out += `<tspan font-style="italic">${esc(str.slice(i + 1, end))}</tspan>`; i = end + 1; continue; }
@@ -1265,10 +1303,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\rho", "ρ").replaceAll("\\sigma", "σ").replaceAll("\\tau", "τ")
       .replaceAll("\\phi", "φ").replaceAll("\\psi", "ψ").replaceAll("\\omega", "ω")
       .replaceAll("\\Delta", "Δ").replaceAll("\\Sigma", "Σ").replaceAll("\\Omega", "Ω").replaceAll("\\Phi", "Φ")
+      .replaceAll("\\Gamma", "Γ").replaceAll("\\Theta", "Θ").replaceAll("\\Lambda", "Λ")
+      .replaceAll("\\Xi", "Ξ").replaceAll("\\Pi", "Π").replaceAll("\\Upsilon", "Υ")
+      .replaceAll("\\Psi", "Ψ")
       .replaceAll("\\subseteq", "⊆").replaceAll("\\approx", "≈").replaceAll("\\neq", "≠")
       .replaceAll("\\times", "×").replaceAll("\\infty", "∞").replaceAll("\\nabla", "∇").replaceAll("\\partial", "∂")
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
+      .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
       .replaceAll("\\cup", "∪").replaceAll("\\cap", "∩")
       .replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
       .replace(/\\in(?![a-zA-Z])/g, "∈").replace(/\\to(?![a-zA-Z])/g, "→");
@@ -1383,19 +1425,50 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return parse(normalizeMathSymbols(expr || ""));
   }
 
-  function layoutMathToken(expr, size, x, y, ink, weight = "400") {
+  const SCRIPT_MAP = { A: "𝒜", B: "ℬ", C: "𝒞", D: "𝒟", E: "ℰ", F: "ℱ", G: "𝒢", H: "ℋ", I: "ℐ", J: "𝒥", K: "𝒦", L: "ℒ", M: "ℳ", N: "𝒩", O: "𝒪", P: "𝒫", Q: "𝒬", R: "ℛ", S: "𝒮", T: "𝒯", U: "𝒰", V: "𝒱", W: "𝒲", X: "𝒳", Y: "𝒴", Z: "𝒵", e: "ℯ", g: "ℊ", o: "ℴ" };
+  const BLACKBOARD_MAP = { A: "𝔸", B: "𝔹", C: "ℂ", D: "𝔻", E: "𝔼", F: "𝔽", G: "𝔾", H: "ℍ", I: "𝕀", J: "𝕁", K: "𝕂", L: "𝕃", M: "𝕄", N: "ℕ", O: "𝕆", P: "ℙ", Q: "ℚ", R: "ℝ", S: "𝕊", T: "𝕋", U: "𝕌", V: "𝕍", W: "𝕎", X: "𝕏", Y: "𝕐", Z: "ℤ" };
+  function layoutMathToken(expr, size, x, y, ink, weight = "400", upright = false, font = MATH_FONT) {
     expr = normalizeMathSymbols(expr);
     const fwStr = parseWeight(weight, "400");
     const isBold = Number(fwStr) >= 600;
     let cx = x, i = 0, svg = "";
     while (i < expr.length) {
       if (/\s/.test(expr[i])) { cx += size * 0.28; i++; continue; }
+      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|text|operatorname)\{/.exec(expr.slice(i));
+      if (styleCmd) {
+        const b = readBraced(expr, i + styleCmd[0].length - 1);
+        if (b) {
+          const cmd = styleCmd[1];
+          if (cmd === "mathcal" || cmd === "mathbb") {
+            const map = cmd === "mathcal" ? SCRIPT_MAP : BLACKBOARD_MAP;
+            const out = [...b.val].map(ch => map[ch] || ch).join("");
+            const bw = measureW(out, size, font, fwStr, "normal");
+            svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="normal" font-size="${size}" fill="${ink}">${esc(out)}</text>`;
+            cx += bw; i = b.end;
+          } else {
+            const inner = layoutMathToken(b.val, size, cx, y, ink, cmd === "mathbf" ? "700" : fwStr, true, font);
+            svg += inner.svg; cx += inner.w; i = b.end;
+          }
+          // A styled group may carry its own super/subscript: \mathcal{L}_{g}, \mathbf{x}^{2}
+          let styleW = 0;
+          while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
+            const isSup = expr[i] === "^"; i++;
+            let arg = "", endIdx = i;
+            if (expr[i] === "{") { const sb = readBraced(expr, i); if (sb) { arg = sb.val; endIdx = sb.end; } }
+            else if (i < expr.length) { arg = expr[i]; endIdx = i + 1; }
+            const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright, font);
+            svg += sL.svg; styleW = Math.max(styleW, sL.w + 1.5); i = endIdx;
+          }
+          cx += styleW;
+          continue;
+        }
+      }
       if (expr.startsWith("\\hat{", i)) {
         const hB = readBraced(expr, i + 4);
         if (hB) {
-          const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr);
+          const inner = layoutMathToken(hB.val, size, 0, 0, ink, fwStr, upright, font);
           svg += `<g transform="translate(${cx.toFixed(1)}, ${y.toFixed(1)})">${inner.svg}</g>`;
-          svg += `<text x="${(cx + inner.w * 0.5).toFixed(1)}" y="${(y - size * 0.58).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 0.72).toFixed(1)}" fill="${ink}">ˆ</text>`;
+          svg += `<text x="${(cx + inner.w * 0.5).toFixed(1)}" y="${(y - size * 0.58).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 0.72).toFixed(1)}" fill="${ink}">ˆ</text>`;
           cx += inner.w; i = hB.end;
           let exW = 0;
           while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
@@ -1403,7 +1476,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             let arg = "";
             if (expr[i] === "{") { const b = readBraced(expr, i); arg = b ? b.val : ""; i = b ? b.end : i + 1; }
             else { arg = expr[i] || ""; i++; }
-            const subL = layoutMathToken(arg, size * 0.64, 0, 0, ink, fwStr);
+            const subL = layoutMathToken(arg, size * 0.64, 0, 0, ink, fwStr, upright, font);
             svg += `<g transform="translate(${cx.toFixed(1)}, ${(y + (isSup ? -size * 0.42 : size * 0.24)).toFixed(1)})">${subL.svg}</g>`;
             exW = Math.max(exW, subL.w);
           }
@@ -1413,7 +1486,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (expr.startsWith("\\sqrt{", i)) {
         const sB = readBraced(expr, i + 5);
         if (sB) {
-          const inL = layoutMathToken(sB.val, size * 0.92, 0, 0, ink, fwStr);
+          const inL = layoutMathToken(sB.val, size * 0.92, 0, 0, ink, fwStr, upright, font);
           const rw = inL.w + 4;
           svg += `<path d="M ${(cx).toFixed(1)} ${(y - size * 0.25).toFixed(1)} L ${(cx + 3).toFixed(1)} ${(y + size * 0.12).toFixed(1)} L ${(cx + 7).toFixed(1)} ${(y - size * 0.85).toFixed(1)} L ${(cx + 9 + rw).toFixed(1)} ${(y - size * 0.85).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
           svg += `<g transform="translate(${(cx + 10).toFixed(1)}, ${y.toFixed(1)})">${inL.svg}</g>`;
@@ -1425,8 +1498,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const dB = nB ? readBraced(expr, nB.end) : null;
         if (nB && dB) {
           const subSz = size * 0.78;
-          const nL = layoutMathToken(nB.val, subSz, 0, 0, ink, fwStr);
-          const dL = layoutMathToken(dB.val, subSz, 0, 0, ink, fwStr);
+          const nL = layoutMathToken(nB.val, subSz, 0, 0, ink, fwStr, upright, font);
+          const dL = layoutMathToken(dB.val, subSz, 0, 0, ink, fwStr, upright, font);
           const fw = Math.max(nL.w, dL.w) + 6;
           svg += `<g transform="translate(${(cx + (fw - nL.w) / 2).toFixed(1)}, ${(y - size * 0.72).toFixed(1)})">${nL.svg}</g>`;
           svg += `<line x1="${cx.toFixed(1)}" y1="${(y - size * 0.32).toFixed(1)}" x2="${(cx + fw).toFixed(1)}" y2="${(y - size * 0.32).toFixed(1)}" stroke="${ink}" stroke-width="${isBold ? 1.25 : 0.95}"/>`;
@@ -1438,17 +1511,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const sB = readBraced(expr, i + 5);
         if (sB) {
           const subSz = size * 0.62;
-          const sumW = measureW("∑", size * 1.48, MATH_FONT, fwStr);
-          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr);
+          const sumW = measureW("∑", size * 1.48, font, fwStr);
+          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr, upright, font);
           const bw = Math.max(sumW, subL.w);
-          svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
+          svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
           svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
           cx += bw + 4; i = sB.end; continue;
         }
       }
       if (expr[i] === "{" || expr[i] === "}") {
-        const bw = measureW(expr[i], size, MATH_FONT, fwStr);
-        svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-size="${size}" fill="${ink}">${esc(expr[i])}</text>`;
+        const bw = measureW(expr[i], size, font, fwStr);
+        svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-size="${size}" fill="${ink}">${esc(expr[i])}</text>`;
         cx += bw; i++;
         // A braced group may carry its own super/subscript: {X}^{L}_{l=1}
         let grpW = 0;
@@ -1462,7 +1535,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           } else if (i < expr.length) {
             arg = expr[i]; endIdx = i + 1;
           }
-          const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr);
+          const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright, font);
           svg += sL.svg; grpW = Math.max(grpW, sL.w + 1.5); i = endIdx;
         }
         cx += grpW;
@@ -1473,10 +1546,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       while (j < expr.length && !/[\s\\{}^_]/.test(expr[j])) j++;
       if (j === i) { j++; }
       const base = expr.slice(i, j);
-      const isVar = /^[A-Za-z]$/.test(base) || (/^[A-Za-z]+$/.test(base) && base.length <= 2);
+      const isVar = !upright && (/^[A-Za-z]$/.test(base) || (/^[A-Za-z]+$/.test(base) && base.length <= 2));
       const fStyle = isVar ? "italic" : "normal";
-      const bw = measureW(base, size, MATH_FONT, fwStr, fStyle);
-      svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${MATH_FONT}" font-weight="${fwStr}" font-style="${fStyle}" font-size="${size}" fill="${ink}">${esc(base)}</text>`;
+      const bw = measureW(base, size, font, fwStr, fStyle);
+      svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="${fStyle}" font-size="${size}" fill="${ink}">${esc(base)}</text>`;
       cx += bw; i = j;
       let extraW = 0;
       while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
@@ -1489,7 +1562,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         } else if (i < expr.length) {
           arg = expr[i]; endIdx = i + 1;
         }
-        const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr);
+        const sL = layoutMathToken(arg, size * 0.64, cx + 1, y + (isSup ? -size * 0.42 : size * 0.24), ink, fwStr, upright, font);
         svg += sL.svg; extraW = Math.max(extraW, sL.w + 1.5); i = endIdx;
       }
       cx += extraW;
@@ -1671,10 +1744,19 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     doc.byId = new Map(doc.items.filter(it => it.id).map(it => [it.id, it]));
     const { canvas, items, edges, byId, errors } = doc;
     const bg = resolveColor(canvas.bg, theme, theme.bg);
-    const canvasFont = String(canvas.font || "").toLowerCase();
+    const canvasFontRaw = String(canvas.font || "").trim();
+    const canvasFont = canvasFontRaw.toLowerCase();
+    const fontKeyword = (f) => f === "times" || f === "serif" ? FONT_SERIF : f === "sans" || f === "arial" ? FONT_SANS : f === "math" ? MATH_FONT : null;
     const textFont = (a) => {
-      if (canvasFont === "times" || canvasFont === "serif") return FONT_SERIF;
-      if (a.font === "sans" || a.font === "arial" || canvasFont === "arial" || canvasFont === "sans") return FONT_SANS;
+      // A known keyword maps to the declared faces; any other value is a literal font-family
+      // (e.g. font="Comic Sans MS"), so a replica can match a reference's non-Arial/Times face.
+      const raw = String(a.font || "").trim();
+      const kw = fontKeyword(raw.toLowerCase());
+      if (kw) return kw;
+      if (raw) return raw;
+      const ckw = fontKeyword(canvasFont);
+      if (ckw) return ckw;
+      if (canvasFontRaw) return canvasFontRaw;
       return MATH_FONT;
     };
     const lintWarnings = [...new Set([...preflightWarnings, ...runLint(doc, theme)])];
@@ -1688,9 +1770,43 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const arrowColors = new Set([theme.ink, "#b45309", "#475569", "#d97706", "#1e293b", "#111827", "#dc2626", "#7c3aed", "#3b82c4", "#f59e0b", "#16a34a", "#0ea5e9", "#64748b"]);
     edges.forEach(e => arrowColors.add(resolveColor(e.attrs.color, theme, theme.ink)));
     items.filter(i => i.type === "path").forEach(i => arrowColors.add(resolveColor(i.attrs.stroke, theme, theme.ink)));
-    for (const c of arrowColors) {
-      defs += `<marker id="arr_${c.replace(/[^a-zA-Z0-9]/g, "")}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.4 L 9 5 L 0 8.6 z" fill="${c}"/></marker>`;
-    }
+    const arrowMarkers = new Set();
+    const arrowMarker = (c, size, width) => {
+      const sz = Math.max(1, Number(size) || 6);
+      const wd = Math.max(0.2, Number(width) || 1);
+      const base = `arr_${c.replace(/[^a-zA-Z0-9]/g, "")}`;
+      const id = sz === 6 && wd === 1 ? base : wd === 1 ? `${base}_${String(sz).replace(/\./g, "_")}` : `${base}_${String(sz).replace(/\./g, "_")}_${String(wd).replace(/\./g, "_")}`;
+      if (!arrowMarkers.has(id)) {
+        arrowMarkers.add(id);
+        const half = 3.6 * wd;
+        defs += `<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="${sz}" markerHeight="${sz}" orient="auto-start-reverse"><path d="M 0 ${(5 - half).toFixed(2)} L 9 5 L 0 ${(5 + half).toFixed(2)} z" fill="${c}"/></marker>`;
+      }
+      return id;
+    };
+    for (const c of arrowColors) arrowMarker(c, 6);
+    // Soft-edge filter for `blur=<px>`: the reference is a raster export, so a replica may need a
+    // small blur to match its edge softness instead of a crisp vector edge.
+    const blurFilters = new Set();
+    let blurBoxIdx = 0;
+    // A zero-height/zero-width element (horizontal or vertical line/path) collapses the default
+    // objectBoundingBox filter region, which clips arrow markers and the blur itself. Give those
+    // elements an explicit userSpaceOnUse region padded by 4*sigma plus room for the marker.
+    const blurFilterBox = (px, x0, y0, x1, y1) => {
+      const v = Math.max(0.1, Math.min(20, Number(px) || 0));
+      const pad = Math.ceil(v * 4 + 14);
+      const id = `fbb_${blurBoxIdx++}`;
+      defs += `<filter id="${id}" filterUnits="userSpaceOnUse" x="${(Math.min(x0, x1) - pad).toFixed(1)}" y="${(Math.min(y0, y1) - pad).toFixed(1)}" width="${(Math.abs(x1 - x0) + pad * 2).toFixed(1)}" height="${(Math.abs(y1 - y0) + pad * 2).toFixed(1)}"><feGaussianBlur stdDeviation="${v}"/></filter>`;
+      return id;
+    };
+    const blurFilter = (px) => {
+      const v = Math.max(0.1, Math.min(20, Number(px) || 0));
+      const id = `fb_${String(v).replace(/\./g, "_")}`;
+      if (!blurFilters.has(id)) {
+        blurFilters.add(id);
+        defs += `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${v}"/></filter>`;
+      }
+      return id;
+    };
 
     const layers = { back: [], mid: [], front: [] };
     let gradIdx = 0;
@@ -1705,7 +1821,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         s = _customPrimitives[it.type](a, theme, { esc, num, resolveColor });
       } else switch (it.type) {
         case "zone": {
-          const dash = a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "";
+          const dash = (a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "") + (a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "");
           s = `<rect x="${num(a.x)}" y="${num(a.y)}" width="${num(a.w)}" height="${num(a.h)}" rx="${num(a.rx, 12)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.muted)}" stroke-width="${num(a.sw, 1.4)}"${dash}/>`;
           break;
         }
@@ -1716,7 +1832,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "circle": {
           const op = a.alpha ? ` fill-opacity="${num(a.alpha)}"` : "";
-          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"/>`;
+          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          const eop = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
+          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"${blur}${eop}/>`;
           break;
         }
         case "dot": {
@@ -1726,17 +1844,36 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "ellipse": {
-          const gid = `rg_${gradIdx++}`, fc = resolveColor(a.fill, theme, theme.query), al = num(a.alpha, 0.45);
-          defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${fc}" stop-opacity="${al}"/><stop offset="100%" stop-color="${fc}" stop-opacity="0.03"/></radialGradient>`;
+          const fc = resolveColor(a.fill, theme, theme.query), al = num(a.alpha, 0.45);
           const filt = a.blur ? ` filter="url(#f_blur${Math.min(14, Math.max(11, Math.round(num(a.blur))))})"` : "";
-          s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="url(#${gid})"${filt}/>`;
-          if (a.stroke) s += `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}/>`;
+          const rot = num(a.rot, 0);
+          const tf = rot ? ` transform="rotate(${rot} ${num(a.cx)} ${num(a.cy)})"` : "";
+          if (a.solid === "1") {
+            const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
+            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="${fc}"${op}${filt}${tf}/>`;
+          } else {
+            const gid = `rg_${gradIdx++}`;
+            defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${fc}" stop-opacity="${al}"/><stop offset="100%" stop-color="${fc}" stop-opacity="0.03"/></radialGradient>`;
+            s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="url(#${gid})"${filt}${tf}/>`;
+          }
+          if (a.stroke) s += `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${tf}/>`;
           break;
         }
         case "rect": {
           const x = num(a.x), y = num(a.y), w = num(a.w), h = num(a.h);
-          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 8)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}/>`;
-          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : rbox;
+          // fill=c0->c1 paints a linear gradient (dir=right|down|left|up, default right).
+          const grad = /^(.+?)->(.+)$/.exec(String(a.fill || ""));
+          let fillAttr;
+          if (grad) {
+            const gid = `lg_${gradIdx++}`, c0 = resolveColor(grad[1], theme, theme.bg), c1 = resolveColor(grad[2], theme, theme.bg);
+            const gdir = String(a.dir || "right").toLowerCase();
+            const gx1 = gdir === "left" ? "100%" : "0%", gx2 = gdir === "left" ? "0%" : (gdir === "up" || gdir === "down") ? "0%" : "100%";
+            const gy1 = gdir === "up" ? "100%" : "0%", gy2 = gdir === "up" ? "0%" : gdir === "down" ? "100%" : "0%";
+            defs += `<linearGradient id="${gid}" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient>`;
+            fillAttr = `url(#${gid})`;
+          } else fillAttr = resolveColor(a.fill, theme, theme.bg);
+          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, 8))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
+          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
             if (rot !== 0) {
@@ -1762,8 +1899,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "poly": {
-          const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"/>`;
-          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${pbox}</g>` : pbox;
+          const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
+          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${pbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${pbox}</g>` : pbox;
           break;
         }
         case "star": {
@@ -1773,7 +1910,13 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "brace": {
-          const x = num(a.x), y = num(a.y), h = num(a.h, 100), w = 24 * (a.dir === "left" ? -1 : 1), my = y + h / 2;
+          const x = num(a.x), y = num(a.y), dir = String(a.dir || "right").toLowerCase();
+          if (dir === "up" || dir === "down") {
+            const w = num(a.w, 100), d = num(a.h, 24) * (dir === "up" ? -1 : 1), mx = x + w / 2;
+            s = `<path d="M ${x} ${y} Q ${x} ${y + d * 0.65} ${x + w * 0.25} ${y + d * 0.65} Q ${mx} ${y + d * 0.65} ${mx} ${y + d} Q ${mx} ${y + d * 0.65} ${x + w * 0.75} ${y + d * 0.65} Q ${x + w} ${y + d * 0.65} ${x + w} ${y}" fill="none" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}" stroke-linecap="round"/>`;
+            break;
+          }
+          const h = num(a.h, 100), w = 24 * (dir === "left" ? -1 : 1), my = y + h / 2;
           s = `<path d="M ${x} ${y} Q ${x + w * 0.65} ${y} ${x + w * 0.65} ${y + h * 0.25} Q ${x + w * 0.65} ${my} ${x + w} ${my} Q ${x + w * 0.65} ${my} ${x + w * 0.65} ${y + h * 0.75} Q ${x + w * 0.65} ${y + h} ${x} ${y + h}" fill="none" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}" stroke-linecap="round"/>`;
           break;
         }
@@ -1837,8 +1980,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "icon": {
           // `kind` is the documented attribute name; `name` is accepted as an alias.
           const nm = a.kind || a.name || "cpu", fn = ICONS[nm] || ICONS.cpu, sz = num(a.size, num(a.r, 12) * 1.8), col = resolveColor(a.color, theme, theme.ink), ic = col;
+          const accent = a.accent ? resolveColor(a.accent, theme, col) : undefined;
           const cx = num(a.cx, num(a.x, 0)), cy = num(a.cy, num(a.y, 0)), r = num(a.r, sz * 0.5);
-          if (["db","gpu","server","lock","clock"].includes(nm)) s = ""; else s = `<g transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${fn(ic)}</g>`;
+          if (["db","gpu","server","lock","clock"].includes(nm)) s = ""; else s = `<g transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${fn(ic, accent)}</g>`;
           
           if (nm === "db") {
             s += `<ellipse cx="${cx}" cy="${cy - r * 0.45}" rx="${r * 0.72}" ry="${r * 0.28}" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="1.4"/>` +
@@ -1961,6 +2105,49 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           });
           break;
         }
+        case "donut":
+        case "pie": {
+          const cx = num(a.cx, num(a.x, 0) + num(a.r, 40)), cy = num(a.cy, num(a.y, 0) + num(a.r, 40));
+          const r = Math.max(1, num(a.r, 40));
+          const ri = a.ri !== undefined ? Math.max(0, Math.min(r, num(a.ri, 0))) : (it.type === "pie" ? 0 : r * 0.55);
+          const vals = String(a.values || "1,1,1,1").split(/[;,\s]+/).map(Number).filter(v => Number.isFinite(v) && v > 0);
+          const cols = String(a.colors || "#2f62b5,#e08a3c,#5aa469,#c0504d,#8064a2,#4bacc6").split(",").map(c => c.trim());
+          const start = num(a.start, -90), gap = Math.max(0, num(a.gap, 0));
+          const st = a.stroke !== undefined ? resolveColor(a.stroke, theme, "#ffffff") : "#ffffff";
+          const sw = num(a.sw, 1);
+          const labels = a.labels ? String(a.labels).split(",") : null;
+          const pct = /^(1|true|yes)$/i.test(String(a.pct ?? ""));
+          const total = vals.reduce((p, q) => p + q, 0) || 1;
+          const pt = (ang, rad) => [cx + Math.cos(ang * Math.PI / 180) * rad, cy + Math.sin(ang * Math.PI / 180) * rad];
+          let acc = start;
+          vals.forEach((v, i) => {
+            const sweep = (v / total) * 360;
+            const a0 = acc + gap / 2, a1 = acc + sweep - gap / 2;
+            acc += sweep;
+            if (a1 <= a0) return;
+            const col = resolveColor(cols[i % cols.length], theme, "#2f62b5");
+            const large = a1 - a0 > 180 ? 1 : 0;
+            const [ox0, oy0] = pt(a0, r), [ox1, oy1] = pt(a1, r);
+            let d = `M ${ox0.toFixed(1)} ${oy0.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${ox1.toFixed(1)} ${oy1.toFixed(1)}`;
+            if (ri > 0) {
+              const [ix1, iy1] = pt(a1, ri), [ix0, iy0] = pt(a0, ri);
+              d += ` L ${ix1.toFixed(1)} ${iy1.toFixed(1)} A ${ri} ${ri} 0 ${large} 0 ${ix0.toFixed(1)} ${iy0.toFixed(1)} Z`;
+            } else {
+              d += ` L ${cx.toFixed(1)} ${cy.toFixed(1)} Z`;
+            }
+            s += `<path d="${d}" fill="${col}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+            const mid = (a0 + a1) / 2;
+            const lr = a.label_out ? r + num(a.label_gap, 12) : (r + ri) / 2;
+            const [lx, ly] = pt(mid, lr);
+            const txt = labels && labels[i] !== undefined ? labels[i] : (pct ? `${Math.round((v / total) * 100)}%` : "");
+            if (txt) {
+              const anchor = a.label_out ? (Math.cos(mid * Math.PI / 180) >= 0 ? "start" : "end") : "middle";
+              s += `<text x="${lx.toFixed(1)}" y="${(ly + num(a.label_size, 10) * 0.35).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT_SANS}" font-size="${num(a.label_size, 10)}" fill="${resolveColor(a.label_color, theme, theme.ink)}">${esc(txt)}</text>`;
+            }
+          });
+          if (a.center) s += `<text x="${cx.toFixed(1)}" y="${(cy + num(a.center_size, 13) * 0.35).toFixed(1)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${num(a.center_size, 13)}" font-weight="700" fill="${resolveColor(a.center_color, theme, theme.ink)}">${esc(a.center)}</text>`;
+          break;
+        }
         case "boxplot": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 130);
           const rawGroups = String(a.data || "0.62,0.68,0.72,0.78,0.84;0.70,0.75,0.81,0.86,0.92").split(";").map(g => g.split(",").map(Number).filter(Number.isFinite).sort((p, q) => p - q)).filter(g => g.length >= 3);
@@ -2054,21 +2241,58 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "heatmap": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
-          const cols = Math.max(2, num(a.cols, 6)), rows = Math.max(2, num(a.rows, 5));
-          const cw = w / cols, ch = (h - 18) / rows;
+          const cols = Math.max(1, Math.round(num(a.cols, 6))), rows = Math.max(1, Math.round(num(a.rows, 5)));
+          const gap = Math.max(0, num(a.gap, 1)), cellRx = Math.max(0, num(a.rx, 2)), pad = Math.max(0, num(a.pad, 18));
+          const cw = w / cols, ch = (h - pad) / rows;
+          const customCols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : null;
+          const cellColor = (v) => {
+            if (!customCols || !customCols.length) return cmap(v, a.palette || "viridis");
+            if (customCols.length === 1) return customCols[0];
+            const t = v * (customCols.length - 1), i = Math.min(customCols.length - 2, Math.floor(t)), f = t - i;
+            const p0 = parseColor(customCols[i]), p1 = parseColor(customCols[i + 1]);
+            if (!p0 || !p1) return customCols[i];
+            const mix = (k) => Math.round(p0[k] + (p1[k] - p0[k]) * f);
+            return `rgb(${mix("r")},${mix("g")},${mix("b")})`;
+          };
+          // values="v0,v1,..." (row-major, ; or whitespace also separates) paints measured data;
+          // without it the heatmap keeps its deterministic demo pattern.
+          const vals = a.values !== undefined ? String(a.values).split(/[;,\s]+/).map(Number).filter(Number.isFinite) : null;
+          const vlo = vals && vals.length ? (a.vmin !== undefined ? num(a.vmin) : Math.min(...vals)) : 0;
+          const vhi = vals && vals.length ? (a.vmax !== undefined ? num(a.vmax) : Math.max(...vals)) : 1;
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-            const v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
-            s += `<rect x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - 1).toFixed(1)}" height="${(ch - 1).toFixed(1)}" fill="${cmap(v, a.palette || "viridis")}" rx="2"/>`;
+            let v;
+            if (vals && vals.length) {
+              const raw = vals[(r * cols + c) % vals.length];
+              v = vhi > vlo ? (raw - vlo) / (vhi - vlo) : 0.5;
+            } else v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
+            v = Math.max(0, Math.min(1, v));
+            s += `<rect x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
           }
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
-            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="9.5" fill="${theme.muted}">${esc(lb)}</text>`;
+            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${num(a.label_size, 9.5)}" fill="${theme.muted}">${esc(lb)}</text>`;
           });
           break;
         }
         case "path": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = `arr_${st.replace(/[^a-zA-Z0-9]/g, "")}`;
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
-          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${mk} stroke-linecap="round"/>`;
+          const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
+          const cap = a.linecap ? esc(a.linecap) : "round";
+          const dNums = String(a.d || "").match(/-?\d+(?:\.\d+)?/g) || [];
+          const dXs = dNums.filter((_, i) => i % 2 === 0).map(Number), dYs = dNums.filter((_, i) => i % 2 === 1).map(Number);
+          const blur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, dXs.length ? Math.min(...dXs) : 0, dYs.length ? Math.min(...dYs) : 0, dXs.length ? Math.max(...dXs) : 0, dYs.length ? Math.max(...dYs) : 0)})"` : "";
+          const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
+          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
+          break;
+        }
+        case "line": {
+          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(st, a.arrow_size, a.arrow_width);
+          const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
+          const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
+          const cap = a.linecap ? esc(a.linecap) : "round";
+          const blur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, num(a.x1), num(a.y1), num(a.x2), num(a.y2))})"` : "";
+          const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
+          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
           break;
         }
         case "scatter": {
@@ -2186,17 +2410,23 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const x = num(a.x), y = num(a.y), rot = num(a.rot, 0), sz = num(a.size, 12.5);
           const anchor = a.align === "middle" ? "middle" : a.align === "end" ? "end" : "start";
           const ff = textFont(a);
-          const tr = rot !== 0 ? ` transform="translate(${x}, ${y}) rotate(${rot})"` : "";
-          const td = a.underline ? ` text-decoration="underline"` : "";
+          const sx = a.scale_x !== undefined ? num(a.scale_x, 1) : 1;
+          const tr = rot !== 0
+            ? ` transform="translate(${x}, ${y}) rotate(${rot})${sx !== 1 ? ` scale(${sx}, 1)` : ""}"`
+            : (sx !== 1 ? ` transform="translate(${x}, ${y}) scale(${sx}, 1) translate(${-x}, ${-y})"` : "");
+          const td = (a.underline ? ` text-decoration="underline"` : "") + (/^(1|true|yes)$/i.test(String(a.italic ?? "")) ? ` font-style="italic"` : "");
+          const lsVal = a.letter_spacing !== undefined ? a.letter_spacing : a.ls;
+          const ls = lsVal !== undefined ? ` letter-spacing="${num(lsVal)}"` : "";
+          const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
           const rawTxt = String(a.text || "");
           const parts = rawTxt.split(/\\n|\n/);
           if (parts.length > 1) {
             const lh = sz * num(a.lh, 1.15);
             const y0 = (rot !== 0 ? 0 : y) - ((parts.length - 1) * lh) / 2;
-            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}>` +
+            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}>` +
               parts.map((pt, i) => `<tspan x="${rot !== 0 ? 0 : x}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("") + `</text>`;
           } else {
-            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}>${renderRichSpans(rawTxt)}</text>`;
+            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}>${renderRichSpans(rawTxt)}</text>`;
           }
           break;
         }
@@ -2291,8 +2521,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const pts = wavePoints(a, x, y, w, h);
           const d = pts.map((p, i) => (i === 0 ? "M " : " L ") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
           const waveSw = num(a.wave_sw, num(a.lw, 2));
-          s = (waveFramed(a) ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${num(a.sw, 1.3)}"/>` : "") +
-              `<path d="${d}" fill="none" stroke="${wc}" stroke-width="${waveSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          s = (waveFramed(a) ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${num(a.sw, 1.3)}"/>` : "");
+          if (/^(1|true|yes|on)$/i.test(String(a.area ?? ""))) {
+            const g = waveGeom(a, x, y, w, h);
+            const base = (a.area_base !== undefined && a.area_base !== "") ? num(a.area_base) : g.cy;
+            const last = pts[pts.length - 1], first = pts[0];
+            const ad = d + ` L ${last[0].toFixed(1)} ${base.toFixed(1)} L ${first[0].toFixed(1)} ${base.toFixed(1)} Z`;
+            s += `<path d="${ad}" fill="${resolveColor(a.area_fill, theme, wc)}" fill-opacity="${num(a.area_opacity, 0.18)}" stroke="none"/>`;
+          }
+          s += `<path d="${d}" fill="none" stroke="${wc}" stroke-width="${waveSw}" stroke-linecap="round" stroke-linejoin="round"/>`;
           if (a.label) s += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h + 13).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="${num(a.label_size, 10)}" fill="${theme.ink}">${esc(a.label)}</text>`;
           break;
         }
@@ -2550,7 +2787,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "math": {
           const sz = num(a.size, 13), wt = parseWeight(a.weight, "400");
           const mCol = resolveColor(a.color, theme, theme.ink);
-          const res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt);
+          const mf = a.font ? (fontKeyword(String(a.font).toLowerCase()) || String(a.font)) : MATH_FONT;
+          const res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt, false, mf);
           const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);
           s = `<g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g>`;
           break;
@@ -2701,7 +2939,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const line=Number(event.target.closest('[data-source-line]')?.dataset.sourceLine);
     if(!line)return;
     const source=dslEl.value,normalized=normalizeMultiline(source).code;
-    const expanded=expandLayoutContainers(expandMacros(normalized).split(/\r?\n/)).join('\n');
+    const expanded=expandLayoutContainers(expandMacros(normalized).code.split(/\r?\n/)).lines.join('\n');
     const lines=source.split('\n');
     const target=expanded.split('\n')[line-1]?.trim();
     let index=line-1;
@@ -2991,7 +3229,14 @@ end`,
           shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${spId++}" name="${xesc(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${emu(left)}" y="${emu(top)}"/><a:ext cx="${emu(bw)}" cy="${emu(bh)}"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="10000" b="10000"/><a:pathLst><a:path w="10000" h="10000">${commands}</a:path></a:pathLst></a:custGeom>${paint}${ln}</p:spPr></p:sp>`);
         } else if (p.box) {
           if (!p.box.every(Number.isFinite)) throw Error('invalid box');
-          addBox(name,...p.box,fill,stroke,sw*.75,p.tag==='rect'?(+a.rx?'roundRect':'rect'):'ellipse','',null,0,false,a['stroke-dasharray'],+a.rx);
+          const grad = /^(.+?)->(.+)$/.exec(String(it.attrs.fill || ''));
+          addBox(name,...p.box,grad?'#ffffff':fill,stroke,sw*.75,p.tag==='rect'?(+a.rx?'roundRect':'rect'):'ellipse','',null,0,false,a['stroke-dasharray'],+a.rx);
+          if (grad) {
+            const ang = ({ right: 0, down: 90, left: 180, up: 270 })[String(it.attrs.dir || 'right').toLowerCase()] ?? 0;
+            const g0 = resolveColor(grad[1], theme, theme.bg), g1 = resolveColor(grad[2], theme, theme.bg);
+            const gx = `<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="${hex6(g0)}"/></a:gs><a:gs pos="100000"><a:srgbClr val="${hex6(g1)}"/></a:gs></a:gsLst><a:lin ang="${ang * 60000}" scaled="0"/></a:gradFill>`;
+            shapes[shapes.length-1] = shapes.at(-1).replace(/<a:solidFill><a:srgbClr val="FFFFFF"\/><\/a:solidFill>/, gx);
+          }
           if(a['fill-opacity']!==undefined && fill!=='none') {
             const alpha=Math.round(100000*Math.max(0,Math.min(1,num(a['fill-opacity'],1))));
             shapes[shapes.length-1]=shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/,`<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
@@ -3009,18 +3254,18 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','block_arrow','brace','path','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble']);
+    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble','donut','pie']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;
       if (it.type==='rsi_atom' && !_customPrimitives[a.name]) return mark(it,first,'unregistered atom');
-      if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label) || (it.type==='rect' && (a.rot || a.sub))) {
+      if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label) || (it.type==='rect' && (a.rot || a.sub || /->/.test(String(a.fill||''))))) {
         try {drawFragment(it);mark(it,first);}
         catch (err) {shapes.length=before;spId=first;mark(it,first,err.message);}
         return;
       }
       if (it.type === "rect" || it.type === "zone" || it.type === "banner") {
-        const zone = it.type === 'zone', radius = num(a.rx,zone?12:8);
+        const zone = it.type === 'zone', radius = num(a.rx, zone ? num(doc.canvas.zone_rx, 12) : num(doc.canvas.rect_rx, 8));
         addBox(it.id || it.type, num(a.x), num(a.y), num(a.w,80), num(a.h,40),
           resolveColor(a.fill,theme,theme.bg), resolveColor(a.stroke,theme,zone?theme.muted:theme.ink),
           num(a.sw,zone?1.4:1.3)*0.75, radius>0?'roundRect':'rect', a.label, a.label_color || '#111827',
@@ -3037,9 +3282,18 @@ end`,
         addBox(it.id || it.type, num(a.cx) - r, num(a.cy) - r, r * 2, r * 2, a.fill || "#93c5fd", a.stroke || "#111827", a.sw, "ellipse", a.label, a.label_color || "#111827", a.label_size || 12, true);
       } else if (it.type === "ellipse") {
         const rx = num(a.rx, 40), ry = num(a.ry, 30), c=hex6(a.fill||theme.query);
-        addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, 'none', a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
-        const stop=(pos,v)=>`<a:gs pos="${pos}"><a:srgbClr val="${c}"><a:alpha val="${Math.round(Math.min(1,Math.max(0,v))*100000)}"/></a:srgbClr></a:gs>`;
-        shapes[shapes.length-1]=shapes.at(-1).replace('<a:noFill/>',`<a:gradFill><a:gsLst>${stop(0,num(a.alpha,.45))}${stop(100000,.03)}</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`);
+        if (a.solid === "1") {
+          addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, a.fill || theme.query, a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
+          if (a.opacity !== undefined) {
+            const alpha = Math.round(100000 * Math.max(0, Math.min(1, num(a.opacity))));
+            shapes[shapes.length-1] = shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/, `<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
+          }
+        } else {
+          addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, 'none', a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
+          const stop=(pos,v)=>`<a:gs pos="${pos}"><a:srgbClr val="${c}"><a:alpha val="${Math.round(Math.min(1,Math.max(0,v))*100000)}"/></a:srgbClr></a:gs>`;
+          shapes[shapes.length-1]=shapes.at(-1).replace('<a:noFill/>',`<a:gradFill><a:gsLst>${stop(0,num(a.alpha,.45))}${stop(100000,.03)}</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`);
+        }
+        if (num(a.rot, 0)) shapes[shapes.length-1] = shapes.at(-1).replace('<a:xfrm>', `<a:xfrm rot="${Math.round(num(a.rot) * 60000)}">`);
       } else if (it.type === "math") {
         const sz = num(a.size, 12.5);
         addMath(it.id || "math", a.expr || "", num(a.x), num(a.y), sz, a.color || theme.ink, parseWeight(a.weight, "400") >= "600", a.align);
@@ -3122,7 +3376,13 @@ end`,
       } else if (it.type === "wave") {
         const x = num(a.x), y = num(a.y), ww = num(a.w, 64), wh = num(a.h, 36);
         if (waveFramed(a)) addBox(it.id || "wave", x, y, ww, wh, a.fill || "#f8fafc", a.stroke || "#64748b", num(a.sw, 1.3), num(a.rx, 8) > 2 ? "roundRect" : "rect", "", "#111827", 9, false);
-        addPoly(`${it.id || "wave"}_sin`, wavePoints(a, x, y, ww, wh), "none", a.color || "#16a34a", num(a.wave_sw, num(a.lw, 2.0)), false);
+        const wPts = wavePoints(a, x, y, ww, wh);
+        if (/^(1|true|yes|on)$/i.test(String(a.area ?? ""))) {
+          const g = waveGeom(a, x, y, ww, wh);
+          const base = (a.area_base !== undefined && a.area_base !== "") ? num(a.area_base) : g.cy;
+          addPoly(`${it.id || "wave"}_area`, wPts.concat([[wPts[wPts.length - 1][0], base], [wPts[0][0], base]]), a.area_fill || a.color || "#16a34a", "none", 0, true);
+        }
+        addPoly(`${it.id || "wave"}_sin`, wPts, "none", a.color || "#16a34a", num(a.wave_sw, num(a.lw, 2.0)), false);
         if (a.label) addBox(`${it.id || "wave"}_label`, x, y + wh + 2, ww, 14, "none", "none", 0, "rect", a.label, a.label_color || theme.ink, num(a.label_size, 10), false);
       } else if (it.type === "vec_col") {
         const x = num(a.x), y = num(a.y), n = Math.max(2, Math.round(num(a.n, 5))), r = num(a.r, 5.5), gap = num(a.gap, 14);

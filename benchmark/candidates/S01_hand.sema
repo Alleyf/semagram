@@ -1,0 +1,141 @@
+# Semantic hand-drawn replica of S01 (teaser): prompt-edit vs multi-hop query test.
+# Measured from benchmark/originals/S01.jpg (1196x463): panel frames, gradient bar,
+# text baselines/word runs, icons and node circles.
+canvas w=1196 h=463 bg=#ffffff font=arial
+
+# --- panels -------------------------------------------------------------------
+rect id=panel_a x=43 y=25.9 w=515.5 h=142.2 rx=12 fill=none stroke=#2d2b84 sw=3.6
+rect id=panel_c x=629.5 y=25.9 w=515.5 h=142.2 rx=12 fill=none stroke=#2d2b84 sw=3.6
+rect id=panel_b x=250.9 y=293.1 w=711.6 h=151.7 rx=12 fill=none stroke=#2d2b84 sw=3.6
+
+# title gaps (white masks over the top/bottom borders)
+rect x=163 y=20 w=284 h=12 rx=0 fill=#ffffff stroke=none
+rect x=666 y=20 w=439 h=12 rx=0 fill=#ffffff stroke=none
+rect x=443 y=438 w=336 h=12 rx=0 fill=#ffffff stroke=none
+
+text id=title_a x=170 y=35 size=21.35 font=sans weight=bold color=#000050 text="(a) Single-hop Prompt Edit"
+text id=title_c x=669 y=32 size=21.35 font=sans weight=bold color=#000050 text="(c) Furtherance Edit with Multi-hop Prompt"
+text id=title_b x=455 y=450 size=21.4 font=sans weight=bold color=#000050 text="(b) Failed Multi-hop Query Test"
+
+# --- (a) single-hop prompt edit ----------------------------------------------
+text id=existing x=60 y=78 size=24.8 font=sans weight=bold color=#000000 text="Existing Locate-then-edit"
+
+text id=a_edit x=59 y=122.5 size=21.2 font=sans weight=bold color=#000000 text="Edit:"
+text id=a_rest x=112.5 y=122.5 size=21.2 font=sans color=#000000 text="The capital of Spain is"
+text id=a_madrid x=328 y=122.5 size=21.2 font=sans weight=bold color=#8b0000 text="Madrid"
+path id=a_arrow d="M 407 117 L 439 117" stroke=#000000 sw=2.6 arrow=end
+text id=a_hartford x=452 y=122.5 size=21.2 font=sans weight=bold color=#5a0eb4 text="Hartford"
+path id=a_underline d="M 59 124.8 L 543 124.8" stroke=#000000 sw=2
+
+# --- (c) furtherance edit with multi-hop prompt ------------------------------
+# document + magnifier icon
+rect id=doc x=683 y=49.5 w=26.5 h=30 rx=4 fill=#ffffff stroke=#3860a0 sw=2.5
+path id=doc_lines d="M 689 56 L 703 56 M 689 62 L 703 62 M 689 69 L 698 69" stroke=#3860a0 sw=2.2
+circle id=doc_mag cx=704 cy=75 r=4.5 fill=#ffffff stroke=#e8a33d sw=2.5
+path id=doc_mag_handle d="M 708 79 L 712 83" stroke=#e8a33d sw=2.5
+
+text id=related x=724 y=74 size=21.2 font=sans weight=bold color=#000000 text="Related fact"
+text id=orange x=853 y=74 size=21.3 font=sans color=#a86828 text="(Barcelona,located,Spain)"
+
+text id=c_edit x=674 y=109.5 size=21.2 font=sans weight=bold color=#000000 text="Edit:"
+text id=c_rest1 x=728 y=109.5 size=21.3 font=sans color=#000000 text="The country which Barcelona located in"
+path id=c_ul1 d="M 674 112.8 L 1106 112.8" stroke=#000000 sw=2
+
+text id=c_rest2 x=662 y=138.5 size=21.2 font=sans color=#000000 text="has the capital city called"
+text id=c_madrid x=904 y=138.5 size=21.2 font=sans weight=bold color=#8b0000 text="Madrid"
+path id=c_arrow d="M 984 128.5 L 1016 128.5" stroke=#000000 sw=2.6 arrow=end
+text id=c_hartford x=1028 y=138.5 size=21.2 font=sans weight=bold color=#5a0eb4 text="Hartford"
+path id=c_ul2 d="M 661 140.8 L 1120 140.8" stroke=#000000 sw=2
+
+# --- language model gradient bar ---------------------------------------------
+# engine gap: rect has no gradient fill; approximated with end caps + 32 strips
+rect x=11.5 y=181.5 w=24.5 h=89 rx=11 fill=#292e80 stroke=none
+rect x=1160 y=181.5 w=24.5 h=89 rx=11 fill=#2398b9 stroke=none
+rect x=24.0 y=181.5 w=36.5 h=89 rx=0 fill=#293181 stroke=none
+rect x=59.9 y=181.5 w=36.5 h=89 rx=0 fill=#293483 stroke=none
+rect x=95.8 y=181.5 w=36.5 h=89 rx=0 fill=#283785 stroke=none
+rect x=131.6 y=181.5 w=36.5 h=89 rx=0 fill=#283a87 stroke=none
+rect x=167.5 y=181.5 w=36.5 h=89 rx=0 fill=#283e88 stroke=none
+rect x=203.4 y=181.5 w=36.5 h=89 rx=0 fill=#28418a stroke=none
+rect x=239.2 y=181.5 w=36.5 h=89 rx=0 fill=#28448c stroke=none
+rect x=275.1 y=181.5 w=36.5 h=89 rx=0 fill=#28478e stroke=none
+rect x=311.0 y=181.5 w=36.5 h=89 rx=0 fill=#274b8f stroke=none
+rect x=346.9 y=181.5 w=36.5 h=89 rx=0 fill=#274e91 stroke=none
+rect x=382.8 y=181.5 w=36.5 h=89 rx=0 fill=#275193 stroke=none
+rect x=418.6 y=181.5 w=36.5 h=89 rx=0 fill=#275495 stroke=none
+rect x=454.5 y=181.5 w=36.5 h=89 rx=0 fill=#275896 stroke=none
+rect x=490.4 y=181.5 w=36.5 h=89 rx=0 fill=#265b98 stroke=none
+rect x=526.2 y=181.5 w=36.5 h=89 rx=0 fill=#265e9a stroke=none
+rect x=562.1 y=181.5 w=36.5 h=89 rx=0 fill=#26619c stroke=none
+rect x=598.0 y=181.5 w=36.5 h=89 rx=0 fill=#26659d stroke=none
+rect x=633.9 y=181.5 w=36.5 h=89 rx=0 fill=#26689f stroke=none
+rect x=669.8 y=181.5 w=36.5 h=89 rx=0 fill=#266ba1 stroke=none
+rect x=705.6 y=181.5 w=36.5 h=89 rx=0 fill=#256ea3 stroke=none
+rect x=741.5 y=181.5 w=36.5 h=89 rx=0 fill=#2572a4 stroke=none
+rect x=777.4 y=181.5 w=36.5 h=89 rx=0 fill=#2575a6 stroke=none
+rect x=813.2 y=181.5 w=36.5 h=89 rx=0 fill=#2578a8 stroke=none
+rect x=849.1 y=181.5 w=36.5 h=89 rx=0 fill=#257baa stroke=none
+rect x=885.0 y=181.5 w=36.5 h=89 rx=0 fill=#247fab stroke=none
+rect x=920.9 y=181.5 w=36.5 h=89 rx=0 fill=#2482ad stroke=none
+rect x=956.8 y=181.5 w=36.5 h=89 rx=0 fill=#2485af stroke=none
+rect x=992.6 y=181.5 w=36.5 h=89 rx=0 fill=#2488b1 stroke=none
+rect x=1028.5 y=181.5 w=36.5 h=89 rx=0 fill=#248cb2 stroke=none
+rect x=1064.4 y=181.5 w=36.5 h=89 rx=0 fill=#248fb4 stroke=none
+rect x=1100.2 y=181.5 w=36.5 h=89 rx=0 fill=#2392b6 stroke=none
+rect x=1136.1 y=181.5 w=36.5 h=89 rx=0 fill=#2395b8 stroke=none
+text id=lang_model x=1100 y=234.5 size=23.5 font=sans weight=bold color=#000000 align=middle lh=1.234 text="Language\nModel"
+
+# --- crossed tools icons (hammer + wrench over orange disc) ------------------
+def tools ox=0
+  circle cx=${ox+328} cy=179 r=25 fill=#f0c088 stroke=none
+  path d="M ${ox+305} 195 L ${ox+341} 162" stroke=#284890 sw=13
+  path d="M ${ox+305} 195 L ${ox+341} 162" stroke=#a0d0f0 sw=8
+  poly pts="${ox+357.6},156.2 ${ox+358.0},159.0 ${ox+357.6},161.8 ${ox+356.5},164.5 ${ox+354.8},166.8 ${ox+352.5},168.5 ${ox+349.8},169.6 ${ox+347.0},170.0 ${ox+344.2},169.6 ${ox+341.5},168.5 ${ox+339.2},166.8 ${ox+337.5},164.5 ${ox+336.4},161.8 ${ox+336.0},159.0 ${ox+336.4},156.2 ${ox+337.5},153.5 ${ox+339.2},151.2 ${ox+341.5},149.5 ${ox+344.2},148.4 ${ox+347.0},148.0 ${ox+349.8},148.4 ${ox+348.2},154.7 ${ox+350.2},155.8 ${ox+351.3},157.8" fill=#a0d0f0 stroke=#284890 sw=2.5
+  circle cx=${ox+305.5} cy=194.5 r=9.5 fill=#a0d0f0 stroke=#284890 sw=2.5
+  circle cx=${ox+305.5} cy=194.5 r=4 fill=#f0c088 stroke=none
+  path d="M ${ox+327} 173 L ${ox+356} 202" stroke=#284890 sw=12
+  path d="M ${ox+327} 173 L ${ox+356} 202" stroke=#f890a0 sw=7.5
+  poly pts="${ox+317},147 ${ox+326},155 ${ox+313},170 ${ox+303},161" fill=#a0d0f0 stroke=#284890 sw=2.5
+  poly pts="${ox+303},163 ${ox+297},170 ${ox+305},177 ${ox+312},170" fill=#a0d0f0 stroke=#284890 sw=2
+use tools id=toolsL ox=0
+use tools id=toolsR ox=382
+
+# --- (b) failed multi-hop query test -----------------------------------------
+text id=shallow x=54 y=309 size=21.4 font=sans weight=bold color=#084888 text="Shallow Layer"
+text id=deep x=1015 y=309 size=21.3 font=sans weight=bold color=#3090a8 text="Deep Layer"
+
+# white masks behind the entity words over the panel top border
+rect x=432 y=288 w=80 h=10 rx=0 fill=#ffffff stroke=none
+rect x=806 y=288 w=106 h=10 rx=0 fill=#ffffff stroke=none
+
+# magnifier icons
+def magnifier ox=381 hx=400
+  circle cx=${ox} cy=275.5 r=22.5 fill=#ffffff stroke=#501850 sw=4
+  path d="M ${hx} 293 L ${hx+7} 301" stroke=#501850 sw=12
+  path d="M ${hx} 293 L ${hx+7} 301" stroke=#f5c488 sw=7
+use magnifier id=magL ox=381 hx=400
+use magnifier id=magR ox=757.5 hx=776
+
+text id=spain x=425 y=300 size=27.5 font=sans weight=bold color=#084888 text="(Spain)"
+text id=madrid x=802 y=299 size=26 font=sans weight=bold color=#8b0000 text="(Madrid)"
+
+text id=pablo x=359 y=336 size=21.1 font=sans weight=bold color=#000000 text="Pablo Picasso"
+path id=pablo_ul d="M 359 338.5 L 503 338.5" stroke=#000000 sw=2
+
+path id=diag_arrow d="M 521 301 L 584 335" stroke=#000000 sw=2.5 arrow=end
+
+text id=q2 x=599 y=336 size=18 font=sans weight=bold color=#000000 align=middle text="?"
+path id=q2_ul d="M 593 338.5 L 605 338.5" stroke=#000000 sw=2
+text id=q3 x=763 y=336 size=18 font=sans weight=bold color=#000000 align=middle text="?"
+path id=q3_ul d="M 757 338.5 L 769 338.5" stroke=#000000 sw=2
+
+circle id=node1 cx=427 cy=361 r=17.5 fill=#003060 stroke=#000000 sw=2.5
+circle id=node2 cx=605 cy=361 r=17.5 fill=#004898 stroke=#000000 sw=2.5
+circle id=node3 cx=767 cy=361 r=17.5 fill=#2098b8 stroke=#000000 sw=2.5
+path id=arrow1 d="M 446 361 L 585 361" stroke=#000000 sw=2.5 arrow=end
+path id=arrow2 d="M 624 361 L 747 361" stroke=#000000 sw=2.5 arrow=end
+
+path id=red_x d="M 836.5 338.5 L 868.5 369.5 M 868.5 338.5 L 836.5 369.5" stroke=#b01c1c sw=9.5
+
+text id=question x=260 y=411 size=21.3 font=sans color=#000000 text="What is the capital of the country where Pablo Picasso hold a citizenship?"
+path id=question_ul d="M 259 413.5 L 955 413.5" stroke=#000000 sw=1.4

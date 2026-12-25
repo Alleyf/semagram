@@ -1,0 +1,193 @@
+{
+ "kind": "semagram-replica-baseline/1",
+ "createdAt": "2026-12-24T18:54:29.082Z",
+ "input": "../../../benchmark/candidates/P03_hand.sema",
+ "reference": "../../../benchmark/originals/P03.jpg",
+ "font": "arial",
+ "theme": "original",
+ "engine": {
+  "version": "0.0.1",
+  "html": "9d02ba2230de187c7864aa617ef3d7c27e9120da2edd39380596e3eb2b5246da"
+ },
+ "digests": {
+  "input": "623345897852c8e35b3c79a78f32ff51bcdef81cae1c789a3937cc6e4cc96c3f",
+  "reference": "544e9a5ac22c479b37fe52cd351f2e8596a73aff3fdca6f175a9cad25d01c273",
+  "assets": []
+ },
+ "canvas": {
+  "w": 994,
+  "h": 532
+ },
+ "nativeSize": true,
+ "palette": {
+  "size": {
+   "w": 994,
+   "h": 532
+  },
+  "inkShare": 0.2407,
+  "colors": [
+   {
+    "color": "#f8f8f8",
+    "share": 0.2376
+   },
+   {
+    "color": "#f8f0c0",
+    "share": 0.1767
+   },
+   {
+    "color": "#f8d868",
+    "share": 0.0783
+   },
+   {
+    "color": "#d8f0f8",
+    "share": 0.066
+   },
+   {
+    "color": "#f8d860",
+    "share": 0.0267
+   },
+   {
+    "color": "#90c0d0",
+    "share": 0.0265
+   },
+   {
+    "color": "#80c0d0",
+    "share": 0.023
+   },
+   {
+    "color": "#f8e8c0",
+    "share": 0.0191
+   }
+  ]
+ },
+ "inventory": {
+  "format": "semagram",
+  "counts": {
+   "rect": 1188,
+   "line": 3,
+   "text": 33,
+   "circle": 30,
+   "path": 28,
+   "poly": 11
+  },
+  "edges": 0,
+  "formulas": 0,
+  "formulaDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pictures": 0,
+  "groups": 0,
+  "ids": 88,
+  "overlappingBoxes": 8830,
+  "nativeObjects": 1293
+ },
+ "gate": {
+  "maxMean": 14,
+  "minIoU": 0.45,
+  "pass": true
+ },
+ "metrics": {
+  "meanAbs": 10.05,
+  "inkIoU": 0.779,
+  "diffInkPixels": 30255,
+  "tiles": [
+   {
+    "tile": 0,
+    "mean": 7.06,
+    "mismatch": 1466
+   },
+   {
+    "tile": 1,
+    "mean": 8.23,
+    "mismatch": 1907
+   },
+   {
+    "tile": 2,
+    "mean": 15.79,
+    "mismatch": 3577
+   },
+   {
+    "tile": 3,
+    "mean": 12.42,
+    "mismatch": 2856
+   },
+   {
+    "tile": 4,
+    "mean": 8.14,
+    "mismatch": 1670
+   },
+   {
+    "tile": 5,
+    "mean": 9.97,
+    "mismatch": 2838
+   },
+   {
+    "tile": 6,
+    "mean": 17.22,
+    "mismatch": 4389
+   },
+   {
+    "tile": 7,
+    "mean": 11.73,
+    "mismatch": 3607
+   },
+   {
+    "tile": 8,
+    "mean": 7.51,
+    "mismatch": 560
+   },
+   {
+    "tile": 9,
+    "mean": 4.75,
+    "mismatch": 801
+   },
+   {
+    "tile": 10,
+    "mean": 13.26,
+    "mismatch": 4950
+   },
+   {
+    "tile": 11,
+    "mean": 4.53,
+    "mismatch": 1634
+   }
+  ],
+  "hotspots": [
+   {
+    "x": 800,
+    "y": 96,
+    "diffPx": 205,
+    "share": 0.007
+   },
+   {
+    "x": 592,
+    "y": 144,
+    "diffPx": 164,
+    "share": 0.005
+   },
+   {
+    "x": 800,
+    "y": 144,
+    "diffPx": 143,
+    "share": 0.005
+   },
+   {
+    "x": 592,
+    "y": 320,
+    "diffPx": 135,
+    "share": 0.004
+   },
+   {
+    "x": 896,
+    "y": 320,
+    "diffPx": 131,
+    "share": 0.004
+   },
+   {
+    "x": 912,
+    "y": 304,
+    "diffPx": 130,
+    "share": 0.004
+   }
+  ]
+ },
+ "limitations": "Pixel and inventory evidence only; scientific meaning, formula equivalence and cross-platform Office rendering still need human review."
+}

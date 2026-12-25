@@ -131,8 +131,8 @@ assert.equal(stackPos(stDef), JSON.stringify([["d1", 20, 80], ["d2", 26, 84.5]])
 const fontDsl = `canvas w=260 h=90 bg=#ffffff\ntext x=12 y=28 size=13 font=sans text="Encoder 编码"\nmath x=12 y=62 size=13 expr="R_{N1}"`;
 const fontSvg = Semagram.compile(fontDsl, Semagram.themes.original).svg;
 assert.ok(fontSvg.includes("Arial") && fontSvg.includes("SimSun") && fontSvg.includes("Times New Roman"), "SVG must use Arial/Times New Roman with SimSun fallback");
-const timesSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff font=times\ntext x=12 y=28 size=13 font=sans text="Encoder"`, Semagram.themes.original).svg;
-assert.ok(!/font-family="Arial/.test(timesSvg) && timesSvg.includes("Times New Roman"), "canvas font=times must switch text to Times New Roman");
+const timesSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff font=times\ntext x=12 y=28 size=13 text="Encoder"\ntext x=12 y=52 size=13 font=sans text="Encoder"`, Semagram.themes.original).svg;
+assert.ok(timesSvg.includes("Times New Roman") && /font-family="Arial[^"]*"[^>]*>Encoder/.test(timesSvg), "canvas font=times sets the default face while a per-element font=sans overrides it");
 
 // 13. native PPTX: complete OOXML package, declared fonts, and OMML equations (never plain text)
 const ommlSub = Semagram.mathToOmml("R_{N1}", { sz: 13, color: "111827", bold: true });
@@ -187,5 +187,199 @@ const timesSlide = readZip(tmpTimes).get("ppt/slides/slide1.xml").toString("utf8
 assert.ok(timesSlide.includes('typeface="Times New Roman"') && !timesSlide.includes('typeface="Arial"'), "font=times must emit Times New Roman for latin text");
 assert.equal(timesOut.fonts.latin, "Times New Roman");
 fs.rmSync(tmpPptx, { force: true }); fs.rmSync(tmpTimes, { force: true });
+
+// 13. base primitives and attributes added for hand-drawn replication
+const primDsl = `canvas w=320 h=200 bg=#ffffff font=times
+line id=ln x1=10 y1=20 x2=90 y2=20 stroke=#1f2937 sw=2 dash="6,3" dashoffset=2 arrow=end arrow_size=10
+path id=pa d="M 10 40 L 90 40" stroke=#dc2626 sw=2 arrow=end arrow_size=8
+rect id=rc x=10 y=60 w=80 h=30 rx=0 fill=#ffffff stroke=#1f2937 sw=1 dash="5,3" dashoffset=1.5
+ellipse id=el cx=150 cy=80 rx=20 ry=12 fill=#93c5fd solid=1 opacity=0.8 stroke=#1f2937 sw=1
+text id=tx x=10 y=120 size=14 font=sans letter_spacing=1.5 text="Tracking"
+text id=ty x=10 y=150 size=14 font=sans text="Sans override"
+brace id=br x=120 y=140 w=80 h=16 dir=up stroke=#1f2937 sw=1.5
+icon id=ic kind=tools x=240 y=20 size=24 color=#1f2937 accent=#dc2626
+icon id=ic2 kind=search x=270 y=20 size=24 color=#1f2937
+icon id=ic3 kind=pin x=240 y=60 size=24 color=#1f2937
+def badge x=0 y=0 w=20 h=10 fill=#fde68a
+  rect id=box x=\${x} y=\${y} w=\${w} h=\${h} rx=0 fill=\${fill} stroke=none
+end
+use badge id=b1 x=200 y=150`;
+const primRes = Semagram.compile(primDsl, Semagram.themes.original);
+assert.equal(primRes.errors.length, 0, `primitive compile errors: ${primRes.errors.join("; ")}`);
+const psvg = primRes.svg;
+assert.ok(/<line x1="10" y1="20" x2="90" y2="20" stroke="#1f2937" stroke-width="2" stroke-dasharray="6,3" stroke-dashoffset="2" marker-end="url\(#arr_1f2937_10\)"/.test(psvg), "line primitive must emit a native <line> with dash offset and sized arrowhead");
+assert.ok(psvg.includes('markerWidth="10"') && psvg.includes('markerWidth="8"'), "arrow_size must size the marker independently of stroke width");
+assert.ok(/<rect x="10" y="60" width="80" height="30" rx="0"[^>]*stroke-dashoffset="1.5"/.test(psvg), "rect must carry dashoffset");
+assert.ok(/<ellipse cx="150" cy="80" rx="20" ry="12" fill="#93c5fd" fill-opacity="0.8"/.test(psvg), "ellipse solid=1 must render a solid fill instead of a radial gradient");
+assert.ok(/letter-spacing="1.5"/.test(psvg), "text letter_spacing must reach the SVG");
+assert.ok(/font-family="Arial[^"]*"[^>]*>Sans override/.test(psvg), "per-element font=sans must override a canvas font=times");
+assert.ok(psvg.includes('M 120 140 Q 120 129.6 140 129.6 Q 160 129.6 160 124'), "brace dir=up must draw a horizontal brace");
+assert.ok(psvg.includes('id="node_ic"') && psvg.includes('stroke="#dc2626"'), "icon accent must colour the secondary stroke");
+assert.ok(psvg.includes('id="node_ic2"') && psvg.includes('id="node_ic3"'), "search and pin icons must render");
+assert.ok(psvg.includes('id="node_b1_box"'), "def/use with an explicit end terminator must expand");
+const primPptx = Semagram.exportNativePptx(primDsl, Semagram.themes.original);
+assert.ok(primPptx && primPptx.shapeCount > 0, "new primitives must export to native PPTX shapes");
+
+// 14. gradient rect, heatmap inline values, and source line numbers through macros/layout blocks
+const gradDsl = `canvas w=200 h=120 bg=#ffffff
+rect id=g1 x=10 y=10 w=120 h=30 rx=0 fill=#292e80->#2398b9 dir=right stroke=none
+rect id=g2 x=10 y=50 w=120 h=30 rx=0 fill=#fde68a->#f97316 dir=down stroke=none
+heatmap id=hm x=10 y=90 w=90 h=24 cols=3 rows=2 values="0,0.5,1,0.2,0.8,0.4"`;
+const gradRes = Semagram.compile(gradDsl, Semagram.themes.original);
+assert.equal(gradRes.errors.length, 0, `gradient/heatmap compile errors: ${gradRes.errors.join("; ")}`);
+assert.ok(/<linearGradient id="lg_\d+" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#292e80"\/><stop offset="100%" stop-color="#2398b9"\/><\/linearGradient>/.test(gradRes.svg), "rect fill=c0->c1 must emit a horizontal linearGradient");
+assert.ok(/<linearGradient id="lg_\d+" x1="0%" y1="0%" x2="0%" y2="100%">/.test(gradRes.svg), "dir=down must emit a vertical linearGradient");
+assert.ok(/<rect x="10" y="10" width="120" height="30" rx="0" fill="url\(#lg_\d+\)"/.test(gradRes.svg), "gradient rect must reference its gradient");
+const hmRects = [...gradRes.svg.matchAll(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" fill="(rgb\([^)]+\)|#[0-9a-f]{6})" rx="2"\/>/g)].map(m => m[1]);
+assert.equal(hmRects.length, 6, "heatmap values must paint one cell per value");
+assert.notEqual(hmRects[0], hmRects[2], "heatmap values must map low and high values to different colours");
+const gradPptx = Semagram.exportNativePptx(gradDsl, Semagram.themes.original);
+assert.ok(gradPptx && gradPptx.shapeCount > 0, "gradient rect must export to PPTX");
+const gradZip = path.join(os.tmpdir(), `semagram-grad-${process.pid}-${Date.now()}.pptx`);
+fs.writeFileSync(gradZip, Buffer.from(await gradPptx.bytes.arrayBuffer()));
+const gradSlide = readZip(gradZip).get("ppt/slides/slide1.xml").toString("utf8");
+assert.ok(gradSlide.includes("<a:gradFill>") && gradSlide.includes('ang="0"') && gradSlide.includes('ang="5400000"'), "PPTX must carry a native gradient fill for gradient rects");
+fs.rmSync(gradZip, { force: true });
+
+const lineDsl = `canvas w=200 h=100 bg=#ffffff
+def badge x=0 y=0
+  rect x=\${x} y=\${y} w=20 h=10 rx=0 fill=#fde68a stroke=none
+end
+use badge id=b1 x=20 y=20
+row x=10 y=50 gap=8
+  rect id=r1 w=20 h=10
+  rect id=r2 w=20 h=10
+end
+text id=t1 x=10 y=90 size=12 text="hi"`;
+const lineDoc = Semagram.parse(lineDsl);
+const lineOf = id => lineDoc.items.find(i => i.id === id)?.line;
+assert.equal(lineDoc.items.find(i => i.type === "rect" && i.attrs.x === "20")?.line, 3, "a macro-expanded element must point at its def body line");
+assert.equal(lineOf("r1"), 7, "a row child must keep its source line");
+assert.equal(lineOf("r2"), 8, "a row child must keep its source line");
+assert.equal(lineOf("t1"), 10, "lines after a layout block must keep their source line");
+
+// 15. font passthrough: a literal family name reaches SVG, keywords still map to the declared faces
+const customFontSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff font="Comic Sans MS"\ntext x=12 y=28 size=13 text="Handwritten"\ntext x=12 y=52 size=13 font=arial text="Plain"`, Semagram.themes.original).svg;
+assert.ok(customFontSvg.includes('font-family="Comic Sans MS"'), "a literal canvas font must pass through as font-family");
+assert.ok(/font-family="Arial[^"]*"[^>]*>Plain/.test(customFontSvg), "a keyword element font still overrides a literal canvas font");
+const customElemSvg = Semagram.compile(`canvas w=260 h=90 bg=#ffffff\ntext x=12 y=28 size=13 font="Segoe Print" text="Hand"`, Semagram.themes.original).svg;
+assert.ok(customElemSvg.includes('font-family="Segoe Print"'), "a literal element font must pass through as font-family");
+
+// 16. ellipse rot, arrow_width, linecap, blur and math style commands
+const extraDsl = `canvas w=320 h=200 bg=#ffffff
+ellipse id=e1 cx=60 cy=50 rx=30 ry=12 fill=#fecaca solid=1 stroke=#b91c1c sw=1.5 rot=-25 dash="4,3"
+path id=p1 d="M 10 100 L 90 100" stroke=#1f2937 sw=2 arrow=end arrow_size=8 arrow_width=1.5 linecap=butt
+text id=t1 x=10 y=140 size=14 blur=1.2 text="Soft"
+math id=m1 x=10 y=175 size=16 expr="\\mathcal{L}_{g} + \\mathbb{R}^{d} + \\mathrm{KL} + \\mathbf{x}"`;
+const extraRes = Semagram.compile(extraDsl, Semagram.themes.original);
+assert.equal(extraRes.errors.length, 0, `extra compile errors: ${extraRes.errors.join("; ")}`);
+const esvg = extraRes.svg;
+assert.ok(/<ellipse cx="60" cy="50" rx="30" ry="12" fill="#fecaca" transform="rotate\(-25 60 50\)"\/>/.test(esvg), "ellipse rot must rotate the ellipse around its centre");
+assert.ok(/stroke-dasharray="4,3"[^>]*transform="rotate\(-25 60 50\)"/.test(esvg), "rotated ellipse stroke must share the rotation");
+assert.ok(esvg.includes('markerWidth="8"') && esvg.includes('M 0 -0.40 L 9 5 L 0 10.40 z'), "arrow_width must widen the arrowhead");
+assert.ok(/stroke-linecap="butt"/.test(esvg), "linecap must reach the SVG");
+assert.ok(/<filter id="fb_1_2"[^>]*><feGaussianBlur stdDeviation="1.2"\/><\/filter>/.test(esvg) && /filter="url\(#fb_1_2\)"/.test(esvg), "blur must emit a Gaussian filter");
+assert.ok(esvg.includes("ℒ") && esvg.includes("ℝ"), "\\mathcal and \\mathbb must render script and blackboard glyphs");
+assert.ok(/font-style="normal"[^>]*>KL/.test(esvg), "\\mathrm must render upright");
+assert.ok(/font-weight="700"[^>]*font-style="normal"[^>]*>x/.test(esvg), "\\mathbf must render bold upright");
+const extraPptx = Semagram.exportNativePptx(extraDsl, Semagram.themes.original);
+assert.ok(extraPptx && extraPptx.shapeCount > 0, "new attributes must export to PPTX");
+
+// 17. math font selection, wave area fill, single-row heatmap
+const atom2Dsl = `canvas w=320 h=180 bg=#ffffff
+math id=m1 x=10 y=24 size=16 font=arial expr="\\mathcal{L}_{g} + x"
+wave id=w1 x=10 y=40 w=140 h=50 frame=0 area=1 area_fill=#16a34a area_opacity=0.3 cycles=1
+heatmap id=h1 x=170 y=40 w=60 h=40 cols=3 rows=1 values="1,2,3"`;
+const atom2Res = Semagram.compile(atom2Dsl, Semagram.themes.original);
+assert.equal(atom2Res.errors.length, 0, `wave/math/heatmap compile errors: ${atom2Res.errors.join("; ")}`);
+assert.ok(/font-family="Arial[^"]*"[^>]*>ℒ/.test(atom2Res.svg), "math font= must switch the math glyph family");
+assert.ok(/fill="#16a34a" fill-opacity="0.3" stroke="none"/.test(atom2Res.svg), "wave area=1 must fill the envelope under the curve");
+assert.equal((atom2Res.svg.match(/<rect x="\d+\.\d" y="40\.0" width="19\.0" height="21\.0"/g) || []).length, 3, "a single-row heatmap must render one row of three cells");
+const atom2Pptx = Semagram.exportNativePptx(atom2Dsl, Semagram.themes.original);
+assert.ok(atom2Pptx && atom2Pptx.shapeCount > 0, "wave area fill must export to PPTX");
+
+// 18. text horizontal compression (scale_x) and uppercase Greek math symbols
+const sxDsl = `canvas w=200 h=70 bg=#ffffff
+text x=20 y=30 size=14 scale_x=0.82 text="Condensed"
+text x=20 y=50 size=14 rot=-90 scale_x=0.8 text="Turned"
+math x=120 y=30 size=14 expr="\\Gamma + \\Lambda + \\Pi + \\Psi"`;
+const sxRes = Semagram.compile(sxDsl, Semagram.themes.original);
+assert.equal(sxRes.errors.length, 0, `scale_x compile errors: ${sxRes.errors.join("; ")}`);
+assert.ok(sxRes.svg.includes('transform="translate(20, 30) scale(0.82, 1) translate(-20, -30)"'), "scale_x must compress glyphs around the anchor x");
+assert.ok(sxRes.svg.includes('transform="translate(20, 50) rotate(-90) scale(0.8, 1)"'), "scale_x must compose with rot along the baseline");
+assert.ok(sxRes.svg.includes("Γ") && sxRes.svg.includes("Λ") && sxRes.svg.includes("Π") && sxRes.svg.includes("Ψ"), "uppercase Greek commands must normalize");
+
+// 19. donut/pie chart atoms, italic text, escaped dollar, angle/circ math
+const chartDsl = `canvas w=240 h=170 bg=#ffffff
+donut cx=70 cy=70 r=40 ri=22 values="3,1" colors=#2f62b5,#e08a3c pct=1 center="75%"
+pie cx=180 cy=70 r=36 values="1,1,2" colors=#2f62b5,#e08a3c,#5aa469
+text x=10 y=140 size=13 italic=1 text="Italic \\$5 and {#b91c1c:red}"
+math x=10 y=158 size=13 expr="\\angle 1 = 50^\\circ"`;
+const chartRes = Semagram.compile(chartDsl, Semagram.themes.original);
+assert.equal(chartRes.errors.length, 0, `chart compile errors: ${chartRes.errors.join("; ")}`);
+assert.equal((chartRes.svg.match(/<path d="M [^"]+ A 40 40 0 [01] 1 [^"]+ L [^"]+ A 22 22 0 [01] 0 [^"]+ Z"/g) || []).length, 2, "donut must emit one annular sector per value");
+assert.equal((chartRes.svg.match(/<path d="M [^"]+ A 36 36 0 [01] 1 [^"]+ L [^"]+ Z"/g) || []).length, 3, "pie must emit one wedge per value");
+assert.ok(chartRes.svg.includes(">75%<"), "donut center label must render");
+assert.ok(/font-style="italic"[^>]*>Italic \$5 and /.test(chartRes.svg), "italic=1 must italicise and \$ must stay literal");
+assert.ok(chartRes.svg.includes("∠") && chartRes.svg.includes("∘"), "\\angle and \\circ must normalize");
+const chartPptx = Semagram.exportNativePptx(chartDsl, Semagram.themes.original);
+assert.ok(chartPptx && chartPptx.shapeCount > 0, "donut/pie must export to PPTX");
+
+// 20. canvas-level default corner radius for rect/zone
+const sharpDsl = `canvas w=160 h=80 bg=#ffffff rect_rx=0
+rect id=r1 x=10 y=10 w=40 h=20 fill=#eef2ff stroke=#3730a3
+rect id=r2 x=60 y=10 w=40 h=20 rx=6 fill=#eef2ff stroke=#3730a3`;
+const sharpRes = Semagram.compile(sharpDsl, Semagram.themes.original);
+assert.equal(sharpRes.errors.length, 0, `rect_rx compile errors: ${sharpRes.errors.join("; ")}`);
+assert.ok(/<rect x="10" y="10" width="40" height="20" rx="0"/.test(sharpRes.svg), "canvas rect_rx=0 must make rects sharp by default");
+assert.ok(/<rect x="60" y="10" width="40" height="20" rx="6"/.test(sharpRes.svg), "an explicit rx must still win over canvas rect_rx");
+
+// 21. element-level opacity and per-word underline rich spans
+const opDsl = `canvas w=200 h=120 bg=#ffffff
+path id=p1 d="M 10 20 L 90 20" stroke=#1f2937 sw=2 opacity=0.35
+line id=l1 x1=10 y1=40 x2=90 y2=40 stroke=#1f2937 opacity=0.4
+rect id=r1 x=10 y=50 w=40 h=20 fill=#eef2ff stroke=#3730a3 opacity=0.5
+circle id=c1 cx=100 cy=60 r=10 fill=#fecaca opacity=0.6
+poly id=g1 pts="10,90 40,90 25,110" fill=#e0e7ff opacity=0.7
+text id=t1 x=10 y=115 size=12 text="see {u:this} word"`;
+const opRes = Semagram.compile(opDsl, Semagram.themes.original);
+assert.equal(opRes.errors.length, 0, `opacity compile errors: ${opRes.errors.join("; ")}`);
+assert.ok(/<path d="M 10 20 L 90 20"[^>]*opacity="0.35"/.test(opRes.svg), "path opacity must reach the SVG");
+assert.ok(/<line x1="10" y1="40" x2="90" y2="40"[^>]*opacity="0.4"/.test(opRes.svg), "line opacity must reach the SVG");
+assert.ok(/<rect x="10" y="50" width="40" height="20"[^>]*opacity="0.5"/.test(opRes.svg), "rect opacity must reach the SVG");
+assert.ok(/<circle cx="100" cy="60" r="10"[^>]*opacity="0.6"/.test(opRes.svg), "circle opacity must reach the SVG");
+assert.ok(/<polygon points="10,90 40,90 25,110"[^>]*opacity="0.7"/.test(opRes.svg), "poly opacity must reach the SVG");
+assert.ok(opRes.svg.includes('<tspan text-decoration="underline">this</tspan>'), "{u:word} must underline only that span");
+
+// 22. arithmetic inside macro placeholders
+const macroArith = `canvas w=300 h=120 bg=#ffffff
+def cell x=10 y=10 cw=40 gap=6
+  rect id=box x=\${x} y=\${y} w=\${cw} h=20 fill=#eef2ff stroke=#3730a3 rx=0
+  rect id=box2 x=\${x+cw+gap} y=\${y} w=\${cw} h=20 fill=#fef3c7 stroke=#b45309 rx=0
+  rect id=box3 x=\${x+(cw+gap)*2} y=\${y} w=\${cw} h=20 fill=#dcfce7 stroke=#15803d rx=0
+end
+use cell x=10 y=10 cw=40 gap=6`;
+const macroRes = Semagram.compile(macroArith, Semagram.themes.original);
+assert.equal(macroRes.errors.length, 0, `macro arithmetic compile errors: ${macroRes.errors.join("; ")}`);
+assert.ok(/<rect x="56" y="10" width="40" height="20"/.test(macroRes.svg), "x+cw+gap must evaluate to 56");
+assert.ok(/<rect x="102" y="10" width="40" height="20"/.test(macroRes.svg), "x+(cw+gap)*2 must evaluate to 102");
+
+// 23. blurred horizontal line keeps its arrow marker (filter region must not collapse)
+const blurLineDsl = `canvas w=200 h=80 bg=#ffffff
+line id=l1 x1=20 y1=40 x2=160 y2=40 stroke=#1f2937 sw=2 blur=1 arrow=end
+path id=p1 d="M 20 60 L 160 60" stroke=#1f2937 sw=2 blur=1 arrow=end`;
+const blurLineRes = Semagram.compile(blurLineDsl, Semagram.themes.original);
+assert.equal(blurLineRes.errors.length, 0, `blur line compile errors: ${blurLineRes.errors.join("; ")}`);
+const fbb = [...blurLineRes.svg.matchAll(/<filter id="fbb_\d+" filterUnits="userSpaceOnUse" x="[^"]+" y="[^"]+" width="[^"]+" height="([^"]+)"/g)].map(m => Number(m[1]));
+assert.equal(fbb.length, 2, "blurred line and path must each get a userSpaceOnUse filter");
+assert.ok(fbb.every(h => h > 20), `blurred horizontal line filter height must stay positive (got ${fbb.join(",")})`);
+
+// 24. heatmap gap/rx/pad/colors controls
+const hmDsl = `canvas w=200 h=120 bg=#ffffff
+heatmap id=h1 x=10 y=10 w=80 h=80 cols=2 rows=2 values="0,1,1,0" gap=0 rx=0 pad=0 colors=#ffffff,#08306b`;
+const hmRes = Semagram.compile(hmDsl, Semagram.themes.original);
+assert.equal(hmRes.errors.length, 0, `heatmap compile errors: ${hmRes.errors.join("; ")}`);
+assert.ok(/<rect x="10\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(255,255,255\)" rx="0"\/>/.test(hmRes.svg), "heatmap gap=0/rx=0/colors= must paint a full-bleed white cell");
+assert.ok(/<rect x="50\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(8,48,107\)" rx="0"\/>/.test(hmRes.svg), "heatmap colors= must interpolate to the last stop");
 
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);
