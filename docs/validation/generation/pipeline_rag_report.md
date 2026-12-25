@@ -131,3 +131,49 @@ STYLE ok
 
 - 从纯文字描述出发，**首稿即通过 `verify --design --strict --geometry` 全部门禁**；3 轮迭代后 `micro=16 / types=5 / textBlocks=0 / ratio=1.00`，`style-audit` 无告警，geometry 硬门全过（最小对比度 4.86）。
 - 未下调任何阈值，未伪造指标；剩余 3 条 geometry advisory（alignment/palette/colorblind）已逐条解释，均不影响门禁与可读性。
+
+---
+
+## Round 7 polish（round 7 打磨）
+
+### 改动摘要
+
+- **4px 网格 + `snap=4`**：画布加 `snap=4`，所有 `rect/zone/text/math/vec/heatmap/bars/icon` 的 x/y/w/h 与文本基线落在 4px 网格；`text` 改用 `align=start`（x 落在网格）或 `align=middle`（x 落在网格），消除 style-audit 的 34 处 `nearAlign`。
+- **配色收敛**：粉彩填充改为中性浅底 `#f1f5f9` / `#f8fafc`，语义色只用于描边、徽章、柱/热图/向量；全图仅 4 个彩色（rose `#be123c`、blue `#1d4ed8`、amber `#b45309`、teal `#0f766e`），CVD 最小 ΔE=17.5，`colorblind=0`；文字颜色收敛为 5 种（`#111827` / `#334155` / `#ffffff` / `#0f766e` / `#be123c`）。
+- **线宽/圆角统一**：线宽只用 `1.0`（细线/容器/芯片）与 `1.5`（模块/卡片/箭头），加上引擎内部 `bars 0.6`、`vec 0.95`、`icon 1.7`，共 5 种；圆角统一为 `2`（热图格/文档行）、`6`（芯片/模块/卡片）、`10`（阶段容器），共 3 种。
+- **机制细节**：检索分数从 5 柱改为 4 柱（0.91/0.84/0.72/0.31）并加宽到 140px，避免 10.5px 数值标签互相重叠，同时让 τ=0.65 阈值线清晰分开 Top-3 与第 4 根柱；热图加 `ylabels="d1..d5"`；Stage 3 柱宽 156px、x 标签居中到柱心；Stage 1/2 的 `vec` 加高。
+- **`tokens` 图元尝试**：先用 round 7 新增的 `tokens` 原子画 token 行，SVG/PNG 正常，但 `verify` 的 native PPTX 导出报 `tokens: no native geometry`（见 gap #1），只能回退为 `rect + text` 芯片；`tokens` 的 `w` 在 geometry 里也被当作整行宽度，计量不准。
+
+### 最终门禁结果
+
+命令：
+
+```bash
+node skills/semagram-figure/scripts/verify.mjs docs/validation/generation/pipeline_rag.sema \
+  --design --strict --geometry --outdir .tmp_gen/pipeline_rag
+```
+
+结果：**VERIFY PASS**（`report.ok = true`）
+
+| 步骤 | 结果 | 明细 |
+| --- | --- | --- |
+| compile | ok | `semagram; 900x260`，lint 0 告警 |
+| pptx-audit | ok | `shapes=156 equations=10 fonts=Arial/Cambria Math` |
+| detail-audit | ok | `micro=16 types=5 textBlocks=0 ratio=1.00` |
+| style-audit | **ok（0 告警）** | `medianTextPctW=1.17`、`grayTextPct=5`、`inkStrokePct=68`、`fills=24`、`hueFamilies=3`、`typeSizes=4`、`textColors=5`、`strokeWidths=5`、`radii=3`、`nearAlign=0` |
+| geometry | **ok（clean=true）** | `overlap=0 crossings=0 labels=0/0 contrast=5`；`whitespace=0.137`；`alignment within=0.614 shared=0.58`；`hierarchy [13.5,12,10.5] monotone`；`palette chromatic=4 neutral=7`；`colorblind=0`；advisory 全绿 |
+
+### 看图迭代（3 轮）
+
+1. **轮 1（结构重排）**：中性浅底 + 语义色描边；4px 网格 + `snap=4`；`tokens` 原子画 token 行。结果：style-audit 0 告警、geometry clean，但 `verify` 编译失败（`tokens: no native geometry`）。
+2. **轮 2（回退 tokens + 源坐标对齐）**：`tokens` 改为 `rect + text` 芯片；style-audit 报 `nearAlign=13`（`snap=4` 只作用于编译后几何，style-audit 读源码），把源码里 `y=62/170/178/182/194`、`x=74/118/730/846` 等改为 4 的倍数（与 snap 后坐标一致，渲染不变），`nearAlign=0`。
+3. **轮 3（2× 细节）**：2× PNG 发现检索分数 5 柱的 10.5px 数值标签互相重叠；改为 4 柱 + 宽 140px，τ 线仍清晰分开 Top-3 与 0.31；同时加高 Stage 1/2 的 `vec`、把 Stage 3 柱宽调到 156px 让 d2/d1/d3 标签落在柱心。最终 `verify` PASS、geometry clean、style 0 告警。
+
+### 本轮新增 gap
+
+1. **`tokens` 原子缺 native PPTX 几何**（阻断）：round 7 只加了 SVG 渲染分支，`shared` 集合与 native 导出 switch 都没有 `tokens`，`verify` 直接报 `tokens: no native geometry`。任何用 `tokens` 的图都无法过 `verify --design --strict`。建议把 `tokens` 加入 `shared`（走 SVG fragment 路径）或在 native 导出里展开为 rect+text。
+2. **`tokens` 不在 `figure-audit` 的 `RICH_DSL`**：即使 native 导出修好，手写 `.sema` 里的 `tokens` 也不计入微图。建议加入 `RICH_DSL`。
+3. **`snap=4` 与 style-audit `nearAlign` 口径不一致**：style-audit 读源码 x/y/w/h，不读编译后几何；`snap=4` 已把几何吸附到网格，但源码非 4 倍数仍报 nearAlign。建议 style-audit 复用编译后原子，或对源码应用 canvas snap。
+4. **`bars` 数值标签在窄柱下重叠**：5 柱/136px 时 10.5px 数值标签互相压住；没有 `value_labels=0` 或自动隐藏/旋转。建议加 `value_labels=0`、`value_format=`，或在 `step < label width` 时自动缩小/隐藏。
+5. **`heatmap` 的 `ylabels` 固定在 `x-4`**：热图左移时 y 标签可能越出容器；`xlabels` 在 `pad=0` 时会画到 `y+h` 之外。建议 `pad` 自动为轴标签预留，或提供 `label_pad=`。
+6. **`icon` 内部线宽污染 style-audit `strokeWidths`**：`cpu` 图标带 1.8/2、`lightning` 1.7，叠加 `bars 0.6`、`vec 0.95` 后很容易超过 6 种；本次把 `cpu` 换成 `target` 才压到 6。建议 style-audit 排除图标内部描边，或统一图标线宽。

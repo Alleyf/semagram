@@ -173,3 +173,48 @@ node bin/geometry.mjs docs/validation/generation/conceptual_compare.sema
 node skills/semagram-figure/scripts/compile.mjs docs/validation/generation/conceptual_compare.sema \
   -o docs/validation/generation/conceptual_compare.svg --png .tmp_gen/conceptual_compare/conceptual_compare.png
 ```
+
+---
+
+## Round 7 polish（round 7 打磨）
+
+### 改动摘要
+
+- **文字颜色 9 → 3**：复杂度公式与底部结论胶囊文字统一为墨色 `#111827`，正文/次要标签用 `#334155`，徽章白字 `#ffffff`；语义色只保留在徽章填充、曲线、胶囊描边。style-audit `textColors=3`，告警清零。
+- **token 行可读性**：`vec` 加 `labels="t1..t6"`，去掉上方冗余的 "tokens" 标签，token 行上移 4px；t1..t6 与 6×6 热图的行列对应更明确。
+- **4px 网格 + `snap=4`**：所有面板/热图/曲线/vec/胶囊/文字 x/y 落在 4px 网格；徽章文字 `align=middle`（x 在网格）、"attention map" 与胶囊文字改 `align=start`（x 在网格），geometry `alignment` 从 0.525 提到 0.578，`nearAlign=0`。
+- **数学排版**：复杂度改为 `\mathcal{O}(n \cdot w)` / `\mathcal{O}(n \cdot k)`（`\cdot` 引擎已支持），比空格分隔更规范。
+- **配色/色盲**：去掉 `#92400e` / `#14532d` 两个胶囊文字色后，chromatic 从 5 降到 3（amber/blue/green），CVD 无冲突；`geometry.clean=true`。
+
+### 最终门禁结果
+
+命令：
+
+```bash
+node skills/semagram-figure/scripts/verify.mjs docs/validation/generation/conceptual_compare.sema \
+  --design --strict --geometry --outdir .tmp_gen/conceptual_compare
+```
+
+结果：**VERIFY PASS**（`report.ok = true`）
+
+| 步骤 | 结果 | 明细 |
+| --- | --- | --- |
+| compile | ok | `semagram; 900x300`，lint 0 告警 |
+| pptx-audit | ok | `shapes=220 equations=3 fonts=Arial/Cambria Math` |
+| detail-audit | ok | `micro=12 types=4 textBlocks=0 ratio=1.00` |
+| style-audit | **ok（0 告警）** | `medianTextPctW=1.28`、`grayTextPct=5`、`inkStrokePct=78`、`fills=19`、`hueFamilies=3`、`typeSizes=5`、`textColors=3`、`strokeWidths=4`、`radii=3`、`nearAlign=0` |
+| geometry | **ok（clean=true）** | `overlap=0 crossings=0 labels=0/0 contrast=5.02`；`whitespace=0.193`；`alignment within=0.578 shared=0.698`；`hierarchy [14,12,10.8] monotone`；`palette chromatic=3 neutral=4`；`colorblind=0`；advisory 全绿 |
+
+### 看图迭代（3 轮）
+
+1. **轮 1（配色与 token 行）**：文字颜色 9→3；`vec` 加 t1..t6 标签、去掉 "tokens" 标签；徽章/图注/胶囊文字对齐到 4px 网格；`snap=4`。结果：style-audit 0 告警、geometry clean。
+2. **轮 2（2× 细节）**：1800×600 检查 t1..t6 在 28×16 格内不溢出、热图 6×6 与曲线无碰撞、胶囊文字居中；未发现碰撞。
+3. **轮 3（数学排版）**：复杂度改为 `\mathcal{O}(n \cdot w)` / `\mathcal{O}(n \cdot k)`，2× 复核 `·` 清晰、右对齐不变；最终 `verify` PASS、geometry clean、style 0 告警。
+
+### 本轮新增 gap
+
+1. **`vec` 无格间隙/单格高亮**：token 行 6 格连成一条渐变条，t1..t6 靠标签区分；若要强调 sink token 或选中格，需要 `gap=` / `highlight=i`。本次用 `labels` 缓解。
+2. **`style-audit` 独立运行需显式传编译后 SVG**：只传 `.sema` 时只跑 DSL 级检查，会误报 `STYLE ok`（本轮 `textColors=9` 只有传 SVG 才暴露）。建议 CLI 自动编译临时 SVG 或在帮助里写明。
+3. **`curve` 单序列、无基线/刻度**：三面板的损失曲线只能单条；若要与 baseline 对比需并排画两条。建议 `series=` 与 `baseline=`。
+4. **`heatmap` 无行列标签/色条**：6×6 热图只有底部标签；`xlabels/ylabels/colorbar` 已支持，但 96px 宽下 6 个标签会挤，且 `pad=0` 时 `xlabels` 会溢出。建议自适应标签密度或提供 `colorbar` 紧凑模式。
+5. **`math` 的 `\cdot` 未写入 DSL_SPEC**：引擎已支持（`engine.js` 替换为 `·`），但文档符号表未列；建议补文档。
