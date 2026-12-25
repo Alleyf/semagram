@@ -259,4 +259,23 @@ if (has("ffmpeg") && chromePath()) {
   assert.ok(!ok.warnings.some((w) => /^(typeSizes|strokeWidths|radii|nearAlign)=/.test(w)), `clean figure must not trip the scale checks: ${ok.warnings.join(" | ")}`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+// 9) review SSIM matches the gate definition (identical frames = 1, a shifted frame < 1)
+{
+  const { ssimOf } = await import(pathToFileURL(path.join(S, "review.mjs")).href);
+  const W = 40, H = 30;
+  const mk = (shift) => {
+    const b = Buffer.alloc(W * H * 4, 255);
+    for (let y = 6; y < 24; y++) for (let x = 8; x < 30; x++) {
+      const i = (y * W + x + shift) * 4;
+      b[i] = 30; b[i + 1] = 41; b[i + 2] = 59; b[i + 3] = 255;
+    }
+    return b;
+  };
+  const a = mk(0);
+  assert.equal(Number(ssimOf(a, a, W, H).toFixed(4)), 1, "identical frames must score SSIM 1");
+  const shifted = ssimOf(a, mk(2), W, H);
+  assert.ok(shifted > 0.5 && shifted < 0.98, `a 2px shift must lower SSIM (got ${shifted.toFixed(3)})`);
+  const flat = Buffer.alloc(W * H * 4, 255);
+  assert.ok(ssimOf(a, flat, W, H) < 0.5, "a blank frame must score low against content");
+}
 console.log("tooling tests OK");

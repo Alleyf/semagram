@@ -120,6 +120,53 @@ export function fitPair({ refFile, candFile, noInkFit }) {
   return { A, B, W, H, fit, candidateSize: cs };
 }
 
+// Structural similarity with the definition the benchmark gate uses
+// (skimage.metrics.structural_similarity: 7x7 uniform window, reflect padding, data_range=1,
+// K1=0.01, K2=0.03, averaged over RGB channels and over the cropped interior), so verify shows
+// the gate metric itself instead of a proxy. Integral images keep it O(W*H).
+export function ssimOf(A, B, W, H) {
+  const win = 7, pad = 3, C1 = 0.0001, C2 = 0.0009;
+  const rw = W + 2 * pad, rh = H + 2 * pad;
+  const reflect = (i, n) => { let v = i; while (v < 0 || v >= n) { if (v < 0) v = -v; if (v >= n) v = 2 * n - 2 - v; } return v; };
+  const chan = (buf, k, ch) => (buf[k + 3] < 128 ? 1 : buf[k + ch] / 255);
+  let total = 0, count = 0;
+  for (let ch = 0; ch < 3; ch++) {
+    const x = new Float64Array(rw * rh), y = new Float64Array(rw * rh);
+    for (let j = 0; j < rh; j++) {
+      const sy = reflect(j - pad, H);
+      for (let i = 0; i < rw; i++) {
+        const sx = reflect(i - pad, W);
+        const k = (sy * W + sx) * 4;
+        x[j * rw + i] = chan(A, k, ch);
+        y[j * rw + i] = chan(B, k, ch);
+      }
+    }
+    const ix = new Float64Array((rw + 1) * (rh + 1)), iy = new Float64Array((rw + 1) * (rh + 1));
+    const ixx = new Float64Array((rw + 1) * (rh + 1)), iyy = new Float64Array((rw + 1) * (rh + 1)), ixy = new Float64Array((rw + 1) * (rh + 1));
+    for (let j = 0; j < rh; j++) {
+      let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+      for (let i = 0; i < rw; i++) {
+        const a = x[j * rw + i], b = y[j * rw + i];
+        sx += a; sy += b; sxx += a * a; syy += b * b; sxy += a * b;
+        const o = (j + 1) * (rw + 1) + (i + 1), up = j * (rw + 1) + (i + 1);
+        ix[o] = ix[up] + sx; iy[o] = iy[up] + sy; ixx[o] = ixx[up] + sxx; iyy[o] = iyy[up] + syy; ixy[o] = ixy[up] + sxy;
+      }
+    }
+    const box = (I, x0, y0) => I[(y0 + win) * (rw + 1) + (x0 + win)] - I[y0 * (rw + 1) + (x0 + win)] - I[(y0 + win) * (rw + 1) + x0] + I[y0 * (rw + 1) + x0];
+    const n = win * win, covNorm = n / (n - 1);
+    for (let y0 = pad; y0 < H - pad; y0++) {
+      for (let x0 = pad; x0 < W - pad; x0++) {
+        const mx = box(ix, x0, y0) / n, my = box(iy, x0, y0) / n;
+        const vx = covNorm * (box(ixx, x0, y0) / n - mx * mx), vy = covNorm * (box(iyy, x0, y0) / n - my * my);
+        const cxy = covNorm * (box(ixy, x0, y0) / n - mx * my);
+        total += ((2 * mx * my + C1) * (2 * cxy + C2)) / ((mx * mx + my * my + C1) * (vx + vy + C2));
+        count++;
+      }
+    }
+  }
+  return count ? total / count : 1;
+}
+
 export async function reviewImages(opts) {
   const ref = path.resolve(opts.ref || "");
   const cand = path.resolve(opts.cand || "");
@@ -184,6 +231,7 @@ export async function reviewImages(opts) {
   const meanAbs = sumAbs / (W * H);
   const union = inkRef + inkCand - inkInter;
   const inkIoU = union ? inkInter / union : 1;
+  const ssim = ssimOf(A, B, W, H);
   let hotspots = [...cells.entries()]
     .map(([k, n]) => { const [x, y] = k.split(",").map(Number); return { x, y, diffPx: n, share: Number((n / Math.max(1, diffInk)).toFixed(3)) }; })
     .sort((a, b) => b.diffPx - a.diffPx).slice(0, 12);
@@ -213,6 +261,7 @@ export async function reviewImages(opts) {
     candidateSize: { w: cs.w, h: cs.h },
     candidateFit: fit,
     meanAbs: Number(meanAbs.toFixed(2)),
+    ssim: Number(ssim.toFixed(4)),
     inkIoU: Number(inkIoU.toFixed(3)),
     inkIoU_soft: Number((softUnion ? softInter / softUnion : 1).toFixed(3)),
     inkRef, inkCand, diffInkPixels: diffInk,
@@ -239,7 +288,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const rep = await reviewImages(opts);
     if (opts.json) console.log(JSON.stringify(rep));
     else {
-      console.log(`meanAbs=${rep.meanAbs} inkIoU=${rep.inkIoU} inkIoU_soft=${rep.inkIoU_soft} diffInk=${rep.diffInkPixels} ${rep.pass ? "PASS" : "FAIL"}${rep.diff ? " diff=" + rep.diff : ""}`);
+      console.log(`meanAbs=${rep.meanAbs} ssim=${rep.ssim} inkIoU=${rep.inkIoU} inkIoU_soft=${rep.inkIoU_soft} diffInk=${rep.diffInkPixels} ${rep.pass ? "PASS" : "FAIL"}${rep.diff ? " diff=" + rep.diff : ""}`);
       if (rep.hotspots.length) console.log("hotspots: " + rep.hotspots.map(hotspotText).join(" "));
       if (rep.hotspots.length && !rep.mapped) console.log("hint: add --map <source> to map hotspots to element IDs / DSL lines");
     }

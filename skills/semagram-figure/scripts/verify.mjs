@@ -63,7 +63,7 @@ export async function verifyAll(opts) {
     const design = !!opts.design;
     const rs = review.residual?.share;
     const rline = rs ? ` residual: missing=${rs.missingInk}% extra=${rs.extraInk}% inkTone=${rs.toneInInk}% bgTone=${rs.backgroundTone}% shade=${rs.shade}%` : "";
-    steps.push({ name: design ? "review(design)" : "review", ok: design ? null : review.pass, detail: `meanAbs=${review.meanAbs} inkIoU=${review.inkIoU} inkIoU_soft=${review.inkIoU_soft} diffInk=${review.diffInkPixels}${rline}${design ? " (advisory; reference-guided design)" : review.pass ? "" : " (below threshold)"}` });
+    steps.push({ name: design ? "review(design)" : "review", ok: design ? null : review.pass, detail: `meanAbs=${review.meanAbs} ssim=${review.ssim} inkIoU=${review.inkIoU} inkIoU_soft=${review.inkIoU_soft} diffInk=${review.diffInkPixels}${rline}${design ? " (advisory; reference-guided design)" : review.pass ? "" : " (below threshold)"}` });
     report.review = review;
     if (design) report.reviewMode = "design";
   } else {
