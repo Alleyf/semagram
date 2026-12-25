@@ -244,7 +244,10 @@ if (has("ffmpeg") && chromePath()) {
   for (let i = 0; i < 9; i++) rows.push(`text x=${10 + i * 0.7} y=${20 + i * 14} size=${8 + i} text="t${i}"`);
   for (let i = 0; i < 12; i++) rows.push(`rect x=${12 + i * 0.6} y=${140 + i * 20} w=40 h=12 rx=${(i % 7) + 1} fill=#dbeafe stroke=#1e293b sw=${0.8 + (i % 7) * 0.3}`);
   fs.writeFileSync(sema, `canvas w=300 h=320 bg=#ffffff\n` + rows.join("\n"));
-  const res = auditStyle(sema);
+  const svgOut = path.join(tmp, "noisy.svg");
+  const comp = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), sema, "-o", svgOut], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(comp.status, 0, comp.stderr);
+  const res = auditStyle(sema, svgOut);
   assert.ok(res.typeSizes > 7, `expected >7 distinct type sizes, got ${res.typeSizes}`);
   assert.ok(res.warnings.some((w) => w.startsWith("typeSizes=")), "style audit must flag too many type sizes");
   assert.ok(res.warnings.some((w) => w.startsWith("strokeWidths=")), "style audit must flag too many stroke widths");
