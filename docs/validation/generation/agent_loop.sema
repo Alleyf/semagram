@@ -1,79 +1,90 @@
-# Feedback-driven agent loop generated from a text description (round 8)
+# Feedback-driven agent loop — top-conference figure (round 10)
 # Planner -> Tool Use -> Memory -> Critic -> feedback to Planner; token stream + attention
-# heatmap inside the loop; performance-by-round curve on the right; role legend at the bottom.
-canvas w=1000 h=420 bg=#ffffff font=arial rect_rx=0 snap=4
+# heatmap in the loop; performance-by-round curve on the right; role legend at the bottom.
+canvas w=1000 h=600 bg=#ffffff font=arial rect_rx=0 snap=4
 
 # ---------- figure title ----------
-text x=16 y=32 size=16 weight=700 color=#111827 text="Feedback-Driven Agent Loop"
+text x=24 y=36 size=22 weight=700 color=#111827 text="Feedback-Driven Agent Loop"
 
-# ---------- left panel: agent loop ----------
-rect x=16 y=44 w=660 h=316 rx=8 fill=#ffffff stroke=#1e293b sw=1.2
-text x=32 y=72 size=13.5 weight=700 color=#111827 text="(a) Agent loop"
+# ================= (a) Agent loop =================
+rect x=24 y=64 w=608 h=448 rx=16 fill=#eff6ff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+icon kind=target x=40 y=72 size=36 style=filled color=#1d4ed8
+text x=88 y=96 size=17 weight=700 color=#111827 text="(a) Agent loop"
+rect x=40 y=112 w=576 h=4 rx=0 fill=#bfdbfe->#3b82f6 dir=right stroke=none
 
-# Planner
-rect x=36 y=88 w=128 h=64 rx=6 fill=#f8fafc stroke=#1e293b sw=1.2
-icon kind=target x=48 y=100 size=20 color=#1d4ed8
-text x=76 y=120 size=11.5 weight=700 color=#111827 text="Planner"
-text x=48 y=140 size=11.5 color=#334155 text="Task planning"
+# ---- role cards ----
+rect x=52 y=128 w=120 h=144 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+illustration kind=brain x=72 y=136 size=80 color=#3b82f6 accent=#8b5cf6 fill=#dbeafe
+text x=112 y=244 size=14 weight=700 align=middle color=#111827 text="Planner"
+text x=112 y=264 size=12 align=middle color=#475569 text="Task planning"
 
-# Tool Use
-rect x=200 y=88 w=128 h=64 rx=6 fill=#f8fafc stroke=#1e293b sw=1.2
-icon kind=tools x=212 y=100 size=20 color=#0f766e
-text x=240 y=120 size=11.5 weight=700 color=#111827 text="Tool Use"
-text x=212 y=140 size=11.5 color=#334155 text="Search · code"
+rect x=196 y=128 w=120 h=144 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+illustration kind=gear x=216 y=136 size=80 color=#0f766e accent=#f59e0b fill=#ccfbf1
+text x=256 y=244 size=14 weight=700 align=middle color=#111827 text="Tool Use"
+text x=256 y=264 size=12 align=middle color=#475569 text="Search · code"
 
-# Memory
-rect x=364 y=88 w=128 h=64 rx=6 fill=#f8fafc stroke=#1e293b sw=1.2
-icon kind=database x=376 y=100 size=20 color=#0f766e
-text x=404 y=120 size=11.5 weight=700 color=#111827 text="Memory"
-text x=376 y=140 size=11.5 color=#334155 text="Episodic buffer"
+rect x=340 y=128 w=120 h=144 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+illustration kind=database x=360 y=136 size=80 color=#0f766e accent=#f59e0b fill=#ccfbf1
+text x=400 y=244 size=14 weight=700 align=middle color=#111827 text="Memory"
+text x=400 y=264 size=12 align=middle color=#475569 text="Episodic buffer"
 
-# Critic
-rect x=528 y=88 w=128 h=64 rx=6 fill=#f8fafc stroke=#1e293b sw=1.2
-icon kind=scale x=540 y=100 size=20 color=#b45309
-text x=568 y=120 size=11.5 weight=700 color=#111827 text="Critic"
-text x=540 y=140 size=11.5 color=#334155 text="Verify & revise"
+rect x=484 y=128 w=120 h=144 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+illustration kind=magnifier x=504 y=136 size=80 color=#b45309 accent=#f59e0b fill=#fef3c7
+text x=544 y=244 size=14 weight=700 align=middle color=#111827 text="Critic"
+text x=544 y=264 size=12 align=middle color=#475569 text="Verify & revise"
 
-# forward arrows
-line x1=164 y1=120 x2=200 y2=120 stroke=#1e293b sw=1.6 arrow=end arrow_size=5 arrow_units=px
-line x1=328 y1=120 x2=364 y2=120 stroke=#1e293b sw=1.6 arrow=end arrow_size=5 arrow_units=px
-line x1=492 y1=120 x2=528 y2=120 stroke=#1e293b sw=1.6 arrow=end arrow_size=5 arrow_units=px
+# ---- forward arrows ----
+line x1=172 y1=200 x2=196 y2=200 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=316 y1=200 x2=340 y2=200 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=460 y1=200 x2=484 y2=200 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
 
-# ---------- center: token stream + attention ----------
-text x=56 y=184 size=11.5 weight=700 color=#111827 text="Token stream"
-tokens x=56 y=192 w=48 h=24 gap=8 rx=4 items="plan,search,read,write,test,check" fill=#f1f5f9 stroke=#1e293b sw=1.2 size=11.5 color=#111827
-line x1=384 y1=204 x2=408 y2=204 stroke=#1e293b sw=1.6 arrow=end arrow_size=5 arrow_units=px
+# ---- feedback loop: Critic -> Planner ----
+path d="M 544 272 V 292 Q 544 300 536 300 H 120 Q 112 300 112 292 V 272" fill=none stroke=#b45309 sw=2.4 arrow=end arrow_size=7 arrow_units=px linecap=round
+text x=328 y=292 size=12 weight=700 align=middle color=#b45309 text="feedback"
 
-text x=408 y=184 size=11.5 weight=700 color=#111827 text="Attention"
-heatmap x=408 y=192 w=96 h=96 cols=6 rows=6 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" colorbar=1 label_size=10 label_color=#334155 values="0.90,0.05,0.02,0.02,0.02,0.35, 0.25,0.70,0.10,0.03,0.02,0.40, 0.10,0.30,0.65,0.12,0.04,0.45, 0.06,0.12,0.28,0.62,0.15,0.50, 0.04,0.06,0.10,0.26,0.66,0.55, 0.03,0.04,0.06,0.10,0.30,0.80"
+# ---- agent hero + token stream + attention ----
+rect x=44 y=316 w=568 h=184 rx=12 fill=#ffffff stroke=#1e293b sw=1.2 shadow="2,3,6,0.12"
+illustration kind=robot x=60 y=328 size=112
+text x=116 y=460 size=14 weight=700 align=middle color=#111827 text="Agent"
+math x=116 y=480 size=12 align=middle color=#475569 expr="\pi_{\theta}"
 
-math x=56 y=256 size=11.5 align=start color=#111827 expr="A = \mathrm{softmax}(QK^{\top} / √d)"
-vec x=56 y=272 n=6 cw=16 ch=16 dir=h colors="#f1f5f9,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8" stroke=#1e293b sw=1.0
-text x=164 y=284 size=11.5 color=#334155 text="weights"
+line x1=176 y1=376 x2=192 y2=376 stroke=#1e293b sw=2.4 arrow=end arrow_size=6 arrow_units=px
 
-# ---------- feedback loop: Critic -> Planner ----------
-path d="M592 152 V328 H24 V120 H36" fill=none stroke=#b45309 sw=1.6 arrow=end arrow_size=5 arrow_units=px linecap=round
-text x=312 y=320 size=10 align=middle color=#b45309 text="feedback"
+text x=196 y=352 size=14 weight=700 color=#111827 text="Token stream"
+tokens x=196 y=364 w=34 h=32 gap=4 rx=6 items="plan,act,read,code,test,done" colors="#dbeafe,#ccfbf1,#ccfbf1,#ccfbf1,#ccfbf1,#fef3c7" stroke=#1e293b sw=1.2 size=12 color=#111827
+math x=196 y=428 size=14 color=#111827 expr="A = \mathrm{softmax}(QK^{\top}/\sqrt{d})"
+vec x=196 y=448 n=6 cw=20 ch=20 dir=h colors="#f1f5f9,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8" stroke=#1e293b sw=1.0
+text x=328 y=464 size=12 color=#475569 text="weights"
 
-# ---------- right panel: performance by round ----------
-rect x=692 y=44 w=292 h=316 rx=8 fill=#ffffff stroke=#1e293b sw=1.2
-text x=708 y=72 size=13.5 weight=700 color=#111827 text="(b) Performance by round"
-curve x=712 y=100 w=252 h=208 values="42,53,62,70,76,80" labels="1,2,3,4,5,6" color=#0f766e label_size=11.5 label_color=#334155
-line x1=740 y1=206 x2=744 y2=206 stroke=#cbd5e1 sw=1.0
-line x1=740 y1=166 x2=744 y2=166 stroke=#cbd5e1 sw=1.0
-line x1=740 y1=126 x2=744 y2=126 stroke=#cbd5e1 sw=1.0
-text x=740 y=208 size=10 align=end color=#334155 text="40"
-text x=740 y=168 size=10 align=end color=#334155 text="60"
-text x=740 y=128 size=10 align=end color=#334155 text="80"
-text x=704 y=196 size=11.5 rot=-90 align=middle color=#334155 text="Success rate (%)"
-text x=848 y=322 size=11.5 align=middle color=#334155 text="Round"
-text x=944 y=116 size=10 align=end color=#0f766e text="80%"
+text x=440 y=348 size=14 weight=700 color=#111827 text="Attention"
+heatmap x=456 y=368 w=108 h=108 cols=6 rows=6 gap=2 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" xlabels="p1,p2,p3,p4,p5,p6" ylabels="p1,p2,p3,p4,p5,p6" label_size=12 label_color=#475569 colorbar=1 colorbar_ticks="0,0.5,1" values="0.90,0.05,0.02,0.02,0.02,0.35, 0.25,0.70,0.10,0.03,0.02,0.40, 0.10,0.30,0.65,0.12,0.04,0.45, 0.06,0.12,0.28,0.62,0.15,0.50, 0.04,0.06,0.10,0.26,0.66,0.55, 0.03,0.04,0.06,0.10,0.30,0.80"
 
-# ---------- bottom legend ----------
-text x=16 y=396 size=11.5 weight=700 color=#111827 text="Legend"
-circle cx=76 cy=392 r=5 fill=#1d4ed8 stroke=none
-text x=88 y=396 size=11.5 color=#334155 text="Planning"
-circle cx=160 cy=392 r=5 fill=#0f766e stroke=none
-text x=172 y=396 size=11.5 color=#334155 text="Tool Use"
-circle cx=244 cy=392 r=5 fill=#b45309 stroke=none
-text x=256 y=396 size=11.5 color=#334155 text="Feedback"
+# ================= (b) Performance by round =================
+rect x=648 y=64 w=328 h=448 rx=16 fill=#e9f8ee stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+icon kind=graph x=664 y=72 size=36 style=filled color=#0f766e
+text x=712 y=96 size=17 weight=700 color=#111827 text="(b) Performance by round"
+rect x=664 y=112 w=296 h=4 rx=0 fill=#a7f3d0->#0f766e dir=right stroke=none
+
+line x1=672 y1=132 x2=696 y2=132 stroke=#0f766e sw=2.4
+text x=704 y=136 size=12 color=#475569 text="With feedback"
+line x1=824 y1=132 x2=848 y2=132 stroke=#94a3b8 sw=2.4
+text x=856 y=136 size=12 color=#475569 text="No feedback"
+
+curve x=672 y=156 w=288 h=316 series="With feedback:42,53,62,70,76,80:#0f766e;No feedback:42,45,47,48,49,50:#94a3b8" labels="1,2,3,4,5,6" yticks="40,50,60,70,80" label_size=12 label_color=#475569 marker=1 marker_r=5 marker_stroke=#ffffff line_sw=2.4 legend=0
+text x=668 y=304 size=12 rot=-90 align=middle color=#475569 text="Success rate (%)"
+text x=828 y=488 size=12 align=middle color=#475569 text="Round"
+text x=944 y=172 size=12 weight=700 align=end color=#0f766e text="80%"
+text x=944 y=368 size=12 align=end color=#475569 text="50%"
+
+# ================= bottom legend =================
+rect x=24 y=532 w=952 h=48 rx=16 fill=#fff6df stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+text x=44 y=560 size=14 weight=700 color=#111827 text="Legend"
+icon kind=target x=132 y=538 size=36 style=duotone color=#1d4ed8
+text x=180 y=560 size=14 weight=700 color=#111827 text="Planning"
+text x=256 y=560 size=12 color=#475569 text="task decomposition"
+icon kind=tools x=424 y=538 size=36 style=duotone color=#0f766e
+text x=472 y=560 size=14 weight=700 color=#111827 text="Tool Use"
+text x=544 y=560 size=12 color=#475569 text="search · code · memory"
+icon kind=scale x=724 y=538 size=36 style=duotone color=#b45309
+text x=772 y=560 size=14 weight=700 color=#111827 text="Feedback"
+text x=852 y=560 size=12 color=#475569 text="critic revision"
