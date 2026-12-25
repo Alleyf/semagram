@@ -76,7 +76,7 @@ def compile_candidate(c,out):
     tree=ET.parse(svg);root=tree.getroot();
     report['svg_counts']={tag:len(root.findall('.//s:'+tag,NS)) for tag in ['text','path','rect','ellipse','polygon','polyline','line','image','g']}
     # Tiny solid rects are mosaic cells (a colour-grid shortcut for photos), counted for the structure gate.
-    report['mosaic_cells']=sum(1 for r in root.findall('.//s:rect',NS) if float(r.get('width','0') or 0)<=8 and float(r.get('height','0') or 0)<=8)
+    report['mosaic_cells']=sum(1 for r in root.findall('.//s:rect',NS) if r.get('data-prim')!='heatmap' and float(r.get('width','0') or 0)<=8 and float(r.get('height','0') or 0)<=8)
     # Raster size cap applies to reference and candidate; use an explicit bounded render width.
     dim=[float(x) for x in root.attrib['viewBox'].split()];width=c.get('render_width') or min(1920,max(480,int(dim[2])));height=c.get('render_height') or round(dim[3]/dim[2]*width)
     if height<1 or width*height>IMAGE_PIXELS:raise ValueError('candidate render exceeds size limit')

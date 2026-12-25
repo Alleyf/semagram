@@ -230,7 +230,7 @@ assert.equal(gradRes.errors.length, 0, `gradient/heatmap compile errors: ${gradR
 assert.ok(/<linearGradient id="lg_\d+" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#292e80"\/><stop offset="100%" stop-color="#2398b9"\/><\/linearGradient>/.test(gradRes.svg), "rect fill=c0->c1 must emit a horizontal linearGradient");
 assert.ok(/<linearGradient id="lg_\d+" x1="0%" y1="0%" x2="0%" y2="100%">/.test(gradRes.svg), "dir=down must emit a vertical linearGradient");
 assert.ok(/<rect x="10" y="10" width="120" height="30" rx="0" fill="url\(#lg_\d+\)"/.test(gradRes.svg), "gradient rect must reference its gradient");
-const hmRects = [...gradRes.svg.matchAll(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" fill="(rgb\([^)]+\)|#[0-9a-f]{6})" rx="2"\/>/g)].map(m => m[1]);
+const hmRects = [...gradRes.svg.matchAll(/<rect (?:data-prim="heatmap" )?x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" fill="(rgb\([^)]+\)|#[0-9a-f]{6})" rx="2"\/>/g)].map(m => m[1]);
 assert.equal(hmRects.length, 6, "heatmap values must paint one cell per value");
 assert.notEqual(hmRects[0], hmRects[2], "heatmap values must map low and high values to different colours");
 const gradPptx = Semagram.exportNativePptx(gradDsl, Semagram.themes.original);
@@ -294,7 +294,7 @@ const atom2Res = Semagram.compile(atom2Dsl, Semagram.themes.original);
 assert.equal(atom2Res.errors.length, 0, `wave/math/heatmap compile errors: ${atom2Res.errors.join("; ")}`);
 assert.ok(/font-family="Arial[^"]*"[^>]*>ℒ/.test(atom2Res.svg), "math font= must switch the math glyph family");
 assert.ok(/fill="#16a34a" fill-opacity="0.3" stroke="none"/.test(atom2Res.svg), "wave area=1 must fill the envelope under the curve");
-assert.equal((atom2Res.svg.match(/<rect x="\d+\.\d" y="40\.0" width="19\.0" height="21\.0"/g) || []).length, 3, "a single-row heatmap must render one row of three cells");
+assert.equal((atom2Res.svg.match(/<rect (?:data-prim="heatmap" )?x="\d+\.\d" y="40\.0" width="19\.0" height="21\.0"/g) || []).length, 3, "a single-row heatmap must render one row of three cells");
 const atom2Pptx = Semagram.exportNativePptx(atom2Dsl, Semagram.themes.original);
 assert.ok(atom2Pptx && atom2Pptx.shapeCount > 0, "wave area fill must export to PPTX");
 
@@ -379,8 +379,8 @@ const hmDsl = `canvas w=200 h=120 bg=#ffffff
 heatmap id=h1 x=10 y=10 w=80 h=80 cols=2 rows=2 values="0,1,1,0" gap=0 rx=0 pad=0 colors=#ffffff,#08306b`;
 const hmRes = Semagram.compile(hmDsl, Semagram.themes.original);
 assert.equal(hmRes.errors.length, 0, `heatmap compile errors: ${hmRes.errors.join("; ")}`);
-assert.ok(/<rect x="10\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(255,255,255\)" rx="0"\/>/.test(hmRes.svg), "heatmap gap=0/rx=0/colors= must paint a full-bleed white cell");
-assert.ok(/<rect x="50\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(8,48,107\)" rx="0"\/>/.test(hmRes.svg), "heatmap colors= must interpolate to the last stop");
+assert.ok(/<rect (?:data-prim="heatmap" )?x="10\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(255,255,255\)" rx="0"\/>/.test(hmRes.svg), "heatmap gap=0/rx=0/colors= must paint a full-bleed white cell");
+assert.ok(/<rect (?:data-prim="heatmap" )?x="50\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(8,48,107\)" rx="0"\/>/.test(hmRes.svg), "heatmap colors= must interpolate to the last stop");
 
 // 25. embedded photo assets (photos stay bitmaps, never mosaicked into colour grids)
 const assetDsl = `canvas w=120 h=80 bg=#ffffff
