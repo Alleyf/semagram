@@ -3,16 +3,25 @@
 // Bounding boxes are estimates for locating/editing, not layout truth: render and review for pixels.
 import fs from "node:fs";
 import path from "node:path";
+import { systemWidth } from "../../../bin/font-metrics.mjs";
 
 const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/u;
-export function textWidth(text, size, bold) {
-  let w = 0;
-  for (const ch of String(text ?? "")) w += CJK.test(ch) ? size : size * (bold ? 0.58 : 0.55);
-  return Math.max(w, size * 0.3);
+// Widths are in canvas pixels (the same unit the SVG renderer uses). Use the installed font's
+// hmtx advances through bin/font-metrics.mjs, falling back to a per-glyph estimate only when
+// the face is unavailable.
+export function textWidth(text, size, bold, family = "Arial") {
+  const font = `${bold ? "bold " : ""}${size}px ${family}`;
+  return Math.max(systemWidth(String(text ?? ""), font, (ch, f) => {
+    const s = Number((/([\d.]+)px/.exec(f) || [])[1]) || 12;
+    return CJK.test(ch) ? s : s * (bold ? 0.58 : 0.55);
+  }), size * 0.3);
 }
-export function mathWidth(expr, size) {
+export function mathWidth(expr, size, family = "Times New Roman") {
   const plain = String(expr ?? "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_\\]/g, "");
-  return Math.max(size * 0.6, plain.length * size * 0.52);
+  return Math.max(size * 0.6, systemWidth(plain, `${size}px ${family}`, (ch, f) => {
+    const s = Number((/([\d.]+)px/.exec(f) || [])[1]) || 12;
+    return s * 0.52;
+  }));
 }
 export function bboxOfPath(d) {
   const ts = String(d || "").match(/[AaCcHhLlMmQqSsTtVvZz]|[+-]?(?:\d+\.?\d*|\.\d+)/g) || [];
@@ -51,8 +60,8 @@ function boxFromPoints(pts) {
   return { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 };
 }
 
-function textBox(x, y, size, align, lines, bold, baseline = true) {
-  const w = Math.max(...lines.map(l => textWidth(l, size, bold)), 1);
+function textBox(x, y, size, align, lines, bold, baseline = true, family = "Arial") {
+  const w = Math.max(...lines.map(l => textWidth(l, size, bold, family)), 1);
   const h = size * 1.18 * lines.length;
   const left = align === "middle" ? x - w / 2 : align === "end" ? x - w : x;
   const top = baseline ? y - size * 0.82 : y;
@@ -79,12 +88,12 @@ export function sceneElements(scene) {
       if (n.type === "text") {
         size = Number(st.fontSize ?? n.fontSize ?? 14);
         const lines = String(n.text ?? "").split("\n");
-        box = at(textBox(Number(n.x) || 0, Number(n.y) || 0, size, st.align || "start", lines, st.fontWeight === "bold" || st.fontWeight === "b" || Number(st.fontWeight) >= 600));
+        box = at(textBox(Number(n.x) || 0, Number(n.y) || 0, size, st.align || "start", lines, st.fontWeight === "bold" || st.fontWeight === "b" || Number(st.fontWeight) >= 600, true, st.fontFamily || "Arial"));
         label = lines.join(" ");
       } else if (n.type === "math") {
         size = Number(n.fontSize ?? 16);
         const o = n.outline || {};
-        const adv = Number(o.advance) || mathWidth(n.expression, size);
+        const adv = Number(o.advance) || mathWidth(n.expression, size, st.fontFamily || "Times New Roman");
         const asc = Number(o.ascent) || size * 0.86, desc = Number(o.descent) || size * 0.24;
         const align = st.align || "start";
         const left = align === "middle" ? (Number(n.x) || 0) - adv / 2 : align === "end" ? (Number(n.x) || 0) - adv : (Number(n.x) || 0);
@@ -140,11 +149,17 @@ export function dslElements(doc) {
     if (type === "text") {
       size = num("size") || 12;
       const lines = String(a.text ?? "").split("\n");
-      box = textBox(num("x") || 0, num("y") || 0, size, a.align || "start", lines, a.weight === "bold" || a.fontWeight === "bold");
+      const kw = (f) => f === "times" || f === "serif" ? "Times New Roman" : f === "sans" || f === "arial" ? "Arial" : f === "math" ? "Times New Roman" : null;
+      const rawFont = String(a.font || "").trim();
+      const family = kw(rawFont.toLowerCase()) || rawFont || kw(String(doc?.canvas?.font || "").trim().toLowerCase()) || String(doc?.canvas?.font || "").trim() || "Times New Roman";
+      box = textBox(num("x") || 0, num("y") || 0, size, a.align || "start", lines, a.weight === "bold" || a.fontWeight === "bold", true, family);
       label = lines.join(" ");
     } else if (type === "math") {
       size = num("size") || 12;
-      const w = mathWidth(a.expr, size), h = size * 1.15;
+      const kw = (f) => f === "times" || f === "serif" ? "Times New Roman" : f === "sans" || f === "arial" ? "Arial" : f === "math" ? "Times New Roman" : null;
+      const rawFont = String(a.font || "").trim();
+      const family = kw(rawFont.toLowerCase()) || rawFont || "Times New Roman";
+      const w = mathWidth(a.expr, size, family), h = size * 1.15;
       const align = a.align || "start";
       const left = align === "middle" ? (num("x") || 0) - w / 2 : align === "end" ? (num("x") || 0) - w : (num("x") || 0);
       box = { x: left, y: (num("y") || 0) - size * 0.85, w, h };

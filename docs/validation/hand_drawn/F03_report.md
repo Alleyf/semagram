@@ -1,36 +1,45 @@
 # F03 手画复刻报告（framework，956×486）
 
-## 1. 最终指标（Round 7）
+## 1. 最终指标（Round 8）
 
 | 门禁 | 指标 | 结果 | 阈值 | 判定 |
 | --- | --- | --- | --- | --- |
-| `verify --fast --strict`（Chrome） | meanAbs | **13.25** | ≤ 14 | **PASS** |
-| `verify --fast --strict`（Chrome） | inkIoU | **0.632** | ≥ 0.45 | **PASS** |
-| `verify --fast --strict`（Chrome） | ssim | 0.7127 | — | — |
-| `verify --fast --strict`（Chrome） | inkIoU_soft | 0.617 | — | — |
-| `verify --fast --strict`（Chrome） | diffInk | 36783 | — | — |
-| `verify` 残差分解（Chrome） | missing / extra / inkTone / bgTone / shade | 32.6% / 16.5% / 30.3% / 6.8% / 13.8% | — | — |
-| `verify --fast --strict --renderer inkscape` | meanAbs | **13.04** | ≤ 14 | **PASS** |
-| `verify --fast --strict --renderer inkscape` | inkIoU | **0.645** | ≥ 0.45 | **PASS** |
-| `verify --fast --strict --renderer inkscape` | ssim | 0.7195 | — | — |
-| `verify --fast --strict --renderer inkscape` | inkIoU_soft | 0.629 | — | — |
-| `verify --fast --strict --renderer inkscape` | diffInk | 37468 | — | — |
-| `verify` 残差分解（Inkscape） | missing / extra / inkTone / bgTone / shade | 19.7% / 18.3% / 40.1% / 7.0% / 14.9% | — | — |
-| benchmark vector 门 | SSIM | **0.7234** | ≥ 0.90 | FAIL |
-| benchmark vector 门 | ssim_soft | 0.8070 | — | — |
-| benchmark vector 门 | foreground IoU | **0.7618** | ≥ 0.85 | FAIL |
-| benchmark vector 门 | MAE | **0.0532** | ≤ 0.05 | FAIL |
+| `verify --fast --strict`（Chrome） | meanAbs | **12.99** | ≤ 14 | **PASS** |
+| `verify --fast --strict`（Chrome） | inkIoU | **0.640** | ≥ 0.45 | **PASS** |
+| `verify --fast --strict`（Chrome） | ssim | 0.7288 | — | — |
+| `verify --fast --strict`（Chrome） | inkIoU_soft | 0.627 | — | — |
+| `verify --fast --strict`（Chrome） | diffInk | 35890 | — | — |
+| `verify` 残差分解（Chrome） | missing / extra / inkTone / bgTone / shade | 35.4% / 18.8% / 27.5% / 5.2% / 13.1% | — | — |
+| `verify --fast --strict --renderer inkscape` | meanAbs | **12.68** | ≤ 14 | **PASS** |
+| `verify --fast --strict --renderer inkscape` | inkIoU | **0.658** | ≥ 0.45 | **PASS** |
+| `verify --fast --strict --renderer inkscape` | ssim | 0.7348 | — | — |
+| `verify --fast --strict --renderer inkscape` | inkIoU_soft | 0.639 | — | — |
+| `verify --fast --strict --renderer inkscape` | diffInk | 35843 | — | — |
+| `verify` 残差分解（Inkscape） | missing / extra / inkTone / bgTone / shade | 21.5% / 19.8% / 38.4% / 6.3% / 13.9% | — | — |
+| benchmark vector 门 | SSIM | **0.7388** | ≥ 0.90 | FAIL |
+| benchmark vector 门 | ssim_soft | 0.8255 | — | — |
+| benchmark vector 门 | foreground IoU | **0.7682** | ≥ 0.85 | FAIL |
+| benchmark vector 门 | MAE | **0.0517** | ≤ 0.05 | FAIL |
 | benchmark 结构门 | text / 几何 / 位图 | 73 / 160 / 58 | text ≥ 3、几何 ≥ 10、无 flat 位图 | **PASS** |
 | benchmark 结构门 | `mosaic_cells` / `mosaic_suspect` | 0 / false | ≤ 400 | **PASS** |
 | benchmark 结构门 | `flat_assets` | 0 | 0 | **PASS** |
 | benchmark `pixel_gate` | 综合 | **false** | 全过 | FAIL |
 
 - 编译：`compile ok`，956×486，SVG 结构计数 text=73、path=33、rect=36、ellipse=0、line=33、image=58、g=97。
-- **verify 硬门通过**（Chrome 13.25 / Inkscape 13.04，均 ≤ 14；inkIoU 0.632 / 0.645 ≥ 0.45），已导出 `docs/validation/hand_drawn/F03.svg`。
+- **verify 硬门通过**（Chrome 12.99 / Inkscape 12.68，均 ≤ 14；inkIoU 0.640 / 0.658 ≥ 0.45），已导出 `docs/validation/hand_drawn/F03.svg`。
 - 迭代记录：Round 6 结束 15.76 / 0.577（Chrome）、15.51 / 0.591（Inkscape），SSIM 0.6772 / IoU 0.7392 / MAE 0.0620 → Round 7 删除红面板左卡多余内容 15.60 → 图标裁成无损 PNG 位图 13.70 → 3 个 doc 图标回退为图元（消除 flat_assets）13.88 → 卡片边框重定位 13.81 → 直线箭头加粗/箭头放大 13.73 → 编号框/灰色方块/偏好对框/底部红字校准 13.61 → 画布底色 #fdfdf7 + 徽章左移 1px 13.56（Inkscape 口径）。
 - benchmark 指标同步提升：SSIM 0.6772 → **0.7234**，ssim_soft 0.7649 → **0.8070**，foreground IoU 0.7392 → **0.7618**，MAE 0.0620 → **0.0532**。
 
-## 2. 本轮改了什么
+## 1.1 Round 8 改动与收益
+
+本轮只做局部精修，未重写、未新增位图、未引入色块网格：
+
+- **6 个虚线卡片边框重定位 + 边框样式**：按参考逐边实测修正 p3 左/右卡（底边原短 8~9px，改为 y=364.5/365.5、h=96.5/96）、绿左/右卡、红左/右卡；边框 `blur=0.8 → 0.2`、逐卡 `dashoffset` 对齐点阵相位（0/0/1/2/3/3）。SSIM 0.7234 → 0.7348，MAE 13.56 → 13.49，soft 0.8070 → 0.8222。
+- **15 条直线箭头端点校准**：按参考墨迹 bbox 修正起止点（如 L126 y1 116→111/y2 174→169、L133 y1 372→364、L105 x1 544→549、L108 x1 704→706/x2 664→667 等）。MAE 13.49 → 13.42，SSIM 0.7348 → 0.7363。
+- **面板边框位置与底色**：黄/绿/红面板上移 1px（黄 y=238 h=233、绿 y=212 h=125、红 y=347 h=125）；绿/红面板底色 `#fbfdf9`/`#f7f7ef` → `#fefef6`（参考实测 254,254,246）。MAE 13.42 → 13.18，SSIM 0.7363 → 0.7388。
+- **无效尝试（已回退）**：全局文字 `stroke=` 加粗（sw 0.3~1.0，MAE +0.02~0.06，SSIM 略升）、全局文字 blur 0.15~1.2（0.6 为局部最优）、全局换 Comic Sans MS/MV Boli/Segoe Print（字形宽度与基线不匹配，局部误差 +16~+100k）、箭头全局加粗/放大（sw 1.8~2.2、arrow_size 8~10，MAE +0.09~0.77）、面板边框改色/去模糊（均变差）。
+
+## 2. Round 7 改了什么
 
 ### 2.1 内容纠错（红面板左卡）
 
@@ -96,6 +105,6 @@
 
 ## 6. 结论
 
-Round 7 在「文字/框/箭头保持原生图元、自包含图标与自然图像用无损 PNG `asset`」的约束下，通过删除红面板左卡多余内容、把 40 个自包含图标裁成 1:1 无损位图、3 个 doc 回退图元消除 `flat_assets`、卡片边框重定位、直线箭头加粗、编号框/灰块/偏好对框/底部红字校准与画布底色微调，把指标从 verify meanAbs 15.76 / inkIoU 0.577（Chrome）、15.51 / 0.591（Inkscape）、benchmark SSIM 0.6772 / IoU 0.7392 / MAE 0.0620 提升到 **verify meanAbs 13.25（Chrome）/ 13.04（Inkscape）、inkIoU 0.632 / 0.645、benchmark SSIM 0.7234 / ssim_soft 0.8070 / IoU 0.7618 / MAE 0.0532**。
+Round 8 在 Round 7 基础上做局部精修：修正 6 个虚线卡片边框的几何与点阵相位、15 条直线箭头端点、3 个面板边框位置与绿/红面板底色，把指标从 verify meanAbs 13.25 / 13.04（Chrome/Inkscape）、benchmark SSIM 0.7234 / IoU 0.7618 / MAE 0.0532 提升到 **verify meanAbs 12.99（Chrome）/ 12.68（Inkscape）、inkIoU 0.640 / 0.658、benchmark SSIM 0.7388 / ssim_soft 0.8255 / IoU 0.7682 / MAE 0.0517**。
 
-**verify 硬门（meanAbs ≤ 14、inkIoU ≥ 0.45）通过**，结构门通过（text 73、几何 160、mosaic_cells 0、flat_assets 0），已导出 `docs/validation/hand_drawn/F03.svg`。benchmark `pixel_gate`（SSIM ≥ 0.90、IoU ≥ 0.85、MAE ≤ 0.05）仍未通过，差距主要来自参考图非标准字体字形与 JPEG 软边；如实记录，未下调阈值、未伪造指标。
+**verify 硬门（meanAbs ≤ 14、inkIoU ≥ 0.45）通过**，结构门通过（text 73、几何 160、mosaic_cells 0、flat_assets 0），已导出 `docs/validation/hand_drawn/F03.svg`。benchmark `pixel_gate`（SSIM ≥ 0.90、IoU ≥ 0.85、MAE ≤ 0.05）仍未通过：MAE 0.0517 已非常接近 0.05，剩余差距主要来自参考图非标准字体字形（Ink Free 与参考字形不重合，加粗/换字体均使 MAE 上升）与 JPEG 软边；如实记录，未下调阈值、未伪造指标。

@@ -5,14 +5,14 @@ canvas w=1005 h=405 bg=#ffffff font=arial
 # --- reusable primitives ------------------------------------------------------
 
 def lora_row oy=10 c1=#f5c9a8 c2=#e00000 c3=#ec7a2b c4=#f5c9a8 c5=#e00000 ac=#ec7a2b ac2=#f5a05a pc=#c00000 pbg=#f8dcdc
-  rect x=126 y=${oy} w=219 h=125 rx=8 fill=none stroke=#555555 sw=1.3 dash="3.7,3.1" blur=0.4
+  rect x=126.4 y=${oy+0.6} w=219.2 h=124.6 rx=8 fill=none stroke=#333333 sw=1.6 dash="4,3" blur=0.3
   text x=132 y=${oy+11} size=10.0 font="Arial" color=#111111 text="Layer-Wise Concept Tokens" blur=0.6
   rect x=140 y=${oy+15} w=12 h=12 rx=0 fill=${c1} stroke=#333333 sw=0.8 blur=0.4
   rect x=161 y=${oy+15} w=12 h=12 rx=0 fill=${c2} stroke=#333333 sw=0.8 blur=0.4
   rect x=182 y=${oy+15} w=12 h=12 rx=0 fill=${c3} stroke=#333333 sw=0.8 blur=0.4
   rect x=203 y=${oy+15} w=12 h=12 rx=0 fill=${c4} stroke=#333333 sw=0.8 blur=0.4
   rect x=224 y=${oy+15} w=12 h=12 rx=0 fill=${c5} stroke=#333333 sw=0.8 blur=0.4
-  poly pts="130,${oy+33} 190,${oy+42} 247,${oy+33} 247,${oy+96} 190,${oy+82} 130,${oy+96}" fill=#fae5d3 stroke=#6a6470 sw=0.9 blur=0.4
+  poly pts="130,${oy+33} 190,${oy+42} 247,${oy+33} 247,${oy+96} 190,${oy+82} 130,${oy+96}" fill=#fae5d3 stroke=#3a3a44 sw=0.9 blur=0.5
   rect x=142.5 y=${oy+39} w=7.5 h=52 rx=0 fill=#dceaf7 stroke=#2a3a50 sw=1.0 blur=0.4
   rect x=163.5 y=${oy+43} w=7.5 h=45 rx=0 fill=#dceaf7 stroke=#2a3a50 sw=1.0 blur=0.4
   rect x=184.5 y=${oy+47} w=7.5 h=36 rx=0 fill=#dceaf7 stroke=#2a3a50 sw=1.0 blur=0.4
@@ -24,12 +24,12 @@ def lora_row oy=10 c1=#f5c9a8 c2=#e00000 c3=#ec7a2b c4=#f5c9a8 c5=#e00000 ac=#ec
   line x1=211 y1=${oy+26} x2=211 y2=${oy+39} stroke=#1e2f4f sw=1.6 arrow=end arrow_size=5 blur=0.4
   line x1=231 y1=${oy+26} x2=231 y2=${oy+38} stroke=#1e2f4f sw=1.6 arrow=end arrow_size=5 blur=0.4
   text x=199 y=${oy+94} size=11.49 font="Arial Narrow" align=middle color=#111111 text="LoRA" blur=0.6
-  poly pts="140,${oy+99} 153,${oy+99} 150,${oy+109} 143,${oy+109}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="143,${oy+111} 150,${oy+111} 153,${oy+121} 140,${oy+121}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="182,${oy+99} 195,${oy+99} 192,${oy+109} 185,${oy+109}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="185,${oy+111} 192,${oy+111} 195,${oy+121} 182,${oy+121}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="224,${oy+99} 237,${oy+99} 234,${oy+109} 227,${oy+109}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="227,${oy+111} 234,${oy+111} 237,${oy+121} 224,${oy+121}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
+  poly pts="140,${oy+99} 153,${oy+99} 150,${oy+109} 143,${oy+109}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="143,${oy+111} 150,${oy+111} 153,${oy+121} 140,${oy+121}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="182,${oy+99} 195,${oy+99} 192,${oy+109} 185,${oy+109}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="185,${oy+111} 192,${oy+111} 195,${oy+121} 182,${oy+121}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="224,${oy+99} 237,${oy+99} 234,${oy+109} 227,${oy+109}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="227,${oy+111} 234,${oy+111} 237,${oy+121} 224,${oy+121}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
   text x=167 y=${oy+110} size=14 weight=bold align=middle color=#111111 text="..." blur=0.6
   text x=209.5 y=${oy+110} size=14 weight=bold align=middle color=#111111 text="..." blur=0.6
   math x=235 y=${oy+114} size=12.8 expr="Δθ_{g+1}" blur=0.4
@@ -69,10 +69,10 @@ def lora_row oy=10 c1=#f5c9a8 c2=#e00000 c3=#ec7a2b c4=#f5c9a8 c5=#e00000 ac=#ec
   rect x=328.5 y=${oy+34.5} w=2.5 h=2.5 rx=0 fill=${pc} stroke=none blur=0.4
   rect x=333.5 y=${oy+34.5} w=2.5 h=2.5 rx=0 fill=${pc} stroke=none blur=0.4
   math x=288 y=${oy+52} size=14 expr="{\hat{y}^l_{g+1}}^L_{l=1}" blur=0.4
-  poly pts="282,${oy+62} 296,${oy+62} 292,${oy+72} 286,${oy+72}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="286,${oy+74} 292,${oy+74} 296,${oy+84} 282,${oy+84}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="324,${oy+62} 338,${oy+62} 334,${oy+72} 328,${oy+72}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
-  poly pts="328,${oy+74} 334,${oy+74} 338,${oy+84} 324,${oy+84}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.4
+  poly pts="282,${oy+62} 296,${oy+62} 292,${oy+72} 286,${oy+72}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="286,${oy+74} 292,${oy+74} 296,${oy+84} 282,${oy+84}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="324,${oy+62} 338,${oy+62} 334,${oy+72} 328,${oy+72}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
+  poly pts="328,${oy+74} 334,${oy+74} 338,${oy+84} 324,${oy+84}" fill=${ac} stroke=#2b2b2b sw=0.9 blur=0.5
   text x=310 y=${oy+74} size=8.55 weight=bold align=middle color=#111111 text="..." blur=0.6
   math x=285 y=${oy+98} size=14 expr="{ΔW^l_{g+1}}^L_{l=1}" blur=0.4
   math x=298 y=${oy+118} size=13 expr="Z_{g+1}" blur=0.4
@@ -93,7 +93,7 @@ rect x=10 y=38 w=90 h=75 rx=0 fill=none stroke=#9d1310 sw=2.2 blur=0.4
 block_arrow x=103 y=68 w=23 h=14 dir=right c0=#f5a05a c1=#ec7a2b stroke=#8a4a1a
 math x=101 y=63 size=11.5 expr="x^k_{g+1}" blur=0.4
 text x=18 y=125 size=10 font="Arial Narrow" weight=bold color=#111111 text="Task g+1:" blur=0.6
-text x=70 y=125 size=10 font="Arial Narrow" weight=bold color=#c00000 text="V* dog" blur=0.6
+text x=67 y=125 size=10 font="Arial Narrow" weight=bold color=#c00000 text="V* dog" blur=0.6
 
 # --- row 2 (g, blue) ----------------------------------------------------------
 use lora_row oy=141 c1=#0070c8 c2=#9cc2e9 c3=#05abef c4=#8caadc c5=#5eccf3 ac=#0172c6 ac2=#5aa0e0 pc=#1f6fb5 pbg=#d8e8f8
@@ -134,7 +134,7 @@ path d="M 345 380 Q 362 340 356 274" stroke=#222222 sw=1.4 fill=none arrow=end a
 # =============================================================================
 # MIDDLE PANEL: inference pipeline
 # =============================================================================
-rect x=377 y=10 w=268 h=390 rx=8 fill=none stroke=#555555 sw=1.3 dash="3.7,3.1" blur=0.4
+rect x=378 y=12.5 w=267.2 h=391 rx=8 fill=none stroke=#333333 sw=1.6 dash="4.2,1.6" blur=0.3
 text x=420 y=19 size=9.97 font="Calibri" color=#111111 ls=-0.2 text="Text Prompt for Inference:" blur=0.6
 text x=542 y=19 size=9.97 font="Calibri" color=#c00000 text="V* Dog" blur=0.6
 text x=576 y=19 size=9.97 font="Calibri" color=#111111 text="Rides A Bike" blur=0.6
@@ -147,7 +147,7 @@ text x=429 y=105 size=13.3 font="Calibri" color=#111111 text="Noise Map" blur=0.
 line x1=450 y1=92 x2=450 y2=122 stroke=#2b4a6a sw=1.5 arrow=end arrow_size=5 blur=0.4
 
 # green trapezoid + bars + tokens
-poly pts="419,124 479,124 469,174 469,190 479,241 419,241 430,190 430,174" fill=#d3ecb8 stroke=#3a4a3a sw=1.0 blur=0.4
+poly pts="419,124 479,124 469,174 469,190 479,241 419,241 430,190 430,174" fill=#d3ecb8 stroke=#3a4a3a sw=1.0 blur=0.5
 rect x=424 y=137 w=51 h=8 rx=0 fill=#dceaf7 stroke=#3a4a4a sw=1.0 blur=0.4
 rect x=425 y=157 w=47 h=8 rx=0 fill=#dceaf7 stroke=#3a4a4a sw=1.0 blur=0.4
 rect x=431 y=179.5 w=37 h=7.5 rx=0 fill=#dceaf7 stroke=#3a4a4a sw=1.0 blur=0.4
@@ -226,7 +226,7 @@ math x=580 y=78 size=10.5 expr="\hat{y}^l_g" blur=0.4
 math x=606 y=78 size=10.5 expr="\hat{y}^l_{g+1}" blur=0.4
 text x=532 y=91 size=12.0 font="Arial Narrow" align=middle color=#111111 text="Text" blur=0.6
 text x=531 y=103 size=10.5 font="Arial Narrow" align=middle color=#111111 text="Encoder" blur=0.6
-poly pts="553,81 589,81 584,103 559,103" fill=#dceaf8 stroke=#111111 sw=1.0 blur=0.4
+poly pts="553,81 589,81 584,103 559,103" fill=#dceaf8 stroke=#111111 sw=1.0 blur=0.5
 text x=572 y=97 size=11.00 font="Arial Narrow" align=middle color=#111111 text="Γ(·)" blur=0.6
 line x1=572 y1=66 x2=572 y2=80 stroke=#2b4a6a sw=1.4 arrow=end arrow_size=4 blur=0.4
 text x=573 y=118 size=10.8 font="Arial Narrow" color=#111111 text="Embeddings" blur=0.6
@@ -266,14 +266,14 @@ math x=555 y=194 size=10 expr="\mathcal{M}" blur=0.4
 text x=578 y=192 size=10.6 font="Arial Narrow" color=#111111 text="Weight" blur=0.6
 line x1=573 y1=181 x2=573 y2=198 stroke=#222222 sw=1.4 arrow=end arrow_size=4 blur=0.4
 # 4 blue hourglasses
-poly pts="512,193 527,193 523,206 516,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
-poly pts="516,208 523,208 527,218 512,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
-poly pts="550,193 564,193 560,206 554,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
-poly pts="554,208 560,208 564,218 550,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
-poly pts="581,193 595,193 591,206 585,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
-poly pts="585,208 591,208 595,218 581,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
-poly pts="609,193 624,193 620,206 613,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
-poly pts="613,208 620,208 624,218 609,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.4
+poly pts="512,193 527,193 523,206 516,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
+poly pts="516,208 523,208 527,218 512,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
+poly pts="550,193 564,193 560,206 554,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
+poly pts="554,208 560,208 564,218 550,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
+poly pts="581,193 595,193 591,206 585,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
+poly pts="585,208 591,208 595,218 581,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
+poly pts="609,193 624,193 620,206 613,206" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
+poly pts="613,208 620,208 624,218 609,218" fill=#006fc1 stroke=#1f4b78 sw=0.9 blur=0.5
 text x=538 y=208 size=10.45 weight=bold align=middle color=#111111 text="..." blur=0.6
 math x=505 y=230 size=10.5 expr="ΔW^l_1" blur=0.4
 math x=540 y=230 size=10.5 expr="ΔW^l_{g-1}" blur=0.4
@@ -288,7 +288,7 @@ math x=573 y=252 size=10 align=middle expr="ΔW^l" blur=0.4
 line x1=590 y1=250.5 x2=603 y2=250.5 stroke=#222222 sw=1.4 arrow=end arrow_size=4 blur=0.4
 rect x=605 y=243 w=22 h=13 rx=4 fill=#e6d2f5 stroke=#8e44ad sw=1.0 dash="3,2" blur=0.4
 math x=616 y=252 size=10 align=middle expr="θ^l_0" blur=0.4
-text x=510 y=272 size=10.2 font="Calibri" color=#111111 text="The l-th Transformer Layer" blur=0.6
+text x=513 y=275 size=11.0 font="Calibri" color=#111111 text="The l-th Transformer Layer" blur=0.6
 
 # =============================================================================
 # RIGHT PANEL: region prompts, bounding boxes, cross-attention, noise estimation
@@ -303,20 +303,20 @@ text x=724 y=59 size=11.40 font="Calibri" color=#111111 text="Near The Throne" b
 text x=655 y=71 size=11.40 font="Calibri" color=#27ae60 text="V3 Cat" blur=0.4 stroke=#27ae60 sw=0.2
 text x=687 y=70 size=11.40 font="Calibri" color=#111111 text="Near The Throne" blur=0.4 stroke=#111111 sw=0.2
 path d="M 818 55 L 825 55 L 825 98" stroke=#222222 sw=1.5 fill=none arrow=end arrow_size=4 blur=0.4
-text x=662 y=95 size=10.49 font="Arial Narrow" color=#111111 text="Bounding Boxes" blur=0.6
+text x=659 y=93 size=12 font="Arial Narrow" color=#111111 text="Bounding Boxes" blur=0.4
 rect x=655 y=96 w=82 h=85 rx=0 fill=#f9e6d8 stroke=#b08a78 sw=1.2 blur=0.4
 rect x=679 y=121 w=36 h=59 rx=0 fill=none stroke=#e67e22 sw=1.6 blur=0.4
 rect x=657 y=151 w=21 h=29 rx=0 fill=none stroke=#c0392b sw=1.6 blur=0.4
 rect x=715 y=152 w=20 h=29 rx=0 fill=none stroke=#27ae60 sw=1.6 blur=0.4
 block_arrow x=739 y=142 w=21 h=14 dir=right c0=#f5a05a c1=#ec7a2b stroke=#8a4a1a
 
-text x=760 y=100 size=10.92 font="Calibri" color=#111111 text="Layer-Wise Concept Tokens" blur=0.6
+text x=762 y=100 size=10.92 font="Calibri" color=#111111 text="Layer-Wise Concept Tokens" blur=0.6
 rect x=774 y=100 w=12 h=12 rx=0 fill=#ffbf00 stroke=#333333 sw=0.8 blur=0.4
 rect x=795 y=100 w=12 h=12 rx=0 fill=#bc0301 stroke=#333333 sw=0.8 blur=0.4
 rect x=816 y=100 w=12 h=12 rx=0 fill=#05ad50 stroke=#333333 sw=0.8 blur=0.4
 rect x=837 y=100 w=12 h=12 rx=0 fill=#f90502 stroke=#333333 sw=0.8 blur=0.4
 rect x=858 y=100 w=12 h=12 rx=0 fill=#91d155 stroke=#333333 sw=0.8 blur=0.4
-poly pts="763,118 825,130 881,118 881,181 825,169 763,181" fill=#d3ecb8 stroke=#2b3a2a sw=1.3 blur=0.4
+poly pts="763,118 825,130 881,118 881,181 825,169 763,181" fill=#d3ecb8 stroke=#2b3a2a sw=1.3 blur=0.5
 rect x=776.5 y=120 w=7 h=56 rx=0 fill=#dceaf7 stroke=#3a4a4a sw=1.0 blur=0.4
 rect x=797.5 y=128 w=7 h=44 rx=0 fill=#dceaf7 stroke=#3a4a4a sw=1.0 blur=0.4
 rect x=818.5 y=128 w=7 h=40 rx=0 fill=#dceaf7 stroke=#3a4a4a sw=1.0 blur=0.4
@@ -336,7 +336,7 @@ line x1=758 y1=181 x2=662 y2=205 stroke=#333333 sw=1.2 dash="4,3" blur=0.4
 line x1=805 y1=172 x2=886 y2=205 stroke=#333333 sw=1.2 dash="4,3" blur=0.4
 
 # transformer layer box
-rect x=656 y=205 w=232 h=191 rx=8 fill=#f9e6d8 stroke=#555555 sw=1.3 dash="3.7,3.1" blur=0.4
+rect x=654.3 y=205.5 w=234.2 h=190.2 rx=8 fill=#f9e6d8 stroke=#555555 sw=1.3 dash="3.7,3.1" blur=0.4
 text x=702 y=219 size=9.97 font="Calibri" weight=bold color=#111111 text="The l-th Transformer Layer" blur=0.6
 # Q grid 8x8
 rect x=660.5 y=273.5 w=52 h=50 rx=0 fill=#e5cdf7 stroke=#5a5078 sw=1.0 blur=0.4
@@ -487,15 +487,15 @@ text x=692 y=392 size=9.50 font="Calibri" weight=bold color=#111111 ls=0.1 text=
 # RIGHT IMAGE COLUMN: noise estimation
 # =============================================================================
 asset id=A02_photo_palace1 x=916 y=14 w=78 h=78 src="./assets/A02_photo_palace1.png"
-rect x=915 y=13 w=79.5 h=79.5 rx=0 fill=none stroke=#1a1a1a sw=1.6 blur=0.4
+rect x=915.2 y=13.2 w=79.5 h=79.5 rx=0 fill=none stroke=#000000 sw=1.6 blur=0.2
 asset id=A02_photo_palace2 x=916 y=111 w=78 h=78 src="./assets/A02_photo_palace2.png"
 rect x=937 y=128 w=34 h=59 rx=0 fill=none stroke=#d9823f sw=2.4 blur=0.4
-rect x=915 y=109.5 w=79 h=79.5 rx=0 fill=none stroke=#1a1a1a sw=1.6 blur=0.4
+rect x=915.2 y=109.7 w=79 h=79.5 rx=0 fill=none stroke=#000000 sw=1.6 blur=0.2
 asset id=A02_photo_palace3 x=916 y=208 w=78 h=78 src="./assets/A02_photo_palace3.png"
 rect x=972 y=256 w=20 h=28 rx=0 fill=none stroke=#2a9b59 sw=2.4 blur=0.4
-rect x=915 y=206.5 w=79 h=79.5 rx=0 fill=none stroke=#1a1a1a sw=1.6 blur=0.4
+rect x=915.2 y=206.7 w=79 h=79.5 rx=0 fill=none stroke=#000000 sw=1.6 blur=0.2
 asset id=A02_photo_palace4 x=916 y=306 w=78 h=78 src="./assets/A02_photo_palace4.png"
-rect x=915 y=304.5 w=79 h=79.5 rx=0 fill=none stroke=#1a1a1a sw=1.6 blur=0.4
+rect x=915.2 y=304.7 w=79 h=79.5 rx=0 fill=none stroke=#000000 sw=1.6 blur=0.2
 
 # E labels + arrows
 math x=900 y=50 size=13 expr="E^l_2" blur=0.4
@@ -510,7 +510,7 @@ line x1=897 y1=50 x2=913 y2=50 stroke=#222222 sw=1.5 arrow=end arrow_size=4 blur
 line x1=897 y1=147 x2=913 y2=147 stroke=#222222 sw=1.5 arrow=end arrow_size=4 blur=0.4
 line x1=897 y1=250 x2=913 y2=250 stroke=#222222 sw=1.5 arrow=end arrow_size=4 blur=0.4
 line x1=956 y1=287 x2=956 y2=303 stroke=#222222 sw=1.5 arrow=end arrow_size=4 blur=0.4
-text x=917 y=395 size=11.49 font="Arial Narrow" color=#111111 text="Noise Estimation" blur=0.6
+text x=918 y=395 size=11.49 font="Arial Narrow" color=#111111 text="Noise Estimation" blur=0.6
 
 # bottom captions (partially cropped in reference)
 text x=420 y=409 size=10.45 font="Calibri" color=#111111 text="(a) The Proposed Framework" blur=0.6

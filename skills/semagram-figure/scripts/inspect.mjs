@@ -52,7 +52,7 @@ function formatInspect(rep) {
   for (const e of rep.elements) {
     const loc = e.line ? `L${e.line}` : (e.id || "~");
     const id = e.id && e.line ? `#${e.id}` : "";
-    const size = e.size ? ` ${e.size}pt` : "";
+    const size = e.size ? ` ${e.size}px` : "";
     const dist = e.dist !== undefined ? ` d=${e.dist}` : "";
     const label = e.label ? ` "${e.label.slice(0, 52)}"` : "";
     lines.push(`${loc}${id}  ${e.type}  ${e.x},${e.y}  ${e.w}x${e.h}${size}${dist}${label}`);

@@ -45,12 +45,69 @@
     if (k === "normal" || k === "regular") return "400";
     return /^(?:[1-9]00|normal|bold|bolder|lighter)$/.test(k) ? k : d;
   }
+  // Configurable drop shadow: shadow=1 uses the default, shadow="dx,dy,blur,opacity" overrides it.
+  const DEFAULT_SHADOW = { dx: 2, dy: 2, blur: 3, opacity: 0.18 };
+  function shadowSpec(v) {
+    if (v === undefined || v === null || v === "") return null;
+    const s = String(v).trim();
+    if (/^(0|false|no|none|off)$/i.test(s)) return null;
+    if (/^(1|true|yes|on)$/i.test(s)) return { ...DEFAULT_SHADOW };
+    const parts = s.split(/[,\s]+/).map(Number);
+    if (!parts.length || !parts.every(Number.isFinite)) return { ...DEFAULT_SHADOW };
+    const [dx = 2, dy = 2, blur = 3, opacity = 0.18] = parts;
+    return { dx, dy, blur: Math.max(0, blur), opacity: Math.max(0, Math.min(1, opacity)) };
+  }
+  // Explicit radial gradient for circle/ellipse: fill=radial:c0->c1.
+  function radialGradSpec(v) {
+    const m = /^radial:(.+?)->(.+)$/i.exec(String(v ?? "").trim());
+    return m ? { c0: m[1].trim(), c1: m[2].trim() } : null;
+  }
 
   function resolveColor(v, theme, fallback) {
     if (!v) return fallback || theme.ink;
     if (Object.hasOwn(theme, v)) return esc(theme[v]);
     const extra = { blue: "#3b82c4", cyan: "#0ea5e9", red: "#dc2626", violet: "#7c3aed", emerald: "#16a34a", amber: "#d97706", slate: "#475569", ink: theme.ink, bg: theme.bg, muted: theme.muted };
     return esc(Object.hasOwn(extra, v) ? extra[v] : v);
+  }
+
+  // Minimal PNG encoder (stored deflate blocks): a dense heatmap grid becomes one <image> instead
+  // of thousands of <rect> cells, so the SVG stays small while the values stay in the source.
+  const PNG_CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const pngCrc32 = (bytes, start, end) => { let c = 0xffffffff; for (let i = start; i < end; i++) c = PNG_CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function pngDataUri(w, h, rgb) {
+    const stride = w * 3, raw = new Uint8Array((stride + 1) * h);
+    for (let y = 0; y < h; y++) raw.set(rgb.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+    const blocks = Math.max(1, Math.ceil(raw.length / 65535));
+    const z = new Uint8Array(2 + raw.length + blocks * 5 + 4);
+    let p = 0; z[p++] = 0x78; z[p++] = 0x01;
+    for (let b = 0; b < blocks; b++) {
+      const off = b * 65535, len = Math.min(65535, raw.length - off);
+      z[p++] = b === blocks - 1 ? 1 : 0; z[p++] = len & 0xff; z[p++] = len >>> 8; z[p++] = (~len) & 0xff; z[p++] = ((~len) >>> 8) & 0xff;
+      z.set(raw.subarray(off, off + len), p); p += len;
+    }
+    let a = 1, bsum = 0;
+    for (let i = 0; i < raw.length; i++) { a = (a + raw[i]) % 65521; bsum = (bsum + a) % 65521; }
+    z[p++] = bsum >>> 24; z[p++] = (bsum >>> 16) & 0xff; z[p++] = (bsum >>> 8) & 0xff; z[p++] = bsum & 0xff;
+    const out = new Uint8Array(8 + 25 + 12 + z.length + 12);
+    let o = 0;
+    const put = (arr) => { out.set(arr, o); o += arr.length; };
+    const chunk = (type, data) => {
+      const len = data.length, buf = new Uint8Array(12 + len);
+      buf[0] = len >>> 24; buf[1] = (len >>> 16) & 0xff; buf[2] = (len >>> 8) & 0xff; buf[3] = len & 0xff;
+      buf[4] = type.charCodeAt(0); buf[5] = type.charCodeAt(1); buf[6] = type.charCodeAt(2); buf[7] = type.charCodeAt(3);
+      buf.set(data, 8);
+      const c = pngCrc32(buf, 4, 8 + len);
+      buf[8 + len] = c >>> 24; buf[9 + len] = (c >>> 16) & 0xff; buf[10 + len] = (c >>> 8) & 0xff; buf[11 + len] = c & 0xff;
+      put(buf);
+    };
+    put([137, 80, 78, 71, 13, 10, 26, 10]);
+    const ihdr = new Uint8Array(13);
+    ihdr[0] = w >>> 24; ihdr[1] = (w >>> 16) & 0xff; ihdr[2] = (w >>> 8) & 0xff; ihdr[3] = w & 0xff;
+    ihdr[4] = h >>> 24; ihdr[5] = (h >>> 16) & 0xff; ihdr[6] = (h >>> 8) & 0xff; ihdr[7] = h & 0xff;
+    ihdr[8] = 8; ihdr[9] = 2;
+    chunk("IHDR", ihdr); chunk("IDAT", z); chunk("IEND", new Uint8Array(0));
+    let s = ""; for (let i = 0; i < out.length; i += 0x8000) s += String.fromCharCode.apply(null, out.subarray(i, i + 0x8000));
+    return "data:image/png;base64," + (typeof btoa === "function" ? btoa(s) : Buffer.from(out).toString("base64"));
   }
 
   // ===== Shared `wave` geometry (SVG renderer + native PPTX export) =====
@@ -1856,6 +1913,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     const detailName = String(opts.detail || doc.canvas.detail || "medium").toLowerCase();
     const activeDetailRank = DETAIL_RANK[detailName] || 2;
     solveConstraints(doc);
+    // Relative anchors resolve after the parse-time snap pass; snap text/math anchors again so
+    // labels placed from another box's edge still land on the grid.
+    if (doc.canvas.snap) {
+      const g = doc.canvas.snap;
+      for (const it of doc.items) {
+        if (it.type !== "text" && it.type !== "math") continue;
+        for (const k of ["x", "y"]) {
+          const v = it.attrs[k];
+          if (v !== undefined && Number.isFinite(Number(v))) it.attrs[k] = String(Math.round(Number(v) / g) * g);
+        }
+      }
+    }
     const preflightWarnings = runLint(doc, theme);
     if (!(canvasValid(doc.canvas))) doc.errors.push("Invalid canvas dimensions (must be positive and <= 20000)");
     doc.items = doc.items.filter(it => it.attrs.hidden!=='1' && passesDetail(it.attrs, activeDetailRank));
@@ -1931,6 +2000,30 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       }
       return id;
     };
+    // Configurable drop shadow. The filter region is userSpaceOnUse and padded by the offset plus
+    // 3*sigma so Inkscape never clips the shadow (objectBoundingBox regions collapse on thin text).
+    let shadowIdx = 0;
+    const shadowFilter = (spec, x0, y0, x1, y1) => {
+      const pad = Math.ceil(Math.max(Math.abs(spec.dx), Math.abs(spec.dy)) + spec.blur * 3 + 4);
+      const id = `sh_${shadowIdx++}`;
+      const fx = (Math.min(x0, x1) - pad).toFixed(1), fy = (Math.min(y0, y1) - pad).toFixed(1);
+      const fw = (Math.abs(x1 - x0) + pad * 2).toFixed(1), fh = (Math.abs(y1 - y0) + pad * 2).toFixed(1);
+      defs += `<filter id="${id}" filterUnits="userSpaceOnUse" x="${fx}" y="${fy}" width="${fw}" height="${fh}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${spec.blur}"/><feOffset dx="${spec.dx}" dy="${spec.dy}" result="off"/><feFlood flood-color="#0f172a" flood-opacity="${spec.opacity}"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+      return id;
+    };
+    const withShadow = (inner, a, x0, y0, x1, y1) => {
+      const sh = shadowSpec(a.shadow);
+      return sh && inner ? `<g filter="url(#${shadowFilter(sh, x0, y0, x1, y1)})">${inner}</g>` : inner;
+    };
+    const textBox = (a, x, y, sz, ff, wt, rawTxt, rot) => {
+      const parts = String(rawTxt).split(/\\n|\n/);
+      const tw = Math.max(sz, ...parts.map(p => measureW(p, sz, ff, wt)));
+      const th = sz * 1.2 * parts.length;
+      if (rot) { const R = Math.max(tw, th) * 0.75 + sz; return [x - R, y - R, x + R, y + R]; }
+      const anchor = a.align === "middle" ? "middle" : a.align === "end" ? "end" : "start";
+      const x0 = anchor === "middle" ? x - tw / 2 : anchor === "end" ? x - tw : x;
+      return [x0, y - sz * 1.05, x0 + tw, y + sz * 0.4 + (parts.length - 1) * sz * 1.15];
+    };
 
     const layers = { back: [], mid: [], front: [] };
     let gradIdx = 0;
@@ -1945,8 +2038,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         s = _customPrimitives[it.type](a, theme, { esc, num, resolveColor });
       } else switch (it.type) {
         case "zone": {
+          const zx = num(a.x), zy = num(a.y), zw = num(a.w), zh = num(a.h);
           const dash = (a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "") + (a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "");
-          s = `<rect x="${num(a.x)}" y="${num(a.y)}" width="${num(a.w)}" height="${num(a.h)}" rx="${num(a.rx, 12)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.muted)}" stroke-width="${num(a.sw, 1.4)}"${dash}/>`;
+          const zbox = `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" rx="${num(a.rx, 12)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.muted)}" stroke-width="${num(a.sw, 1.4)}"${dash}/>`;
+          s = withShadow(zbox, a, zx, zy, zx + zw, zy + zh);
           break;
         }
         case "banner": {
@@ -1955,10 +2050,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "circle": {
+          const cx = num(a.cx), cy = num(a.cy), r = num(a.r, 20);
           const op = a.alpha ? ` fill-opacity="${num(a.alpha)}"` : "";
           const blur = a.blur ? ` filter="url(#${blurFilter(a.blur)})"` : "";
           const eop = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
-          s = `<circle cx="${num(a.cx)}" cy="${num(a.cy)}" r="${num(a.r, 20)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"${blur}${eop}/>`;
+          const dash = (a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "") + (a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "");
+          const rg = radialGradSpec(a.fill);
+          let fillAttr;
+          if (rg) {
+            const gid = `rg_${gradIdx++}`, c0 = resolveColor(rg.c0, theme, theme.bg), c1 = resolveColor(rg.c1, theme, theme.bg);
+            defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></radialGradient>`;
+            fillAttr = `url(#${gid})`;
+          } else fillAttr = resolveColor(a.fill, theme, theme.bg);
+          const cbox = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillAttr}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"${dash}${blur}${eop}/>`;
+          s = withShadow(cbox, a, cx - r, cy - r, cx + r, cy + r);
           break;
         }
         case "dot": {
@@ -1972,9 +2077,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const rot = num(a.rot, 0);
           const ecx = num(a.cx), ecy = num(a.cy), erx = num(a.rx, 40), ery = num(a.ry, 30);
           const tf = rot ? ` transform="rotate(${rot} ${ecx} ${ecy})"` : "";
+          const rg = radialGradSpec(a.fill);
           let inner = "";
           if (String(a.fill || "").toLowerCase() === "none") {
             inner = "";
+          } else if (rg) {
+            const gid = `rg_${gradIdx++}`, c0 = resolveColor(rg.c0, theme, theme.bg), c1 = resolveColor(rg.c1, theme, theme.bg);
+            defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></radialGradient>`;
+            const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
+            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="url(#${gid})"${op}${tf}/>`;
           } else if (a.solid === "1") {
             const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
             inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="${fc}"${op}${tf}/>`;
@@ -1986,7 +2097,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           if (a.stroke) inner += `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${tf}/>`;
           // blur= is a pixel sigma on the whole ellipse (fill and stroke), like every other atom;
           // the old quantised glow filter turned blur=0.3 into sigma 5.5.
-          s = a.blur && inner ? `<g filter="url(#${blurFilterBox(a.blur, ecx - erx, ecy - ery, ecx + erx, ecy + ery)})">${inner}</g>` : inner;
+          if (a.blur && inner) inner = `<g filter="url(#${blurFilterBox(a.blur, ecx - erx, ecy - ery, ecx + erx, ecy + ery)})">${inner}</g>`;
+          s = withShadow(inner, a, ecx - erx, ecy - ery, ecx + erx, ecy + ery);
           break;
         }
         case "rect": {
@@ -2003,7 +2115,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             fillAttr = `url(#${gid})`;
           } else fillAttr = resolveColor(a.fill, theme, theme.bg);
           const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, 8))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
-          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${rbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
+          s = a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
+          s = withShadow(s, a, x, y, x + w, y + h);
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
             if (rot !== 0) {
@@ -2030,7 +2143,13 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "poly": {
           const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
-          s = a.shadow === "1" ? `<g filter="url(#f_soft)">${pbox}</g>` : a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${pbox}</g>` : pbox;
+          let ps = a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${pbox}</g>` : pbox;
+          const pn = String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite));
+          if (pn.length) {
+            const xs = pn.map(p => p[0]), ys = pn.map(p => p[1]);
+            ps = withShadow(ps, a, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+          }
+          s = ps;
           break;
         }
         case "star": {
@@ -2134,7 +2253,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const x = num(a.x), y = num(a.y), w = num(a.w, 160), h = num(a.h, 46), depth = num(a.depth, 10);
           const fl = resolveColor(a.fill, theme, "#dbeafe"), st = resolveColor(a.stroke, theme, "#1f2937");
           const topC = resolveColor(a.top, theme, fl), sideC = resolveColor(a.side, theme, fl);
-          const sw = num(a.sw, 1.3), filt = a.shadow !== "0" ? ' filter="url(#f_soft)"' : "";
+          const sw = num(a.sw, 1.3), bsh = a.shadow === "0" ? null : (shadowSpec(a.shadow) || DEFAULT_SHADOW);
+          const filt = bsh ? ` filter="url(#${shadowFilter(bsh, x, y - depth, x + w + depth, y + h)})"` : "";
           const topPoly = `${x},${y} ${x+depth},${y-depth} ${x+w+depth},${y-depth} ${x+w},${y}`;
           const sidePoly = `${x+w},${y} ${x+w+depth},${y-depth} ${x+w+depth},${y+h-depth} ${x+w},${y+h}`;
           s = `<g${filt}>` +
@@ -2166,7 +2286,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const fit = a.fit === "cover" ? "xMidYMid slice" : a.fit === "stretch" ? "none" : "xMidYMid meet";
           const src = String(a.src || "");
           const uri = (window._semagramMedia && window._semagramMedia[src]) || (src.startsWith("data:") ? src : src);
-          const filt = a.shadow === "1" ? ' filter="url(#f_soft)"' : "";
+          const ash = shadowSpec(a.shadow);
           if (uri && (uri.startsWith("data:") || uri.endsWith(".png") || uri.endsWith(".jpg") || uri.endsWith(".jpeg") || uri.endsWith(".webp") || uri.endsWith(".svg"))) {
             const cid = a.clip === "round" || a.clip === "circle" ? `cp_${Math.round(x)}_${Math.round(y)}_${Math.round(w)}` : "";
             const clipDef = a.clip === "circle"
@@ -2177,7 +2297,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const cp = cid ? ` clip-path="url(#${cid})"` : "";
             const aOp = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
             const aBlur = a.blur ? ` filter="url(#${blurFilterBox(a.blur, x, y, x + w, y + h)})"` : "";
-            s = `${clipDef}<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${cp}${filt}${aOp}${aBlur}/>`;
+            const img = `<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${cp}${aOp}${aBlur}/>`;
+            s = `${clipDef}${ash ? `<g filter="url(#${shadowFilter(ash, x, y, x + w, y + h)})">${img}</g>` : img}`;
           } else {
             missingAtoms.add(`asset:${a.name || src || "missing"}`);
             s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fef3c7" stroke="#d97706" stroke-dasharray="4,3"/>` +
@@ -2334,7 +2455,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const blsz = num(a.label_size, 9.5), blcol = resolveColor(a.label_color, theme, theme.muted);
           if (String(a.dir || "").toLowerCase() === "h") {
             // Horizontal bars: category labels on the left, value at the bar end.
-            const hox = x + 46, hoy = y + 8, hpw = w - 56, hph = h - 16;
+            const labelW = Math.max(0, num(a.label_w, 46));
+            const hox = x + labelW, hoy = y + 8, hpw = Math.max(1, w - labelW - 10), hph = h - 16;
             const hstep = hph / vals.length, hbh = hstep * 0.62;
             s += `<line x1="${hox}" y1="${hoy}" x2="${hox}" y2="${hoy + hph}" stroke="${theme.ink}" stroke-width="1.2"/>`;
             vals.forEach((v, i) => {
@@ -2371,6 +2493,23 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const ox = x + 32, oy = y + h - 22, pw = w - 42, ph = h - 32;
           const maxV = Math.max(...vals.map((v, i) => v + (ci[i] || 0))) * 1.1 || 1;
           s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2"/>`;
+          const ytickRaw = a.yticks ?? a.y_ticks;
+          if (ytickRaw !== undefined && ytickRaw !== null && String(ytickRaw).trim() !== "") {
+            const raw = String(ytickRaw).trim();
+            const n = Math.max(2, Math.min(10, Math.round(Number(raw))));
+            const ticks = /^[\d.]+$/.test(raw)
+              ? Array.from({ length: n }, (_, i) => (maxV * i) / (n - 1))
+              : raw.split(",").map(Number).filter(Number.isFinite);
+            const fmtTick = (v) => {
+              const s = Math.abs(v) >= 10 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2);
+              return s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+            };
+            for (const tv of ticks) {
+              const ty = oy - (tv / maxV) * ph;
+              s += `<line x1="${(ox - 3).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox}" y2="${ty.toFixed(1)}" stroke="${theme.ink}" stroke-width="0.8"/>`;
+              s += `<text x="${(ox - 5).toFixed(1)}" y="${(ty + clsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${clsz}" fill="${clcol}">${fmtTick(tv)}</text>`;
+            }
+          }
           const pts = vals.map((v, i) => [ox + (i / Math.max(1, vals.length - 1)) * pw, oy - (v / maxV) * ph]);
           if (ci.length === vals.length) {
             const up = vals.map((v, i) => `${pts[i][0].toFixed(1)},${(oy - ((v + ci[i]) / maxV) * ph).toFixed(1)}`);
@@ -2378,8 +2517,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             s += `<polygon points="${up.concat(dn).join(" ")}" fill="${c}" fill-opacity="0.22"/>`;
           }
           s += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+          const showMarker = !/^(0|false|no)$/i.test(String(a.marker ?? "1"));
+          const markerR = Math.max(0, num(a.marker_size, 3));
           pts.forEach((p, i) => {
-            s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
+            if (showMarker && markerR > 0) s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${markerR}" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
             if (labs[i]) s += `<text x="${p[0].toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${clsz}" fill="${clcol}">${esc(labs[i])}</text>`;
           });
           if (a.xlabel) s += `<text x="${ox + pw / 2}" y="${oy + 26}" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.xlabel)}</text>`;
@@ -2401,11 +2542,41 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           });
           break;
         }
+        case "badge": {
+          // Generic OSS-style badge: rounded label + centred text + optional leading icon.
+          const bx = num(a.x), by = num(a.y), bh = num(a.h, 20);
+          const bsz = num(a.size, 10.5), bff = textFont(a), bwt = parseWeight(a.weight, "600");
+          const btxt = String(a.text || a.label || "");
+          const bpad = num(a.pad, 8);
+          const iconName = a.icon || a.kind;
+          const hasIcon = Boolean(iconName && ICONS[iconName]);
+          const isz = hasIcon ? num(a.icon_size, Math.min(bh - 6, bsz * 1.25)) : 0;
+          const tw = measureW(btxt, bsz, bff, bwt);
+          const bw = a.w !== undefined ? num(a.w) : Math.max(bh, tw + bpad * 2 + (hasIcon ? isz + 4 : 0));
+          const brx = num(a.rx, Math.min(bh / 2, 4));
+          const bfill = resolveColor(a.fill, theme, "#e2e8f0");
+          const bstroke = a.stroke && a.stroke !== "none" ? resolveColor(a.stroke, theme, theme.ink) : "none";
+          const bsw = num(a.sw, 1);
+          const bcol = resolveColor(a.color, theme, theme.ink);
+          s = `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${brx}" fill="${bfill}"${bstroke !== "none" ? ` stroke="${bstroke}" stroke-width="${bsw}"` : ""}/>`;
+          let btx = bx + bw / 2;
+          if (hasIcon) {
+            const ix = bx + bpad, iy = by + (bh - isz) / 2;
+            s += `<g transform="translate(${ix.toFixed(1)}, ${iy.toFixed(1)}) scale(${(isz / 24).toFixed(3)})">${ICONS[iconName](resolveColor(a.icon_color, theme, bcol))}</g>`;
+            btx = bx + bpad + isz + (bw - bpad * 2 - isz) / 2;
+          }
+          if (btxt) s += `<text x="${btx.toFixed(1)}" y="${(by + bh / 2 + bsz * 0.35).toFixed(1)}" text-anchor="middle" font-family="${bff}" font-size="${bsz}" font-weight="${bwt}" fill="${bcol}">${esc(btxt)}</text>`;
+          break;
+        }
         case "heatmap": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
           const cols = Math.max(1, Math.round(num(a.cols, 6))), rows = Math.max(1, Math.round(num(a.rows, 5)));
           const gap = Math.max(0, num(a.gap, 1)), cellRx = Math.max(0, num(a.rx, 2)), pad = Math.max(0, num(a.pad, 18));
-          const cw = w / cols, ch = (h - pad) / rows;
+          const hlsz = num(a.label_size, 9.5), hlcol = resolveColor(a.label_color, theme, theme.muted);
+          const labelPad = Math.max(0, num(a.label_pad, 4));
+          // xlabels need a row under the grid; pad=0 must not push them past the heatmap bottom.
+          const effPad = a.xlabels ? Math.max(pad, hlsz + labelPad) : pad;
+          const cw = w / cols, ch = (h - effPad) / rows;
           const customCols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : null;
           const cellColor = (v) => {
             if (!customCols || !customCols.length) return cmap(v, a.palette || "viridis");
@@ -2421,32 +2592,53 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const vals = a.values !== undefined ? String(a.values).split(/[;,\s]+/).map(Number).filter(Number.isFinite) : null;
           const vlo = vals && vals.length ? (a.vmin !== undefined ? num(a.vmin) : Math.min(...vals)) : 0;
           const vhi = vals && vals.length ? (a.vmax !== undefined ? num(a.vmax) : Math.max(...vals)) : 1;
-          let cellsSvg = "";
-          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const cellRgb = (v) => {
+            if (!customCols || !customCols.length) { const c = parseColor(cmap(v, a.palette || "viridis")); return c ? [c.r, c.g, c.b] : [0, 0, 0]; }
+            if (customCols.length === 1) { const c = parseColor(customCols[0]); return c ? [c.r, c.g, c.b] : [0, 0, 0]; }
+            const t = v * (customCols.length - 1), i = Math.min(customCols.length - 2, Math.floor(t)), f = t - i;
+            const p0 = parseColor(customCols[i]), p1 = parseColor(customCols[i + 1]);
+            if (!p0 || !p1) { const c = parseColor(customCols[i]); return c ? [c.r, c.g, c.b] : [0, 0, 0]; }
+            return [Math.round(p0.r + (p1.r - p0.r) * f), Math.round(p0.g + (p1.g - p0.g) * f), Math.round(p0.b + (p1.b - p0.b) * f)];
+          };
+          const valueAt = (r, c) => {
             let v;
             if (vals && vals.length) {
               const raw = vals[(r * cols + c) % vals.length];
               v = vhi > vlo ? (raw - vlo) / (vhi - vlo) : 0.5;
             } else v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
-            v = Math.max(0, Math.min(1, v));
-            cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
+            return Math.max(0, Math.min(1, v));
+          };
+          // A dense grid with no gaps is one raster <image> (values stay in the source, the SVG stays
+          // small); sparse grids keep one editable <rect> per cell.
+          const dense = cols * rows > 256 && gap === 0 && cellRx === 0;
+          let cellsSvg = "";
+          if (dense) {
+            const rgb = new Uint8Array(cols * rows * 3);
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+              const [R, G, B] = cellRgb(valueAt(r, c)), k = (r * cols + c) * 3;
+              rgb[k] = R; rgb[k + 1] = G; rgb[k + 2] = B;
+            }
+            cellsSvg = `<image data-prim="heatmap" x="${x}" y="${y}" width="${w}" height="${(h - effPad).toFixed(1)}" preserveAspectRatio="none" href="${pngDataUri(cols, rows, rgb)}"/>`;
+          } else {
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+              cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(valueAt(r, c))}" rx="${cellRx}"/>`;
+            }
           }
           // blur=<px> softens the cells so a crisp heatmap can match a JPEG/thumbnail reference.
           s += a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${cellsSvg}</g>` : cellsSvg;
-          const hlsz = num(a.label_size, 9.5), hlcol = resolveColor(a.label_color, theme, theme.muted);
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
             s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
           });
           // xlabels/ylabels name the columns/rows below and left of the grid; colorbar=1 adds a
           // vertical ramp with the value range, so a heatmap reads as a chart instead of a texture.
           if (a.xlabels) a.xlabels.split(",").slice(0, cols).forEach((lb, c) => {
-            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${(y + h - pad + hlsz + 2).toFixed(1)}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
+            s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${(y + h - effPad + hlsz + 2).toFixed(1)}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
           });
           if (a.ylabels) a.ylabels.split(",").slice(0, rows).forEach((lb, r) => {
-            s += `<text x="${(x - 4).toFixed(1)}" y="${(y + r * ch + ch / 2 + hlsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
+            s += `<text x="${(x - labelPad).toFixed(1)}" y="${(y + r * ch + ch / 2 + hlsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${hlsz}" fill="${hlcol}">${esc(lb)}</text>`;
           });
           if (/^(1|true|yes)$/i.test(String(a.colorbar ?? ""))) {
-            const cbx = x + w + 8, cbw = 8, steps = 24, cbh = h - pad;
+            const cbx = x + w + 8, cbw = 8, steps = 24, cbh = h - effPad;
             for (let k = 0; k < steps; k++) {
               const v = 1 - (k + 0.5) / steps;
               s += `<rect x="${cbx}" y="${(y + (k / steps) * cbh).toFixed(1)}" width="${cbw}" height="${(cbh / steps + 0.6).toFixed(1)}" fill="${cellColor(v)}"/>`;
@@ -2608,14 +2800,33 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             : "";
           const rawTxt = String(a.text || "");
           const parts = rawTxt.split(/\\n|\n/);
+          const wt = parseWeight(a.weight, "400");
+          const common = `${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${wt}"${td}${ls}${blur}`;
+          let body, pos;
           if (parts.length > 1) {
             const lh = sz * num(a.lh, 1.15);
             const y0 = (rot !== 0 ? 0 : y) - ((parts.length - 1) * lh) / 2;
-            s = `<text${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}${tStroke}>` +
-              parts.map((pt, i) => `<tspan x="${rot !== 0 ? 0 : x}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("") + `</text>`;
+            pos = "";
+            body = parts.map((pt, i) => `<tspan x="${rot !== 0 ? 0 : x}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("");
           } else {
-            s = `<text${tr} x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}" text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${parseWeight(a.weight, "400")}" fill="${resolveColor(a.color, theme, theme.ink)}"${td}${ls}${blur}${tStroke}>${renderRichSpans(rawTxt)}</text>`;
+            pos = ` x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}"`;
+            body = renderRichSpans(rawTxt);
           }
+          const main = `<text${common}${pos} fill="${resolveColor(a.color, theme, theme.ink)}"${tStroke}>${body}</text>`;
+          let out = main;
+          // Halo: a same-colour stroked copy underneath the fill. Double-layer text is portable
+          // across Inkscape, browsers and PDF, unlike relying on paint-order support.
+          if (a.halo && a.halo !== "none") {
+            const hc = resolveColor(a.halo, theme, "#ffffff");
+            const hw = a.halo_width !== undefined ? num(a.halo_width) : Math.max(1.5, sz * 0.18);
+            out = `<text${common}${pos} fill="${hc}" stroke="${hc}" stroke-width="${hw.toFixed(2)}" stroke-linejoin="round">${body}</text>` + main;
+          }
+          const sh = shadowSpec(a.shadow);
+          if (sh) {
+            const [x0, y0, x1, y1] = textBox(a, x, y, sz, ff, wt, rawTxt, rot);
+            out = `<g filter="url(#${shadowFilter(sh, x0, y0, x1, y1)})">${out}</g>`;
+          }
+          s = out;
           break;
         }
         case "bubble": {
@@ -2992,10 +3203,23 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const mStroke = a.stroke && a.stroke !== "none"
             ? ` stroke="${resolveColor(a.stroke, theme, mCol)}" stroke-width="${num(a.sw, Math.max(0.15, sz * 0.03)).toFixed(2)}" stroke-linejoin="round" paint-order="stroke"`
             : "";
+          // Halo: a stroked copy of the formula underneath the fill, matching the text atom.
+          let mathInner = res.svg;
+          if (a.halo && a.halo !== "none") {
+            const hc = resolveColor(a.halo, theme, "#ffffff");
+            const hw = a.halo_width !== undefined ? num(a.halo_width) : Math.max(1.5, sz * 0.18);
+            const haloLayer = res.svg
+              .replaceAll(`fill="${mCol}"`, `fill="${hc}" stroke="${hc}" stroke-width="${hw.toFixed(2)}" stroke-linejoin="round"`)
+              .replaceAll(`stroke="${mCol}"`, `stroke="${hc}"`);
+            mathInner = haloLayer + res.svg;
+          }
           // The blur filter region is in page coordinates (userSpaceOnUse), so it must sit on a
           // group that carries no transform; on the translated group Inkscape reads the region in
           // local coordinates and clips the whole formula away.
-          s = `<g${mOp}${mBlur}${mStroke}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${res.svg}</g></g>`;
+          let mOut = `<g data-prim="math" data-size="${sz}"><g${mOp}${mBlur}${mStroke}><g transform="translate(${ox.toFixed(1)}, ${num(a.y).toFixed(1)})">${mathInner}</g></g></g>`;
+          const mSh = shadowSpec(a.shadow);
+          if (mSh) mOut = `<g filter="url(#${shadowFilter(mSh, ox, num(a.y) - sz * 1.1, ox + res.w, num(a.y) + sz * 0.5)})">${mOut}</g>`;
+          s = mOut;
           break;
         }
         default: errors.push(`L${it.line}: unknown primitive ${it.type}`);
@@ -3391,27 +3615,45 @@ end`,
       shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="${xesc(name)}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${flipH}${flipV}><a:off x="${emu(lx)}" y="${emu(ly)}"/><a:ext cx="${lw}" cy="${lh}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${Math.round(num(sw, 1.3) * 12700)}"><a:solidFill><a:srgbClr val="${hex6(stroke)}"/></a:solidFill>${lnDashXml(dash)}${tailXml}</a:ln></p:spPr></p:cxnSp>`);
     };
 
+    const radialFillXml = (c0, c1, alpha) => {
+      const alphaXml = alpha !== undefined ? `<a:alpha val="${Math.round(100000*Math.max(0,Math.min(1,num(alpha,1))))}"/>` : "";
+      const stop = (pos, c) => `<a:gs pos="${pos}">${alphaXml ? `<a:srgbClr val="${hex6(c)}">${alphaXml}</a:srgbClr>` : `<a:srgbClr val="${hex6(c)}"/>`}</a:gs>`;
+      return `<a:gradFill><a:gsLst>${stop(0,c0)}${stop(100000,c1)}</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`;
+    };
     function mark(it, first, issue) {
       const approximations=[];
-      if (!issue && first!==spId && /filter="url\(#f_soft\)"/.test(fragments.get(it)||'')) {
+      const sh = shadowSpec(it.attrs.shadow) || (it.type==='box3d' && it.attrs.shadow!=='0' ? DEFAULT_SHADOW : null);
+      if (!issue && first!==spId && sh) {
         const last=shapes.at(-1), close=last.startsWith('<p:grpSp>')?'</p:grpSpPr>':'</p:spPr>';
-        const effect=`<a:effectLst><a:outerShdw blurRad="${emu(6)}" dist="${emu(2.5)}" dir="5400000" algn="ctr" rotWithShape="0"><a:srgbClr val="0F172A"><a:alpha val="10000"/></a:srgbClr></a:outerShdw></a:effectLst>`;
+        const dist=Math.round(Math.hypot(sh.dx,sh.dy)*9525);
+        const dir=Math.round(((Math.atan2(sh.dy,sh.dx)*180/Math.PI+360)%360)*60000);
+        const effect=`<a:effectLst><a:outerShdw blurRad="${Math.round(sh.blur*9525)}" dist="${dist}" dir="${dir}" algn="ctr" rotWithShape="0"><a:srgbClr val="0F172A"><a:alpha val="${Math.round(sh.opacity*100000)}"/></a:srgbClr></a:outerShdw></a:effectLst>`;
         if (last.includes(close)) shapes[shapes.length-1]=last.replace(close,effect+close);
         else approximations.push('shadow');
       }
-      if(it.type==='ellipse')approximations.push(it.attrs.blur?'radial gradient and blur':'radial gradient');
+      if(it.attrs.dashoffset!==undefined && num(it.attrs.dashoffset,0)!==0) approximations.push('dashoffset');
+      if(it.type==='math' && it.attrs.halo && it.attrs.halo!=='none') approximations.push('halo');
+      if(it.type==='ellipse') {
+        const rg=radialGradSpec(it.attrs.fill);
+        if(!rg && String(it.attrs.fill||'').toLowerCase()!=='none' && it.attrs.solid!=='1') approximations.push(it.attrs.blur?'radial gradient and blur':'radial gradient');
+        else if(it.attrs.blur) approximations.push('blur');
+      }
       if(it.type==='path' && /[aA]/.test(it.attrs.d||''))approximations.push('arc to cubic');
       const row = {line:it.line, type:it.type || 'edge', id:it.id || null,approximations,svgFragment:!!fragments.get(it),
         shapeIds:Array.from({length:spId-first},(_,i)=>first+i)};
       trace.push(row);
       if (issue || first===spId) issues.push({...row, reason:issue || 'no native geometry'});
     }
-    function drawText(name,txt,x,y,size,align,color,bold,rotation=0) {
+    function drawText(name,txt,x,y,size,align,color,bold,rotation=0,halo=null,haloWidth=0) {
       const tw=Math.max(1,measureW(txt,size,latinFont==='Arial'?FONT_SANS:FONT_SERIF,bold?'700':'400'));
       const ax=x-(align==='middle'?tw/2:align==='end'?tw:0);
       const rad=rotation*Math.PI/180,dx=ax+tw/2-x,dy=-size*.32;
       const px=x+dx*Math.cos(rad)-dy*Math.sin(rad)-tw/2,py=y+dx*Math.sin(rad)+dy*Math.cos(rad)-size*.8;
       addBox(name,px,py,tw,size*1.6,'none','none',0,'rect',txt,color,size,bold);
+      if(halo && halo!=='none') {
+        const hw=Math.round(Math.max(0.5,haloWidth||Math.max(1.5,size*0.18))*12700);
+        shapes[shapes.length-1]=shapes.at(-1).replace(/(<a:rPr[^>]*>)/,`$1<a:ln w="${hw}"><a:solidFill><a:srgbClr val="${hex6(halo)}"/></a:solidFill></a:ln>`);
+      }
       if(rotation) shapes[shapes.length-1]=shapes.at(-1).replace('<a:xfrm>',`<a:xfrm rot="${Math.round(rotation*60000)}">`);
       const alignment=align==='middle'?'ctr':align==='end'?'r':'l';
       shapes[shapes.length-1]=shapes.at(-1).replaceAll('algn="ctr"',`algn="${alignment}"`);
@@ -3452,7 +3694,8 @@ end`,
             shapes[shapes.length-1]=shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/,`<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
           }
           if (p.rotation) shapes[shapes.length-1]=shapes.at(-1).replace('<a:xfrm>',`<a:xfrm rot="${Math.round(p.rotation*60000)}">`);
-        } else if (p.text) drawText(name,p.text,...p.origin,num(a['font-size'],12)*p.k,a['text-anchor'],fill,+a['font-weight']>=600,p.rotation);
+        } else if (p.text) drawText(name,p.text,...p.origin,num(a['font-size'],12)*p.k,a['text-anchor'],fill,+a['font-weight']>=600,p.rotation,it.attrs.halo,it.attrs.halo_width!==undefined?num(it.attrs.halo_width):0);
+        else if (p.image) { if (!addPic(name,p.image.x,p.image.y,p.image.w,p.image.h,p.image.href)) throw Error('unsupported image'); }
       }
       if (shapes.length-start>1) groupShapes(start,base);
     }
@@ -3464,12 +3707,12 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens']);
+    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;
       if (it.type==='rsi_atom' && !_customPrimitives[a.name]) return mark(it,first,'unregistered atom');
-      if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label) || (it.type==='rect' && (a.rot || a.sub || /->/.test(String(a.fill||''))))) {
+      if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label && !radialGradSpec(a.fill)) || (it.type==='rect' && (a.rot || a.sub || /->/.test(String(a.fill||''))))) {
         try {drawFragment(it);mark(it,first);}
         catch (err) {shapes.length=before;spId=first;mark(it,first,err.message);}
         return;
@@ -3489,10 +3732,22 @@ end`,
         }
       } else if (it.type === "circle" || it.type === "dot") {
         const r = num(a.r, 12);
-        addBox(it.id || it.type, num(a.cx) - r, num(a.cy) - r, r * 2, r * 2, a.fill || "#93c5fd", a.stroke || "#111827", a.sw, "ellipse", a.label, a.label_color || "#111827", a.label_size || 12, true);
+        const rg = radialGradSpec(a.fill);
+        addBox(it.id || it.type, num(a.cx) - r, num(a.cy) - r, r * 2, r * 2, rg ? '#ffffff' : (a.fill || "#93c5fd"), a.stroke || "#111827", a.sw, "ellipse", a.label, a.label_color || "#111827", a.label_size || 12, true, a.dash);
+        if (rg) {
+          const g0 = resolveColor(rg.c0, theme, theme.bg), g1 = resolveColor(rg.c1, theme, theme.bg);
+          shapes[shapes.length-1] = shapes.at(-1).replace(/<a:solidFill><a:srgbClr val="FFFFFF"\/><\/a:solidFill>/, radialFillXml(g0, g1, a.alpha));
+        }
       } else if (it.type === "ellipse") {
         const rx = num(a.rx, 40), ry = num(a.ry, 30), c=hex6(a.fill||theme.query);
-        if (a.solid === "1") {
+        const rg = radialGradSpec(a.fill);
+        if (rg) {
+          addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, '#ffffff', a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
+          const g0 = resolveColor(rg.c0, theme, theme.bg), g1 = resolveColor(rg.c1, theme, theme.bg);
+          shapes[shapes.length-1] = shapes.at(-1).replace(/<a:solidFill><a:srgbClr val="FFFFFF"\/><\/a:solidFill>/, radialFillXml(g0, g1, a.opacity));
+        } else if (String(a.fill || '').toLowerCase() === 'none') {
+          addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, 'none', a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
+        } else if (a.solid === "1") {
           addBox(it.id || it.type, num(a.cx) - rx, num(a.cy) - ry, rx * 2, ry * 2, a.fill || theme.query, a.stroke || 'none', num(a.sw,.8)*.75, 'ellipse', '', '#111827', 11, false, a.dash);
           if (a.opacity !== undefined) {
             const alpha = Math.round(100000 * Math.max(0, Math.min(1, num(a.opacity))));
@@ -3509,7 +3764,7 @@ end`,
         addMath(it.id || "math", a.expr || "", num(a.x), num(a.y), sz, a.color || theme.ink, parseWeight(a.weight, "400") >= "600", a.align);
       } else if (it.type === "text") {
         const txt = String(a.text || "");
-        drawText(it.id || it.type,txt,num(a.x),num(a.y),num(a.size,12.5),a.align,a.color || theme.ink,parseWeight(a.weight,'400') >= '600',num(a.rot));
+        drawText(it.id || it.type,txt,num(a.x),num(a.y),num(a.size,12.5),a.align,a.color || theme.ink,parseWeight(a.weight,'400') >= '600',num(a.rot),a.halo,a.halo_width!==undefined?num(a.halo_width):0);
       } else if (it.type === "poly" && a.pts) {
         const pts = String(a.pts).trim().split(/\s+/).map(pair => pair.split(",").map(Number)).filter(p => p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]));
         addPoly(it.id || "poly", pts, a.fill || "#e0e7ff", a.stroke || "#111827", a.sw || 1.1, true);

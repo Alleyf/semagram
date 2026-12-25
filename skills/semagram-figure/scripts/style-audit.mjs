@@ -91,7 +91,25 @@ export function auditStyle(file, svgPath) {
     const svg = fs.readFileSync(svgPath, "utf8");
     const W = Number((/width="([\d.]+)"/.exec(svg) || [])[1] || cw);
     const texts = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((x) => ({ a: x[1], t: x[2] }));
-    const sizes = texts.map((x) => Number((/font-size="([\d.]+)"/.exec(x.a) || [])[1] || 12)).sort((a, b) => a - b);
+    // A formula emits one <text> per glyph, script, fraction and limit; only its main size
+    // belongs to the figure's type scale. Skip text inside data-prim="math" groups and count
+    // the group's data-size once.
+    const sizes = [];
+    let mathDepth = 0;
+    for (const m of svg.matchAll(/<(\/?)(g|text)\b([^>]*)>/g)) {
+      const closing = m[1] === "/", tag = m[2], attrs = m[3];
+      if (tag === "g") {
+        if (closing) { if (mathDepth > 0) mathDepth--; }
+        else if (/data-prim="math"/.test(attrs)) {
+          const sz = Number((/data-size="([\d.]+)"/.exec(attrs) || [])[1]);
+          if (Number.isFinite(sz)) sizes.push(sz);
+          mathDepth++;
+        } else if (mathDepth > 0) mathDepth++;
+      } else if (!closing && mathDepth === 0) {
+        sizes.push(Number((/font-size="([\d.]+)"/.exec(attrs) || [])[1] || 12));
+      }
+    }
+    sizes.sort((a, b) => a - b);
     const med = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 12;
     m.medianTextPctW = Number((100 * med / W).toFixed(2));
     const gray = texts.filter((x) => {

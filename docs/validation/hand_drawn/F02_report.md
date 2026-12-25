@@ -5,149 +5,143 @@ Reference: `benchmark/references/F02.webp` (480×266, gallery thumbnail)
 Canvas: `w=480 h=266 bg=#ffffff font=arial`
 Exported SVG: not exported (verify / benchmark pixel gate not met)
 
-## Final metrics (round 7 rework)
+## Final metrics (round 8 rework)
 
-| Check | Round 6 | Round 7 | Gate | Status |
+| Check | Round 7 | Round 8 | Gate | Status |
 | --- | --- | --- | --- | --- |
-| `verify --fast --strict` (Chrome, hard gate) | `meanAbs=20.70`, `ssim=0.4234`, `inkIoU=0.487` | **`meanAbs=17.78`, `ssim=0.5277`, `inkIoU=0.543`, `inkIoU_soft=0.539`** | meanAbs ≤ 14, inkIoU ≥ 0.45 | **FAIL** (inkIoU passes, meanAbs fails by 3.78) |
-| `verify --fast --strict --renderer inkscape` | `meanAbs=20.91`, `ssim=0.4263`, `inkIoU=0.484` | **`meanAbs=17.22`, `ssim=0.5406`, `inkIoU=0.562`, `inkIoU_soft=0.554`** | — | — |
-| Benchmark SSIM | 0.4342 | **0.5498** | ≥ 0.90 | FAIL |
-| Benchmark `ssim_soft` (diagnostic) | 0.6255 | **0.7249** | — | — |
-| Benchmark foreground IoU | 0.7428 | **0.7545** | ≥ 0.85 | FAIL |
-| Benchmark MAE | 0.0809 | **0.0661** | ≤ 0.05 | FAIL |
+| `verify --fast --strict` (Chrome, hard gate) | `meanAbs=17.78`, `ssim=0.5277`, `inkIoU=0.543` | **`meanAbs=16.81`, `ssim=0.5619`, `inkIoU=0.574`, `inkIoU_soft=0.570`** | meanAbs ≤ 14, inkIoU ≥ 0.45 | **FAIL** (inkIoU passes, meanAbs fails by 2.81) |
+| `verify --fast --strict --renderer inkscape` | `meanAbs=17.22`, `ssim=0.5406`, `inkIoU=0.562` | **`meanAbs=16.24`, `ssim=0.5753`, `inkIoU=0.591`, `inkIoU_soft=0.586`** | — | — |
+| Benchmark SSIM | 0.5498 | **0.5848** | ≥ 0.90 | FAIL |
+| Benchmark `ssim_soft` (diagnostic) | 0.7249 | **0.7623** | — | — |
+| Benchmark foreground IoU | 0.7545 | **0.7556** | ≥ 0.85 | FAIL |
+| Benchmark MAE | 0.0661 | **0.0623** | ≤ 0.05 | FAIL |
 | Structure gate | True (`text=70`, `path=64`, `rect=362`, `ellipse=29`, `polygon=18`, `line=107`, `image=0`) | **True** (same counts) | text ≥ 3, geom ≥ 10, `mosaic_cells` ≤ 400 | **PASS** |
 | `mosaic_cells` / `mosaic_suspect` | 50 / False | **50 / False** | ≤ 400 | **PASS** |
 | `flat_assets` | 0 | **0** | diagnostic | — |
 | `pixel_gate` | False | **False** (`pixel_gate_failed`) | — | — |
 
-`verify` residual decomposition (Chrome): `missingInk=18.1%`, `extraInk=10.2%`, `toneInInk=41.9%`,
-`backgroundTone=10.7%`, `shade=19.1%`. Ink counts: `inkRef=35527`, `inkCand≈35000`;
-the ink-extent registration is skipped (`ink already aligned within 1px`), so the score is on the
-unshifted render.
+`verify` residual decomposition (Inkscape): `missingInk=12.1%`, `extraInk=9.9%`, `toneInInk=44.3%`,
+`backgroundTone=12.1%`, `shade=21.6%`; `diffInk=17564`. Chrome: `missingInk=16.6%`,
+`extraInk=8.9%`, `toneInInk=42.7%`, `backgroundTone=11.4%`, `shade=20.4%`; `diffInk=17840`.
+Complexity: `primitives=650` (`rect=362`, `line=107`, `text=70`, `path=64`, `ellipse=29`,
+`polygon=18`), `svg=119KB` (limits 1500 / 800 / 1536KB). Geometry: `overlap=2` (round 7: 3),
+`crossings=0`, `labels=0/0`, `contrast=1.86`.
 
-**Honest verdict: round 7 cut verify meanAbs by 2.92 (20.70 → 17.78), raised verify SSIM by 0.104
-(0.423 → 0.528), raised benchmark SSIM by 0.116 (0.434 → 0.550), cut MAE by 0.015 (0.081 → 0.066)
-and raised `ssim_soft` by 0.10 (0.626 → 0.725), while keeping the structure gate green
+**Honest verdict: round 8 cut verify meanAbs by 0.98 (Inkscape 17.22 → 16.24; Chrome 17.78 →
+16.81), raised verify SSIM by 0.035 (0.5406 → 0.5753), raised benchmark SSIM by 0.035
+(0.5498 → 0.5848), cut MAE by 0.0038 (0.0661 → 0.0623), raised `ssim_soft` by 0.037
+(0.7249 → 0.7623), and raised inkIoU 0.562 → 0.591, while keeping the structure gate green
 (`mosaic_cells=50`, `flat_assets=0`). The `verify` hard gate (meanAbs ≤ 14) and the benchmark
-`pixel_gate` (SSIM ≥ 0.90, IoU ≥ 0.85, MAE ≤ 0.05) still fail.** The remaining gap is the dense
-480×266 thumbnail itself: the reference is a JPEG thumbnail of a ~35k-ink-pixel framework figure
-with 3–10 px text, graph nodes and edges. A smooth approximation of the reference already differs
-from it by ~9.6 meanAbs (3×3 median filter) to ~12.2 meanAbs (2× down/up-sample), so the ≤14 gate
-leaves only ~2–4 levels of headroom for a vector replica; the candidate is at 17.78.
+`pixel_gate` (SSIM ≥ 0.90, IoU ≥ 0.85, MAE ≤ 0.05) still fail.** The remaining 2.24 meanAbs
+above the gate is the dense 480×266 thumbnail itself: the reference is a JPEG thumbnail of a
+~35k-ink-pixel framework figure with 3–10 px text, graph nodes and edges. A smooth approximation
+of the reference already differs from it by ~9.9 meanAbs (3×3 median filter) to ~10.6 meanAbs
+(σ=0.8 Gaussian), and the non-ink background alone contributes ~3.4 meanAbs of JPEG noise. The
+candidate is now within ~6.3 meanAbs of the smooth floor; the rest is glyph/shape mismatch
+(wrong font weight, wrong graph node layout, wrong prototype geometry) that per-element style
+tuning cannot remove.
 
-## What changed in round 7
+## What changed in round 8
 
-Round 7 was a **per-element pixel-metric optimization pass** on the round-6 candidate (no rewrite,
-no new assets). The key discovery was that the round-6 candidate was a local optimum for *uniform*
-blur (`blur=0.8` on 139 elements) and uniform colours, but not for *per-element* style/position.
-Each element was optimized against the reference using `verify --renderer inkscape` (the gate
-rasterizer) and the ffmpeg-decoded reference (the exact pixels `verify` compares against; note
-PIL and ffmpeg decode this WebP differently by ~2.2 meanAbs, so all tuning used the ffmpeg decode).
+Round 8 was a **position-recovery pass** on the round-7 candidate. The key discovery was that
+round 7's per-element position search only covered **±1 px** (integer pass ±1 px, half-pixel pass
+±0.5 px), while many elements were still **2–4 px** off after the round-7 size/stroke/colour
+passes. A throwaway image-based shift estimator (shift the rendered candidate locally inside
+each element bbox, search ±4 px, apply the best shift to the source line) recovered those shifts
+without re-rendering per candidate. Every change below was kept only after whole-image
+`verify`/benchmark showed a positive effect.
 
-Every change below was kept only after `verify --fast --strict` and `benchmark_handdrawn.py` showed
-a positive whole-image effect.
+### 1. Wider per-element position recovery (±4 px) — largest lever
 
-### 1. Per-element blur (largest single lever)
+- Non-macro elements (`text`, `rect`, `circle`, `ellipse`, `line`, `poly`, `path`): applied the
+  best local shift per element, iterated to convergence. Gains: verify 17.22 → 16.65 (Inkscape)
+  across four passes; TL 23.9 → 21.5, MLP 21.6 → 20.5, LG 20.0 → 19.4, GNN 22.8 → 19.6,
+  DBP 20.5 → 19.7, BL 15.8 → 15.6.
+- Single-use macro bodies (`topoL`, `topoY`, `topo2`, `topoDL`, `topoDR`, `topoMix`): applied
+  the same shift to the `${ox+...}` / `${oy+...}` expressions. Gain: 16.76 → 16.65
+  (TL 23.0 → 21.7, LG 20.1 → 19.7).
+- The `topo` macro is used twice (`g_pert`, `g_global`) and the two instances needed different
+  shifts, so it was split into `topo` (perturbation graph) and `topoG` (global graph) and each
+  copy was shifted independently. Gain: 16.46 → 16.36 (MLP 20.5 → 20.2, LG 19.4 → 18.6,
+  DBP 18.7 → 18.6).
 
-For every text and shape element, six whole-image renders were made with all elements at
-`blur ∈ {0, 0.2, 0.4, 0.6, 0.8, 1.0}`; each element's blur was set to the value minimizing the
-meanAbs inside its own bbox (from `inspect.mjs`). Two passes were run (before and after the
-position/size pass). Result: verify meanAbs 20.91 → 20.18 (Inkscape), SSIM 0.426 → 0.449.
-The optimum is element-specific: 106 elements prefer `1.0`, 78 prefer `0.6`, 58 prefer `0.8`,
-45 prefer `0.4`, 29 prefer `0`. Crisp text (`blur=0`) is *not* better globally because the
-candidate's glyphs are still 0.5–2 px off; blur trades peak error for spread error.
+### 2. Per-instance prototype macro (`proto`) — largest DBP gain
 
-### 2. Per-element position (integer and half-pixel)
+The shared `proto` macro could not be shifted per instance. It was parameterised with
+`ly/iy/sy/rx/ry/lx/ix` (label y, icon y, square y, oval radii, label x, icon x), and p1–p8 were
+re-measured against the reference ink: ovals moved right/down 1–3 px, labels moved right 1–3 px
+and down 1 px, icons moved right 3 px, and p7/p8 colours were swapped (p7 grey, p8 teal — the
+reference's middle-layer bottom-right prototype is teal, not grey). Gain: 16.65 → 16.48
+(DBP 19.7 → 18.7). This supersedes round 7's rejected "larger ovals" attempt: the ovals were
+already the right size; the error was position, label/icon offset and the p7/p8 colour swap.
 
-Each element's `x/y` (text), `cx/cy` (circle/ellipse), `x/y` (rect/icon), `pts` (poly), `x1/y1/x2/y2`
-(line) and `d` (path, including `A` arc endpoints) was shifted by the offset minimizing its local
-bbox error. Integer pass (`±1 px` in x/y and diagonals) then half-pixel pass (`±0.5 px`), run twice.
-Result: verify meanAbs 20.18 → 18.65, SSIM 0.449 → 0.503, inkIoU 0.489 → 0.540.
+### 3. Badges and BR bottom icons
 
-### 3. Per-text size, `scale_x`, `stroke` and colour
+- All four numbered badges shifted +1,+1 px (the `badge` macro is shared, so the `use` lines were
+  shifted): 16.48 → 16.46 (BL 15.6 → 15.4, BR 17.1 → 17.0).
+- BR bottom formula icons (`rect`/`path`/`circle` at x349–391) shifted to the measured positions:
+  BR bottom local 21.65 → 21.43 (whole gain negligible, kept).
 
-- Font size: per-text factor in `{0.9, 0.95, 1.0, 1.05, 1.1}` (two passes) → meanAbs 18.65 → 17.34.
-- `scale_x`: per-text factor in `{0.85, 0.92, 1.0, 1.08, 1.15}` → 17.97 → 17.91.
-- `text stroke=`/`sw=`: per-text `sw ∈ {0, 0.1, 0.2, 0.3, 0.4}` (same-colour faux-bold) → 18.65 → 18.61.
-- Text colour: per-text darkening factor in `{1.0, 0.85, 0.7, 0.55}` → 18.88 → 18.87 (only 15/60
-  texts benefit; global darkening still hurts because misaligned dark ink costs more than it gains).
+### 4. Text re-fit beyond the ±10% size range
 
-### 4. Per-shape stroke width
+Round 7's text size search only covered factors `{0.9, 0.95, 1.0, 1.05, 1.1}`. A parallel grid
+over size × `scale_x` × blur × position found larger sizes for the two largest text hotspots:
 
-Per-shape `sw` factor in `{0.7, 0.85, 1.0, 1.15, 1.3, 1.5}` for 232 stroked shapes → meanAbs
-18.61 → 18.30, SSIM 0.505 → 0.505. 112 shapes prefer thinner strokes (`0.7`), 31 prefer `1.15`,
-14 prefer `1.5` (the reference's graph edges are crisp but the candidate's are misaligned, so
-thinning reduces `extraInk`).
+| Label | Round 7 | Round 8 | Local error |
+| --- | --- | --- | --- |
+| DBP title `Dynamic Balanced Prototype(DBP)` | `size=9.5 scale_x=1.05 x=299 y=139.5 blur=1.0` | `size=11.5 scale_x=0.9 x=297 y=140 blur=0.8` | 41.1 → 39.1 |
+| `Graph Perturbation Strategy` | `size=9.975 scale_x=0.78 x=82 y=22.5 blur=0.6` | `size=9.476 scale_x=0.819 x=83 y=22.5 blur=0.4` | 17.4 → 15.7 |
+| `Local Topology Encoding` | `size=8.4 scale_x=0.78 x=81 blur=0.6` | `size=7.98 scale_x=0.819 x=82 blur=0.8` | 23.5 → 19.9 |
+| `Global Topology Encoding` | `size=8 scale_x=0.78 x=168 blur=0.6` | `size=7.6 scale_x=0.819 x=168.5 blur=0.6` | 21.6 → 19.3 |
+| BL vertical `K × Prototypes` | `size=5.13 x=34.5 blur=0.8` | `size=4.361 x=35 y=174 blur=0.4 scale_x=1.15` | 31.3 → 28.4 |
 
-### 5. Rotated text re-measured (large local gain)
+Whole-image gain: 16.35 → 16.24.
 
-The six `rot=` labels were measured against the reference ink extents and re-fitted:
-
-| Label | Round 6 | Round 7 |
-| --- | --- | --- |
-| BR vertical `K × Prototypes` (`rot=90`) | `x=355 y=174 size=7.8` | `x=352 y=179.5 size=7.8 scale_x=0.85` (was 5.4 px high, 3 px right, 6 px too long) |
-| `Avg. Degree` (`rot=-90`) | `x=98.5 y=45.5 size=6.12` | `x=100.5 y=49.5 size=6.6` |
-| BL vertical `K × Prototypes` (`rot=-90`) | `x=31 y=173 size=6.12` | `x=34.5 y=174.5 size=5.7` |
-| BL vertical `2N × Graphs` (`rot=-90`) | `x=31 y=222 size=5.4` | `x=33.5 size=5.1` |
-| GNN bottom `Embedding` (`rot=90`) | `x=279 y=100 size=7.0` | `x=278 y=102.5 size=8.4` |
-| `N ×` (TL) | `x=39 y=134 size=11.55` | `x=39 y=134 size=8.5` (was 10 px tall vs 6 px in ref) |
-
-This was the largest single local fix (verify 17.84 → 17.55, SSIM 0.520 → 0.529); the BR vertical
-label was also the source of the dark ghost at `(354,144)` (its top reached y=146 vs ref y=155).
-
-### 6. Heatmaps
-
-- `blur` 0.4 → **0.6** for all three heatmaps (cell error dropped ~0.5–0.8 each).
-- `heatmap1` moved up 1 px and widened 1 px (`46,159,60,30`); `heatmap2`/`heatmap3` unchanged.
-- Values and 16-stop ramps are unchanged from round 5 (already fitted to cell centres).
-
-### 7. GNN column
-
-- Orange bar `263,33,13×25` → `263,34,12×24`; teal bar `263,88,13×32` → `263,92,12×31`.
-- `+` moved left 2 px / down 4.5 px (`264,75.5` / `267.5,72`); `H` and `H'` re-fitted; `2N ×`
-  widened. (Only the `+`, teal bar and orange bar survived the whole-image gate; the title/`H`/
-  `Embedding` edits were rolled back — see below.)
-
-### 8. What was tried and rejected (all measured, all rolled back)
+### 5. What was tried and rejected in round 8 (all measured, all rolled back)
 
 | Experiment | Result | Verdict |
 | --- | --- | --- |
-| MLP redrawn as 4-3-3-2 (measured node centres) | MLP box 27.6 → 28.4–32.2, whole 17.55 → 17.58 | rejected: the round-6 4-4-4-2 layout with optimized shifts matches the reference ink better |
-| DBP prototypes re-measured (larger ovals, darker fills, swapped p7/p8 colours, moved p1–p8) | proto box 27.9 → 28.7, whole 17.55 → 17.60 | rejected: same local-optimum effect |
-| Global text darkening ×0.9/0.8/0.7/0.6 | 18.65 → 18.71/18.81/18.92/19.04 | rejected |
-| Global stroke darkening ×0.9/0.8/0.7/0.6 | 18.65 → 18.93/19.32/19.80/20.34 | rejected |
-| `topoL` (purple left graph) crisp/dark: blur 0.4–0.8, sw 1.1–1.2, `#1a1a1a` edges | local 25.8 → 27.4–30.2 | rejected; only a macro shift `ox 103.5→102.5, oy 101.5→102.5` helped (local 25.8 → 24.2) |
-| DBP title grid search (blur × colour × sw, 36 renders) | best local 36.3 vs 36.3, whole 17.91 → 17.90 | rejected (already at local optimum) |
-| 2× supersampling (render at 960×532, downscale) | 20.63 → 20.45 | not applied: canvas is fixed at 480×266 and the gain is small |
-| Unsharp mask on the rendered PNG | 20.63 → 20.70–26.3 | rejected: blur is compensating for misalignment |
-| Canvas-level blur 0.3–0.6 (round 6) | 21.45–21.83 | rejected |
+| Global blur scaling ×0.5–1.3 | 16.35 → 16.34 (×0.85) to 16.75 (×1.3) | rejected: no meaningful gain |
+| Global darkening (simulated `255-k(255-B)`, k=1.02–1.2) | 16.35 → 16.38–18.03 | rejected: misaligned dark ink costs more than it gains |
+| MLP redrawn as 4-3-3-2 at measured node centres | MLP 20.2 → 21.3 | rejected: the reference's extra dark ink is thicker rings/edges, not fewer nodes; the 4-4-4-2 layout matches the ink distribution better |
+| MLP 4-3-3-2 with darker/thicker edges and rings | MLP 20.2 → 23.4 | rejected |
+| DBP bottom graphs shifted left/up (whole-graph `ox/oy`) | DBP 18.7 → 19.3–19.5 | rejected: candidate graph nodes are in different relative positions; per-node re-measure needed |
+| DBP panel border `dashoffset`/`dash`/`sw`/`blur` grid | border 25.83 → 25.59 | rejected: tiny, not applied |
+| Font family swap on `Input Graphs` (MV Boli, Segoe Print, Ink Free, Arial, Trebuchet, Verdana, Calibri, Candara, Corbel) | best 34.88 vs Comic Sans MS 33.69 | rejected: Comic Sans MS remains best |
+| Crisp/dark `topo2` graph (blur 0.2, dark strokes, sw 1.3) | TL 23.9 → 25.3 | rejected |
+| DBP title blur/colour/sw grid | best 41.10 vs current 41.52 | rejected (already near-optimal) |
+| MLP edges blur/colour/sw grid | best 28.16 = current | rejected (already optimal) |
+| `Input Graphs` blur/colour/sw grid | best 33.69 = current | rejected (already optimal) |
 
-The consistent pattern: **the candidate is a strong local optimum for the pixel metric.** Any
-global darkening/thickening/sharpening increases `extraInk`/`toneInInk` more than it reduces
-`missingInk`, because the candidate's ink is still locally misaligned by 1–2 px relative to the
-reference. Per-element optimization can only move each element to the nearest local optimum; the
-remaining gap is glyph/shape mismatch (wrong font weight, wrong graph node layout, wrong prototype
-geometry), not a single missing structure.
+The consistent pattern from round 7 still holds: **the candidate is a strong local optimum for
+per-element style**. Round 8's gain came from fixing positions that the ±1 px search could not
+reach, not from changing style. The remaining gap is glyph/shape mismatch and the JPEG
+thumbnail's own noise floor.
 
-## Residual hotspots (round 7, verify 16×16 grid)
+## Residual hotspots (round 8, 16×16 grid)
 
 | Block (x,y) | meanAbs | Main cause |
 | --- | --- | --- |
-| (400,16) | ~48 | DBP top-layer right border + Prototype3: reference border is darker/thicker |
-| (384,64) / (368,64) | ~48 | DBP middle-layer prototypes: reference ovals are larger with darker dashed rings and crisp labels; candidate labels are blurred |
-| (32,128) | ~55 | TL `N ×` + `Input Graphs` + smiley: reference text is crisp dark red/black, candidate is blurred; smiley face features too light |
-| (384,32) | ~45 | DBP top-layer prototypes |
-| (416,48) | ~44 | DBP `Balance`/`Perceive` labels + blue curved arrows |
-| (240,96) | ~44 | Purple panel right border + grey block arrow |
-| (112,112) / (128,96) | ~43–45 | Purple left graph: reference edges/nodes are crisp and dark; candidate is blurred |
-| (416,112) | ~45 | DBP legend (`Balance`/`Weaken`/`Boost`): reference icons/text are crisp and dark |
-| (96,48) / (96,32) | ~45–52 | Green MLP: reference is 4-3-3-2 with crisp dark rings; candidate keeps 4-4-4-2 because it scores better locally |
-| (448,128) / (416,128) / (432,128) | ~44–49 | `Dynamic Balanced Prototype(DBP)` title: reference is crisp dark red; candidate is blurred |
-| (352,160) / (352,192) | ~42–45 | BR vertical `K × Prototypes` + chevron (improved but still blurred) |
-| (272,112) | ~42 | GNN bottom `Embedding` + `H'` |
+| (96,48) / (96,32) / (112,48) / (112,32) | 47.5 / 45.7 / 40.7 / 40.0 | Green MLP: reference is 4-3-3-2 with dark thick rings/edges; candidate keeps 4-4-4-2 and is too light (ref <100 6.9% vs cand 0.1%) |
+| (448,128) / (432,128) / (416,128) | 47.3 / 45.4 / 43.0 | DBP title right half: reference is crisp dark red with a white halo; candidate is blurred and ~6 px narrower |
+| (416,112) / (416,96) | 45.3 / 39.1 | DBP legend (`Balance`/`Weaken`/`Boost`): reference icons/text are crisp and dark; candidate is blurred |
+| (368,64) | 37.3 | DBP middle-layer prototypes: labels/icons still lighter than reference |
+| (304,128) | 38.0 | DBP bottom-left graph: node layout differs from reference |
+| (128,176) / (144,176) | 37.9 | BL `Select TopK₁` / `Prototypes` text and TopK box |
+| (336,208) | 37.3 | BL cloud / `Mixing Graphs` |
+| (240,96) | 38.4 | Purple panel right border + grey block arrow |
+| (32,128) | 39.1 | TL `N ×` + `Input Graphs` + smiley |
+
+Sub-region error (Inkscape, round 8): `br_bottom` 19.7 (7.2% of total), `dbp_title` 41.1 (4.8%),
+`bl_text` 17.3 (4.8%), `br_boxes` 18.8 (4.5%), `tl_bot` 20.6 (4.4%), `dbp_mid_protos` 23.9
+(4.1%), `bl_mix` 18.9 (3.7%), `dbp_bot_graphs` 19.6 (3.6%), `lg_left` 19.2 (3.6%), `lg_right`
+18.0 (3.5%), `gnn` 19.4 (3.5%), `mlp_pert` 20.1 (3.5%), `mlp_graph` 28.2 (3.2%), `tl_top` 22.5
+(3.1%), `dbp_top_protos` 19.4 (3.1%), `br_title` 20.2 (2.8%), `dbp_legend` 21.9 (2.6%),
+`dbp_right` 11.0 (2.2%), `br_heat3` 14.4 (1.9%), `bl_heat1` 15.6 (1.7%), `bl_heat2` 14.6 (1.5%),
+`dbp_badges` 18.4 (1.5%), `mlp_title` 17.3 (1.0%).
 
 The SSIM map is lowest in the DBP panel, the green MLP panel and the BR text column, and highest
-in the heatmaps. `ssim_soft` is 0.725 (round 6: 0.625), confirming that most of the remaining gap
+in the heatmaps. `ssim_soft` is 0.762 (round 7: 0.725), confirming that most of the remaining gap
 is edge softness / glyph-shape mismatch rather than missing structure.
 
 ## What changed in round 6 (history)
@@ -195,8 +189,11 @@ is edge softness / glyph-shape mismatch rather than missing structure.
 11. **No per-element style/position optimizer in the CLI** — round 7's per-element blur/shift/size/
     sw/colour passes were done with throwaway scripts (6–9 whole-image renders per attribute);
     `iterate --propose align` only proposes whole-element shifts from hotspots and does not search
-    blur/size/sw/colour. A built-in coordinate-descent pass over element attributes would make this
-    workflow reproducible.
+    blur/size/sw/colour. Round 8 showed the built-in align search is also too narrow: round 7's
+    ±1 px search left many elements 2–4 px off, and recovering them needed a throwaway ±4 px
+    image-based shift estimator plus per-instance macro parameterisation (`proto` `lx/ix/ly/iy`,
+    splitting the two-use `topo` macro). A built-in coordinate-descent pass over element
+    attributes (and macro-instance parameters) would make this workflow reproducible.
 12. **PIL vs ffmpeg WebP decode mismatch** — `verify` compares against the ffmpeg decode of the
     reference while `benchmark.py` uses PIL; the two differ by ~2.2 meanAbs (max 65) on this
     thumbnail. Documenting the decode path (or using the same decoder) would keep tuning and the

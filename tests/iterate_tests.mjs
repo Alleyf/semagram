@@ -103,6 +103,31 @@ const { reviewImages } = await import(pathToFileURL(path.join(S, "review.mjs")).
     "geometry edits still need the ink proxies a colour change is allowed to skip");
 }
 
+// 1b) --design without --ref: warning-driven local refinement (no Chrome/ffmpeg needed)
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-design-"));
+  const rows = ["canvas w=400 h=300 bg=#ffffff font=arial"];
+  for (let i = 0; i < 9; i++) rows.push(`text x=${13 + i * 0.7} y=${20 + i * 14} size=${8 + i} text="t${i}"`);
+  for (let i = 0; i < 9; i++) rows.push(`rect x=${13 + i * 0.6} y=${150 + i * 16} w=41 h=12 rx=${(i % 7) + 1} fill=#dbeafe stroke=#1e293b sw=${0.8 + (i % 7) * 0.3}`);
+  rows.push('text x=380 y=240 size=12 text="a long label that runs off the right edge"');
+  const file = path.join(dir, "messy.sema");
+  fs.writeFileSync(file, rows.join("\n") + "\n", "utf8");
+  const rep = await iterate({ _: [file], input: file, design: true, write: true, rounds: 40, outdir: path.join(dir, "out") });
+  assert.equal(rep.mode, "design");
+  assert.equal(rep.ref, null);
+  assert.ok(rep.rounds.length > 0 && rep.accepted > 0, JSON.stringify(rep.rounds.map(r => r.reason)));
+  assert.ok(rep.final.score < rep.baseline.score, `design score must drop (${rep.baseline.score} -> ${rep.final.score})`);
+  assert.equal(fs.readFileSync(file, "utf8"), fs.readFileSync(rep.final.source, "utf8"), "--write must replace the input with the refined source");
+  assert.ok(!/超出画布/.test(rep.final.lint.join(" | ")), "overflow lint must be fixed: " + rep.final.lint.join(" | "));
+  assert.ok(rep.final.style.typeSizes <= 7, `typeSizes must drop to <=7 (got ${rep.final.style.typeSizes})`);
+  assert.ok(rep.final.style.strokeWidths <= 6, `strokeWidths must drop to <=6 (got ${rep.final.style.strokeWidths})`);
+  assert.ok(rep.final.style.radii <= 5, `radii must drop to <=5 (got ${rep.final.style.radii})`);
+  assert.ok(rep.final.style.nearAlign <= 12, `nearAlign must drop to <=12 (got ${rep.final.style.nearAlign})`);
+  const comp = await compileFigure({ _: [file], o: path.join(dir, "refined.svg") });
+  assert.equal(comp.ok, true, comp.errors.join("; "));
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 // 2) loop on a controlled replica
 if (!which("ffmpeg") || !chromePath()) console.log("skip iterate loop test (ffmpeg and Chrome required)");
 else {

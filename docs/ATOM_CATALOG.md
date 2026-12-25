@@ -13,18 +13,19 @@
 
 | 图元 | 关键属性 | 适用图型 | 实测参数（来自手画复刻） |
 | --- | --- | --- | --- |
-| `rect` | `x y w h rx fill stroke sw dash dashoffset label rot shadow` | 全部 | 直角框显式 `rx=0`；默认 `rx=8`、`stroke=#111827 sw=1.3`，手画时逐条覆盖；`dash="10,6"` + `dashoffset` 对齐虚线相位 |
-| `circle` / `dot` | `cx cy r fill stroke sw alpha label` | 节点、图例点 | 节点环 `r=13 sw=2.6`；`alpha` 仅 `circle`/`poly` 支持 |
-| `ellipse` | `cx cy rx ry fill stroke sw alpha blur solid opacity dash` | 软色块、token 椭圆 | 软色块用 `alpha=0.45 blur=12`（径向渐变）；**新增 `solid=1`** 输出纯色填充（可配 `opacity`），用于 token/圆点类椭圆 |
+| `rect` | `x y w h rx fill stroke sw dash dashoffset label rot shadow` | 全部 | 直角框显式 `rx=0`；默认 `rx=8`、`stroke=#111827 sw=1.3`，手画时逐条覆盖；`dash="10,6"` + `dashoffset` 对齐虚线相位；`shadow="dx,dy,blur,opacity"` 可配置阴影（`shadow=1` 默认 `2,2,3,0.18`） |
+| `circle` / `dot` | `cx cy r fill stroke sw alpha label dash dashoffset shadow` | 节点、图例点 | 节点环 `r=13 sw=2.6`；`alpha` 仅 `circle`/`poly` 支持；`fill=radial:c0->c1` 径向渐变；`dash`/`dashoffset` 描边虚线 |
+| `ellipse` | `cx cy rx ry fill stroke sw alpha blur solid opacity dash dashoffset rot shadow` | 软色块、token 椭圆 | 软色块用 `alpha=0.45 blur=12`（径向渐变）；`fill=radial:c0->c1` 显式径向渐变；**新增 `solid=1`** 输出纯色填充（可配 `opacity`），用于 token/圆点类椭圆 |
 | `line` | `x1 y1 x2 y2 stroke sw dash dashoffset arrow arrow_size` | 连线、下划线、坐标轴 | **新增**：文档早已列出但引擎缺分支；直线/箭头不再必须写 `path d="M..L.."` |
 | `path` | `d fill stroke sw dash dashoffset arrow arrow_size` | 曲线、箭头、图标轮廓 | `arrow_size` 独立于 `sw`（默认 6，按 `sw` 缩放）；`dashoffset` 控制虚线相位 |
 | `poly` | `pts fill stroke sw alpha` | 旋转矩形、波形包络、多边形 | 旋转矩形用 4 点 `poly`（`rect rot` 只转 label）；音频包络 238 点 `poly` |
 | `brace` | `x y h w dir stroke sw` | 分组标注、区间 | 竖向 `dir=left/right`；**新增横向 `dir=up/down`**（`w` 跨度、`h` 深度），用于引脚/柱状图上方括号 |
 | `wave` | `x y w h rx pad cycles amp_px t0 t1 frame color wave_sw` | 信号/波形示意 | `frame=0` 无边框；`t0/t1` 截取相位窗口；填充包络仍需 `poly` |
-| `text` | `x y size font weight color align rot underline letter_spacing text` | 全部 | **新增 `letter_spacing`（别名 `ls`）** 匹配参考字宽；**修复**：元素级 `font=` 现在优先于 canvas `font=`（canvas 只设默认字体） |
-| `math` | `x y size expr align color weight` | 公式、符号 | 单字母默认斜体；正体粗体 token 用 `text` + 下标双 text 宏 |
+| `text` | `x y size font weight color align rot underline letter_spacing halo halo_width shadow text` | 全部 | **新增 `letter_spacing`（别名 `ls`）** 匹配参考字宽；**修复**：元素级 `font=` 现在优先于 canvas `font=`（canvas 只设默认字体）；`halo=<color>` 同色描边垫底提升彩色底可读性；`shadow=` 可配置阴影 |
+| `math` | `x y size expr align color weight halo halo_width shadow` | 公式、符号 | 单字母默认斜体；正体粗体 token 用 `text` + 下标双 text 宏；`halo=` 光晕、`shadow=` 可配置阴影 |
 | `icon` | `kind x y size color accent` | 图标/logo | **新增 `accent` 第二色**（`robot` 机身/天线、`doc_search` 放大镜）；见第 2 节 |
-| `zone` / `banner` | `x y w h rx fill stroke dash dashoffset` / `x y w h fill` | 分区底、侧边标题条 | 分区底 `rx=12`；`banner` 竖排标题 |
+| `badge` | `x y w h text fill color size rx icon stroke sw pad icon_size icon_color` | OSS 徽章、状态标签、版本/许可标签 | 圆角小标签 + 居中文本 + 可选 `icon=`；`w` 省略时按文本+图标自动宽度；SVG 与 PPTX 均导出原生形状 |
+| `zone` / `banner` | `x y w h rx fill stroke dash dashoffset shadow` / `x y w h fill` | 分区底、侧边标题条 | 分区底 `rx=12`；`banner` 竖排标题 |
 | `block_arrow` | `x y w h dir c0 c1 alpha stroke` | 流程箭头、渐变条 | 唯一原生渐变图元（`c0→c1`） |
 | `box3d` / `slab` / `bubble` / `op` / `vec` / `vec_col` | 见 `docs/DSL_SPEC.md` | teaser、pipeline、taxonomy | 3D 里程碑块、算子徽章、向量条 |
 
@@ -115,6 +116,11 @@ clock` 走专用分支）。
 | `math stroke=`/`sw=` 同色描边加粗；`\log`/`\exp`/`\sin`/`\max`/`\argmax`/`\softmax` 等函数名渲染为正体（不再残留反斜杠） | `math` 属性/语法 | P01（math 无 faux-bold）、S03（数学字重）、A02 | §33 |
 | canvas `snap=<n>` 几何吸附到网格 | canvas 属性 | 生成路径（缺 4px 网格吸附） | §33 |
 | `review`/`verify` 直接报告 `ssim`（与 benchmark 门禁同定义：7×7 均匀窗、reflect 填充、K1=0.01/K2=0.03、RGB 平均、样本协方差） | QA 能力 | 复刻/生成时无需跑 benchmark 即可看门禁指标（`--renderer inkscape` 与门禁栅格器一致） | `tests/tooling_tests.mjs` §9 |
+| `dashoffset` 补齐 `circle`（并支持 `dash=`）；`rect`/`zone`/`ellipse`/`circle` 统一输出 `stroke-dashoffset`，PPTX 无对应属性时在 trace 标 `dashoffset` approximation | 基础图元属性 | 第七轮 T01（12 个圆角框需 96 个图元模拟虚线相位） | §36 |
+| 可配置阴影 `shadow="dx,dy,blur,opacity"`（`shadow=1` 默认 `2,2,3,0.18`），支持 `rect`/`zone`/`circle`/`ellipse`/`text`/`math`（及 `poly`/`asset`/`box3d`）；SVG 用 `userSpaceOnUse` 的 `feGaussianBlur`+`feOffset`+`feFlood`+`feComposite`+`feMerge`，PPTX 用原生 `<a:outerShdw>` | 通用属性 | 第七轮 T02（101 个 pill 用 101 个 blur rect 模拟阴影） | §36 |
+| 径向渐变 `fill=radial:c0->c1`（`circle`/`ellipse`）；SVG `<radialGradient>`，PPTX `<a:gradFill><a:path path="circle">` | 渐变属性 | 第七轮复刻报告 | §36 |
+| 文字光晕 `halo=<color>`/`halo_width=`（`text`/`math`）；SVG 双层文本（同色描边垫底，Inkscape 兼容），PPTX `text` 用原生 `<a:ln>` 文字描边、`math` 标 `halo` approximation | 文本/公式属性 | 第七轮复刻报告（小字在彩色底上的可读性） | §36 |
+| 通用 `badge` 原子（圆角标签 + 文本 + 可选 `icon=`，`x y w h text fill color size rx icon stroke sw pad icon_size icon_color`），加入 PPTX `shared` 集合 | 基础图元补缺 | 第七轮 T02（OSS badge 原子） | §36 |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
