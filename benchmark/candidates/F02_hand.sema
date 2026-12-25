@@ -5,359 +5,361 @@ canvas w=480 h=266 bg=#ffffff font=arial rect_rx=0
 
 # --- reusable macros ---------------------------------------------------------
 def topo ox=0 oy=0 s=1
-  line blur=0.6 x1=${ox+14*s} y1=${oy-9*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=0.935
-  line blur=0.36 x1=${ox-1} y1=${oy+0} x2=${ox+6*s-1} y2=${oy+20*s+0} stroke=#e09a5a sw=1.43
-  line blur=0.36 x1=${ox+14*s-1} y1=${oy-9*s+0} x2=${ox+28*s-1} y2=${oy-7*s+0} stroke=#2a2a2a sw=1.265
-  line blur=0.24 x1=${ox+28*s} y1=${oy-7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.65
-  line blur=0.36 x1=${ox-1-1} y1=${oy+0-1} x2=${ox+9*s-1-1} y2=${oy+8*s+0-1} stroke=#2a2a2a sw=1.43
-  line blur=0.36 x1=${ox+9*s-1} y1=${oy+8*s+0} x2=${ox+6*s-1} y2=${oy+20*s+0} stroke=#2a2a2a sw=1.265
-  line blur=0.36 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+23*s} y2=${oy+7*s} stroke=#2a2a2a sw=1.265
-  line blur=0.24 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.65
-  line blur=0.36 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+29*s} y2=${oy+15.5*s} stroke=#2a2a2a sw=0.77
-  line blur=0.24 x1=${ox+38*s} y1=${oy-1*s} x2=${ox+45*s} y2=${oy+10*s} stroke=#5a80c8 sw=1.265
-  line blur=0.36 x1=${ox+29*s+1} y1=${oy+15.5*s+1} x2=${ox+45*s+1} y2=${oy+10*s+1} stroke=#5a80c8 sw=1.65
-  line blur=0.6 x1=${ox+29*s+1} y1=${oy+15.5*s+1} x2=${ox+19*s+1} y2=${oy+24*s+1} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+6*s} y1=${oy+20*s} x2=${ox+19*s} y2=${oy+24*s} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+19*s} y2=${oy+24*s} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+19*s} y2=${oy+24*s} stroke=#2a2a2a sw=0.77
-  circle blur=0.36 cx=${ox+14*s-1} cy=${oy-9*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.43
-  circle blur=0.6 cx=${ox} cy=${oy} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.935
-  circle blur=0.6 cx=${ox+6*s-1} cy=${oy+20*s+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.43
-  circle blur=0.36 cx=${ox+28*s} cy=${oy-7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.265
-  circle blur=0.36 cx=${ox+9*s+0} cy=${oy+8*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.43
-  circle blur=0.36 cx=${ox+23*s} cy=${oy+7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.935
-  circle blur=0.6 cx=${ox+19*s} cy=${oy+24*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0 cx=${ox+38*s} cy=${oy-1*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.65
-  circle blur=0.24 cx=${ox+45*s+1} cy=${oy+10*s+1} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=1.1
-  circle blur=0.48 cx=${ox+29*s+1} cy=${oy+15.5*s+1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.43
+  line blur=0.66 x1=${ox+14*s} y1=${oy-9*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=0.842
+  line blur=0.396 x1=${ox-1} y1=${oy+0} x2=${ox+6*s-1} y2=${oy+20*s+0} stroke=#e09a5a sw=1.287
+  line blur=0.396 x1=${ox+14*s-1} y1=${oy-9*s+0} x2=${ox+28*s-1} y2=${oy-7*s+0} stroke=#2a2a2a sw=1.138
+  line blur=0.264 x1=${ox+28*s} y1=${oy-7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.485
+  line blur=0.396 x1=${ox-1-1} y1=${oy+0-1} x2=${ox+9*s-1-1} y2=${oy+8*s+0-1} stroke=#2a2a2a sw=1.287
+  line blur=0.396 x1=${ox+9*s-1} y1=${oy+8*s+0} x2=${ox+6*s-1} y2=${oy+20*s+0} stroke=#2a2a2a sw=1.138
+  line blur=0.396 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+23*s} y2=${oy+7*s} stroke=#2a2a2a sw=1.138
+  line blur=0.264 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.485
+  line blur=0.396 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+29*s} y2=${oy+15.5*s} stroke=#2a2a2a sw=0.693
+  line blur=0.264 x1=${ox+38*s} y1=${oy-1*s} x2=${ox+45*s} y2=${oy+10*s} stroke=#5a80c8 sw=1.138
+  line blur=0.396 x1=${ox+29*s+1} y1=${oy+15.5*s+1} x2=${ox+45*s+1} y2=${oy+10*s+1} stroke=#5a80c8 sw=1.485
+  line blur=0.66 x1=${ox+29*s+1} y1=${oy+15.5*s+1} x2=${ox+19*s+1} y2=${oy+24*s+1} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+6*s} y1=${oy+20*s} x2=${ox+19*s} y2=${oy+24*s} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+19*s} y2=${oy+24*s} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+19*s} y2=${oy+24*s} stroke=#2a2a2a sw=0.693
+  circle blur=0.396 cx=${ox+14*s-1} cy=${oy-9*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.287
+  circle blur=0.66 cx=${ox} cy=${oy} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.842
+  circle blur=0.66 cx=${ox+6*s-1} cy=${oy+20*s+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.287
+  circle blur=0.396 cx=${ox+28*s} cy=${oy-7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.138
+  circle blur=0.396 cx=${ox+9*s+0} cy=${oy+8*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.287
+  circle blur=0.396 cx=${ox+23*s} cy=${oy+7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.842
+  circle blur=0.66 cx=${ox+19*s} cy=${oy+24*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.0 cx=${ox+38*s} cy=${oy-1*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.485
+  circle blur=0.264 cx=${ox+45*s+1} cy=${oy+10*s+1} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.99
+  circle blur=0.528 cx=${ox+29*s+1} cy=${oy+15.5*s+1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.287
 end
 def topoG ox=0 oy=0 s=1
-  line blur=0.6 x1=${ox+14*s} y1=${oy-9*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=0.935
-  line blur=0.36 x1=${ox+1} y1=${oy+0} x2=${ox+6*s+1} y2=${oy+20*s+0} stroke=#e09a5a sw=1.43
-  line blur=0.36 x1=${ox+14*s+0} y1=${oy-9*s+1} x2=${ox+28*s+0} y2=${oy-7*s+1} stroke=#2a2a2a sw=1.265
-  line blur=0.24 x1=${ox+28*s} y1=${oy-7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.65
-  line blur=0.36 x1=${ox+1} y1=${oy+0} x2=${ox+9*s+1} y2=${oy+8*s+0} stroke=#2a2a2a sw=1.43
-  line blur=0.36 x1=${ox+9*s+1} y1=${oy+8*s+0} x2=${ox+6*s+1} y2=${oy+20*s+0} stroke=#2a2a2a sw=1.265
-  line blur=0.36 x1=${ox+9*s+1} y1=${oy+8*s-1} x2=${ox+23*s+1} y2=${oy+7*s-1} stroke=#2a2a2a sw=1.265
-  line blur=0.24 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.65
-  line blur=0.36 x1=${ox+23*s+0} y1=${oy+7*s-1} x2=${ox+29*s+0} y2=${oy+15.5*s-1} stroke=#2a2a2a sw=0.77
-  line blur=0.24 x1=${ox+38*s} y1=${oy-1*s} x2=${ox+45*s} y2=${oy+10*s} stroke=#5a80c8 sw=1.265
-  line blur=0.36 x1=${ox+29*s+1} y1=${oy+15.5*s+0} x2=${ox+45*s+1} y2=${oy+10*s+0} stroke=#5a80c8 sw=1.65
-  line blur=0.6 x1=${ox+29*s+1} y1=${oy+15.5*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+6*s+1} y1=${oy+20*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+9*s+1} y1=${oy+8*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+23*s+1} y1=${oy+7*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.77
-  circle blur=0.36 cx=${ox+14*s+0} cy=${oy-9*s+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.43
-  circle blur=0.6 cx=${ox+1} cy=${oy+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.935
-  circle blur=0.6 cx=${ox+6*s+1} cy=${oy+20*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.43
-  circle blur=0.36 cx=${ox+28*s+0} cy=${oy-7*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.265
-  circle blur=0.36 cx=${ox+9*s+1} cy=${oy+8*s+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.43
-  circle blur=0.36 cx=${ox+23*s+1-1} cy=${oy+7*s-1+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.935
-  circle blur=0.6 cx=${ox+19*s+1} cy=${oy+24*s-2} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0 cx=${ox+38*s} cy=${oy-1*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.65
-  circle blur=0.24 cx=${ox+45*s} cy=${oy+10*s} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=1.1
-  circle blur=0.48 cx=${ox+29*s+1} cy=${oy+15.5*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.43
+  line blur=0.66 x1=${ox+14*s} y1=${oy-9*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=0.842
+  line blur=0.396 x1=${ox+1} y1=${oy+0} x2=${ox+6*s+1} y2=${oy+20*s+0} stroke=#e09a5a sw=1.287
+  line blur=0.396 x1=${ox+14*s+0} y1=${oy-9*s+1} x2=${ox+28*s+0} y2=${oy-7*s+1} stroke=#2a2a2a sw=1.138
+  line blur=0.264 x1=${ox+28*s} y1=${oy-7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.485
+  line blur=0.396 x1=${ox+1} y1=${oy+0} x2=${ox+9*s+1} y2=${oy+8*s+0} stroke=#2a2a2a sw=1.287
+  line blur=0.396 x1=${ox+9*s+1} y1=${oy+8*s+0} x2=${ox+6*s+1} y2=${oy+20*s+0} stroke=#2a2a2a sw=1.138
+  line blur=0.396 x1=${ox+9*s+1} y1=${oy+8*s-1} x2=${ox+23*s+1} y2=${oy+7*s-1} stroke=#2a2a2a sw=1.138
+  line blur=0.264 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+38*s} y2=${oy-1*s} stroke=#2a2a2a sw=1.485
+  line blur=0.396 x1=${ox+23*s+0} y1=${oy+7*s-1} x2=${ox+29*s+0} y2=${oy+15.5*s-1} stroke=#2a2a2a sw=0.693
+  line blur=0.264 x1=${ox+38*s} y1=${oy-1*s} x2=${ox+45*s} y2=${oy+10*s} stroke=#5a80c8 sw=1.138
+  line blur=0.396 x1=${ox+29*s+1} y1=${oy+15.5*s+0} x2=${ox+45*s+1} y2=${oy+10*s+0} stroke=#5a80c8 sw=1.485
+  line blur=0.66 x1=${ox+29*s+1} y1=${oy+15.5*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+6*s+1} y1=${oy+20*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+9*s+1} y1=${oy+8*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+23*s+1} y1=${oy+7*s-1} x2=${ox+19*s+1} y2=${oy+24*s-1} stroke=#2a2a2a sw=0.693
+  circle blur=0.396 cx=${ox+14*s+0} cy=${oy-9*s+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.287
+  circle blur=0.66 cx=${ox+1} cy=${oy+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.842
+  circle blur=0.66 cx=${ox+6*s+1} cy=${oy+20*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.287
+  circle blur=0.396 cx=${ox+28*s+0} cy=${oy-7*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.138
+  circle blur=0.396 cx=${ox+9*s+1} cy=${oy+8*s+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.287
+  circle blur=0.396 cx=${ox+23*s+1-1} cy=${oy+7*s-1+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.842
+  circle blur=0.66 cx=${ox+19*s+1} cy=${oy+24*s-2} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.0 cx=${ox+38*s} cy=${oy-1*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.485
+  circle blur=0.264 cx=${ox+45*s} cy=${oy+10*s} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.99
+  circle blur=0.528 cx=${ox+29*s+1} cy=${oy+15.5*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.287
 end
 
 def topoL ox=0 oy=0 s=1
-  line blur=0.6 x1=${ox+14*s} y1=${oy-9*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=1.265
-  line blur=0.6 x1=${ox} y1=${oy} x2=${ox+6*s} y2=${oy+20*s} stroke=#e09a5a sw=1.1
-  line blur=0.6 x1=${ox+14*s+0} y1=${oy-9*s+1} x2=${ox+28*s+0} y2=${oy-7*s+1} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+28*s+0} y1=${oy-7*s-2} x2=${ox+39*s+0} y2=${oy+2*s-2} stroke=#2a2a2a sw=1.265
-  line blur=0.6 x1=${ox} y1=${oy} x2=${ox+9*s} y2=${oy+8*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+6*s} y2=${oy+20*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+23*s} y2=${oy+7*s} stroke=#2a2a2a sw=1.1
-  line blur=0.36 x1=${ox+23*s+0+1} y1=${oy+7*s-1-1} x2=${ox+39*s+0+1} y2=${oy+2*s-1-1} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+32*s} y2=${oy+16*s} stroke=#2a2a2a sw=0.935
-  line blur=0.6 x1=${ox+39*s-1} y1=${oy+2*s-2} x2=${ox+47*s-1} y2=${oy+11*s-2} stroke=#5a80c8 sw=1.1
-  line blur=0.6 x1=${ox+32*s} y1=${oy+16*s} x2=${ox+47*s} y2=${oy+11*s} stroke=#5a80c8 sw=1.265
-  line blur=0.6 x1=${ox+32*s-2-3} y1=${oy+16*s+1+2} x2=${ox+16*s-2-3} y2=${oy+19*s+1+2} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+6*s+2} y1=${oy+20*s+2} x2=${ox+16*s+2} y2=${oy+19*s+2} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+9*s+1} y1=${oy+8*s+0} x2=${ox+16*s+1} y2=${oy+19*s+0} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+16*s} y2=${oy+19*s} stroke=#2a2a2a sw=0.77
-  circle blur=0.6 cx=${ox+14*s} cy=${oy-9*s} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.935
-  circle blur=0.6 cx=${ox} cy=${oy} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.6 cx=${ox+6*s} cy=${oy+20*s} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.6 cx=${ox+28*s+0} cy=${oy-7*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.6 cx=${ox+9*s} cy=${oy+8*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.24 cx=${ox+23*s} cy=${oy+7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0.6 cx=${ox+16*s+3+1} cy=${oy+19*s+3+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.6 cx=${ox+39*s+0+0} cy=${oy+2*s-1-1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.265
-  circle blur=0.6 cx=${ox+47*s+4-4} cy=${oy+11*s+1-2} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.935
-  circle blur=0.6 cx=${ox+32*s} cy=${oy+16*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.935
+  line blur=0.66 x1=${ox+14*s} y1=${oy-9*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=1.138
+  line blur=0.66 x1=${ox} y1=${oy} x2=${ox+6*s} y2=${oy+20*s} stroke=#e09a5a sw=0.99
+  line blur=0.66 x1=${ox+14*s+0} y1=${oy-9*s+1} x2=${ox+28*s+0} y2=${oy-7*s+1} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+28*s+0} y1=${oy-7*s-2} x2=${ox+39*s+0} y2=${oy+2*s-2} stroke=#2a2a2a sw=1.138
+  line blur=0.66 x1=${ox} y1=${oy} x2=${ox+9*s} y2=${oy+8*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+6*s} y2=${oy+20*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+9*s} y1=${oy+8*s} x2=${ox+23*s} y2=${oy+7*s} stroke=#2a2a2a sw=0.99
+  line blur=0.396 x1=${ox+23*s+0+1} y1=${oy+7*s-1-1} x2=${ox+39*s+0+1} y2=${oy+2*s-1-1} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+32*s} y2=${oy+16*s} stroke=#2a2a2a sw=0.842
+  line blur=0.66 x1=${ox+39*s-1} y1=${oy+2*s-2} x2=${ox+47*s-1} y2=${oy+11*s-2} stroke=#5a80c8 sw=0.99
+  line blur=0.66 x1=${ox+32*s} y1=${oy+16*s} x2=${ox+47*s} y2=${oy+11*s} stroke=#5a80c8 sw=1.138
+  line blur=0.66 x1=${ox+32*s-2-3} y1=${oy+16*s+1+2} x2=${ox+16*s-2-3} y2=${oy+19*s+1+2} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+6*s+2} y1=${oy+20*s+2} x2=${ox+16*s+2} y2=${oy+19*s+2} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+9*s+1} y1=${oy+8*s+0} x2=${ox+16*s+1} y2=${oy+19*s+0} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+23*s} y1=${oy+7*s} x2=${ox+16*s} y2=${oy+19*s} stroke=#2a2a2a sw=0.693
+  circle blur=0.66 cx=${ox+14*s} cy=${oy-9*s} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.842
+  circle blur=0.66 cx=${ox} cy=${oy} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.66 cx=${ox+6*s} cy=${oy+20*s} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.66 cx=${ox+28*s+0} cy=${oy-7*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.66 cx=${ox+9*s} cy=${oy+8*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.264 cx=${ox+23*s} cy=${oy+7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.66 cx=${ox+16*s+3+1} cy=${oy+19*s+3+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.66 cx=${ox+39*s+0+0} cy=${oy+2*s-1-1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.138
+  circle blur=0.66 cx=${ox+47*s+4-4} cy=${oy+11*s+1-2} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.842
+  circle blur=0.66 cx=${ox+32*s} cy=${oy+16*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.842
 end
 
 def topoY ox=0 oy=0 s=1
-  line blur=0.36 x1=${ox+12*s+1} y1=${oy-8*s+0} x2=${ox+1} y2=${oy+0} stroke=#e09a5a sw=1.265
-  line blur=0.48 x1=${ox+1} y1=${oy+1} x2=${ox+6*s+1} y2=${oy+19*s+1} stroke=#e09a5a sw=1.1
-  line blur=0.24 x1=${ox+12*s} y1=${oy-8*s} x2=${ox+26*s} y2=${oy-7*s} stroke=#2a2a2a sw=1.65
-  line blur=0 x1=${ox+26*s+0} y1=${oy-7*s-1} x2=${ox+34*s+0} y2=${oy-3*s-1} stroke=#2a2a2a sw=0.935
-  line blur=0.48 x1=${ox+1} y1=${oy+1} x2=${ox+8*s+1} y2=${oy+6*s+1} stroke=#2a2a2a sw=0.935
-  line blur=0.48 x1=${ox+8*s+1} y1=${oy+6*s+1} x2=${ox+6*s+1} y2=${oy+19*s+1} stroke=#2a2a2a sw=0.935
-  line blur=0.24 x1=${ox+8*s} y1=${oy+6*s} x2=${ox+22*s} y2=${oy+5*s} stroke=#2a2a2a sw=1.265
-  line blur=0 x1=${ox+22*s} y1=${oy+5*s} x2=${ox+34*s} y2=${oy-3*s} stroke=#2a2a2a sw=1.43
-  line blur=0 x1=${ox+22*s} y1=${oy+5*s} x2=${ox+28*s} y2=${oy+13*s} stroke=#2a2a2a sw=1.1
-  line blur=0.6 x1=${ox+34*s+1} y1=${oy-3*s+0} x2=${ox+41*s+1} y2=${oy+7*s+0} stroke=#5a80c8 sw=1.265
-  line blur=0.36 x1=${ox+28*s+1} y1=${oy+13*s+1} x2=${ox+41*s+1} y2=${oy+7*s+1} stroke=#5a80c8 sw=1.265
-  line blur=0 x1=${ox+28*s} y1=${oy+13*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=0.77
-  line blur=0 x1=${ox+6*s} y1=${oy+19*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=1.265
-  line blur=0.24 x1=${ox+8*s} y1=${oy+6*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=1.1
-  line blur=0 x1=${ox+22*s} y1=${oy+5*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=0.935
-  circle blur=0.36 cx=${ox+12*s} cy=${oy-8*s} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.65
-  circle blur=0.36 cx=${ox+1} cy=${oy+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.36 cx=${ox+6*s+1} cy=${oy+19*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.65
-  circle blur=0 cx=${ox+26*s} cy=${oy-7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0.36 cx=${ox+8*s+1} cy=${oy+6*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0 cx=${ox+22*s} cy=${oy+5*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.265
-  circle blur=0 cx=${ox+19*s} cy=${oy+20*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0.48 cx=${ox+34*s+2-1+0+0} cy=${oy-3*s+0+0+1-1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.65
-  circle blur=0.48 cx=${ox+41*s+1} cy=${oy+7*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.1
-  circle blur=0.24 cx=${ox+28*s+1} cy=${oy+13*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.265
+  line blur=0.396 x1=${ox+12*s+1} y1=${oy-8*s+0} x2=${ox+1} y2=${oy+0} stroke=#e09a5a sw=1.138
+  line blur=0.528 x1=${ox+1} y1=${oy+1} x2=${ox+6*s+1} y2=${oy+19*s+1} stroke=#e09a5a sw=0.99
+  line blur=0.264 x1=${ox+12*s} y1=${oy-8*s} x2=${ox+26*s} y2=${oy-7*s} stroke=#2a2a2a sw=1.485
+  line blur=0.0 x1=${ox+26*s+0} y1=${oy-7*s-1} x2=${ox+34*s+0} y2=${oy-3*s-1} stroke=#2a2a2a sw=0.842
+  line blur=0.528 x1=${ox+1} y1=${oy+1} x2=${ox+8*s+1} y2=${oy+6*s+1} stroke=#2a2a2a sw=0.842
+  line blur=0.528 x1=${ox+8*s+1} y1=${oy+6*s+1} x2=${ox+6*s+1} y2=${oy+19*s+1} stroke=#2a2a2a sw=0.842
+  line blur=0.264 x1=${ox+8*s} y1=${oy+6*s} x2=${ox+22*s} y2=${oy+5*s} stroke=#2a2a2a sw=1.138
+  line blur=0.0 x1=${ox+22*s} y1=${oy+5*s} x2=${ox+34*s} y2=${oy-3*s} stroke=#2a2a2a sw=1.287
+  line blur=0.0 x1=${ox+22*s} y1=${oy+5*s} x2=${ox+28*s} y2=${oy+13*s} stroke=#2a2a2a sw=0.99
+  line blur=0.66 x1=${ox+34*s+1} y1=${oy-3*s+0} x2=${ox+41*s+1} y2=${oy+7*s+0} stroke=#5a80c8 sw=1.138
+  line blur=0.396 x1=${ox+28*s+1} y1=${oy+13*s+1} x2=${ox+41*s+1} y2=${oy+7*s+1} stroke=#5a80c8 sw=1.138
+  line blur=0.0 x1=${ox+28*s} y1=${oy+13*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=0.693
+  line blur=0.0 x1=${ox+6*s} y1=${oy+19*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=1.138
+  line blur=0.264 x1=${ox+8*s} y1=${oy+6*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=0.99
+  line blur=0.0 x1=${ox+22*s} y1=${oy+5*s} x2=${ox+19*s} y2=${oy+20*s} stroke=#2a2a2a sw=0.842
+  circle blur=0.396 cx=${ox+12*s} cy=${oy-8*s} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.485
+  circle blur=0.396 cx=${ox+1} cy=${oy+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.396 cx=${ox+6*s+1} cy=${oy+19*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.485
+  circle blur=0.0 cx=${ox+26*s} cy=${oy-7*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.396 cx=${ox+8*s+1} cy=${oy+6*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.0 cx=${ox+22*s} cy=${oy+5*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.138
+  circle blur=0.0 cx=${ox+19*s} cy=${oy+20*s} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.528 cx=${ox+34*s+2-1+0+0} cy=${oy-3*s+0+0+1-1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.485
+  circle blur=0.528 cx=${ox+41*s+1} cy=${oy+7*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.99
+  circle blur=0.264 cx=${ox+28*s+1} cy=${oy+13*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.138
 end
 
 def topo2 ox=0 oy=0 s=1
-  line blur=0.36 x1=${ox} y1=${oy} x2=${ox+1*s} y2=${oy+10*s} stroke=#e09a5a sw=1.265
-  line blur=0.48 x1=${ox+1*s+1} y1=${oy+10*s+0} x2=${ox-8*s+1} y2=${oy+18*s+0} stroke=#e09a5a sw=1.265
-  line blur=0.36 x1=${ox+1*s+1} y1=${oy+10*s+1} x2=${ox+14*s+1} y2=${oy+16*s+1} stroke=#2a2a2a sw=1.265
-  line blur=0.48 x1=${ox+14*s+0} y1=${oy+16*s+1} x2=${ox+25*s+0} y2=${oy+9*s+1} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+25*s+1} y1=${oy+9*s+1} x2=${ox+28*s+1} y2=${oy+18*s+1} stroke=#5a80c8 sw=1.43
-  line blur=0.48 x1=${ox+14*s+1} y1=${oy+16*s+0} x2=${ox+28*s+1} y2=${oy+18*s+0} stroke=#5a80c8 sw=1.1
-  line blur=0.48 x1=${ox+14*s+0} y1=${oy+16*s+1} x2=${ox+16*s+0} y2=${oy+26*s+1} stroke=#2a2a2a sw=1.265
-  line blur=0.6 x1=${ox+28*s-1+1-1} y1=${oy+18*s+3+3-1} x2=${ox+26*s-1+1-1} y2=${oy+26*s+3+3-1} stroke=#2a2a2a sw=0.935
-  line blur=0.6 x1=${ox-8*s+0} y1=${oy+18*s+1} x2=${ox+4*s+0} y2=${oy+26*s+1} stroke=#2a2a2a sw=0.77
-  circle blur=0.48 cx=${ox+0} cy=${oy+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.265
-  circle blur=0.6 cx=${ox+1*s+1} cy=${oy+10*s+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.36 cx=${ox-8*s+1} cy=${oy+18*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.265
-  circle blur=0.48 cx=${ox+25*s} cy=${oy+9*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.1
-  circle blur=0.24 cx=${ox+14*s} cy=${oy+16*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.1
-  circle blur=0.6 cx=${ox+28*s+1} cy=${oy+18*s+1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.265
-  circle blur=0.6 cx=${ox+4*s-1} cy=${oy+26*s+2} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.48 cx=${ox+16*s-1} cy=${oy+26*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0.6 cx=${ox+26*s+3-4-1} cy=${oy+26*s+0+4-1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
+  line blur=0.396 x1=${ox} y1=${oy} x2=${ox+1*s} y2=${oy+10*s} stroke=#e09a5a sw=1.138
+  line blur=0.528 x1=${ox+1*s+1} y1=${oy+10*s+0} x2=${ox-8*s+1} y2=${oy+18*s+0} stroke=#e09a5a sw=1.138
+  line blur=0.396 x1=${ox+1*s+1} y1=${oy+10*s+1} x2=${ox+14*s+1} y2=${oy+16*s+1} stroke=#2a2a2a sw=1.138
+  line blur=0.528 x1=${ox+14*s+0} y1=${oy+16*s+1} x2=${ox+25*s+0} y2=${oy+9*s+1} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+25*s+1} y1=${oy+9*s+1} x2=${ox+28*s+1} y2=${oy+18*s+1} stroke=#5a80c8 sw=1.287
+  line blur=0.528 x1=${ox+14*s+1} y1=${oy+16*s+0} x2=${ox+28*s+1} y2=${oy+18*s+0} stroke=#5a80c8 sw=0.99
+  line blur=0.528 x1=${ox+14*s+0} y1=${oy+16*s+1} x2=${ox+16*s+0} y2=${oy+26*s+1} stroke=#2a2a2a sw=1.138
+  line blur=0.66 x1=${ox+28*s-1+1-1} y1=${oy+18*s+3+3-1} x2=${ox+26*s-1+1-1} y2=${oy+26*s+3+3-1} stroke=#2a2a2a sw=0.842
+  line blur=0.66 x1=${ox-8*s+0} y1=${oy+18*s+1} x2=${ox+4*s+0} y2=${oy+26*s+1} stroke=#2a2a2a sw=0.693
+  circle blur=0.528 cx=${ox+0} cy=${oy+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.138
+  circle blur=0.66 cx=${ox+1*s+1} cy=${oy+10*s+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.396 cx=${ox-8*s+1} cy=${oy+18*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=1.138
+  circle blur=0.528 cx=${ox+25*s} cy=${oy+9*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.99
+  circle blur=0.264 cx=${ox+14*s} cy=${oy+16*s} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.99
+  circle blur=0.66 cx=${ox+28*s+1} cy=${oy+18*s+1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=1.138
+  circle blur=0.66 cx=${ox+4*s-1} cy=${oy+26*s+2} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.528 cx=${ox+16*s-1} cy=${oy+26*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.66 cx=${ox+26*s+3-4-1} cy=${oy+26*s+0+4-1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
 end
 
 def topo4 ox=0 oy=0 s=1
-  line blur=0.48 x1=${ox} y1=${oy} x2=${ox+7*s} y2=${oy+4*s} stroke=#e09a5a sw=1.1
-  line blur=0.48 x1=${ox+7*s} y1=${oy+4*s} x2=${ox+3*s} y2=${oy+13*s} stroke=#e09a5a sw=1.1
-  line blur=0.48 x1=${ox+7*s} y1=${oy+4*s} x2=${ox+18*s} y2=${oy+2*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+10*s} y1=${oy-4*s} x2=${ox+18*s} y2=${oy+2*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+18*s} y1=${oy+2*s} x2=${ox+22*s} y2=${oy-3*s} stroke=#5a80c8 sw=1.1
-  line blur=0.48 x1=${ox+22*s} y1=${oy-3*s} x2=${ox+28*s} y2=${oy+4*s} stroke=#5a80c8 sw=1.1
-  line blur=0.48 x1=${ox+18*s} y1=${oy+2*s} x2=${ox+16*s} y2=${oy+8*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+16*s} y1=${oy+8*s} x2=${ox+24*s} y2=${oy+5*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+24*s} y1=${oy+5*s} x2=${ox+28*s} y2=${oy+4*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+3*s} y1=${oy+13*s} x2=${ox+16*s} y2=${oy+8*s} stroke=#2a2a2a sw=1.1
-  line blur=0.48 x1=${ox+10*s} y1=${oy-4*s} x2=${ox+22*s} y2=${oy-3*s} stroke=#2a2a2a sw=1.1
-  circle blur=0.48 cx=${ox} cy=${oy} r=${2.8*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.48 cx=${ox+7*s} cy=${oy+4*s} r=${2.8*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.48 cx=${ox+3*s} cy=${oy+13*s} r=${2.8*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.48 cx=${ox+10*s} cy=${oy-4*s} r=${2.8*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0.48 cx=${ox+16*s} cy=${oy+8*s} r=${2.8*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0.48 cx=${ox+24*s} cy=${oy+5*s} r=${2.8*s} fill=#ffffff stroke=#333333 sw=1.1
-  circle blur=0.48 cx=${ox+22*s} cy=${oy-3*s} r=${2.8*s} fill=#9abce8 stroke=#5a80c8 sw=1.1
-  circle blur=0.48 cx=${ox+18*s} cy=${oy+2*s} r=${2.8*s} fill=#9abce8 stroke=#5a80c8 sw=1.1
-  circle blur=0.48 cx=${ox+28*s} cy=${oy+4*s} r=${2.8*s} fill=#dcebf5 stroke=#9ab8d8 sw=1.0
+  line blur=0.528 x1=${ox} y1=${oy} x2=${ox+7*s} y2=${oy+4*s} stroke=#e09a5a sw=0.99
+  line blur=0.528 x1=${ox+7*s} y1=${oy+4*s} x2=${ox+3*s} y2=${oy+13*s} stroke=#e09a5a sw=0.99
+  line blur=0.528 x1=${ox+7*s} y1=${oy+4*s} x2=${ox+18*s} y2=${oy+2*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+10*s} y1=${oy-4*s} x2=${ox+18*s} y2=${oy+2*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+18*s} y1=${oy+2*s} x2=${ox+22*s} y2=${oy-3*s} stroke=#5a80c8 sw=0.99
+  line blur=0.528 x1=${ox+22*s} y1=${oy-3*s} x2=${ox+28*s} y2=${oy+4*s} stroke=#5a80c8 sw=0.99
+  line blur=0.528 x1=${ox+18*s} y1=${oy+2*s} x2=${ox+16*s} y2=${oy+8*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+16*s} y1=${oy+8*s} x2=${ox+24*s} y2=${oy+5*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+24*s} y1=${oy+5*s} x2=${ox+28*s} y2=${oy+4*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+3*s} y1=${oy+13*s} x2=${ox+16*s} y2=${oy+8*s} stroke=#2a2a2a sw=0.99
+  line blur=0.528 x1=${ox+10*s} y1=${oy-4*s} x2=${ox+22*s} y2=${oy-3*s} stroke=#2a2a2a sw=0.99
+  circle blur=0.528 cx=${ox} cy=${oy} r=${2.8*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.528 cx=${ox+7*s} cy=${oy+4*s} r=${2.8*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.528 cx=${ox+3*s} cy=${oy+13*s} r=${2.8*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.528 cx=${ox+10*s} cy=${oy-4*s} r=${2.8*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.528 cx=${ox+16*s} cy=${oy+8*s} r=${2.8*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.528 cx=${ox+24*s} cy=${oy+5*s} r=${2.8*s} fill=#ffffff stroke=#333333 sw=0.99
+  circle blur=0.528 cx=${ox+22*s} cy=${oy-3*s} r=${2.8*s} fill=#9abce8 stroke=#5a80c8 sw=0.99
+  circle blur=0.528 cx=${ox+18*s} cy=${oy+2*s} r=${2.8*s} fill=#9abce8 stroke=#5a80c8 sw=0.99
+  circle blur=0.528 cx=${ox+28*s} cy=${oy+4*s} r=${2.8*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.9
 end
 
 def topoDL ox=0 oy=0 s=1
-  line blur=0 x1=${ox+10.5*s} y1=${oy-7*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=0.77
-  line blur=0.48 x1=${ox} y1=${oy} x2=${ox+2*s} y2=${oy+14.5*s} stroke=#e09a5a sw=0.77
-  line blur=0.36 x1=${ox+10.5*s} y1=${oy-7*s} x2=${ox+21*s} y2=${oy-6*s} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+21*s} y1=${oy-6*s} x2=${ox+28.5*s} y2=${oy-3*s} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+1+0+4} y1=${oy+4-4-1} x2=${ox+5.5*s+1+0+4} y2=${oy+5*s+4-4-1} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+5.5*s+3+4-4} y1=${oy+5*s-2-2-4} x2=${ox+2*s+3+4-4} y2=${oy+14.5*s-2-2-4} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+5.5*s-1+0+2} y1=${oy+5*s+4-4-4} x2=${ox+16.5*s-1+0+2} y2=${oy+2.5*s+4-4-4} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+16.5*s} y1=${oy+2.5*s} x2=${ox+28.5*s} y2=${oy-3*s} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+16.5*s-1-1+1} y1=${oy+2.5*s+0-1-4} x2=${ox+21.5*s-1-1+1} y2=${oy+9*s+0-1-4} stroke=#2a2a2a sw=0.77
-  line blur=0.24 x1=${ox+28.5*s} y1=${oy-3*s} x2=${ox+33*s} y2=${oy+4*s} stroke=#5a80c8 sw=1.1
-  line blur=0.36 x1=${ox+21.5*s+0} y1=${oy+9*s+1} x2=${ox+33*s+0} y2=${oy+4*s+1} stroke=#5a80c8 sw=0.935
-  line blur=0.48 x1=${ox+21.5*s-4-4-3} y1=${oy+9*s-4-4-4} x2=${ox+12.5*s-4-4-3} y2=${oy+15*s-4-4-4} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+2*s+4-2-4} y1=${oy+14.5*s+3-4+1} x2=${ox+12.5*s+4-2-4} y2=${oy+15*s+3-4+1} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+5.5*s+4-4+3} y1=${oy+5*s-3-4+2} x2=${ox+12.5*s+4-4+3} y2=${oy+15*s-3-4+2} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+16.5*s-4-4+2} y1=${oy+2.5*s-4+3-4} x2=${ox+12.5*s-4-4+2} y2=${oy+15*s-4+3-4} stroke=#2a2a2a sw=0.77
-  circle blur=0.24 cx=${ox+10.5*s} cy=${oy-7*s} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.935
-  circle blur=0.36 cx=${ox} cy=${oy} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.77
-  circle blur=0.36 cx=${ox+2*s} cy=${oy+14.5*s} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.77
-  circle blur=0.48 cx=${ox+21*s} cy=${oy-6*s} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.48 cx=${ox+5.5*s+4-4+4-4} cy=${oy+5*s+2+3-3-2} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.6 cx=${ox+16.5*s+1-2-2} cy=${oy+2.5*s+1+4-1} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.48 cx=${ox+12.5*s-4+3-4-3} cy=${oy+15*s-3-3-4-4} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.36 cx=${ox+28.5*s} cy=${oy-3*s} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.77
-  circle blur=0.36 cx=${ox+33*s} cy=${oy+4*s} r=${2.6*s} fill=#dcebf5 stroke=#9ab8d8 sw=1
-  circle blur=0.48 cx=${ox+21.5*s} cy=${oy+9*s} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.77
+  line blur=0.0 x1=${ox+10.5*s} y1=${oy-7*s} x2=${ox} y2=${oy} stroke=#e09a5a sw=0.693
+  line blur=0.528 x1=${ox} y1=${oy} x2=${ox+2*s} y2=${oy+14.5*s} stroke=#e09a5a sw=0.693
+  line blur=0.396 x1=${ox+10.5*s} y1=${oy-7*s} x2=${ox+21*s} y2=${oy-6*s} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+21*s} y1=${oy-6*s} x2=${ox+28.5*s} y2=${oy-3*s} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+1+0+4} y1=${oy+4-4-1} x2=${ox+5.5*s+1+0+4} y2=${oy+5*s+4-4-1} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+5.5*s+3+4-4} y1=${oy+5*s-2-2-4} x2=${ox+2*s+3+4-4} y2=${oy+14.5*s-2-2-4} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+5.5*s-1+0+2} y1=${oy+5*s+4-4-4} x2=${ox+16.5*s-1+0+2} y2=${oy+2.5*s+4-4-4} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+16.5*s} y1=${oy+2.5*s} x2=${ox+28.5*s} y2=${oy-3*s} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+16.5*s-1-1+1} y1=${oy+2.5*s+0-1-4} x2=${ox+21.5*s-1-1+1} y2=${oy+9*s+0-1-4} stroke=#2a2a2a sw=0.693
+  line blur=0.264 x1=${ox+28.5*s} y1=${oy-3*s} x2=${ox+33*s} y2=${oy+4*s} stroke=#5a80c8 sw=0.99
+  line blur=0.396 x1=${ox+21.5*s+0} y1=${oy+9*s+1} x2=${ox+33*s+0} y2=${oy+4*s+1} stroke=#5a80c8 sw=0.842
+  line blur=0.528 x1=${ox+21.5*s-4-4-3} y1=${oy+9*s-4-4-4} x2=${ox+12.5*s-4-4-3} y2=${oy+15*s-4-4-4} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+2*s+4-2-4} y1=${oy+14.5*s+3-4+1} x2=${ox+12.5*s+4-2-4} y2=${oy+15*s+3-4+1} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+5.5*s+4-4+3} y1=${oy+5*s-3-4+2} x2=${ox+12.5*s+4-4+3} y2=${oy+15*s-3-4+2} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+16.5*s-4-4+2} y1=${oy+2.5*s-4+3-4} x2=${ox+12.5*s-4-4+2} y2=${oy+15*s-4+3-4} stroke=#2a2a2a sw=0.693
+  circle blur=0.264 cx=${ox+10.5*s} cy=${oy-7*s} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.842
+  circle blur=0.396 cx=${ox} cy=${oy} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.693
+  circle blur=0.396 cx=${ox+2*s} cy=${oy+14.5*s} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.693
+  circle blur=0.528 cx=${ox+21*s} cy=${oy-6*s} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.528 cx=${ox+5.5*s+4-4+4-4} cy=${oy+5*s+2+3-3-2} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.66 cx=${ox+16.5*s+1-2-2} cy=${oy+2.5*s+1+4-1} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.528 cx=${ox+12.5*s-4+3-4-3} cy=${oy+15*s-3-3-4-4} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.396 cx=${ox+28.5*s} cy=${oy-3*s} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.693
+  circle blur=0.396 cx=${ox+33*s} cy=${oy+4*s} r=${2.6*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.9
+  circle blur=0.528 cx=${ox+21.5*s} cy=${oy+9*s} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.693
 end
 
 def topoDR ox=0 oy=0 s=1
-  line blur=0.6 x1=${ox} y1=${oy} x2=${ox+5.5*s} y2=${oy+3.5*s} stroke=#e09a5a sw=1.265
-  line blur=0.6 x1=${ox+5.5*s+1} y1=${oy+3.5*s+0} x2=${ox+2.5*s+1} y2=${oy+12.5*s+0} stroke=#e09a5a sw=1.265
-  line blur=0.6 x1=${ox+5.5*s+4} y1=${oy+3.5*s+1} x2=${ox+16.5*s+4} y2=${oy+1.5*s+1} stroke=#2a2a2a sw=0.935
-  line blur=0.36 x1=${ox+16.5*s} y1=${oy+1.5*s} x2=${ox+26*s} y2=${oy-4*s} stroke=#5a80c8 sw=0.77
-  line blur=0.48 x1=${ox+26*s} y1=${oy-4*s} x2=${ox+19.5*s} y2=${oy-7.5*s} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+26*s} y1=${oy-4*s} x2=${ox+27.5*s} y2=${oy+3.5*s} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+16.5*s-1} y1=${oy+1.5*s-1} x2=${ox+20*s-1} y2=${oy+6.5*s-1} stroke=#2a2a2a sw=0.77
-  line blur=0.48 x1=${ox+20*s-4-2-4+4} y1=${oy+6.5*s-1-2+0+0} x2=${ox+27.5*s-4-2-4+4} y2=${oy+3.5*s-1-2+0+0} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+20*s-4-4+4} y1=${oy+6.5*s-4-3+2} x2=${ox+14.5*s-4-4+4} y2=${oy+13.5*s-4-3+2} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+2.5*s+1} y1=${oy+12.5*s+0} x2=${ox+14.5*s+1} y2=${oy+13.5*s+0} stroke=#2a2a2a sw=0.77
-  circle blur=0.6 cx=${ox} cy=${oy} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=1.43
-  circle blur=0.6 cx=${ox+5.5*s+1} cy=${oy+3.5*s+1} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=1.1
-  circle blur=0.6 cx=${ox+2.5*s+1} cy=${oy+12.5*s+0} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.935
-  circle blur=0.6 cx=${ox+19.5*s+1} cy=${oy-7.5*s+0} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.6 cx=${ox+20*s-4+3-3} cy=${oy+6.5*s-4-1-1} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.6 cx=${ox+14.5*s-2-4} cy=${oy+13.5*s-4-1} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.48 cx=${ox+27.5*s-2} cy=${oy+3.5*s-4} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.36 cx=${ox+26*s} cy=${oy-4*s} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.77
-  circle blur=0.48 cx=${ox+16.5*s+3-4} cy=${oy+1.5*s+0+0} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.77
+  line blur=0.66 x1=${ox} y1=${oy} x2=${ox+5.5*s} y2=${oy+3.5*s} stroke=#e09a5a sw=1.138
+  line blur=0.66 x1=${ox+5.5*s+1} y1=${oy+3.5*s+0} x2=${ox+2.5*s+1} y2=${oy+12.5*s+0} stroke=#e09a5a sw=1.138
+  line blur=0.66 x1=${ox+5.5*s+4} y1=${oy+3.5*s+1} x2=${ox+16.5*s+4} y2=${oy+1.5*s+1} stroke=#2a2a2a sw=0.842
+  line blur=0.396 x1=${ox+16.5*s} y1=${oy+1.5*s} x2=${ox+26*s} y2=${oy-4*s} stroke=#5a80c8 sw=0.693
+  line blur=0.528 x1=${ox+26*s} y1=${oy-4*s} x2=${ox+19.5*s} y2=${oy-7.5*s} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+26*s} y1=${oy-4*s} x2=${ox+27.5*s} y2=${oy+3.5*s} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+16.5*s-1} y1=${oy+1.5*s-1} x2=${ox+20*s-1} y2=${oy+6.5*s-1} stroke=#2a2a2a sw=0.693
+  line blur=0.528 x1=${ox+20*s-4-2-4+4} y1=${oy+6.5*s-1-2+0+0} x2=${ox+27.5*s-4-2-4+4} y2=${oy+3.5*s-1-2+0+0} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+20*s-4-4+4} y1=${oy+6.5*s-4-3+2} x2=${ox+14.5*s-4-4+4} y2=${oy+13.5*s-4-3+2} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+2.5*s+1} y1=${oy+12.5*s+0} x2=${ox+14.5*s+1} y2=${oy+13.5*s+0} stroke=#2a2a2a sw=0.693
+  circle blur=0.66 cx=${ox} cy=${oy} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=1.287
+  circle blur=0.66 cx=${ox+5.5*s+1} cy=${oy+3.5*s+1} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.99
+  circle blur=0.66 cx=${ox+2.5*s+1} cy=${oy+12.5*s+0} r=${2.6*s} fill=#fbd8be stroke=#e09a5a sw=0.842
+  circle blur=0.66 cx=${ox+19.5*s+1} cy=${oy-7.5*s+0} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.66 cx=${ox+20*s-4+3-3} cy=${oy+6.5*s-4-1-1} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.66 cx=${ox+14.5*s-2-4} cy=${oy+13.5*s-4-1} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.528 cx=${ox+27.5*s-2} cy=${oy+3.5*s-4} r=${2.6*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.396 cx=${ox+26*s} cy=${oy-4*s} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.693
+  circle blur=0.528 cx=${ox+16.5*s+3-4} cy=${oy+1.5*s+0+0} r=${2.6*s} fill=#9abce8 stroke=#5a80c8 sw=0.693
 end
 
 def topoMix ox=0 oy=0 s=1
-  line blur=0.6 x1=${ox+5*s} y1=${oy+8*s} x2=${ox+5*s} y2=${oy+18*s} stroke=#e09a5a sw=0.77
-  line blur=0.6 x1=${ox+5*s+2} y1=${oy+18*s-2} x2=${ox-1*s+2} y2=${oy+28*s-2} stroke=#e09a5a sw=0.77
-  line blur=0.36 x1=${ox+5*s+1} y1=${oy+18*s+0} x2=${ox+18*s+1} y2=${oy+22*s+0} stroke=#2a2a2a sw=1.1
-  line blur=0.6 x1=${ox+18*s+1-1-2} y1=${oy+22*s+2+2+4} x2=${ox+30*s+1-1-2} y2=${oy+22*s+2+2+4} stroke=#2a2a2a sw=0.77
-  line blur=0.6 x1=${ox+30*s+0} y1=${oy+22*s+3} x2=${ox+27*s+0} y2=${oy+12*s+3} stroke=#5a80c8 sw=0.77
-  line blur=0.36 x1=${ox+18*s+1} y1=${oy+22*s+0} x2=${ox+10*s+1} y2=${oy+33*s+0} stroke=#2a2a2a sw=0.77
-  line blur=0.36 x1=${ox+18*s+1} y1=${oy+22*s+0} x2=${ox+19*s+1} y2=${oy+31*s+0} stroke=#2a2a2a sw=0.935
-  line blur=0.6 x1=${ox+30*s+1+1} y1=${oy+22*s+2+0} x2=${ox+28*s+1+1} y2=${oy+30*s+2+0} stroke=#2a2a2a sw=0.77
-  line blur=0.36 x1=${ox+19*s+4+0+4-4} y1=${oy+31*s-1+1-2+4} x2=${ox+28*s+4+0+4-4} y2=${oy+30*s-1+1-2+4} stroke=#2a2a2a sw=1.43
-  circle blur=0.6 cx=${ox+5*s+0} cy=${oy+8*s+2} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.77
-  circle blur=0.6 cx=${ox+5*s+3} cy=${oy+18*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.77
-  circle blur=0.6 cx=${ox-1*s+1+1} cy=${oy+28*s-3+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.77
-  circle blur=0.36 cx=${ox+18*s+1} cy=${oy+22*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.77
-  circle blur=0.6 cx=${ox+30*s+1+0} cy=${oy+22*s+2-1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.77
-  circle blur=0.6 cx=${ox+27*s+0} cy=${oy+12*s+4} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.77
-  circle blur=0.48 cx=${ox+10*s+1} cy=${oy+33*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.24 cx=${ox+19*s+1} cy=${oy+31*s+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
-  circle blur=0.6 cx=${ox+28*s+4+1} cy=${oy+30*s-1+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.77
+  line blur=0.66 x1=${ox+5*s} y1=${oy+8*s} x2=${ox+5*s} y2=${oy+18*s} stroke=#e09a5a sw=0.693
+  line blur=0.66 x1=${ox+5*s+2} y1=${oy+18*s-2} x2=${ox-1*s+2} y2=${oy+28*s-2} stroke=#e09a5a sw=0.693
+  line blur=0.396 x1=${ox+5*s+1} y1=${oy+18*s+0} x2=${ox+18*s+1} y2=${oy+22*s+0} stroke=#2a2a2a sw=0.99
+  line blur=0.66 x1=${ox+18*s+1-1-2} y1=${oy+22*s+2+2+4} x2=${ox+30*s+1-1-2} y2=${oy+22*s+2+2+4} stroke=#2a2a2a sw=0.693
+  line blur=0.66 x1=${ox+30*s+0} y1=${oy+22*s+3} x2=${ox+27*s+0} y2=${oy+12*s+3} stroke=#5a80c8 sw=0.693
+  line blur=0.396 x1=${ox+18*s+1} y1=${oy+22*s+0} x2=${ox+10*s+1} y2=${oy+33*s+0} stroke=#2a2a2a sw=0.693
+  line blur=0.396 x1=${ox+18*s+1} y1=${oy+22*s+0} x2=${ox+19*s+1} y2=${oy+31*s+0} stroke=#2a2a2a sw=0.842
+  line blur=0.66 x1=${ox+30*s+1+1} y1=${oy+22*s+2+0} x2=${ox+28*s+1+1} y2=${oy+30*s+2+0} stroke=#2a2a2a sw=0.693
+  line blur=0.396 x1=${ox+19*s+4+0+4-4} y1=${oy+31*s-1+1-2+4} x2=${ox+28*s+4+0+4-4} y2=${oy+30*s-1+1-2+4} stroke=#2a2a2a sw=1.287
+  circle blur=0.66 cx=${ox+5*s+0} cy=${oy+8*s+2} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.693
+  circle blur=0.66 cx=${ox+5*s+3} cy=${oy+18*s+0} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.693
+  circle blur=0.66 cx=${ox-1*s+1+1} cy=${oy+28*s-3+1} r=${3.0*s} fill=#fbd8be stroke=#e09a5a sw=0.693
+  circle blur=0.396 cx=${ox+18*s+1} cy=${oy+22*s+0} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.693
+  circle blur=0.66 cx=${ox+30*s+1+0} cy=${oy+22*s+2-1} r=${3.0*s} fill=#9abce8 stroke=#5a80c8 sw=0.693
+  circle blur=0.66 cx=${ox+27*s+0} cy=${oy+12*s+4} r=${3.0*s} fill=#dcebf5 stroke=#9ab8d8 sw=0.693
+  circle blur=0.528 cx=${ox+10*s+1} cy=${oy+33*s+1} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.264 cx=${ox+19*s+1} cy=${oy+31*s+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
+  circle blur=0.66 cx=${ox+28*s+4+1} cy=${oy+30*s-1+0} r=${3.0*s} fill=#ffffff stroke=#333333 sw=0.693
 end
 
 def proto cx=0 cy=0 col=#f2c0c0 n=1 ly=0 iy=0 sy=0 rx=11.5 ry=7.0 lx=0 ix=0
-  ellipse cx=${cx} cy=${cy} rx=${rx} ry=${ry} fill=${col} stroke=${col} sw=1.35 solid=1 opacity=0.62
-  ellipse cx=${cx} cy=${cy} rx=${rx} ry=${ry} fill=none stroke=${col} sw=1.5 dash="2,1.5"
-  rect blur=0.32 x=${ix-3.0} y=${iy-2.5} w=1.8 h=3.5 fill=#2a2a2a stroke=none
-  rect blur=0.32 x=${ix-0.9} y=${iy-4.5} w=1.8 h=5.5 fill=#2a2a2a stroke=none
-  rect blur=0.32 x=${ix+1.2} y=${iy-1.5} w=1.8 h=2.5 fill=#2a2a2a stroke=none
-  text blur=0.32 x=${lx} y=${ly} size=4.3 scale_x=0.8 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="Prototype${n}"
-  rect blur=0.32 x=${cx-5.2} y=${sy} w=3.6 h=3.0 fill=${col} stroke=${col} sw=0.6
-  rect blur=0.32 x=${cx-1.6} y=${sy} w=3.6 h=3.0 fill=${col} stroke=${col} sw=0.6
-  rect blur=0.32 x=${cx+2.0} y=${sy} w=3.6 h=3.0 fill=${col} stroke=${col} sw=0.6
+  ellipse cx=${cx} cy=${cy} rx=${rx} ry=${ry} fill=${col} stroke=${col} sw=1.215 solid=1 opacity=0.62
+  ellipse cx=${cx} cy=${cy} rx=${rx} ry=${ry} fill=none stroke=${col} sw=1.35 dash="2,1.5"
+  rect blur=0.352 x=${ix-3.0} y=${iy-2.5} w=1.8 h=3.5 fill=#2a2a2a stroke=none
+  rect blur=0.352 x=${ix-0.9} y=${iy-4.5} w=1.8 h=5.5 fill=#2a2a2a stroke=none
+  rect blur=0.352 x=${ix+1.2} y=${iy-1.5} w=1.8 h=2.5 fill=#2a2a2a stroke=none
+  text blur=0.352 x=${lx} y=${ly} size=4.3 scale_x=0.8 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="Prototype${n}"
+  rect blur=0.352 x=${cx-5.2} y=${sy} w=3.6 h=3.0 fill=${col} stroke=${col} sw=0.54
+  rect blur=0.352 x=${cx-1.6} y=${sy} w=3.6 h=3.0 fill=${col} stroke=${col} sw=0.54
+  rect blur=0.352 x=${cx+2.0} y=${sy} w=3.6 h=3.0 fill=${col} stroke=${col} sw=0.54
 end
 
 def smiley cx=0 cy=0 w=18 h=18
-  rect blur=0.64 x=${cx-w/2} y=${cy-h/2} w=${w} h=${h} rx=4 fill=#f8cc1a stroke=#e8b010 sw=0.56
-  path blur=0.8 d="M c x w 0.30 c y h 0.02 Q c x w 0.20 c y h 0.16 c x w 0.10 c y h 0.02" stroke=#5a3a10 sw=1.0 fill=none
-  path blur=0.48 d="M c x w 0.10 c y h 0.02 Q c x w 0.20 c y h 0.16 c x w 0.30 c y h 0.02" stroke=#5a3a10 sw=1.0 fill=none
-  path blur=0.48 d="M c x w 0.22 c y h 0.16 Q c x c y h 0.34 c x w 0.22 c y h 0.16" stroke=#5a3a10 sw=1.0 fill=none
+  rect blur=0.528 x=${cx-w/2} y=${cy-h/2} w=${w} h=${h} rx=5.5 fill=#f8cc1a stroke=#e8b010 sw=0.504
+  path blur=0.352 d="M ${cx-3.5} ${cy-2.5} Q ${cx-3.5} ${cy-0.5} ${cx} ${cy-0.5} Q ${cx+3.5} ${cy-0.5} ${cx+3.5} ${cy-2.5}" stroke=#6a3a00 sw=1.08 fill=none
+  path blur=0.352 d="M ${cx-4} ${cy+2.5} L ${cx-4} ${cy+4}" stroke=#6a3a00 sw=1.08 fill=none
+  path blur=0.352 d="M ${cx+5} ${cy+2.5} L ${cx+5} ${cy+4}" stroke=#6a3a00 sw=1.08 fill=none
 end
 
 def smiley2 cx=0 cy=0 w=20 h=22
-  rect blur=0.48 x=${cx-w/2} y=${cy-h/2} w=${w} h=${h} rx=5 fill=#f8cc1a stroke=#e8b010 sw=0.68
-  path blur=0 d="M c x w 0.28 c y h 0.10 Q c x w 0.18 c y h 0.20 c x w 0.08 c y h 0.10" stroke=#5a3a10 sw=1.0 fill=none
-  path blur=0 d="M c x w 0.08 c y h 0.10 Q c x w 0.18 c y h 0.20 c x w 0.28 c y h 0.10" stroke=#5a3a10 sw=1.0 fill=none
-  path blur=0.48 d="M c x w 0.28 c y h 0.02 Q c x c y h 0.04 c x w 0.28 c y h 0.02 Q c x w 0.26 c y h 0.34 c x c y h 0.36 Q c x w 0.26 c y h 0.34 c x w 0.28 c y h 0.02 Z" fill=#6a2a10 stroke=#4a1a08 sw=0.8
-  path blur=0.8 d="M c x w 0.16 c y h 0.26 Q c x c y h 0.20 c x w 0.16 c y h 0.26 Q c x c y h 0.34 c x w 0.16 c y h 0.26 Z" fill=#e04030 stroke=none
+  rect blur=0.528 x=${cx-w/2} y=${cy-h/2} w=${w} h=${h} rx=6 fill=#f8cc1a stroke=#e8b010 sw=0.612
+  path blur=0.352 d="M ${cx-5.5} ${cy-3.5} Q ${cx-4.5} ${cy-4.5} ${cx-3.5} ${cy-3.5}" stroke=#4a2200 sw=0.81 fill=none
+  path blur=0.352 d="M ${cx+3.5} ${cy-3.5} Q ${cx+4.5} ${cy-4.5} ${cx+5.5} ${cy-3.5}" stroke=#4a2200 sw=0.81 fill=none
+  path blur=0.352 d="M ${cx-4.5} ${cy+0.5} Q ${cx} ${cy+1} ${cx+4.5} ${cy+0.5} Q ${cx+4} ${cy+4.5} ${cx} ${cy+5} Q ${cx-4} ${cy+4.5} ${cx-4.5} ${cy+0.5} Z" fill=#6a2a10 stroke=#4a1a08 sw=0.45
+  path blur=0.352 d="M ${cx-2.5} ${cy+3.5} Q ${cx} ${cy+2.5} ${cx+2.5} ${cy+3.5} Q ${cx+2} ${cy+5} ${cx} ${cy+5} Q ${cx-2} ${cy+5} ${cx-2.5} ${cy+3.5} Z" fill=#d01808 stroke=none
 end
 
 def badge cx=0 cy=0 col=#f0305f label=1 r=9.5
-  circle blur=0.48 cx=${cx} cy=${cy} r=${r} fill=${col} stroke=none
-  text stroke=#ffffff sw=0.4 blur=0.48 x=${cx} y=${cy+4.5} size=13.2 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="${label}"
+  circle blur=0.528 cx=${cx} cy=${cy} r=${r} fill=${col} stroke=none
+  text stroke=#ffffff sw=0.36 blur=0.528 x=${cx} y=${cy+4.5} size=13.2 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="${label}"
 end
 
 # --- panels ------------------------------------------------------------------
-rect x=15 y=13 w=61 h=120 rx=4 fill=#fdf9e9 stroke=#e5ddab sw=0.935 dash="4,3"
-rect x=78 y=14 w=169 h=61 rx=4 fill=#e0f7e2 stroke=#a8d8b8 sw=1.1 dash="4,3"
-rect x=79 y=82 w=168 h=49 rx=4 fill=#f5ecff stroke=#c1b9cc sw=0.77 dash="4,3"
-rect x=255 y=18 w=31 h=122 rx=4 fill=#fcf2ed stroke=#c0b3ae sw=0.77 dash="4,3"
-rect x=294.5 y=14 w=176 h=120 rx=4 fill=#d7f6fa stroke=#b9c3cd sw=0.77 dash="4,3"
-rect x=14 y=149 w=235 h=108.5 rx=4 fill=#fdeeed stroke=#e2b3b7 sw=0.84 dash="4,3"
-line blur=0.32 x1=14 y1=254 x2=245 y2=254 stroke=#e9c8cc sw=1.15
-rect x=255.5 y=151 w=215 h=106.5 rx=4 fill=#efe9fc stroke=#b4aac8 sw=0.84 dash="4,3"
+rect x=15 y=13 w=61 h=120 rx=4 fill=#fdf9e9 stroke=#e5ddab sw=0.842 dash="4,3"
+rect x=78 y=14 w=169 h=61 rx=4 fill=#e0f7e2 stroke=#a8d8b8 sw=0.99 dash="4,3"
+rect x=79 y=82 w=168 h=49 rx=4 fill=#f5ecff stroke=#c1b9cc sw=0.693 dash="4,3"
+rect x=255 y=18 w=31 h=122 rx=4 fill=#fcf2ed stroke=#c0b3ae sw=0.693 dash="4,3"
+rect x=294.5 y=14 w=176 h=120 rx=4 fill=#d7f6fa stroke=#b9c3cd sw=0.693 dash="4,3"
+rect x=14 y=149 w=235 h=108.5 rx=4 fill=#fdeeed stroke=#e2b3b7 sw=0.756 dash="4,3"
+line blur=0.352 x1=14 y1=254 x2=245 y2=254 stroke=#e9c8cc sw=1.035
+rect x=255.5 y=151 w=215 h=106.5 rx=4 fill=#efe9fc stroke=#b4aac8 sw=0.756 dash="4,3"
+line blur=0.44 x1=63 y1=142.3 x2=471 y2=142.3 stroke=#a8a8a8 sw=1.44 dash="4,2"
 
 # --- top-left: Imbalance Distribution ---------------------------------------
-rect blur=0.48 x=17 y=27 w=2.5 h=4 fill=#8ad8e8->#3a98b8 dir=up stroke=none
-rect blur=0.64 x=16.5 y=25 w=2.8 h=6 fill=#8ad8e8->#3a98b8 dir=up stroke=none
-rect blur=0.32 x=25.5 y=21 w=2.8 h=10 fill=#8ad8e8->#3a98b8 dir=up stroke=none
-rect blur=0.32 x=29.5 y=19 w=2.8 h=12 fill=#8ad8e8->#3a98b8 dir=up stroke=none
-poly blur=0.416 pts="30,32 33,26 36,32" fill=#e8a860 stroke=none
-text stroke=#070707 sw=0.1 blur=0.32 x=36 y=22 size=7.5 scale_x=0.92 font="Comic Sans MS" weight=bold italic=1 color=#040404 text="Imbalance"
-text blur=0.32 x=36 y=31 size=7.5 scale_x=0.92 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="Distribution"
-rect blur=0.32 x=21 y=35 w=48 h=42 rx=2 fill=#fef9ea stroke=#e8dfb0 sw=0.92
+rect blur=0.528 x=17 y=27 w=2.8 h=4 fill=#8ad8e8->#3a98b8 dir=up stroke=none
+rect blur=0.528 x=21 y=25 w=2.8 h=6 fill=#8ad8e8->#3a98b8 dir=up stroke=none
+rect blur=0.528 x=25 y=23 w=2.8 h=8 fill=#8ad8e8->#3a98b8 dir=up stroke=none
+rect blur=0.528 x=29.5 y=18.5 w=2.8 h=12.5 fill=#8ad8e8->#3a98b8 dir=up stroke=none
+poly blur=0.458 pts="29.5,32 32.5,26.5 35.5,32" fill=#e8a860 stroke=none
+text stroke=#070707 sw=0.09 blur=0.352 x=36 y=22 size=7.5 scale_x=0.92 font="Comic Sans MS" weight=bold italic=1 color=#040404 text="Imbalance"
+text blur=0.352 x=36 y=31 size=7.5 scale_x=0.92 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="Distribution"
+rect blur=0.352 x=21 y=35 w=48 h=42 rx=2 fill=#fef9ea stroke=#e8dfb0 sw=0.828
 
 use topoY id=g_y1 ox=24.2 oy=48
-text blur=0.8 x=22 y=81.5 size=7.695 scale_x=0.9384 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="{V, E, A, X}"
-rect blur=0.8 x=22 y=93 w=48 h=34 rx=2 fill=#fefbea stroke=#e8dfb0 sw=0.56
+text blur=0.88 x=22 y=81.5 size=7.695 scale_x=0.9384 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="{V, E, A, X}"
+rect blur=0.88 x=22 y=93 w=48 h=34 rx=2 fill=#fefbea stroke=#e8dfb0 sw=0.504
 use topo2 id=g_y2 ox=33 oy=88.5
-text blur=0.8 x=36 y=131 size=9.35 scale_x=1 font="Comic Sans MS" weight=bold italic=1 color=#0c0c0c text="N ×"
-text blur=0.8 x=13 y=141 size=9.9275 scale_x=0.851 font="Comic Sans MS" weight=900 italic=1 color=#a03040 text="Input Graphs"
+text blur=0.352 x=37 y=130.5 size=7.6 scale_x=1 font="Comic Sans MS" weight=bold italic=1 color=#0c0c0c text="N ×"
+text blur=0.88 x=13 y=141 size=9.9275 scale_x=0.851 font="Comic Sans MS" weight=900 italic=1 color=#a03040 text="Input Graphs"
 
 # --- top-middle: Graph Perturbation Strategy --------------------------------
-text blur=0.32 x=83 y=22.5 size=9.476 scale_x=0.819 font="Comic Sans MS" weight=bold italic=1 color=#3aa068 text="Graph Perturbation Strategy"
-text blur=0.48 x=100.5 y=49.5 size=5.94 font="Comic Sans MS" weight=bold color=#061206 align=middle rot=-90 text="Avg. Degree"
-# MLP edges (4-4-4-2)
-path blur=0.624 d="M 107 32 L 122 36 M 107 32 L 122 45 M 107 32 L 122 54 M 107 32 L 122 62 M 107 42 L 122 36 M 107 42 L 122 45 M 107 42 L 122 54 M 107 42 L 122 62 M 107 51 L 122 36 M 107 51 L 122 45 M 107 51 L 122 54 M 107 51 L 122 62 M 107 60 L 122 36 M 107 60 L 122 45 M 107 60 L 122 54 M 107 60 L 122 62 M 122 36 L 137 35 M 122 36 L 137 45 M 122 36 L 137 54 M 122 36 L 137 62 M 122 45 L 137 35 M 122 45 L 137 45 M 122 45 L 137 54 M 122 45 L 137 62 M 122 54 L 137 35 M 122 54 L 137 45 M 122 54 L 137 54 M 122 54 L 137 62 M 122 62 L 137 35 M 122 62 L 137 45 M 122 62 L 137 54 M 122 62 L 137 62 M 137 35 L 150 42 M 137 35 L 150 53 M 137 45 L 150 42 M 137 45 L 150 53 M 137 54 L 150 42 M 137 54 L 150 53 M 137 62 L 150 42 M 137 62 L 150 53" stroke=#6a6a6a sw=0.8625 fill=none
-circle blur=0.32 cx=107 cy=33 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1.5
-circle blur=0.48 cx=107.5 cy=43.5 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1.3
-circle blur=0 cx=107 cy=54 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1
-circle blur=0.8 cx=107 cy=65 r=3.1 fill=#ffffff stroke=#5a5a5a sw=0.85
-circle blur=0.32 cx=122 cy=36.5 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1
-circle blur=0.48 cx=122 cy=48.5 r=3.1 fill=#ffffff stroke=#5a5a5a sw=0.85
-circle blur=0.64 cx=121.5 cy=55 r=3.1 fill=#ffffff stroke=#5a5a5a sw=0.85
-circle blur=0.48 cx=121.5 cy=61 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1.3
-circle blur=0.48 cx=137.5 cy=36.5 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1.3
-circle blur=0.8 cx=135 cy=44 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1
-circle blur=0.48 cx=135.5 cy=55 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1
-circle blur=0.48 cx=137.5 cy=61 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1.3
-circle blur=0.48 cx=149.5 cy=42.5 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1.5
-circle blur=0.32 cx=149.5 cy=55 r=3.1 fill=#ffffff stroke=#5a5a5a sw=1.5
-poly blur=1.04 pts="168.5 39.5 180.5 47.5 168.5 55.5 171.5 47.5" fill=#ffffff stroke=#555555 sw=0.7
+text blur=0.352 x=83 y=22.5 size=9.476 scale_x=0.819 font="Comic Sans MS" weight=bold italic=1 color=#3aa068 text="Graph Perturbation Strategy"
+text blur=0.352 x=100.5 y=48.5 size=6.2 font="Comic Sans MS" weight=bold color=#1a2a1a stroke=#1a2a1a sw=0.09 align=middle rot=-90 text="Avg. Degree"
+# MLP edges (4-3-3-2)
+path blur=0.528 d="M 107 33 L 122 36 M 107 33 L 121 48 M 107 43 L 122 36 M 107 43 L 121 48 M 107 43 L 121 60 M 107 53 L 122 36 M 107 53 L 121 48 M 107 53 L 121 60 M 107 64 L 121 48 M 107 64 L 121 60 M 122 36 L 137 36 M 122 36 L 137 48 M 121 48 L 137 36 M 121 48 L 137 48 M 121 48 L 137 60 M 121 60 L 137 48 M 121 60 L 137 60 M 137 36 L 149 42 M 137 48 L 149 42 M 137 48 L 149 54 M 137 60 L 149 54" stroke=#5a5a5a sw=0.945 fill=none
+circle blur=0.352 cx=107 cy=33 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=107 cy=43 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=107 cy=53 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=107 cy=64 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=122 cy=36 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=121 cy=48 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=121 cy=60 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=137 cy=36 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=137 cy=48 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=137 cy=60 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=149 cy=42 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+circle blur=0.352 cx=149 cy=54 r=3.1 fill=#ffffff stroke=#4a4a4a sw=1.26
+poly blur=0.352 pts="168.5 39.5 180.5 47.5 168.5 55.5 171.5 47.5" fill=#ffffff stroke=#555555 sw=0.99
 use topo id=g_pert ox=184.5 oy=34.5 s=1.05
-path blur=0.416 d="M 193.5 31.5 L 198.5 36.5 M 198.5 31.5 L 193.5 36.5" stroke=#c85060 sw=0.91 fill=none
-path blur=0.416 d="M 217.5 43 L 222.5 43 M 220 40.5 L 220 45.5" stroke=#c85060 sw=1.3 fill=none
-text stroke=#702c2c sw=0.3 blur=0.32 x=226 y=29 size=8.25 scale_x=0.84 font="Comic Sans MS" weight=bold italic=1 color=#702c2c text="Learnable"
-path blur=0.624 d="M 175.5 63.5 L 180.5 68.5 M 180.5 63.5 L 175.5 68.5" stroke=#c85060 sw=0.84 fill=none
-text stroke=#50b080 sw=0.1 blur=0.48 x=183 y=68 size=5.4 scale_x=0.782 font="Comic Sans MS" weight=bold color=#44956c text="Drop edges"
-circle blur=0.48 cx=212 cy=66 r=2.8 fill=#d8e6f8 stroke=#8aa8d8 sw=0.77
-text blur=0.32 x=217 y=68 size=5.4 scale_x=0.8075 font="Comic Sans MS" weight=bold color=#4a8e66 text="Mask nodes"
-icon kind=recycle x=228 y=6 size=17 color=#5cb86a
+path blur=0.458 d="M 193.5 31.5 L 198.5 36.5 M 198.5 31.5 L 193.5 36.5" stroke=#c85060 sw=0.819 fill=none
+path blur=0.458 d="M 217.5 43 L 222.5 43 M 220 40.5 L 220 45.5" stroke=#c85060 sw=1.17 fill=none
+text stroke=#702c2c sw=0.27 blur=0.352 x=226 y=29 size=8.25 scale_x=0.84 font="Comic Sans MS" weight=bold italic=1 color=#702c2c text="Learnable"
+path blur=0.686 d="M 175.5 63.5 L 180.5 68.5 M 180.5 63.5 L 175.5 68.5" stroke=#c85060 sw=0.756 fill=none
+text stroke=#50b080 sw=0.09 blur=0.528 x=183 y=68 size=5.4 scale_x=0.782 font="Comic Sans MS" weight=bold color=#44956c text="Drop edges"
+circle blur=0.528 cx=212 cy=66 r=2.8 fill=#d8e6f8 stroke=#8aa8d8 sw=0.693
+text blur=0.352 x=217 y=68 size=5.4 scale_x=0.8075 font="Comic Sans MS" weight=bold color=#4a8e66 text="Mask nodes"
+circle blur=0.44 cx=243.5 cy=14.5 r=5.6 fill=none stroke=#58b068 sw=3.06
+path blur=0.44 d="M 243.5 8.9 L 246.5 11.5 L 243.5 13.2 Z" fill=#e0f7e2 stroke=none
+path blur=0.44 d="M 248.5 17.5 L 244.8 18.2 L 246.2 15.2 Z" fill=#e0f7e2 stroke=none
+path blur=0.44 d="M 238.5 17.5 L 242.2 18.2 L 240.8 15.2 Z" fill=#e0f7e2 stroke=none
 
 # --- top-middle: Local / Global Topology Encoding ---------------------------
-rect blur=0.8 x=91.5 y=85 w=64 h=44 rx=3 fill=#fef4fc stroke=#c1b9cc sw=0.63 dash="3,2"
-ellipse cx=105.5 cy=98.5 rx=17 ry=19 fill=#fbe9a8 solid=1 opacity=0.42 blur=8
-ellipse cx=139 cy=98 rx=15 ry=17 fill=#a8d8f0 solid=1 opacity=0.42 blur=8
+rect blur=0.88 x=91.5 y=85 w=64 h=44 rx=3 fill=#fef4fc stroke=#c1b9cc sw=0.567 dash="3,2"
+ellipse cx=105.5 cy=98.5 rx=17 ry=19 fill=#fbe9a8 solid=1 opacity=0.42 blur=8.8
+ellipse cx=139 cy=98 rx=15 ry=17 fill=#a8d8f0 solid=1 opacity=0.42 blur=8.8
 use topoL id=g_local ox=102.5 oy=102.5
-path blur=1.04 d="M 111.5 103.5 L 117.5 103.5 M 114.5 100.5 L 114.5 106.5" stroke=#c85060 sw=1.05 fill=none
-path blur=0.624 d="M 133.5 111 L 139.5 111 M 136.5 108 L 136.5 114" stroke=#c85060 sw=1.05 fill=none
-rect blur=0.64 x=166 y=84 w=68 h=44 rx=3 fill=#f8f2fb stroke=#c1b9cc sw=0.765 dash="3,2"
-ellipse cx=196.5 cy=96 rx=28 ry=20 fill=#fbe9a8 solid=1 opacity=0.34 blur=8
+path blur=1.144 d="M 111.5 103.5 L 117.5 103.5 M 114.5 100.5 L 114.5 106.5" stroke=#c85060 sw=0.945 fill=none
+path blur=0.686 d="M 133.5 111 L 139.5 111 M 136.5 108 L 136.5 114" stroke=#c85060 sw=0.945 fill=none
+rect blur=0.704 x=166 y=84 w=68 h=44 rx=3 fill=#f8f2fb stroke=#c1b9cc sw=0.689 dash="3,2"
+ellipse cx=196.5 cy=96 rx=28 ry=20 fill=#fbe9a8 solid=1 opacity=0.34 blur=8.8
 use topoG id=g_global ox=182 oy=101
-path blur=0.832 d="M 192.5 99.5 L 196.5 103.5 M 196.5 99.5 L 192.5 103.5" stroke=#c85060 sw=0.84 fill=none
-path blur=0.624 d="M 222 107 L 226 107 M 224 105 L 224 109" stroke=#c85060 sw=0.84 fill=none
-text blur=0.48 x=159 y=103 size=12.15 font="Comic Sans MS" weight=bold color=#b8a8e8 align=middle text="+"
-text stroke=#5b4473 sw=0.1 blur=0.64 x=82 y=139.5 size=7.98 scale_x=0.819 font="Comic Sans MS" weight=bold italic=1 color=#5b4473 text="Local Topology Encoding"
-text blur=0.48 x=168.5 y=139.5 size=7.6 scale_x=0.819 font="Comic Sans MS" weight=bold italic=1 color=#4b385f text="Global Topology Encoding"
+path blur=0.915 d="M 192.5 99.5 L 196.5 103.5 M 196.5 99.5 L 192.5 103.5" stroke=#c85060 sw=0.756 fill=none
+path blur=0.686 d="M 222 107 L 226 107 M 224 105 L 224 109" stroke=#c85060 sw=0.756 fill=none
+text blur=0.528 x=159 y=103 size=12.15 font="Comic Sans MS" weight=bold color=#b8a8e8 align=middle text="+"
+text stroke=#5b4473 sw=0.09 blur=0.704 x=82 y=139.5 size=7.98 scale_x=0.819 font="Comic Sans MS" weight=bold italic=1 color=#5b4473 text="Local Topology Encoding"
+text blur=0.528 x=168.5 y=139.5 size=7.6 scale_x=0.819 font="Comic Sans MS" weight=bold italic=1 color=#4b385f text="Global Topology Encoding"
 
 # --- GNN column --------------------------------------------------------------
-text blur=0.48 x=259 y=25 size=9.975 font="Comic Sans MS" weight=bold italic=1 color=#a83840 text="GNN"
-rect blur=0 x=262.5 y=32.5 w=13 h=25 rx=1 fill=#fbd9b0->#f9c88a dir=down stroke=none
-text stroke=#0c0c0c sw=0.1 blur=0.32 x=278 y=47.5 size=7.875 font="Comic Sans MS" weight=bold color=#0c0c0c align=middle rot=90 text="Embedding"
-text blur=0.32 x=279 y=67 size=8.075 font="Comic Sans MS" weight=bold color=#9c363d align=middle text="H"
-rect blur=0.8 x=264 y=78 w=11 h=4 fill=#e06848 stroke=none
-rect blur=0.8 x=267.5 y=74.5 w=4 h=11 fill=#e06848 stroke=none
-rect blur=0.32 x=262.5 y=90.5 w=13 h=32 rx=1 fill=#c8e4e0->#8fd0c8 dir=down stroke=none
-text stroke=#121212 sw=0.2 blur=0.32 x=278 y=101.5 size=7.56 font="Comic Sans MS" weight=bold color=#0c0c0c align=middle rot=90 text="Embedding"
-text blur=0.64 x=283.5 y=128 size=5.67 font="Comic Sans MS" weight=bold color=#682f33 align=middle text="H'"
-text blur=0.8 x=261 y=133 size=4.05 scale_x=0.918 font="Comic Sans MS" weight=bold italic=1 color=#161616 text="2N ×"
+text blur=0.528 x=259 y=25 size=9.975 font="Comic Sans MS" weight=bold italic=1 color=#a83840 text="GNN"
+rect blur=0.0 x=262.5 y=32.5 w=13 h=25 rx=1 fill=#fbd9b0->#f9c88a dir=down stroke=none
+text stroke=#0c0c0c sw=0.09 blur=0.352 x=278 y=47.5 size=7.875 font="Comic Sans MS" weight=bold color=#0c0c0c align=middle rot=90 text="Embedding"
+text blur=0.352 x=279 y=67 size=8.075 font="Comic Sans MS" weight=bold color=#9c363d align=middle text="H"
+rect blur=0.88 x=264 y=78 w=11 h=4 fill=#e06848 stroke=none
+rect blur=0.88 x=267.5 y=74.5 w=4 h=11 fill=#e06848 stroke=none
+rect blur=0.352 x=262.5 y=90.5 w=13 h=32 rx=1 fill=#c8e4e0->#8fd0c8 dir=down stroke=none
+text stroke=#121212 sw=0.18 blur=0.352 x=278 y=101.5 size=7.56 font="Comic Sans MS" weight=bold color=#0c0c0c align=middle rot=90 text="Embedding"
+text blur=0.704 x=283.5 y=128 size=5.67 font="Comic Sans MS" weight=bold color=#682f33 align=middle text="H'"
+text blur=0.88 x=261 y=133 size=4.05 scale_x=0.918 font="Comic Sans MS" weight=bold italic=1 color=#161616 text="2N ×"
 
 # --- big gray block arrows ---------------------------------------------------
-poly blur=1.04 pts="70 74 80 74 90 87 80 100 70 100 77 87" fill=#e4e4e4 stroke=#666666 sw=0.7
-poly blur=0.624 pts="241,62 251,62 259,77 251,92 241,92 248,77" fill=#dcdcdc stroke=#666666 sw=0.7
-poly blur=0.832 pts="284 60 294 60 300 75 294 90 284 90 290 75" fill=#dcdcdc stroke=#666666 sw=0.7
-poly blur=1.04 pts="237,181 247,181 257,192 247,203 237,203 244,192" fill=#dcdcdc stroke=#666666 sw=0.7
-poly blur=0.832 pts="346 208 363 208 363 216 369 216 353.5 225 338 216 346 216" fill=#dcdcdc stroke=#666666 sw=0.7
+poly blur=0.352 pts="69,73 80,73 82,78 74,93 74,85 68,85 72,78" fill=#dbdbdb stroke=#555555 sw=0.99
+poly blur=0.352 pts="242,68 249,68 249,60 254,68 259,76 249,91 242,84 247,76" fill=#dbdbdb stroke=#555555 sw=0.99
+poly blur=0.352 pts="284,67 291,67 291,60 297,67 301,75 291,91 283,84 289,75" fill=#dbdbdb stroke=#555555 sw=0.99
+poly blur=0.352 pts="240,192 249,192 249,183 256,192 261,199 257,209 241,209 247,201" fill=#dbdbdb stroke=#555555 sw=0.99
+poly blur=0.352 pts="346,206 354,210 363,206 363,212 371,212 354,220 337,212 346,212" fill=#dbdbdb stroke=#555555 sw=0.99
 
 # --- top-right: Dynamic Balanced Prototype (DBP) ----------------------------
-poly blur=1.04 pts="331 17 431 17 416 51 316 51" fill=#e7f0fc stroke=#a8a0d8 sw=0.63 dash="4,3"
-poly blur=1.04 pts="316.5 53.5 416.5 53.5 401.5 92.5 301.5 92.5" fill=#eceef6 stroke=#a8a0d8 sw=0.63 dash="4,3"
-poly blur=0.832 pts="315,93.5 415,93.5 400,127.5 300,127.5" fill=#ebeefa stroke=#a8a0d8 sw=0.63 dash="4,3"
+poly blur=1.144 pts="331 17 431 17 416 51 316 51" fill=#e7f0fc stroke=#a8a0d8 sw=0.567 dash="4,3"
+poly blur=1.144 pts="316.5 53.5 416.5 53.5 401.5 92.5 301.5 92.5" fill=#eceef6 stroke=#a8a0d8 sw=0.567 dash="4,3"
+poly blur=0.915 pts="315,93.5 415,93.5 400,127.5 300,127.5" fill=#ebeefa stroke=#a8a0d8 sw=0.567 dash="4,3"
 use badge id=b_dbp2 cx=315.5 cy=34.5 col=#3a7ae0 label=2 r=10.5
 use badge id=b_dbp1 cx=313.5 cy=71 col=#f0506a label=1 r=10
 use proto id=p1 cx=344 cy=31 col=#f8d8d8 n=1 ly=40.5 iy=30.5 sy=43.5 rx=10 ry=6 lx=342 ix=344
@@ -368,112 +370,142 @@ use proto id=p5 cx=339 cy=67 col=#f8d8d8 n=1 ly=68.5 iy=63.5 sy=71.5 rx=10 ry=7 
 use proto id=p6 cx=369 cy=67 col=#f8f0b8 n=2 ly=73 iy=67 sy=76.5 rx=12 ry=7 lx=369 ix=369
 use proto id=p7 cx=398 cy=66 col=#d0d0dc n=3 ly=68 iy=63 sy=70.5 rx=11 ry=7 lx=398 ix=398
 use proto id=p8 cx=388 cy=82 col=#a8dce0 n=4 ly=84.5 iy=77 sy=87.5 rx=11 ry=7 lx=389 ix=389
-text blur=0.8 x=314 y=56.5 size=6.7 scale_x=0.782 font="Comic Sans MS" weight=bold italic=1 color=#903944 text="{#c85060:Balanced} {#7a88c8:activation}"
-text stroke=#7a88c8 sw=0.1 blur=0.8 x=316 y=90 size=7.7 scale_x=0.66 font="Comic Sans MS" weight=bold italic=1 color=#7a88c8 text="{#7a88c8:Load Balance} {#a890e0:Optimization}"
-path blur=1.04 d="M 431 60 C 434 52 434 42 428 31 L 419 43 C 423 48 425 54 425 60 Z M 411 29 L 428 31 L 419 43 Z" fill=#8a94e8 stroke=none opacity=0.65
-path blur=1.04 d="M 429.5 86.5 C 432.5 78.5 432.5 68.5 426.5 57.5 L 417.5 69.5 C 421.5 74.5 423.5 80.5 423.5 86.5 Z M 409.5 55.5 L 426.5 57.5 L 417.5 69.5 Z" fill=#8a94e8 stroke=none opacity=0.65
-rect blur=0.48 x=434 y=19.5 w=30 h=13 rx=6 fill=#e8e8e8 stroke=none
-text stroke=#682f33 sw=0.3 blur=0.48 x=445 y=27 size=6.825 scale_x=0.85 font="Comic Sans MS" weight=bold italic=1 color=#682f33 align=middle text="Prototype"
-text stroke=#7a88c8 sw=0.1 blur=0 x=433 y=50.5 size=6.75 scale_x=1.3 font="Comic Sans MS" weight=bold italic=1 color=#7a88c8 text="Balance"
-text blur=0.32 x=433 y=80 size=6.75 scale_x=1.2 font="Comic Sans MS" weight=bold italic=1 color=#7a88c8 text="Perceive"
+text blur=0.88 x=314 y=56.5 size=6.7 scale_x=0.782 font="Comic Sans MS" weight=bold italic=1 color=#903944 text="{#c85060:Balanced} {#7a88c8:activation}"
+text stroke=#7a88c8 sw=0.09 blur=0.88 x=316 y=90 size=7.7 scale_x=0.66 font="Comic Sans MS" weight=bold italic=1 color=#7a88c8 text="{#7a88c8:Load Balance} {#a890e0:Optimization}"
+path blur=1.144 d="M 431 60 C 434 52 434 42 428 31 L 419 43 C 423 48 425 54 425 60 Z M 411 29 L 428 31 L 419 43 Z" fill=#8a94e8 stroke=none opacity=0.65
+path blur=1.144 d="M 429.5 86.5 C 432.5 78.5 432.5 68.5 426.5 57.5 L 417.5 69.5 C 421.5 74.5 423.5 80.5 423.5 86.5 Z M 409.5 55.5 L 426.5 57.5 L 417.5 69.5 Z" fill=#8a94e8 stroke=none opacity=0.65
+rect blur=0.528 x=434 y=19.5 w=30 h=13 rx=6 fill=#e8e8e8 stroke=none
+text stroke=#682f33 sw=0.27 blur=0.528 x=445 y=27 size=6.825 scale_x=0.85 font="Comic Sans MS" weight=bold italic=1 color=#682f33 align=middle text="Prototype"
+text stroke=#7a88c8 sw=0.09 blur=0.0 x=433 y=50.5 size=6.75 scale_x=1.3 font="Comic Sans MS" weight=bold italic=1 color=#7a88c8 text="Balance"
+text blur=0.352 x=433 y=80 size=6.75 scale_x=1.2 font="Comic Sans MS" weight=bold italic=1 color=#7a88c8 text="Perceive"
 # legend
-icon kind=scale x=415.5 y=93.5 size=13 color=#3a8a5a
-text blur=0.48 x=431 y=103 size=8.1 scale_x=1.13 font="Comic Sans MS" weight=bold italic=1 color=#5a74c0 text="Balance"
-rect blur=0.8 x=419 y=110 w=9 h=4 rx=1 fill=#a86050 stroke=none
-path blur=1.04 d="M 420 115 L 428 111" stroke=#7a4030 sw=0.84 fill=none
-circle blur=0.64 cx=422.5 cy=109.5 r=1.8 fill=#c05040 stroke=none
-text blur=0.48 x=432 y=116 size=7.695 scale_x=0.952 font="Comic Sans MS" weight=bold italic=1 color=#5a74c0 text="Weaken"
-poly blur=1.04 pts="419,129 424,121 429,129" fill=#5a8be0 stroke=none
-poly blur=1.04 pts="424,122 427,126 424,128 421,126" fill=#f5c842 stroke=none
-text blur=0.48 x=431 y=128 size=9.45 scale_x=1.5 font="Comic Sans MS" weight=bold italic=1 color=#5a74c0 text="Boost"
+rect blur=0.44 x=422.2 y=95 w=1.2 h=9.5 fill=#2a5a3a stroke=none
+rect blur=0.44 x=418.5 y=97 w=9 h=1.0 fill=#2a5a3a stroke=none
+poly blur=0.44 pts="418,98 421,98 420.2,101.5 418.8,101.5" fill=#2a5a3a stroke=none
+poly blur=0.44 pts="425,98 428,98 427.2,101.5 425.8,101.5" fill=#3a7a4a stroke=none
+rect blur=0.44 x=421 y=104 w=6 h=1.2 fill=#2a5a3a stroke=none
+circle blur=0.44 cx=422.8 cy=94.8 r=1.0 fill=#2a5a3a stroke=none
+rect blur=0.44 x=422.2 y=105.2 w=1.2 h=1.8 fill=#2a5a3a stroke=none
+text blur=0.352 x=430 y=103.5 size=9.2 scale_x=1.05 font="Comic Sans MS" weight=bold italic=1 color=#4a64b8 text="Balance"
+rect blur=0.528 x=418.5 y=107.5 w=3.2 h=9.5 fill=#8a5a50 stroke=none
+rect blur=0.528 x=419 y=107.5 w=2.2 h=2 fill=#5a3a3a stroke=none
+rect blur=0.528 x=418.5 y=111 w=2 h=1.5 fill=#6a2a2a stroke=none
+rect blur=0.528 x=418.5 y=113 w=3.5 h=1.2 fill=#b89a90 stroke=none
+rect blur=0.528 x=418 y=115 w=6 h=2 fill=#5a3020 stroke=none
+rect blur=0.528 x=422.5 y=110.5 w=4 h=2.5 fill=#8a8090 stroke=none
+text blur=0.352 x=431 y=116 size=8.6 scale_x=1.0 font="Comic Sans MS" weight=bold italic=1 color=#4a64b8 text="Weaken"
+poly blur=0.44 pts="425.5,120.5 429,125 427.5,125 427.5,129 423.5,129 423.5,125 422,125" fill=#5a94d0 stroke=#4a6a9a sw=0.27
+rect blur=0.44 x=419 y=120.5 w=2.5 h=3.5 fill=#b08a80 stroke=none
+poly blur=0.44 pts="420.5,122 422.5,125 420.5,128 418.5,125" fill=#e8b890 stroke=#b08a6a sw=0.27
+poly blur=0.44 pts="415.5,123.5 419,123.5 419,128.5 415.5,128.5" fill=#6a7a8a stroke=none
+rect blur=0.44 x=415.5 y=128 w=9.5 h=1.8 fill=#70707a stroke=none
+text blur=0.352 x=429 y=128 size=9.2 scale_x=1.05 font="Comic Sans MS" weight=bold italic=1 color=#4a64b8 text="Boost"
 # bottom layer graphs
-ellipse cx=332.5 cy=110 rx=21 ry=14 fill=#fbe0a0 solid=1 opacity=0.55 blur=5
+ellipse cx=332.5 cy=110 rx=21 ry=14 fill=#fbe0a0 solid=1 opacity=0.55 blur=5.5
 use topoDL id=g_dbpL ox=319 oy=106.5 s=1.0
-path blur=0.416 d="M 322 106.5 L 326 110.5 M 326 106.5 L 322 110.5" stroke=#c85060 sw=0.77 fill=none
-path blur=0.624 d="M 342 110 L 346 110 M 344 108 L 344 112" stroke=#c85060 sw=0.77 fill=none
-ellipse cx=382 cy=110.5 rx=18 ry=14 fill=#b8d8f0 solid=1 opacity=0.38 blur=5
+path blur=0.458 d="M 322 106.5 L 326 110.5 M 326 106.5 L 322 110.5" stroke=#c85060 sw=0.693 fill=none
+path blur=0.686 d="M 342 110 L 346 110 M 344 108 L 344 112" stroke=#c85060 sw=0.693 fill=none
+ellipse cx=382 cy=110.5 rx=18 ry=14 fill=#b8d8f0 solid=1 opacity=0.38 blur=5.5
 use topoDR id=g_dbpR ox=362.5 oy=109 s=1.0
-text stroke=#6a1016 sw=0.1 blur=0.56 x=298 y=139.5 size=11.5 scale_x=0.9 font="Comic Sans MS" weight=bold italic=1 color=#6a1016 text="Dynamic Balanced Prototype(DBP)"
+text stroke=#5a0a10 sw=0.09 blur=0.352 x=298 y=139.5 size=11.5 scale_x=0.9 font="Comic Sans MS" weight=bold italic=1 color=#5a0a10 text="Dynamic Balanced Prototype(DBP)"
 
 # --- bottom-left: Salient Attention -----------------------------------------
 use badge id=b_bl1 cx=18.5 cy=156.5 col=#f0506a label=1 r=11.5
-text blur=0.32 x=35 y=174 size=4.361 font="Comic Sans MS" weight=bold color=#121212 align=middle rot=-90 scale_x=1.15 text="K × Prototypes"
-heatmap id=heatmap1 x=46 y=159 w=60 h=30 cols=10 rows=8 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#2a2c66,#343c84,#394891,#3c62a2,#3a7ab0,#428eb5,#4ca3ba,#56adbc,#67b8bf,#82c1ba,#94c9b6,#a8cbb1,#bbd4b2,#d4e2af,#e4e8b1,#ebeeb6" values="0.000,0.059,0.238,0.267,0.400,0.482,0.570,0.714,0.885,0.944,0.000,0.014,0.141,0.265,0.400,0.458,0.628,0.813,1.000,1.000,0.000,0.041,0.162,0.274,0.400,0.534,0.667,0.853,0.976,1.000,0.000,0.069,0.164,0.210,0.395,0.418,0.711,0.800,0.919,0.974,0.000,0.008,0.182,0.267,0.355,0.527,0.688,0.765,1.000,1.000,0.000,0.067,0.228,0.230,0.384,0.388,0.681,0.809,0.997,1.000,0.033,0.073,0.179,0.267,0.351,0.393,0.626,0.791,1.000,0.925,0.000,0.068,0.205,0.266,0.354,0.533,0.644,0.820,1.000,0.947" blur=0.48
-path blur=0 d="M 42 191 L 42 194 L 101 194 L 101 191 M 69 194 L 72 197 L 75 194" stroke=#e0a0a8 sw=1.1 fill=none
-text stroke=#1a1a1a sw=0.1 blur=0.32 x=79 y=202 size=5.775 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#161616 align=middle text="2N × Graphs"
-text blur=0.48 x=33.5 y=223 size=5.1 font="Comic Sans MS" weight=bold color=#121212 align=middle rot=-90 text="2N × Graphs"
-heatmap id=heatmap2 x=50 y=206 w=59 h=30 cols=11 rows=9 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#16204e,#313e85,#344d94,#3664a2,#3681b1,#3e92b9,#4da6be,#59b0bb,#68b9b8,#7fc0b2,#9fc7ac,#a6d6b4,#bdddb0,#dae3ae,#e2e9b3,#f2f0c9" values="0.903,0.866,0.872,1.000,1.000,1.000,1.000,1.000,0.930,0.867,0.894,0.889,0.945,0.966,0.885,0.943,0.849,0.869,0.937,0.924,0.877,0.859,0.746,0.664,0.662,0.740,0.733,0.733,0.734,0.774,0.734,0.733,0.651,0.600,0.608,0.606,0.606,0.569,0.578,0.537,0.546,0.553,0.577,0.629,0.420,0.374,0.359,0.403,0.437,0.438,0.417,0.456,0.400,0.429,0.442,0.290,0.333,0.313,0.253,0.256,0.253,0.220,0.272,0.292,0.339,0.330,0.202,0.193,0.162,0.236,0.215,0.212,0.165,0.118,0.117,0.118,0.253,0.124,0.127,0.091,0.142,0.043,0.116,0.110,0.107,0.056,0.066,0.113,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000" blur=0.48
-path blur=0 d="M 47 237 L 47 240 L 106 240 L 106 237 M 74 240 L 77 243 L 80 240" stroke=#e0a0a8 sw=1.265 fill=none
-text stroke=#161616 sw=0.1 blur=0 x=77 y=250 size=5.8 scale_x=0.98 font="Comic Sans MS" weight=bold italic=1 color=#161616 align=middle text="K × Prototypes"
-text stroke=#a3515f sw=0.1 blur=0 x=108 y=163 size=8.5 scale_x=1.02 font="Comic Sans MS" weight=bold italic=1 color=#a3515f text="Salient Attention"
-poly blur=0.832 pts="107,170.5 110,170.5 116,176 110,181.5 107,181.5 110,176" fill=#ffffff stroke=#555555 sw=1.35
-text stroke=#e89a9e sw=0.2 blur=0.48 x=124 y=172 size=7.5 scale_x=0.72 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Select TopK₁"
-text blur=0.32 x=126 y=182 size=8.6625 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Prototypes"
-rect blur=0.48 x=117.5 y=182 w=53 h=12 rx=2 fill=#fbf3ca stroke=#555555 sw=0.85
-text blur=0.48 x=143.5 y=191 size=5.832 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="TopK₁(HSᵀ/√dₖ)"
-poly blur=1.04 pts="108 214.5 111 214.5 117 220 111 225.5 108 225.5 111 220" fill=#ffffff stroke=#555555 sw=1.17
-text stroke=#e89a9e sw=0.2 blur=0.48 x=126 y=215 size=7.48125 scale_x=0.7776 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Select TopK₁"
-text blur=0 x=137 y=224 size=6.75 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Graphs"
-rect blur=0.32 x=118.5 y=225.5 w=53 h=12 rx=2 fill=#fbf3ca stroke=#555555 sw=0.85
-text blur=0.48 x=143.5 y=234 size=5.832 font="Comic Sans MS" weight=bold color=#161616 align=middle text="TopK₁(SHᵀ/√dₖ)"
-path blur=0.624 d="M 195 161.5 C 196 155.5 206 152.5 216 156.5 C 222 151.5 235 152.5 242 159.5 C 249 162.5 251 170.5 247 176.5 C 245 182.5 238 185.5 230 184.5 C 222 186.5 210 186.5 202 184.5 C 193 183.5 187 177.5 188 170.5 C 188 165.5 191 162.5 195 161.5 Z" fill=#b8e8f0 stroke=#7ab8cc sw=0.42
-path blur=0.624 d="M 190.5 162.5 C 191.5 156.5 201.5 153.5 211.5 157.5 C 217.5 152.5 230.5 153.5 237.5 160.5 C 244.5 163.5 246.5 171.5 242.5 177.5 C 240.5 183.5 233.5 186.5 225.5 185.5 C 217.5 187.5 205.5 187.5 197.5 185.5 C 188.5 184.5 182.5 178.5 183.5 171.5 C 183.5 166.5 186.5 163.5 190.5 162.5 Z" fill=#b0e6ee stroke=#7ab8cc sw=0.42
-path blur=0.624 d="M 189 163.5 C 190 157.5 200 154.5 210 158.5 C 216 153.5 229 154.5 236 161.5 C 243 164.5 245 172.5 241 178.5 C 239 184.5 232 187.5 224 186.5 C 216 188.5 204 188.5 196 186.5 C 187 185.5 181 179.5 182 172.5 C 182 167.5 185 164.5 189 163.5 Z" fill=#a8e2ea stroke=#7ab8cc sw=0.49
-path blur=1.04 d="M 204.5 179.5 A 9 9 0 0 1 219.5 177.5" stroke=#7a7a7a sw=1.68 fill=none arrow=end arrow_size=4
-path blur=0.832 d="M 217.5 186.5 A 9 9 0 0 1 202.5 188.5" stroke=#7a7a7a sw=1.68 fill=none arrow=end arrow_size=4
-text blur=0.48 x=182 y=178 size=8.55 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#121212 text="K × Prototypes"
-text stroke=#b04f5f sw=0.2 blur=0.32 x=186 y=195 size=10 scale_x=1.03 font="Comic Sans MS" weight=bold italic=1 color=#b04f5f text="Similarity"
-rect blur=0.64 x=200.5 y=197.5 w=40 h=38 rx=2 fill=#fbfbf6 stroke=#c8c0b0 sw=0.56 dash="2,2"
-rect blur=0.64 x=196.5 y=201.5 w=40 h=38 rx=2 fill=#fbfbf6 stroke=#c8c0b0 sw=0.56 dash="2,2"
-rect blur=0.48 x=191.5 y=204.5 w=40 h=38 rx=2 fill=#fbfbf6 stroke=#c8c0b0 sw=0.63 dash="2,2"
+text blur=0.352 x=35 y=174 size=4.361 font="Comic Sans MS" weight=bold color=#121212 align=middle rot=-90 scale_x=1.15 text="K × Prototypes"
+heatmap id=heatmap1 x=46 y=159 w=60 h=30 cols=10 rows=8 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#2a2c66,#343c84,#394891,#3c62a2,#3a7ab0,#428eb5,#4ca3ba,#56adbc,#67b8bf,#82c1ba,#94c9b6,#a8cbb1,#bbd4b2,#d4e2af,#e4e8b1,#ebeeb6" values="0.000,0.059,0.238,0.267,0.400,0.482,0.570,0.714,0.885,0.944,0.000,0.014,0.141,0.265,0.400,0.458,0.628,0.813,1.000,1.000,0.000,0.041,0.162,0.274,0.400,0.534,0.667,0.853,0.976,1.000,0.000,0.069,0.164,0.210,0.395,0.418,0.711,0.800,0.919,0.974,0.000,0.008,0.182,0.267,0.355,0.527,0.688,0.765,1.000,1.000,0.000,0.067,0.228,0.230,0.384,0.388,0.681,0.809,0.997,1.000,0.033,0.073,0.179,0.267,0.351,0.393,0.626,0.791,1.000,0.925,0.000,0.068,0.205,0.266,0.354,0.533,0.644,0.820,1.000,0.947" blur=0.528
+path blur=0.0 d="M 42 191 L 42 194 L 101 194 L 101 191 M 69 194 L 72 197 L 75 194" stroke=#e0a0a8 sw=0.99 fill=none
+text stroke=#1a1a1a sw=0.09 blur=0.352 x=79 y=202 size=5.775 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#161616 align=middle text="2N × Graphs"
+text blur=0.528 x=33.5 y=223 size=5.1 font="Comic Sans MS" weight=bold color=#121212 align=middle rot=-90 text="2N × Graphs"
+heatmap id=heatmap2 x=50 y=206 w=59 h=30 cols=11 rows=9 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#16204e,#313e85,#344d94,#3664a2,#3681b1,#3e92b9,#4da6be,#59b0bb,#68b9b8,#7fc0b2,#9fc7ac,#a6d6b4,#bdddb0,#dae3ae,#e2e9b3,#f2f0c9" values="0.903,0.866,0.872,1.000,1.000,1.000,1.000,1.000,0.930,0.867,0.894,0.889,0.945,0.966,0.885,0.943,0.849,0.869,0.937,0.924,0.877,0.859,0.746,0.664,0.662,0.740,0.733,0.733,0.734,0.774,0.734,0.733,0.651,0.600,0.608,0.606,0.606,0.569,0.578,0.537,0.546,0.553,0.577,0.629,0.420,0.374,0.359,0.403,0.437,0.438,0.417,0.456,0.400,0.429,0.442,0.290,0.333,0.313,0.253,0.256,0.253,0.220,0.272,0.292,0.339,0.330,0.202,0.193,0.162,0.236,0.215,0.212,0.165,0.118,0.117,0.118,0.253,0.124,0.127,0.091,0.142,0.043,0.116,0.110,0.107,0.056,0.066,0.113,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000" blur=0.528
+path blur=0.0 d="M 47 237 L 47 240 L 106 240 L 106 237 M 74 240 L 77 243 L 80 240" stroke=#e0a0a8 sw=1.138 fill=none
+text stroke=#161616 sw=0.09 blur=0.0 x=77 y=250 size=5.8 scale_x=0.98 font="Comic Sans MS" weight=bold italic=1 color=#161616 align=middle text="K × Prototypes"
+text stroke=#a3515f sw=0.09 blur=0.0 x=108 y=163 size=8.5 scale_x=1.02 font="Comic Sans MS" weight=bold italic=1 color=#a3515f text="Salient Attention"
+poly blur=0.352 pts="107,170.5 110,170.5 116,176 110,181.5 107,181.5 110,176" fill=#ffffff stroke=#555555 sw=0.99
+text stroke=#e89a9e sw=0.18 blur=0.528 x=124 y=172 size=7.5 scale_x=0.72 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Select TopK₁"
+text blur=0.352 x=126 y=182 size=8.6625 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Prototypes"
+rect blur=0.528 x=117.5 y=182 w=53 h=12 rx=2 fill=#fbf3ca stroke=#555555 sw=0.765
+text blur=0.528 x=143.5 y=191 size=5.832 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="TopK₁(HSᵀ/√dₖ)"
+poly blur=0.352 pts="108 214.5 111 214.5 117 220 111 225.5 108 225.5 111 220" fill=#ffffff stroke=#555555 sw=0.99
+text stroke=#e89a9e sw=0.18 blur=0.528 x=126 y=215 size=7.48125 scale_x=0.7776 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Select TopK₁"
+text blur=0.0 x=137 y=224 size=6.75 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#e89a9e text="Graphs"
+rect blur=0.352 x=118.5 y=225.5 w=53 h=12 rx=2 fill=#fbf3ca stroke=#555555 sw=0.765
+text blur=0.528 x=143.5 y=234 size=5.832 font="Comic Sans MS" weight=bold color=#161616 align=middle text="TopK₁(SHᵀ/√dₖ)"
+path blur=0.686 d="M 195 161.5 C 196 155.5 206 152.5 216 156.5 C 222 151.5 235 152.5 242 159.5 C 249 162.5 251 170.5 247 176.5 C 245 182.5 238 185.5 230 184.5 C 222 186.5 210 186.5 202 184.5 C 193 183.5 187 177.5 188 170.5 C 188 165.5 191 162.5 195 161.5 Z" fill=#b8e8f0 stroke=#7ab8cc sw=0.378
+path blur=0.686 d="M 190.5 162.5 C 191.5 156.5 201.5 153.5 211.5 157.5 C 217.5 152.5 230.5 153.5 237.5 160.5 C 244.5 163.5 246.5 171.5 242.5 177.5 C 240.5 183.5 233.5 186.5 225.5 185.5 C 217.5 187.5 205.5 187.5 197.5 185.5 C 188.5 184.5 182.5 178.5 183.5 171.5 C 183.5 166.5 186.5 163.5 190.5 162.5 Z" fill=#b0e6ee stroke=#7ab8cc sw=0.378
+path blur=0.686 d="M 189 163.5 C 190 157.5 200 154.5 210 158.5 C 216 153.5 229 154.5 236 161.5 C 243 164.5 245 172.5 241 178.5 C 239 184.5 232 187.5 224 186.5 C 216 188.5 204 188.5 196 186.5 C 187 185.5 181 179.5 182 172.5 C 182 167.5 185 164.5 189 163.5 Z" fill=#a8e2ea stroke=#7ab8cc sw=0.441
+path blur=1.144 d="M 204.5 179.5 A 9 9 0 0 1 219.5 177.5" stroke=#7a7a7a sw=1.512 fill=none arrow=end arrow_size=4
+path blur=0.915 d="M 217.5 186.5 A 9 9 0 0 1 202.5 188.5" stroke=#7a7a7a sw=1.512 fill=none arrow=end arrow_size=4
+text blur=0.528 x=182 y=178 size=8.55 scale_x=0.95 font="Comic Sans MS" weight=bold italic=1 color=#121212 text="K × Prototypes"
+text stroke=#b04f5f sw=0.18 blur=0.352 x=186 y=195 size=10 scale_x=1.03 font="Comic Sans MS" weight=bold italic=1 color=#b04f5f text="Similarity"
+rect blur=0.704 x=200.5 y=197.5 w=40 h=38 rx=2 fill=#fbfbf6 stroke=#c8c0b0 sw=0.504 dash="2,2"
+rect blur=0.704 x=196.5 y=201.5 w=40 h=38 rx=2 fill=#fbfbf6 stroke=#c8c0b0 sw=0.504 dash="2,2"
+rect blur=0.528 x=191.5 y=204.5 w=40 h=38 rx=2 fill=#fbfbf6 stroke=#c8c0b0 sw=0.567 dash="2,2"
 use topoMix id=g_mix ox=194 oy=202
-path blur=1.04 d="M 196.5 221 L 200.5 225 M 200.5 221 L 196.5 225" stroke=#c85060 sw=0.84 fill=none
-text blur=0.32 x=182 y=252 size=9 scale_x=0.96 font="Comic Sans MS" weight=bold italic=1 color=#0a0a0a text="Mixing Graphs"
+path blur=1.144 d="M 196.5 221 L 200.5 225 M 200.5 221 L 196.5 225" stroke=#c85060 sw=0.756 fill=none
+text blur=0.352 x=182 y=252 size=9 scale_x=0.96 font="Comic Sans MS" weight=bold italic=1 color=#0a0a0a text="Mixing Graphs"
 
 # --- bottom-right: Load Balance Optimization --------------------------------
 use badge id=b_br2 cx=263 cy=157 col=#3a7ae0 label=2 r=12.5
-text blur=0.8 x=261 y=134 size=7.29 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="2N ×"
-heatmap id=heatmap3 x=275 y=161 w=66 h=35 cols=11 rows=9 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#1b255c,#2f397c,#354790,#3764a2,#367cae,#3e87b2,#529eb6,#5eaeba,#6ab7bb,#85c2b6,#93cbb5,#a6d3b4,#cbdaab,#d9e2ac,#e6ecb4,#eef1be" values="0.000,0.108,0.143,0.338,0.288,0.458,0.578,0.605,0.761,0.905,0.901,0.000,0.077,0.123,0.238,0.347,0.442,0.487,0.637,0.831,0.970,0.881,0.000,0.123,0.168,0.307,0.260,0.477,0.527,0.688,0.924,0.933,1.000,0.013,0.142,0.184,0.210,0.335,0.473,0.541,0.716,0.834,0.800,0.854,0.069,0.135,0.185,0.351,0.334,0.417,0.447,0.722,0.818,0.800,0.884,0.044,0.112,0.154,0.343,0.254,0.408,0.550,0.702,0.797,0.943,1.000,0.013,0.138,0.173,0.265,0.267,0.397,0.594,0.683,0.786,0.965,1.000,0.000,0.112,0.120,0.258,0.323,0.368,0.565,0.623,0.813,0.949,0.866,0.000,0.106,0.152,0.247,0.251,0.406,0.595,0.625,0.798,0.968,0.911" blur=0.48
-path blur=0 d="M 341.5 160.5 L 344.5 160.5 L 344.5 176.5 L 347.5 178.5 L 344.5 180.5 L 344.5 196.5 L 341.5 196.5" stroke=#b4aac8 sw=0.77 fill=none
-text blur=0.32 x=352 y=179.5 size=7.8 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle rot=90 text="K × Prototypes"
-poly blur=0.416 pts="352.5,171.5 355.5,171.5 361.5,177 355.5,182.5 352.5,182.5 355.5,177" fill=#ffffff stroke=#555555 sw=0.63
-path blur=0 d="M 274 199.5 L 274 202.5 L 340 202.5 L 340 199.5 M 304 202.5 L 307 205.5 L 310 202.5" stroke=#b4aac8 sw=0.77 fill=none
-text blur=0.32 x=306.5 y=214 size=7.875 scale_x=0.8 font="Comic Sans MS" weight=bold italic=1 color=#161616 align=middle text="2N × Graphs"
-text blur=0 x=376 y=163 size=8 scale_x=0.85 font="Comic Sans MS" weight=bold color=#9a4858 text="(5, 6, 6, 8, 8, 3, 7, 7)"
-rect blur=0 x=373.5 y=164.5 w=82 h=19 rx=3 fill=#fbf1ca stroke=#444444 sw=0.77
-text blur=0 x=413 y=172 size=7.5 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="The {#c85060:activation} times of"
-text blur=0 x=413 y=179.5 size=7.5 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="each prototype"
-text blur=0 x=413 y=189 size=6.8 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a78b8 align=middle text="2N × TopK₁ / K = 6"
-rect blur=0 x=373.5 y=194.5 w=82 h=19 rx=3 fill=#fcefc9 stroke=#444444 sw=0.77
-text blur=0 x=413.5 y=202 size=7.125 scale_x=0.9288 font="Comic Sans MS" weight=bold color=#161616 align=middle text="{#c85060:Average} frequency of"
-text blur=0 x=414.5 y=209.5 size=7.5 scale_x=0.7776 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="Prototypes"
-poly blur=0.416 pts="362.5,174 367.5,174 372.5,179 367.5,184 362.5,184 365.5,179" fill=#ffffff stroke=#555555 sw=1.17
-rect blur=0.32 x=295.5 y=221 w=122 h=14 rx=4 fill=#e0e9f6 stroke=#555555 sw=1.15
-text stroke=#8a6fc0 sw=0.3 blur=0.32 x=356 y=231 size=7.2 scale_x=1.15 font="Comic Sans MS" weight=bold italic=1 color=#8a6fc0 align=middle text="{#8a6fc0:Load} {#b05060:Balance} {#8a6fc0:Optimization}"
-text blur=0.32 x=268 y=249 size=8.085 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text="(5 +"
-poly blur=0.832 pts="287.5,250.5 292.5,240.5 297.5,250.5" fill=#5a8be0 stroke=none
-poly blur=0.832 pts="292.5,243.5 295.5,247.5 292.5,250.5 289.5,247.5" fill=#f5c842 stroke=none
-text blur=0.32 x=302 y=249 size=7.6 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text="6, 6, 8 +"
-rect blur=0.48 x=337 y=243 w=9 h=4 rx=1 fill=#a86050 stroke=none
-path blur=0.624 d="M 338 250 L 345 246" stroke=#7a4030 sw=0.84 fill=none
-circle blur=0.64 cx=340 cy=245 r=1.8 fill=#c05040 stroke=none
-text blur=0.32 x=348 y=248 size=7.6 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 8 +"
-rect blur=0.64 x=365 y=243.5 w=9 h=4 rx=1 fill=#a86050 stroke=none
-path blur=0.832 d="M 363 249.5 L 370 245.5" stroke=#7a4030 sw=0.84 fill=none
-circle blur=0.64 cx=368 cy=249.5 r=1.8 fill=#c05040 stroke=none
-text blur=0.32 x=379 y=248 size=7.6 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 3 +"
-poly blur=0.832 pts="395.5,250.5 400.5,240.5 405.5,250.5" fill=#5a8be0 stroke=none
-poly blur=0.832 pts="400.5,243.5 403.5,247.5 400.5,250.5 397.5,247.5" fill=#f5c842 stroke=none
-text blur=0.32 x=405 y=249 size=7.6 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 7 +"
-rect blur=0.64 x=424 y=242.5 w=9 h=4 rx=1 fill=#a86050 stroke=none
-path blur=0.832 d="M 422 245.5 L 429 241.5" stroke=#7a4030 sw=1.1 fill=none
-circle blur=0.64 cx=427 cy=243.5 r=1.8 fill=#c05040 stroke=none
-text blur=0.32 x=429 y=249 size=7.6 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 7 +"
-rect blur=0.48 x=450.5 y=243 w=9 h=4 rx=1 fill=#a86050 stroke=none
-path blur=0.832 d="M 447.5 246 L 454.5 242" stroke=#7a4030 sw=0.84 fill=none
-circle blur=0.64 cx=452 cy=243 r=1.8 fill=#c05040 stroke=none
-text blur=0.32 x=458 y=250 size=6.3175 font="Comic Sans MS" weight=bold color=#8a2030 text=")"
+text blur=0.88 x=261 y=134 size=7.29 font="Comic Sans MS" weight=bold italic=1 color=#1a1a1a text="2N ×"
+heatmap id=heatmap3 x=275 y=161 w=66 h=35 cols=11 rows=9 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#1b255c,#2f397c,#354790,#3764a2,#367cae,#3e87b2,#529eb6,#5eaeba,#6ab7bb,#85c2b6,#93cbb5,#a6d3b4,#cbdaab,#d9e2ac,#e6ecb4,#eef1be" values="0.000,0.108,0.143,0.338,0.288,0.458,0.578,0.605,0.761,0.905,0.901,0.000,0.077,0.123,0.238,0.347,0.442,0.487,0.637,0.831,0.970,0.881,0.000,0.123,0.168,0.307,0.260,0.477,0.527,0.688,0.924,0.933,1.000,0.013,0.142,0.184,0.210,0.335,0.473,0.541,0.716,0.834,0.800,0.854,0.069,0.135,0.185,0.351,0.334,0.417,0.447,0.722,0.818,0.800,0.884,0.044,0.112,0.154,0.343,0.254,0.408,0.550,0.702,0.797,0.943,1.000,0.013,0.138,0.173,0.265,0.267,0.397,0.594,0.683,0.786,0.965,1.000,0.000,0.112,0.120,0.258,0.323,0.368,0.565,0.623,0.813,0.949,0.866,0.000,0.106,0.152,0.247,0.251,0.406,0.595,0.625,0.798,0.968,0.911" blur=0.528
+path blur=0.0 d="M 341.5 160.5 L 344.5 160.5 L 344.5 176.5 L 347.5 178.5 L 344.5 180.5 L 344.5 196.5 L 341.5 196.5" stroke=#b4aac8 sw=0.693 fill=none
+text blur=0.352 x=352 y=179.5 size=7.8 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle rot=90 text="K × Prototypes"
+poly blur=0.352 pts="352.5,171.5 355.5,171.5 361.5,177 355.5,182.5 352.5,182.5 355.5,177" fill=#ffffff stroke=#555555 sw=0.9
+path blur=0.0 d="M 274 199.5 L 274 202.5 L 340 202.5 L 340 199.5 M 304 202.5 L 307 205.5 L 310 202.5" stroke=#b4aac8 sw=0.693 fill=none
+text blur=0.352 x=306.5 y=214 size=7.875 scale_x=0.8 font="Comic Sans MS" weight=bold italic=1 color=#161616 align=middle text="2N × Graphs"
+text blur=0.0 x=376 y=163 size=8 scale_x=0.85 font="Comic Sans MS" weight=bold color=#9a4858 text="(5, 6, 6, 8, 8, 3, 7, 7)"
+rect blur=0.0 x=373.5 y=164.5 w=82 h=19 rx=3 fill=#fbf1ca stroke=#444444 sw=0.693
+text blur=0.0 x=413 y=172 size=7.5 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="The {#c85060:activation} times of"
+text blur=0.0 x=413 y=179.5 size=7.5 scale_x=0.85 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="each prototype"
+text blur=0.0 x=413 y=189 size=6.8 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a78b8 align=middle text="2N × TopK₁ / K = 6"
+rect blur=0.0 x=373.5 y=194.5 w=82 h=19 rx=3 fill=#fcefc9 stroke=#444444 sw=0.693
+text blur=0.0 x=413.5 y=202 size=7.125 scale_x=0.9288 font="Comic Sans MS" weight=bold color=#161616 align=middle text="{#c85060:Average} frequency of"
+text blur=0.0 x=414.5 y=209.5 size=7.5 scale_x=0.7776 font="Comic Sans MS" weight=bold color=#1a1a1a align=middle text="Prototypes"
+poly blur=0.352 pts="362.5,174 367.5,174 372.5,179 367.5,184 362.5,184 365.5,179" fill=#ffffff stroke=#555555 sw=0.99
+rect blur=0.352 x=295.5 y=221 w=122 h=14 rx=4 fill=#e0e9f6 stroke=#555555 sw=1.035
+text stroke=#8a6fc0 sw=0.27 blur=0.352 x=356 y=231 size=7.2 scale_x=1.15 font="Comic Sans MS" weight=bold italic=1 color=#8a6fc0 align=middle text="{#8a6fc0:Load} {#b05060:Balance} {#8a6fc0:Optimization}"
+text blur=0.264 x=268 y=249 size=8.5 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text="(5 +"
+poly blur=0.44 pts="295.5,242 298,246 296.5,246 296.5,250 294.5,250 294.5,246 293,246" fill=#5a94d0 stroke=#4a6a9a sw=0.27
+rect blur=0.352 x=289.5 y=242.5 w=2.5 h=3 fill=#b08a80 stroke=none
+poly blur=0.352 pts="291,244 293,246.5 291,249 289,246.5" fill=#e8b890 stroke=#b08a6a sw=0.27
+poly blur=0.352 pts="287,246 290,246 290,250 287,250" fill=#6a7a8a stroke=none
+rect blur=0.352 x=287 y=249 w=8 h=1.8 fill=#70707a stroke=none
+text blur=0.264 x=302 y=249 size=8.0 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text="6, 6, 8 +"
+rect blur=0.352 x=337.5 y=242 w=3.5 h=9 fill=#8a5a50 stroke=none
+rect blur=0.352 x=338 y=242 w=2.5 h=2 fill=#5a3a3a stroke=none
+rect blur=0.352 x=337.5 y=245.5 w=2 h=1.5 fill=#6a2a2a stroke=none
+rect blur=0.352 x=337.5 y=247.5 w=4 h=1.2 fill=#b89a90 stroke=none
+rect blur=0.352 x=337 y=249 w=6 h=2.2 fill=#5a3020 stroke=none
+rect blur=0.352 x=341.5 y=245 w=4 h=2.5 fill=#8a8090 stroke=none
+text blur=0.264 x=348 y=248 size=8.0 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 8 +"
+rect blur=0.352 x=365.5 y=242.5 w=3.5 h=9 fill=#8a5a50 stroke=none
+rect blur=0.352 x=366 y=242.5 w=2.5 h=2 fill=#5a3a3a stroke=none
+rect blur=0.352 x=365.5 y=246 w=2 h=1.5 fill=#6a2a2a stroke=none
+rect blur=0.352 x=365.5 y=248 w=4 h=1.2 fill=#b89a90 stroke=none
+rect blur=0.352 x=365 y=249.5 w=6 h=2.2 fill=#5a3020 stroke=none
+rect blur=0.352 x=369.5 y=245.5 w=4 h=2.5 fill=#8a8090 stroke=none
+text blur=0.264 x=379 y=248 size=8.0 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 3 +"
+poly blur=0.44 pts="403.5,242 406,246 404.5,246 404.5,250 402.5,250 402.5,246 401,246" fill=#5a94d0 stroke=#4a6a9a sw=0.27
+rect blur=0.352 x=397.5 y=242.5 w=2.5 h=3 fill=#b08a80 stroke=none
+poly blur=0.352 pts="399,244 401,246.5 399,249 397,246.5" fill=#e8b890 stroke=#b08a6a sw=0.27
+poly blur=0.352 pts="395,246 398,246 398,250 395,250" fill=#6a7a8a stroke=none
+rect blur=0.352 x=395 y=249 w=8 h=1.8 fill=#70707a stroke=none
+text blur=0.264 x=405 y=249 size=8.0 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 7 +"
+rect blur=0.352 x=424 y=242 w=3.5 h=9 fill=#8a5a50 stroke=none
+rect blur=0.352 x=424.5 y=242 w=2.5 h=2 fill=#5a3a3a stroke=none
+rect blur=0.352 x=424 y=245.5 w=2 h=1.5 fill=#6a2a2a stroke=none
+rect blur=0.352 x=424 y=247.5 w=4 h=1.2 fill=#b89a90 stroke=none
+rect blur=0.352 x=423.5 y=249 w=6 h=2.2 fill=#5a3020 stroke=none
+rect blur=0.352 x=428 y=245 w=4 h=2.5 fill=#8a8090 stroke=none
+text blur=0.264 x=429 y=249 size=8.0 scale_x=0.95 font="Comic Sans MS" weight=bold color=#8a2030 text=", 7 +"
+rect blur=0.352 x=450.5 y=242 w=3.5 h=9 fill=#8a5a50 stroke=none
+rect blur=0.352 x=451 y=242 w=2.5 h=2 fill=#5a3a3a stroke=none
+rect blur=0.352 x=450.5 y=245.5 w=2 h=1.5 fill=#6a2a2a stroke=none
+rect blur=0.352 x=450.5 y=247.5 w=4 h=1.2 fill=#b89a90 stroke=none
+rect blur=0.352 x=450 y=249 w=6 h=2.2 fill=#5a3020 stroke=none
+rect blur=0.352 x=454.5 y=245 w=4 h=2.5 fill=#8a8090 stroke=none
+text blur=0.264 x=458 y=250 size=6.6 font="Comic Sans MS" weight=bold color=#8a2030 text=")"
 
 # --- emoji faces -------------------------------------------------------------
-use smiley id=sm_top cx=73 cy=141 w=17.5 h=17.5
-use smiley2 id=sm_right cx=464 cy=152.5 w=19.5 h=21
+use smiley id=sm_top cx=72.5 cy=140.5 w=18 h=18
+use smiley2 id=sm_right cx=463.5 cy=152.5 w=20 h=22
