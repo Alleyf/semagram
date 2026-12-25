@@ -5,24 +5,70 @@
 - **Assets:** `benchmark/candidates/assets/T01_of.png`, `T01_db.png`, `T01_dblp.png`, `T01_pc.png` (cropped from the reference with `crop_asset.mjs`, referenced by relative `src=`)
 - **Provenance:** hand-drawn (`.sema`), hybrid vector + raster logo marks
 
-## Final metrics (round 10)
+## Final metrics (round 11)
 
-| Check | Round 8 | Round 9 | Round 10 |
+| Check | Round 9 | Round 10 | Round 11 |
 |---|---|---|---|
-| `verify.mjs --fast --strict --renderer inkscape --ref` | PASS — `meanAbs=9.20`, `ssim=0.8738`, `inkIoU=0.829`, `inkIoU_soft=0.796`, `diffInk=11146` | PASS — `meanAbs=8.57`, `ssim=0.8846`, `inkIoU=0.839`, `inkIoU_soft=0.805`, `diffInk=10444` | **PASS** — `meanAbs=8.39` (gate ≤ 14), `ssim=0.8893`, `inkIoU=0.848` (gate ≥ 0.45), `inkIoU_soft=0.811`, `diffInk=9866` |
-| verify residual (inkscape) | `missing=0% extra=6.2% inkTone=54.2% bgTone=5.9% shade=33.7%` | `missing=0% extra=5.5% inkTone=51.6% bgTone=6.2% shade=36.8%` | `missing=0% extra=5.2% inkTone=50.8% bgTone=6.3% shade=37.7%` |
-| `verify.mjs --fast --strict --ref` (default Chrome renderer) | PASS — `meanAbs=10.35`, `ssim=0.8445`, `inkIoU=0.797`, `diffInk=12959` | PASS — `meanAbs=9.79`, `ssim=0.8558`, `inkIoU=0.811`, `inkIoU_soft=0.783`, `diffInk=12053` | **PASS** — `meanAbs=9.71`, `ssim=0.8592`, `inkIoU=0.817`, `inkIoU_soft=0.787`, `diffInk=11656` |
-| Geometry lint (advisory) | FAIL — `overlap=0 crossings=0 labels=0/0 contrast=1.42` | FAIL — `overlap=0 crossings=0 labels=0/0 contrast=1.51` | FAIL — `overlap=0 crossings=0 labels=0/0 contrast=1.51` (muted reference text colours; non-blocking) |
-| Benchmark `structure_gate` | **true** (`text=129, path=83, rect=10, ellipse=0, line=114, image=4`, `mosaic_cells=0`, `flat_assets=0`) | **true** (same counts, `mosaic_cells=0`, `flat_assets=0`) | **true** (`text=129, path=86, rect=10, ellipse=0, line=113, image=4`, `mosaic_cells=0`, `flat_assets=0`) |
-| Benchmark `foreground_iou` | 0.9869 (pass) | 0.98726 (pass) | **0.98726** (pass) |
-| Benchmark `mae` | 0.03519 (pass) | 0.03266 (pass) | **0.03195** (pass) |
-| Benchmark `ssim` | 0.8792 (gate ≥ 0.90 — **not met**) | 0.89001 (gate ≥ 0.90 — **not met**) | **0.89489** (gate ≥ 0.90 — **not met**) |
-| Benchmark `ssim_soft` (diagnostic) | 0.9448 | 0.95115 | **0.95372** |
+| `verify.mjs --fast --strict --renderer inkscape --ref` | PASS — `meanAbs=8.57`, `ssim=0.8846`, `inkIoU=0.839`, `inkIoU_soft=0.805`, `diffInk=10444` | PASS — `meanAbs=8.39`, `ssim=0.8893`, `inkIoU=0.848`, `inkIoU_soft=0.811`, `diffInk=9866` | **PASS** — `meanAbs=8.21` (gate ≤ 14), `ssim=0.8924`, `inkIoU=0.851` (gate ≥ 0.45), `inkIoU_soft=0.814`, `diffInk=9628` |
+| verify residual (inkscape) | `missing=0% extra=5.5% inkTone=51.6% bgTone=6.2% shade=36.8%` | `missing=0% extra=5.2% inkTone=50.8% bgTone=6.3% shade=37.7%` | `missing=0% extra=5% inkTone=49.7% bgTone=6.4% shade=38.8%` |
+| `verify.mjs --fast --strict --ref` (default Chrome renderer) | PASS — `meanAbs=9.79`, `ssim=0.8558`, `inkIoU=0.811`, `inkIoU_soft=0.783`, `diffInk=12053` | PASS — `meanAbs=9.71`, `ssim=0.8592`, `inkIoU=0.817`, `inkIoU_soft=0.787`, `diffInk=11656` | **PASS** — `meanAbs=9.58`, `ssim=0.8616`, `inkIoU=0.819`, `inkIoU_soft=0.789`, `diffInk=11527` |
+| Geometry lint (advisory) | FAIL — `overlap=0 crossings=0 labels=0/0 contrast=1.51` | FAIL — `overlap=0 crossings=0 labels=0/0 contrast=1.51` | FAIL — `overlap=0 crossings=0 labels=0/0 contrast=1.51` (muted reference text colours; non-blocking) |
+| Benchmark `structure_gate` | **true** (`text=129, path=86, rect=10, ellipse=0, line=113, image=4`, `mosaic_cells=0`, `flat_assets=0`) | **true** (same counts, `mosaic_cells=0`, `flat_assets=0`) | **true** (`text=129, path=86, rect=10, ellipse=0, line=113, image=4`, `mosaic_cells=0`, `flat_assets=0`) |
+| Benchmark `foreground_iou` | 0.98726 (pass) | 0.98726 (pass) | **0.98726** (pass) |
+| Benchmark `mae` | 0.03266 (pass) | 0.03195 (pass) | **0.03124** (pass) |
+| Benchmark `ssim` | 0.89001 (gate ≥ 0.90 — **not met**) | 0.89489 (gate ≥ 0.90 — **not met**) | **0.89802** (gate ≥ 0.90 — **not met**) |
+| Benchmark `ssim_soft` (diagnostic) | 0.95115 | 0.95372 | **0.95461** |
 | Benchmark `pixel_gate` | **false** (`status: pixel_gate_failed`) | **false** (`status: pixel_gate_failed`) | **false** (`status: pixel_gate_failed`) |
 
 Compiled SVG counts: `text=129`, `path=86`, `rect=10`, `ellipse=0`, `line=113`, `image=4`, `g=365`; `complexity` gate: 342 primitives, 140 KB SVG (limits 1500 / 800 / 1536 KB).
 
-Round 10 improved every metric: benchmark SSIM 0.89001 → 0.89489 (+0.00488), MAE 0.03266 → 0.03195, IoU 0.98726 (unchanged), ssim_soft 0.95115 → 0.95372; verify (inkscape) meanAbs 8.57 → 8.39, ssim 0.8846 → 0.8893, inkIoU 0.839 → 0.848, diffInk 10444 → 9866; verify (default) meanAbs 9.79 → 9.71, ssim 0.8558 → 0.8592, inkIoU 0.811 → 0.817, diffInk 12053 → 11656. The candidate still does **not** reach the benchmark SSIM ≥ 0.90 pixel gate (gap 0.0051). No thresholds or gates were modified.
+Round 11 improved every metric: benchmark SSIM 0.89489 → 0.89802 (+0.00313), MAE 0.03195 → 0.03124, IoU 0.98726 (unchanged), ssim_soft 0.95372 → 0.95461; verify (inkscape) meanAbs 8.39 → 8.21, ssim 0.8893 → 0.8924, inkIoU 0.848 → 0.851, diffInk 9866 → 9628; verify (default) meanAbs 9.71 → 9.58, ssim 0.8592 → 0.8616, inkIoU 0.817 → 0.819, diffInk 11656 → 11527. The candidate still does **not** reach the benchmark SSIM ≥ 0.90 pixel gate (gap 0.00198). No thresholds or gates were modified.
+
+## What changed this round (round 11)
+
+Round 10 left the loss spread across every text label and ink edge. Round 11 refit the **font size of 26 text labels** against the reference using a batched Inkscape harness (multiple full-figure tiles rendered in one SVG, then scored per tile) and a per-label size sweep. All edits are local `size=` attribute refinements; no elements were added or removed, and no colours, strokes, blur, positions or dash patterns changed. Per-item gains below are measured sequentially on the Inkscape benchmark harness; the cumulative round gain is 0.89489 → 0.89802 (+0.00313).
+
+1. **Panel labels (+0.00130).** `g3_lbl` 9.43 → 9.58 (+0.000481); `b4_lbl` 9.52 → 9.42 (+0.000335); `b5_lbl` 9.51 → 9.61 (+0.000199); `b8_lbl2` 9.6 → 9.50 (+0.000041); `b7_lbl2` 9.35 → 9.40 (+0.000035); `b7_lbl1` 9.5 → 9.45 (+0.000006).
+2. **Title / header / footer (+0.00074).** `grapharena` 19.38 → 19.28 (+0.000203); `q_title` 12.1 → 12.05 (+0.000176); `o_title` 12.0 → 12.05 (+0.000090); `np_header` 12.0 → 12.05 (+0.000068); `h_poly` 12.0 → 12.05 (+0.000067); `o2_title2` 9.65 → 9.55 (+0.000014).
+3. **Quadrant labels (+0.00064).** `q_enum` 8.59 → 8.39 (+0.000266); `q_small` 9.0 → 9.15 (+0.000208); `q_large` 9.76 → 9.56 (+0.000170).
+4. **Dataset logo label (+0.00022).** `lbl_of` 9.8 → 9.60 (+0.000217).
+5. **o1 / o2 small text (+0.00023).** `o2_b2c` 6.25 → 6.15 (+0.000196); `o1_l14` 5.0 → 5.05 (+0.000098); `o2_b3c` 6.4 → 6.35 (+0.000080); `o1_l8` 5.0 → 5.05 (+0.000070); `o1_l16` 5.0 → 4.95 (+0.000030); `o1_l17` 4.75 → 4.80 (+0.000028); `o1_l15` 5.35 → 5.30 (+0.000018); `o1_l13` 5.5 → 5.45 (+0.000017); `o1_l6` 5.0 → 5.05 (+0.000010); `o2_b2e` 6.25 → 6.20 (+0.000005).
+
+## Remaining mismatch hotspots (round 11)
+
+Top 16×16 tiles by SSIM loss on the round-11 render (total pixel-mean loss 25,736, down from 26,524 in round 10):
+
+| Tile (x, y) | Loss | MAE | Content |
+|---|---|---|---|
+| (240, 304) | 181.3 | 0.0614 | B6/B7 label row + box sides |
+| (128, 304) | 170.9 | 0.0714 | B6 left side + `b6_lbl2` start |
+| (16, 304) | 157.5 | 0.0559 | B5 label row |
+| (176, 304) | 157.4 | 0.1567 | B6 "Common Subgraph" |
+| (128, 496) | 151.1 | 0.0583 | o2 bottom text |
+| (16, 496) | 143.5 | 0.0909 | o1 bottom text |
+| (224, 304) | 143.2 | 0.1074 | B6 "Common Subgraph" end |
+| (352, 304) | 138.6 | 0.0489 | B7 label row |
+| (416, 304) | 137.5 | 0.1463 | B8 "Vertex Cover" |
+| (16, 208) | 134.8 | 0.0701 | `b1_lbl` |
+| (16, 112) | 127.2 | 0.0584 | `g1_lbl` |
+| (128, 112) | 123.4 | 0.0439 | `g2_lbl` |
+| (208, 304) | 119.8 | 0.1411 | B6 "Common Subgraph" |
+| (432, 304) | 118.8 | 0.1134 | B8 "Vertex Cover" end |
+| (64, 352) | 113.7 | 0.1414 | `o1_title` |
+| (352, 208) | 109.6 | 0.0251 | B4 label row |
+
+The residual is `inkTone` 49.7% + `shade` 38.8% + `extra` 5% + `bgTone` 6.4% (`missing` 0%). The remaining 0.00198 SSIM gap is still dominated by the reference thumbnail's downscale/WebP ringing (bright overshoot at dash gaps and beside dark strokes), which the candidate's Gaussian-only blur cannot express; the per-label size refit closed 0.00313 of the gap, and the remaining loss is spread across every text label and ink edge.
+
+## Experiments that did not help (round 11, measured on the Inkscape benchmark)
+
+- **Green arrow shaft/head variants** (B4 and G2 arrows): increasing `sw` 1.8 → 2.0/2.2/2.4/2.6 hurt (0.89489 → 0.89481/0.89439/0.89397/0.89362); `arrow_units=px` with `arrow_size` 10–12 and `arrow_width` 1.2–1.5 hurt (0.89358–0.89451); combined `sw` + `px` variants hurt (0.89453–0.89474). The reference arrowheads are visually longer/narrower and the shafts thicker, but SSIM prefers the current smaller/softer heads.
+- **Red ellipse geometry refit** (7 ellipses): the fitted ellipses are within 0.1–0.3 px of the current paths; changing geometry without refitting dash phase hurt badly (`g3_r01` −0.00071, `g3_r34` −0.00113, `g3_r5` −0.00126) because the dash phase is tied to path length.
+- **Red ellipse dash patterns** (`3,0.8` … `3,0.1`, `4,1`, `5,1`, `2.5,0.5`, `2,0.5`, `3,0`): all slightly worse than `3,1` (≤ −0.000005).
+- **Red ellipse dash offsets** (0–3.5 step 0.5): neutral (≤ +0.000001).
+- **Per-label blur / colour / stroke / x / y / size grids on `b6_lbl2`, `o1_title`, `g3_lbl`:** `b6_lbl2` and `o1_title` are at local optima (all variants ≤ −0.000006); `g3_lbl` only improved via size (+0.000481).
+- **Global blur / stroke-width / text-size scaling** (blur ×0–1.25, sw ×0.85–1.1, size ×0.97–1.03): all worse than current (0.842–0.894).
+- **Black edge cross-section analysis:** candidate black edges are within ~0.1 px width and ~6% ink of the reference on average; the apparent dark-core outliers (`b5_e3`, `b5_e4`, `g2_e2`, `b8_e2`) are crossing/overlap regions, not edge-width errors.
+- **Button / o2 box colours and bboxes:** fill medians within 2–6 per channel, bboxes identical; no change kept.
 
 ## What changed this round (round 10)
 
@@ -76,6 +122,12 @@ The residual is `inkTone` 50.8% + `shade` 37.7% + `extra` 5.2% + `bgTone` 6.3% (
 - **No subpixel edge auto-fit** — the two misplaced edges (`b1_e4`, `b5_e7`) were found by hand-fitting reference dark pixels; `iterate --propose align --align-types line` still does not fit edge endpoints/angles.
 - **No per-side rounded-box geometry** — shifting one side of a rounded box leaves the corner arc endpoints behind (0.5 px gap on `box_g1_right`); a rounded-box primitive with per-side offsets would avoid the mismatch.
 - **`blur=` below 0.3 is effectively a no-op in Inkscape** (0.1/0.2 identical to 0), so the engine cannot express a sharper-than-0.3 edge.
+
+## Engine gap list (round 11 additions)
+
+- **No per-label font-size auto-fit** — the round-11 gain (+0.00313) came entirely from sweeping `size=` per label against the reference; `iterate.mjs --propose` has no text-metrics/width-fit step, and the optimal size differs from the width-matched value by up to 0.2 px (e.g. `g3_lbl` 9.43 → 9.58, `b4_lbl` 9.52 → 9.42, `q_enum` 8.59 → 8.39).
+- **No batched multi-tile render harness in the CLI** — scoring 26 labels × 11 sizes one render at a time would have taken ~10× longer; the round-11 sweep used a scratch harness that packs N full-figure tiles into one SVG and renders once with Inkscape. A `--batch` mode in `iterate.mjs`/`verify.mjs` would make per-element sweeps practical.
+- **`arrow_units=px` did not produce distinct renders in the sweep** — `arrow_size` 10/11/12 and `arrow_width` 1.2–1.5 all scored identically (0.893581), suggesting the `line` parser may not be forwarding `arrow_units=px` (or the marker id/attributes are being deduplicated). Worth checking in the engine.
 
 ## Round 9 notes (kept for history)
 
@@ -209,7 +261,8 @@ The residual is `inkTone` 51.6% + `shade` 36.8% + `extra` 5.5% + `bgTone` 6.2% (
 ## Notes
 
 - `verify --fast` is not delivery-ready (PPTX audit skipped); the benchmark gate is the target and is reported honestly above.
-- No SVG was exported because the candidate still does not pass the benchmark pixel gate (SSIM 0.8949 < 0.90).
+- No SVG was exported because the candidate still does not pass the benchmark pixel gate (SSIM 0.89802 < 0.90).
 - `docs/validation/hand_drawn/report.json` was regenerated by `python scripts/benchmark_handdrawn.py` but is a shared file and was restored/uncommitted.
 - The benchmark run reported `hand_drawn_evaluated=11` (only 18 reference `.webp` files were present in the gitignored `benchmark/references/` directory), not 19; T01 itself was evaluated correctly.
+- Round 11 was run on branch `hand/T01-r11` off `feat/round-10`; the locked T01 reference bytes were copied from `E:/aivec-studio/benchmark/references/T01.webp` into the gitignored `benchmark/references/` for local scoring (sha256 `355516fe…` matches the manifest lock).
 - Round 10 was run on branch `hand/T01-r10` off `feat/round-9`; the locked T01 reference bytes were copied from `E:/aivec-studio/benchmark/references/T01.webp` into the gitignored `benchmark/references/` for local scoring (sha256 `355516fe…` matches the manifest lock).
