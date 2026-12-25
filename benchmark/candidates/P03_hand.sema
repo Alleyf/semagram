@@ -3,1227 +3,82 @@
 canvas w=994 h=532 bg=#ffffff font=arial rect_rx=0
 
 # --- panels -------------------------------------------------------------------
-rect id=panel_left x=12 y=12 w=340 h=511 rx=10 fill=#dcf0fa stroke=none
-rect id=panel_right x=356 y=12 w=628 h=511 rx=10 fill=#fbf0c2 stroke=none
-line id=divider x1=353 y1=11 x2=353 y2=523 stroke=#050505 sw=5 dash="14,6"
+rect id=panel_left x=10.5 y=10.5 w=340 h=513 rx=10 fill=#dcf0fa stroke=none
+rect id=panel_right x=356 y=10.5 w=627.5 h=513 rx=10 fill=#fbf0c2 stroke=none
+line id=divider x1=353.2 y1=10 x2=353.2 y2=524 stroke=#050505 sw=4.6 linecap=butt dash="14,5"
 
 # --- left panel: source/target views -----------------------------------------
-rect id=src_box x=24 y=37 w=74 h=78 rx=0 fill=#d2d1d2 stroke=none
-rect id=tgt_box x=24 y=115 w=74 h=233 rx=0 fill=#87c3d7 stroke=none
-rect id=photo_bg x=99 y=34 w=248 h=318 rx=4 fill=#ffffff stroke=none
+rect id=src_box x=23.5 y=37.5 w=75 h=78 rx=0 fill=#d2d1d2 stroke=none
+rect id=tgt_box x=23.5 y=115.8 w=74.8 h=231.7 rx=0 fill=#87c3d7 stroke=none
+rect id=photo_bg x=99.2 y=33.8 w=247.6 h=318 rx=4 fill=#ffffff stroke=none
 
-# --- left photo grid (3x4 cat views) -----------------------------------------
-rect x=131.54 y=50.92 w=5.53 h=5.07 rx=0 fill=#b39e90 stroke=none
-rect x=136.92 y=50.92 w=5.53 h=5.07 rx=0 fill=#ead8ca stroke=none
-rect x=142.31 y=50.92 w=5.53 h=5.07 rx=0 fill=#efe8df stroke=none
-rect x=147.69 y=50.92 w=5.53 h=5.07 rx=0 fill=#ead7c8 stroke=none
-rect x=153.08 y=50.92 w=5.53 h=5.07 rx=0 fill=#d3c9bb stroke=none
-rect x=131.54 y=55.85 w=5.53 h=5.07 rx=0 fill=#cead90 stroke=none
-rect x=136.92 y=55.85 w=5.53 h=5.07 rx=0 fill=#976032 stroke=none
-rect x=142.31 y=55.85 w=5.53 h=5.07 rx=0 fill=#97623b stroke=none
-rect x=147.69 y=55.85 w=5.53 h=5.07 rx=0 fill=#99643c stroke=none
-rect x=153.08 y=55.85 w=5.53 h=5.07 rx=0 fill=#e0cec5 stroke=none
-rect x=131.54 y=60.77 w=5.53 h=5.07 rx=0 fill=#ccaf95 stroke=none
-rect x=136.92 y=60.77 w=5.53 h=5.07 rx=0 fill=#9a6c45 stroke=none
-rect x=142.31 y=60.77 w=5.53 h=5.07 rx=0 fill=#8e5c38 stroke=none
-rect x=147.69 y=60.77 w=5.53 h=5.07 rx=0 fill=#9c7047 stroke=none
-rect x=153.08 y=60.77 w=5.53 h=5.07 rx=0 fill=#e8d9ce stroke=none
-rect x=131.54 y=65.69 w=5.53 h=5.07 rx=0 fill=#b99c80 stroke=none
-rect x=136.92 y=65.69 w=5.53 h=5.07 rx=0 fill=#85572f stroke=none
-rect x=142.31 y=65.69 w=5.53 h=5.07 rx=0 fill=#89552f stroke=none
-rect x=147.69 y=65.69 w=5.53 h=5.07 rx=0 fill=#8d6640 stroke=none
-rect x=153.08 y=65.69 w=5.53 h=5.07 rx=0 fill=#f2ebe6 stroke=none
-rect x=131.54 y=70.62 w=5.53 h=5.07 rx=0 fill=#b9a186 stroke=none
-rect x=136.92 y=70.62 w=5.53 h=5.07 rx=0 fill=#a98c70 stroke=none
-rect x=142.31 y=70.62 w=5.53 h=5.07 rx=0 fill=#99795e stroke=none
-rect x=147.69 y=70.62 w=5.53 h=5.07 rx=0 fill=#a5886a stroke=none
-rect x=153.08 y=70.62 w=5.53 h=5.07 rx=0 fill=#f1efef stroke=none
-rect x=126.15 y=75.54 w=5.53 h=5.07 rx=0 fill=#ebe4dd stroke=none
-rect x=131.54 y=75.54 w=5.53 h=5.07 rx=0 fill=#ba9b7a stroke=none
-rect x=136.92 y=75.54 w=5.53 h=5.07 rx=0 fill=#906f4d stroke=none
-rect x=142.31 y=75.54 w=5.53 h=5.07 rx=0 fill=#947456 stroke=none
-rect x=147.69 y=75.54 w=5.53 h=5.07 rx=0 fill=#966c43 stroke=none
-rect x=153.08 y=75.54 w=5.53 h=5.07 rx=0 fill=#f0ebe9 stroke=none
-rect x=126.15 y=80.46 w=5.53 h=5.07 rx=0 fill=#e1d1c3 stroke=none
-rect x=131.54 y=80.46 w=5.53 h=5.07 rx=0 fill=#ae8d67 stroke=none
-rect x=136.92 y=80.46 w=5.53 h=5.07 rx=0 fill=#8b653c stroke=none
-rect x=142.31 y=80.46 w=5.53 h=5.07 rx=0 fill=#90663f stroke=none
-rect x=147.69 y=80.46 w=5.53 h=5.07 rx=0 fill=#9f764d stroke=none
-rect x=153.08 y=80.46 w=5.53 h=5.07 rx=0 fill=#f0e9e4 stroke=none
-rect x=126.15 y=85.38 w=5.53 h=5.07 rx=0 fill=#c2a98e stroke=none
-rect x=131.54 y=85.38 w=5.53 h=5.07 rx=0 fill=#9c724c stroke=none
-rect x=136.92 y=85.38 w=5.53 h=5.07 rx=0 fill=#7e532d stroke=none
-rect x=142.31 y=85.38 w=5.53 h=5.07 rx=0 fill=#b29779 stroke=none
-rect x=147.69 y=85.38 w=5.53 h=5.07 rx=0 fill=#b49776 stroke=none
-rect x=153.08 y=85.38 w=5.53 h=5.07 rx=0 fill=#f2e7df stroke=none
-rect x=115.38 y=90.31 w=5.53 h=5.07 rx=0 fill=#ede7e4 stroke=none
-rect x=120.77 y=90.31 w=5.53 h=5.07 rx=0 fill=#e8dfd4 stroke=none
-rect x=126.15 y=90.31 w=5.53 h=5.07 rx=0 fill=#a78a6d stroke=none
-rect x=131.54 y=90.31 w=5.53 h=5.07 rx=0 fill=#b4a089 stroke=none
-rect x=136.92 y=90.31 w=5.53 h=5.07 rx=0 fill=#a68a73 stroke=none
-rect x=142.31 y=90.31 w=5.53 h=5.07 rx=0 fill=#d9c5c0 stroke=none
-rect x=147.69 y=90.31 w=5.53 h=5.07 rx=0 fill=#bea48e stroke=none
-rect x=153.08 y=90.31 w=5.53 h=5.07 rx=0 fill=#bca28f stroke=none
-rect x=158.46 y=90.31 w=5.53 h=5.07 rx=0 fill=#dfd9d1 stroke=none
-rect x=163.85 y=90.31 w=5.53 h=5.07 rx=0 fill=#c9c3bf stroke=none
-rect x=169.23 y=90.31 w=5.53 h=5.07 rx=0 fill=#d7d5d3 stroke=none
-rect x=115.38 y=95.23 w=5.53 h=5.07 rx=0 fill=#aea49d stroke=none
-rect x=120.77 y=95.23 w=5.53 h=5.07 rx=0 fill=#af9c8b stroke=none
-rect x=126.15 y=95.23 w=5.53 h=5.07 rx=0 fill=#82674f stroke=none
-rect x=131.54 y=95.23 w=5.53 h=5.07 rx=0 fill=#b3a997 stroke=none
-rect x=136.92 y=95.23 w=5.53 h=5.07 rx=0 fill=#aba191 stroke=none
-rect x=142.31 y=95.23 w=5.53 h=5.07 rx=0 fill=#a89888 stroke=none
-rect x=147.69 y=95.23 w=5.53 h=5.07 rx=0 fill=#a89781 stroke=none
-rect x=153.08 y=95.23 w=5.53 h=5.07 rx=0 fill=#ab9b87 stroke=none
-rect x=158.46 y=95.23 w=5.53 h=5.07 rx=0 fill=#afa799 stroke=none
-rect x=163.85 y=95.23 w=5.53 h=5.07 rx=0 fill=#eeeeea stroke=none
-rect x=126.15 y=100.15 w=5.53 h=5.07 rx=0 fill=#d0cac0 stroke=none
-rect x=131.54 y=100.15 w=5.53 h=5.07 rx=0 fill=#968b81 stroke=none
-rect x=136.92 y=100.15 w=5.53 h=5.07 rx=0 fill=#978a7a stroke=none
-rect x=142.31 y=100.15 w=5.53 h=5.07 rx=0 fill=#93836d stroke=none
-rect x=147.69 y=100.15 w=5.53 h=5.07 rx=0 fill=#93826e stroke=none
-rect x=153.08 y=100.15 w=5.53 h=5.07 rx=0 fill=#8e8273 stroke=none
-rect x=158.46 y=100.15 w=5.53 h=5.07 rx=0 fill=#c8c3bb stroke=none
-rect x=136.92 y=105.08 w=5.53 h=5.07 rx=0 fill=#e2dcd6 stroke=none
-rect x=142.31 y=105.08 w=5.53 h=5.07 rx=0 fill=#a59a8e stroke=none
-rect x=147.69 y=105.08 w=5.53 h=5.07 rx=0 fill=#9c8f83 stroke=none
-rect x=153.08 y=105.08 w=5.53 h=5.07 rx=0 fill=#d1c7c0 stroke=none
-rect x=208.77 y=50.92 w=5.84 h=5.07 rx=0 fill=#ccc0b9 stroke=none
-rect x=208.77 y=55.85 w=5.84 h=5.07 rx=0 fill=#cbb4a7 stroke=none
-rect x=214.46 y=55.85 w=5.84 h=5.07 rx=0 fill=#88593b stroke=none
-rect x=220.15 y=55.85 w=5.84 h=5.07 rx=0 fill=#aa825d stroke=none
-rect x=225.85 y=55.85 w=5.84 h=5.07 rx=0 fill=#c49777 stroke=none
-rect x=231.54 y=55.85 w=5.84 h=5.07 rx=0 fill=#c3a792 stroke=none
-rect x=208.77 y=60.77 w=5.84 h=5.07 rx=0 fill=#dccbbf stroke=none
-rect x=214.46 y=60.77 w=5.84 h=5.07 rx=0 fill=#794c2a stroke=none
-rect x=220.15 y=60.77 w=5.84 h=5.07 rx=0 fill=#6a3717 stroke=none
-rect x=225.85 y=60.77 w=5.84 h=5.07 rx=0 fill=#78482c stroke=none
-rect x=231.54 y=60.77 w=5.84 h=5.07 rx=0 fill=#ddcdc5 stroke=none
-rect x=208.77 y=65.69 w=5.84 h=5.07 rx=0 fill=#ddcbbc stroke=none
-rect x=214.46 y=65.69 w=5.84 h=5.07 rx=0 fill=#8c5c38 stroke=none
-rect x=220.15 y=65.69 w=5.84 h=5.07 rx=0 fill=#5c3118 stroke=none
-rect x=225.85 y=65.69 w=5.84 h=5.07 rx=0 fill=#8e5c35 stroke=none
-rect x=231.54 y=65.69 w=5.84 h=5.07 rx=0 fill=#e2d3c8 stroke=none
-rect x=208.77 y=70.62 w=5.84 h=5.07 rx=0 fill=#cdb9a9 stroke=none
-rect x=214.46 y=70.62 w=5.84 h=5.07 rx=0 fill=#865b3a stroke=none
-rect x=220.15 y=70.62 w=5.84 h=5.07 rx=0 fill=#764c30 stroke=none
-rect x=225.85 y=70.62 w=5.84 h=5.07 rx=0 fill=#865d39 stroke=none
-rect x=231.54 y=70.62 w=5.84 h=5.07 rx=0 fill=#efe7e1 stroke=none
-rect x=208.77 y=75.54 w=5.84 h=5.07 rx=0 fill=#c4ab93 stroke=none
-rect x=214.46 y=75.54 w=5.84 h=5.07 rx=0 fill=#967451 stroke=none
-rect x=220.15 y=75.54 w=5.84 h=5.07 rx=0 fill=#784629 stroke=none
-rect x=225.85 y=75.54 w=5.84 h=5.07 rx=0 fill=#8b643f stroke=none
-rect x=231.54 y=75.54 w=5.84 h=5.07 rx=0 fill=#f0e9e3 stroke=none
-rect x=203.08 y=80.46 w=5.84 h=5.07 rx=0 fill=#ede8e2 stroke=none
-rect x=208.77 y=80.46 w=5.84 h=5.07 rx=0 fill=#b59676 stroke=none
-rect x=214.46 y=80.46 w=5.84 h=5.07 rx=0 fill=#9a7857 stroke=none
-rect x=220.15 y=80.46 w=5.84 h=5.07 rx=0 fill=#966f51 stroke=none
-rect x=225.85 y=80.46 w=5.84 h=5.07 rx=0 fill=#9d7550 stroke=none
-rect x=231.54 y=80.46 w=5.84 h=5.07 rx=0 fill=#ebe5e2 stroke=none
-rect x=203.08 y=85.38 w=5.84 h=5.07 rx=0 fill=#d6c1ad stroke=none
-rect x=208.77 y=85.38 w=5.84 h=5.07 rx=0 fill=#a47d5a stroke=none
-rect x=214.46 y=85.38 w=5.84 h=5.07 rx=0 fill=#80572e stroke=none
-rect x=220.15 y=85.38 w=5.84 h=5.07 rx=0 fill=#ae947c stroke=none
-rect x=225.85 y=85.38 w=5.84 h=5.07 rx=0 fill=#ba9f80 stroke=none
-rect x=231.54 y=85.38 w=5.84 h=5.07 rx=0 fill=#f1e8e2 stroke=none
-rect x=191.69 y=90.31 w=5.84 h=5.07 rx=0 fill=#f1eeec stroke=none
-rect x=197.38 y=90.31 w=5.84 h=5.07 rx=0 fill=#e2d9d1 stroke=none
-rect x=203.08 y=90.31 w=5.84 h=5.07 rx=0 fill=#b49d86 stroke=none
-rect x=208.77 y=90.31 w=5.84 h=5.07 rx=0 fill=#af9984 stroke=none
-rect x=214.46 y=90.31 w=5.84 h=5.07 rx=0 fill=#a78c76 stroke=none
-rect x=220.15 y=90.31 w=5.84 h=5.07 rx=0 fill=#d4bfb7 stroke=none
-rect x=225.85 y=90.31 w=5.84 h=5.07 rx=0 fill=#ba9e88 stroke=none
-rect x=231.54 y=90.31 w=5.84 h=5.07 rx=0 fill=#b19883 stroke=none
-rect x=237.23 y=90.31 w=5.84 h=5.07 rx=0 fill=#d5cec7 stroke=none
-rect x=242.92 y=90.31 w=5.84 h=5.07 rx=0 fill=#c7c3be stroke=none
-rect x=248.62 y=90.31 w=5.84 h=5.07 rx=0 fill=#eae9e7 stroke=none
-rect x=191.69 y=95.23 w=5.84 h=5.07 rx=0 fill=#d0c4bc stroke=none
-rect x=197.38 y=95.23 w=5.84 h=5.07 rx=0 fill=#b7a295 stroke=none
-rect x=203.08 y=95.23 w=5.84 h=5.07 rx=0 fill=#a98f74 stroke=none
-rect x=208.77 y=95.23 w=5.84 h=5.07 rx=0 fill=#b2a28f stroke=none
-rect x=214.46 y=95.23 w=5.84 h=5.07 rx=0 fill=#afa495 stroke=none
-rect x=220.15 y=95.23 w=5.84 h=5.07 rx=0 fill=#a69686 stroke=none
-rect x=225.85 y=95.23 w=5.84 h=5.07 rx=0 fill=#a79482 stroke=none
-rect x=231.54 y=95.23 w=5.84 h=5.07 rx=0 fill=#ac9c8a stroke=none
-rect x=237.23 y=95.23 w=5.84 h=5.07 rx=0 fill=#b6aea3 stroke=none
-rect x=203.08 y=100.15 w=5.84 h=5.07 rx=0 fill=#efedea stroke=none
-rect x=208.77 y=100.15 w=5.84 h=5.07 rx=0 fill=#a3998f stroke=none
-rect x=214.46 y=100.15 w=5.84 h=5.07 rx=0 fill=#a29488 stroke=none
-rect x=220.15 y=100.15 w=5.84 h=5.07 rx=0 fill=#917d69 stroke=none
-rect x=225.85 y=100.15 w=5.84 h=5.07 rx=0 fill=#8d7b66 stroke=none
-rect x=231.54 y=100.15 w=5.84 h=5.07 rx=0 fill=#918071 stroke=none
-rect x=237.23 y=100.15 w=5.84 h=5.07 rx=0 fill=#d9d0c9 stroke=none
-rect x=214.46 y=105.08 w=5.84 h=5.07 rx=0 fill=#f4eee9 stroke=none
-rect x=220.15 y=105.08 w=5.84 h=5.07 rx=0 fill=#b7aca4 stroke=none
-rect x=225.85 y=105.08 w=5.84 h=5.07 rx=0 fill=#aea199 stroke=none
-rect x=231.54 y=105.08 w=5.84 h=5.07 rx=0 fill=#dad5cf stroke=none
-rect x=290.15 y=57.54 w=5.69 h=4.92 rx=0 fill=#c1aca1 stroke=none
-rect x=295.69 y=57.54 w=5.69 h=4.92 rx=0 fill=#eadcd4 stroke=none
-rect x=301.23 y=57.54 w=5.69 h=4.92 rx=0 fill=#decebf stroke=none
-rect x=306.77 y=57.54 w=5.69 h=4.92 rx=0 fill=#dbc0ac stroke=none
-rect x=312.31 y=57.54 w=5.69 h=4.92 rx=0 fill=#d3c5ba stroke=none
-rect x=290.15 y=62.31 w=5.69 h=4.92 rx=0 fill=#b79684 stroke=none
-rect x=295.69 y=62.31 w=5.69 h=4.92 rx=0 fill=#734223 stroke=none
-rect x=301.23 y=62.31 w=5.69 h=4.92 rx=0 fill=#7c4725 stroke=none
-rect x=306.77 y=62.31 w=5.69 h=4.92 rx=0 fill=#84502c stroke=none
-rect x=312.31 y=62.31 w=5.69 h=4.92 rx=0 fill=#ede0d9 stroke=none
-rect x=290.15 y=67.08 w=5.69 h=4.92 rx=0 fill=#b59885 stroke=none
-rect x=295.69 y=67.08 w=5.69 h=4.92 rx=0 fill=#704024 stroke=none
-rect x=301.23 y=67.08 w=5.69 h=4.92 rx=0 fill=#5c3019 stroke=none
-rect x=306.77 y=67.08 w=5.69 h=4.92 rx=0 fill=#8c5e3a stroke=none
-rect x=312.31 y=67.08 w=5.69 h=4.92 rx=0 fill=#e9e3dc stroke=none
-rect x=284.62 y=71.85 w=5.69 h=4.92 rx=0 fill=#f2eee9 stroke=none
-rect x=290.15 y=71.85 w=5.69 h=4.92 rx=0 fill=#b79373 stroke=none
-rect x=295.69 y=71.85 w=5.69 h=4.92 rx=0 fill=#7f4f2d stroke=none
-rect x=301.23 y=71.85 w=5.69 h=4.92 rx=0 fill=#5d3119 stroke=none
-rect x=306.77 y=71.85 w=5.69 h=4.92 rx=0 fill=#936743 stroke=none
-rect x=312.31 y=71.85 w=5.69 h=4.92 rx=0 fill=#f3ebe5 stroke=none
-rect x=284.62 y=76.62 w=5.69 h=4.92 rx=0 fill=#dfd4cb stroke=none
-rect x=290.15 y=76.62 w=5.69 h=4.92 rx=0 fill=#bc9a7c stroke=none
-rect x=295.69 y=76.62 w=5.69 h=4.92 rx=0 fill=#734d30 stroke=none
-rect x=301.23 y=76.62 w=5.69 h=4.92 rx=0 fill=#774d2e stroke=none
-rect x=306.77 y=76.62 w=5.69 h=4.92 rx=0 fill=#866647 stroke=none
-rect x=284.62 y=81.38 w=5.69 h=4.92 rx=0 fill=#cdbba7 stroke=none
-rect x=290.15 y=81.38 w=5.69 h=4.92 rx=0 fill=#ac8b68 stroke=none
-rect x=295.69 y=81.38 w=5.69 h=4.92 rx=0 fill=#835b41 stroke=none
-rect x=301.23 y=81.38 w=5.69 h=4.92 rx=0 fill=#734422 stroke=none
-rect x=306.77 y=81.38 w=5.69 h=4.92 rx=0 fill=#a47d64 stroke=none
-rect x=284.62 y=86.15 w=5.69 h=4.92 rx=0 fill=#ae8f70 stroke=none
-rect x=290.15 y=86.15 w=5.69 h=4.92 rx=0 fill=#9b7857 stroke=none
-rect x=295.69 y=86.15 w=5.69 h=4.92 rx=0 fill=#8e6d4f stroke=none
-rect x=301.23 y=86.15 w=5.69 h=4.92 rx=0 fill=#af9179 stroke=none
-rect x=306.77 y=86.15 w=5.69 h=4.92 rx=0 fill=#baa285 stroke=none
-rect x=312.31 y=86.15 w=5.69 h=4.92 rx=0 fill=#f8f5eb stroke=none
-rect x=273.54 y=90.92 w=5.69 h=4.92 rx=0 fill=#d5c9be stroke=none
-rect x=279.08 y=90.92 w=5.69 h=4.92 rx=0 fill=#ccbaae stroke=none
-rect x=284.62 y=90.92 w=5.69 h=4.92 rx=0 fill=#9c8368 stroke=none
-rect x=290.15 y=90.92 w=5.69 h=4.92 rx=0 fill=#c2ad9d stroke=none
-rect x=295.69 y=90.92 w=5.69 h=4.92 rx=0 fill=#b8a38e stroke=none
-rect x=301.23 y=90.92 w=5.69 h=4.92 rx=0 fill=#d0b7b4 stroke=none
-rect x=306.77 y=90.92 w=5.69 h=4.92 rx=0 fill=#ab8d74 stroke=none
-rect x=312.31 y=90.92 w=5.69 h=4.92 rx=0 fill=#b79f8b stroke=none
-rect x=317.85 y=90.92 w=5.69 h=4.92 rx=0 fill=#cbc4bc stroke=none
-rect x=323.38 y=90.92 w=5.69 h=4.92 rx=0 fill=#c3beba stroke=none
-rect x=328.92 y=90.92 w=5.69 h=4.92 rx=0 fill=#f2f1f0 stroke=none
-rect x=268.00 y=95.69 w=5.69 h=4.92 rx=0 fill=#f6f3f0 stroke=none
-rect x=273.54 y=95.69 w=5.69 h=4.92 rx=0 fill=#c4b9b0 stroke=none
-rect x=279.08 y=95.69 w=5.69 h=4.92 rx=0 fill=#ccbcac stroke=none
-rect x=284.62 y=95.69 w=5.69 h=4.92 rx=0 fill=#a68f79 stroke=none
-rect x=290.15 y=95.69 w=5.69 h=4.92 rx=0 fill=#bcad9d stroke=none
-rect x=295.69 y=95.69 w=5.69 h=4.92 rx=0 fill=#a99c8b stroke=none
-rect x=301.23 y=95.69 w=5.69 h=4.92 rx=0 fill=#a19381 stroke=none
-rect x=306.77 y=95.69 w=5.69 h=4.92 rx=0 fill=#a59681 stroke=none
-rect x=312.31 y=95.69 w=5.69 h=4.92 rx=0 fill=#ac9f8c stroke=none
-rect x=317.85 y=95.69 w=5.69 h=4.92 rx=0 fill=#c3beb3 stroke=none
-rect x=284.62 y=100.46 w=5.69 h=4.92 rx=0 fill=#d7d0cb stroke=none
-rect x=290.15 y=100.46 w=5.69 h=4.92 rx=0 fill=#a99e94 stroke=none
-rect x=295.69 y=100.46 w=5.69 h=4.92 rx=0 fill=#988978 stroke=none
-rect x=301.23 y=100.46 w=5.69 h=4.92 rx=0 fill=#8b7862 stroke=none
-rect x=306.77 y=100.46 w=5.69 h=4.92 rx=0 fill=#897663 stroke=none
-rect x=312.31 y=100.46 w=5.69 h=4.92 rx=0 fill=#9a8b81 stroke=none
-rect x=317.85 y=100.46 w=5.69 h=4.92 rx=0 fill=#e8e3df stroke=none
-rect x=295.69 y=105.23 w=5.69 h=4.92 rx=0 fill=#e4dddb stroke=none
-rect x=301.23 y=105.23 w=5.69 h=4.92 rx=0 fill=#bdb1aa stroke=none
-rect x=306.77 y=105.23 w=5.69 h=4.92 rx=0 fill=#bdb1aa stroke=none
-rect x=312.31 y=105.23 w=5.69 h=4.92 rx=0 fill=#eeece8 stroke=none
-rect x=138.15 y=123.23 w=5.38 h=5.38 rx=0 fill=#f1f1f0 stroke=none
-rect x=143.38 y=123.23 w=5.38 h=5.38 rx=0 fill=#b4bcc0 stroke=none
-rect x=138.15 y=128.46 w=5.38 h=5.38 rx=0 fill=#ddcfc7 stroke=none
-rect x=143.38 y=128.46 w=5.38 h=5.38 rx=0 fill=#676768 stroke=none
-rect x=148.62 y=128.46 w=5.38 h=5.38 rx=0 fill=#99b0b7 stroke=none
-rect x=138.15 y=133.69 w=5.38 h=5.38 rx=0 fill=#9c7252 stroke=none
-rect x=143.38 y=133.69 w=5.38 h=5.38 rx=0 fill=#816c5c stroke=none
-rect x=148.62 y=133.69 w=5.38 h=5.38 rx=0 fill=#385c6b stroke=none
-rect x=153.85 y=133.69 w=5.38 h=5.38 rx=0 fill=#9db2bb stroke=none
-rect x=132.92 y=138.92 w=5.38 h=5.38 rx=0 fill=#e9dfde stroke=none
-rect x=138.15 y=138.92 w=5.38 h=5.38 rx=0 fill=#a0774b stroke=none
-rect x=143.38 y=138.92 w=5.38 h=5.38 rx=0 fill=#a2927d stroke=none
-rect x=148.62 y=138.92 w=5.38 h=5.38 rx=0 fill=#395358 stroke=none
-rect x=153.85 y=138.92 w=5.38 h=5.38 rx=0 fill=#5e7c88 stroke=none
-rect x=132.92 y=144.15 w=5.38 h=5.38 rx=0 fill=#d5c6bd stroke=none
-rect x=138.15 y=144.15 w=5.38 h=5.38 rx=0 fill=#a28065 stroke=none
-rect x=143.38 y=144.15 w=5.38 h=5.38 rx=0 fill=#9c8d7a stroke=none
-rect x=148.62 y=144.15 w=5.38 h=5.38 rx=0 fill=#415250 stroke=none
-rect x=153.85 y=144.15 w=5.38 h=5.38 rx=0 fill=#395661 stroke=none
-rect x=159.08 y=144.15 w=5.38 h=5.38 rx=0 fill=#ebf2f4 stroke=none
-rect x=138.15 y=149.38 w=5.38 h=5.38 rx=0 fill=#c5b19d stroke=none
-rect x=143.38 y=149.38 w=5.38 h=5.38 rx=0 fill=#8e775d stroke=none
-rect x=148.62 y=149.38 w=5.38 h=5.38 rx=0 fill=#39464d stroke=none
-rect x=153.85 y=149.38 w=5.38 h=5.38 rx=0 fill=#2e5361 stroke=none
-rect x=159.08 y=149.38 w=5.38 h=5.38 rx=0 fill=#74919c stroke=none
-rect x=138.15 y=154.62 w=5.38 h=5.38 rx=0 fill=#d4c1b2 stroke=none
-rect x=143.38 y=154.62 w=5.38 h=5.38 rx=0 fill=#a58769 stroke=none
-rect x=148.62 y=154.62 w=5.38 h=5.38 rx=0 fill=#484e4b stroke=none
-rect x=153.85 y=154.62 w=5.38 h=5.38 rx=0 fill=#233d47 stroke=none
-rect x=159.08 y=154.62 w=5.38 h=5.38 rx=0 fill=#2b4a56 stroke=none
-rect x=164.31 y=154.62 w=5.38 h=5.38 rx=0 fill=#adc1c3 stroke=none
-rect x=127.69 y=159.85 w=5.38 h=5.38 rx=0 fill=#f5f2eb stroke=none
-rect x=132.92 y=159.85 w=5.38 h=5.38 rx=0 fill=#f2f1ea stroke=none
-rect x=138.15 y=159.85 w=5.38 h=5.38 rx=0 fill=#f1e8df stroke=none
-rect x=143.38 y=159.85 w=5.38 h=5.38 rx=0 fill=#a88663 stroke=none
-rect x=148.62 y=159.85 w=5.38 h=5.38 rx=0 fill=#766b5a stroke=none
-rect x=153.85 y=159.85 w=5.38 h=5.38 rx=0 fill=#323c3c stroke=none
-rect x=159.08 y=159.85 w=5.38 h=5.38 rx=0 fill=#354d58 stroke=none
-rect x=164.31 y=159.85 w=5.38 h=5.38 rx=0 fill=#597b87 stroke=none
-rect x=117.23 y=165.08 w=5.38 h=5.38 rx=0 fill=#ddd9d7 stroke=none
-rect x=122.46 y=165.08 w=5.38 h=5.38 rx=0 fill=#d6cec9 stroke=none
-rect x=127.69 y=165.08 w=5.38 h=5.38 rx=0 fill=#b9a291 stroke=none
-rect x=132.92 y=165.08 w=5.38 h=5.38 rx=0 fill=#b6a386 stroke=none
-rect x=138.15 y=165.08 w=5.38 h=5.38 rx=0 fill=#d3cfc5 stroke=none
-rect x=143.38 y=165.08 w=5.38 h=5.38 rx=0 fill=#ad9a7d stroke=none
-rect x=148.62 y=165.08 w=5.38 h=5.38 rx=0 fill=#8a6b48 stroke=none
-rect x=153.85 y=165.08 w=5.38 h=5.38 rx=0 fill=#756756 stroke=none
-rect x=159.08 y=165.08 w=5.38 h=5.38 rx=0 fill=#334145 stroke=none
-rect x=164.31 y=165.08 w=5.38 h=5.38 rx=0 fill=#223f49 stroke=none
-rect x=169.54 y=165.08 w=5.38 h=5.38 rx=0 fill=#cbced1 stroke=none
-rect x=117.23 y=170.31 w=5.38 h=5.38 rx=0 fill=#dbd7d2 stroke=none
-rect x=122.46 y=170.31 w=5.38 h=5.38 rx=0 fill=#aea599 stroke=none
-rect x=127.69 y=170.31 w=5.38 h=5.38 rx=0 fill=#938678 stroke=none
-rect x=132.92 y=170.31 w=5.38 h=5.38 rx=0 fill=#817667 stroke=none
-rect x=138.15 y=170.31 w=5.38 h=5.38 rx=0 fill=#aca698 stroke=none
-rect x=143.38 y=170.31 w=5.38 h=5.38 rx=0 fill=#ada497 stroke=none
-rect x=148.62 y=170.31 w=5.38 h=5.38 rx=0 fill=#836243 stroke=none
-rect x=153.85 y=170.31 w=5.38 h=5.38 rx=0 fill=#7b6047 stroke=none
-rect x=159.08 y=170.31 w=5.38 h=5.38 rx=0 fill=#4e4a3f stroke=none
-rect x=164.31 y=170.31 w=5.38 h=5.38 rx=0 fill=#2d3f43 stroke=none
-rect x=169.54 y=170.31 w=5.38 h=5.38 rx=0 fill=#e2e6e7 stroke=none
-rect x=122.46 y=175.54 w=5.38 h=5.38 rx=0 fill=#b2ab9f stroke=none
-rect x=127.69 y=175.54 w=5.38 h=5.38 rx=0 fill=#a59c8e stroke=none
-rect x=132.92 y=175.54 w=5.38 h=5.38 rx=0 fill=#a29a8a stroke=none
-rect x=138.15 y=175.54 w=5.38 h=5.38 rx=0 fill=#9f9687 stroke=none
-rect x=143.38 y=175.54 w=5.38 h=5.38 rx=0 fill=#b7b0a5 stroke=none
-rect x=148.62 y=175.54 w=5.38 h=5.38 rx=0 fill=#887867 stroke=none
-rect x=153.85 y=175.54 w=5.38 h=5.38 rx=0 fill=#866e55 stroke=none
-rect x=159.08 y=175.54 w=5.38 h=5.38 rx=0 fill=#766450 stroke=none
-rect x=164.31 y=175.54 w=5.38 h=5.38 rx=0 fill=#898781 stroke=none
-rect x=127.69 y=180.77 w=5.38 h=5.38 rx=0 fill=#d5d2cb stroke=none
-rect x=132.92 y=180.77 w=5.38 h=5.38 rx=0 fill=#cecac1 stroke=none
-rect x=138.15 y=180.77 w=5.38 h=5.38 rx=0 fill=#dcd8d1 stroke=none
-rect x=148.62 y=180.77 w=5.38 h=5.38 rx=0 fill=#ecebea stroke=none
-rect x=153.85 y=180.77 w=5.38 h=5.38 rx=0 fill=#e6e3df stroke=none
-rect x=159.08 y=180.77 w=5.38 h=5.38 rx=0 fill=#f6f2ee stroke=none
-rect x=211.54 y=130.15 w=5.53 h=5.23 rx=0 fill=#eeebe8 stroke=none
-rect x=216.92 y=130.15 w=5.53 h=5.23 rx=0 fill=#878e92 stroke=none
-rect x=222.31 y=130.15 w=5.53 h=5.23 rx=0 fill=#a8c1ce stroke=none
-rect x=227.69 y=130.15 w=5.53 h=5.23 rx=0 fill=#e3eff4 stroke=none
-rect x=211.54 y=135.23 w=5.53 h=5.23 rx=0 fill=#d3c0b0 stroke=none
-rect x=216.92 y=135.23 w=5.53 h=5.23 rx=0 fill=#94776a stroke=none
-rect x=222.31 y=135.23 w=5.53 h=5.23 rx=0 fill=#3b5d6b stroke=none
-rect x=227.69 y=135.23 w=5.53 h=5.23 rx=0 fill=#5e7f8c stroke=none
-rect x=211.54 y=140.31 w=5.53 h=5.23 rx=0 fill=#c3a899 stroke=none
-rect x=216.92 y=140.31 w=5.53 h=5.23 rx=0 fill=#9e7550 stroke=none
-rect x=222.31 y=140.31 w=5.53 h=5.23 rx=0 fill=#6f736f stroke=none
-rect x=227.69 y=140.31 w=5.53 h=5.23 rx=0 fill=#325464 stroke=none
-rect x=233.08 y=140.31 w=5.53 h=5.23 rx=0 fill=#afbdc3 stroke=none
-rect x=211.54 y=145.38 w=5.53 h=5.23 rx=0 fill=#c9b5a7 stroke=none
-rect x=216.92 y=145.38 w=5.53 h=5.23 rx=0 fill=#9b7554 stroke=none
-rect x=222.31 y=145.38 w=5.53 h=5.23 rx=0 fill=#928876 stroke=none
-rect x=227.69 y=145.38 w=5.53 h=5.23 rx=0 fill=#3b515d stroke=none
-rect x=233.08 y=145.38 w=5.53 h=5.23 rx=0 fill=#506d7a stroke=none
-rect x=238.46 y=145.38 w=5.53 h=5.23 rx=0 fill=#eaf2f5 stroke=none
-rect x=211.54 y=150.46 w=5.53 h=5.23 rx=0 fill=#cdbbae stroke=none
-rect x=216.92 y=150.46 w=5.53 h=5.23 rx=0 fill=#8d6a4c stroke=none
-rect x=222.31 y=150.46 w=5.53 h=5.23 rx=0 fill=#967a60 stroke=none
-rect x=227.69 y=150.46 w=5.53 h=5.23 rx=0 fill=#3e4a51 stroke=none
-rect x=233.08 y=150.46 w=5.53 h=5.23 rx=0 fill=#2d5161 stroke=none
-rect x=238.46 y=150.46 w=5.53 h=5.23 rx=0 fill=#738c98 stroke=none
-rect x=211.54 y=155.54 w=5.53 h=5.23 rx=0 fill=#e8ded5 stroke=none
-rect x=216.92 y=155.54 w=5.53 h=5.23 rx=0 fill=#ac927a stroke=none
-rect x=222.31 y=155.54 w=5.53 h=5.23 rx=0 fill=#ab8867 stroke=none
-rect x=227.69 y=155.54 w=5.53 h=5.23 rx=0 fill=#5b5c59 stroke=none
-rect x=233.08 y=155.54 w=5.53 h=5.23 rx=0 fill=#253b44 stroke=none
-rect x=238.46 y=155.54 w=5.53 h=5.23 rx=0 fill=#254553 stroke=none
-rect x=243.85 y=155.54 w=5.53 h=5.23 rx=0 fill=#c0cbd1 stroke=none
-rect x=206.15 y=160.62 w=5.53 h=5.23 rx=0 fill=#f2ece5 stroke=none
-rect x=211.54 y=160.62 w=5.53 h=5.23 rx=0 fill=#e4dcce stroke=none
-rect x=216.92 y=160.62 w=5.53 h=5.23 rx=0 fill=#f3ece3 stroke=none
-rect x=222.31 y=160.62 w=5.53 h=5.23 rx=0 fill=#a88668 stroke=none
-rect x=227.69 y=160.62 w=5.53 h=5.23 rx=0 fill=#857561 stroke=none
-rect x=233.08 y=160.62 w=5.53 h=5.23 rx=0 fill=#474c49 stroke=none
-rect x=238.46 y=160.62 w=5.53 h=5.23 rx=0 fill=#3a525c stroke=none
-rect x=243.85 y=160.62 w=5.53 h=5.23 rx=0 fill=#64808b stroke=none
-rect x=195.38 y=165.69 w=5.53 h=5.23 rx=0 fill=#dddad5 stroke=none
-rect x=200.77 y=165.69 w=5.53 h=5.23 rx=0 fill=#c6bcb4 stroke=none
-rect x=206.15 y=165.69 w=5.53 h=5.23 rx=0 fill=#ad967f stroke=none
-rect x=211.54 y=165.69 w=5.53 h=5.23 rx=0 fill=#a79072 stroke=none
-rect x=216.92 y=165.69 w=5.53 h=5.23 rx=0 fill=#cac0b1 stroke=none
-rect x=222.31 y=165.69 w=5.53 h=5.23 rx=0 fill=#ab9885 stroke=none
-rect x=227.69 y=165.69 w=5.53 h=5.23 rx=0 fill=#8d6c4e stroke=none
-rect x=233.08 y=165.69 w=5.53 h=5.23 rx=0 fill=#7a6958 stroke=none
-rect x=238.46 y=165.69 w=5.53 h=5.23 rx=0 fill=#364246 stroke=none
-rect x=243.85 y=165.69 w=5.53 h=5.23 rx=0 fill=#2a424a stroke=none
-rect x=249.23 y=165.69 w=5.53 h=5.23 rx=0 fill=#eff0f2 stroke=none
-rect x=195.38 y=170.77 w=5.53 h=5.23 rx=0 fill=#eeebe6 stroke=none
-rect x=200.77 y=170.77 w=5.53 h=5.23 rx=0 fill=#ada295 stroke=none
-rect x=206.15 y=170.77 w=5.53 h=5.23 rx=0 fill=#a39484 stroke=none
-rect x=211.54 y=170.77 w=5.53 h=5.23 rx=0 fill=#958e81 stroke=none
-rect x=216.92 y=170.77 w=5.53 h=5.23 rx=0 fill=#b5ab9e stroke=none
-rect x=222.31 y=170.77 w=5.53 h=5.23 rx=0 fill=#b0a497 stroke=none
-rect x=227.69 y=170.77 w=5.53 h=5.23 rx=0 fill=#88684a stroke=none
-rect x=233.08 y=170.77 w=5.53 h=5.23 rx=0 fill=#81654c stroke=none
-rect x=238.46 y=170.77 w=5.53 h=5.23 rx=0 fill=#58524a stroke=none
-rect x=243.85 y=170.77 w=5.53 h=5.23 rx=0 fill=#546163 stroke=none
-rect x=200.77 y=175.85 w=5.53 h=5.23 rx=0 fill=#c5beb7 stroke=none
-rect x=206.15 y=175.85 w=5.53 h=5.23 rx=0 fill=#a09387 stroke=none
-rect x=211.54 y=175.85 w=5.53 h=5.23 rx=0 fill=#aa9f90 stroke=none
-rect x=216.92 y=175.85 w=5.53 h=5.23 rx=0 fill=#a3998b stroke=none
-rect x=222.31 y=175.85 w=5.53 h=5.23 rx=0 fill=#c4bbb3 stroke=none
-rect x=227.69 y=175.85 w=5.53 h=5.23 rx=0 fill=#938877 stroke=none
-rect x=233.08 y=175.85 w=5.53 h=5.23 rx=0 fill=#93836f stroke=none
-rect x=238.46 y=175.85 w=5.53 h=5.23 rx=0 fill=#9a8b7e stroke=none
-rect x=243.85 y=175.85 w=5.53 h=5.23 rx=0 fill=#c3c1bd stroke=none
-rect x=206.15 y=180.92 w=5.53 h=5.23 rx=0 fill=#eae6e4 stroke=none
-rect x=211.54 y=180.92 w=5.53 h=5.23 rx=0 fill=#e2deda stroke=none
-rect x=216.92 y=180.92 w=5.53 h=5.23 rx=0 fill=#eae7e3 stroke=none
-rect x=291.54 y=133.54 w=5.53 h=4.92 rx=0 fill=#aaadac stroke=none
-rect x=296.92 y=133.54 w=5.53 h=4.92 rx=0 fill=#b7c8cf stroke=none
-rect x=302.31 y=133.54 w=5.53 h=4.92 rx=0 fill=#e1eef1 stroke=none
-rect x=286.15 y=138.31 w=5.53 h=4.92 rx=0 fill=#f5f1ef stroke=none
-rect x=291.54 y=138.31 w=5.53 h=4.92 rx=0 fill=#ac8e7e stroke=none
-rect x=296.92 y=138.31 w=5.53 h=4.92 rx=0 fill=#53636b stroke=none
-rect x=302.31 y=138.31 w=5.53 h=4.92 rx=0 fill=#4f7785 stroke=none
-rect x=307.69 y=138.31 w=5.53 h=4.92 rx=0 fill=#bed0d6 stroke=none
-rect x=286.15 y=143.08 w=5.53 h=4.92 rx=0 fill=#efe9e5 stroke=none
-rect x=291.54 y=143.08 w=5.53 h=4.92 rx=0 fill=#996c49 stroke=none
-rect x=296.92 y=143.08 w=5.53 h=4.92 rx=0 fill=#968977 stroke=none
-rect x=302.31 y=143.08 w=5.53 h=4.92 rx=0 fill=#4d676d stroke=none
-rect x=307.69 y=143.08 w=5.53 h=4.92 rx=0 fill=#3f5c6d stroke=none
-rect x=313.08 y=143.08 w=5.53 h=4.92 rx=0 fill=#b6c6cb stroke=none
-rect x=286.15 y=147.85 w=5.53 h=4.92 rx=0 fill=#f0eae5 stroke=none
-rect x=291.54 y=147.85 w=5.53 h=4.92 rx=0 fill=#996e4b stroke=none
-rect x=296.92 y=147.85 w=5.53 h=4.92 rx=0 fill=#a68d74 stroke=none
-rect x=302.31 y=147.85 w=5.53 h=4.92 rx=0 fill=#8c8475 stroke=none
-rect x=307.69 y=147.85 w=5.53 h=4.92 rx=0 fill=#3d535b stroke=none
-rect x=313.08 y=147.85 w=5.53 h=4.92 rx=0 fill=#3f6779 stroke=none
-rect x=318.46 y=147.85 w=5.53 h=4.92 rx=0 fill=#c7d8de stroke=none
-rect x=291.54 y=152.62 w=5.53 h=4.92 rx=0 fill=#906d4f stroke=none
-rect x=296.92 y=152.62 w=5.53 h=4.92 rx=0 fill=#9d7d61 stroke=none
-rect x=302.31 y=152.62 w=5.53 h=4.92 rx=0 fill=#977f6b stroke=none
-rect x=307.69 y=152.62 w=5.53 h=4.92 rx=0 fill=#404f54 stroke=none
-rect x=313.08 y=152.62 w=5.53 h=4.92 rx=0 fill=#2b4a5b stroke=none
-rect x=318.46 y=152.62 w=5.53 h=4.92 rx=0 fill=#53707c stroke=none
-rect x=291.54 y=157.38 w=5.53 h=4.92 rx=0 fill=#a48671 stroke=none
-rect x=296.92 y=157.38 w=5.53 h=4.92 rx=0 fill=#a4856b stroke=none
-rect x=302.31 y=157.38 w=5.53 h=4.92 rx=0 fill=#ae8d6d stroke=none
-rect x=307.69 y=157.38 w=5.53 h=4.92 rx=0 fill=#606358 stroke=none
-rect x=313.08 y=157.38 w=5.53 h=4.92 rx=0 fill=#263943 stroke=none
-rect x=318.46 y=157.38 w=5.53 h=4.92 rx=0 fill=#274752 stroke=none
-rect x=323.85 y=157.38 w=5.53 h=4.92 rx=0 fill=#b3c3cb stroke=none
-rect x=280.77 y=162.15 w=5.53 h=4.92 rx=0 fill=#f0eae6 stroke=none
-rect x=286.15 y=162.15 w=5.53 h=4.92 rx=0 fill=#dacfbe stroke=none
-rect x=291.54 y=162.15 w=5.53 h=4.92 rx=0 fill=#c5b79f stroke=none
-rect x=296.92 y=162.15 w=5.53 h=4.92 rx=0 fill=#e5ded3 stroke=none
-rect x=302.31 y=162.15 w=5.53 h=4.92 rx=0 fill=#a5896c stroke=none
-rect x=307.69 y=162.15 w=5.53 h=4.92 rx=0 fill=#8e7562 stroke=none
-rect x=313.08 y=162.15 w=5.53 h=4.92 rx=0 fill=#5a5c52 stroke=none
-rect x=318.46 y=162.15 w=5.53 h=4.92 rx=0 fill=#3b525c stroke=none
-rect x=323.85 y=162.15 w=5.53 h=4.92 rx=0 fill=#57707c stroke=none
-rect x=275.38 y=166.92 w=5.53 h=4.92 rx=0 fill=#cfcac5 stroke=none
-rect x=280.77 y=166.92 w=5.53 h=4.92 rx=0 fill=#c0b1a6 stroke=none
-rect x=286.15 y=166.92 w=5.53 h=4.92 rx=0 fill=#9d8069 stroke=none
-rect x=291.54 y=166.92 w=5.53 h=4.92 rx=0 fill=#9e8c73 stroke=none
-rect x=296.92 y=166.92 w=5.53 h=4.92 rx=0 fill=#c1b6a8 stroke=none
-rect x=302.31 y=166.92 w=5.53 h=4.92 rx=0 fill=#ab9885 stroke=none
-rect x=307.69 y=166.92 w=5.53 h=4.92 rx=0 fill=#8c694a stroke=none
-rect x=313.08 y=166.92 w=5.53 h=4.92 rx=0 fill=#766859 stroke=none
-rect x=318.46 y=166.92 w=5.53 h=4.92 rx=0 fill=#3a4545 stroke=none
-rect x=323.85 y=166.92 w=5.53 h=4.92 rx=0 fill=#384b54 stroke=none
-rect x=275.38 y=171.69 w=5.53 h=4.92 rx=0 fill=#e7e4e0 stroke=none
-rect x=280.77 y=171.69 w=5.53 h=4.92 rx=0 fill=#a89f90 stroke=none
-rect x=286.15 y=171.69 w=5.53 h=4.92 rx=0 fill=#a09583 stroke=none
-rect x=291.54 y=171.69 w=5.53 h=4.92 rx=0 fill=#a89e92 stroke=none
-rect x=296.92 y=171.69 w=5.53 h=4.92 rx=0 fill=#b6ab9e stroke=none
-rect x=302.31 y=171.69 w=5.53 h=4.92 rx=0 fill=#a99f8f stroke=none
-rect x=307.69 y=171.69 w=5.53 h=4.92 rx=0 fill=#836149 stroke=none
-rect x=313.08 y=171.69 w=5.53 h=4.92 rx=0 fill=#7f654a stroke=none
-rect x=318.46 y=171.69 w=5.53 h=4.92 rx=0 fill=#60574c stroke=none
-rect x=323.85 y=171.69 w=5.53 h=4.92 rx=0 fill=#757e81 stroke=none
-rect x=280.77 y=176.46 w=5.53 h=4.92 rx=0 fill=#c7bfb8 stroke=none
-rect x=286.15 y=176.46 w=5.53 h=4.92 rx=0 fill=#a19488 stroke=none
-rect x=291.54 y=176.46 w=5.53 h=4.92 rx=0 fill=#a79b8a stroke=none
-rect x=296.92 y=176.46 w=5.53 h=4.92 rx=0 fill=#a89d8f stroke=none
-rect x=302.31 y=176.46 w=5.53 h=4.92 rx=0 fill=#d3cbc7 stroke=none
-rect x=307.69 y=176.46 w=5.53 h=4.92 rx=0 fill=#a2988c stroke=none
-rect x=313.08 y=176.46 w=5.53 h=4.92 rx=0 fill=#a49787 stroke=none
-rect x=318.46 y=176.46 w=5.53 h=4.92 rx=0 fill=#afa499 stroke=none
-rect x=323.85 y=176.46 w=5.53 h=4.92 rx=0 fill=#dbdad7 stroke=none
-rect x=286.15 y=181.23 w=5.53 h=4.92 rx=0 fill=#f2f0ed stroke=none
-rect x=291.54 y=181.23 w=5.53 h=4.92 rx=0 fill=#ece9e4 stroke=none
-rect x=296.92 y=181.23 w=5.53 h=4.92 rx=0 fill=#f3f2ee stroke=none
-rect x=129.08 y=203.38 w=5.84 h=5.53 rx=0 fill=#abbfc2 stroke=none
-rect x=134.77 y=203.38 w=5.84 h=5.53 rx=0 fill=#9ab9c6 stroke=none
-rect x=140.46 y=203.38 w=5.84 h=5.53 rx=0 fill=#9cbcc8 stroke=none
-rect x=146.15 y=203.38 w=5.84 h=5.53 rx=0 fill=#98bdc9 stroke=none
-rect x=151.85 y=203.38 w=5.84 h=5.53 rx=0 fill=#89aebd stroke=none
-rect x=129.08 y=208.77 w=5.84 h=5.53 rx=0 fill=#c1cacf stroke=none
-rect x=134.77 y=208.77 w=5.84 h=5.53 rx=0 fill=#3d6778 stroke=none
-rect x=140.46 y=208.77 w=5.84 h=5.53 rx=0 fill=#3e6f7e stroke=none
-rect x=146.15 y=208.77 w=5.84 h=5.53 rx=0 fill=#457687 stroke=none
-rect x=151.85 y=208.77 w=5.84 h=5.53 rx=0 fill=#8baeb8 stroke=none
-rect x=129.08 y=214.15 w=5.84 h=5.53 rx=0 fill=#cbd2d7 stroke=none
-rect x=134.77 y=214.15 w=5.84 h=5.53 rx=0 fill=#2f5461 stroke=none
-rect x=140.46 y=214.15 w=5.84 h=5.53 rx=0 fill=#34626d stroke=none
-rect x=146.15 y=214.15 w=5.84 h=5.53 rx=0 fill=#3c6b78 stroke=none
-rect x=151.85 y=214.15 w=5.84 h=5.53 rx=0 fill=#638b95 stroke=none
-rect x=129.08 y=219.54 w=5.84 h=5.53 rx=0 fill=#e3e6e8 stroke=none
-rect x=134.77 y=219.54 w=5.84 h=5.53 rx=0 fill=#335661 stroke=none
-rect x=140.46 y=219.54 w=5.84 h=5.53 rx=0 fill=#406f7e stroke=none
-rect x=146.15 y=219.54 w=5.84 h=5.53 rx=0 fill=#4c7c8e stroke=none
-rect x=151.85 y=219.54 w=5.84 h=5.53 rx=0 fill=#648e9a stroke=none
-rect x=129.08 y=224.92 w=5.84 h=5.53 rx=0 fill=#d9e0e3 stroke=none
-rect x=134.77 y=224.92 w=5.84 h=5.53 rx=0 fill=#3b636f stroke=none
-rect x=140.46 y=224.92 w=5.84 h=5.53 rx=0 fill=#457486 stroke=none
-rect x=146.15 y=224.92 w=5.84 h=5.53 rx=0 fill=#507d91 stroke=none
-rect x=151.85 y=224.92 w=5.84 h=5.53 rx=0 fill=#518596 stroke=none
-rect x=157.54 y=224.92 w=5.84 h=5.53 rx=0 fill=#cdd9df stroke=none
-rect x=129.08 y=230.31 w=5.84 h=5.53 rx=0 fill=#bec5c9 stroke=none
-rect x=134.77 y=230.31 w=5.84 h=5.53 rx=0 fill=#2e535f stroke=none
-rect x=140.46 y=230.31 w=5.84 h=5.53 rx=0 fill=#3c697c stroke=none
-rect x=146.15 y=230.31 w=5.84 h=5.53 rx=0 fill=#497a89 stroke=none
-rect x=151.85 y=230.31 w=5.84 h=5.53 rx=0 fill=#4c8095 stroke=none
-rect x=157.54 y=230.31 w=5.84 h=5.53 rx=0 fill=#88a3ad stroke=none
-rect x=129.08 y=235.69 w=5.84 h=5.53 rx=0 fill=#bbbebe stroke=none
-rect x=134.77 y=235.69 w=5.84 h=5.53 rx=0 fill=#32525c stroke=none
-rect x=140.46 y=235.69 w=5.84 h=5.53 rx=0 fill=#436d7f stroke=none
-rect x=146.15 y=235.69 w=5.84 h=5.53 rx=0 fill=#467683 stroke=none
-rect x=151.85 y=235.69 w=5.84 h=5.53 rx=0 fill=#4d7b8d stroke=none
-rect x=157.54 y=235.69 w=5.84 h=5.53 rx=0 fill=#5e8795 stroke=none
-rect x=163.23 y=235.69 w=5.84 h=5.53 rx=0 fill=#ebf0f2 stroke=none
-rect x=117.69 y=241.08 w=5.84 h=5.53 rx=0 fill=#e4e3e1 stroke=none
-rect x=123.38 y=241.08 w=5.84 h=5.53 rx=0 fill=#d2d0cb stroke=none
-rect x=129.08 y=241.08 w=5.84 h=5.53 rx=0 fill=#a09e95 stroke=none
-rect x=134.77 y=241.08 w=5.84 h=5.53 rx=0 fill=#345460 stroke=none
-rect x=140.46 y=241.08 w=5.84 h=5.53 rx=0 fill=#3e6774 stroke=none
-rect x=146.15 y=241.08 w=5.84 h=5.53 rx=0 fill=#416b79 stroke=none
-rect x=151.85 y=241.08 w=5.84 h=5.53 rx=0 fill=#436f7e stroke=none
-rect x=157.54 y=241.08 w=5.84 h=5.53 rx=0 fill=#416e7c stroke=none
-rect x=163.23 y=241.08 w=5.84 h=5.53 rx=0 fill=#b0bdc2 stroke=none
-rect x=123.38 y=246.46 w=5.84 h=5.53 rx=0 fill=#eae7e4 stroke=none
-rect x=129.08 y=246.46 w=5.84 h=5.53 rx=0 fill=#9d998c stroke=none
-rect x=134.77 y=246.46 w=5.84 h=5.53 rx=0 fill=#293f45 stroke=none
-rect x=140.46 y=246.46 w=5.84 h=5.53 rx=0 fill=#29454d stroke=none
-rect x=146.15 y=246.46 w=5.84 h=5.53 rx=0 fill=#32545d stroke=none
-rect x=151.85 y=246.46 w=5.84 h=5.53 rx=0 fill=#355a64 stroke=none
-rect x=157.54 y=246.46 w=5.84 h=5.53 rx=0 fill=#365b64 stroke=none
-rect x=163.23 y=246.46 w=5.84 h=5.53 rx=0 fill=#9ba8ab stroke=none
-rect x=174.62 y=246.46 w=5.84 h=5.53 rx=0 fill=#eff0f0 stroke=none
-rect x=129.08 y=251.85 w=5.84 h=5.53 rx=0 fill=#e0dad4 stroke=none
-rect x=134.77 y=251.85 w=5.84 h=5.53 rx=0 fill=#666c6a stroke=none
-rect x=140.46 y=251.85 w=5.84 h=5.53 rx=0 fill=#23363c stroke=none
-rect x=146.15 y=251.85 w=5.84 h=5.53 rx=0 fill=#253b43 stroke=none
-rect x=151.85 y=251.85 w=5.84 h=5.53 rx=0 fill=#2b464c stroke=none
-rect x=157.54 y=251.85 w=5.84 h=5.53 rx=0 fill=#354e53 stroke=none
-rect x=163.23 y=251.85 w=5.84 h=5.53 rx=0 fill=#485355 stroke=none
-rect x=168.92 y=251.85 w=5.84 h=5.53 rx=0 fill=#5d5f60 stroke=none
-rect x=174.62 y=251.85 w=5.84 h=5.53 rx=0 fill=#aeafb0 stroke=none
-rect x=134.77 y=257.23 w=5.84 h=5.53 rx=0 fill=#cecfcc stroke=none
-rect x=140.46 y=257.23 w=5.84 h=5.53 rx=0 fill=#4a5253 stroke=none
-rect x=146.15 y=257.23 w=5.84 h=5.53 rx=0 fill=#353f40 stroke=none
-rect x=151.85 y=257.23 w=5.84 h=5.53 rx=0 fill=#3c4547 stroke=none
-rect x=157.54 y=257.23 w=5.84 h=5.53 rx=0 fill=#646b6a stroke=none
-rect x=163.23 y=257.23 w=5.84 h=5.53 rx=0 fill=#b4b8b7 stroke=none
-rect x=214.77 y=205.23 w=5.84 h=5.38 rx=0 fill=#e2edf2 stroke=none
-rect x=220.46 y=205.23 w=5.84 h=5.38 rx=0 fill=#bed3db stroke=none
-rect x=226.15 y=205.23 w=5.84 h=5.38 rx=0 fill=#d5e5ec stroke=none
-rect x=231.85 y=205.23 w=5.84 h=5.38 rx=0 fill=#f0f5f8 stroke=none
-rect x=209.08 y=210.46 w=5.84 h=5.38 rx=0 fill=#adbec3 stroke=none
-rect x=214.77 y=210.46 w=5.84 h=5.38 rx=0 fill=#497586 stroke=none
-rect x=220.46 y=210.46 w=5.84 h=5.38 rx=0 fill=#427788 stroke=none
-rect x=226.15 y=210.46 w=5.84 h=5.38 rx=0 fill=#507d8d stroke=none
-rect x=231.85 y=210.46 w=5.84 h=5.38 rx=0 fill=#cbdce0 stroke=none
-rect x=209.08 y=215.69 w=5.84 h=5.38 rx=0 fill=#b5c2c5 stroke=none
-rect x=214.77 y=215.69 w=5.84 h=5.38 rx=0 fill=#305a6b stroke=none
-rect x=220.46 y=215.69 w=5.84 h=5.38 rx=0 fill=#3c6c79 stroke=none
-rect x=226.15 y=215.69 w=5.84 h=5.38 rx=0 fill=#437185 stroke=none
-rect x=231.85 y=215.69 w=5.84 h=5.38 rx=0 fill=#a5bac4 stroke=none
-rect x=209.08 y=220.92 w=5.84 h=5.38 rx=0 fill=#c2cdd1 stroke=none
-rect x=214.77 y=220.92 w=5.84 h=5.38 rx=0 fill=#3a6072 stroke=none
-rect x=220.46 y=220.92 w=5.84 h=5.38 rx=0 fill=#477888 stroke=none
-rect x=226.15 y=220.92 w=5.84 h=5.38 rx=0 fill=#518295 stroke=none
-rect x=231.85 y=220.92 w=5.84 h=5.38 rx=0 fill=#769ca9 stroke=none
-rect x=209.08 y=226.15 w=5.84 h=5.38 rx=0 fill=#b1bdc2 stroke=none
-rect x=214.77 y=226.15 w=5.84 h=5.38 rx=0 fill=#396275 stroke=none
-rect x=220.46 y=226.15 w=5.84 h=5.38 rx=0 fill=#437585 stroke=none
-rect x=226.15 y=226.15 w=5.84 h=5.38 rx=0 fill=#4f7e90 stroke=none
-rect x=231.85 y=226.15 w=5.84 h=5.38 rx=0 fill=#508294 stroke=none
-rect x=237.54 y=226.15 w=5.84 h=5.38 rx=0 fill=#cedadd stroke=none
-rect x=209.08 y=231.38 w=5.84 h=5.38 rx=0 fill=#94a0a5 stroke=none
-rect x=214.77 y=231.38 w=5.84 h=5.38 rx=0 fill=#2c5161 stroke=none
-rect x=220.46 y=231.38 w=5.84 h=5.38 rx=0 fill=#3e6c7c stroke=none
-rect x=226.15 y=231.38 w=5.84 h=5.38 rx=0 fill=#497989 stroke=none
-rect x=231.85 y=231.38 w=5.84 h=5.38 rx=0 fill=#4c7d91 stroke=none
-rect x=237.54 y=231.38 w=5.84 h=5.38 rx=0 fill=#89a6ad stroke=none
-rect x=209.08 y=236.62 w=5.84 h=5.38 rx=0 fill=#949c9b stroke=none
-rect x=214.77 y=236.62 w=5.84 h=5.38 rx=0 fill=#3d606d stroke=none
-rect x=220.46 y=236.62 w=5.84 h=5.38 rx=0 fill=#446f81 stroke=none
-rect x=226.15 y=236.62 w=5.84 h=5.38 rx=0 fill=#457483 stroke=none
-rect x=231.85 y=236.62 w=5.84 h=5.38 rx=0 fill=#4b778a stroke=none
-rect x=237.54 y=236.62 w=5.84 h=5.38 rx=0 fill=#5b8490 stroke=none
-rect x=243.23 y=236.62 w=5.84 h=5.38 rx=0 fill=#eaeff3 stroke=none
-rect x=197.69 y=241.85 w=5.84 h=5.38 rx=0 fill=#ebe9e8 stroke=none
-rect x=203.38 y=241.85 w=5.84 h=5.38 rx=0 fill=#c4bfb8 stroke=none
-rect x=209.08 y=241.85 w=5.84 h=5.38 rx=0 fill=#82817a stroke=none
-rect x=214.77 y=241.85 w=5.84 h=5.38 rx=0 fill=#2e4e5c stroke=none
-rect x=220.46 y=241.85 w=5.84 h=5.38 rx=0 fill=#3d6472 stroke=none
-rect x=226.15 y=241.85 w=5.84 h=5.38 rx=0 fill=#406a78 stroke=none
-rect x=231.85 y=241.85 w=5.84 h=5.38 rx=0 fill=#406c7b stroke=none
-rect x=237.54 y=241.85 w=5.84 h=5.38 rx=0 fill=#3e6675 stroke=none
-rect x=243.23 y=241.85 w=5.84 h=5.38 rx=0 fill=#c0c9cb stroke=none
-rect x=203.38 y=247.08 w=5.84 h=5.38 rx=0 fill=#e5e2dd stroke=none
-rect x=209.08 y=247.08 w=5.84 h=5.38 rx=0 fill=#979086 stroke=none
-rect x=214.77 y=247.08 w=5.84 h=5.38 rx=0 fill=#2d3c42 stroke=none
-rect x=220.46 y=247.08 w=5.84 h=5.38 rx=0 fill=#29454d stroke=none
-rect x=226.15 y=247.08 w=5.84 h=5.38 rx=0 fill=#34535d stroke=none
-rect x=231.85 y=247.08 w=5.84 h=5.38 rx=0 fill=#345762 stroke=none
-rect x=237.54 y=247.08 w=5.84 h=5.38 rx=0 fill=#375762 stroke=none
-rect x=243.23 y=247.08 w=5.84 h=5.38 rx=0 fill=#a3abac stroke=none
-rect x=248.92 y=247.08 w=5.84 h=5.38 rx=0 fill=#e3e2df stroke=none
-rect x=254.62 y=247.08 w=5.84 h=5.38 rx=0 fill=#dedbd8 stroke=none
-rect x=209.08 y=252.31 w=5.84 h=5.38 rx=0 fill=#e7e2dd stroke=none
-rect x=214.77 y=252.31 w=5.84 h=5.38 rx=0 fill=#626761 stroke=none
-rect x=220.46 y=252.31 w=5.84 h=5.38 rx=0 fill=#283740 stroke=none
-rect x=226.15 y=252.31 w=5.84 h=5.38 rx=0 fill=#2a3c45 stroke=none
-rect x=231.85 y=252.31 w=5.84 h=5.38 rx=0 fill=#2f454e stroke=none
-rect x=237.54 y=252.31 w=5.84 h=5.38 rx=0 fill=#394c54 stroke=none
-rect x=243.23 y=252.31 w=5.84 h=5.38 rx=0 fill=#575c5c stroke=none
-rect x=248.92 y=252.31 w=5.84 h=5.38 rx=0 fill=#959390 stroke=none
-rect x=254.62 y=252.31 w=5.84 h=5.38 rx=0 fill=#e5e0dd stroke=none
-rect x=214.77 y=257.54 w=5.84 h=5.38 rx=0 fill=#d1d0cb stroke=none
-rect x=220.46 y=257.54 w=5.84 h=5.38 rx=0 fill=#5d6263 stroke=none
-rect x=226.15 y=257.54 w=5.84 h=5.38 rx=0 fill=#5e6263 stroke=none
-rect x=231.85 y=257.54 w=5.84 h=5.38 rx=0 fill=#6f7374 stroke=none
-rect x=237.54 y=257.54 w=5.84 h=5.38 rx=0 fill=#adafaf stroke=none
-rect x=243.23 y=257.54 w=5.84 h=5.38 rx=0 fill=#ededed stroke=none
-rect x=288.62 y=210.77 w=5.69 h=4.92 rx=0 fill=#e8ebee stroke=none
-rect x=294.15 y=210.77 w=5.69 h=4.92 rx=0 fill=#c9dde4 stroke=none
-rect x=299.69 y=210.77 w=5.69 h=4.92 rx=0 fill=#b5ccd5 stroke=none
-rect x=305.23 y=210.77 w=5.69 h=4.92 rx=0 fill=#dbeaf0 stroke=none
-rect x=288.62 y=215.54 w=5.69 h=4.92 rx=0 fill=#c4cfd3 stroke=none
-rect x=294.15 y=215.54 w=5.69 h=4.92 rx=0 fill=#437282 stroke=none
-rect x=299.69 y=215.54 w=5.69 h=4.92 rx=0 fill=#4b7b8f stroke=none
-rect x=305.23 y=215.54 w=5.69 h=4.92 rx=0 fill=#5a8a98 stroke=none
-rect x=310.77 y=215.54 w=5.69 h=4.92 rx=0 fill=#ccdde2 stroke=none
-rect x=288.62 y=220.31 w=5.69 h=4.92 rx=0 fill=#bdc6ca stroke=none
-rect x=294.15 y=220.31 w=5.69 h=4.92 rx=0 fill=#3d6579 stroke=none
-rect x=299.69 y=220.31 w=5.69 h=4.92 rx=0 fill=#4b7e8e stroke=none
-rect x=305.23 y=220.31 w=5.69 h=4.92 rx=0 fill=#56879b stroke=none
-rect x=310.77 y=220.31 w=5.69 h=4.92 rx=0 fill=#719aaa stroke=none
-rect x=288.62 y=225.08 w=5.69 h=4.92 rx=0 fill=#bec8cd stroke=none
-rect x=294.15 y=225.08 w=5.69 h=4.92 rx=0 fill=#3d667a stroke=none
-rect x=299.69 y=225.08 w=5.69 h=4.92 rx=0 fill=#46788b stroke=none
-rect x=305.23 y=225.08 w=5.69 h=4.92 rx=0 fill=#528194 stroke=none
-rect x=310.77 y=225.08 w=5.69 h=4.92 rx=0 fill=#528699 stroke=none
-rect x=316.31 y=225.08 w=5.69 h=4.92 rx=0 fill=#bdcdd5 stroke=none
-rect x=288.62 y=229.85 w=5.69 h=4.92 rx=0 fill=#9ba7ad stroke=none
-rect x=294.15 y=229.85 w=5.69 h=4.92 rx=0 fill=#315667 stroke=none
-rect x=299.69 y=229.85 w=5.69 h=4.92 rx=0 fill=#406d7d stroke=none
-rect x=305.23 y=229.85 w=5.69 h=4.92 rx=0 fill=#4b7a8c stroke=none
-rect x=310.77 y=229.85 w=5.69 h=4.92 rx=0 fill=#4c8196 stroke=none
-rect x=316.31 y=229.85 w=5.69 h=4.92 rx=0 fill=#7997a4 stroke=none
-rect x=288.62 y=234.62 w=5.69 h=4.92 rx=0 fill=#8e989b stroke=none
-rect x=294.15 y=234.62 w=5.69 h=4.92 rx=0 fill=#315260 stroke=none
-rect x=299.69 y=234.62 w=5.69 h=4.92 rx=0 fill=#416e7f stroke=none
-rect x=305.23 y=234.62 w=5.69 h=4.92 rx=0 fill=#477787 stroke=none
-rect x=310.77 y=234.62 w=5.69 h=4.92 rx=0 fill=#4c7c8e stroke=none
-rect x=316.31 y=234.62 w=5.69 h=4.92 rx=0 fill=#55818f stroke=none
-rect x=321.85 y=234.62 w=5.69 h=4.92 rx=0 fill=#eaeff3 stroke=none
-rect x=277.54 y=239.38 w=5.69 h=4.92 rx=0 fill=#e2e1e0 stroke=none
-rect x=283.08 y=239.38 w=5.69 h=4.92 rx=0 fill=#dfd7d3 stroke=none
-rect x=288.62 y=239.38 w=5.69 h=4.92 rx=0 fill=#8d9292 stroke=none
-rect x=294.15 y=239.38 w=5.69 h=4.92 rx=0 fill=#3d626e stroke=none
-rect x=299.69 y=239.38 w=5.69 h=4.92 rx=0 fill=#426e7f stroke=none
-rect x=305.23 y=239.38 w=5.69 h=4.92 rx=0 fill=#457180 stroke=none
-rect x=310.77 y=239.38 w=5.69 h=4.92 rx=0 fill=#477283 stroke=none
-rect x=316.31 y=239.38 w=5.69 h=4.92 rx=0 fill=#467384 stroke=none
-rect x=321.85 y=239.38 w=5.69 h=4.92 rx=0 fill=#a5b5bb stroke=none
-rect x=283.08 y=244.15 w=5.69 h=4.92 rx=0 fill=#d7d0c9 stroke=none
-rect x=288.62 y=244.15 w=5.69 h=4.92 rx=0 fill=#918d84 stroke=none
-rect x=294.15 y=244.15 w=5.69 h=4.92 rx=0 fill=#283f4b stroke=none
-rect x=299.69 y=244.15 w=5.69 h=4.92 rx=0 fill=#335761 stroke=none
-rect x=305.23 y=244.15 w=5.69 h=4.92 rx=0 fill=#3c616d stroke=none
-rect x=310.77 y=244.15 w=5.69 h=4.92 rx=0 fill=#3d6470 stroke=none
-rect x=316.31 y=244.15 w=5.69 h=4.92 rx=0 fill=#39616f stroke=none
-rect x=321.85 y=244.15 w=5.69 h=4.92 rx=0 fill=#87969b stroke=none
-rect x=283.08 y=248.92 w=5.69 h=4.92 rx=0 fill=#f1eeea stroke=none
-rect x=288.62 y=248.92 w=5.69 h=4.92 rx=0 fill=#aaa198 stroke=none
-rect x=294.15 y=248.92 w=5.69 h=4.92 rx=0 fill=#3c4648 stroke=none
-rect x=299.69 y=248.92 w=5.69 h=4.92 rx=0 fill=#263c43 stroke=none
-rect x=305.23 y=248.92 w=5.69 h=4.92 rx=0 fill=#2e4750 stroke=none
-rect x=310.77 y=248.92 w=5.69 h=4.92 rx=0 fill=#314e57 stroke=none
-rect x=316.31 y=248.92 w=5.69 h=4.92 rx=0 fill=#35535e stroke=none
-rect x=321.85 y=248.92 w=5.69 h=4.92 rx=0 fill=#646f72 stroke=none
-rect x=327.38 y=248.92 w=5.69 h=4.92 rx=0 fill=#a5a4a4 stroke=none
-rect x=332.92 y=248.92 w=5.69 h=4.92 rx=0 fill=#aba5a2 stroke=none
-rect x=294.15 y=253.69 w=5.69 h=4.92 rx=0 fill=#858780 stroke=none
-rect x=299.69 y=253.69 w=5.69 h=4.92 rx=0 fill=#2e3a3f stroke=none
-rect x=305.23 y=253.69 w=5.69 h=4.92 rx=0 fill=#2a393f stroke=none
-rect x=310.77 y=253.69 w=5.69 h=4.92 rx=0 fill=#2f3f46 stroke=none
-rect x=316.31 y=253.69 w=5.69 h=4.92 rx=0 fill=#39494f stroke=none
-rect x=321.85 y=253.69 w=5.69 h=4.92 rx=0 fill=#696e6f stroke=none
-rect x=327.38 y=253.69 w=5.69 h=4.92 rx=0 fill=#b9b9b8 stroke=none
-rect x=332.92 y=253.69 w=5.69 h=4.92 rx=0 fill=#edeae9 stroke=none
-rect x=294.15 y=258.46 w=5.69 h=4.92 rx=0 fill=#eceae7 stroke=none
-rect x=299.69 y=258.46 w=5.69 h=4.92 rx=0 fill=#848886 stroke=none
-rect x=305.23 y=258.46 w=5.69 h=4.92 rx=0 fill=#8c8c8c stroke=none
-rect x=310.77 y=258.46 w=5.69 h=4.92 rx=0 fill=#999999 stroke=none
-rect x=316.31 y=258.46 w=5.69 h=4.92 rx=0 fill=#d1d1d1 stroke=none
-rect x=142.31 y=270.00 w=5.53 h=5.69 rx=0 fill=#eaf0f1 stroke=none
-rect x=136.92 y=275.54 w=5.53 h=5.69 rx=0 fill=#d8e6ea stroke=none
-rect x=142.31 y=275.54 w=5.53 h=5.69 rx=0 fill=#8f999c stroke=none
-rect x=131.54 y=281.08 w=5.53 h=5.69 rx=0 fill=#afc6d1 stroke=none
-rect x=136.92 y=281.08 w=5.53 h=5.69 rx=0 fill=#5a828f stroke=none
-rect x=142.31 y=281.08 w=5.53 h=5.69 rx=0 fill=#9a8579 stroke=none
-rect x=147.69 y=281.08 w=5.53 h=5.69 rx=0 fill=#f8efe8 stroke=none
-rect x=126.15 y=286.62 w=5.53 h=5.69 rx=0 fill=#e1eaec stroke=none
-rect x=131.54 y=286.62 w=5.53 h=5.69 rx=0 fill=#4d7d8f stroke=none
-rect x=136.92 y=286.62 w=5.53 h=5.69 rx=0 fill=#6a8e97 stroke=none
-rect x=142.31 y=286.62 w=5.53 h=5.69 rx=0 fill=#ccb7a0 stroke=none
-rect x=147.69 y=286.62 w=5.53 h=5.69 rx=0 fill=#dcc7b2 stroke=none
-rect x=126.15 y=292.15 w=5.53 h=5.69 rx=0 fill=#b1c6cd stroke=none
-rect x=131.54 y=292.15 w=5.53 h=5.69 rx=0 fill=#3d6772 stroke=none
-rect x=136.92 y=292.15 w=5.53 h=5.69 rx=0 fill=#718686 stroke=none
-rect x=142.31 y=292.15 w=5.53 h=5.69 rx=0 fill=#baafa4 stroke=none
-rect x=147.69 y=292.15 w=5.53 h=5.69 rx=0 fill=#bd9d86 stroke=none
-rect x=120.77 y=297.69 w=5.53 h=5.69 rx=0 fill=#eff3f9 stroke=none
-rect x=126.15 y=297.69 w=5.53 h=5.69 rx=0 fill=#6d99a4 stroke=none
-rect x=131.54 y=297.69 w=5.53 h=5.69 rx=0 fill=#4d7a89 stroke=none
-rect x=136.92 y=297.69 w=5.53 h=5.69 rx=0 fill=#84847d stroke=none
-rect x=142.31 y=297.69 w=5.53 h=5.69 rx=0 fill=#aa947f stroke=none
-rect x=147.69 y=297.69 w=5.53 h=5.69 rx=0 fill=#c7b5a8 stroke=none
-rect x=120.77 y=303.23 w=5.53 h=5.69 rx=0 fill=#7a9eaa stroke=none
-rect x=126.15 y=303.23 w=5.53 h=5.69 rx=0 fill=#4b7a87 stroke=none
-rect x=131.54 y=303.23 w=5.53 h=5.69 rx=0 fill=#4d7480 stroke=none
-rect x=136.92 y=303.23 w=5.53 h=5.69 rx=0 fill=#aaa496 stroke=none
-rect x=142.31 y=303.23 w=5.53 h=5.69 rx=0 fill=#bfa68a stroke=none
-rect x=115.38 y=308.77 w=5.53 h=5.69 rx=0 fill=#b3c8d1 stroke=none
-rect x=120.77 y=308.77 w=5.53 h=5.69 rx=0 fill=#4e7d8c stroke=none
-rect x=126.15 y=308.77 w=5.53 h=5.69 rx=0 fill=#385c66 stroke=none
-rect x=131.54 y=308.77 w=5.53 h=5.69 rx=0 fill=#596f74 stroke=none
-rect x=136.92 y=308.77 w=5.53 h=5.69 rx=0 fill=#bdac94 stroke=none
-rect x=142.31 y=308.77 w=5.53 h=5.69 rx=0 fill=#c4ae92 stroke=none
-rect x=115.38 y=314.31 w=5.53 h=5.69 rx=0 fill=#5f828e stroke=none
-rect x=120.77 y=314.31 w=5.53 h=5.69 rx=0 fill=#49747e stroke=none
-rect x=126.15 y=314.31 w=5.53 h=5.69 rx=0 fill=#718990 stroke=none
-rect x=131.54 y=314.31 w=5.53 h=5.69 rx=0 fill=#9c907f stroke=none
-rect x=136.92 y=314.31 w=5.53 h=5.69 rx=0 fill=#b79772 stroke=none
-rect x=142.31 y=314.31 w=5.53 h=5.69 rx=0 fill=#c4b7a3 stroke=none
-rect x=147.69 y=314.31 w=5.53 h=5.69 rx=0 fill=#ccc8b9 stroke=none
-rect x=153.08 y=314.31 w=5.53 h=5.69 rx=0 fill=#eae0d0 stroke=none
-rect x=158.46 y=314.31 w=5.53 h=5.69 rx=0 fill=#f0e9e9 stroke=none
-rect x=163.85 y=314.31 w=5.53 h=5.69 rx=0 fill=#f3efef stroke=none
-rect x=110.00 y=319.85 w=5.53 h=5.69 rx=0 fill=#e3e8ea stroke=none
-rect x=115.38 y=319.85 w=5.53 h=5.69 rx=0 fill=#395b62 stroke=none
-rect x=120.77 y=319.85 w=5.53 h=5.69 rx=0 fill=#526772 stroke=none
-rect x=126.15 y=319.85 w=5.53 h=5.69 rx=0 fill=#758280 stroke=none
-rect x=131.54 y=319.85 w=5.53 h=5.69 rx=0 fill=#b1967c stroke=none
-rect x=136.92 y=319.85 w=5.53 h=5.69 rx=0 fill=#9d8362 stroke=none
-rect x=142.31 y=319.85 w=5.53 h=5.69 rx=0 fill=#b5ac9e stroke=none
-rect x=147.69 y=319.85 w=5.53 h=5.69 rx=0 fill=#cbc6b5 stroke=none
-rect x=153.08 y=319.85 w=5.53 h=5.69 rx=0 fill=#c9c2b1 stroke=none
-rect x=158.46 y=319.85 w=5.53 h=5.69 rx=0 fill=#c1b7ab stroke=none
-rect x=163.85 y=319.85 w=5.53 h=5.69 rx=0 fill=#d0ccc7 stroke=none
-rect x=115.38 y=325.38 w=5.53 h=5.69 rx=0 fill=#55676b stroke=none
-rect x=120.77 y=325.38 w=5.53 h=5.69 rx=0 fill=#80817e stroke=none
-rect x=126.15 y=325.38 w=5.53 h=5.69 rx=0 fill=#917c6c stroke=none
-rect x=131.54 y=325.38 w=5.53 h=5.69 rx=0 fill=#a48662 stroke=none
-rect x=136.92 y=325.38 w=5.53 h=5.69 rx=0 fill=#d9d1c8 stroke=none
-rect x=142.31 y=325.38 w=5.53 h=5.69 rx=0 fill=#b6afa0 stroke=none
-rect x=147.69 y=325.38 w=5.53 h=5.69 rx=0 fill=#aca493 stroke=none
-rect x=153.08 y=325.38 w=5.53 h=5.69 rx=0 fill=#a9a08f stroke=none
-rect x=158.46 y=325.38 w=5.53 h=5.69 rx=0 fill=#b1aa9d stroke=none
-rect x=163.85 y=325.38 w=5.53 h=5.69 rx=0 fill=#f1f1eb stroke=none
-rect x=115.38 y=330.92 w=5.53 h=5.69 rx=0 fill=#aaa9ae stroke=none
-rect x=120.77 y=330.92 w=5.53 h=5.69 rx=0 fill=#787472 stroke=none
-rect x=126.15 y=330.92 w=5.53 h=5.69 rx=0 fill=#967f6d stroke=none
-rect x=131.54 y=330.92 w=5.53 h=5.69 rx=0 fill=#a6907c stroke=none
-rect x=136.92 y=330.92 w=5.53 h=5.69 rx=0 fill=#d1ccc0 stroke=none
-rect x=142.31 y=330.92 w=5.53 h=5.69 rx=0 fill=#f2f1ef stroke=none
-rect x=147.69 y=330.92 w=5.53 h=5.69 rx=0 fill=#d4cec8 stroke=none
-rect x=153.08 y=330.92 w=5.53 h=5.69 rx=0 fill=#d6d0ca stroke=none
-rect x=158.46 y=330.92 w=5.53 h=5.69 rx=0 fill=#f7f4f1 stroke=none
-rect x=126.15 y=336.46 w=5.53 h=5.69 rx=0 fill=#eceae8 stroke=none
-rect x=131.54 y=336.46 w=5.53 h=5.69 rx=0 fill=#efeeeb stroke=none
-rect x=136.92 y=336.46 w=5.53 h=5.69 rx=0 fill=#ebeae7 stroke=none
-rect x=222.31 y=277.38 w=5.53 h=5.53 rx=0 fill=#f0f9fa stroke=none
-rect x=227.69 y=277.38 w=5.53 h=5.53 rx=0 fill=#c2ced4 stroke=none
-rect x=211.54 y=282.77 w=5.53 h=5.53 rx=0 fill=#eaf2f4 stroke=none
-rect x=216.92 y=282.77 w=5.53 h=5.53 rx=0 fill=#97b8c3 stroke=none
-rect x=222.31 y=282.77 w=5.53 h=5.53 rx=0 fill=#698c9b stroke=none
-rect x=227.69 y=282.77 w=5.53 h=5.53 rx=0 fill=#afa69e stroke=none
-rect x=211.54 y=288.15 w=5.53 h=5.53 rx=0 fill=#769aa6 stroke=none
-rect x=216.92 y=288.15 w=5.53 h=5.53 rx=0 fill=#5f8798 stroke=none
-rect x=222.31 y=288.15 w=5.53 h=5.53 rx=0 fill=#a8aeaa stroke=none
-rect x=227.69 y=288.15 w=5.53 h=5.53 rx=0 fill=#b8937b stroke=none
-rect x=206.15 y=293.54 w=5.53 h=5.53 rx=0 fill=#c0d0d9 stroke=none
-rect x=211.54 y=293.54 w=5.53 h=5.53 rx=0 fill=#477480 stroke=none
-rect x=216.92 y=293.54 w=5.53 h=5.53 rx=0 fill=#748686 stroke=none
-rect x=222.31 y=293.54 w=5.53 h=5.53 rx=0 fill=#bbb2a3 stroke=none
-rect x=227.69 y=293.54 w=5.53 h=5.53 rx=0 fill=#bc9877 stroke=none
-rect x=200.77 y=298.92 w=5.53 h=5.53 rx=0 fill=#d3e1e6 stroke=none
-rect x=206.15 y=298.92 w=5.53 h=5.53 rx=0 fill=#5d8a97 stroke=none
-rect x=211.54 y=298.92 w=5.53 h=5.53 rx=0 fill=#527d8a stroke=none
-rect x=216.92 y=298.92 w=5.53 h=5.53 rx=0 fill=#a29f94 stroke=none
-rect x=222.31 y=298.92 w=5.53 h=5.53 rx=0 fill=#b99e83 stroke=none
-rect x=227.69 y=298.92 w=5.53 h=5.53 rx=0 fill=#b29378 stroke=none
-rect x=195.38 y=304.31 w=5.53 h=5.53 rx=0 fill=#edf2f2 stroke=none
-rect x=200.77 y=304.31 w=5.53 h=5.53 rx=0 fill=#5e8796 stroke=none
-rect x=206.15 y=304.31 w=5.53 h=5.53 rx=0 fill=#476f7d stroke=none
-rect x=211.54 y=304.31 w=5.53 h=5.53 rx=0 fill=#56777e stroke=none
-rect x=216.92 y=304.31 w=5.53 h=5.53 rx=0 fill=#b9a898 stroke=none
-rect x=222.31 y=304.31 w=5.53 h=5.53 rx=0 fill=#c2a688 stroke=none
-rect x=227.69 y=304.31 w=5.53 h=5.53 rx=0 fill=#bda795 stroke=none
-rect x=195.38 y=309.69 w=5.53 h=5.53 rx=0 fill=#95b0bd stroke=none
-rect x=200.77 y=309.69 w=5.53 h=5.53 rx=0 fill=#4c7988 stroke=none
-rect x=206.15 y=309.69 w=5.53 h=5.53 rx=0 fill=#49676f stroke=none
-rect x=211.54 y=309.69 w=5.53 h=5.53 rx=0 fill=#767978 stroke=none
-rect x=216.92 y=309.69 w=5.53 h=5.53 rx=0 fill=#c2a98c stroke=none
-rect x=222.31 y=309.69 w=5.53 h=5.53 rx=0 fill=#c5ad96 stroke=none
-rect x=227.69 y=309.69 w=5.53 h=5.53 rx=0 fill=#ece6df stroke=none
-rect x=190.00 y=315.08 w=5.53 h=5.53 rx=0 fill=#e9efef stroke=none
-rect x=195.38 y=315.08 w=5.53 h=5.53 rx=0 fill=#486d7c stroke=none
-rect x=200.77 y=315.08 w=5.53 h=5.53 rx=0 fill=#466c76 stroke=none
-rect x=206.15 y=315.08 w=5.53 h=5.53 rx=0 fill=#798a8d stroke=none
-rect x=211.54 y=315.08 w=5.53 h=5.53 rx=0 fill=#ac957f stroke=none
-rect x=216.92 y=315.08 w=5.53 h=5.53 rx=0 fill=#ae906e stroke=none
-rect x=222.31 y=315.08 w=5.53 h=5.53 rx=0 fill=#c6b7a8 stroke=none
-rect x=227.69 y=315.08 w=5.53 h=5.53 rx=0 fill=#ccc6b3 stroke=none
-rect x=233.08 y=315.08 w=5.53 h=5.53 rx=0 fill=#ddd0be stroke=none
-rect x=238.46 y=315.08 w=5.53 h=5.53 rx=0 fill=#e1dad4 stroke=none
-rect x=243.85 y=315.08 w=5.53 h=5.53 rx=0 fill=#ebe7e4 stroke=none
-rect x=190.00 y=320.46 w=5.53 h=5.53 rx=0 fill=#d1d7d8 stroke=none
-rect x=195.38 y=320.46 w=5.53 h=5.53 rx=0 fill=#405b68 stroke=none
-rect x=200.77 y=320.46 w=5.53 h=5.53 rx=0 fill=#647476 stroke=none
-rect x=206.15 y=320.46 w=5.53 h=5.53 rx=0 fill=#8d8981 stroke=none
-rect x=211.54 y=320.46 w=5.53 h=5.53 rx=0 fill=#b19578 stroke=none
-rect x=216.92 y=320.46 w=5.53 h=5.53 rx=0 fill=#a18a71 stroke=none
-rect x=222.31 y=320.46 w=5.53 h=5.53 rx=0 fill=#c1b7a9 stroke=none
-rect x=227.69 y=320.46 w=5.53 h=5.53 rx=0 fill=#c8bfaf stroke=none
-rect x=233.08 y=320.46 w=5.53 h=5.53 rx=0 fill=#c1b7a9 stroke=none
-rect x=238.46 y=320.46 w=5.53 h=5.53 rx=0 fill=#bdb3a5 stroke=none
-rect x=243.85 y=320.46 w=5.53 h=5.53 rx=0 fill=#e3dfdb stroke=none
-rect x=195.38 y=325.85 w=5.53 h=5.53 rx=0 fill=#5b6264 stroke=none
-rect x=200.77 y=325.85 w=5.53 h=5.53 rx=0 fill=#877f79 stroke=none
-rect x=206.15 y=325.85 w=5.53 h=5.53 rx=0 fill=#9b826c stroke=none
-rect x=211.54 y=325.85 w=5.53 h=5.53 rx=0 fill=#9e7e5e stroke=none
-rect x=216.92 y=325.85 w=5.53 h=5.53 rx=0 fill=#dfdbd5 stroke=none
-rect x=222.31 y=325.85 w=5.53 h=5.53 rx=0 fill=#b1a69a stroke=none
-rect x=227.69 y=325.85 w=5.53 h=5.53 rx=0 fill=#a09583 stroke=none
-rect x=233.08 y=325.85 w=5.53 h=5.53 rx=0 fill=#9f9383 stroke=none
-rect x=238.46 y=325.85 w=5.53 h=5.53 rx=0 fill=#beb7ae stroke=none
-rect x=195.38 y=331.23 w=5.53 h=5.53 rx=0 fill=#c7c7c6 stroke=none
-rect x=200.77 y=331.23 w=5.53 h=5.53 rx=0 fill=#767573 stroke=none
-rect x=206.15 y=331.23 w=5.53 h=5.53 rx=0 fill=#9c816b stroke=none
-rect x=211.54 y=331.23 w=5.53 h=5.53 rx=0 fill=#a89582 stroke=none
-rect x=216.92 y=331.23 w=5.53 h=5.53 rx=0 fill=#cfc9c0 stroke=none
-rect x=222.31 y=331.23 w=5.53 h=5.53 rx=0 fill=#f6f4f1 stroke=none
-rect x=227.69 y=331.23 w=5.53 h=5.53 rx=0 fill=#e7e4df stroke=none
-rect x=233.08 y=331.23 w=5.53 h=5.53 rx=0 fill=#edeae6 stroke=none
-rect x=206.15 y=336.62 w=5.53 h=5.53 rx=0 fill=#ebe7e4 stroke=none
-rect x=296.92 y=286.15 w=5.53 h=5.23 rx=0 fill=#dbe7ee stroke=none
-rect x=302.31 y=286.15 w=5.53 h=5.23 rx=0 fill=#c7dde4 stroke=none
-rect x=307.69 y=286.15 w=5.53 h=5.23 rx=0 fill=#afc5ce stroke=none
-rect x=313.08 y=286.15 w=5.53 h=5.23 rx=0 fill=#c2c3c5 stroke=none
-rect x=291.54 y=291.23 w=5.53 h=5.23 rx=0 fill=#a5c0c9 stroke=none
-rect x=296.92 y=291.23 w=5.53 h=5.23 rx=0 fill=#67919a stroke=none
-rect x=302.31 y=291.23 w=5.53 h=5.23 rx=0 fill=#71939e stroke=none
-rect x=307.69 y=291.23 w=5.53 h=5.23 rx=0 fill=#848682 stroke=none
-rect x=313.08 y=291.23 w=5.53 h=5.23 rx=0 fill=#e2d4ca stroke=none
-rect x=286.15 y=296.31 w=5.53 h=5.23 rx=0 fill=#85a7b4 stroke=none
-rect x=291.54 y=296.31 w=5.53 h=5.23 rx=0 fill=#558496 stroke=none
-rect x=296.92 y=296.31 w=5.53 h=5.23 rx=0 fill=#8b9290 stroke=none
-rect x=302.31 y=296.31 w=5.53 h=5.23 rx=0 fill=#a69e91 stroke=none
-rect x=307.69 y=296.31 w=5.53 h=5.23 rx=0 fill=#c5ab90 stroke=none
-rect x=313.08 y=296.31 w=5.53 h=5.23 rx=0 fill=#dfd0c8 stroke=none
-rect x=280.77 y=301.38 w=5.53 h=5.23 rx=0 fill=#8eabb7 stroke=none
-rect x=286.15 y=301.38 w=5.53 h=5.23 rx=0 fill=#517e8e stroke=none
-rect x=291.54 y=301.38 w=5.53 h=5.23 rx=0 fill=#547a85 stroke=none
-rect x=296.92 y=301.38 w=5.53 h=5.23 rx=0 fill=#ada79a stroke=none
-rect x=302.31 y=301.38 w=5.53 h=5.23 rx=0 fill=#bfac96 stroke=none
-rect x=307.69 y=301.38 w=5.53 h=5.23 rx=0 fill=#b89d81 stroke=none
-rect x=313.08 y=301.38 w=5.53 h=5.23 rx=0 fill=#e7e0d7 stroke=none
-rect x=275.38 y=306.46 w=5.53 h=5.23 rx=0 fill=#c1d1d8 stroke=none
-rect x=280.77 y=306.46 w=5.53 h=5.23 rx=0 fill=#487283 stroke=none
-rect x=286.15 y=306.46 w=5.53 h=5.23 rx=0 fill=#395e6b stroke=none
-rect x=291.54 y=306.46 w=5.53 h=5.23 rx=0 fill=#647a7d stroke=none
-rect x=296.92 y=306.46 w=5.53 h=5.23 rx=0 fill=#bfab95 stroke=none
-rect x=302.31 y=306.46 w=5.53 h=5.23 rx=0 fill=#c2a78a stroke=none
-rect x=307.69 y=306.46 w=5.53 h=5.23 rx=0 fill=#aa8772 stroke=none
-rect x=275.38 y=311.54 w=5.53 h=5.23 rx=0 fill=#6c8e9d stroke=none
-rect x=280.77 y=311.54 w=5.53 h=5.23 rx=0 fill=#567d8c stroke=none
-rect x=286.15 y=311.54 w=5.53 h=5.23 rx=0 fill=#6d858b stroke=none
-rect x=291.54 y=311.54 w=5.53 h=5.23 rx=0 fill=#8e877a stroke=none
-rect x=296.92 y=311.54 w=5.53 h=5.23 rx=0 fill=#c2a686 stroke=none
-rect x=302.31 y=311.54 w=5.53 h=5.23 rx=0 fill=#bca78e stroke=none
-rect x=307.69 y=311.54 w=5.53 h=5.23 rx=0 fill=#b8a590 stroke=none
-rect x=313.08 y=311.54 w=5.53 h=5.23 rx=0 fill=#f1efe7 stroke=none
-rect x=270.00 y=316.62 w=5.53 h=5.23 rx=0 fill=#ccd4d6 stroke=none
-rect x=275.38 y=316.62 w=5.53 h=5.23 rx=0 fill=#3d616f stroke=none
-rect x=280.77 y=316.62 w=5.53 h=5.23 rx=0 fill=#4d6a74 stroke=none
-rect x=286.15 y=316.62 w=5.53 h=5.23 rx=0 fill=#7f8a88 stroke=none
-rect x=291.54 y=316.62 w=5.53 h=5.23 rx=0 fill=#b39b81 stroke=none
-rect x=296.92 y=316.62 w=5.53 h=5.23 rx=0 fill=#a98b6a stroke=none
-rect x=302.31 y=316.62 w=5.53 h=5.23 rx=0 fill=#c3b6a9 stroke=none
-rect x=307.69 y=316.62 w=5.53 h=5.23 rx=0 fill=#d3c7b0 stroke=none
-rect x=313.08 y=316.62 w=5.53 h=5.23 rx=0 fill=#cfc1af stroke=none
-rect x=318.46 y=316.62 w=5.53 h=5.23 rx=0 fill=#cdc2ba stroke=none
-rect x=323.85 y=316.62 w=5.53 h=5.23 rx=0 fill=#e2ddda stroke=none
-rect x=270.00 y=321.69 w=5.53 h=5.23 rx=0 fill=#c2cacc stroke=none
-rect x=275.38 y=321.69 w=5.53 h=5.23 rx=0 fill=#4a616b stroke=none
-rect x=280.77 y=321.69 w=5.53 h=5.23 rx=0 fill=#787d7b stroke=none
-rect x=286.15 y=321.69 w=5.53 h=5.23 rx=0 fill=#998c7f stroke=none
-rect x=291.54 y=321.69 w=5.53 h=5.23 rx=0 fill=#ac8e70 stroke=none
-rect x=296.92 y=321.69 w=5.53 h=5.23 rx=0 fill=#aa9886 stroke=none
-rect x=302.31 y=321.69 w=5.53 h=5.23 rx=0 fill=#c0b7a9 stroke=none
-rect x=307.69 y=321.69 w=5.53 h=5.23 rx=0 fill=#c4bcab stroke=none
-rect x=313.08 y=321.69 w=5.53 h=5.23 rx=0 fill=#bfb6a7 stroke=none
-rect x=318.46 y=321.69 w=5.53 h=5.23 rx=0 fill=#b8afa3 stroke=none
-rect x=323.85 y=321.69 w=5.53 h=5.23 rx=0 fill=#ece9e6 stroke=none
-rect x=270.00 y=326.77 w=5.53 h=5.23 rx=0 fill=#eceff1 stroke=none
-rect x=275.38 y=326.77 w=5.53 h=5.23 rx=0 fill=#595d5f stroke=none
-rect x=280.77 y=326.77 w=5.53 h=5.23 rx=0 fill=#867b71 stroke=none
-rect x=286.15 y=326.77 w=5.53 h=5.23 rx=0 fill=#9e7f67 stroke=none
-rect x=291.54 y=326.77 w=5.53 h=5.23 rx=0 fill=#9b7b5e stroke=none
-rect x=296.92 y=326.77 w=5.53 h=5.23 rx=0 fill=#e5e3df stroke=none
-rect x=302.31 y=326.77 w=5.53 h=5.23 rx=0 fill=#b0a59a stroke=none
-rect x=307.69 y=326.77 w=5.53 h=5.23 rx=0 fill=#968b7b stroke=none
-rect x=313.08 y=326.77 w=5.53 h=5.23 rx=0 fill=#9b9182 stroke=none
-rect x=318.46 y=326.77 w=5.53 h=5.23 rx=0 fill=#d1cbc4 stroke=none
-rect x=275.38 y=331.85 w=5.53 h=5.23 rx=0 fill=#d6d4d4 stroke=none
-rect x=280.77 y=331.85 w=5.53 h=5.23 rx=0 fill=#848482 stroke=none
-rect x=286.15 y=331.85 w=5.53 h=5.23 rx=0 fill=#a28b76 stroke=none
-rect x=291.54 y=331.85 w=5.53 h=5.23 rx=0 fill=#b5a799 stroke=none
-rect x=296.92 y=331.85 w=5.53 h=5.23 rx=0 fill=#d1ccc5 stroke=none
-rect x=286.15 y=336.92 w=5.53 h=5.23 rx=0 fill=#f1eeee stroke=none
+# --- left photos (3x4 cat views, embedded assets) -----------------------------
+asset id=p03_L11 x=110 y=46 w=68 h=66 src="./assets/P03_L11.png"
+asset id=p03_L12 x=188 y=46 w=68 h=66 src="./assets/P03_L12.png"
+asset id=p03_L13 x=268 y=54 w=68 h=58 src="./assets/P03_L13.png"
+asset id=p03_L21 x=114 y=120 w=62 h=68 src="./assets/P03_L21.png"
+asset id=p03_L22 x=194 y=126 w=60 h=62 src="./assets/P03_L22.png"
+asset id=p03_L23 x=272 y=128 w=62 h=60 src="./assets/P03_L23.png"
+asset id=p03_L31 x=116 y=198 w=66 h=68 src="./assets/P03_L31.png"
+asset id=p03_L32 x=194 y=204 w=68 h=62 src="./assets/P03_L32.png"
+asset id=p03_L33 x=274 y=208 w=70 h=58 src="./assets/P03_L33.png"
+asset id=p03_L41 x=110 y=270 w=62 h=72 src="./assets/P03_L41.png"
+asset id=p03_L42 x=190 y=274 w=62 h=68 src="./assets/P03_L42.png"
+asset id=p03_L43 x=270 y=282 w=62 h=60 src="./assets/P03_L43.png"
 
 # --- left panel: labels, question box, caption -------------------------------
-text id=src_label x=61 y=75 size=15.5 weight=bold color=#111111 align=middle scale_x=0.96 text="Source"
-text id=src_label2 x=61 y=97 size=15.5 weight=bold color=#111111 align=middle scale_x=0.94 text="View"
-text id=tgt_label x=61 y=229.5 size=15.5 weight=bold color=#111111 align=middle scale_x=0.94 text="Target"
-text id=tgt_label2 x=61 y=251 size=15.5 weight=bold color=#111111 align=middle scale_x=0.95 text="Views"
+text id=src_label x=61.50 y=75 size=15.5 weight=bold color=#000000 align=middle scale_x=0.970 text="Source" letter_spacing=0.07
+text id=src_label2 x=61.25 y=97 size=15.5 weight=bold color=#000000 align=middle scale_x=0.963 text="View" letter_spacing=0.07
+text id=tgt_label x=60.75 y=229.25 size=15.5 weight=bold color=#000000 align=middle scale_x=0.977 text="Target" letter_spacing=0.07
+text id=tgt_label2 x=60.75 y=251 size=15.5 weight=bold color=#000000 align=middle scale_x=0.974 text="Views" letter_spacing=0.07
 
-rect id=bot_box x=32 y=386 w=304 h=89 rx=12 fill=#94c5d7 stroke=none
+rect id=bot_box x=31.8 y=385.7 w=304 h=89.1 rx=12 fill=#94c5d7 stroke=none
 # teacher/blackboard icon
-rect id=board x=71 y=409 w=47 h=38 rx=3 fill=none stroke=#111111 sw=2.5
-circle id=head cx=64.5 cy=425.5 r=7 fill=#111111 stroke=none
-path id=body d="M 53 449 L 53 443 Q 53 435 61 435 L 66 435 Q 79 435 79 443 L 79 449 Z" fill=#111111 stroke=none
-line id=pointer x1=83 y1=442 x2=99 y2=429 stroke=#111111 sw=2.5 linecap=round
-poly id=cap_top pts="105,437 113,433 121,437 113,441" fill=#111111 stroke=none
-rect id=cap_base x=105 y=439 w=14 h=9 rx=2 fill=#111111 stroke=none
+rect id=board x=71.50 y=410.50 w=46 h=36 rx=3 fill=none stroke=#000000 sw=2.4
+circle id=head cx=66.00 cy=426.50 r=7.5 fill=#000000 stroke=none
+path id=body d="M 53.50 448.50 L 53.50 441.50 Q 53.50 435.50 61.50 434.50 L 66.50 434.50 Q 72.50 434.50 76.50 439.50 L 80.50 443.50 L 80.50 445.50 L 74.50 446.50 L 74.50 448.50 Z" fill=#000000 stroke=none
+line id=pointer x1=78.50 y1=447.50 x2=98.00 y2=429.50 stroke=#000000 sw=2.4 linecap=round
+poly id=cap_top pts="102.50,437.50 111.50,433.50 120.50,437.50 111.50,441.50" fill=#000000 stroke=none
+rect id=cap_base x=103.50 y=440.50 w=15 h=8 rx=2 fill=#000000 stroke=none
 
-text id=q_dash x=138 y=414 size=14 color=#111111 text="-"
-text id=q1 x=157 y=414 size=14 color=#111111 text="Do the other views look"
-text id=q2 x=157 y=434 size=14 color=#111111 text="alike the given subject?"
-text id=no_dash x=138 y=461 size=14 color=#b85a1e text="-"
-text id=no x=155 y=461 size=13.5 color=#b85a1e scale_x=0.95 text="No"
+text id=q_dash x=140.25 y=414 size=14 color=#000000 scale_x=1.058 text="-" letter_spacing=0.07
+text id=q1 x=154.75 y=414 size=14 color=#000000 scale_x=1.011 text="Do the other views look" letter_spacing=0.07
+text id=q2 x=157.00 y=434 size=14 color=#000000 scale_x=0.994 text="alike the given subject?" letter_spacing=0.07
+text id=no_dash x=139.25 y=460.75 size=14 color=#b85a1e scale_x=0.996 text="-" letter_spacing=0.07
+text id=no x=156.50 y=461.25 size=13.5 color=#b85a1e scale_x=0.956 text="No" letter_spacing=0.07
 circle id=sad_face cx=196.5 cy=454.5 r=11 fill=none stroke=#b85a1e sw=2.0
 circle id=sad_eye1 cx=192 cy=450 r=1.8 fill=#b85a1e stroke=none
 circle id=sad_eye2 cx=200 cy=450 r=1.8 fill=#b85a1e stroke=none
 path id=sad_mouth d="M 191.5 460 Q 196.5 453.5 201.5 460" stroke=#b85a1e sw=1.8 fill=none linecap=round
-text id=cap_a x=178 y=514 size=18 color=#111111 align=middle text="(a) L4GM"
+text id=cap_a x=178.50 y=513.75 size=18 color=#000000 align=middle scale_x=1.015 text="(a) L4GM" letter_spacing=0.07
 
 # --- right panel: top solution box -------------------------------------------
-rect id=yellow_box x=374 y=35 w=587 h=186 rx=20 fill=#fcdb6a stroke=none
-rect id=sol_box x=521 y=18.5 w=296 h=28 rx=6 fill=#d0d0d0 stroke=#000000 sw=2
-text id=sol_text x=669 y=39.5 size=14.2 color=#111111 align=middle text="Solution: Progressive Texture Infilling"
-text id=top_can x=422 y=69 size=14 color=#111111 scale_x=0.926 text="Can we"
-text id=top_prog x=472 y=69 size=14 weight=bold color=#a05a00 scale_x=0.921 text="progressively"
-text id=top_rest x=562 y=69 size=14 color=#111111 text="infill the 3D asset to make it look like the given subject ..."
-rect id=white_box x=417 y=76 w=523 h=134 rx=4 fill=#ffffff stroke=none
+rect id=yellow_box x=373.5 y=34.5 w=588 h=187.5 rx=20 fill=#fcdb6a stroke=#f7d668 sw=1
+rect id=sol_box x=520.8 y=18.3 w=295 h=28.3 rx=6 fill=#d0d0d0 stroke=#000000 sw=2
+text id=sol_text x=667.75 y=39.5 size=14.2 color=#000000 align=middle scale_x=0.990 text="Solution: Progressive Texture Infilling" letter_spacing=0.09
+text id=top_can x=420.50 y=69 size=14 color=#000000 scale_x=0.973 text="Can we" letter_spacing=0.07
+text id=top_prog x=471.00 y=69 size=14 weight=bold color=#a05a00 scale_x=0.934 text="progressively" letter_spacing=0.07
+text id=top_rest x=560.75 y=69 size=14 color=#000000 scale_x=1.005 text="infill the 3D asset to make it look like the given subject ..." letter_spacing=0.07
+rect id=white_box x=415.8 y=75.3 w=525.7 h=137 rx=4 fill=#ffffff stroke=none
 
-# --- right photo grid (5 cat progression frames) -----------------------------
-rect x=432.73 y=104.00 w=5.06 h=4.79 rx=0 fill=#f0f0ec stroke=none
-rect x=432.73 y=108.64 w=5.06 h=4.79 rx=0 fill=#e1d2ca stroke=none
-rect x=437.64 y=108.64 w=5.06 h=4.79 rx=0 fill=#b79377 stroke=none
-rect x=442.55 y=108.64 w=5.06 h=4.79 rx=0 fill=#d3b69d stroke=none
-rect x=447.45 y=108.64 w=5.06 h=4.79 rx=0 fill=#c3a183 stroke=none
-rect x=452.36 y=108.64 w=5.06 h=4.79 rx=0 fill=#ebe3dc stroke=none
-rect x=432.73 y=113.27 w=5.06 h=4.79 rx=0 fill=#efe2d8 stroke=none
-rect x=437.64 y=113.27 w=5.06 h=4.79 rx=0 fill=#ac7d54 stroke=none
-rect x=442.55 y=113.27 w=5.06 h=4.79 rx=0 fill=#905c31 stroke=none
-rect x=447.45 y=113.27 w=5.06 h=4.79 rx=0 fill=#a07550 stroke=none
-rect x=432.73 y=117.91 w=5.06 h=4.79 rx=0 fill=#dccfc4 stroke=none
-rect x=437.64 y=117.91 w=5.06 h=4.79 rx=0 fill=#8a603b stroke=none
-rect x=442.55 y=117.91 w=5.06 h=4.79 rx=0 fill=#885731 stroke=none
-rect x=447.45 y=117.91 w=5.06 h=4.79 rx=0 fill=#9b7654 stroke=none
-rect x=432.73 y=122.55 w=5.06 h=4.79 rx=0 fill=#dacec2 stroke=none
-rect x=437.64 y=122.55 w=5.06 h=4.79 rx=0 fill=#ae8b6d stroke=none
-rect x=442.55 y=122.55 w=5.06 h=4.79 rx=0 fill=#9e795c stroke=none
-rect x=447.45 y=122.55 w=5.06 h=4.79 rx=0 fill=#b19275 stroke=none
-rect x=432.73 y=127.18 w=5.06 h=4.79 rx=0 fill=#cebba6 stroke=none
-rect x=437.64 y=127.18 w=5.06 h=4.79 rx=0 fill=#947050 stroke=none
-rect x=442.55 y=127.18 w=5.06 h=4.79 rx=0 fill=#936f50 stroke=none
-rect x=447.45 y=127.18 w=5.06 h=4.79 rx=0 fill=#a38160 stroke=none
-rect x=427.82 y=131.82 w=5.06 h=4.79 rx=0 fill=#f9f7f2 stroke=none
-rect x=432.73 y=131.82 w=5.06 h=4.79 rx=0 fill=#b8997b stroke=none
-rect x=437.64 y=131.82 w=5.06 h=4.79 rx=0 fill=#8e6236 stroke=none
-rect x=442.55 y=131.82 w=5.06 h=4.79 rx=0 fill=#8e6c42 stroke=none
-rect x=447.45 y=131.82 w=5.06 h=4.79 rx=0 fill=#aa8c69 stroke=none
-rect x=427.82 y=136.45 w=5.06 h=4.79 rx=0 fill=#e5ded3 stroke=none
-rect x=432.73 y=136.45 w=5.06 h=4.79 rx=0 fill=#a2825f stroke=none
-rect x=437.64 y=136.45 w=5.06 h=4.79 rx=0 fill=#927155 stroke=none
-rect x=442.55 y=136.45 w=5.06 h=4.79 rx=0 fill=#d4bbac stroke=none
-rect x=447.45 y=136.45 w=5.06 h=4.79 rx=0 fill=#bfa88e stroke=none
-rect x=452.36 y=136.45 w=5.06 h=4.79 rx=0 fill=#e8dfd7 stroke=none
-rect x=457.27 y=136.45 w=5.06 h=4.79 rx=0 fill=#f3f2ef stroke=none
-rect x=462.18 y=136.45 w=5.06 h=4.79 rx=0 fill=#e1dfdb stroke=none
-rect x=422.91 y=141.09 w=5.06 h=4.79 rx=0 fill=#b0a59c stroke=none
-rect x=427.82 y=141.09 w=5.06 h=4.79 rx=0 fill=#a99482 stroke=none
-rect x=432.73 y=141.09 w=5.06 h=4.79 rx=0 fill=#9f8974 stroke=none
-rect x=437.64 y=141.09 w=5.06 h=4.79 rx=0 fill=#b1a598 stroke=none
-rect x=442.55 y=141.09 w=5.06 h=4.79 rx=0 fill=#b0a091 stroke=none
-rect x=447.45 y=141.09 w=5.06 h=4.79 rx=0 fill=#a99480 stroke=none
-rect x=452.36 y=141.09 w=5.06 h=4.79 rx=0 fill=#ae9f8b stroke=none
-rect x=457.27 y=141.09 w=5.06 h=4.79 rx=0 fill=#c7c2bc stroke=none
-rect x=462.18 y=141.09 w=5.06 h=4.79 rx=0 fill=#edefec stroke=none
-rect x=432.73 y=145.73 w=5.06 h=4.79 rx=0 fill=#b0a89d stroke=none
-rect x=437.64 y=145.73 w=5.06 h=4.79 rx=0 fill=#a09787 stroke=none
-rect x=442.55 y=145.73 w=5.06 h=4.79 rx=0 fill=#8e7f6d stroke=none
-rect x=447.45 y=145.73 w=5.06 h=4.79 rx=0 fill=#8c7d6c stroke=none
-rect x=452.36 y=145.73 w=5.06 h=4.79 rx=0 fill=#9f958b stroke=none
-rect x=457.27 y=145.73 w=5.06 h=4.79 rx=0 fill=#f2f0ec stroke=none
-rect x=437.64 y=150.36 w=5.06 h=4.79 rx=0 fill=#f8f5f1 stroke=none
-rect x=442.55 y=150.36 w=5.06 h=4.79 rx=0 fill=#c8bfb8 stroke=none
-rect x=447.45 y=150.36 w=5.06 h=4.79 rx=0 fill=#c0bab3 stroke=none
-rect x=452.36 y=150.36 w=5.06 h=4.79 rx=0 fill=#f4f1ed stroke=none
-rect x=544.73 y=103.00 w=3.97 h=4.79 rx=0 fill=#f6f0ec stroke=none
-rect x=529.45 y=107.64 w=3.97 h=4.79 rx=0 fill=#dacdc7 stroke=none
-rect x=533.27 y=107.64 w=3.97 h=4.79 rx=0 fill=#ecdcd3 stroke=none
-rect x=537.09 y=107.64 w=3.97 h=4.79 rx=0 fill=#e2d4c5 stroke=none
-rect x=540.91 y=107.64 w=3.97 h=4.79 rx=0 fill=#c1a18e stroke=none
-rect x=544.73 y=107.64 w=3.97 h=4.79 rx=0 fill=#d0c1ba stroke=none
-rect x=529.45 y=112.27 w=3.97 h=4.79 rx=0 fill=#e2cbbb stroke=none
-rect x=533.27 y=112.27 w=3.97 h=4.79 rx=0 fill=#915a32 stroke=none
-rect x=537.09 y=112.27 w=3.97 h=4.79 rx=0 fill=#9b673f stroke=none
-rect x=540.91 y=112.27 w=3.97 h=4.79 rx=0 fill=#956543 stroke=none
-rect x=544.73 y=112.27 w=3.97 h=4.79 rx=0 fill=#dbc7bb stroke=none
-rect x=529.45 y=116.91 w=3.97 h=4.79 rx=0 fill=#c7ad9c stroke=none
-rect x=533.27 y=116.91 w=3.97 h=4.79 rx=0 fill=#905b33 stroke=none
-rect x=537.09 y=116.91 w=3.97 h=4.79 rx=0 fill=#915f36 stroke=none
-rect x=540.91 y=116.91 w=3.97 h=4.79 rx=0 fill=#a0724b stroke=none
-rect x=544.73 y=116.91 w=3.97 h=4.79 rx=0 fill=#dbcdbd stroke=none
-rect x=529.45 y=121.55 w=3.97 h=4.79 rx=0 fill=#e3d4c9 stroke=none
-rect x=533.27 y=121.55 w=3.97 h=4.79 rx=0 fill=#926f51 stroke=none
-rect x=537.09 y=121.55 w=3.97 h=4.79 rx=0 fill=#9f7d5e stroke=none
-rect x=540.91 y=121.55 w=3.97 h=4.79 rx=0 fill=#a37e5e stroke=none
-rect x=544.73 y=121.55 w=3.97 h=4.79 rx=0 fill=#e3d4c9 stroke=none
-rect x=529.45 y=126.18 w=3.97 h=4.79 rx=0 fill=#eadcd2 stroke=none
-rect x=533.27 y=126.18 w=3.97 h=4.79 rx=0 fill=#97785a stroke=none
-rect x=537.09 y=126.18 w=3.97 h=4.79 rx=0 fill=#8d6c4d stroke=none
-rect x=540.91 y=126.18 w=3.97 h=4.79 rx=0 fill=#9b7051 stroke=none
-rect x=544.73 y=126.18 w=3.97 h=4.79 rx=0 fill=#c0ac99 stroke=none
-rect x=529.45 y=130.82 w=3.97 h=4.79 rx=0 fill=#dbc9b4 stroke=none
-rect x=533.27 y=130.82 w=3.97 h=4.79 rx=0 fill=#956848 stroke=none
-rect x=537.09 y=130.82 w=3.97 h=4.79 rx=0 fill=#906546 stroke=none
-rect x=540.91 y=130.82 w=3.97 h=4.79 rx=0 fill=#a37a4b stroke=none
-rect x=544.73 y=130.82 w=3.97 h=4.79 rx=0 fill=#bda489 stroke=none
-rect x=529.45 y=135.45 w=3.97 h=4.79 rx=0 fill=#ded2c9 stroke=none
-rect x=533.27 y=135.45 w=3.97 h=4.79 rx=0 fill=#c9baa1 stroke=none
-rect x=537.09 y=135.45 w=3.97 h=4.79 rx=0 fill=#ccb9a0 stroke=none
-rect x=540.91 y=135.45 w=3.97 h=4.79 rx=0 fill=#bb9d85 stroke=none
-rect x=544.73 y=135.45 w=3.97 h=4.79 rx=0 fill=#ad9377 stroke=none
-rect x=521.82 y=140.09 w=3.97 h=4.79 rx=0 fill=#d6cfc9 stroke=none
-rect x=525.64 y=140.09 w=3.97 h=4.79 rx=0 fill=#b7aa9d stroke=none
-rect x=529.45 y=140.09 w=3.97 h=4.79 rx=0 fill=#b9a798 stroke=none
-rect x=533.27 y=140.09 w=3.97 h=4.79 rx=0 fill=#af947c stroke=none
-rect x=537.09 y=140.09 w=3.97 h=4.79 rx=0 fill=#a48a6e stroke=none
-rect x=540.91 y=140.09 w=3.97 h=4.79 rx=0 fill=#c6b5a6 stroke=none
-rect x=544.73 y=140.09 w=3.97 h=4.79 rx=0 fill=#bfb2a6 stroke=none
-rect x=548.55 y=140.09 w=3.97 h=4.79 rx=0 fill=#dcd9d3 stroke=none
-rect x=552.36 y=140.09 w=3.97 h=4.79 rx=0 fill=#eae7ea stroke=none
-rect x=521.82 y=144.73 w=3.97 h=4.79 rx=0 fill=#f5f0e9 stroke=none
-rect x=525.64 y=144.73 w=3.97 h=4.79 rx=0 fill=#a29487 stroke=none
-rect x=529.45 y=144.73 w=3.97 h=4.79 rx=0 fill=#9d8d7d stroke=none
-rect x=533.27 y=144.73 w=3.97 h=4.79 rx=0 fill=#a59687 stroke=none
-rect x=537.09 y=144.73 w=3.97 h=4.79 rx=0 fill=#a99b8f stroke=none
-rect x=540.91 y=144.73 w=3.97 h=4.79 rx=0 fill=#9f958a stroke=none
-rect x=544.73 y=144.73 w=3.97 h=4.79 rx=0 fill=#d2cfcb stroke=none
-rect x=525.64 y=149.36 w=3.97 h=4.79 rx=0 fill=#f3eee9 stroke=none
-rect x=529.45 y=149.36 w=3.97 h=4.79 rx=0 fill=#bcb4ab stroke=none
-rect x=533.27 y=149.36 w=3.97 h=4.79 rx=0 fill=#a29991 stroke=none
-rect x=537.09 y=149.36 w=3.97 h=4.79 rx=0 fill=#beb7b0 stroke=none
-rect x=540.91 y=149.36 w=3.97 h=4.79 rx=0 fill=#ebe8e4 stroke=none
-rect x=666.73 y=103.00 w=3.97 h=4.88 rx=0 fill=#ecedea stroke=none
-rect x=651.45 y=107.73 w=3.97 h=4.88 rx=0 fill=#d1beb6 stroke=none
-rect x=655.27 y=107.73 w=3.97 h=4.88 rx=0 fill=#e1cdc1 stroke=none
-rect x=659.09 y=107.73 w=3.97 h=4.88 rx=0 fill=#d9c4b0 stroke=none
-rect x=662.91 y=107.73 w=3.97 h=4.88 rx=0 fill=#b9957f stroke=none
-rect x=666.73 y=107.73 w=3.97 h=4.88 rx=0 fill=#cab6ad stroke=none
-rect x=651.45 y=112.45 w=3.97 h=4.88 rx=0 fill=#dbc6b8 stroke=none
-rect x=655.27 y=112.45 w=3.97 h=4.88 rx=0 fill=#905a36 stroke=none
-rect x=659.09 y=112.45 w=3.97 h=4.88 rx=0 fill=#9c6a42 stroke=none
-rect x=662.91 y=112.45 w=3.97 h=4.88 rx=0 fill=#976741 stroke=none
-rect x=666.73 y=112.45 w=3.97 h=4.88 rx=0 fill=#c6b1a5 stroke=none
-rect x=651.45 y=117.18 w=3.97 h=4.88 rx=0 fill=#b9a493 stroke=none
-rect x=655.27 y=117.18 w=3.97 h=4.88 rx=0 fill=#8b5935 stroke=none
-rect x=659.09 y=117.18 w=3.97 h=4.88 rx=0 fill=#8c5e38 stroke=none
-rect x=662.91 y=117.18 w=3.97 h=4.88 rx=0 fill=#9d7249 stroke=none
-rect x=666.73 y=117.18 w=3.97 h=4.88 rx=0 fill=#c9b7a3 stroke=none
-rect x=651.45 y=121.91 w=3.97 h=4.88 rx=0 fill=#e5d8ca stroke=none
-rect x=655.27 y=121.91 w=3.97 h=4.88 rx=0 fill=#9e775c stroke=none
-rect x=659.09 y=121.91 w=3.97 h=4.88 rx=0 fill=#a68064 stroke=none
-rect x=662.91 y=121.91 w=3.97 h=4.88 rx=0 fill=#a57c5b stroke=none
-rect x=666.73 y=121.91 w=3.97 h=4.88 rx=0 fill=#af9987 stroke=none
-rect x=651.45 y=126.64 w=3.97 h=4.88 rx=0 fill=#e1d4c7 stroke=none
-rect x=655.27 y=126.64 w=3.97 h=4.88 rx=0 fill=#937151 stroke=none
-rect x=659.09 y=126.64 w=3.97 h=4.88 rx=0 fill=#8a6645 stroke=none
-rect x=662.91 y=126.64 w=3.97 h=4.88 rx=0 fill=#9d764f stroke=none
-rect x=666.73 y=126.64 w=3.97 h=4.88 rx=0 fill=#aa8f75 stroke=none
-rect x=670.55 y=126.64 w=3.97 h=4.88 rx=0 fill=#f4eee9 stroke=none
-rect x=651.45 y=131.36 w=3.97 h=4.88 rx=0 fill=#d4c1b3 stroke=none
-rect x=655.27 y=131.36 w=3.97 h=4.88 rx=0 fill=#9b7b56 stroke=none
-rect x=659.09 y=131.36 w=3.97 h=4.88 rx=0 fill=#986e49 stroke=none
-rect x=662.91 y=131.36 w=3.97 h=4.88 rx=0 fill=#9e754e stroke=none
-rect x=666.73 y=131.36 w=3.97 h=4.88 rx=0 fill=#aa9074 stroke=none
-rect x=670.55 y=131.36 w=3.97 h=4.88 rx=0 fill=#dcd2ce stroke=none
-rect x=643.82 y=136.09 w=3.97 h=4.88 rx=0 fill=#eae8e6 stroke=none
-rect x=647.64 y=136.09 w=3.97 h=4.88 rx=0 fill=#e2dbd2 stroke=none
-rect x=651.45 y=136.09 w=3.97 h=4.88 rx=0 fill=#d4c2b6 stroke=none
-rect x=655.27 y=136.09 w=3.97 h=4.88 rx=0 fill=#c4af93 stroke=none
-rect x=659.09 y=136.09 w=3.97 h=4.88 rx=0 fill=#a98764 stroke=none
-rect x=662.91 y=136.09 w=3.97 h=4.88 rx=0 fill=#9e7450 stroke=none
-rect x=666.73 y=136.09 w=3.97 h=4.88 rx=0 fill=#a48464 stroke=none
-rect x=670.55 y=136.09 w=3.97 h=4.88 rx=0 fill=#c8bbab stroke=none
-rect x=643.82 y=140.82 w=3.97 h=4.88 rx=0 fill=#d2cec9 stroke=none
-rect x=647.64 y=140.82 w=3.97 h=4.88 rx=0 fill=#ad9f8e stroke=none
-rect x=651.45 y=140.82 w=3.97 h=4.88 rx=0 fill=#b2a193 stroke=none
-rect x=655.27 y=140.82 w=3.97 h=4.88 rx=0 fill=#ad9a8a stroke=none
-rect x=659.09 y=140.82 w=3.97 h=4.88 rx=0 fill=#a9977d stroke=none
-rect x=662.91 y=140.82 w=3.97 h=4.88 rx=0 fill=#a69684 stroke=none
-rect x=666.73 y=140.82 w=3.97 h=4.88 rx=0 fill=#a2978d stroke=none
-rect x=670.55 y=140.82 w=3.97 h=4.88 rx=0 fill=#c8c1bf stroke=none
-rect x=674.36 y=140.82 w=3.97 h=4.88 rx=0 fill=#e0dcd7 stroke=none
-rect x=647.64 y=145.55 w=3.97 h=4.88 rx=0 fill=#afa59c stroke=none
-rect x=651.45 y=145.55 w=3.97 h=4.88 rx=0 fill=#88796b stroke=none
-rect x=655.27 y=145.55 w=3.97 h=4.88 rx=0 fill=#8f8072 stroke=none
-rect x=659.09 y=145.55 w=3.97 h=4.88 rx=0 fill=#95877a stroke=none
-rect x=662.91 y=145.55 w=3.97 h=4.88 rx=0 fill=#a79e95 stroke=none
-rect x=666.73 y=145.55 w=3.97 h=4.88 rx=0 fill=#e2dfdd stroke=none
-rect x=651.45 y=150.27 w=3.97 h=4.88 rx=0 fill=#efece8 stroke=none
-rect x=655.27 y=150.27 w=3.97 h=4.88 rx=0 fill=#d8d2cd stroke=none
-rect x=659.09 y=150.27 w=3.97 h=4.88 rx=0 fill=#dedad4 stroke=none
-rect x=751.50 y=103.00 w=3.52 h=4.51 rx=0 fill=#f0efee stroke=none
-rect x=748.12 y=107.36 w=3.52 h=4.51 rx=0 fill=#faf2ef stroke=none
-rect x=751.50 y=107.36 w=3.52 h=4.51 rx=0 fill=#bcaea7 stroke=none
-rect x=754.88 y=107.36 w=3.52 h=4.51 rx=0 fill=#f4e6df stroke=none
-rect x=744.75 y=111.73 w=3.52 h=4.51 rx=0 fill=#ffe7d4 stroke=none
-rect x=748.12 y=111.73 w=3.52 h=4.51 rx=0 fill=#8f7663 stroke=none
-rect x=751.50 y=111.73 w=3.52 h=4.51 rx=0 fill=#866a58 stroke=none
-rect x=754.88 y=111.73 w=3.52 h=4.51 rx=0 fill=#eed2c0 stroke=none
-rect x=744.75 y=116.09 w=3.52 h=4.51 rx=0 fill=#c49d7d stroke=none
-rect x=748.12 y=116.09 w=3.52 h=4.51 rx=0 fill=#966f4f stroke=none
-rect x=751.50 y=116.09 w=3.52 h=4.51 rx=0 fill=#987f63 stroke=none
-rect x=754.88 y=116.09 w=3.52 h=4.51 rx=0 fill=#e9d0b4 stroke=none
-rect x=744.75 y=120.45 w=3.52 h=4.51 rx=0 fill=#ac8868 stroke=none
-rect x=748.12 y=120.45 w=3.52 h=4.51 rx=0 fill=#967252 stroke=none
-rect x=751.50 y=120.45 w=3.52 h=4.51 rx=0 fill=#9b8168 stroke=none
-rect x=754.88 y=120.45 w=3.52 h=4.51 rx=0 fill=#e5cbb2 stroke=none
-rect x=744.75 y=124.82 w=3.52 h=4.51 rx=0 fill=#f9eadb stroke=none
-rect x=748.12 y=124.82 w=3.52 h=4.51 rx=0 fill=#a19283 stroke=none
-rect x=751.50 y=124.82 w=3.52 h=4.51 rx=0 fill=#927559 stroke=none
-rect x=754.88 y=124.82 w=3.52 h=4.51 rx=0 fill=#b6997d stroke=none
-rect x=758.25 y=124.82 w=3.52 h=4.51 rx=0 fill=#f3f1f2 stroke=none
-rect x=744.75 y=129.18 w=3.52 h=4.51 rx=0 fill=#fffcee stroke=none
-rect x=748.12 y=129.18 w=3.52 h=4.51 rx=0 fill=#95887a stroke=none
-rect x=751.50 y=129.18 w=3.52 h=4.51 rx=0 fill=#9f7c56 stroke=none
-rect x=754.88 y=129.18 w=3.52 h=4.51 rx=0 fill=#b3906a stroke=none
-rect x=758.25 y=129.18 w=3.52 h=4.51 rx=0 fill=#e0dcd5 stroke=none
-rect x=738.00 y=133.55 w=3.52 h=4.51 rx=0 fill=#fbf7ee stroke=none
-rect x=741.38 y=133.55 w=3.52 h=4.51 rx=0 fill=#e1ddd4 stroke=none
-rect x=744.75 y=133.55 w=3.52 h=4.51 rx=0 fill=#f9f2e8 stroke=none
-rect x=748.12 y=133.55 w=3.52 h=4.51 rx=0 fill=#dfd8ce stroke=none
-rect x=751.50 y=133.55 w=3.52 h=4.51 rx=0 fill=#a88868 stroke=none
-rect x=754.88 y=133.55 w=3.52 h=4.51 rx=0 fill=#aa8a6a stroke=none
-rect x=758.25 y=133.55 w=3.52 h=4.51 rx=0 fill=#cfc6bb stroke=none
-rect x=761.62 y=133.55 w=3.52 h=4.51 rx=0 fill=#fffcf1 stroke=none
-rect x=738.00 y=137.91 w=3.52 h=4.51 rx=0 fill=#f0e0cb stroke=none
-rect x=741.38 y=137.91 w=3.52 h=4.51 rx=0 fill=#a3937e stroke=none
-rect x=744.75 y=137.91 w=3.52 h=4.51 rx=0 fill=#bfb3a7 stroke=none
-rect x=748.12 y=137.91 w=3.52 h=4.51 rx=0 fill=#fffbef stroke=none
-rect x=751.50 y=137.91 w=3.52 h=4.51 rx=0 fill=#fff5e7 stroke=none
-rect x=754.88 y=137.91 w=3.52 h=4.51 rx=0 fill=#c1b4a6 stroke=none
-rect x=758.25 y=137.91 w=3.52 h=4.51 rx=0 fill=#beb8ae stroke=none
-rect x=761.62 y=137.91 w=3.52 h=4.51 rx=0 fill=#fff9ef stroke=none
-rect x=738.00 y=142.27 w=3.52 h=4.51 rx=0 fill=#aba295 stroke=none
-rect x=741.38 y=142.27 w=3.52 h=4.51 rx=0 fill=#a0978a stroke=none
-rect x=744.75 y=142.27 w=3.52 h=4.51 rx=0 fill=#bdb9b2 stroke=none
-rect x=748.12 y=142.27 w=3.52 h=4.51 rx=0 fill=#ddd9d2 stroke=none
-rect x=751.50 y=142.27 w=3.52 h=4.51 rx=0 fill=#f1f3f2 stroke=none
-rect x=738.00 y=146.64 w=3.52 h=4.51 rx=0 fill=#b4ada3 stroke=none
-rect x=741.38 y=146.64 w=3.52 h=4.51 rx=0 fill=#b4ada3 stroke=none
-rect x=744.75 y=146.64 w=3.52 h=4.51 rx=0 fill=#edece9 stroke=none
-rect x=871.09 y=103.00 w=4.33 h=4.79 rx=0 fill=#ebede8 stroke=none
-rect x=862.73 y=107.64 w=4.33 h=4.79 rx=0 fill=#f8f4f0 stroke=none
-rect x=866.91 y=107.64 w=4.33 h=4.79 rx=0 fill=#dfcac3 stroke=none
-rect x=871.09 y=107.64 w=4.33 h=4.79 rx=0 fill=#b1a096 stroke=none
-rect x=862.73 y=112.27 w=4.33 h=4.79 rx=0 fill=#cfbaab stroke=none
-rect x=866.91 y=112.27 w=4.33 h=4.79 rx=0 fill=#936a47 stroke=none
-rect x=871.09 y=112.27 w=4.33 h=4.79 rx=0 fill=#9f795c stroke=none
-rect x=875.27 y=112.27 w=4.33 h=4.79 rx=0 fill=#c4b9aa stroke=none
-rect x=862.73 y=116.91 w=4.33 h=4.79 rx=0 fill=#a17e61 stroke=none
-rect x=866.91 y=116.91 w=4.33 h=4.79 rx=0 fill=#a27445 stroke=none
-rect x=871.09 y=116.91 w=4.33 h=4.79 rx=0 fill=#a9835f stroke=none
-rect x=875.27 y=116.91 w=4.33 h=4.79 rx=0 fill=#a48f75 stroke=none
-rect x=862.73 y=121.55 w=4.33 h=4.79 rx=0 fill=#9d7f6b stroke=none
-rect x=866.91 y=121.55 w=4.33 h=4.79 rx=0 fill=#a67e5b stroke=none
-rect x=871.09 y=121.55 w=4.33 h=4.79 rx=0 fill=#9e7a5d stroke=none
-rect x=875.27 y=121.55 w=4.33 h=4.79 rx=0 fill=#9c8169 stroke=none
-rect x=879.45 y=121.55 w=4.33 h=4.79 rx=0 fill=#e3ddd9 stroke=none
-rect x=862.73 y=126.18 w=4.33 h=4.79 rx=0 fill=#eadfd5 stroke=none
-rect x=866.91 y=126.18 w=4.33 h=4.79 rx=0 fill=#8e704e stroke=none
-rect x=871.09 y=126.18 w=4.33 h=4.79 rx=0 fill=#a48260 stroke=none
-rect x=875.27 y=126.18 w=4.33 h=4.79 rx=0 fill=#a58c71 stroke=none
-rect x=879.45 y=126.18 w=4.33 h=4.79 rx=0 fill=#afa192 stroke=none
-rect x=862.73 y=130.82 w=4.33 h=4.79 rx=0 fill=#f3ede8 stroke=none
-rect x=866.91 y=130.82 w=4.33 h=4.79 rx=0 fill=#906c4c stroke=none
-rect x=871.09 y=130.82 w=4.33 h=4.79 rx=0 fill=#ae8d67 stroke=none
-rect x=875.27 y=130.82 w=4.33 h=4.79 rx=0 fill=#ad9473 stroke=none
-rect x=879.45 y=130.82 w=4.33 h=4.79 rx=0 fill=#a28d70 stroke=none
-rect x=883.64 y=130.82 w=4.33 h=4.79 rx=0 fill=#d7cac4 stroke=none
-rect x=850.18 y=135.45 w=4.33 h=4.79 rx=0 fill=#f2f3ed stroke=none
-rect x=854.36 y=135.45 w=4.33 h=4.79 rx=0 fill=#e6e3dc stroke=none
-rect x=858.55 y=135.45 w=4.33 h=4.79 rx=0 fill=#cdbaa6 stroke=none
-rect x=862.73 y=135.45 w=4.33 h=4.79 rx=0 fill=#c7b39d stroke=none
-rect x=866.91 y=135.45 w=4.33 h=4.79 rx=0 fill=#af8c6f stroke=none
-rect x=871.09 y=135.45 w=4.33 h=4.79 rx=0 fill=#a27b5a stroke=none
-rect x=875.27 y=135.45 w=4.33 h=4.79 rx=0 fill=#ac8e6d stroke=none
-rect x=879.45 y=135.45 w=4.33 h=4.79 rx=0 fill=#a68b6b stroke=none
-rect x=883.64 y=135.45 w=4.33 h=4.79 rx=0 fill=#a18d7e stroke=none
-rect x=887.82 y=135.45 w=4.33 h=4.79 rx=0 fill=#f4f3f0 stroke=none
-rect x=850.18 y=140.09 w=4.33 h=4.79 rx=0 fill=#c5c1ba stroke=none
-rect x=854.36 y=140.09 w=4.33 h=4.79 rx=0 fill=#b2a395 stroke=none
-rect x=858.55 y=140.09 w=4.33 h=4.79 rx=0 fill=#a98f78 stroke=none
-rect x=862.73 y=140.09 w=4.33 h=4.79 rx=0 fill=#9e8166 stroke=none
-rect x=866.91 y=140.09 w=4.33 h=4.79 rx=0 fill=#9c856e stroke=none
-rect x=871.09 y=140.09 w=4.33 h=4.79 rx=0 fill=#9c846c stroke=none
-rect x=875.27 y=140.09 w=4.33 h=4.79 rx=0 fill=#a28570 stroke=none
-rect x=879.45 y=140.09 w=4.33 h=4.79 rx=0 fill=#a78d73 stroke=none
-rect x=883.64 y=140.09 w=4.33 h=4.79 rx=0 fill=#a08d79 stroke=none
-rect x=850.18 y=144.73 w=4.33 h=4.79 rx=0 fill=#e9e6e0 stroke=none
-rect x=854.36 y=144.73 w=4.33 h=4.79 rx=0 fill=#a1978b stroke=none
-rect x=858.55 y=144.73 w=4.33 h=4.79 rx=0 fill=#9c8d7e stroke=none
-rect x=862.73 y=144.73 w=4.33 h=4.79 rx=0 fill=#978678 stroke=none
-rect x=866.91 y=144.73 w=4.33 h=4.79 rx=0 fill=#8f8579 stroke=none
-rect x=871.09 y=144.73 w=4.33 h=4.79 rx=0 fill=#b0a899 stroke=none
-rect x=875.27 y=144.73 w=4.33 h=4.79 rx=0 fill=#998a75 stroke=none
-rect x=879.45 y=144.73 w=4.33 h=4.79 rx=0 fill=#9e8d7a stroke=none
-rect x=883.64 y=144.73 w=4.33 h=4.79 rx=0 fill=#d6cdc2 stroke=none
-rect x=854.36 y=149.36 w=4.33 h=4.79 rx=0 fill=#efece7 stroke=none
-rect x=858.55 y=149.36 w=4.33 h=4.79 rx=0 fill=#c2bbb5 stroke=none
-rect x=862.73 y=149.36 w=4.33 h=4.79 rx=0 fill=#c0b8b5 stroke=none
-rect x=866.91 y=149.36 w=4.33 h=4.79 rx=0 fill=#dcd7d7 stroke=none
-rect x=875.27 y=149.36 w=4.33 h=4.79 rx=0 fill=#e3dfdd stroke=none
+asset id=p03_R1 x=418 y=102 w=52 h=54 src="./assets/P03_R1.png"
+asset id=p03_R2 x=518 y=102 w=42 h=52 src="./assets/P03_R2.png"
+asset id=p03_R3 x=640 y=102 w=42 h=54 src="./assets/P03_R3.png"
+asset id=p03_R4 x=728 y=100 w=38 h=54 src="./assets/P03_R4.png"
+asset id=p03_R5 x=846 y=100 w=46 h=54 src="./assets/P03_R5.png"
 
 # --- right panel: silhouettes, arrows, icons ---------------------------------
-rect id=sil1_box x=574 y=78 w=48 h=49 rx=0 fill=#090909 stroke=none
-path id=sil1_outline d="M 590 88 L 593 86 L 596 89 L 599 86 L 602 88 L 603 96 L 604 106 L 607 112 L 611 118 L 600 120 L 589 118 L 590 108 Z" stroke=#ffffff sw=0.7 fill=none
-path id=sil1_patch d="M 600 113 Q 604 110 608 113 Q 611 116 609 118 L 600 119 Z" fill=#ffffff stroke=none
-path id=sil1_base d="M 589 118 L 611 119" stroke=#ffffff sw=0.7
-rect id=sil2_box x=784 y=78 w=46 h=48 rx=0 fill=#111111 stroke=none
-path id=sil2_cat d="M 805 88 L 807 87 L 809 90 L 811 88 L 812 92 L 811 98 L 813 104 L 816 109 Q 818 114 814 118 L 806 119 L 800 118 Q 796 116 796 113 Q 796 110 800 109 L 803 108 L 802 102 L 800 96 Q 800 90 805 88 Z" fill=#ffffff stroke=none
-path id=sil2_bowl d="M 792 112 Q 794 117 800 118 L 802 115 Q 797 114 796 111 Z" fill=#ffffff stroke=none
-path id=sil2_chest d="M 801 92 Q 799 100 801 108" stroke=#ffffff sw=0.7 fill=none
+rect id=sil1_box x=574 y=80 w=47 h=46 rx=0 fill=#000000 stroke=none
+path id=sil1_outline d="M 591.25 87.25 L 598.25 88.25 L 604.25 88.25 L 604.25 92.25 L 603.75 95.25 L 603.75 98.25 L 604.25 100.25 L 605.25 101.25 L 605.75 104.25 L 605.75 107.25 L 606.75 109.25 L 606.75 111.25 L 605.75 112.75 L 605.25 115.25 L 604.25 116.75 L 602.75 118.75 L 600.25 119.75" stroke=#ffffff sw=0.45 fill=none linecap=round
+path id=sil1_left d="M 591.25 87.25 L 591.25 90.25 L 591.25 96.25 L 592.25 99.25 L 592.25 102.25 L 591.25 109.25 L 588.25 110.25" stroke=#ffffff sw=0.35 fill=none linecap=round
+path id=sil1_bowl d="M 584.25 111.25 L 585.25 113.25 L 586.25 115.25 L 587.25 117.25 L 588.25 118.75 L 590.25 119.75 L 593.25 120.25 L 597.25 120.25 L 599.25 119.75 L 602.25 118.75 L 604.25 117.25 L 605.75 115.25 L 606.75 113.25 L 610.25 113.25" stroke=#ffffff sw=0.4 fill=none linecap=round
+path id=sil1_patch d="M 596.25 107.25 L 597.25 107.25 L 598.25 108.25 L 600.25 109.25 L 602.25 110.25 L 605.25 111.25 L 606.25 112.25 L 609.25 113.25 L 610.25 113.25 L 608.25 114.25 L 605.25 114.25 L 604.25 113.25 L 602.25 112.25 L 600.25 111.25 L 598.25 110.25 L 597.25 109.25 L 596.25 108.25 Z" fill=#ffffff stroke=none
+rect id=sil2_box x=784 y=80 w=46 h=46 rx=0 fill=#000000 stroke=none
+path id=sil2_cat d="M 810 86 L 811 88 L 812 89 L 813 91 L 814.5 93 L 815 96 L 816 98 L 817 100 L 818 102 L 819 104 L 820 106 L 821 108 L 822 110 L 822 113 L 821 115 L 820 116 L 818 117 L 816 118 L 816 119 L 811 119 L 811 118 L 807 118 L 806 120 L 800 120 L 800 119 L 801 118 L 802 117 L 802 116 L 805 116 L 805 115 L 807 115 L 807 114 L 803 114 L 803 113 L 803 112 L 814 112 L 814 111 L 810 111 L 809 109 L 808 108 L 813 108 L 813 103 L 812 102 L 812 101 L 811 100 L 810 99 L 810 96 L 810 92 L 810 88 Z" fill=#ffffff stroke=none
+path id=sil2_paw d="M 801 107 L 806 108 L 809 111 L 809 112 L 803 112 L 803 110 L 802 108 Z" fill=#ffffff stroke=none
+path id=sil2_bowl d="M 793 110 L 796 110 L 797 111 L 798 112 L 794 112 L 793 111 Z" fill=#ffffff stroke=none
 
-rect id=legend_bar x=474 y=172 w=407 h=31 rx=8 fill=#ffecba stroke=none
+rect id=legend_bar x=473.5 y=171.7 w=408 h=31.8 rx=8 fill=#ffecba stroke=none
 
 def yarrow x1=474 x2=509
   path d="M ${x1} 132 L ${x2-10} 132 L ${x2-10} 130 L ${x2} 135.5 L ${x2-10} 141 L ${x2-10} 139 L ${x1} 139 Z" fill=#fdc918 stroke=none
@@ -1236,90 +91,91 @@ use yarrow id=arrow5 x1=898 x2=934
 line id=tail_dash x1=945 y1=140 x2=950 y2=140 stroke=#333333 sw=1.5
 
 def cam ox=0 oy=0
-  path d="M ${ox+477} ${oy+157} C ${ox+476} ${oy+151}, ${ox+482} ${oy+146}, ${ox+489} ${oy+146} C ${ox+496} ${oy+146}, ${ox+501} ${oy+151}, ${ox+500} ${oy+158} C ${ox+499} ${oy+163}, ${ox+494} ${oy+165}, ${ox+489} ${oy+164}" stroke=#666666 sw=0.8 fill=none
+  path d="M ${ox+478} ${oy+155} C ${ox+477} ${oy+149}, ${ox+482} ${oy+147}, ${ox+489} ${oy+147} C ${ox+496} ${oy+147}, ${ox+501} ${oy+149}, ${ox+500} ${oy+155} C ${ox+499} ${oy+160}, ${ox+495} ${oy+163}, ${ox+489} ${oy+163} C ${ox+483} ${oy+163}, ${ox+479} ${oy+160}, ${ox+478} ${oy+155}" stroke=#666666 sw=0.8 fill=none
   poly pts="${ox+489},${oy+162} ${ox+486},${oy+164} ${ox+491},${oy+166}" fill=#666666 stroke=none
-  rect x=${ox+482} y=${oy+149} w=13 h=8 rx=1.5 fill=#6a6a6a stroke=none
-  rect x=${ox+486} y=${oy+147} w=5 h=2.5 rx=1 fill=#6a6a6a stroke=none
-  circle cx=${ox+488.5} cy=${oy+153} r=3.5 fill=#2a2a2a stroke=#aaaaaa sw=0.8
-  circle cx=${ox+488.5} cy=${oy+153} r=1.5 fill=#777777 stroke=none
+  rect x=${ox+482} y=${oy+148} w=13 h=9 rx=1.5 fill=#6a6a6a stroke=none
+  rect x=${ox+486} y=${oy+146.5} w=5 h=2.5 rx=1 fill=#6a6a6a stroke=none
+  circle cx=${ox+489} cy=${oy+152.5} r=3.5 fill=#2a2a2a stroke=#aaaaaa sw=0.8
+  circle cx=${ox+489} cy=${oy+152.5} r=1.5 fill=#777777 stroke=none
 end
-use cam id=cam1 ox=0 oy=0
-use cam id=cam2 ox=213 oy=2
-use cam id=leg_cam ox=38 oy=32
+use cam id=cam1 ox=-0.5 oy=1
+use cam id=cam2 ox=216.5 oy=2
+use cam id=leg_cam ox=39 oy=32.5
 
 def brush ox=0 oy=0
-  poly pts="${ox+708},${oy+176} ${ox+710},${oy+178} ${ox+697},${oy+191} ${ox+695},${oy+189}" fill=#f5a623 stroke=none
-  poly pts="${ox+695},${oy+189} ${ox+697},${oy+191} ${ox+694},${oy+195} ${ox+692},${oy+193}" fill=#c0c0c0 stroke=none
-  path d="M ${ox+693} ${oy+193} L ${ox+687} ${oy+199}" stroke=#d32f2f sw=4 linecap=round
+  path d="M ${ox+609} ${oy+144} L ${ox+598} ${oy+159}" stroke=#e6a023 sw=5.5 linecap=round
+  path d="M ${ox+598} ${oy+159} L ${ox+596} ${oy+162}" stroke=#7a5a52 sw=2.5 linecap=round
 end
-use brush id=brush1 ox=-106 oy=-34
-use brush id=brush2 ox=106 oy=-34
-use brush id=leg_brush ox=0 oy=0
+use brush id=brush1 ox=0 oy=0
+use brush id=brush2 ox=208 oy=1
+use brush id=leg_brush ox=98 oy=32
 
-text id=leg_cam_t x=552 y=196 size=12.5 color=#111111 text="Rotate Camera"
-text id=leg_brush_t x=731 y=196 size=12.5 color=#111111 letter_spacing=0.25 text="Infill Unseen Regions"
+text id=leg_cam_t x=551.25 y=196 size=12.5 color=#000000 scale_x=0.990 text="Rotate Camera" letter_spacing=0.07
+text id=leg_brush_t x=731.25 y=196 size=12.5 color=#000000 letter_spacing=0.25 scale_x=0.974 text="Infill Unseen Regions"
 # --- right panel: challenges & solutions -------------------------------------
-rect id=chal_box x=573 y=233.5 w=203 h=29 rx=6 fill=#d0d0d0 stroke=#000000 sw=2
-text id=chal_text x=674.5 y=254.5 size=14 color=#111111 align=middle text="Challenges & Solutions"
+rect id=chal_box x=573 y=233.5 w=202 h=28.5 rx=6 fill=#d0d0d0 stroke=#000000 sw=2
+text id=chal_text x=674.25 y=254.25 size=14 color=#000000 align=middle scale_x=0.994 text="Challenges & Solutions" letter_spacing=0.07
 
-rect id=card1 x=392 y=290 w=296 h=88 rx=12 fill=#fddc6b stroke=none
-rect id=card2 x=689 y=290 w=270 h=88 rx=12 fill=#fddc6b stroke=none
-rect id=card3 x=532 y=400 w=276 h=84 rx=12 fill=#fddc6b stroke=none
+rect id=card1 x=391.8 y=289.8 w=296.5 h=88 rx=12 fill=#fddc6b stroke=none
+rect id=card2 x=688.5 y=290.2 w=270.8 h=87.5 rx=12 fill=#fddc6b stroke=none
+rect id=card3 x=531.5 y=399.8 w=277 h=85 rx=12 fill=#fddc6b stroke=none
 
-circle id=num1_c cx=393 cy=293 r=17.5 fill=#fcf09f stroke=#ed9210 sw=2.8
-text id=num1 x=394.5 y=303.5 size=31 weight=bold color=#f08c00 align=middle text="1"
-circle id=num2_c cx=691 cy=293 r=17.5 fill=#fcf09f stroke=#ed9210 sw=2.8
-text id=num2 x=691 y=303.5 size=31 weight=bold color=#f08c00 align=middle text="2"
-circle id=num3_c cx=533 cy=401 r=17.5 fill=#fcf09f stroke=#ed9210 sw=2.8
-text id=num3 x=532.5 y=411.5 size=31 weight=bold color=#f08c00 align=middle text="3"
+circle id=num1_c cx=393 cy=292 r=18.5 fill=#fcf09f stroke=#ed9210 sw=2.8
+text id=num1 x=393.75 y=300.75 size=31 weight=bold color=#f08c00 align=middle scale_x=1.054 text="1" letter_spacing=0.07
+circle id=num2_c cx=690 cy=292 r=18.5 fill=#fcf09f stroke=#ed9210 sw=2.8
+text id=num2 x=689.50 y=301.75 size=31 weight=bold color=#f08c00 align=middle scale_x=1.002 text="2" letter_spacing=0.07
+circle id=num3_c cx=532 cy=401.5 r=18.5 fill=#fcf09f stroke=#ed9210 sw=2.8
+text id=num3 x=531.00 y=412.25 size=31 weight=bold color=#f08c00 align=middle scale_x=1.058 text="3" letter_spacing=0.07
 
-text id=c1_l1 x=419.5 y=322 size=14 color=#111111 scale_x=0.932 text="How to identify the unseen"
-text id=c1_l2 x=419.5 y=339 size=14 color=#111111 scale_x=0.941 text="regions that need to be"
-text id=c1_l3 x=419.5 y=357 size=14 color=#111111 scale_x=0.963 text="infilled in other views?"
-text id=c2_l1 x=716 y=321 size=14 color=#111111 scale_x=0.953 text="How to infill the masked"
-text id=c2_l2 x=716 y=338 size=14 color=#111111 scale_x=0.961 text="region while still keeping"
-text id=c2_l3 x=716 y=357 size=14 color=#111111 scale_x=0.926 text="the identity?"
-text id=c3_l1 x=555.5 y=432 size=14 color=#111111 scale_x=0.931 text="How to unproject the 2D"
-text id=c3_l2 x=555.5 y=449 size=14 color=#111111 scale_x=0.929 text="observations back to 3D and"
-text id=c3_l3 x=555.5 y=468 size=14 color=#111111 scale_x=0.954 text="still preserve consistency?"
+text id=c1_l1 x=418.25 y=322 size=14 color=#000000 scale_x=0.947 text="How to identify the unseen" letter_spacing=0.07
+text id=c1_l2 x=419.50 y=339 size=14 color=#000000 scale_x=0.936 text="regions that need to be" letter_spacing=0.07
+text id=c1_l3 x=419.50 y=357.75 size=14 color=#000000 scale_x=0.963 text="infilled in other views?" letter_spacing=0.07
+text id=c2_l1 x=714.25 y=321 size=14 color=#000000 scale_x=0.968 text="How to infill the masked" letter_spacing=0.07
+text id=c2_l2 x=715.00 y=338 size=14 color=#000000 scale_x=0.971 text="region while still keeping" letter_spacing=0.07
+text id=c2_l3 x=715.50 y=357 size=14 color=#000000 scale_x=0.935 text="the identity?" letter_spacing=0.07
+text id=c3_l1 x=554.25 y=432 size=14 color=#000000 scale_x=0.950 text="How to unproject the 2D" letter_spacing=0.07
+text id=c3_l2 x=554.50 y=449 size=14 color=#000000 scale_x=0.944 text="observations back to 3D and" letter_spacing=0.07
+text id=c3_l3 x=556.25 y=468 size=14 color=#000000 scale_x=0.958 text="still preserve consistency?" letter_spacing=0.07
 
-text id=lab_track x=604 y=368 size=13 color=#a05a00 text="Track"
-text id=lab_inpaint x=894 y=366.5 size=13 color=#a05a00 text="Inpaint"
-text id=lab_resplat x=744 y=476 size=13 color=#a05a00 text="Resplat"
+text id=lab_track x=602.00 y=367.75 size=13 color=#a05a00 scale_x=1.035 text="Track" letter_spacing=0.07
+text id=lab_inpaint x=893.75 y=366.75 size=13 color=#a05a00 text="Inpaint" letter_spacing=0.07
+text id=lab_resplat x=743.00 y=476.75 size=13 color=#a05a00 text="Resplat" letter_spacing=0.07
 
 # Track icon (map route + pins + document)
-path id=trk_pin1 d="M 601.5 320 C 598 315, 597 312, 597 310 A 4.5 4.5 0 1 1 606 310 C 606 312, 605 315, 601.5 320 Z" stroke=#111111 sw=1.8 fill=none
-circle id=trk_pin1_dot cx=601.5 cy=310 r=1.8 fill=#111111 stroke=none
-path id=trk_pin2 d="M 636.5 351 C 633 346, 632 343, 632 341 A 4.5 4.5 0 1 1 641 341 C 641 343, 640 346, 636.5 351 Z" stroke=#111111 sw=1.8 fill=none
-circle id=trk_pin2_dot cx=636.5 cy=341 r=1.8 fill=#111111 stroke=none
-rect id=trk_doc x=610 y=319 w=19 h=16 rx=1 fill=none stroke=#111111 sw=1.8
-rect id=trk_tab x=616 y=319 w=7 h=4 rx=0 fill=none stroke=#111111 sw=1.5
-path id=trk_lines d="M 614 326 L 625 326 M 614 329 L 625 329 M 614 332 L 622 332" stroke=#111111 sw=1.5
-path id=trk_route1 d="M 610 311 L 636 311 Q 641 311 641 316 L 641 320 Q 641 325 636 325 L 629 325" stroke=#111111 sw=1.8 fill=none
-path id=trk_route2 d="M 610 335 L 604 335 Q 598 335 598 341 L 598 345 Q 598 351 604 351 L 632 351" stroke=#111111 sw=1.8 fill=none
+path id=trk_pin1 d="M 603.00 319.50 C 599.50 314.50 598.00 312.00 598.00 310.00 A 5 5 0 1 1 608.00 310.00 C 608.00 312.00 606.50 314.50 603.00 319.50 Z" stroke=#000000 sw=1.6 fill=none
+circle id=trk_pin1_dot cx=603.00 cy=309.00 r=1.8 fill=none stroke=#000000 sw=1.3
+path id=trk_pin2 d="M 638.00 350.50 C 634.50 345.50 633.00 343.00 633.00 341.00 A 5 5 0 1 1 643.00 341.00 C 643.00 343.00 641.50 345.50 638.00 350.50 Z" stroke=#000000 sw=1.6 fill=none
+circle id=trk_pin2_dot cx=638.00 cy=340.00 r=1.8 fill=none stroke=#000000 sw=1.3
+rect id=trk_doc x=610.50 y=318.50 w=19 h=16 rx=1 fill=none stroke=#000000 sw=1.6
+rect id=trk_tab x=615.50 y=319.00 w=8 h=3.5 rx=0 fill=none stroke=#000000 sw=1.4
+path id=trk_lines d="M 616.50 325.00 L 623.50 325.00 M 616.50 328.00 L 623.50 328.00 M 616.50 332.00 L 623.50 332.00" stroke=#000000 sw=1.4
+path id=trk_route1 d="M 610.50 311.50 L 636.50 311.50 Q 641.50 311.50 641.50 316.50 L 641.50 320.50 Q 641.50 325.50 636.50 325.50 L 629.50 325.50" stroke=#000000 sw=1.6 fill=none
+path id=trk_route2 d="M 610.50 325.50 L 604.50 325.50 Q 598.50 325.50 598.50 331.50 L 598.50 335.50 Q 598.50 340.50 604.50 340.50 L 629.50 340.50" stroke=#000000 sw=1.6 fill=none
 
 # Inpaint icon (palette + brush)
-path id=inp_palette d="M 913 303 C 900 303, 893 312, 893 324 C 893 336, 902 345, 915 345 C 925 345, 934 339, 934 329 C 934 322, 929 318, 922 318 C 916 318, 913 315, 913 311 C 913 307, 916 303, 913 303 Z" stroke=#111111 sw=2 fill=none
-circle id=inp_h1 cx=901.5 cy=315 r=2.5 fill=none stroke=#111111 sw=1.8
-circle id=inp_h2 cx=912.5 cy=311.5 r=2.5 fill=none stroke=#111111 sw=1.8
-circle id=inp_h3 cx=921.5 cy=318.5 r=2.5 fill=none stroke=#111111 sw=1.8
-circle id=inp_h4 cx=903 cy=335.5 r=2.5 fill=none stroke=#111111 sw=1.8
-path id=inp_handle d="M 941 309 L 943 311 L 926 328 L 924 326 Z" fill=#fcdb69 stroke=#111111 sw=1.5
-path id=inp_bristle d="M 924 326 L 926 328 L 918 336 Q 912 340 909 335 Q 908 331 913 330 Z" fill=#fcdb69 stroke=#111111 sw=1.5
+path id=inp_palette d="M 907.75 302.75 L 912.75 302.75 L 916.75 304.75 L 920.75 306.75 L 923.75 308.75 L 926.75 310.75 L 929.75 313.75 L 931.75 316.75 L 933.75 319.75 L 934.75 322.75 L 933.75 325.75 L 931.75 327.75 L 929.75 329.75 L 927.75 331.75 L 928.75 333.75 L 931.75 334.75 L 931.75 337.75 L 929.75 339.75 L 930.75 341.75 L 932.75 342.75 L 929.75 344.75 L 926.75 345.75 L 922.75 346.75 L 917.75 346.75 L 912.75 346.75 L 907.75 346.75 L 903.75 345.75 L 900.75 344.75 L 898.75 342.75 L 896.75 340.75 L 895.75 338.75 L 894.75 336.75 L 893.75 333.75 L 893.75 330.75 L 893.75 327.75 L 894.75 324.75 L 896.75 322.75 L 897.75 320.75 L 896.75 318.75 L 894.75 316.75 L 893.75 313.75 L 893.75 310.75 L 894.75 307.75 L 896.75 305.75 L 899.75 303.75 L 903.75 302.75 Z" stroke=#000000 sw=1.8 fill=none
+circle id=inp_h1 cx=902.25 cy=315.25 r=2.5 fill=none stroke=#000000 sw=1.6
+circle id=inp_h2 cx=912.25 cy=312.25 r=2.5 fill=none stroke=#000000 sw=1.6
+circle id=inp_h3 cx=922.25 cy=318.25 r=2.5 fill=none stroke=#000000 sw=1.6
+circle id=inp_h4 cx=903.25 cy=335.25 r=2.5 fill=none stroke=#000000 sw=1.6
+path id=inp_mask1 d="M 937.75 313.75 L 929.75 321.75" stroke=#fddc6b sw=4.5 fill=none
+path id=inp_mask2 d="M 924.75 331.75 L 916.75 339.75" stroke=#fddc6b sw=4 fill=none
+path id=inp_handle d="M 941.75 309.75 L 943.75 311.75 L 927.75 327.75 L 925.75 325.75 Z" fill=#fddc6b stroke=#000000 sw=1.5
+path id=inp_bristle d="M 925.75 325.75 L 927.75 327.75 L 918.75 337.75 Q 913.75 341.75 909.75 340.75 Q 907.75 336.75 911.75 333.75 Z" fill=#fddc6b stroke=#000000 sw=1.5
 
 # Resplat icon (ink splat)
-poly id=res_blob pts="754.7,432.9 757.2,428 762.1,426.3 767,428 771.9,425.5 776.8,428.8 779.3,433.7 778.5,439.5 775.2,444.4 770.3,447.7 765.4,447.7 760.4,446 757.2,442.7 754.7,437.8" fill=#111111 stroke=none
-path id=res_arms d="M 759.6 431.3 L 749.8 421.4 M 764.5 429.6 L 761.3 416.5 M 769.5 429.6 L 776.8 418.1 M 774.4 432.9 L 786.7 428 M 776 437.8 L 788.3 438.6 M 774.4 442.7 L 785 448.5 M 769.5 444.4 L 774.4 455 M 764.5 446 L 764.5 456.7 M 759.6 442.7 L 753.1 451.8 M 756.3 437.8 L 744.9 443.6 M 754.7 432.9 L 742.4 431.3" stroke=#111111 sw=2.8 linecap=round
-circle cx=748.9 cy=420.6 r=2.6 fill=#111111 stroke=none
-circle cx=760.4 cy=415.7 r=2.5 fill=#111111 stroke=none
-circle cx=777.7 cy=417.3 r=2.6 fill=#111111 stroke=none
-circle cx=787.5 cy=427.2 r=2.5 fill=#111111 stroke=none
-circle cx=789.1 cy=438.6 r=2.5 fill=#111111 stroke=none
-circle cx=785.9 cy=449.3 r=2.5 fill=#111111 stroke=none
-circle cx=775.2 cy=455.9 r=2.5 fill=#111111 stroke=none
-circle cx=764.5 cy=457.5 r=2.5 fill=#111111 stroke=none
-circle cx=752.2 cy=452.6 r=2.5 fill=#111111 stroke=none
-circle cx=743.2 cy=444.4 r=2.5 fill=#111111 stroke=none
-circle cx=741.6 cy=430.4 r=2.5 fill=#111111 stroke=none
+poly id=res_blob pts="753.25,431.25 756.25,428.25 765.25,428.25 774.25,428.25 778.25,430.25 781.25,434.25 781.25,437.25 779.25,440.25 777.25,442.25 779.25,444.25 776.25,446.25 771.25,447.25 764.25,447.25 758.25,447.25 753.25,445.25 752.25,442.25 753.25,440.25 753.25,436.25 752.25,433.25" fill=#000000 stroke=none
+path id=res_arms d="M 768.25 429.25 L 768.25 417.25 M 776.25 429.25 L 782.25 420.25 M 768.25 429.25 L 768.25 424.25 M 755.25 429.25 L 750.25 423.25 M 753.25 439.25 L 744.25 440.25 M 758.25 446.25 L 758.25 451.25 M 771.25 447.25 L 771.25 454.25 M 775.25 447.25 L 777.25 454.25 M 780.25 433.25 L 787.25 437.25 M 774.25 429.25 L 774.25 424.25" stroke=#000000 sw=3.2 linecap=round
+circle cx=768.25 cy=416.75 r=2.4 fill=#000000 stroke=none
+circle cx=783.25 cy=418.75 r=2.6 fill=#000000 stroke=none
+circle cx=768.25 cy=423.75 r=2.6 fill=#000000 stroke=none
+circle cx=750.25 cy=422.25 r=2.6 fill=#000000 stroke=none
+circle cx=744.25 cy=440.25 r=2.6 fill=#000000 stroke=none
+circle cx=758.25 cy=451.75 r=2.6 fill=#000000 stroke=none
+circle cx=771.25 cy=454.75 r=2.3 fill=#000000 stroke=none
+circle cx=777.25 cy=454.75 r=2.3 fill=#000000 stroke=none
+circle cx=786.25 cy=437.25 r=2.8 fill=#000000 stroke=none
+circle cx=784.25 cy=432.25 r=2.2 fill=#000000 stroke=none
+circle cx=774.25 cy=423.75 r=2.4 fill=#000000 stroke=none
 
-text id=cap_b x=675.5 y=514 size=18.5 color=#111111 align=middle text="(b) Ours"
+text id=cap_b x=674.50 y=513.75 size=18.5 color=#000000 align=middle scale_x=0.988 text="(b) Ours" letter_spacing=0.07
