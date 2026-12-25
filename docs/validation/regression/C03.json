@@ -1,16 +1,16 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-25T12:16:12.832Z",
+ "createdAt": "2026-12-25T15:26:32.190Z",
  "input": "../../../benchmark/candidates/C03_hand.sema",
  "reference": "../../../benchmark/references/C03.webp",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "37a10e36690beb67ae5052f2af74d2e0d346a6450b475ba45dc1130367e8723d"
+  "html": "d1b428f51357d3ad22d2e4ab93ac36e6b4249ff38b1d13d1b21ab7960cec1f1d"
  },
  "digests": {
-  "input": "e4c95eb77b2a736e548fbe4ec455fcda1b5420153acc68c8e73a470f55405dc8",
+  "input": "d217fe126945198089111cc8b2b0cb5f8cdb182abe14d39e79fc6644b3a88bc0",
   "reference": "f34833a13032eb0cfe430cf2d21dfdaa2daf651d037e5d6866870627909f257b",
   "assets": [
    {
@@ -84,7 +84,7 @@
   "pictures": 1,
   "groups": 0,
   "ids": 16,
-  "overlappingBoxes": 1466,
+  "overlappingBoxes": 1464,
   "nativeObjects": 447
  },
  "gate": {
@@ -93,107 +93,107 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 9.27,
-  "inkIoU": 0.889,
-  "diffInkPixels": 5017,
+  "meanAbs": 9.01,
+  "inkIoU": 0.906,
+  "diffInkPixels": 4174,
   "tiles": [
    {
     "tile": 0,
-    "mean": 10.03,
-    "mismatch": 425
+    "mean": 9.03,
+    "mismatch": 321
    },
    {
     "tile": 1,
-    "mean": 15.27,
-    "mismatch": 799
+    "mean": 14.74,
+    "mismatch": 644
    },
    {
     "tile": 2,
-    "mean": 8.7,
-    "mismatch": 498
+    "mean": 8.53,
+    "mismatch": 392
    },
    {
     "tile": 3,
-    "mean": 8.6,
-    "mismatch": 358
+    "mean": 8.4,
+    "mismatch": 302
    },
    {
     "tile": 4,
-    "mean": 7.49,
-    "mismatch": 290
+    "mean": 7.27,
+    "mismatch": 289
    },
    {
     "tile": 5,
-    "mean": 9.86,
-    "mismatch": 477
+    "mean": 10,
+    "mismatch": 437
    },
    {
     "tile": 6,
-    "mean": 9.57,
-    "mismatch": 468
+    "mean": 9.17,
+    "mismatch": 362
    },
    {
     "tile": 7,
-    "mean": 8.91,
-    "mismatch": 336
+    "mean": 8.73,
+    "mismatch": 294
    },
    {
     "tile": 8,
-    "mean": 6.73,
-    "mismatch": 287
+    "mean": 6.62,
+    "mismatch": 289
    },
    {
     "tile": 9,
-    "mean": 7.16,
-    "mismatch": 415
+    "mean": 7.55,
+    "mismatch": 420
    },
    {
     "tile": 10,
-    "mean": 9.66,
-    "mismatch": 359
+    "mean": 9.13,
+    "mismatch": 205
    },
    {
     "tile": 11,
-    "mean": 9.16,
-    "mismatch": 305
+    "mean": 8.87,
+    "mismatch": 219
    }
   ],
   "hotspots": [
    {
-    "x": 192,
-    "y": 16,
-    "diffPx": 63,
-    "share": 0.013
-   },
-   {
     "x": 0,
     "y": 48,
-    "diffPx": 63,
+    "diffPx": 53,
     "share": 0.013
    },
    {
     "x": 192,
+    "y": 96,
+    "diffPx": 51,
+    "share": 0.012
+   },
+   {
+    "x": 192,
+    "y": 16,
+    "diffPx": 50,
+    "share": 0.012
+   },
+   {
+    "x": 240,
     "y": 80,
-    "diffPx": 58,
+    "diffPx": 50,
+    "share": 0.012
+   },
+   {
+    "x": 192,
+    "y": 144,
+    "diffPx": 50,
     "share": 0.012
    },
    {
     "x": 0,
-    "y": 16,
-    "diffPx": 56,
-    "share": 0.011
-   },
-   {
-    "x": 192,
-    "y": 112,
-    "diffPx": 55,
-    "share": 0.011
-   },
-   {
-    "x": 192,
-    "y": 64,
-    "diffPx": 53,
-    "share": 0.011
+    "y": 160,
+    "diffPx": 50,
+    "share": 0.012
    }
   ]
  },
