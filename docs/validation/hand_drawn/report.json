@@ -3,7 +3,7 @@
   "originals": 48,
   "hand_drawn": 19,
   "hand_drawn_evaluated": 19,
-  "hand_drawn_pass": 7,
+  "hand_drawn_pass": 5,
   "imported": 29,
   "imported_pass": 8,
   "missing": 0,
@@ -39,7 +39,8 @@
           "line": 0,
           "image": 0,
           "g": 111
-        }
+        },
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -56,8 +57,9 @@
         877,
         479
       ],
-      "structure_gate": true,
+      "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
       "source_size": [
@@ -90,7 +92,8 @@
           "line": 143,
           "image": 0,
           "g": 79
-        }
+        },
+        "mosaic_cells": 8
       },
       "compile_ok": true,
       "metrics": {
@@ -107,8 +110,9 @@
         1005,
         405
       ],
-      "structure_gate": true,
+      "mosaic_cells": 8,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "architecture",
       "provenance": "hand-drawn",
       "source_size": [
@@ -141,7 +145,8 @@
           "line": 0,
           "image": 0,
           "g": 15
-        }
+        },
+        "mosaic_cells": 18
       },
       "compile_ok": true,
       "metrics": {
@@ -158,8 +163,9 @@
         1070,
         526
       ],
-      "structure_gate": true,
+      "mosaic_cells": 18,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "architecture",
       "provenance": "hand-drawn",
       "source_size": [
@@ -192,7 +198,8 @@
           "line": 0,
           "image": 0,
           "g": 4
-        }
+        },
+        "mosaic_cells": 1
       },
       "compile_ok": true,
       "metrics": {
@@ -209,8 +216,9 @@
         814,
         336
       ],
-      "structure_gate": true,
+      "mosaic_cells": 1,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "framework",
       "provenance": "hand-drawn",
       "source_size": [
@@ -243,7 +251,8 @@
           "line": 61,
           "image": 0,
           "g": 4
-        }
+        },
+        "mosaic_cells": 25
       },
       "compile_ok": true,
       "metrics": {
@@ -260,8 +269,9 @@
         956,
         486
       ],
-      "structure_gate": true,
+      "mosaic_cells": 25,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "framework",
       "provenance": "hand-drawn",
       "source_size": [
@@ -294,7 +304,8 @@
           "line": 105,
           "image": 0,
           "g": 71
-        }
+        },
+        "mosaic_cells": 443
       },
       "compile_ok": true,
       "metrics": {
@@ -311,8 +322,9 @@
         480,
         266
       ],
-      "structure_gate": true,
-      "mosaic_suspect": false,
+      "mosaic_cells": 443,
+      "mosaic_suspect": true,
+      "structure_gate": false,
       "pattern": "framework",
       "provenance": "hand-drawn",
       "source_size": [
@@ -345,7 +357,8 @@
           "line": 0,
           "image": 0,
           "g": 61
-        }
+        },
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -362,8 +375,9 @@
         1010,
         576
       ],
-      "structure_gate": true,
+      "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "pipeline",
       "provenance": "hand-drawn",
       "source_size": [
@@ -396,7 +410,8 @@
           "line": 33,
           "image": 0,
           "g": 11
-        }
+        },
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -413,8 +428,9 @@
         1155,
         395
       ],
-      "structure_gate": true,
+      "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
       "source_size": [
@@ -447,7 +463,8 @@
           "line": 3,
           "image": 0,
           "g": 92
-        }
+        },
+        "mosaic_cells": 1166
       },
       "compile_ok": true,
       "metrics": {
@@ -464,8 +481,9 @@
         994,
         532
       ],
-      "structure_gate": true,
-      "mosaic_suspect": false,
+      "mosaic_cells": 1166,
+      "mosaic_suspect": true,
+      "structure_gate": false,
       "pattern": "pipeline",
       "provenance": "hand-drawn",
       "source_size": [
@@ -498,7 +516,8 @@
           "line": 38,
           "image": 0,
           "g": 10
-        }
+        },
+        "mosaic_cells": 3
       },
       "compile_ok": true,
       "metrics": {
@@ -515,8 +534,9 @@
         1148,
         496
       ],
-      "structure_gate": true,
+      "mosaic_cells": 3,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
       "source_size": [
@@ -531,8 +551,8 @@
       "category": "conceptual",
       "split": "validation",
       "mode": "vector",
-      "status": "pixel_gate_pass_review_pending",
-      "pixel_gate": true,
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -549,7 +569,8 @@
           "line": 21,
           "image": 0,
           "g": 18
-        }
+        },
+        "mosaic_cells": 7920
       },
       "compile_ok": true,
       "metrics": {
@@ -566,8 +587,9 @@
         1224,
         488
       ],
-      "structure_gate": true,
+      "mosaic_cells": 7920,
       "mosaic_suspect": true,
+      "structure_gate": false,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
       "source_size": [
@@ -600,7 +622,8 @@
           "line": 338,
           "image": 0,
           "g": 72
-        }
+        },
+        "mosaic_cells": 885
       },
       "compile_ok": true,
       "metrics": {
@@ -617,8 +640,9 @@
         480,
         196
       ],
-      "structure_gate": true,
-      "mosaic_suspect": false,
+      "mosaic_cells": 885,
+      "mosaic_suspect": true,
+      "structure_gate": false,
       "pattern": "conceptual",
       "provenance": "hand-drawn",
       "source_size": [
@@ -651,7 +675,8 @@
           "line": 0,
           "image": 0,
           "g": 4
-        }
+        },
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -668,8 +693,9 @@
         962,
         958
       ],
-      "structure_gate": true,
+      "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
       "source_size": [
@@ -702,7 +728,8 @@
           "line": 0,
           "image": 0,
           "g": 4
-        }
+        },
+        "mosaic_cells": 9
       },
       "compile_ok": true,
       "metrics": {
@@ -719,8 +746,9 @@
         928,
         686
       ],
-      "structure_gate": true,
+      "mosaic_cells": 9,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
       "source_size": [
@@ -753,7 +781,8 @@
           "line": 166,
           "image": 0,
           "g": 491
-        }
+        },
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -770,8 +799,9 @@
         480,
         537
       ],
-      "structure_gate": true,
+      "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "taxonomy",
       "provenance": "hand-drawn",
       "source_size": [
@@ -804,7 +834,8 @@
           "line": 0,
           "image": 0,
           "g": 51
-        }
+        },
+        "mosaic_cells": 0
       },
       "compile_ok": true,
       "metrics": {
@@ -821,8 +852,9 @@
         1196,
         463
       ],
-      "structure_gate": true,
+      "mosaic_cells": 0,
       "mosaic_suspect": false,
+      "structure_gate": true,
       "pattern": "teaser",
       "provenance": "hand-drawn",
       "source_size": [
@@ -855,7 +887,8 @@
           "line": 22,
           "image": 0,
           "g": 1554
-        }
+        },
+        "mosaic_cells": 1350
       },
       "compile_ok": true,
       "metrics": {
@@ -872,8 +905,9 @@
         912,
         495
       ],
-      "structure_gate": true,
-      "mosaic_suspect": false,
+      "mosaic_cells": 1350,
+      "mosaic_suspect": true,
+      "structure_gate": false,
       "pattern": "teaser",
       "provenance": "hand-drawn",
       "source_size": [
@@ -906,7 +940,8 @@
           "line": 0,
           "image": 0,
           "g": 33
-        }
+        },
+        "mosaic_cells": 1450
       },
       "compile_ok": true,
       "metrics": {
@@ -923,8 +958,9 @@
         1185,
         583
       ],
-      "structure_gate": true,
-      "mosaic_suspect": false,
+      "mosaic_cells": 1450,
+      "mosaic_suspect": true,
+      "structure_gate": false,
       "pattern": "teaser",
       "provenance": "hand-drawn",
       "source_size": [
@@ -939,8 +975,8 @@
       "category": "architecture",
       "split": "hd",
       "mode": "vector",
-      "status": "pixel_gate_pass_review_pending",
-      "pixel_gate": true,
+      "status": "pixel_gate_failed",
+      "pixel_gate": false,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -957,7 +993,8 @@
           "line": 95,
           "image": 0,
           "g": 12042
-        }
+        },
+        "mosaic_cells": 12032
       },
       "compile_ok": true,
       "metrics": {
@@ -974,8 +1011,9 @@
         1551,
         1360
       ],
-      "structure_gate": true,
+      "mosaic_cells": 12032,
       "mosaic_suspect": true,
+      "structure_gate": false,
       "pattern": "architecture",
       "provenance": "hand-drawn",
       "source_size": [

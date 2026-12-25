@@ -382,4 +382,15 @@ assert.equal(hmRes.errors.length, 0, `heatmap compile errors: ${hmRes.errors.joi
 assert.ok(/<rect x="10\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(255,255,255\)" rx="0"\/>/.test(hmRes.svg), "heatmap gap=0/rx=0/colors= must paint a full-bleed white cell");
 assert.ok(/<rect x="50\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(8,48,107\)" rx="0"\/>/.test(hmRes.svg), "heatmap colors= must interpolate to the last stop");
 
+// 25. embedded photo assets (photos stay bitmaps, never mosaicked into colour grids)
+const assetDsl = `canvas w=120 h=80 bg=#ffffff
+asset id=ph x=10 y=10 w=60 h=50 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" fit=cover clip=round rx=6
+text x=10 y=72 size=10 text="photo"`;
+const assetRes = Semagram.compile(assetDsl, Semagram.themes.original);
+assert.equal(assetRes.errors.length, 0, `asset compile errors: ${assetRes.errors.join("; ")}`);
+assert.ok(/<image href="data:image\/png;base64,/.test(assetRes.svg), "asset must emit an embedded <image>");
+assert.ok(assetRes.svg.includes('clip-path="url(#cp_10_10_60)"'), "asset clip=round must emit a clipPath");
+const assetPptx = Semagram.exportNativePptx(assetDsl, Semagram.themes.original);
+assert.ok(assetPptx && assetPptx.shapeCount > 0, "asset must export to PPTX");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

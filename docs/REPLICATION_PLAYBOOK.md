@@ -100,6 +100,14 @@ P01/P02/S02 双图 σ=1px 模糊后 SSIM 分别到 0.896/0.891/0.951。结论：
 的图存在结构性折损，**不得**靠给候选加模糊去凑分（实测加 blur 反而降 SSIM），也**不得**下调阈值；
 `ssim_soft` 只作为诊断，用来区分「结构没对齐」与「只差边缘软硬」。
 
-**照片/自然图像区域的规则**：禁止 `<image>`/`asset`/`src=` 位图，也禁止自动描摹；照片区域允许用逐格采样的纯色
-`rect` 网格（可加 `blur` 柔化）手工近似，但**只限照片区域**——文字、线框、面板、箭头等语义内容禁止用色块网格糊。
-benchmark 对 `rect > 1500` 的候选标记 `mosaic_suspect=true` 供审计（HD01、C02 被标记；C02 的 7920 个 rect 占元素总数 98%）。
+**照片/自然图像区域的规则**：照片**保留为嵌入位图**（`asset` 图元 + `src=` 相对路径，CLI/verify 自动内联为 data URI），
+**不要**拆成纯色 `rect` 网格。裁图用统一工具（不要手写 base64）：
+
+```bash
+node skills/semagram-figure/scripts/crop_asset.mjs --ref benchmark/originals/<id>.jpg   --box x,y,w,h --out benchmark/candidates/assets/<id>_photo1.jpg --id photo1 [--clip round|circle] [--rx 8]
+# 输出可直接粘贴的 asset 行：asset id=photo1 x=.. y=.. w=.. h=.. src="./assets/<id>_photo1.jpg"
+```
+
+`asset` 支持 `fit=cover|meet`、`clip=round|circle`、`rx=`、`shadow=1`；SVG 输出 `<image>`，PPTX 导出为嵌入图片。
+benchmark 结构门：允许 `<image>`（照片），但 `mosaic_cells`（宽高都 ≤ 8px 的纯色 `rect` 数量）> 400 视为色块糊图，
+`mosaic_suspect=true` 且结构门直接失败。热力图/图表必须用 `heatmap`/`bars`/`curve` 等图表图元，不能用色块网格代替。
