@@ -31,6 +31,18 @@ export function parseColor(value) {
   if (m) return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefined ? 1 : Number(m[4]) };
   return null;
 }
+// A solid colour or the midpoint of a gradient fill (`c0->c1`, `radial:c0->c1`). Geometry checks
+// measure text against the colour a reader actually sees under it, not the white canvas fallback.
+export function parseFillColor(value) {
+  const direct = parseColor(value);
+  if (direct) return direct;
+  const m = /^(?:radial:)?(.+?)->(.+)$/i.exec(String(value ?? "").trim());
+  if (!m) return null;
+  const c0 = parseColor(m[1].trim()), c1 = parseColor(m[2].trim());
+  if (!c0) return c1;
+  if (!c1) return c0;
+  return { r: (c0.r + c1.r) / 2, g: (c0.g + c1.g) / 2, b: (c0.b + c1.b) / 2, a: ((c0.a ?? 1) + (c1.a ?? 1)) / 2 };
+}
 export const toHex = c => "#" + [c.r, c.g, c.b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
 const linear = v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 export function luminance(c) { return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b); }

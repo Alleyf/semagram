@@ -322,6 +322,22 @@ rect x=20 y=60 w=80 h=20 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
   assert.equal(iconComp.status, 0, iconComp.stderr);
   const iconRes = auditStyle(iconSema, iconSvg);
   assert.equal(iconRes.strokeWidths, 1, `icon internals must not count as figure stroke widths (got ${iconRes.strokeWidths})`);
+  // dedicated db/gpu/server/lock/clock icons wrap their shapes in data-prim="icon"; their internal
+  // stroke widths and radii must not inflate the figure's scale
+  const specialIconSema = path.join(tmp, "special_icons.sema");
+  fs.writeFileSync(specialIconSema, `canvas w=400 h=160 bg=#ffffff
+icon kind=db x=20 y=20 size=40 color=#2563eb style=duotone
+icon kind=gpu x=80 y=20 size=40 color=#2563eb style=duotone
+icon kind=server x=140 y=20 size=40 color=#2563eb style=duotone
+icon kind=lock x=200 y=20 size=40 color=#2563eb style=duotone
+icon kind=clock x=260 y=20 size=40 color=#2563eb style=duotone
+rect x=20 y=100 w=80 h=20 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
+  const specialIconSvg = path.join(tmp, "special_icons.svg");
+  const specialIconComp = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), specialIconSema, "-o", specialIconSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(specialIconComp.status, 0, specialIconComp.stderr);
+  const specialIconRes = auditStyle(specialIconSema, specialIconSvg);
+  assert.equal(specialIconRes.strokeWidths, 1, `special icon internals must not count as figure stroke widths (got ${specialIconRes.strokeWidths})`);
+  assert.equal(specialIconRes.radii, 1, `special icon internals must not count as figure radii (got ${specialIconRes.radii})`);
   // formula internals (scripts, fractions, limits, roots) must not inflate the type scale
   const mathSema = path.join(tmp, "math.sema");
   fs.writeFileSync(mathSema, `canvas w=320 h=160 bg=#ffffff

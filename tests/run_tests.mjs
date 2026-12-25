@@ -848,3 +848,79 @@ for (const id of ["il2_quad_lab","il2_rad9","il2_stack5","il2_grid3","il2_wave26
   assert.ok(row && row.shapeIds.length >= 4, `round 11 option illustration ${id} must export native PPTX shapes`);
   assert.equal(row.approximations.length, 0, `round 11 option illustration ${id} must export without approximations: ${row.approximations.join(",")}`);
 }
+// 43. round 11 math symbols: Greek variants, letterlike and geometric shapes (SVG + OMML)
+const r11Symbols = ["\\kappa","\\varphi","\\vartheta","\\chi","\\zeta","\\eta","\\iota","\\nu","\\xi","\\upsilon","\\varrho","\\varsigma","\\varpi","\\Re","\\Im","\\aleph","\\triangle","\\square","\\diamond","\\blacksquare"];
+const r11Expected = ["κ","φ","ϑ","χ","ζ","η","ι","ν","ξ","υ","ϱ","ς","ϖ","ℜ","ℑ","ℵ","△","□","◇","■"];
+const r11Math = Semagram.compile(`canvas w=900 h=80 bg=#ffffff\nmath x=10 y=44 size=14 expr="${r11Symbols.join(" ")}"`, Semagram.themes.original);
+assert.equal(r11Math.errors.length, 0, `round 11 math compile errors: ${r11Math.errors.join("; ")}`);
+for (let i = 0; i < r11Symbols.length; i++) {
+  assert.ok(r11Math.svg.includes(r11Expected[i]), `math ${r11Symbols[i]} must render as ${r11Expected[i]}`);
+  assert.ok(!r11Math.svg.includes(r11Symbols[i]), `math ${r11Symbols[i]} must not remain literal`);
+}
+const r11Omml = Semagram.mathToOmml(r11Symbols.join(" "), { sz: 12 });
+for (let i = 0; i < r11Symbols.length; i++) {
+  assert.ok(r11Omml.includes(r11Expected[i]), `OMML ${r11Symbols[i]} must render as ${r11Expected[i]}`);
+  assert.ok(!r11Omml.includes(r11Symbols[i]), `OMML ${r11Symbols[i]} must not remain literal`);
+}
+
+// 44. round 11 chart polish: curve ylabel clears tick labels, heatmap colorbar title clears the top tick,
+// heatmap cell labels drop trailing zeros, grouped_bars/bars share one label_size, tokens item_colors
+const r11ChartDsl = `canvas w=760 h=420 bg=#ffffff
+curve id=cv x=20 y=20 w=260 h=160 values="0.92,0.71,0.54,0.41" yticks="0,0.5,1" ylabel="Loss" xlabel="Epoch" label_size=10
+heatmap id=hm x=320 y=60 w=100 h=80 cols=2 rows=2 values="0.0,1.0,0.5,0.25" cell_labels=1 colorbar=1 colorbar_title="Score" colorbar_ticks=3
+heatmap id=hmt x=460 y=10 w=100 h=80 cols=2 rows=2 values="0,1,0.5,0.25" colorbar=1 colorbar_title="Score" colorbar_ticks=3
+grouped_bars id=gb x=20 y=220 w=300 h=170 series="D1:78.4,75.2;D2:70.1,72.3" groups="A,B" value_labels=1 ylabel="Acc" label_size=13 legend=1
+bars id=br x=360 y=220 w=180 h=140 values="0.9,0.6" labels="a,b" label_size=13
+tokens id=tk x=560 y=240 items="a,b,c" item_colors="#f87171,#4ade80,#60a5fa" w=30 h=20`;
+const r11Chart = Semagram.compile(r11ChartDsl, Semagram.themes.original);
+assert.equal(r11Chart.errors.length, 0, `round 11 chart compile errors: ${r11Chart.errors.join("; ")}`);
+const r11Svg = r11Chart.svg;
+const r11Frag = (id, nextId) => {
+  const start = r11Svg.indexOf(`id="node_${id}"`);
+  assert.ok(start >= 0, `missing node ${id}`);
+  const end = nextId ? r11Svg.indexOf(`id="node_${nextId}"`, start) : r11Svg.indexOf("</g>", start);
+  return r11Svg.slice(start, end > start ? end : undefined);
+};
+const cvFrag = r11Frag("cv", "hm");
+const cvYlabel = /<text transform="translate\(([\d.]+), ([\d.]+)\) rotate\(-90\)"[^>]*>Loss<\/text>/.exec(cvFrag);
+assert.ok(cvYlabel, "curve ylabel= must render a rotated y-axis title");
+const cvTicks = [...cvFrag.matchAll(/<text x="([\d.]+)" y="[\d.]+" text-anchor="end" font-size="10"[^>]*>([^<]+)<\/text>/g)];
+assert.equal(cvTicks.length, 3, "curve yticks= must render three tick labels");
+assert.ok(Number(cvYlabel[1]) + 5 < Math.min(...cvTicks.map(m => Number(m[1]))) - 14, "curve ylabel must sit left of the y tick labels without overlapping");
+const hmFrag = r11Frag("hm", "hmt");
+const hmTitle = /<text x="([\d.]+)" y="([\d.]+)"[^>]*>Score<\/text>/.exec(hmFrag);
+const hmTopTick = /<text x="[\d.]+" y="([\d.]+)" font-size="9.5"[^>]*>1<\/text>/.exec(hmFrag);
+assert.ok(hmTitle && hmTopTick && Number(hmTitle[2]) < Number(hmTopTick[1]) - 9.5, "heatmap colorbar_title must clear the top tick label");
+assert.ok(hmFrag.includes(">0<") && hmFrag.includes(">1<") && hmFrag.includes(">0.5<") && hmFrag.includes(">0.25<"), "heatmap cell labels must drop trailing zeros");
+assert.ok(!hmFrag.includes(">0.0<") && !hmFrag.includes(">1.0<"), "heatmap cell labels must not print trailing .0");
+const hmtFrag = r11Frag("hmt", "gb");
+const hmtTitle = /<text x="([\d.]+)" y="([\d.]+)"[^>]*>Score<\/text>/.exec(hmtFrag);
+const hmtTopTick = /<text x="[\d.]+" y="([\d.]+)" font-size="9.5"[^>]*>1<\/text>/.exec(hmtFrag);
+assert.ok(hmtTitle && hmtTopTick && Number(hmtTitle[2]) < Number(hmtTopTick[1]) - 9.5, "colorbar_title near the canvas top must still clear the top tick");
+const gbFrag = r11Frag("gb", "br");
+assert.deepEqual([...new Set([...gbFrag.matchAll(/font-size="([\d.]+)"/g)].map(m => m[1]))], ["13"], "grouped_bars internal text must all derive from label_size=");
+const brFrag = r11Frag("br", "tk");
+assert.deepEqual([...new Set([...brFrag.matchAll(/font-size="([\d.]+)"/g)].map(m => m[1]))], ["13"], "bars x-axis labels must use label_size=");
+const tkFrag = r11Frag("tk");
+assert.deepEqual([...tkFrag.matchAll(/<rect[^>]*fill="(#[0-9a-f]{6})"/g)].map(m => m[1]).slice(0, 3), ["#f87171", "#4ade80", "#60a5fa"], "tokens item_colors= must colour each chip individually");
+
+// 45. round 11 icon special shapes: db/gpu/server/lock/clock wrap internals in data-prim=icon and duotone gets a light tile
+const r11IconDsl = `canvas w=520 h=160 bg=#ffffff
+icon id=db_d kind=db x=20 y=20 size=40 color=#2563eb style=duotone
+icon id=gpu_d kind=gpu x=80 y=20 size=40 color=#2563eb style=duotone
+icon id=srv_d kind=server x=140 y=20 size=40 color=#2563eb style=duotone
+icon id=lock_d kind=lock x=200 y=20 size=40 color=#2563eb style=duotone
+icon id=clk_d kind=clock x=260 y=20 size=40 color=#2563eb style=duotone
+icon id=db_f kind=db x=20 y=90 size=40 color=#2563eb style=filled
+icon id=lock_l kind=lock x=80 y=90 size=40 color=#2563eb`;
+const r11Icon = Semagram.compile(r11IconDsl, Semagram.themes.original);
+assert.equal(r11Icon.errors.length, 0, `round 11 icon compile errors: ${r11Icon.errors.join("; ")}`);
+assert.equal((r11Icon.svg.match(/<g data-prim="icon"/g) || []).length, 7, "special icons must wrap their shapes in a data-prim=icon group");
+for (const id of ["db_d", "gpu_d", "srv_d", "lock_d", "clk_d"]) {
+  const start = r11Icon.svg.indexOf(`id="node_${id}"`);
+  const frag = r11Icon.svg.slice(start, r11Icon.svg.indexOf("</g>", start));
+  assert.ok(/<rect x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" rx="[^"]+" fill="#d8e3fb"\/>/.test(frag), `${id} duotone must draw a light tile behind the glyph`);
+}
+const dbFillStart = r11Icon.svg.indexOf('id="node_db_f"');
+const dbFillFrag = r11Icon.svg.slice(dbFillStart, r11Icon.svg.indexOf("</g>", dbFillStart));
+assert.ok(dbFillFrag.includes('fill="#2563eb"') && dbFillFrag.includes('stroke="#ffffff"'), "special icon style=filled must use a solid tile and a white glyph");

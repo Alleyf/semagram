@@ -3,12 +3,19 @@
 // expanded, in canvas coordinates), never from the source text, so containers and macros are
 // measured where they land. Pure functions, no DOM, no rasteriser.
 
-import { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast } from "./contrast.mjs";
+import { parseColor, parseFillColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast } from "./contrast.mjs";
 
-export { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast };
+export { parseColor, parseFillColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast };
 
 const round = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const clamp01 = v => Math.max(0, Math.min(1, v));
+// Pastel paper (panel fills, tinted tiles) is background, not a palette accent. Same thresholds
+// style-audit uses for pastel panels.
+const isPastel = c => {
+  const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+  const chroma = (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255;
+  return lum >= 0.86 && chroma <= 0.36;
+};
 
 // ---------- boxes ----------
 const boxArea = b => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
@@ -123,8 +130,8 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
       // Translucent shapes are overlays (a Venn pair, a highlight), and identical shapes stepped by
       // a small constant are a stack of cards: both are layering, not a collision.
       if ((a.alpha ?? 1) < 1 || (b.alpha ?? 1) < 1) continue;
-      const round = x => x.type === "circle" || x.type === "ellipse" || x.type === "dot";
-      if (round(a) && round(b)) continue;
+      const isRound = x => x.type === "circle" || x.type === "ellipse" || x.type === "dot";
+      if (isRound(a) && isRound(b)) continue;
       const wa = a.box[2] - a.box[0], ha = a.box[3] - a.box[1], wb = b.box[2] - b.box[0], hb = b.box[3] - b.box[1];
       const sameSize = Math.abs(wa - wb) <= 1 && Math.abs(ha - hb) <= 0.05 * Math.max(ha, hb);
       if (sameSize && Math.hypot(a.box[0] - b.box[0], a.box[1] - b.box[1]) <= 0.3 * Math.min(wa, ha)) continue;
@@ -227,10 +234,15 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const transparent = !parseColor(background);
   const contrastItems = [];
   for (const t of transparent ? [] : texts) {
-    const c = centerOf(t.box);
+    // Rotated text is laid out around its anchor; the unrotated estimate box is not where the
+    // glyphs land, so the anchor point decides which shape sits behind it.
+    const rotated = Number(t.rot) !== 0;
+    const c = rotated && Array.isArray(t.anchor) ? t.anchor : centerOf(t.box);
     let behind = null;
     for (const s of solids) {
-      if (containsBox(s.box, t.box) || pointInBox(c, s.box)) behind = s;
+      if (rotated) {
+        if (pointInBox(c, s.box, 1)) behind = s;
+      } else if (containsBox(s.box, t.box) || pointInBox(c, s.box)) behind = s;
       else {
         // A text box that mostly sits on a filled shape is read against that shape even when its
         // centre lands a few pixels outside (wide math runs, overhanging labels).
@@ -240,7 +252,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     }
     let bgColor = bg;
     if (behind) {
-      const fill = parseColor(behind.fill);
+      const fill = parseFillColor(behind.fill);
       if (fill) bgColor = blend({ ...fill, a: (fill.a ?? 1) * (behind.alpha ?? 1) }, bg);
     }
     const runs = t.runs && t.runs.length ? t.runs : [{ text: t.text ?? "", fill: t.fill }];
@@ -258,12 +270,26 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const contrastViolations = contrastItems.filter(c => !c.pass);
   const minContrast = contrastItems.length ? Math.min(...contrastItems.map(c => c.ratio)) : null;
 
-  // 8) Palette: distinct chromatic colours across fills, strokes and edges.
+  // 8) Palette: distinct chromatic colours across fills, strokes and edges. Text/math ink and
+  //    pastel fills are typography and paper, not palette accents, so they stay neutral.
   const colorCount = new Map();
-  const note = (v, weight = 1) => { const c = parseColor(v); if (c) { const k = toHex(c); colorCount.set(k, (colorCount.get(k) || 0) + weight); } };
-  for (const a of ordered) { note(a.fill); note(a.stroke); }
+  const note = (v, chromaticAllowed = true) => {
+    const c = parseFillColor(v);
+    if (!c) return;
+    const k = toHex(c);
+    const prev = colorCount.get(k) || { count: 0, chromatic: false };
+    prev.count += 1;
+    if (chromaticAllowed && isChromatic(c)) prev.chromatic = true;
+    colorCount.set(k, prev);
+  };
+  for (const a of ordered) {
+    const isText = a.kind === "text" || a.type === "text" || a.type === "math";
+    const fill = parseFillColor(a.fill);
+    note(a.fill, !isText && !(fill && isPastel(fill)));
+    note(a.stroke);
+  }
   for (const e of edges) note(e.stroke);
-  const paletteColors = [...colorCount.entries()].map(([hex, count]) => ({ hex, count, chromatic: isChromatic(parseColor(hex)) })).sort((a, b) => b.count - a.count);
+  const paletteColors = [...colorCount.entries()].map(([hex, v]) => ({ hex, count: v.count, chromatic: v.chromatic })).sort((a, b) => b.count - a.count);
   const chromatic = paletteColors.filter(c => c.chromatic);
 
   // 9) Colour-blind safety: two distinct semantic colours must not collapse under protanopia or
