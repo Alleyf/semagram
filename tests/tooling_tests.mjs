@@ -257,6 +257,24 @@ if (has("ffmpeg") && chromePath()) {
   fs.writeFileSync(clean, `canvas w=300 h=120 bg=#ffffff\ntext x=20 y=30 size=14 text="Title"\ntext x=20 y=60 size=11 text="body"\nrect x=20 y=70 w=120 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2\nrect x=160 y=70 w=120 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
   const ok = auditStyle(clean);
   assert.ok(!ok.warnings.some((w) => /^(typeSizes|strokeWidths|radii|nearAlign)=/.test(w)), `clean figure must not trip the scale checks: ${ok.warnings.join(" | ")}`);
+  // canvas snap=4 rounds the compiled geometry, so the near-miss check must round the same way
+  const snapped = path.join(tmp, "snapped.sema");
+  fs.writeFileSync(snapped, `canvas w=300 h=120 bg=#ffffff snap=4
+` + Array.from({ length: 10 }, (_, i) => `rect x=${13 + i * 0.7} y=${20 + i * 9} w=40 h=12 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`).join("
+"));
+  const snapRes = auditStyle(snapped);
+  assert.ok(snapRes.nearAlign <= 2, `snap=4 must not report near-miss alignment (got ${snapRes.nearAlign})`);
+  // icon internals carry their own 24x24 stroke widths and must not inflate the figure's count
+  const iconSema = path.join(tmp, "icon.sema");
+  fs.writeFileSync(iconSema, `canvas w=200 h=100 bg=#ffffff
+icon kind=cpu x=20 y=20 size=24
+icon kind=cloud x=60 y=20 size=24
+rect x=20 y=60 w=80 h=20 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`);
+  const iconSvg = path.join(tmp, "icon.svg");
+  const iconComp = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), iconSema, "-o", iconSvg], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(iconComp.status, 0, iconComp.stderr);
+  const iconRes = auditStyle(iconSema, iconSvg);
+  assert.equal(iconRes.strokeWidths, 1, `icon internals must not count as figure stroke widths (got ${iconRes.strokeWidths})`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 9) review SSIM matches the gate definition (identical frames = 1, a shifted frame < 1)
