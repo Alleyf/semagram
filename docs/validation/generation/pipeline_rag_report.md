@@ -1,179 +1,143 @@
-# pipeline_rag — 从文字描述生成顶会级流水线图（round 6）
+# pipeline_rag — 顶会级生成图升级（round 10）
 
 ## 1. 任务与交付
 
-- 描述：4 阶段检索增强生成（RAG）方法流水线图：Query Encoder → Retriever（向量索引 + Top-k 文档）→ Reranker → Generator（带引用输出），带检索分数条形图/热力图微图与 token 序列，双栏宽约 900×260。
-- 路径：不看任何参考图，直接用 Semagram 原生 DSL 手写 `.sema`（未走 `mechanism.mjs` spec，原因见 gap #10）。
-- 交付：
-  - `docs/validation/generation/pipeline_rag.sema`
-  - `docs/validation/generation/pipeline_rag.svg`（900×260，Arial + Cambria Math，纯矢量）
-  - `docs/validation/generation/pipeline_rag_report.md`（本文件）
-- 分支：`gen/pipeline_rag-r6`（基于 `feat/round-6`，commit 见文末）。
+- 目标：把 `pipeline_rag`（4 阶段 RAG 流水线：Query → Retrieve → Rerank → Generate）从「白底细线盒子 + 小图标」升级为顶会主图质感，并把 `conceptual_compare`、`architecture_transformer`、`taxonomy_tree` 三张旧生成图按同一风格升级。
+- 依据：`docs/TOP_CONFERENCE_ANATOMY.md`、`docs/STYLE_GUIDE.md` §0 三条硬规则、`docs/DSL_SPEC.md`、`docs/ATOM_CATALOG.md`、`skills/semagram-figure/SKILL.md`。
+- 路径：不看参考图，直接用 Semagram 原生 DSL 手写 `.sema`；用 `illustration`（多色矢量插图）、`icon style=duotone|filled`、`panel`、`box3d`、渐变 `fill=c0->c1`、`shadow="dx,dy,blur,opacity"`、`tokens`、`heatmap`、`bars`、`curve` 等 round 10 引擎能力。
+- 交付（只改本任务文件）：
+  - `docs/validation/generation/pipeline_rag.sema` / `.svg` / `_report.md`
+  - `docs/validation/generation/conceptual_compare.sema` / `.svg`
+  - `docs/validation/generation/architecture_transformer.sema` / `.svg`
+  - `docs/validation/generation/taxonomy_tree.sema` / `.svg`
+- 分支：`gen/pipeline_rag-r10`（基于 `feat/round-10`，commit 见文末）。未 push、未开 PR。
 
-## 2. 最终门禁结果
+## 2. 最终门禁结果（四张图全部 PASS）
 
-命令：
+命令（每张图）：
 
 ```bash
-node skills/semagram-figure/scripts/verify.mjs docs/validation/generation/pipeline_rag.sema \
-  --design --strict --geometry --outdir .tmp_gen/pipeline_rag
+node skills/semagram-figure/scripts/verify.mjs docs/validation/generation/<name>.sema \
+  --design --strict --geometry --outdir .tmp_gen/<name>
+node skills/semagram-figure/scripts/style-audit.mjs docs/validation/generation/<name>.sema
 ```
 
-结果：**VERIFY PASS**（`report.ok = true`）
+| 图 | verify | compile | pptx-audit | detail-audit | style-audit | geometry（硬门） | complexity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `pipeline_rag` | **PASS** | 1000×600 | shapes=209 eq=4 | micro=23 types=9 textBlocks=0 ratio=1.00 | **0 告警**（median 1.30%W, gray 5%, ink 100%, fills 31, hues 4, typeSizes 4, textColors 4, sw 2, radii 4, nearAlign 0） | overlap=0 crossings=0 labels=0/0 contrast=5.02；advisory: colorblind | primitives=201 svg=37KB |
+| `conceptual_compare` | **PASS** | 1000×600 | shapes=317 eq=3 | micro=21 types=7 textBlocks=0 ratio=1.00 | **0 告警**（median 1.30%W, gray 4%, ink 100%, fills 22, hues 3, typeSizes 4, textColors 3, sw 2, radii 4, nearAlign 0） | overlap=0 crossings=0 labels=0/0 contrast=4.82；advisory: palette,colorblind | primitives=264 svg=42KB |
+| `architecture_transformer` | **PASS** | 1000×600 | shapes=240 eq=7 | micro=22 types=9 textBlocks=0 ratio=1.00 | **0 告警**（median 1.30%W, gray 0%, ink 95%, fills 27, hues 3, typeSizes 4, textColors 2, sw 4, radii 4, nearAlign 0） | overlap=0 crossings=0 labels=0/0 contrast=4.82；advisory: palette,colorblind | primitives=240 svg=39KB |
+| `taxonomy_tree` | **PASS** | 1000×600 | shapes=113 eq=1 | micro=13 types=6 textBlocks=0 ratio=1.00 | **0 告警**（median 1.30%W, gray 4%, ink 100%, fills 20, hues 3, typeSizes 4, textColors 3, sw 3, radii 4, nearAlign 0） | overlap=0 crossings=0 labels=0/0 contrast=6.70；advisory: colorblind | primitives=121 svg=22KB |
 
-| 步骤 | 结果 | 明细 |
-| --- | --- | --- |
-| compile | ok | `semagram; 900x260`，lint 0 告警 |
-| pptx-audit | ok | `shapes=155 equations=10 fonts=Arial/Cambria Math` |
-| review | skip | 无 `--ref`（design 模式） |
-| detail-audit | ok | `micro=16 types=5 textBlocks=0 ratio=1.00` |
-| style-audit | advisory ok | `ok (bands, panels, history, legend, ink, type, palette)` |
-| geometry | ok | `overlap=0 crossings=0 labels=0/0 contrast=4.86`；advisory：`alignment, palette, colorblind` |
+说明：`verify` 末尾仍提示 `NOT delivery-ready: PowerPoint open test required`，因为任务指定门禁命令未带 `--open`；本次以 `--design --strict --geometry` 全通过为准，未做 PowerPoint 实开测试。未下调任何阈值、未伪造指标。
 
-说明：`verify` 末尾提示 `NOT delivery-ready: PowerPoint open test required`，因为任务指定的门禁命令未带 `--open`；本次交付以 `--design --strict --geometry` 全通过为准，未做 PowerPoint 实开测试。
+### 2.1 geometry advisory 说明
 
-### 2.1 figure-audit（独立运行）
+- `colorblind`（四张图）：均为**粉彩面板底色**之间在 protanopia/deuteranopia 下 ΔE 偏低（如 `#ffedd5` vs `#fff1e0`），它们是装饰性背景而非数据编码；数据编码（bars/heatmap/curve/tokens）使用同一蓝色阶或高饱和语义色，且都有文字标签。与旧版报告同一类误报（gap #5）。
+- `palette`（`conceptual_compare` chromatic=10、`architecture_transformer` chromatic=15）：主要是蓝色数据阶（tokens/vec/heatmap 的 `#dbeafe/#bfdbfe/#93c5fd/#60a5fa/#3b82f6`）与粉彩面板底色被逐个计入 chromatic；`pipeline_rag`（8）与 `taxonomy_tree`（6）已通过该 advisory。
 
-```text
-DETAIL PASS [semagram] micro=16 types=5 textBlocks=0 ratio=1.00  pipeline_rag.sema
-  blocks: text:32 rect:25 line:11 math:10 zone:4 circle:4 vec:2 bars:2 heatmap:1 icon:1
-```
+## 3. 自检表（对照 TOP_CONFERENCE_ANATOMY §3 / STYLE_GUIDE §0）
 
-- 微图 16 个（≥6）：`math` 10、`vec` 2、`bars` 2、`heatmap` 1、`icon` 1；类型 5 种（≥3）。
-- 带文字 `rect`（textBoxes）= 0：所有文字均用独立 `text`/`math`，没有用带 `label=` 的 `rect` 堆说明框。
-- 占比 `micro/(micro+card) = 1.00`（≥0.4）。
+| 规则 | 阈值 | pipeline_rag | conceptual_compare | architecture_transformer | taxonomy_tree |
+| --- | --- | --- | --- | --- | --- |
+| 画布 / 宽高比 | 1.3–1.8 | 1000×600 = **1.67** | 1000×600 = **1.67** | 1000×600 = **1.67** | 1000×600 = **1.67** |
+| 主锚点（≥10%W × ≥18%H） | ≥1 个 | robot 插图 112×112 = **11.2%W × 18.7%H** | search_tree 112×112 = **11.2%W × 18.7%H**；heatmap 120×112 = 12%W × 18.7%H | curve 248×128 = **24.8%W × 21.3%H**；heatmap 112×112 = 11.2%W × 18.7%H | book 插图 112×112 = **11.2%W × 18.7%H**；bars 248×136 = 24.8%W × 22.7%H |
+| 次锚点（≥6%W） | ≥2 个 | document/database/magnifier 各 96px（9.6%W）；heatmap 120×96；bars 188×96、184×112；vec 120×32；box3d 152×28 | network 96px ×2；heatmap 120×112 ×3；curve 120×104 ×3；tokens 256×28 | chart 插图 96px（9.6%W）；attention heatmap 72×64（7.2%W）；tokens 328×32；box3d 120×24 | root 136×88（13.6%W）；branch 176×64 ×3；leaf 104×28 ×12；box3d 120×32 |
+| 功能图标 | ≥3.5%W（1000px ≥35px） | 4 个 × **36px = 3.6%W**（duotone） | 3 个 × **36px = 3.6%W**（filled） | 5 个 × **36px = 3.6%W**（filled/duotone） | 7 个 × **36px = 3.6%W**（filled/duotone） |
+| 粉彩面板 | 2–4 个，面积 ≥25% | **4 个**（蓝/绿/橙/粉），面板面积 **77.1%** | **3 个**（橙/蓝/绿），面板面积 **77.8%** | **2 个**（蓝/绿），面板面积 **79.9%** | **2 个**（蓝/绿），面板面积 **79.9%** |
+| 面板样式 | rx 14–18，shadow 2,3,6,0.14 | rx=16，shadow="2,3,6,0.14"，描边 #1e293b sw=1.5 | 同左 | 同左 | 同左 |
+| 标题条 / 渐变 | 2–4 处同色系渐变 | 4 条渐变标题条（`#dbeafe->#93c5fd` 等） | 3 条渐变标题条 | 2 条渐变标题条 | 2 条渐变标题条 |
+| 3D / 等距元素 | 架构/pipeline/framework ≥1 | box3d "Top-k docs"（152×28, depth 8） | —（conceptual 不强制；有插图+渐变+阴影） | box3d "6 layers"（120×24, depth 6） | box3d "3 families"（120×32, depth 8） |
+| 阴影 | 面板/卡片/插图 | 4 面板 + 9 卡片 + 4 插图 | 3 面板 + 3 卡片 + 3 插图 | 2 面板 + 4 卡片 + 1 插图 + box3d | 2 面板 + 5 卡片 + 1 插图 + box3d |
+| 字号 4 级（%W） | 2.0–2.4 / 1.6–1.9 / 1.35–1.55 / 1.15–1.3 | **20 / 16 / 13 / 11** = 2.0 / 1.6 / 1.3 / 1.1%W；标题/正文 1.54；步长 1.25/1.23/1.18 | 同左 | 同左 | 同左 |
+| 配色 | ≤4 色系 + 强调色 | 4 色系（蓝/绿/橙/红）+ 墨色；hues=4 | 3 色系（橙/蓝/绿）；hues=3 | 3 色系（蓝/绿/橙）；hues=3 | 3 色系（蓝/橙/绿）；hues=3 |
+| 描边 / 圆角 | sw 1.0–2.4；rx 3 级 | sw 1.0/1.5/2.4；rx 2/8/12/16 | sw 1.0/1.5；rx 2/8/12/16 | sw 1.0/1.5/2.0/2.4；rx 2/8/12/16 | sw 1.0/1.5/2.0；rx 8/12/16 |
+| PIL 非白占比 | ≥0.50（密集 ≥0.60） | **0.717** | **0.713** | **0.735** | **0.766** |
+| PIL 粉彩面积 | ≥0.25 | **0.560** | **0.553** | **0.607** | **0.622** |
+| PIL 非白平均饱和度 | 0.15–0.30 | 0.166 | 0.174 | 0.142 | 0.165 |
+| PIL 暗部占比 | 原图 0.02（teaser 更高） | 0.015 | 0.011 | 0.011 | 0.012 |
 
-### 2.2 style-audit（独立运行）
+> PIL 指标由临时脚本（`.tmp_gen/fig_metrics.py`，未入库）在 1000×600 PNG 上每 2px 采样：非白 = 非 `(r>245,g>245,b>245)`；粉彩 = 与面板/芯片粉彩参考色 RGB 曼哈顿距离 ≤24；饱和度仅统计非白像素。面板面积按 DSL 几何计算。
 
-```text
-STYLE ok
-```
+## 4. 生成过程与轮次
 
-| 指标 | 值 | 阈值/说明 |
-| --- | --- | --- |
-| bands（全宽带） | 0 | ≤3 |
-| panels（大色块圆角面板） | 0 | 0 |
-| dashed（虚线容器） | 4 | ≤6（4 个阶段 zone） |
-| blockArrows | 0 | ≤4（数据流用细 `line` 箭头） |
-| prose（解释句） | 0 | ≤2 |
-| dots | 4 | <6，无需图例 |
-| medianTextPctW | 1.17% | ≥1.15% |
-| grayTextPct | 5% | ≤18% |
-| inkStrokePct | 98% | ≥40% |
-| fills | 28 | ≤60 |
-| hueFamilies | 4 | ≤4（rose / blue / amber / teal） |
+### 4.1 Retriever（参考图学习）
 
-### 2.3 geometry（L1 硬门 + advisory）
+- 目检 `docs/gallery/` 同类原图：`F03`（MMed-RAG，framework：粉彩面板 + 大插图 + 编号圆 + 圆角卡片）、`P01`（pipeline：粉彩分区 + 渐变标题条 + 大图表）、`HD08`（framework：四色粉彩列 + 大图标 + 白卡）、`T03`（taxonomy：粉彩面板 + 机器人插图 + 图节点）、`HD26`（2×2 粉彩象限 + 中心徽章）、`HD16`（conceptual：大矩阵 + 3D 块 + 对比面板）。
+- 记录：原图普遍是「白底 + 2–4 个粉彩圆角面板（rx 14–18）+ 1 个 ≥10%W 主锚点（插图/大图表/大矩阵）+ 3.5–6%W 图标 + 4 级字号 + 软阴影/渐变标题条」；旧生成图是「白底 + 细线虚线 zone + 14–26px 图标 + 2.5–3.5 扁长画布」。
 
-- 硬门：`overlap=0`、`crossings=0`、`labels=0/0`、`contrast` 检查 42 条文字，最小对比度 **4.86**（≥4.5），0 违例。
-- 留白：`coverage=0.843`，`whitespace=0.157`（advisory 通过）。
-- 层级：字号 `[13.5, 12, 10.5]`，步长 `[1.125, 1.143]`，`monotone=true`（advisory 通过）。
-- 对齐：`withinTolerance=0.315`、`sharedEdgeFraction=0.485`（advisory 未过；原因见 §4 与 gap #1）。
-- 配色：`chromatic=12`（>8，advisory 未过；深色墨线被计入彩色，见 gap #9）。
-- 色盲：protanopia 3 对、deuteranopia 4 对（advisory 未过；均为低饱和阶段底色，不是数据编码，见 gap #8）。
+### 4.2 Planner（结构规划）
 
-## 3. 生成过程与轮次
+- **pipeline_rag**：1000×600（1.67）；4 个等高粉彩面板（226×512，16px 间距，蓝/绿/橙/粉）；主锚点 = Generate 面板 robot 112px；次锚点 = document/database/magnifier 96px、heatmap 120×96、bars 188×96 与 184×112、vec 120×32、box3d 152×28；每面板「渐变标题条 + 编号徽章 + 大插图 + 机制微图 + 白卡 + 公式」；左→右跨面板箭头 3 个；字号 20/16/13/11；语义色：蓝=Query、绿=Retrieve、橙=Rerank、红=Generate。
+- **conceptual_compare**：1000×600；3 个等宽粉彩面板（304×512，橙/蓝/绿）；主锚点 = (c) search_tree 112px + 3 个 120×112 attention heatmap；次锚点 = network 96px ×2、curve 120×104 ×3、tokens 256×28；每面板「标题条 + 副标题 + 插图 + tokens + heatmap + loss curve + 复杂度公式 + 白底 verdict 卡（filled 图标）」；同一套 tokens/坐标尺度；字号 20/16/13/11。
+- **architecture_transformer**：1000×600；左蓝面板 640×512（自下而上：input tokens → Embedding → Multi-Head Attention → Add & Norm → FFN → Add & Norm → output tokens；左侧两条 residual 回路；FFN 内 3-4-3 MLP 点阵；Attention 内 5×5 heatmap）；右绿面板 296×512（chart 插图 96px、loss curve 248×128、attention heatmap 112×112、Query/Key/Value 图例）；主锚点 = curve 248×128 与 heatmap 112×112；box3d "6 layers"；字号 20/16/13/11。
+- **taxonomy_tree**：1000×600；左蓝面板 640×512（PEFT 根节点 → 3 个粉彩分支卡（duotone 图标）→ 每分支 2×2 白底叶芯片，共 11 个方法）；右绿面板 296×512（book 插图 112px、横向 bars 248×136、公式、box3d "3 families"、Frozen backbone 卡）；主锚点 = book 112px 与 bars 248×136；字号 20/16/13/11。
 
-共 **3 轮成图迭代**（首稿 + 2 轮精修），首稿即通过 `verify --design --strict --geometry`；后续轮次用于修 lint、语义一致性与审美。
+### 4.3 Stylist（风格 token）
 
-### 轮 0：读规范 → 首稿
+- 画布 `bg=#ffffff font=arial rect_rx=0 snap=4`；所有 `rect/text` 的 x/y/w/h 落在 4px 网格（`nearAlign=0`）。
+- 面板：`panel ... rx=16 fill=#eaf4ff/#e9f8ee/#fff1e0/#fdeef2 stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"`；标题条 `rect rx=12 fill=c0->c1 stroke=#1e293b sw=1.0`；白卡 `rect rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"`；芯片 `rx=8 sw=1.0`。
+- 插图：`illustration kind=robot/document/database/magnifier/network/search_tree/chart/book size=96–112 shadow=1`。
+- 图标：`icon size=36 style=duotone|filled`（3.6%W）；主色只用蓝 `#1d4ed8`、绿 `#15803d`、橙 `#b45309`、红 `#be123c`（白字对比度 5.0–6.7）。
+- 字号：20（图标题）/ 16（面板标题）/ 13（正文/节点/公式）/ 11（注释/轴标签/图例）；`bars label_size=11`、`heatmap label_size=11`、`curve label_size=11`、`box3d label_size=11|13`。
+- 配色：4 色系上限（蓝/绿/橙/红）+ 墨色 `#111827/#334155`；文字颜色 ≤4；填充色 20–31 种；圆角 4 种（2/8/12/16）；线宽 2–4 种（1.0/1.5/2.0/2.4）。
 
-- 先读 `skills/semagram-figure/SKILL.md`、`docs/DSL_SPEC.md`、`docs/ATOM_CATALOG.md`、`docs/REPLICATION_PLAYBOOK.md`、`references/design-taste.md`、`references/mechanism-spec.md`、`references/dsl-cheatsheet.md`，并核对 `figure-audit.mjs` 的 `RICH_DSL`、`style-audit.mjs` 与 `src/core/geometry.mjs` 的硬门/阈值。
-- 直接手写 900×260 DSL：4 个等高虚线 `zone`（150/256/176/240 px，18 px 间隔），跨阶段箭头统一在 y=155；每阶段一个机制微图组：
-  - Query Encoder：3 个 query token 胶囊 → Encoder 模块 → 6 格 rose 渐变 `vec` + `q = E(Q) ∈ ℝ^d`。
-  - Retriever：5×6 `heatmap` 向量索引 + 6 格 query `vec` + 5 柱 `bars` 检索分数（含 0.5 阈值虚线）+ 3 张 Top-k 文档卡（`d_1,d_2,d_3`）+ `s_i = ⟨q, d_i⟩`。
-  - Reranker：Cross-Encoder 模块 → 3 柱 `bars` 重排分数（`d2,d1,d3`）+ `s_i = f_θ(q, d_i)`。
-  - Generator：4 个 context token 胶囊 → Generator 模块（chat 图标）→ Answer 卡（两行答案 + 彩色引用 `[1][2]` + `d2/d1` 引用 chip）+ `y = G(q, C)`。
-- 首轮 `compile.mjs`：1 条 lint 告警（富文本 `{#0f766e:[1]}` 的原始标记被计入宽度，误报与 `d1` chip 重叠）。
-- 首轮 `verify --design --strict --geometry`：**PASS**（`micro=15 types=5 textBlocks=0 ratio=1.00`，style ok，geometry 硬门全过；advisory：alignment/hierarchy/palette/colorblind）。
+### 4.4 Critic（看图迭代，4 轮）
 
-### 轮 1：lint 修复 + 层级/编号
+- **轮 1（首稿 + 首轮看图）**：四张图首稿一次通过 `style-audit` 0 告警与 `verify --design --strict --geometry --fast`。目检发现：
+  - `pipeline_rag` Stage 2 的 "Index matrix" 与 "Retrieval scores" 两行说明相距 12px 偏挤；Stage 3 `bars labels=` 引入固定 11.5px 字号（typeSizes=5）；副标题 `#475569` 使 geometry chromatic=9（>8）。
+  - `conceptual_compare` 的 curve 4 个 x 标签（0/2k/4k/6k）在 120px 宽度下偏挤。
+- **轮 2（细节与字号收敛）**：
+  - `pipeline_rag`：删去 "Index matrix" 说明（heatmap 自带 d1–d4 行标签），"Retrieval scores" 上移到 y=372；Stage 3 去掉 `bars labels=`，改为 3 个 11px 文本标签（d2/d1/d3）落在柱心；副标题改 `#334155` → chromatic 9→8，`palette` advisory 通过；typeSizes 5→4。
+  - `conceptual_compare`：curve x 标签改为 `0,2k,4k`（3 个），间距更舒展。
+- **轮 3（硬门 contrast + 审计拦截修复）**：
+  - `verify` 报 `conceptual_compare` / `architecture_transformer` contrast=2.65：tokens 末位 `#1d4ed8` 上的 `#111827` 深字对比度不足（2.65 < 4.5）。把 tokens 蓝色阶末位改为 `#3b82f6`（深字对比度 4.72），contrast 升至 4.82，硬门通过。
+  - `style-audit` 报 `taxonomy_tree` radii=6：`icon kind=lock style=duotone` 属于特殊图标分支（`db/gpu/server/lock/clock`），引擎未把它包进 `translate+scale` 组，导致内部 `rx=6.7/2.5`、`sw=1.4` 泄漏到审计统计；改用非特殊图标 `icon kind=shield style=duotone`，radii 6→4、strokeWidths 5→3。
+  - 三张含 `box3d` 的图补 `sw=1.5`（默认 1.3 不在线宽层级内）。
+- **轮 4（图标尺寸达标 + 终检）**：
+  - 把全部功能图标从 32px（3.2%W）提到 **36px（3.6%W）**，严格满足 §0「功能图标 ≥3.5%W」；相应把紧贴图标的文字右移 4px（`pipeline_rag` 104/588/828，`architecture_transformer` 220，`taxonomy_tree` 108/292/764），保持图标与标签 ≥4px 间距。
+  - 四张图重新跑完整 `verify --design --strict --geometry` 与 `style-audit`：全部 PASS、0 告警；PNG 目检确认无标签碰撞、箭头方向正确、面板无 >30% 空白。
 
-- 看 900×260 PNG 后：
-  - 把阶段标题前的 3×12 色条改为 1–4 编号圆徽章（白字 + 阶段主色），增强流水线阅读顺序。
-  - 把 `infection {#0f766e:[1]}{#0f766e:[2]}.` 拆成 `infection` + 独立 `[1][2].` 两个 `text`，消除 lint 误报。
-  - 字号层级改为 13.5（标题）/ 12（模块与公式）/ 10.5（正文与标签）；去掉 `bars labels=`（内部 10px 灰字），改为自绘 10.5px 墨色 x 标签，使 geometry `hierarchy` 变为单调（`[13.5,12,10.5]`，步长 1.125/1.143）。
-- 复核：PASS；`style-audit` 中位字号 1.17%W、灰字 5%、墨色描边 98%。
+### 4.5 审计拦截项汇总
 
-### 轮 2：语义一致性 + 机制细节
+| 轮次 | 图 | 拦截项 | 处理 |
+| --- | --- | --- | --- |
+| 1 | `taxonomy_tree` | `style-audit`: `radii=6`（>5） | 特殊图标 `lock` duotone → `shield` duotone；box3d 补 `sw=1.5` |
+| 2 | `conceptual_compare` / `architecture_transformer` | `geometry` 硬门：contrast=2.65（tokens 末位 `#1d4ed8` 上深字） | tokens 蓝色阶末位改 `#3b82f6`（contrast 4.82） |
+| 2 | `pipeline_rag` | `style-audit` typeSizes=5（bars 固定 11.5px x 标签） | 去掉 `bars labels=`，改 11px 文本标签 |
+| 2 | `pipeline_rag` | geometry `palette` advisory（chromatic=9） | 副标题 `#475569` → `#334155`（chromatic=8） |
 
-- 渲染 2× PNG 检查细节，发现：
-  - 检索分数阈值线画在 0.5，但第 4 根柱是 0.55，阈值没有把 Top-3（0.91/0.84/0.72）与其余两根分开；改为 **τ=0.65**，加 `τ` 标注，后两根柱统一灰色，Top-3 用蓝色阶。
-  - 热力图第 2 行（d2）原本最深，与检索分数 d1>d2>d3 及重排 d2 升到第一的叙事不一致；交换第 1/2 行，使 d1 最深、d2 次之、d3 第三。
-  - Reranker 公式基线从 y=216 调到 y=226，与 Retriever/Generator 底部公式对齐。
-- 最终复核：PASS（`micro=16 types=5`，`equations=10`，geometry 硬门全过）。
+## 5. 审美自评
 
-## 4. 审美自评
+- **pipeline_rag**：4 个粉彩阶段面板 + 渐变标题条 + 编号徽章，一眼能读出 Query → Retrieve → Rerank → Generate；每阶段都有 96–112px 多色插图作视觉锚点（document/database/magnifier/robot），robot 112px 是明确主锚点；机制微图齐全（tokens、vec、6×4 heatmap、两组 bars、box3d Top-k、公式、Answer 卡引用 chip）。Stage 2 的 heatmap 行 d1 最深、bars 0.91/0.84/0.72/0.31 与 Top-k 叙事一致；Stage 3 重排后 d2 最高（0.93）与 Stage 4 引用 d2/d1 一致。不足：跨面板箭头只有 16px 间隙，箭头略小；Stage 2 底部 box3d 与公式间距偏紧。
+- **conceptual_compare**：三面板等宽、同一套 tokens/heatmap/curve 坐标尺度，对比公平；(a) 带状局部注意力、(b) 稠密噪声、(c) 对角 + 末列全局 token 的稀疏模式一眼可辨；底部 verdict 卡用 filled 图标（叉/警告/勾）强化结论；复杂度公式与 loss 曲线呼应。不足：三张 heatmap 的色阶完全共用，未给色条（空间有限）；(c) search_tree 的 4 个叶子节点较密。
+- **architecture_transformer**：左面板自下而上的数据流 + 左侧两条 residual 回路（橙线）清晰；FFN 内 3-4-3 MLP 点阵与 Attention 内 5×5 heatmap 提供机制细节；右面板 chart 插图、loss curve、attention heatmap 与 Query/Key/Value 图例形成完整「训练 + 注意力」侧栏；"6 layers" box3d 点出堆叠深度。不足：右面板 heatmap 与图例之间的 `softmax(QK^T/√d_k)` 11px 公式略小；residual 标签旋转后与面板左边缘间距偏窄。
+- **taxonomy_tree**：根节点（深蓝 PEFT 卡）→ 3 个粉彩分支卡（duotone 图标）→ 2×2 白底叶芯片的层级清晰，11 个方法全部可读；右面板 book 112px 插图 + 横向 bars（4/3/4）+ 3D "3 families" + Frozen backbone 卡补足视觉锚点与语义。不足：左侧树底部（y=508–568）留白略多，仅有一行 "3 families · 11 methods"；分支卡与叶芯片之间的连接线较短。
+- **总体**：四张图均达到「粉彩面板 + 大插图/大图表锚点 + ≥3.6%W 图标 + 4 级字号 + 阴影/渐变/3D」的顶会主图结构；非白占比 0.71–0.77、粉彩面积 0.55–0.62，显著高于旧生成图中位（0.325 / 0.195）；宽高比从旧版 2.81–3.46 收敛到 1.67。
 
-- **排版**：4 个等高阶段容器 + 18 px 间隔 + 统一 y=155 跨阶段箭头，左到右阅读路径清晰；阶段内“输入 token → 模块 → 微图/输出 → 公式”自上而下，模块圆角 6 px、token 4 px、zone 10 px，圆角层级一致。Retriever 最宽（索引 + 分数条 + 文档卡），Query Encoder 最窄，宽度按内容分配而非等分。
-- **层级**：13.5 粗体阶段标题 + 编号徽章；12 粗体模块名与公式；10.5 正文/标签；9.5 仅用于 `bars` 内部数值。三级单调字号（geometry `hierarchy=true`），中位字号 1.17%W。
-- **配色**：4 个语义色系全图一致——rose=query/阈值，blue=检索与索引，amber=重排，teal=生成；粉彩填充 + 深墨描边（`#1e293b`/`#334155`），墨色描边占比 98%，28 个填充色，4 个色系。没有渐变底、阴影、大色块面板。
-- **留白**：覆盖率 0.843、留白 0.157；各阶段底部公式对齐（Stage 2/3/4 均在 y=226），Stage 1 因多一行“dense query vector”公式在 y=206。Stage 1 底部留白略多，但内容已填到 y=206，不显空。
-- **不足**：① 对齐 advisory 未过（居中文字框与手调坐标不在 4 px 网格上）；② 配色 advisory 未过（深墨描边被计入 chromatic）；③ 色盲 advisory 未过（rose/teal 粉彩阶段底色在红/绿色盲下接近，但它们是阶段底色而非数据编码，且有文字标签）；④ Stage 1 模块无图标而 Stage 4 有 chat 图标，略有不对称（为不挤压 118 px 模块文字而取舍）。
+## 6. 引擎与流程 gap 清单
 
-## 5. 引擎与流程 gap 清单（按对“一次出图过门禁”的影响排序）
+1. **特殊图标（`db/gpu/server/lock/clock`）的 `style=duotone|filled` 未包进 `translate+scale` 组**：`icon kind=lock style=duotone` 直接输出 `rx=6.7/2.5`、`sw=1.4` 的裸图元，`style-audit` 的图标组剥离正则失效，导致 `radii`、`strokeWidths`、`fills`、`hues` 被污染（本次 `taxonomy_tree` 因此 radii=6 告警）。建议：特殊图标分支也包 `<g transform="translate(...) scale(...)" data-prim="icon">`，或给所有图标内部图元加 `data-prim="icon"` 并在审计中跳过。
+2. **`box3d` 默认 `sw=1.3` 不在 STYLE_GUIDE 线宽层级内**：不显式写 `sw=` 就会多出一种线宽。建议默认改为 1.5，或文档注明必须显式传 `sw`。
+3. **`tokens` 只有单一文字色**：深色 token（`#1d4ed8`）配 `#111827` 深字对比度仅 2.65，触发 geometry 硬门；只能把色阶截断到 `#3b82f6`（对比度 4.72）。建议 `tokens` 支持 `color=` 按 token 自动选深/浅字（类似 `heatmap cell_label_color=auto`），或提供 `text_colors=`。
+4. **`bars` 的 x 轴类别标签固定 11.5px**：`label_size=` 只控制数值标签，x 标签仍写死 11.5px，导致 `typeSizes` 多一级（本次改为去掉 `labels=` 手写 11px 文本）。建议 `bars` 的 x 标签复用 `label_size=`，并支持 `value_labels=0`。
+5. **`heatmap` 单元格颜色输出 `rgb(...)` 而非 `#hex`**：`style-audit` 的 `fills`/`hues` 正则只匹配 `#hex`，热图格完全不计入；而 `geometry` 的 `palette` 能解析 `rgb()`。口径不一致。建议统一输出 `#hex` 或在 style-audit 中解析 `rgb()`。
+6. **`geometry` 的 `colorblind` advisory 对粉彩面板底色误报**：四张图都因面板底色之间 ΔE 偏低报 advisory（`#ffedd5` vs `#fff1e0` 等），但它们不是数据编码。建议对面积 >2% 画布的纯背景面板豁免，或支持 `role=decor`。
+7. **`geometry` 的 `palette` advisory 阈值 8 对「多面板粉彩 + 数据色阶」过紧**：`conceptual_compare`（10）与 `architecture_transformer`（15）主要因蓝色阶 5 档 + 粉彩面板被逐个计入 chromatic。建议把大面积粉彩底与同一色阶的明度变体合并计数。
+8. **`icon` 的 geometry 包围盒是 `1.2×size`**：36px 图标的包围盒 43.2px，在 44px 高的卡片里会溢出 5px（本次因图标不含文字、面积 <2% 画布未触发 overlap，但对比度/重叠判定存在隐患）。建议包围盒改为 `size` 或按实际字形范围。
+9. **`illustration` 是否成为 solid node 取决于是否显式传 `color=`**：不传 `color=` 时 `fill=null`，不参与 overlap/contrast；传了则按整块矩形参与。建议统一为不参与节点碰撞（插图是装饰性视觉锚点），或提供 `obstacle=0`。
+10. **`panel` 原子不计入 `style-audit` 的 `panels` 指标**（只统计 `rect`），且 `panel` 标题不参与 `nearAlign`；本次面板全部用 `panel` 原子，`panels=0` 无法反映真实面板数。建议把 `panel` 纳入 panels 统计与 nearAlign。
+11. **`box3d` 标签默认色 `#0f172a` 不在文字色板内**：不传 `label_color=` 会多出一种文字颜色；本次统一传 `label_color=#111827`。建议默认改为 `#111827`。
+12. **`curve` 在 120px 宽度下 4 个 x 标签偏挤**：本次减为 3 个标签（`0,2k,4k`）；建议 `curve` 按宽度自动抽稀 x 标签。
+13. **无内置「锚点预算 / 图标尺寸 / 粉彩面积」审计**：`verify` 不检查主锚点 ≥10%W×18%H、图标 ≥3.5%W、粉彩面积 ≥0.25；本次靠 DSL 几何自检 + 临时 PIL 脚本（`.tmp_gen/fig_metrics.py`，未入库）量化。建议把 TOP_CONFERENCE_ANATOMY §5.3 的 Critic 项做成 `verify --design` 的可选报告。
+14. **`verify` 完整模式仍要求 `--open` 才 `deliveryReady`**：任务门禁未带 `--open`，四张图均显示 `NOT delivery-ready: PowerPoint open test required`；与旧轮次一致，需在交付流程中明确是否要求 PowerPoint 实开。
 
-1. **缺自动布局/网格吸附**：手写坐标难以落在 4 px 网格上，且居中文字框的估算宽度让 geometry `alignment` 很难达标（本次 `withinTolerance=0.315`）。建议：canvas 增加 `snap=4` 或 `align` 工具，把元素锚点/宽高吸附到网格；或 geometry 对齐检查改用元素锚点坐标而非估算文字框边缘。
-2. **富文本标记污染 lint 宽度估算**：`{#0f766e:[1]}` 被 lint 按原始字符串计宽，误报与邻近 chip 重叠，只能拆成多个 `text`。建议：lint 复用渲染器的富文本剥离逻辑再估宽。
-3. **`bars`/`curve`/`heatmap` 内部字号与颜色写死**：`bars` 数值标签固定 9.5px、x 标签固定 10px `theme.muted`；`heatmap` 标签 9.5px `theme.muted`。这会引入额外字号（破坏 `hierarchy` advisory）、拉低中位字号、增加灰字占比，且无法按图调整。建议：开放 `value_size=`、`label_size=`、`label_color=`、`value_color=`、`axis_color=`，并支持 `value_labels=0` 隐藏数值标签。
-4. **缺横向条形图**：重排分数/Top-k 分数天然适合横向条，但 `bars` 只有纵向。建议：`bars dir=h`（标签在左、条向右延伸）。
-5. **DSL 缺 `tokens` 微图**：`tokens` 只在 mechanism spec 里有，手写 DSL 只能用 `rect`+`text` 拼 token 胶囊；这些 `rect` 不计入 rich 微图，若用 `label=` 还会被算成 textBox。建议：把 `tokens`（items/gap/tone/separator）提升为 DSL 图元并纳入 `RICH_DSL`。
-6. **`bars` 缺阈值/参考线与绘图区几何**：本次 τ=0.65 的虚线位置是按 `bars` 内部公式（`ox=x+28, oy=y+h-22, pw=w-36, ph=h-32, maxV=max*1.12`）手算的，改数值就要重算。建议：`bars threshold=0.65 threshold_label="τ"`，或在 IR 中暴露绘图区坐标。
-7. **跨容器连线仍需手写坐标**：阶段间箭头是固定 y=155 的 `line`，内容移动就要手改；`edge` 只支持节点 ID，`zone` 不作为可连接节点。建议：支持 `line x1=z1.r y1=z2.cy` 这类相对锚点，或 `edge z1 -> z2`。
-8. **色盲 advisory 对非数据底色误报**：rose/teal 粉彩阶段底色在 protanopia/deuteranopia 下 ΔE 低，被 geometry 报出，但它们不是数据编码。建议：只对同一图表/图例内的数据填充做色盲对比，或提供 `role=decor` 排除标记。
-9. **配色 advisory 把深墨描边计入 chromatic**：`#1e293b`/`#334155`/`#0f172a` 的 chroma 约 0.09–0.13，超过 0.08 阈值，导致 `chromatic=12 > 8`。建议：把低彩度深色（chroma<0.15 且亮度<0.35）归为中性墨色，或对描边单独计数。
-10. **mechanism spec 不适合紧凑横向流水线**：spec 的面板横向排布、块纵向堆叠，难以表达 900×260 的四阶段横向流水线 + 每阶段内并排微图；手写 DSL 更快。建议：spec 增加 `layout:"pipeline"` 或 `row` 块（并排微图）与固定画布高度支持。
-11. **新 worktree 缺 `semagram.html`**：`compile.mjs`/`bin/semagram.mjs` 直接报 `Missing semagram.html (a build artifact). Run "npm run build" first.`，需要额外构建步骤。建议：缺失时自动回退到 `src/core/engine.js` 或自动触发构建。
-12. **`math` 缺 `\top`、`\mid`**：内积只能写 `\langle q, d_i \rangle`，条件概率的 `\mid` 不支持。建议：补充 `\top`、`\mid`、`\prime` 等常用命令。
-13. **style-audit 与 design-taste 对 zone 描边有张力**：design-taste 建议 zone 描边取段主色，但 style-audit 的 `inkOutline≥40%` 偏好深墨描边。本次用深墨虚线 zone + 彩色编号徽章折中。建议：style-audit 把虚线 zone 框排除出 `inkOutline` 分母，或在文档中明确该取舍。
+## 7. 结论
 
-## 6. 结论
-
-- 从纯文字描述出发，**首稿即通过 `verify --design --strict --geometry` 全部门禁**；3 轮迭代后 `micro=16 / types=5 / textBlocks=0 / ratio=1.00`，`style-audit` 无告警，geometry 硬门全过（最小对比度 4.86）。
-- 未下调任何阈值，未伪造指标；剩余 3 条 geometry advisory（alignment/palette/colorblind）已逐条解释，均不影响门禁与可读性。
+- 四张生成图全部通过 `verify --design --strict --geometry`（compile / pptx-audit / detail-audit / geometry / complexity）与 `style-audit` 0 告警；未下调阈值、未伪造指标。
+- 与旧版相比：画布宽高比 2.81–3.46 → **1.67**；功能图标 14–26px → **36px（3.6%W）**；主锚点 4–7%W → **11.2–24.8%W**；粉彩面积 0.17–0.33 → **0.55–0.62**；非白占比 0.20–0.37 → **0.71–0.77**；字号 3 级 13.5/12/10.5 → **4 级 20/16/13/11**；新增阴影、渐变标题条、3D 块与 16 个多色插图原子。
+- 剩余 advisory（colorblind、部分图 palette）已逐条解释，均为装饰性粉彩底/数据色阶的统计口径问题，不影响门禁与可读性。
 
 ---
 
-## Round 7 polish（round 7 打磨）
-
-### 改动摘要
-
-- **4px 网格 + `snap=4`**：画布加 `snap=4`，所有 `rect/zone/text/math/vec/heatmap/bars/icon` 的 x/y/w/h 与文本基线落在 4px 网格；`text` 改用 `align=start`（x 落在网格）或 `align=middle`（x 落在网格），消除 style-audit 的 34 处 `nearAlign`。
-- **配色收敛**：粉彩填充改为中性浅底 `#f1f5f9` / `#f8fafc`，语义色只用于描边、徽章、柱/热图/向量；全图仅 4 个彩色（rose `#be123c`、blue `#1d4ed8`、amber `#b45309`、teal `#0f766e`），CVD 最小 ΔE=17.5，`colorblind=0`；文字颜色收敛为 5 种（`#111827` / `#334155` / `#ffffff` / `#0f766e` / `#be123c`）。
-- **线宽/圆角统一**：线宽只用 `1.0`（细线/容器/芯片）与 `1.5`（模块/卡片/箭头），加上引擎内部 `bars 0.6`、`vec 0.95`、`icon 1.7`，共 5 种；圆角统一为 `2`（热图格/文档行）、`6`（芯片/模块/卡片）、`10`（阶段容器），共 3 种。
-- **机制细节**：检索分数从 5 柱改为 4 柱（0.91/0.84/0.72/0.31）并加宽到 140px，避免 10.5px 数值标签互相重叠，同时让 τ=0.65 阈值线清晰分开 Top-3 与第 4 根柱；热图加 `ylabels="d1..d5"`；Stage 3 柱宽 156px、x 标签居中到柱心；Stage 1/2 的 `vec` 加高。
-- **`tokens` 图元尝试**：先用 round 7 新增的 `tokens` 原子画 token 行，SVG/PNG 正常，但 `verify` 的 native PPTX 导出报 `tokens: no native geometry`（见 gap #1），只能回退为 `rect + text` 芯片；`tokens` 的 `w` 在 geometry 里也被当作整行宽度，计量不准。
-
-### 最终门禁结果
-
-命令：
-
-```bash
-node skills/semagram-figure/scripts/verify.mjs docs/validation/generation/pipeline_rag.sema \
-  --design --strict --geometry --outdir .tmp_gen/pipeline_rag
-```
-
-结果：**VERIFY PASS**（`report.ok = true`）
-
-| 步骤 | 结果 | 明细 |
-| --- | --- | --- |
-| compile | ok | `semagram; 900x260`，lint 0 告警 |
-| pptx-audit | ok | `shapes=156 equations=10 fonts=Arial/Cambria Math` |
-| detail-audit | ok | `micro=16 types=5 textBlocks=0 ratio=1.00` |
-| style-audit | **ok（0 告警）** | `medianTextPctW=1.17`、`grayTextPct=5`、`inkStrokePct=68`、`fills=24`、`hueFamilies=3`、`typeSizes=4`、`textColors=5`、`strokeWidths=5`、`radii=3`、`nearAlign=0` |
-| geometry | **ok（clean=true）** | `overlap=0 crossings=0 labels=0/0 contrast=5`；`whitespace=0.137`；`alignment within=0.614 shared=0.58`；`hierarchy [13.5,12,10.5] monotone`；`palette chromatic=4 neutral=7`；`colorblind=0`；advisory 全绿 |
-
-### 看图迭代（3 轮）
-
-1. **轮 1（结构重排）**：中性浅底 + 语义色描边；4px 网格 + `snap=4`；`tokens` 原子画 token 行。结果：style-audit 0 告警、geometry clean，但 `verify` 编译失败（`tokens: no native geometry`）。
-2. **轮 2（回退 tokens + 源坐标对齐）**：`tokens` 改为 `rect + text` 芯片；style-audit 报 `nearAlign=13`（`snap=4` 只作用于编译后几何，style-audit 读源码），把源码里 `y=62/170/178/182/194`、`x=74/118/730/846` 等改为 4 的倍数（与 snap 后坐标一致，渲染不变），`nearAlign=0`。
-3. **轮 3（2× 细节）**：2× PNG 发现检索分数 5 柱的 10.5px 数值标签互相重叠；改为 4 柱 + 宽 140px，τ 线仍清晰分开 Top-3 与 0.31；同时加高 Stage 1/2 的 `vec`、把 Stage 3 柱宽调到 156px 让 d2/d1/d3 标签落在柱心。最终 `verify` PASS、geometry clean、style 0 告警。
-
-### 本轮新增 gap
-
-1. **`tokens` 原子缺 native PPTX 几何**（阻断）：round 7 只加了 SVG 渲染分支，`shared` 集合与 native 导出 switch 都没有 `tokens`，`verify` 直接报 `tokens: no native geometry`。任何用 `tokens` 的图都无法过 `verify --design --strict`。建议把 `tokens` 加入 `shared`（走 SVG fragment 路径）或在 native 导出里展开为 rect+text。
-2. **`tokens` 不在 `figure-audit` 的 `RICH_DSL`**：即使 native 导出修好，手写 `.sema` 里的 `tokens` 也不计入微图。建议加入 `RICH_DSL`。
-3. **`snap=4` 与 style-audit `nearAlign` 口径不一致**：style-audit 读源码 x/y/w/h，不读编译后几何；`snap=4` 已把几何吸附到网格，但源码非 4 倍数仍报 nearAlign。建议 style-audit 复用编译后原子，或对源码应用 canvas snap。
-4. **`bars` 数值标签在窄柱下重叠**：5 柱/136px 时 10.5px 数值标签互相压住；没有 `value_labels=0` 或自动隐藏/旋转。建议加 `value_labels=0`、`value_format=`，或在 `step < label width` 时自动缩小/隐藏。
-5. **`heatmap` 的 `ylabels` 固定在 `x-4`**：热图左移时 y 标签可能越出容器；`xlabels` 在 `pad=0` 时会画到 `y+h` 之外。建议 `pad` 自动为轴标签预留，或提供 `label_pad=`。
-6. **`icon` 内部线宽污染 style-audit `strokeWidths`**：`cpu` 图标带 1.8/2、`lightning` 1.7，叠加 `bars 0.6`、`vec 0.95` 后很容易超过 6 种；本次把 `cpu` 换成 `target` 才压到 6。建议 style-audit 排除图标内部描边，或统一图标线宽。
+Commit: 分支 `gen/pipeline_rag-r10` 的 `Upgrade pipeline_rag to top-conference quality (round 10)` 提交（未 push、未开 PR）。
