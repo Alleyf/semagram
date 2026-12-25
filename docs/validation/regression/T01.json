@@ -1,16 +1,16 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-25T17:56:25.581Z",
+ "createdAt": "2026-12-25T19:58:55.365Z",
  "input": "../../../benchmark/candidates/T01_hand.sema",
  "reference": "../../../benchmark/references/T01.webp",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "56fffd20917caf6ea462d4d920a7179ed224abdffca8b2e32897e0284c840352"
+  "html": "090d5355951968e05875aa83da3d82d4503d4da5bb90f54f47c4e3d18b0adce3"
  },
  "digests": {
-  "input": "494fc9f73a69790a8e2373396239f9108554300ac187fd9a62e75b244b8aafe2",
+  "input": "45941f8d1c6ace2a43d06a1a68b4beba2c773a07dc277fefdb47060a13de1dbf",
   "reference": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
   "assets": [
    {
@@ -102,9 +102,9 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 9.71,
-  "inkIoU": 0.817,
-  "diffInkPixels": 11656,
+  "meanAbs": 9.58,
+  "inkIoU": 0.819,
+  "diffInkPixels": 11527,
   "tiles": [
    {
     "tile": 0,
@@ -113,13 +113,13 @@
    },
    {
     "tile": 1,
-    "mean": 9.4,
-    "mismatch": 865
+    "mean": 9.29,
+    "mismatch": 872
    },
    {
     "tile": 2,
-    "mean": 8.77,
-    "mismatch": 753
+    "mean": 8.78,
+    "mismatch": 778
    },
    {
     "tile": 3,
@@ -128,43 +128,43 @@
    },
    {
     "tile": 4,
-    "mean": 11.15,
-    "mismatch": 1058
+    "mean": 11.01,
+    "mismatch": 1042
    },
    {
     "tile": 5,
-    "mean": 9.94,
-    "mismatch": 1032
+    "mean": 9.75,
+    "mismatch": 1008
    },
    {
     "tile": 6,
-    "mean": 7.98,
-    "mismatch": 796
+    "mean": 7.65,
+    "mismatch": 784
    },
    {
     "tile": 7,
-    "mean": 9.31,
-    "mismatch": 841
+    "mean": 9.18,
+    "mismatch": 808
    },
    {
     "tile": 8,
-    "mean": 15.44,
-    "mismatch": 2011
+    "mean": 15.15,
+    "mismatch": 1974
    },
    {
     "tile": 9,
-    "mean": 9.8,
-    "mismatch": 1215
+    "mean": 9.62,
+    "mismatch": 1190
    },
    {
     "tile": 10,
-    "mean": 7.69,
-    "mismatch": 600
+    "mean": 7.68,
+    "mismatch": 593
    },
    {
     "tile": 11,
-    "mean": 8.63,
-    "mismatch": 877
+    "mean": 8.51,
+    "mismatch": 870
    }
   ],
   "hotspots": [
@@ -175,34 +175,34 @@
     "share": 0.006
    },
    {
-    "x": 32,
-    "y": 464,
-    "diffPx": 61,
-    "share": 0.005
-   },
-   {
     "x": 224,
     "y": 304,
     "diffPx": 60,
     "share": 0.005
    },
    {
-    "x": 416,
-    "y": 304,
-    "diffPx": 56,
+    "x": 32,
+    "y": 464,
+    "diffPx": 59,
     "share": 0.005
    },
    {
     "x": 128,
     "y": 416,
-    "diffPx": 56,
+    "diffPx": 55,
+    "share": 0.005
+   },
+   {
+    "x": 416,
+    "y": 304,
+    "diffPx": 53,
     "share": 0.005
    },
    {
     "x": 192,
     "y": 304,
     "diffPx": 52,
-    "share": 0.004
+    "share": 0.005
    }
   ]
  },
