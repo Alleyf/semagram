@@ -3,9 +3,9 @@
 canvas w=1010 h=576 bg=#ffffff
 
 # --- reusable atoms (macros) --------------------------------------------------
-def tok cx cy lbl rx ry ty
+def tok cx cy lbl rx ry ty tx
   path d="M ${cx-rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx+rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx-rx} ${cy} Z" fill=#01b0f1 stroke=#186a8a sw=1.3
-  math x=${cx} y=${ty} size=18.5 align=middle color=#111111 expr="${lbl}"
+  math x=${tx} y=${ty} size=16 align=middle color=#111111 script_scale=0.7 expr="${lbl}"
 
 def ftok cx cy lbl
   path d="M ${cx-22} ${cy} A 22 13.5 0 1 0 ${cx+22} ${cy} A 22 13.5 0 1 0 ${cx-22} ${cy} Z" fill=#c2d8ec stroke=#c8d8e8 sw=1.1
@@ -37,7 +37,7 @@ def bcirc cx cy r
   circle cx=${cx} cy=${cy} r=${r} fill=#4671c0 stroke=#4a6fb5 sw=0.8
 
 def ebox x y w h fill stroke lbl by cx
-  rect x=${x} y=${y} w=${w} h=${h} rx=3 fill=${fill} stroke=${stroke} sw=1.0 blur=0.4
+  rect x=${x} y=${y} w=${w} h=${h} rx=3 fill=${fill} stroke=#444444 sw=1.3 blur=0.3
   math x=${cx} y=${by} size=14 align=middle color=#111111 expr="${lbl}"
 
 # --- section headers ----------------------------------------------------------
@@ -56,10 +56,10 @@ text x=69.50 y=67.00 size=10.6 font=sans align=middle text="Pcap files" blur=0.3
 # stacked pcap files (4 pages, folded top-left corner)
 poly pts="51.5 72.5 96.5 72.5 96.5 150.5 29.5 150.5 29.5 94.5" fill=#afabaa stroke=#444444 sw=1.1
 path d="M 29 94 L 41 94 L 41 82" stroke=#444444 sw=1
-poly pts="55.5 78.0 100.5 78.0 100.5 156.0 33.5 156.0 33.5 100.0" fill=#afabaa stroke=#444444 sw=1.1
-path d="M 36 98 L 48 98 L 48 86" stroke=#444444 sw=1
-poly pts="62.5 84.0 108.5 84.0 108.5 162.0 40.5 162.0 40.5 106.0" fill=#afabaa stroke=#444444 sw=1.1
-path d="M 43 104.5 L 55 104.5 L 55 92.5" stroke=#444444 sw=1
+poly pts="55.5 78.5 100.5 78.5 100.5 156.5 33.5 156.5 33.5 100.5" fill=#afabaa stroke=#444444 sw=1.1
+path d="M 36 98.5 L 48 98.5 L 48 86.5" stroke=#444444 sw=1
+poly pts="62.5 85.0 108.5 85.0 108.5 163.0 40.5 163.0 40.5 107.0" fill=#afabaa stroke=#444444 sw=1.1
+path d="M 43 105.5 L 55 105.5 L 55 93.5" stroke=#444444 sw=1
 text x=46.00 y=115.00 size=6.1 weight=bold color=#333333 text="IP 192.168.1.1,52255" blur=0.3
 text x=47 y=122.5 size=6.1 weight=bold color=#333333 text="> 40.103.10.38,443" blur=0.3
 text x=46.00 y=130.00 size=6.1 weight=bold color=#333333 text="Flags [.] seq" blur=0.3
@@ -68,7 +68,7 @@ text x=46.50 y=144.00 size=6.1 weight=bold color=#333333 text="014, ack 33076276
 text x=46.00 y=152.50 size=6.1 weight=bold color=#333333 text="win 4096, length 1350" blur=0.3
 
 # file -> session
-path d="M 69.5 162 L 69.5 211" stroke=#888888 sw=1.0 arrow=end arrow_size=8
+path d="M 69.5 162 L 69.5 211" stroke=#888888 sw=1.0 arrow=end arrow_color=#000000 arrow_size=6
 text x=141 y=178 size=14.6 align=middle text="Bidirectional" blur=0.3
 text x=141 y=194 size=14.35 align=middle text="Flow-based" blur=0.3
 text x=141 y=211 size=14.4 align=middle text="splitting" blur=0.3
@@ -79,8 +79,8 @@ text x=69.0 y=229.0 size=16.73 align=middle text="Session" blur=0.3
 # session -> splitting branch
 path d="M 70.5 235 L 70.5 260" stroke=#777777 sw=1.0
 path d="M 22.5 260.5 L 117 260.5" stroke=#a0a0a0 sw=1.5
-path d="M 22.5 260 L 22.5 298" stroke=#a0a0a0 sw=1.5 arrow=end arrow_size=8
-path d="M 117 260 L 117 298" stroke=#888888 sw=1.2 arrow=end arrow_size=8
+path d="M 23 260 L 23 298" stroke=#a0a0a0 sw=1.5 arrow=end arrow_color=#000000 arrow_size=4
+path d="M 117.5 260 L 117.5 298" stroke=#888888 sw=1.2 arrow=end arrow_color=#000000 arrow_size=5
 text x=74.00 y=273.00 size=14.8 align=middle text="Src-to-dst &" blur=0.3
 text x=74 y=289 size=14.54 align=middle text="Dst-to-src" blur=0.3
 text x=75.50 y=307.50 size=16.5 align=middle text="splitting" blur=0.3
@@ -106,24 +106,24 @@ text x=119.50 y=372.50 size=6.2 font=sans align=middle text="TCPdstPort" blur=0.
 text x=120.00 y=380.50 size=6.2 font=sans align=middle text="443 ..." blur=0.3
 
 # hex representation bracket
-path d="M 21 388 L 21 415 L 142 415 L 142 388" stroke=#555555 sw=1
-path d="M 86 415 L 86 448" stroke=#555555 sw=1
+path d="M 21.5 388 L 21.5 415.5 L 142.5 415.5 L 142.5 388" stroke=#555555 sw=1
+path d="M 83.5 415.5 L 83.5 448" stroke=#555555 sw=1
 text x=86.00 y=399.00 size=14.11 align=middle text="Hex number" blur=0.3
 text x=86.00 y=416.00 size=14.21 align=middle text="representation" blur=0.3
 
-rect x=23.5 y=448.5 w=124 h=39 fill=#afabaa stroke=#555555 sw=1.0 rx=0 blur=0.4
+rect x=23.14 y=448.5 w=124 h=39.38 fill=#afabaa stroke=#555555 sw=1.0 rx=0 blur=0.4
 text x=85.50 y=465.00 size=11.0 font=sans weight=bold align=middle text="5056C05A75085...." blur=0.3
 text x=85.50 y=480.00 size=10.8 font=sans weight=bold align=middle text="A81406C0A900...." blur=0.3
 
-path d="M 85.5 488 L 85.5 518" stroke=#888888 sw=1.0 arrow=end arrow_size=8
+path d="M 85.5 488 L 85.5 518" stroke=#888888 sw=1.0 arrow=end arrow_color=#000000 arrow_size=6
 text x=47.00 y=507.00 size=13.89 align=middle text="Tokenization" blur=0.3
 
-rect x=23.5 y=520.5 w=124 h=39 fill=#afabaa stroke=#555555 sw=1.0 rx=0 blur=0.4
+rect x=23.14 y=520.5 w=124 h=39.23 fill=#afabaa stroke=#555555 sw=1.0 rx=0 blur=0.4
 text x=85.50 y=536.00 size=10.8 font=sans weight=bold align=middle text="5056 C05A 7508 ...." blur=0.3
 text x=85.50 y=552.00 size=10.8 font=sans weight=bold align=middle text="A814 06C0 A900 ...." blur=0.3
 
 # tokenized hex -> embedding box
-path d="M 147 520 C 147 485 165 450 206 420" stroke=#333333 sw=1.2 arrow=end
+path d="M 147 520 C 145.4 473.4 176.6 456.3 204 428" stroke=#333333 sw=1.2 arrow=end
 
 # vertical dashed separators
 path d="M 186.5 118 L 186.5 509" stroke=#000000 sw=2.4 dash="7,2.3" linecap=butt
@@ -132,16 +132,16 @@ path d="M 686 118 L 686 510" stroke=#000000 sw=2.4 dash="7,2.3" linecap=butt
 # ==============================================================================
 # MIDDLE: BERT pre-training
 # ==============================================================================
-rect x=208.5 y=70.5 w=151.5 h=40 rx=6 fill=#ffc002 stroke=#333333 sw=1.0 blur=0.4
+rect x=208.27 y=69.5 w=152.42 h=41 rx=6 fill=#ffc002 stroke=#222222 sw=1.0 blur=0.3
 text x=287.5 y=86 size=16.4 align=middle text="Same Sequence-" blur=0.3
 text x=287.5 y=106 size=16.3 align=middle text="origin Prediction" blur=0.3
-rect x=458.5 y=70.5 w=156.5 h=40 rx=6 fill=#ffc002 stroke=#333333 sw=1.0 blur=0.4
+rect x=458.43 y=69.5 w=157.57 h=41 rx=6 fill=#ffc002 stroke=#222222 sw=1.0 blur=0.3
 text x=537.5 y=86 size=16.4 align=middle text="Masked Unidirectional" blur=0.3
 text x=537.5 y=107.5 size=16.3 align=middle text="Flow Model" blur=0.3
 
 # arrows from top tokens up to prediction heads
-path d="M 267 140 L 267 111" stroke=#b0b0b0 sw=1.5 arrow=end arrow_size=8
-path d="M 511.5 140 L 511.5 111" stroke=#888888 sw=1.0 arrow=end arrow_size=8
+path d="M 267 140 L 267 111" stroke=#b0b0b0 sw=1.5 arrow=end arrow_color=#000000 arrow_size=3
+path d="M 511.5 140 L 511.5 111" stroke=#888888 sw=1.0 arrow=end arrow_color=#000000 arrow_size=5
 
 # BERT panel
 rect x=231.5 y=141.5 w=430 h=262 fill=#c4dbed stroke=#444444 sw=1.1 rx=0 blur=0.4
@@ -234,47 +234,47 @@ path d="M 601.5 295.5 A 23 13.5 0 1 0 647.5 295.5 A 23 13.5 0 1 0 601.5 295.5 Z"
 text x=442.00 y=288.00 size=32.5 font=serif align=middle text="BERT" blur=0.3
 
 # top visible token row
-use tok id=t1a cx=267.5 cy=162.0 lbl="h_{[CLS]}" rx=22.65 ry=12.15 ty=167.0
-use tok id=t1b cx=322.0 cy=161.5 lbl="h_{5056}" rx=23.15 ry=12.65 ty=166.5
-use tok id=t1c cx=376.5 cy=162.5 lbl="h_{C05A}" rx=22.65 ry=12.65 ty=167.0
-use tok id=t1d cx=454.0 cy=164.0 lbl="h_{[SEP]}" rx=24.15 ry=12.15 ty=168.5
-use tok id=t1e cx=508.5 cy=163.5 lbl="h_{[MASK]}" rx=24.65 ry=12.65 ty=168.0
-use tok id=t1f cx=562.5 cy=162.5 lbl="h_{5056}" rx=21.65 ry=12.65 ty=167.5
-use tok id=t1g cx=631.5 cy=163.0 lbl="h_{[PAD]}" rx=22.65 ry=13.15 ty=167.5
+use tok id=t1a cx=267.5 cy=162.0 lbl="h_{[CLS]}" rx=22.65 ry=12.15 ty=167 tx=267.5
+use tok id=t1b cx=322.0 cy=161.5 lbl="h_{5056}" rx=23.15 ry=12.65 ty=169.5 tx=322.5
+use tok id=t1c cx=376.5 cy=162.5 lbl="h_{C05A}" rx=22.65 ry=12.65 ty=170 tx=379.5
+use tok id=t1d cx=454.0 cy=164.0 lbl="h_{[SEP]}" rx=24.15 ry=12.15 ty=169.5 tx=454
+use tok id=t1e cx=508.5 cy=163.5 lbl="h_{[MASK]}" rx=24.65 ry=12.65 ty=166 tx=509.5
+use tok id=t1f cx=562.5 cy=162.5 lbl="h_{5056}" rx=21.65 ry=12.65 ty=171.5 tx=565
+use tok id=t1g cx=631.5 cy=163.0 lbl="h_{[PAD]}" rx=22.65 ry=13.15 ty=168.5 tx=631.5
 text x=412 y=165 size=24 align=middle text="..." blur=0.3
 text x=597 y=169 size=24 align=middle text="..." blur=0.3
 
 # arrows faint row1 -> top tokens
-path d="M 268.9 202 L 268.9 178" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 323.3 202 L 323.3 178" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 374.3 202 L 374.3 178" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 452.6 202 L 452.6 178" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 509.2 202 L 509.2 178" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 563.2 202 L 563.2 178" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 631.9 202 L 631.9 178" stroke=#444444 sw=1.1 arrow=end arrow_size=8
+path d="M 268.9 202 L 268.9 178" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 323.3 202 L 323.3 178" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 374.3 202 L 374.3 178" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 452.6 202 L 452.6 178" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 509.2 202 L 509.2 178" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 563.2 202 L 563.2 178" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 631.9 202 L 631.9 178" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
 
 # bottom visible token row
-use tok id=t2a cx=270.5 cy=378.5 lbl="h_{[CLS]}" rx=22.65 ry=12.65 ty=383.5
-use tok id=t2b cx=325.0 cy=378.5 lbl="h_{5056}" rx=23.15 ry=12.65 ty=383.0
-use tok id=t2c cx=379.5 cy=379.0 lbl="h_{C05A}" rx=22.65 ry=13.15 ty=383.5
-use tok id=t2d cx=457.5 cy=380.5 lbl="h_{[SEP]}" rx=24.65 ry=12.65 ty=385.0
-use tok id=t2e cx=511.5 cy=380.0 lbl="h_{[MASK]}" rx=24.65 ry=13.15 ty=384.5
-use tok id=t2f cx=565.5 cy=379.5 lbl="h_{5056}" rx=21.65 ry=12.65 ty=384.0
-use tok id=t2g cx=635.0 cy=380.0 lbl="h_{[PAD]}" rx=23.15 ry=13.15 ty=384.5
+use tok id=t2a cx=270.5 cy=378.5 lbl="h_{[CLS]}" rx=22.65 ry=12.65 ty=383.5 tx=270.5
+use tok id=t2b cx=325.0 cy=378.5 lbl="h_{5056}" rx=23.15 ry=12.65 ty=386 tx=326.5
+use tok id=t2c cx=379.5 cy=379.0 lbl="h_{C05A}" rx=22.65 ry=13.15 ty=387.5 tx=382.5
+use tok id=t2d cx=457.5 cy=380.5 lbl="h_{[SEP]}" rx=24.65 ry=12.65 ty=386 tx=456.5
+use tok id=t2e cx=511.5 cy=380.0 lbl="h_{[MASK]}" rx=24.65 ry=13.15 ty=381.5 tx=512.5
+use tok id=t2f cx=565.5 cy=379.5 lbl="h_{5056}" rx=21.65 ry=12.65 ty=385 tx=565.5
+use tok id=t2g cx=635.0 cy=380.0 lbl="h_{[PAD]}" rx=23.15 ry=13.15 ty=385.5 tx=635
 text x=415 y=382 size=24 align=middle text="..." blur=0.3
 text x=600.00 y=386.00 size=24 align=middle text="..." blur=0.3
 
 # arrows embeddings -> bottom tokens
-path d="M 270.5 410 L 270.5 393" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 325.5 410 L 325.5 393" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 376.5 410 L 376.5 393" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 455.2 410 L 455.2 393" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 511.5 410 L 511.5 393" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 565.5 410 L 565.5 393" stroke=#444444 sw=1.1 arrow=end arrow_size=8
-path d="M 625.5 410 L 625.5 393" stroke=#444444 sw=1.1 arrow=end arrow_size=8
+path d="M 270.5 410 L 270.5 393" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 325.5 410 L 325.5 393" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 376.5 410 L 376.5 393" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 455.2 410 L 455.2 393" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 511.5 410 L 511.5 393" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 565.5 410 L 565.5 393" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
+path d="M 625.5 410 L 625.5 393" stroke=#666666 sw=1.2 arrow=end arrow_color=#000000 arrow_size=7
 
 # embedding container
-rect x=199 y=411 w=472 h=149 rx=20 fill=#ffffff stroke=#555555 sw=1.4 dash="4.2,2.8" dashoffset=2 blur=0.4
+rect x=199.7 y=411.7 w=472 h=149 rx=20 fill=#ffffff stroke=#555555 sw=1.4 dash="4.2,2.8" dashoffset=2 blur=0.4
 
 # row labels
 text x=220.00 y=432.00 size=14.5 text="Token" blur=0.3
@@ -285,41 +285,41 @@ text x=207.00 y=522.00 size=16.5 text="Segment" blur=0.3
 text x=198.50 y=539.00 size=13.8 text="Embedding" blur=0.3
 
 # token embedding row (green)
-use ebox id=te1 x=264.50 y=416.50 w=42 h=20 fill=#c1d8b2 stroke=#555555 lbl="E_{[CLS]}" by=430.00 cx=287.50
-use ebox id=te2 x=314.00 y=417.00 w=40 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{5056}" by=432.50 cx=333.50
-use ebox id=te3 x=365.5 y=417.5 w=41 h=20 fill=#c1d8b2 stroke=#555555 lbl="E_{C05A}" by=432.50 cx=386.00
-use ebox id=te4 x=439.5 y=416.5 w=44 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{[SEP]}" by=431 cx=461
-use ebox id=te5 x=492.5 y=418.5 w=45 h=20 fill=#c1d8b2 stroke=#555555 lbl="E_{[MASK]}" by=431 cx=515
-use ebox id=te6 x=548.00 y=417.50 w=41 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{5056}" by=432.50 cx=569.00
-use ebox id=te7 x=612.50 y=417.00 w=42 h=21 fill=#c1d8b2 stroke=#555555 lbl="E_{[PAD]}" by=431.50 cx=633.50
+use ebox id=te1 x=264.50 y=416.50 w=42 h=20 fill=#c5dfb8 stroke=#555555 lbl="E_{[CLS]}" by=430.00 cx=287.50
+use ebox id=te2 x=314.00 y=417.00 w=40 h=21 fill=#c5dfb8 stroke=#555555 lbl="E_{5056}" by=432.50 cx=333.50
+use ebox id=te3 x=365.5 y=417.5 w=41 h=20 fill=#c5dfb8 stroke=#555555 lbl="E_{C05A}" by=432.50 cx=386.00
+use ebox id=te4 x=439.5 y=416.5 w=44 h=21 fill=#c5dfb8 stroke=#555555 lbl="E_{[SEP]}" by=431 cx=461
+use ebox id=te5 x=492.5 y=418.5 w=45 h=20 fill=#c5dfb8 stroke=#555555 lbl="E_{[MASK]}" by=431 cx=515
+use ebox id=te6 x=548.00 y=417.50 w=41 h=21 fill=#c5dfb8 stroke=#555555 lbl="E_{5056}" by=432.50 cx=569.00
+use ebox id=te7 x=612.50 y=417.00 w=42 h=21 fill=#c5dfb8 stroke=#555555 lbl="E_{[PAD]}" by=431.50 cx=633.50
 text x=423.50 y=432.50 size=24 align=middle text="..." blur=0.3
 text x=604 y=432 size=24 align=middle text="..." blur=0.3
 
 # position embedding row (yellow)
-use ebox id=pe1 x=266.5 y=465.5 w=44 h=21 fill=#fde698 stroke=#555555 lbl="E_1" by=481 cx=287.5
-use ebox id=pe2 x=316.5 y=464.5 w=44 h=22 fill=#fde698 stroke=#555555 lbl="E_2" by=480.50 cx=337.00
-use ebox id=pe3 x=366.5 y=464.5 w=41 h=21 fill=#fde698 stroke=#555555 lbl="E_3" by=481.50 cx=387.00
-use ebox id=pe4 x=437.5 y=465.5 w=46 h=21 fill=#fde698 stroke=#555555 lbl="E_{M-1}" by=481 cx=460
-use ebox id=pe5 x=493.5 y=466.5 w=44 h=19 fill=#fde698 stroke=#555555 lbl="E_M" by=481.50 cx=515.00
-use ebox id=pe6 x=545.5 y=464.5 w=44 h=21 fill=#fde698 stroke=#555555 lbl="E_{M+1}" by=481 cx=567
-use ebox id=pe7 x=613.50 y=461.00 w=43 h=23 fill=#fde698 stroke=#555555 lbl="E_N" by=479.50 cx=635.00
+use ebox id=pe1 x=266.5 y=465.5 w=44 h=21 fill=#ffe69a stroke=#555555 lbl="E_1" by=481 cx=287.5
+use ebox id=pe2 x=316.5 y=464.5 w=44 h=22 fill=#ffe69a stroke=#555555 lbl="E_2" by=480.50 cx=337.00
+use ebox id=pe3 x=366.5 y=464.5 w=41 h=21 fill=#ffe69a stroke=#555555 lbl="E_3" by=481.50 cx=387.00
+use ebox id=pe4 x=437.5 y=465.5 w=46 h=21 fill=#ffe69a stroke=#555555 lbl="E_{M-1}" by=481 cx=460
+use ebox id=pe5 x=493.5 y=466.5 w=44 h=19 fill=#ffe69a stroke=#555555 lbl="E_M" by=481.50 cx=515.00
+use ebox id=pe6 x=545.5 y=464.5 w=44 h=21 fill=#ffe69a stroke=#555555 lbl="E_{M+1}" by=481 cx=567
+use ebox id=pe7 x=613.50 y=461.00 w=43 h=23 fill=#ffe69a stroke=#555555 lbl="E_N" by=479.50 cx=635.00
 text x=423 y=480 size=24 align=middle text="..." blur=0.3
 text x=604 y=480 size=24 align=middle text="..." blur=0.3
 
 # segment embedding row (orange)
-use ebox id=se1 x=266.5 y=510.5 w=41 h=18 fill=#f7c8ac stroke=#555555 lbl="E_S" by=524.50 cx=288.00
-use ebox id=se2 x=315.5 y=510.5 w=41 h=18 fill=#f7c8ac stroke=#555555 lbl="E_S" by=524.50 cx=338.00
-use ebox id=se3 x=368.5 y=509.5 w=42 h=19 fill=#f7c8ac stroke=#555555 lbl="E_S" by=524.50 cx=387.00
-use ebox id=se4 x=437.5 y=509.5 w=45 h=19 fill=#f7c8ac stroke=#555555 lbl="E_D" by=523.50 cx=461.00
-use ebox id=se5 x=492.00 y=510.00 w=44 h=19 fill=#f7c8ac stroke=#555555 lbl="E_D" by=524.00 cx=514.00
-use ebox id=se6 x=544.5 y=508.5 w=44 h=20 fill=#f7c8ac stroke=#555555 lbl="E_D" by=524.50 cx=567.00
-use ebox id=se7 x=613.5 y=508.5 w=44 h=21 fill=#f7c8ac stroke=#555555 lbl="E_D" by=525 cx=635
+use ebox id=se1 x=266.5 y=510.5 w=41 h=18 fill=#f7caad stroke=#555555 lbl="E_S" by=524.50 cx=288.00
+use ebox id=se2 x=315.5 y=510.5 w=41 h=18 fill=#f7caad stroke=#555555 lbl="E_S" by=524.50 cx=338.00
+use ebox id=se3 x=368.5 y=509.5 w=42 h=19 fill=#f7caad stroke=#555555 lbl="E_S" by=524.50 cx=387.00
+use ebox id=se4 x=437.5 y=509.5 w=45 h=19 fill=#f2b084 stroke=#555555 lbl="E_D" by=523.50 cx=461.00
+use ebox id=se5 x=492.00 y=510.00 w=44 h=19 fill=#f2b084 stroke=#555555 lbl="E_D" by=524.00 cx=514.00
+use ebox id=se6 x=544.5 y=508.5 w=44 h=20 fill=#f2b084 stroke=#555555 lbl="E_D" by=524.50 cx=567.00
+use ebox id=se7 x=613.5 y=508.5 w=44 h=21 fill=#f2b084 stroke=#555555 lbl="E_D" by=525 cx=635
 text x=423.50 y=526.50 size=24 align=middle text="..." blur=0.3
 text x=603.50 y=521.50 size=24 align=middle text="..." blur=0.3
 
 # segment brackets
-path d="M 280 530 L 280 541 L 406 541 L 406 530" stroke=#555555 sw=1
-path d="M 460 530 L 460 544 L 634 544 L 634 530" stroke=#555555 sw=1
+path d="M 279.5 530 L 279.5 541.5 L 407.5 541.5 L 407.5 530" stroke=#555555 sw=1
+path d="M 458.5 530 L 458.5 544.5 L 636.5 544.5 L 636.5 530" stroke=#555555 sw=1
 text x=336.0 y=557.0 size=14.32 align=middle text="Src-to-dst" blur=0.3
 text x=549.00 y=558.00 size=14.32 align=middle text="Dst-to-src" blur=0.3
 
@@ -334,7 +334,7 @@ text x=965 y=79 size=14.29 align=middle text="packet" blur=0.3
 text x=965 y=97 size=14.84 align=middle text="sequences" blur=0.3
 
 # packet sequence panels
-rect x=737.5 y=42.5 w=93 h=89 rx=14 fill=#eaf5e5 stroke=#8fbf7f sw=1.0 blur=0.4
+rect x=737.5 y=42.5 w=93 h=89 rx=14 fill=#eaf5e5 stroke=#b0cfa4 sw=1.0 blur=0.4
 rect x=841.5 y=44.5 w=91 h=87 rx=14 fill=#fea098 stroke=#d64545 sw=1.0 blur=0.4
 
 # green dot grid (4x5)
@@ -358,9 +358,9 @@ use gdot id=g51 cx=752.50 cy=117.00
 use gdot id=g52 cx=767.50 cy=117.00
 use gdot id=g53 cx=783.00 cy=117.00
 use gdot id=g54 cx=798.50 cy=116.00
-circle cx=812.50 cy=80.50 r=1.4 fill=#8c9884
-circle cx=818.50 cy=80.50 r=1.4 fill=#8c9884
-circle cx=824.00 cy=80.00 r=1.4 fill=#8c9884
+circle cx=811.50 cy=80.50 r=0.9 fill=#8a8a8a
+circle cx=817.50 cy=80.50 r=0.9 fill=#8a8a8a
+circle cx=823.50 cy=80.00 r=0.9 fill=#8a8a8a
 
 # red dot grid (4x5)
 use rdot id=r11 cx=851.00 cy=55.50
@@ -383,26 +383,26 @@ use rdot id=r51 cx=851.00 cy=115.50
 use rdot id=r52 cx=868 cy=116
 use rdot id=r53 cx=884.50 cy=115.50
 use rdot id=r54 cx=900.00 cy=115.50
-circle cx=914.50 cy=79.50 r=1.4 fill=#be2d28
-circle cx=921.50 cy=79.50 r=1.4 fill=#be2d28
-circle cx=927.50 cy=79.50 r=1.4 fill=#be2d28
+circle cx=914.50 cy=79.50 r=0.9 fill=#be2d28
+circle cx=921.50 cy=79.50 r=0.9 fill=#be2d28
+circle cx=927.50 cy=79.50 r=0.9 fill=#be2d28
 
 # selection boxes
-rect x=744.50 y=46.50 w=16 h=82 fill=none stroke=#111111 sw=1.0 rx=0 blur=0.4
-rect x=870.00 y=45.50 w=22 h=83 fill=none stroke=#111111 sw=1.0 rx=0 blur=0.4
+rect x=745.00 y=46.50 w=15 h=82 fill=none stroke=#333333 sw=1.3 rx=0 blur=0.3
+rect x=871.50 y=45.50 w=20 h=83 fill=none stroke=#333333 sw=1.3 rx=0 blur=0.3
 
 text x=817.00 y=144.00 size=14.71 align=middle text="Contextually" blur=0.3
 text x=825.00 y=161.00 size=14.64 align=middle text="relevant pairing" blur=0.3
 
 # pairing bracket
-path d="M 752 127 L 752 163 L 884 163 L 884 127" stroke=#555555 sw=1.1
-path d="M 815 163 L 815 202" stroke=#555555 sw=1.1
+path d="M 752.5 127 L 752.5 163.5 L 884.5 163.5 L 884.5 127" stroke=#555555 sw=1.2
+path d="M 815.5 163.5 L 815.5 202" stroke=#555555 sw=1.2
 
 text x=896 y=181 size=14.25 align=middle text="Packet Seq." blur=0.3
 text x=896.00 y=197.00 size=14.38 align=middle text="Concatenation" blur=0.3
 
 # z0 row
-rect x=702.5 y=202.5 w=260 h=33 rx=4 fill=#ffffff stroke=#333333 sw=1.0 blur=0.4
+rect x=702.12 y=202.87 w=260.87 h=32.82 rx=4 fill=#ffffff stroke=#333333 sw=1.5 blur=0.3
 use gcirc id=z0g1 cx=719.00 cy=220.00
 use gcirc id=z0g2 cx=744.00 cy=220.00
 use gcirc id=z0g3 cx=770.50 cy=219.50
@@ -415,22 +415,22 @@ use rcirc id=z0r4 cx=924.00 cy=219.00 r=11
 use rcirc id=z0r5 cx=949.5 cy=219 r=11
 math x=982.00 y=226.00 size=22 align=middle expr="z_0"
 
-math x=751 y=257 size=25 align=middle expr="S^{ben}"
-math x=890.00 y=260 size=27 align=middle expr="S^{mal}"
+math x=751 y=258 size=23 align=middle script_scale=0.72 expr="S^{ben}"
+math x=890.00 y=259 size=24 align=middle script_scale=0.72 expr="S^{mal}"
 text x=762.00 y=274.00 size=14.4 align=middle text="Normal (benign)" blur=0.3
 text x=762.00 y=290.00 size=14.4 align=middle text="Packet Seq." blur=0.3
 text x=885.50 y=273.00 size=14.26 align=middle text="Malicious" blur=0.3
 text x=885.5 y=289 size=14.25 align=middle text="Packet Seq." blur=0.3
 
 # z0 -> z_{t-1}
-path d="M 820.5 235 L 820.5 252" stroke=#000000 sw=2.0
+path d="M 821 235 L 821 252" stroke=#000000 sw=2.0
 circle cx=821.50 cy=257.50 r=1.3 fill=#333333
 circle cx=821.50 cy=264.00 r=1.3 fill=#333333
 circle cx=822.00 cy=269.50 r=1.3 fill=#333333
-path d="M 821 274 L 821 291" stroke=#000000 sw=2.0 arrow=end arrow_size=8
+path d="M 821.5 274 L 821.5 291" stroke=#000000 sw=2.0 arrow=end arrow_size=5
 
 # z_{t-1} row
-rect x=703.5 y=294.5 w=261 h=31 rx=4 fill=#ffffff stroke=#333333 sw=1.0 blur=0.4
+rect x=703.72 y=294.74 w=260.84 h=31.27 rx=4 fill=#ffffff stroke=#333333 sw=1.5 blur=0.3
 use gcirc id=zm1g1 cx=720.5 cy=312
 use gcirc id=zm1g2 cx=745.5 cy=312
 use gcirc id=zm1g3 cx=772 cy=312
@@ -443,15 +443,15 @@ use zcres id=zm1c4 cx=924.0 cy=309.0
 use zcres id=zm1c5 cx=949.0 cy=309.0
 math x=988 y=318 size=23 align=middle expr="z_{t-1}"
 
-math x=760.50 y=358.00 size=24.5 align=middle expr="q (z_t|z_{t-1})"
+math x=760.50 y=357 size=22 align=middle expr="q(z_t|z_{t-1})"
 math x=928 y=357 size=24 align=middle expr="p_{\theta} (z_{t-1}|z_t)"
 
 # z_{t-1} -> z_t
-path d="M 822 326 L 822 386" stroke=#000000 sw=2.0 arrow=end arrow_size=8
-path d="M 870 386 C 870 360 866 340 852 328" stroke=#000000 sw=2.0 arrow=end arrow_size=8
+path d="M 821.8 326 L 821.8 386" stroke=#000000 sw=2.0 arrow=end arrow_size=5
+path d="M 870.4 386 C 870.4 359.7 865.4 338.6 852.5 328" stroke=#000000 sw=2.0 arrow=end arrow_size=4
 
 # z_t row
-rect x=704.5 y=386.5 w=263 h=33 rx=4 fill=#ffffff stroke=#333333 sw=1.0 blur=0.4
+rect x=704.77 y=386.23 w=262.71 h=33.67 rx=4 fill=#ffffff stroke=#333333 sw=1.5 blur=0.3
 use gcirc id=ztg1 cx=722 cy=403
 use gcirc id=ztg2 cx=746.50 cy=403.50
 use gcirc id=ztg3 cx=773.5 cy=403
@@ -467,7 +467,7 @@ math x=980 y=410 size=22 align=middle expr="z_t"
 
 # targeted noising bracket
 path d="M 836 420 L 836 438 L 958 438 L 958 420" stroke=#333333 sw=1.2
-path d="M 899.5 437 L 899.5 454" stroke=#222222 sw=1.5 arrow=end arrow_size=8
+path d="M 900 440 L 900 454" stroke=#222222 sw=1.5 arrow=end arrow_size=5
 text x=903.5 y=471 size=14.5 align=middle text="Targeted Noising" blur=0.3
 
 # z_t -> z_T
@@ -475,10 +475,10 @@ path d="M 822 419 L 822 440" stroke=#333333 sw=1.2
 circle cx=825.00 cy=445.00 r=1.3 fill=#333333
 circle cx=825.00 cy=451.00 r=1.3 fill=#333333
 circle cx=825.00 cy=457.00 r=1.3 fill=#333333
-path d="M 823 462 L 823 487" stroke=#000000 sw=1.5 arrow=end arrow_size=8
+path d="M 823.5 462 L 823.5 487" stroke=#000000 sw=1.4 arrow=end arrow_size=6
 
 # z_T row
-rect x=700.5 y=487.5 w=261 h=32 rx=4 fill=#ffffff stroke=#333333 sw=1.0 blur=0.4
+rect x=700.68 y=487.1 w=260.85 h=32.13 rx=4 fill=#ffffff stroke=#333333 sw=1.5 blur=0.3
 use gcirc id=zTg1 cx=717.5 cy=505
 use gcirc id=zTg2 cx=742.5 cy=505
 use gcirc id=zTg3 cx=769 cy=505
@@ -492,10 +492,10 @@ use bcirc id=zTb5 cx=948.00 cy=504.50 r=11
 math x=979.00 y=512.00 size=22 align=middle expr="z_T"
 
 # legend
-path d="M 704.5 534 L 704.5 556" stroke=#000000 sw=2.0 arrow=end arrow_size=8
+path d="M 705 534 L 705 556" stroke=#000000 sw=2.0 arrow=end arrow_size=4
 text x=738.50 y=543.00 size=14.11 align=middle text="Forward" blur=0.3
 text x=736.50 y=559.00 size=14.58 align=middle text="Process" blur=0.3
-path d="M 780.5 558 L 780.5 534" stroke=#000000 sw=2.0 arrow=end arrow_size=8
+path d="M 780 558 L 780 534" stroke=#000000 sw=1.4 arrow=end arrow_size=5
 text x=815.5 y=545 size=14.1 align=middle text="Reverse" blur=0.3
 text x=814.5 y=562 size=14.19 align=middle text="Process" blur=0.3
 circle cx=858.00 cy=546.50 r=5 fill=#4471c5 stroke=#2f5597 sw=1
