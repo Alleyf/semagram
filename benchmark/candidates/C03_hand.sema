@@ -271,35 +271,35 @@ rect x=448 y=152 w=7 h=7 rx=0 fill=#f2cbf0 stroke=none
 
 # y-grids (embedded photo assets)
 rect x=240 y=36 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r1_c1 x=240 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#ebc49a,#fef9ef,#fefaf6,#fffdf3,#fdfdf8,#fdfff8" values="0.0,0.2,0.8,0.8,0.4,0.2,0.4,0.4,0.2,1.0,1.0,0.4,0.4,0.6,0.8,0.8"
+heatmap id=yg_r1_c1 x=240 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#ebc49a,#fef9ef,#fefaf6,#fffdf3,#fdfdf8,#fdfff8" values="0.0,0.2,0.8,0.8,0.4,0.2,0.4,0.4,0.2,1.0,1.0,0.4,0.4,0.6,0.8,0.8" blur=0.6
 rect x=286 y=36 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r1_c2 x=286 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#ad846a,#f0e7e0,#efeadf,#fefaf4,#fdfcf5,#fefdfb" values="0.2,0.0,0.6,1.0,0.2,0.2,0.6,0.6,0.4,0.4,0.8,0.6,0.2,0.4,1.0,1.0"
+heatmap id=yg_r1_c2 x=286 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#ad846a,#f0e7e0,#efeadf,#fefaf4,#fdfcf5,#fefdfb" values="0.2,0.0,0.6,1.0,0.2,0.2,0.6,0.6,0.4,0.4,0.8,0.6,0.2,0.4,1.0,1.0" blur=0.6
 rect x=334 y=36 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r1_c3 x=334 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#2d1c0c,#fffbfa,#fffcf9,#fffcf8,#fdfdfd,#fffef9" values="0.6,0.6,0.0,0.6,0.4,0.6,0.6,0.6,1.0,1.0,0.6,0.6,1.0,0.8,0.2,0.2"
+heatmap id=yg_r1_c3 x=334 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#2d1c0c,#fffbfa,#fffcf9,#fffcf8,#fdfdfd,#fffef9" values="0.6,0.6,0.0,0.6,0.4,0.6,0.6,0.6,1.0,1.0,0.6,0.6,1.0,0.8,0.2,0.2" blur=0.6
 rect x=380 y=36 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r1_c4 x=380 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170a04,#fdfbf5,#fffbf3,#fdfbfc,#fffbf9,#fffcfa" values="0.8,0.2,0.4,0.0,1.0,0.4,0.4,0.4,0.4,0.8,0.6,1.0,0.4,0.8,0.8,0.8"
+heatmap id=yg_r1_c4 x=380 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170a04,#fdfbf5,#fffbf3,#fdfbfc,#fffbf9,#fffcfa" values="0.8,0.2,0.4,0.0,1.0,0.4,0.4,0.4,0.4,0.8,0.6,1.0,0.4,0.8,0.8,0.8" blur=0.6
 rect x=426 y=36 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r1_c5 x=426 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#e2b36e,#fef5e5,#fff6eb,#fefbf0,#fcfdf9,#fffefb" values="0.6,0.6,1.0,0.8,0.0,0.2,0.6,0.6,0.2,0.4,1.0,0.8,0.4,0.4,1.0,0.8"
+heatmap id=yg_r1_c5 x=426 y=36 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#e2b36e,#fef5e5,#fff6eb,#fefbf0,#fcfdf9,#fffefb" values="0.6,0.6,1.0,0.8,0.0,0.2,0.6,0.6,0.2,0.4,1.0,0.8,0.4,0.4,1.0,0.8" blur=0.6
 rect x=240 y=98 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r2_c1 x=240 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#130c05,#1d1305,#361e0e,#522d0d,#b28c64,#f1c883" values="1.0,0.8,0.4,0.2,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.0,0.6,0.4,0.2"
+heatmap id=yg_r2_c1 x=240 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#130c05,#1d1305,#361e0e,#522d0d,#b28c64,#f1c883" values="1.0,0.8,0.4,0.2,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.0,0.6,0.4,0.2" blur=0.6
 rect x=286 y=98 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r2_c2 x=286 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#a47f5a,#e9b979,#efe6df,#fef8f7,#fffaf3,#fffbf4" values="0.2,0.0,1.0,0.6,0.2,0.2,1.0,0.8,0.4,0.4,0.6,0.8,0.4,0.4,0.8,0.8"
+heatmap id=yg_r2_c2 x=286 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#a47f5a,#e9b979,#efe6df,#fef8f7,#fffaf3,#fffbf4" values="0.2,0.0,1.0,0.6,0.2,0.2,1.0,0.8,0.4,0.4,0.6,0.8,0.4,0.4,0.8,0.8" blur=0.6
 rect x=334 y=98 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r2_c3 x=334 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170d04,#47260f,#fcfcf3,#fffcf4,#fefcf9,#fdfef7" values="0.4,0.6,0.2,0.0,0.6,0.6,0.2,0.0,1.0,1.0,0.8,0.8,1.0,0.4,0.8,1.0"
+heatmap id=yg_r2_c3 x=334 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170d04,#47260f,#fcfcf3,#fffcf4,#fefcf9,#fdfef7" values="0.4,0.6,0.2,0.0,0.6,0.6,0.2,0.0,1.0,1.0,0.8,0.8,1.0,0.4,0.8,1.0" blur=0.6
 rect x=380 y=98 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r2_c4 x=380 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#1d1105,#8a5417,#fefaf3,#fefaf6,#fefaf9,#fffffc" values="0.8,0.6,0.6,0.4,0.4,0.4,0.6,0.4,0.2,0.2,0.6,1.0,0.0,0.0,0.6,0.6"
+heatmap id=yg_r2_c4 x=380 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#1d1105,#8a5417,#fefaf3,#fefaf6,#fefaf9,#fffffc" values="0.8,0.6,0.6,0.4,0.4,0.4,0.6,0.4,0.2,0.2,0.6,1.0,0.0,0.0,0.6,0.6" blur=0.6
 rect x=426 y=98 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r2_c5 x=426 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#160c02,#3c2212,#fdf3e2,#fef2e7,#fcf6f5,#fefbf2" values="0.6,0.6,0.8,0.8,0.6,0.6,1.0,1.0,0.4,0.6,0.2,0.0,0.6,0.6,0.2,0.0"
+heatmap id=yg_r2_c5 x=426 y=98 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#160c02,#3c2212,#fdf3e2,#fef2e7,#fcf6f5,#fefbf2" values="0.6,0.6,0.8,0.8,0.6,0.6,1.0,1.0,0.4,0.6,0.2,0.0,0.6,0.6,0.2,0.0" blur=0.6
 rect x=240 y=160 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r3_c1 x=240 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#130c06,#201103,#3f240d,#523013,#b0895d,#ecbd7f" values="1.0,0.8,0.4,0.2,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.2"
+heatmap id=yg_r3_c1 x=240 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#130c06,#201103,#3f240d,#523013,#b0895d,#ecbd7f" values="1.0,0.8,0.4,0.2,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.2" blur=0.6
 rect x=286 y=160 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r3_c2 x=286 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#130902,#2a1304,#381f0d,#5c330f,#ab8056,#ebaf6b" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.0"
+heatmap id=yg_r3_c2 x=286 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#130902,#2a1304,#381f0d,#5c330f,#ab8056,#ebaf6b" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.0" blur=0.6
 rect x=334 y=160 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r3_c3 x=334 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170a0a,#1a130b,#3a1f10,#4c2b0d,#b18766,#fac78e" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.2,0.0,0.2,0.6,0.4,0.2"
+heatmap id=yg_r3_c3 x=334 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170a0a,#1a130b,#3a1f10,#4c2b0d,#b18766,#fac78e" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.2,0.0,0.2,0.6,0.4,0.2" blur=0.6
 rect x=380 y=160 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r3_c4 x=380 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#1a0b03,#1f1201,#3d1f0c,#4c3111,#af865b,#f1c386" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.2"
+heatmap id=yg_r3_c4 x=380 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#1a0b03,#1f1201,#3d1f0c,#4c3111,#af865b,#f1c386" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.2" blur=0.6
 rect x=426 y=160 w=30 h=30 rx=0 fill=#dabeac stroke=none
-heatmap id=yg_r3_c5 x=426 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170d03,#261106,#39210d,#5e3011,#b07a5a,#efb973" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.0"
+heatmap id=yg_r3_c5 x=426 y=160 w=30 h=30 cols=4 rows=4 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#170d03,#261106,#39210d,#5e3011,#b07a5a,#efb973" values="1.0,0.8,0.4,0.0,1.0,1.0,0.6,0.2,0.6,0.6,0.4,0.0,0.2,0.6,0.4,0.0" blur=0.6
 # grid lines
 use agrid gx=241 gy=7
 use agrid gx=287 gy=7

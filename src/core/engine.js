@@ -2268,6 +2268,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const vals = a.values !== undefined ? String(a.values).split(/[;,\s]+/).map(Number).filter(Number.isFinite) : null;
           const vlo = vals && vals.length ? (a.vmin !== undefined ? num(a.vmin) : Math.min(...vals)) : 0;
           const vhi = vals && vals.length ? (a.vmax !== undefined ? num(a.vmax) : Math.max(...vals)) : 1;
+          let cellsSvg = "";
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
             let v;
             if (vals && vals.length) {
@@ -2275,8 +2276,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               v = vhi > vlo ? (raw - vlo) / (vhi - vlo) : 0.5;
             } else v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
             v = Math.max(0, Math.min(1, v));
-            s += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
+            cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
           }
+          // blur=<px> softens the cells so a crisp heatmap can match a JPEG/thumbnail reference.
+          s += a.blur ? `<g filter="url(#${blurFilter(a.blur)})">${cellsSvg}</g>` : cellsSvg;
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
             s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${num(a.label_size, 9.5)}" fill="${theme.muted}">${esc(lb)}</text>`;
           });

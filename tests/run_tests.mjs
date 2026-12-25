@@ -381,6 +381,9 @@ const hmRes = Semagram.compile(hmDsl, Semagram.themes.original);
 assert.equal(hmRes.errors.length, 0, `heatmap compile errors: ${hmRes.errors.join("; ")}`);
 assert.ok(/<rect (?:data-prim="heatmap" )?x="10\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(255,255,255\)" rx="0"\/>/.test(hmRes.svg), "heatmap gap=0/rx=0/colors= must paint a full-bleed white cell");
 assert.ok(/<rect (?:data-prim="heatmap" )?x="50\.0" y="10\.0" width="40\.0" height="40\.0" fill="rgb\(8,48,107\)" rx="0"\/>/.test(hmRes.svg), "heatmap colors= must interpolate to the last stop");
+const hmBlur = Semagram.compile(`canvas w=120 h=60 bg=#ffffff
+heatmap id=h1 x=10 y=10 w=80 h=40 cols=4 rows=2 values="0,1,1,0,0.5,0.5,0.5,0.5" blur=0.8`, Semagram.themes.original);
+assert.ok(/<g filter="url\(#fb_0_8\)"><rect data-prim="heatmap"/.test(hmBlur.svg), "heatmap blur= must wrap the cells in a Gaussian filter group");
 
 // 25. embedded photo assets (photos stay bitmaps, never mosaicked into colour grids)
 const assetDsl = `canvas w=120 h=80 bg=#ffffff
