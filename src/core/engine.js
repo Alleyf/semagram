@@ -1265,7 +1265,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const inner = str.slice(i + 1, end), cp = inner.indexOf(":");
           if (cp !== -1) {
             const key = inner.slice(0, cp), val = inner.slice(cp + 1);
-            out += key === "u" ? `<tspan text-decoration="underline">${esc(val)}</tspan>` : `<tspan fill="${esc(key)}">${esc(val)}</tspan>`;
+            out += key === "u" ? `<tspan text-decoration="underline">${esc(val)}</tspan>`
+              : key === "b" ? `<tspan font-weight="700">${esc(val)}</tspan>`
+              : `<tspan fill="${esc(key)}">${esc(val)}</tspan>`;
             i = end + 1; continue;
           }
         }
@@ -1311,6 +1313,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
       .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
+      .replaceAll("\\{", "{").replaceAll("\\}", "}")
       .replaceAll("\\cup", "∪").replaceAll("\\cap", "∩")
       .replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
       .replace(/\\in(?![a-zA-Z])/g, "∈").replace(/\\to(?![a-zA-Z])/g, "→");
@@ -1434,7 +1437,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     let cx = x, i = 0, svg = "";
     while (i < expr.length) {
       if (/\s/.test(expr[i])) { cx += size * 0.28; i++; continue; }
-      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|text|operatorname)\{/.exec(expr.slice(i));
+      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|mathit|text|operatorname)\{/.exec(expr.slice(i));
       if (styleCmd) {
         const b = readBraced(expr, i + styleCmd[0].length - 1);
         if (b) {
@@ -1444,6 +1447,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const out = [...b.val].map(ch => map[ch] || ch).join("");
             const bw = measureW(out, size, font, fwStr, "normal");
             svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="normal" font-size="${size}" fill="${ink}">${esc(out)}</text>`;
+            cx += bw; i = b.end;
+          } else if (cmd === "mathit") {
+            const bw = measureW(b.val, size, font, fwStr, "italic");
+            svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="italic" font-size="${size}" fill="${ink}">${esc(b.val)}</text>`;
             cx += bw; i = b.end;
           } else {
             const inner = layoutMathToken(b.val, size, cx, y, ink, cmd === "mathbf" ? "700" : fwStr, true, font);
@@ -1848,7 +1855,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const filt = a.blur ? ` filter="url(#f_blur${Math.min(14, Math.max(11, Math.round(num(a.blur))))})"` : "";
           const rot = num(a.rot, 0);
           const tf = rot ? ` transform="rotate(${rot} ${num(a.cx)} ${num(a.cy)})"` : "";
-          if (a.solid === "1") {
+          if (String(a.fill || "").toLowerCase() === "none") {
+            s = "";
+          } else if (a.solid === "1") {
             const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
             s = `<ellipse cx="${num(a.cx)}" cy="${num(a.cy)}" rx="${num(a.rx, 40)}" ry="${num(a.ry, 30)}" fill="${fc}"${op}${filt}${tf}/>`;
           } else {
@@ -2033,7 +2042,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "asset": {
           // Hybrid vector + raster sticker/illustration asset (auto-inlined by CLI as base64 data URI)
           const x = num(a.x), y = num(a.y), w = num(a.w, 120), h = num(a.h, 120);
-          const fit = a.fit === "cover" ? "xMidYMid slice" : "xMidYMid meet";
+          const fit = a.fit === "cover" ? "xMidYMid slice" : a.fit === "stretch" ? "none" : "xMidYMid meet";
           const src = String(a.src || "");
           const uri = (window._semagramMedia && window._semagramMedia[src]) || (src.startsWith("data:") ? src : src);
           const filt = a.shadow === "1" ? ' filter="url(#f_soft)"' : "";
@@ -2266,7 +2275,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               v = vhi > vlo ? (raw - vlo) / (vhi - vlo) : 0.5;
             } else v = (Math.sin(r * 1.1 + c * 0.9) * 0.5 + 0.5) * 0.8 + (r === c ? 0.2 : 0);
             v = Math.max(0, Math.min(1, v));
-            s += `<rect x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
+            s += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(v)}" rx="${cellRx}"/>`;
           }
           if (a.labels) a.labels.split(",").slice(0, cols).forEach((lb, c) => {
             s += `<text x="${(x + c * cw + cw / 2).toFixed(1)}" y="${y + h - 4}" text-anchor="middle" font-size="${num(a.label_size, 9.5)}" fill="${theme.muted}">${esc(lb)}</text>`;

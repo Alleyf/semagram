@@ -8,102 +8,102 @@ rect id=panel_blue x=6.5 y=123.5 w=466 h=218 rx=5 fill=#ddeaf8 stroke=none
 rect id=panel_orange x=6.5 y=341.5 w=466 h=189 rx=5 fill=#fae4d5 stroke=none
 
 # --- dashed boxes ---
-line id=box_g1_top x1=26.5 y1=27.4 x2=108.5 y2=27.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.5
-line id=box_g1_bot x1=26.5 y1=119.4 x2=108.5 y2=119.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=4.5
-line id=box_g1_left x1=13.5 y1=40.4 x2=13.5 y2=106.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.25
-line id=box_g1_right x1=121.5 y1=40.4 x2=121.5 y2=106.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.25
-path id=box_g1_c0 d="M 26.5 27.4 A 13 13 0 0 0 13.5 40.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g1_c1 d="M 108.5 27.4 A 13 13 0 0 1 121.5 40.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g1_c2 d="M 121.5 106.4 A 13 13 0 0 1 108.5 119.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g1_c3 d="M 13.5 106.4 A 13 13 0 0 0 26.5 119.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_g2_top x1=143.5 y1=27.4 x2=224.5 y2=27.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.75
-line id=box_g2_bot x1=143.5 y1=119.4 x2=224.5 y2=119.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=4.75
-line id=box_g2_left x1=130.5 y1=40.4 x2=130.5 y2=106.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.5
-line id=box_g2_right x1=237.5 y1=40.4 x2=237.5 y2=106.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.5
-path id=box_g2_c0 d="M 143.5 27.4 A 13 13 0 0 0 130.5 40.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g2_c1 d="M 224.5 27.4 A 13 13 0 0 1 237.5 40.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g2_c2 d="M 237.5 106.4 A 13 13 0 0 1 224.5 119.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g2_c3 d="M 130.5 106.4 A 13 13 0 0 0 143.5 119.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_g3_top x1=258.5 y1=26.2 x2=338.5 y2=26.2 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.75
-line id=box_g3_bot x1=258.5 y1=118.2 x2=338.5 y2=118.2 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.25
-line id=box_g3_left x1=245.5 y1=39.2 x2=245.5 y2=105.2 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=4.75
-line id=box_g3_right x1=351.5 y1=39.2 x2=351.5 y2=105.2 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.75
-path id=box_g3_c0 d="M 258.5 26.2 A 13 13 0 0 0 245.5 39.2" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g3_c1 d="M 338.5 26.2 A 13 13 0 0 1 351.5 39.2" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g3_c2 d="M 351.5 105.2 A 13 13 0 0 1 338.5 118.2" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g3_c3 d="M 245.5 105.2 A 13 13 0 0 0 258.5 118.2" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_g4_top x1=373.5 y1=27.4 x2=455.5 y2=27.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.5
-line id=box_g4_bot x1=373.5 y1=119.4 x2=455.5 y2=119.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=4.5
-line id=box_g4_left x1=360.5 y1=40.4 x2=360.5 y2=106.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.25
-line id=box_g4_right x1=468.5 y1=40.4 x2=468.5 y2=106.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.0
-path id=box_g4_c0 d="M 373.5 27.4 A 13 13 0 0 0 360.5 40.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g4_c1 d="M 455.5 27.4 A 13 13 0 0 1 468.5 40.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g4_c2 d="M 468.5 106.4 A 13 13 0 0 1 455.5 119.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_g4_c3 d="M 360.5 106.4 A 13 13 0 0 0 373.5 119.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_b1_top x1=25.5 y1=127.4 x2=107.5 y2=127.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.25
-line id=box_b1_bot x1=25.5 y1=219.4 x2=107.5 y2=219.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=4.25
-line id=box_b1_left x1=12.5 y1=140.4 x2=12.5 y2=206.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.0
-line id=box_b1_right x1=120.5 y1=140.4 x2=120.5 y2=206.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.25
-path id=box_b1_c0 d="M 25.5 127.4 A 13 13 0 0 0 12.5 140.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b1_c1 d="M 107.5 127.4 A 13 13 0 0 1 120.5 140.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b1_c2 d="M 120.5 206.4 A 13 13 0 0 1 107.5 219.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b1_c3 d="M 12.5 206.4 A 13 13 0 0 0 25.5 219.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_b4_top x1=373.5 y1=126.4 x2=454.5 y2=126.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.75
-line id=box_b4_bot x1=373.5 y1=218.1 x2=454.5 y2=218.1 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=4.75
-line id=box_b4_left x1=360.5 y1=139.4 x2=360.5 y2=205.1 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.5
-line id=box_b4_right x1=467.5 y1=139.4 x2=467.5 y2=205.1 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.5
-path id=box_b4_c0 d="M 373.5 126.4 A 13 13 0 0 0 360.5 139.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b4_c1 d="M 454.5 126.4 A 13 13 0 0 1 467.5 139.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b4_c2 d="M 467.5 205.1 A 13 13 0 0 1 454.5 218.1" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b4_c3 d="M 360.5 205.1 A 13 13 0 0 0 373.5 218.1" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_b5_top x1=25.5 y1=228.4 x2=107.5 y2=228.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.25
-line id=box_b5_bot x1=25.5 y1=320.4 x2=107.5 y2=320.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=4.25
-line id=box_b5_left x1=12.5 y1=241.4 x2=12.5 y2=307.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.5
-line id=box_b5_right x1=120.5 y1=241.4 x2=120.5 y2=307.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.5
-path id=box_b5_c0 d="M 25.5 228.4 A 13 13 0 0 0 12.5 241.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b5_c1 d="M 107.5 228.4 A 13 13 0 0 1 120.5 241.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b5_c2 d="M 120.5 307.4 A 13 13 0 0 1 107.5 320.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b5_c3 d="M 12.5 307.4 A 13 13 0 0 0 25.5 320.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_b6_top x1=144.5 y1=226.4 x2=223.5 y2=226.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.75
-line id=box_b6_bot x1=144.5 y1=318.4 x2=223.5 y2=318.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=3.0
-line id=box_b6_left x1=131.5 y1=239.4 x2=131.5 y2=305.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=5.25
-line id=box_b6_right x1=236.5 y1=239.4 x2=236.5 y2=305.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=6.0
-path id=box_b6_c0 d="M 144.5 226.4 A 13 13 0 0 0 131.5 239.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b6_c1 d="M 223.5 226.4 A 13 13 0 0 1 236.5 239.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b6_c2 d="M 236.5 305.4 A 13 13 0 0 1 223.5 318.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b6_c3 d="M 131.5 305.4 A 13 13 0 0 0 144.5 318.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_b7_top x1=258.5 y1=227.4 x2=339.5 y2=227.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.75
-line id=box_b7_bot x1=258.5 y1=318.4 x2=339.5 y2=318.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=5.25
-line id=box_b7_left x1=245.5 y1=240.4 x2=245.5 y2=305.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.25
-line id=box_b7_right x1=352.5 y1=240.4 x2=352.5 y2=305.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.5
-path id=box_b7_c0 d="M 258.5 227.4 A 13 13 0 0 0 245.5 240.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b7_c1 d="M 339.5 227.4 A 13 13 0 0 1 352.5 240.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b7_c2 d="M 352.5 305.4 A 13 13 0 0 1 339.5 318.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b7_c3 d="M 245.5 305.4 A 13 13 0 0 0 258.5 318.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_b8_top x1=373.5 y1=225.8 x2=454.5 y2=225.8 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.75
-line id=box_b8_bot x1=373.5 y1=318.8 x2=454.5 y2=318.8 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=3.25
-line id=box_b8_left x1=360.5 y1=238.8 x2=360.5 y2=305.8 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=5.25
-line id=box_b8_right x1=467.5 y1=238.8 x2=467.5 y2=305.8 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=3.0
-path id=box_b8_c0 d="M 373.5 225.8 A 13 13 0 0 0 360.5 238.8" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b8_c1 d="M 454.5 225.8 A 13 13 0 0 1 467.5 238.8" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b8_c2 d="M 467.5 305.8 A 13 13 0 0 1 454.5 318.8" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_b8_c3 d="M 360.5 305.8 A 13 13 0 0 0 373.5 318.8" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_o1_top x1=26.5 y1=345.4 x2=106.5 y2=345.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.75
-line id=box_o1_bot x1=26.5 y1=507.4 x2=106.5 y2=507.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=5.75
-line id=box_o1_left x1=13.5 y1=358.4 x2=13.5 y2=494.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.25
-line id=box_o1_right x1=119.5 y1=358.4 x2=119.5 y2=494.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=1.25
-path id=box_o1_c0 d="M 26.5 345.4 A 13 13 0 0 0 13.5 358.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_o1_c1 d="M 106.5 345.4 A 13 13 0 0 1 119.5 358.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_o1_c2 d="M 119.5 494.4 A 13 13 0 0 1 106.5 507.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_o1_c3 d="M 13.5 494.4 A 13 13 0 0 0 26.5 507.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-line id=box_o2_top x1=138.5 y1=345.4 x2=299.5 y2=345.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=2.25
-line id=box_o2_bot x1=138.5 y1=507.4 x2=299.5 y2=507.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=3.25
-line id=box_o2_left x1=125.5 y1=358.4 x2=125.5 y2=494.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=6.0
-line id=box_o2_right x1=311.8 y1=358.4 x2=311.8 y2=494.4 stroke=#2f3b3b sw=1.3 dash="3.5,2.8" dashoffset=5.5
-path id=box_o2_c0 d="M 138.5 345.4 A 13 13 0 0 0 125.5 358.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_o2_c1 d="M 299.5 345.4 A 13 13 0 0 1 311.8 358.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_o2_c2 d="M 311.8 494.4 A 13 13 0 0 1 299.5 507.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
-path id=box_o2_c3 d="M 125.5 494.4 A 13 13 0 0 0 138.5 507.4" fill=none stroke=#2f3b3b sw=1.3 dash="3.5,2.8"
+line id=box_g1_top x1=26.5 y1=27.4 x2=108.5 y2=27.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=2.5
+line id=box_g1_bot x1=26.5 y1=119.4 x2=108.5 y2=119.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=4.5
+line id=box_g1_left x1=13.5 y1=40.4 x2=13.5 y2=106.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=1.25
+line id=box_g1_right x1=121.5 y1=40.4 x2=121.5 y2=106.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=2.25
+path id=box_g1_c0 d="M 26.5 27.4 A 13 13 0 0 0 13.5 40.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g1_c1 d="M 108.5 27.4 A 13 13 0 0 1 121.5 40.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g1_c2 d="M 121.5 106.4 A 13 13 0 0 1 108.5 119.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g1_c3 d="M 13.5 106.4 A 13 13 0 0 0 26.5 119.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+line id=box_g2_top x1=143.5 y1=27.4 x2=224.5 y2=27.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=2.75
+line id=box_g2_bot x1=143.5 y1=119.4 x2=224.5 y2=119.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=4.75
+line id=box_g2_left x1=130.5 y1=40.4 x2=130.5 y2=106.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=1.5
+line id=box_g2_right x1=237.5 y1=40.4 x2=237.5 y2=106.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=2.5
+path id=box_g2_c0 d="M 143.5 27.4 A 13 13 0 0 0 130.5 40.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g2_c1 d="M 224.5 27.4 A 13 13 0 0 1 237.5 40.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g2_c2 d="M 237.5 106.4 A 13 13 0 0 1 224.5 119.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g2_c3 d="M 130.5 106.4 A 13 13 0 0 0 143.5 119.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+line id=box_g3_top x1=258.5 y1=26.2 x2=338.5 y2=26.2 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=2.75
+line id=box_g3_bot x1=258.5 y1=118.2 x2=338.5 y2=118.2 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=1.25
+line id=box_g3_left x1=245.5 y1=39.2 x2=245.5 y2=105.2 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=4.75
+line id=box_g3_right x1=351.5 y1=39.2 x2=351.5 y2=105.2 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=1.75
+path id=box_g3_c0 d="M 258.5 26.2 A 13 13 0 0 0 245.5 39.2" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g3_c1 d="M 338.5 26.2 A 13 13 0 0 1 351.5 39.2" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g3_c2 d="M 351.5 105.2 A 13 13 0 0 1 338.5 118.2" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g3_c3 d="M 245.5 105.2 A 13 13 0 0 0 258.5 118.2" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+line id=box_g4_top x1=373.5 y1=27.4 x2=455.5 y2=27.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=2.5
+line id=box_g4_bot x1=373.5 y1=119.4 x2=455.5 y2=119.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=4.5
+line id=box_g4_left x1=360.5 y1=40.4 x2=360.5 y2=106.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=1.25
+line id=box_g4_right x1=468.5 y1=40.4 x2=468.5 y2=106.4 stroke=#334a33 sw=0.9 dash="3.5,2.8" dashoffset=2.0
+path id=box_g4_c0 d="M 373.5 27.4 A 13 13 0 0 0 360.5 40.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g4_c1 d="M 455.5 27.4 A 13 13 0 0 1 468.5 40.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g4_c2 d="M 468.5 106.4 A 13 13 0 0 1 455.5 119.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+path id=box_g4_c3 d="M 360.5 106.4 A 13 13 0 0 0 373.5 119.4" fill=none stroke=#334a33 sw=0.9 dash="3.5,2.8"
+line id=box_b1_top x1=25.5 y1=127.4 x2=107.5 y2=127.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.25
+line id=box_b1_bot x1=25.5 y1=219.4 x2=107.5 y2=219.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=4.25
+line id=box_b1_left x1=12.5 y1=140.4 x2=12.5 y2=206.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=1.0
+line id=box_b1_right x1=120.5 y1=140.4 x2=120.5 y2=206.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.25
+path id=box_b1_c0 d="M 25.5 127.4 A 13 13 0 0 0 12.5 140.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b1_c1 d="M 107.5 127.4 A 13 13 0 0 1 120.5 140.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b1_c2 d="M 120.5 206.4 A 13 13 0 0 1 107.5 219.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b1_c3 d="M 12.5 206.4 A 13 13 0 0 0 25.5 219.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+line id=box_b4_top x1=373.5 y1=126.4 x2=454.5 y2=126.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.75
+line id=box_b4_bot x1=373.5 y1=218.1 x2=454.5 y2=218.1 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=4.75
+line id=box_b4_left x1=360.5 y1=139.4 x2=360.5 y2=205.1 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=1.5
+line id=box_b4_right x1=467.5 y1=139.4 x2=467.5 y2=205.1 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.5
+path id=box_b4_c0 d="M 373.5 126.4 A 13 13 0 0 0 360.5 139.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b4_c1 d="M 454.5 126.4 A 13 13 0 0 1 467.5 139.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b4_c2 d="M 467.5 205.1 A 13 13 0 0 1 454.5 218.1" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b4_c3 d="M 360.5 205.1 A 13 13 0 0 0 373.5 218.1" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+line id=box_b5_top x1=25.5 y1=228.4 x2=107.5 y2=228.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.25
+line id=box_b5_bot x1=25.5 y1=320.4 x2=107.5 y2=320.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=4.25
+line id=box_b5_left x1=12.5 y1=241.4 x2=12.5 y2=307.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=1.5
+line id=box_b5_right x1=120.5 y1=241.4 x2=120.5 y2=307.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.5
+path id=box_b5_c0 d="M 25.5 228.4 A 13 13 0 0 0 12.5 241.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b5_c1 d="M 107.5 228.4 A 13 13 0 0 1 120.5 241.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b5_c2 d="M 120.5 307.4 A 13 13 0 0 1 107.5 320.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b5_c3 d="M 12.5 307.4 A 13 13 0 0 0 25.5 320.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+line id=box_b6_top x1=144.5 y1=226.4 x2=223.5 y2=226.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.75
+line id=box_b6_bot x1=144.5 y1=318.4 x2=223.5 y2=318.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=3.0
+line id=box_b6_left x1=131.5 y1=239.4 x2=131.5 y2=305.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=5.25
+line id=box_b6_right x1=236.5 y1=239.4 x2=236.5 y2=305.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=6.0
+path id=box_b6_c0 d="M 144.5 226.4 A 13 13 0 0 0 131.5 239.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b6_c1 d="M 223.5 226.4 A 13 13 0 0 1 236.5 239.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b6_c2 d="M 236.5 305.4 A 13 13 0 0 1 223.5 318.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b6_c3 d="M 131.5 305.4 A 13 13 0 0 0 144.5 318.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+line id=box_b7_top x1=258.5 y1=227.4 x2=339.5 y2=227.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.75
+line id=box_b7_bot x1=258.5 y1=318.4 x2=339.5 y2=318.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=5.25
+line id=box_b7_left x1=245.5 y1=240.4 x2=245.5 y2=305.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.25
+line id=box_b7_right x1=352.5 y1=240.4 x2=352.5 y2=305.4 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.5
+path id=box_b7_c0 d="M 258.5 227.4 A 13 13 0 0 0 245.5 240.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b7_c1 d="M 339.5 227.4 A 13 13 0 0 1 352.5 240.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b7_c2 d="M 352.5 305.4 A 13 13 0 0 1 339.5 318.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b7_c3 d="M 245.5 305.4 A 13 13 0 0 0 258.5 318.4" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+line id=box_b8_top x1=373.5 y1=225.8 x2=454.5 y2=225.8 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=2.75
+line id=box_b8_bot x1=373.5 y1=318.8 x2=454.5 y2=318.8 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=3.25
+line id=box_b8_left x1=360.5 y1=238.8 x2=360.5 y2=305.8 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=5.25
+line id=box_b8_right x1=467.5 y1=238.8 x2=467.5 y2=305.8 stroke=#394a56 sw=0.9 dash="3.5,2.8" dashoffset=3.0
+path id=box_b8_c0 d="M 373.5 225.8 A 13 13 0 0 0 360.5 238.8" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b8_c1 d="M 454.5 225.8 A 13 13 0 0 1 467.5 238.8" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b8_c2 d="M 467.5 305.8 A 13 13 0 0 1 454.5 318.8" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+path id=box_b8_c3 d="M 360.5 305.8 A 13 13 0 0 0 373.5 318.8" fill=none stroke=#394a56 sw=0.9 dash="3.5,2.8"
+line id=box_o1_top x1=26.5 y1=345.4 x2=106.5 y2=345.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=2.75
+line id=box_o1_bot x1=26.5 y1=507.4 x2=106.5 y2=507.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=5.75
+line id=box_o1_left x1=13.5 y1=358.4 x2=13.5 y2=494.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=1.25
+line id=box_o1_right x1=119.5 y1=358.4 x2=119.5 y2=494.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=1.25
+path id=box_o1_c0 d="M 26.5 345.4 A 13 13 0 0 0 13.5 358.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
+path id=box_o1_c1 d="M 106.5 345.4 A 13 13 0 0 1 119.5 358.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
+path id=box_o1_c2 d="M 119.5 494.4 A 13 13 0 0 1 106.5 507.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
+path id=box_o1_c3 d="M 13.5 494.4 A 13 13 0 0 0 26.5 507.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
+line id=box_o2_top x1=138.5 y1=345.4 x2=299.5 y2=345.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=2.25
+line id=box_o2_bot x1=138.5 y1=507.4 x2=299.5 y2=507.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=3.25
+line id=box_o2_left x1=125.5 y1=358.4 x2=125.5 y2=494.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=6.0
+line id=box_o2_right x1=311.8 y1=358.4 x2=311.8 y2=494.4 stroke=#504238 sw=0.9 dash="3.5,2.8" dashoffset=5.5
+path id=box_o2_c0 d="M 138.5 345.4 A 13 13 0 0 0 125.5 358.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
+path id=box_o2_c1 d="M 299.5 345.4 A 13 13 0 0 1 311.8 358.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
+path id=box_o2_c2 d="M 311.8 494.4 A 13 13 0 0 1 299.5 507.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
+path id=box_o2_c3 d="M 125.5 494.4 A 13 13 0 0 0 138.5 507.4" fill=none stroke=#504238 sw=0.9 dash="3.5,2.8"
 
 # --- header ---
 text id=h_local x=15.5 y=21.0 size=10.75 font="Comic Sans MS" weight=bold color=#33402f text="Local"
@@ -113,341 +113,213 @@ line id=h_global_arrow x1=408 y1=17 x2=430 y2=17 stroke=#33402f sw=1.4 arrow=end
 text id=h_global x=436.0 y=20.5 size=10.5 font="Comic Sans MS" weight=bold color=#33402f text="global"
 
 # --- G1 Common Neighbor ---
-line id=g1_e0 x1=48.6 y1=42.8 x2=36.6 y2=90.8 stroke=#000000 sw=2.2
-line id=g1_e1 x1=48.6 y1=42.8 x2=100.6 y2=89.8 stroke=#000000 sw=2.2
-line id=g1_e2 x1=84.6 y1=41.8 x2=36.6 y2=90.8 stroke=#000000 sw=2.2
-line id=g1_e3 x1=84.6 y1=41.8 x2=100.6 y2=89.8 stroke=#000000 sw=2.2
-line id=g1_e4 x1=36.6 y1=90.8 x2=100.6 y2=89.8 stroke=#000000 sw=2.2
-ellipse id=g1_r0 cx=35.6 cy=88.3 rx=15.0 ry=16.5 fill=none stroke=#b06a58 sw=1.3 dash="4,2.5"
-ellipse id=g1_r1 cx=102.1 cy=88.8 rx=15.5 ry=16.0 fill=none stroke=#b06a58 sw=1.3 dash="4,2.5"
-circle id=g1_n2 cx=48.6 cy=42.8 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=g1_n2_t x=48.5 y=45.4 size=9.25 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=g1_n3 cx=84.6 cy=41.8 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=g1_n3_t x=84.5 y=43.9 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="3"
-circle id=g1_n0 cx=36.6 cy=90.8 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g1_n0_t x=36.0 y=92.9 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=g1_n1 cx=100.6 cy=89.8 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g1_n1_t x=101.0 y=92.9 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
+line id=g1_e0 x1=48.6 y1=42.8 x2=36.6 y2=90.8 stroke=#000000 sw=1.6
+line id=g1_e1 x1=48.6 y1=42.8 x2=100.6 y2=89.8 stroke=#000000 sw=1.6
+line id=g1_e2 x1=84.6 y1=41.8 x2=36.6 y2=90.8 stroke=#000000 sw=1.6
+line id=g1_e3 x1=84.6 y1=41.8 x2=100.6 y2=89.8 stroke=#000000 sw=1.6
+line id=g1_e4 x1=36.6 y1=90.8 x2=100.6 y2=89.8 stroke=#000000 sw=1.6
+ellipse id=g1_r0 cx=35.6 cy=88.3 rx=15.0 ry=16.5 fill=none stroke=#b06a58 sw=1.0 dash="4,2"
+ellipse id=g1_r1 cx=102.1 cy=88.8 rx=15.5 ry=16.0 fill=none stroke=#b06a58 sw=1.0 dash="4,2"
+circle id=g1_n2 cx=48.6 cy=42.8 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=g1_n2_t x=48.5 y=45.4 size=9.25 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=g1_n3 cx=84.6 cy=41.8 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=g1_n3_t x=84.5 y=43.9 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3"
+circle id=g1_n0 cx=36.6 cy=90.8 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g1_n0_t x=36.0 y=92.9 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=g1_n1 cx=100.6 cy=89.8 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g1_n1_t x=101.0 y=92.9 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
 text id=g1_lbl x=68.5 y=112.5 size=9.5 font="Comic Sans MS" weight=bold color=#1a2a1a align=middle text="Common Neighbor"
 
 # --- G2 Shortest Distance ---
-line id=g2_e0 x1=146.1 y1=65.9 x2=166.1 y2=41.2 stroke=#000000 sw=2.2
-line id=g2_e1 x1=166.1 y1=41.2 x2=168.7 y2=92.1 stroke=#000000 sw=2.2
-line id=g2_e2 x1=168.7 y1=92.1 x2=197.5 y2=79.6 stroke=#000000 sw=2.2
-line id=g2_e3 x1=197.5 y1=79.6 x2=199.9 y2=40.0 stroke=#000000 sw=2.2
-line id=g2_a0 x1=146.1 y1=65.9 x2=166.1 y2=41.2 stroke=#155b1d sw=2.8 arrow=end arrow_size=8
-line id=g2_a1 x1=166.1 y1=41.2 x2=199.9 y2=40.0 stroke=#155b1d sw=2.8 arrow=end arrow_size=8
-line id=g2_a2 x1=199.9 y1=40.0 x2=222.4 y2=55.6 stroke=#155b1d sw=2.8 arrow=end arrow_size=8
-ellipse id=g2_r0 cx=145.5 cy=66.7 rx=14.0 ry=14.5 fill=none stroke=#b06a58 sw=1.3 dash="4,2.5"
-ellipse id=g2_r5 cx=223.0 cy=55.2 rx=12.5 ry=15.0 fill=none stroke=#b06a58 sw=1.3 dash="4,2.5"
-circle id=g2_n1 cx=166.1 cy=41.2 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=g2_n1_t x=166.1 y=44.9 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=g2_n4 cx=199.9 cy=40.0 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=g2_n4_t x=199.4 y=43.2 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="4"
-circle id=g2_n0 cx=146.1 cy=65.9 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g2_n0_t x=146.1 y=69.6 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=g2_n5 cx=222.4 cy=55.6 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g2_n5_t x=222.4 y=58.8 size=9.25 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="5"
-circle id=g2_n2 cx=168.7 cy=92.1 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g2_n2_t x=168.7 y=95.3 size=9.25 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=g2_n3 cx=197.5 cy=79.6 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g2_n3_t x=197.5 y=82.8 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="3"
+line id=g2_e0 x1=146.1 y1=65.9 x2=166.1 y2=41.2 stroke=#000000 sw=1.6
+line id=g2_e1 x1=166.1 y1=41.2 x2=168.7 y2=92.1 stroke=#000000 sw=1.6
+line id=g2_e2 x1=168.7 y1=92.1 x2=197.5 y2=79.6 stroke=#000000 sw=1.6
+line id=g2_e3 x1=197.5 y1=79.6 x2=199.9 y2=40.0 stroke=#000000 sw=1.6
+line id=g2_a0 x1=146.1 y1=65.9 x2=166.1 y2=41.2 stroke=#155b1d sw=1.8 arrow=end arrow_size=5
+line id=g2_a1 x1=166.1 y1=41.2 x2=199.9 y2=40.0 stroke=#155b1d sw=1.8 arrow=end arrow_size=5
+line id=g2_a2 x1=199.9 y1=40.0 x2=222.4 y2=55.6 stroke=#155b1d sw=1.8 arrow=end arrow_size=5
+ellipse id=g2_r0 cx=145.5 cy=66.7 rx=14.0 ry=14.5 fill=none stroke=#b06a58 sw=1.0 dash="4,2"
+ellipse id=g2_r5 cx=223.0 cy=55.2 rx=12.5 ry=15.0 fill=none stroke=#b06a58 sw=1.0 dash="4,2"
+circle id=g2_n1 cx=166.1 cy=41.2 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=g2_n1_t x=166.1 y=44.9 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=g2_n4 cx=199.9 cy=40.0 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=g2_n4_t x=199.4 y=43.2 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4"
+circle id=g2_n0 cx=146.1 cy=65.9 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g2_n0_t x=146.1 y=69.6 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=g2_n5 cx=222.4 cy=55.6 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g2_n5_t x=222.4 y=58.8 size=9.25 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="5"
+circle id=g2_n2 cx=168.7 cy=92.1 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g2_n2_t x=168.7 y=95.3 size=9.25 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=g2_n3 cx=197.5 cy=79.6 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g2_n3_t x=197.5 y=82.8 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3"
 text id=g2_lbl x=185.5 y=112.5 size=9.5 font="Comic Sans MS" weight=bold color=#1a2a1a align=middle text="Shortest Distance"
 
 # --- G3 Connected Component ---
-line id=g3_e0 x1=260.2 y1=45.8 x2=259.9 y2=85.5 stroke=#000000 sw=2.2
-line id=g3_e1 x1=260.2 y1=45.8 x2=284.3 y2=66.3 stroke=#000000 sw=2.2
-line id=g3_e2 x1=259.9 y1=85.5 x2=284.3 y2=66.3 stroke=#000000 sw=2.2
-line id=g3_e3 x1=311.2 y1=43.6 x2=310.4 y2=83.1 stroke=#000000 sw=2.2
-path id=g3_r01 d="M 247.79 61.52 A 23.5 35.0 9 1 1 294.21 68.88 A 23.5 35.0 9 1 1 247.79 61.52 Z" fill=none stroke=#b06a58 sw=1.3 dash="4,2.5"
-path id=g3_r34 d="M 292.54 60.08 A 16.0 30.0 4 1 1 324.46 62.32 A 16.0 30.0 4 1 1 292.54 60.08 Z" fill=none stroke=#b06a58 sw=1.3 dash="4,2.5"
-path id=g3_r5 d="M 321.50 59.70 A 14.0 17.5 0 1 1 349.50 59.70 A 14.0 17.5 0 1 1 321.50 59.70 Z" fill=none stroke=#b06a58 sw=1.3 dash="4,2.5"
-circle id=g3_n0 cx=260.2 cy=45.8 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=g3_n0_t x=259.2 y=48.5 size=10.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=g3_n1 cx=259.9 cy=85.5 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g3_n1_t x=258.9 y=89.7 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=g3_n2 cx=284.3 cy=66.3 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g3_n2_t x=284.8 y=69.5 size=7.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=g3_n3 cx=311.2 cy=43.6 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=g3_n3_t x=311.2 y=46.8 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="3"
-circle id=g3_n4 cx=310.4 cy=83.1 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g3_n4_t x=310.4 y=86.3 size=8.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="4"
-circle id=g3_n5 cx=338.3 cy=60.2 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=g3_n5_t x=338.3 y=63.4 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="5"
+line id=g3_e0 x1=260.2 y1=45.8 x2=259.9 y2=85.5 stroke=#000000 sw=1.6
+line id=g3_e1 x1=260.2 y1=45.8 x2=284.3 y2=66.3 stroke=#000000 sw=1.6
+line id=g3_e2 x1=259.9 y1=85.5 x2=284.3 y2=66.3 stroke=#000000 sw=1.6
+line id=g3_e3 x1=311.2 y1=43.6 x2=310.4 y2=83.1 stroke=#000000 sw=1.6
+ellipse id=g3_r01 cx=269.5 cy=65.5 rx=23.5 ry=35.5 rot=5 fill=none stroke=#b06a58 sw=1.0 dash="4,2"
+ellipse id=g3_r34 cx=311.1 cy=63.2 rx=13.7 ry=31.4 rot=0 fill=none stroke=#b06a58 sw=1.0 dash="4,2"
+ellipse id=g3_r5 cx=336.8 cy=59.7 rx=13.5 ry=13.5 rot=0 fill=none stroke=#b06a58 sw=1.0 dash="4,2"
+circle id=g3_n0 cx=260.2 cy=45.8 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=g3_n0_t x=259.2 y=48.5 size=10.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=g3_n1 cx=259.9 cy=85.5 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g3_n1_t x=258.9 y=89.7 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=g3_n2 cx=284.3 cy=66.3 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g3_n2_t x=284.8 y=69.5 size=7.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=g3_n3 cx=311.2 cy=43.6 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=g3_n3_t x=311.2 y=46.8 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3"
+circle id=g3_n4 cx=310.4 cy=83.1 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g3_n4_t x=310.4 y=86.3 size=8.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4"
+circle id=g3_n5 cx=338.3 cy=60.2 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=g3_n5_t x=338.3 y=63.4 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="5"
 text id=g3_lbl x=300.0 y=111.0 size=9.25 font="Comic Sans MS" weight=bold color=#1a2a1a align=middle text="Connected Component"
 
 # --- G4 Graph Diameter ---
 line id=g4_e0 x1=388.0 y1=40.9 x2=387.3 y2=85.9 stroke=#155b1d sw=2.8
 line id=g4_e1 x1=450.3 y1=43.1 x2=449.6 y2=85.6 stroke=#155b1d sw=2.8
 line id=g4_e2 x1=387.3 y1=85.9 x2=449.6 y2=85.6 stroke=#155b1d sw=2.8
-line id=g4_e3 x1=387.3 y1=85.9 x2=418.8 y2=63.0 stroke=#000000 sw=2.2
-line id=g4_e4 x1=418.8 y1=63.0 x2=449.6 y2=85.6 stroke=#000000 sw=2.2
-circle id=g4_n0 cx=388.0 cy=40.9 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g4_n0_t x=388.1 y=43.9 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=g4_n3 cx=450.3 cy=43.1 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g4_n3_t x=450.4 y=46.1 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="3"
-circle id=g4_n2 cx=418.8 cy=63.0 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g4_n2_t x=418.9 y=66.0 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=g4_n1 cx=387.3 cy=85.9 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g4_n1_t x=387.9 y=89.4 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=g4_n4 cx=449.6 cy=85.6 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=g4_n4_t x=449.7 y=88.6 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="4"
+line id=g4_e3 x1=387.3 y1=85.9 x2=418.8 y2=63.0 stroke=#000000 sw=1.6
+line id=g4_e4 x1=418.8 y1=63.0 x2=449.6 y2=85.6 stroke=#000000 sw=1.6
+circle id=g4_n0 cx=388.0 cy=40.9 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g4_n0_t x=388.1 y=43.9 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=g4_n3 cx=450.3 cy=43.1 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g4_n3_t x=450.4 y=46.1 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3"
+circle id=g4_n2 cx=418.8 cy=63.0 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g4_n2_t x=418.9 y=66.0 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=g4_n1 cx=387.3 cy=85.9 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g4_n1_t x=387.9 y=89.4 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=g4_n4 cx=449.6 cy=85.6 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=g4_n4_t x=449.7 y=88.6 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4"
 text id=g4_lbl x=416.5 y=111.0 size=9.25 font="Comic Sans MS" weight=bold color=#1a2a1a align=middle text="Graph Diameter"
 
 # --- GraphArena title + dataset logos ---
 text id=grapharena x=241.0 y=143.5 size=19.0 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="GraphArena"
-# OpenFlights globe (center 157,174 rx=24 ry=22.5)
-path id=of_topfill d="M 133 174 A 24 22.5 0 0 1 181 174 Z" fill=#f4c4d0 stroke=none
-path id=of_botfill d="M 133 174 A 24 22.5 0 0 0 181 174 Z" fill=#cfe8f4 stroke=none
-ellipse id=of_globe cx=157 cy=174 rx=24 ry=22.5 fill=none stroke=#1f2a44 sw=1.3
-path id=of_p0 d="M 134 164 Q 157 159 180 164" fill=none stroke=#e05a7a sw=1.2
-path id=of_p1 d="M 136 158 Q 157 153 178 158" fill=none stroke=#e05a7a sw=1.2
-path id=of_m0 d="M 157 152 Q 147 160 145 174" fill=none stroke=#e05a7a sw=1.2
-path id=of_m1 d="M 157 152 Q 167 160 169 174" fill=none stroke=#e05a7a sw=1.2
-path id=of_m2 d="M 157 152 L 157 174" fill=none stroke=#e05a7a sw=1.2
-path id=of_p2 d="M 134 184 Q 157 189 180 184" fill=none stroke=#2a9ab8 sw=1.2
-path id=of_p3 d="M 136 190 Q 157 195 178 190" fill=none stroke=#2a9ab8 sw=1.2
-path id=of_m3 d="M 145 174 Q 147 188 157 196" fill=none stroke=#2a9ab8 sw=1.2
-path id=of_m4 d="M 169 174 Q 167 188 157 196" fill=none stroke=#2a9ab8 sw=1.2
-path id=of_m5 d="M 157 174 L 157 196" fill=none stroke=#2a9ab8 sw=1.2
-line id=of_eq x1=133 y1=174 x2=181 y2=174 stroke=#1f2a44 sw=1.3
-line id=of_mer x1=157 y1=152 x2=157 y2=196 stroke=#1f2a44 sw=1.3
-circle id=of_d0 cx=146 cy=164 r=1.8 fill=#1f2a44 stroke=none
-circle id=of_d1 cx=156 cy=164 r=2.0 fill=#1f2a44 stroke=none
-circle id=of_d2 cx=166 cy=164 r=1.8 fill=#1f2a44 stroke=none
-circle id=of_d3 cx=144 cy=174 r=2.3 fill=#1f2a44 stroke=none
-circle id=of_d4 cx=156 cy=174 r=2.5 fill=#1f2a44 stroke=none
-circle id=of_d5 cx=168 cy=174 r=2.3 fill=#1f2a44 stroke=none
-circle id=of_d6 cx=146 cy=184 r=1.8 fill=#1f2a44 stroke=none
-circle id=of_d7 cx=156 cy=184 r=2.0 fill=#1f2a44 stroke=none
-circle id=of_d8 cx=166 cy=184 r=1.8 fill=#1f2a44 stroke=none
-path id=of_plane d="M 181 152 L 182 153 L 177 160 L 178 163 L 176 164 L 174 161 L 167 158 L 167 156 L 175 158 L 179 152 Z" fill=#1f2a44 stroke=none
-path id=of_plane_t d="M 174 168 L 172 166 L 173 165 L 175 167 L 177 165 L 178 166 L 176 168 Z" fill=#1f2a44 stroke=none
-# DBpedia tree + book
-path id=db_e0 d="M 196 160 L 199 167 L 204 172 L 210 179" fill=none stroke=#f0b400 sw=1.0
-path id=db_e1 d="M 215 157 L 217 170 L 210 179" fill=none stroke=#f0b400 sw=1.0
-path id=db_e2 d="M 217 170 L 222 179" fill=none stroke=#f0b400 sw=1.0
-path id=db_e3 d="M 230 170 L 222 179" fill=none stroke=#f0b400 sw=1.0
-path id=db_e4 d="M 187 179 L 198 174 L 204 172" fill=none stroke=#f0b400 sw=1.0
-path id=db_e5 d="M 210 179 L 222 179" fill=none stroke=#f0b400 sw=1.0
-circle id=db_n0 cx=215.5 cy=157.5 r=4.2 fill=#f5c518 stroke=none
-circle id=db_n1 cx=196 cy=160.5 r=3.2 fill=#f5c518 stroke=none
-circle id=db_n2 cx=229.5 cy=170.5 r=4.2 fill=#f5c518 stroke=none
-circle id=db_n3 cx=216.5 cy=170 r=1.9 fill=#f5c518 stroke=none
-circle id=db_n4 cx=187.5 cy=179 r=1.9 fill=#f5c518 stroke=none
-circle id=db_n5 cx=210 cy=179.5 r=1.9 fill=#f5c518 stroke=none
-circle id=db_n6 cx=221.5 cy=179.5 r=1.9 fill=#f5c518 stroke=none
-circle id=db_n7 cx=198.5 cy=168 r=1.9 fill=#f5c518 stroke=none
-circle id=db_n8 cx=204 cy=172 r=1.9 fill=#f5c518 stroke=none
-circle id=db_n9 cx=198 cy=174.5 r=2.0 fill=#f5c518 stroke=none
-path id=db_book d="M 189 187 Q 198 188 207 191 L 210 197 L 212 191 Q 222 188 231 187 L 231 191 Q 222 192 212 195 L 210 197 L 207 195 Q 198 192 189 191 Z" fill=#16324f stroke=none
-# DBLP network
-line id=dblp_e0 x1=261 y1=153.5 x2=252.5 y2=158 stroke=#8a98a6 sw=0.9
-line id=dblp_e1 x1=261 y1=153.5 x2=270 y2=159 stroke=#8a98a6 sw=0.9
-line id=dblp_e2 x1=261 y1=153.5 x2=261.5 y2=164 stroke=#8a98a6 sw=0.9
-line id=dblp_e3 x1=252.5 y1=158 x2=245 y2=161.5 stroke=#8a98a6 sw=0.9
-line id=dblp_e4 x1=252.5 y1=158 x2=261.5 y2=164 stroke=#8a98a6 sw=0.9
-line id=dblp_e5 x1=252.5 y1=158 x2=249 y2=168 stroke=#8a98a6 sw=0.9
-line id=dblp_e6 x1=245 y1=161.5 x2=242.5 y2=170 stroke=#8a98a6 sw=0.9
-line id=dblp_e7 x1=261.5 y1=164 x2=270 y2=159 stroke=#8a98a6 sw=0.9
-line id=dblp_e8 x1=261.5 y1=164 x2=270 y2=169 stroke=#8a98a6 sw=0.9
-line id=dblp_e9 x1=261.5 y1=164 x2=255 y2=170 stroke=#8a98a6 sw=0.9
-line id=dblp_e10 x1=270 y1=159 x2=283 y2=168 stroke=#8a98a6 sw=0.9
-line id=dblp_e11 x1=270 y1=159 x2=270 y2=169 stroke=#8a98a6 sw=0.9
-line id=dblp_e12 x1=242.5 y1=170 x2=249 y2=168 stroke=#8a98a6 sw=0.9
-line id=dblp_e13 x1=242.5 y1=170 x2=252 y2=178 stroke=#8a98a6 sw=0.9
-line id=dblp_e14 x1=249 y1=168 x2=252 y2=178 stroke=#8a98a6 sw=0.9
-line id=dblp_e15 x1=249 y1=168 x2=261.5 y2=164 stroke=#8a98a6 sw=0.9
-line id=dblp_e16 x1=255 y1=170 x2=262 y2=172 stroke=#8a98a6 sw=0.9
-line id=dblp_e17 x1=262 y1=172 x2=270 y2=169 stroke=#8a98a6 sw=0.9
-line id=dblp_e18 x1=262 y1=172 x2=252 y2=178 stroke=#8a98a6 sw=0.9
-line id=dblp_e19 x1=270 y1=169 x2=279 y2=178 stroke=#8a98a6 sw=0.9
-line id=dblp_e20 x1=270 y1=169 x2=283 y2=168 stroke=#8a98a6 sw=0.9
-line id=dblp_e21 x1=283 y1=168 x2=291 y2=170 stroke=#8a98a6 sw=0.9
-line id=dblp_e22 x1=283 y1=168 x2=280 y2=172 stroke=#8a98a6 sw=0.9
-line id=dblp_e23 x1=280 y1=172 x2=279 y2=178 stroke=#8a98a6 sw=0.9
-line id=dblp_e24 x1=280 y1=172 x2=291 y2=170 stroke=#8a98a6 sw=0.9
-line id=dblp_e25 x1=252 y1=178 x2=245 y2=187.5 stroke=#8a98a6 sw=0.9
-line id=dblp_e26 x1=252 y1=178 x2=252.5 y2=191 stroke=#8a98a6 sw=0.9
-line id=dblp_e27 x1=252 y1=178 x2=262 y2=172 stroke=#8a98a6 sw=0.9
-line id=dblp_e28 x1=252 y1=178 x2=270 y2=190 stroke=#8a98a6 sw=0.9
-line id=dblp_e29 x1=245 y1=187.5 x2=252.5 y2=191 stroke=#8a98a6 sw=0.9
-line id=dblp_e30 x1=252.5 y1=191 x2=262 y2=195 stroke=#8a98a6 sw=0.9
-line id=dblp_e31 x1=262 y1=195 x2=270 y2=190 stroke=#8a98a6 sw=0.9
-line id=dblp_e32 x1=270 y1=190 x2=279 y2=185.5 stroke=#8a98a6 sw=0.9
-line id=dblp_e33 x1=279 y1=185.5 x2=283 y2=190 stroke=#8a98a6 sw=0.9
-line id=dblp_e34 x1=279 y1=185.5 x2=279 y2=178 stroke=#8a98a6 sw=0.9
-line id=dblp_e35 x1=279 y1=178 x2=287 y2=180 stroke=#8a98a6 sw=0.9
-line id=dblp_e36 x1=287 y1=180 x2=283 y2=190 stroke=#8a98a6 sw=0.9
-line id=dblp_e37 x1=279 y1=178 x2=283 y2=190 stroke=#8a98a6 sw=0.9
-line id=dblp_e38 x1=245 y1=187.5 x2=262 y2=195 stroke=#8a98a6 sw=0.9
-line id=dblp_e39 x1=252.5 y1=191 x2=270 y2=190 stroke=#8a98a6 sw=0.9
-circle id=dblp_n0 cx=261 cy=153.5 r=2.8 fill=#4e6db7 stroke=#5a6a78 sw=0.8
-circle id=dblp_n1 cx=252.5 cy=158 r=2.6 fill=#c0503a stroke=#5a6a78 sw=0.8
-circle id=dblp_n2 cx=245 cy=161.5 r=2.2 fill=#9a6a8a stroke=#5a6a78 sw=0.8
-circle id=dblp_n3 cx=261.5 cy=164 r=2.8 fill=#c0503a stroke=#5a6a78 sw=0.8
-circle id=dblp_n4 cx=270 cy=159 r=3.2 fill=#2f8f8f stroke=#5a6a78 sw=0.8
-circle id=dblp_n5 cx=242.5 cy=170 r=3.0 fill=#2f8f8f stroke=#5a6a78 sw=0.8
-circle id=dblp_n6 cx=270 cy=169 r=2.5 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n7 cx=291 cy=170 r=2.6 fill=#c0503a stroke=#5a6a78 sw=0.8
-circle id=dblp_n8 cx=249 cy=168 r=2.5 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n9 cx=252 cy=178 r=3.2 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n10 cx=245 cy=187.5 r=3.6 fill=#2f8f8f stroke=#5a6a78 sw=0.8
-circle id=dblp_n11 cx=252.5 cy=191 r=2.8 fill=#c0503a stroke=#5a6a78 sw=0.8
-circle id=dblp_n12 cx=262 cy=195 r=2.8 fill=#2f8f8f stroke=#5a6a78 sw=0.8
-circle id=dblp_n13 cx=270 cy=190 r=3.2 fill=#2f8f8f stroke=#5a6a78 sw=0.8
-circle id=dblp_n14 cx=279 cy=185.5 r=2.5 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n15 cx=283 cy=190 r=2.8 fill=#2f8f8f stroke=#5a6a78 sw=0.8
-circle id=dblp_n16 cx=279 cy=178 r=2.8 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n17 cx=283 cy=168 r=2.5 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n18 cx=280 cy=172 r=2.5 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n19 cx=262 cy=172 r=2.5 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n20 cx=255 cy=170 r=2.5 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-circle id=dblp_n21 cx=287 cy=180 r=2.2 fill=#9aa5b1 stroke=#5a6a78 sw=0.8
-# PubChem molecules
-path id=pc_h0 d="M 299.0 154.5 L 303.7 157.3 L 303.7 162.8 L 299.0 165.5 L 294.3 162.8 L 294.3 157.3 Z" fill=none stroke=#6a6a6a sw=1.5
-path id=pc_h1 d="M 300.0 174.5 L 304.7 177.3 L 304.7 182.8 L 300.0 185.5 L 295.3 182.8 L 295.3 177.3 Z" fill=none stroke=#6a6a6a sw=1.5
-line id=pc_b0 x1=299 y1=166.5 x2=300 y2=173.5 stroke=#6a6a6a sw=1.1
-line id=pc_b1 x1=293.4 y1=163.3 x2=291 y2=170 stroke=#6a6a6a sw=1.1
-line id=pc_b2 x1=304.6 y1=163.3 x2=305 y2=166 stroke=#6a6a6a sw=1.1
-line id=pc_b3 x1=305.6 y1=176.8 x2=308 y2=170 stroke=#6a6a6a sw=1.1
-line id=pc_b4 x1=294.4 y1=176.8 x2=296 y2=178 stroke=#6a6a6a sw=1.1
-circle id=pc_r0 cx=291 cy=170 r=2.0 fill=#d6334a stroke=none
-circle id=pc_r1 cx=305 cy=166 r=2.0 fill=#d6334a stroke=none
-circle id=pc_r2 cx=308 cy=170 r=2.0 fill=#d6334a stroke=none
-circle id=pc_r3 cx=296 cy=178 r=1.9 fill=#d6334a stroke=none
-path id=pc_h2 d="M 321.0 171.0 L 326.1 174.0 L 326.1 180.0 L 321.0 183.0 L 315.9 180.0 L 315.9 174.0 Z" fill=none stroke=#6a6a6a sw=1.5
-path id=pc_h3 d="M 327.0 187.0 L 332.1 190.0 L 332.1 196.0 L 327.0 199.0 L 321.9 196.0 L 321.9 190.0 Z" fill=none stroke=#6a6a6a sw=1.5
-line id=pc_b5 x1=321 y1=184 x2=327 y2=186 stroke=#6a6a6a sw=1.1
-line id=pc_b6 x1=315 y1=180.5 x2=316 y2=180 stroke=#6a6a6a sw=1.1
-line id=pc_b7 x1=327 y1=180.5 x2=332 y2=183 stroke=#6a6a6a sw=1.1
-line id=pc_b8 x1=321 y1=189.5 x2=320 y2=188 stroke=#6a6a6a sw=1.1
-line id=pc_b9 x1=327 y1=186 x2=326 y2=187 stroke=#6a6a6a sw=1.1
-circle id=pc_r4 cx=316 cy=180 r=2.0 fill=#d6334a stroke=none
-circle id=pc_r5 cx=323 cy=181.5 r=2.0 fill=#d6334a stroke=none
-circle id=pc_r6 cx=332 cy=183 r=2.0 fill=#d6334a stroke=none
-circle id=pc_r7 cx=320 cy=188 r=2.0 fill=#d6334a stroke=none
-circle id=pc_r8 cx=325 cy=187 r=1.9 fill=#d6334a stroke=none
-circle id=pc_r9 cx=329 cy=187 r=1.9 fill=#d6334a stroke=none
-text id=lbl_of x=152.0 y=215.0 size=8.75 font="Comic Sans MS" color=#1f2a2a align=middle text="OpenFlights"
+# Dataset logos: raster logo marks cropped from the reference thumbnail (natural-image regions)
+asset id=logo_of x=130 y=150 w=58 h=56 src="./assets/logo_of.png"
+asset id=logo_db x=184 y=150 w=52 h=50 src="./assets/logo_db.png"
+asset id=logo_dblp x=238 y=150 w=48 h=50 src="./assets/logo_dblp.png"
+asset id=logo_pc x=286 y=150 w=52 h=56 src="./assets/logo_pc.png"
+text id=lbl_of x=153.5 y=215.0 size=9.8 font="Comic Sans MS" color=#1f2a2a align=middle text="OpenFlights"
 text id=lbl_db x=211.5 y=215.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="DBpedia"
 text id=lbl_dblp x=262.0 y=216.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="DBLP"
 text id=lbl_pc x=314.0 y=215.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="PubChem"
 text id=lbl_dots x=349.5 y=212.5 size=8.25 font="Comic Sans MS" color=#1f2a2a align=middle text="..."
 
 # --- B1 Graph Edit Distance ---
-line id=b1_e0 x1=28.8 y1=148.1 x2=28.5 y2=189.2 stroke=#000000 sw=2.2
-line id=b1_e1 x1=28.8 y1=148.1 x2=54.6 y2=169.5 stroke=#000000 sw=2.2
-line id=b1_e2 x1=28.5 y1=189.2 x2=54.6 y2=169.5 stroke=#000000 sw=2.2
-line id=b1_e3 x1=87.5 y1=148.2 x2=87.5 y2=187.0 stroke=#000000 sw=2.2
-line id=b1_e4 x1=108.6 y1=167.7 x2=87.5 y2=187.0 stroke=#000000 sw=2.2
+line id=b1_e0 x1=28.8 y1=148.1 x2=28.5 y2=189.2 stroke=#000000 sw=1.6
+line id=b1_e1 x1=28.8 y1=148.1 x2=54.6 y2=169.5 stroke=#000000 sw=1.6
+line id=b1_e2 x1=28.5 y1=189.2 x2=54.6 y2=169.5 stroke=#000000 sw=1.6
+line id=b1_e3 x1=87.5 y1=148.2 x2=87.5 y2=187.0 stroke=#000000 sw=1.6
+line id=b1_e4 x1=108.6 y1=167.7 x2=87.5 y2=187.0 stroke=#000000 sw=1.6
 line id=b1_d0 x1=28.8 y1=148.1 x2=87.5 y2=148.2 stroke=#1b5a35 sw=2.0 dash="2,2"
 line id=b1_d1 x1=54.6 y1=169.5 x2=108.6 y2=167.7 stroke=#1b5a35 sw=2.0 dash="2,2"
 line id=b1_d2 x1=28.5 y1=189.2 x2=87.5 y2=187.0 stroke=#1b5a35 sw=2.0 dash="2,2"
-circle id=b1_n0 cx=28.8 cy=148.1 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b1_n0_t x=29.0 y=151.5 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=b1_n0b cx=87.5 cy=148.2 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b1_n0b_t x=87.7 y=151.6 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=b1_n2 cx=54.6 cy=169.5 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b1_n2_t x=54.8 y=172.4 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=b1_n2b cx=108.6 cy=167.7 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b1_n2b_t x=108.3 y=171.1 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=b1_n1 cx=28.5 cy=189.2 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b1_n1_t x=28.7 y=192.6 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=b1_n1b cx=87.5 cy=187.0 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b1_n1b_t x=87.7 y=190.4 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
+circle id=b1_n0 cx=28.8 cy=148.1 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b1_n0_t x=29.0 y=151.5 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=b1_n0b cx=87.5 cy=148.2 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b1_n0b_t x=87.7 y=151.6 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=b1_n2 cx=54.6 cy=169.5 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b1_n2_t x=54.8 y=172.4 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=b1_n2b cx=108.6 cy=167.7 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b1_n2b_t x=108.3 y=171.1 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=b1_n1 cx=28.5 cy=189.2 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b1_n1_t x=28.7 y=192.6 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=b1_n1b cx=87.5 cy=187.0 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b1_n1b_t x=87.7 y=190.4 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
 text id=b1_lbl x=67.5 y=210.0 size=9.25 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Graph Edit Distance"
 
 # --- B4 Travelling Salesman ---
-line id=b4_e0 x1=390.7 y1=146.2 x2=390.8 y2=187.4 stroke=#000000 sw=2.2
-line id=b4_e1 x1=440.3 y1=145.9 x2=440.4 y2=187.3 stroke=#000000 sw=2.2
-line id=b4_a0 x1=390.7 y1=146.2 x2=440.3 y2=145.9 stroke=#155b1d sw=2.2 arrow=end arrow_size=6
-line id=b4_a1 x1=390.8 y1=187.4 x2=440.4 y2=187.3 stroke=#155b1d sw=2.2 arrow=end arrow_size=6
-line id=b4_a2 x1=440.4 y1=187.3 x2=390.7 y2=146.2 stroke=#155b1d sw=2.2 arrow=end arrow_size=6
-line id=b4_a3 x1=440.3 y1=145.9 x2=390.8 y2=187.4 stroke=#155b1d sw=2.2 arrow=end arrow_size=6
-circle id=b4_n0 cx=390.7 cy=146.2 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b4_n0_t x=390.9 y=149.7 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=b4_n4 cx=440.3 cy=145.9 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b4_n4_t x=440.5 y=148.9 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="4"
-circle id=b4_n1 cx=390.8 cy=187.4 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b4_n1_t x=391.0 y=190.9 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=b4_n2 cx=440.4 cy=187.3 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b4_n2_t x=440.1 y=190.8 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
+line id=b4_e0 x1=390.7 y1=146.2 x2=390.8 y2=187.4 stroke=#000000 sw=1.6
+line id=b4_e1 x1=440.3 y1=145.9 x2=440.4 y2=187.3 stroke=#000000 sw=1.6
+line id=b4_a0 x1=390.7 y1=146.2 x2=440.3 y2=145.9 stroke=#155b1d sw=1.8 arrow=end arrow_size=6
+line id=b4_a1 x1=390.8 y1=187.4 x2=440.4 y2=187.3 stroke=#155b1d sw=1.8 arrow=end arrow_size=6
+line id=b4_a2 x1=440.4 y1=187.3 x2=390.7 y2=146.2 stroke=#155b1d sw=1.8 arrow=end arrow_size=6
+line id=b4_a3 x1=440.3 y1=145.9 x2=390.8 y2=187.4 stroke=#155b1d sw=1.8 arrow=end arrow_size=6
+circle id=b4_n0 cx=390.7 cy=146.2 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b4_n0_t x=390.9 y=149.7 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=b4_n4 cx=440.3 cy=145.9 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b4_n4_t x=440.5 y=148.9 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4"
+circle id=b4_n1 cx=390.8 cy=187.4 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b4_n1_t x=391.0 y=190.9 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=b4_n2 cx=440.4 cy=187.3 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b4_n2_t x=440.1 y=190.8 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
 text id=b4_lbl x=415.5 y=209.5 size=9.0 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Travelling Salesman"
 
 # --- B5 Maximum Clique ---
-line id=b5_e0 x1=46.6 y1=250.3 x2=96.9 y2=249.7 stroke=#000000 sw=2.2
-line id=b5_e1 x1=46.6 y1=250.3 x2=23.9 y2=271.7 stroke=#000000 sw=2.2
-line id=b5_e2 x1=46.6 y1=250.3 x2=48.3 y2=291.9 stroke=#000000 sw=2.2
-line id=b5_e3 x1=46.6 y1=250.3 x2=96.9 y2=291.3 stroke=#000000 sw=2.2
-line id=b5_e4 x1=96.9 y1=249.7 x2=48.3 y2=291.9 stroke=#000000 sw=2.2
-line id=b5_e5 x1=96.9 y1=249.7 x2=96.9 y2=291.3 stroke=#000000 sw=2.2
-line id=b5_e6 x1=48.3 y1=291.9 x2=96.9 y2=291.3 stroke=#000000 sw=2.2
-line id=b5_e7 x1=23.9 y1=271.7 x2=48.3 y2=291.9 stroke=#000000 sw=2.2
-circle id=b5_n2 cx=46.6 cy=250.3 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b5_n2_t x=46.8 y=253.3 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=b5_n3 cx=96.9 cy=249.7 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b5_n3_t x=96.6 y=253.2 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="3"
-circle id=b5_n0 cx=23.9 cy=271.7 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b5_n0_t x=24.1 y=275.2 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=b5_n1 cx=48.3 cy=291.9 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b5_n1_t x=48.0 y=294.9 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=b5_n4 cx=96.9 cy=291.3 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b5_n4_t x=96.6 y=294.8 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="4"
+line id=b5_e0 x1=46.6 y1=250.3 x2=96.9 y2=249.7 stroke=#000000 sw=1.6
+line id=b5_e1 x1=46.6 y1=250.3 x2=23.9 y2=271.7 stroke=#000000 sw=1.6
+line id=b5_e2 x1=46.6 y1=250.3 x2=48.3 y2=291.9 stroke=#000000 sw=1.6
+line id=b5_e3 x1=46.6 y1=250.3 x2=96.9 y2=291.3 stroke=#000000 sw=1.6
+line id=b5_e4 x1=96.9 y1=249.7 x2=48.3 y2=291.9 stroke=#000000 sw=1.6
+line id=b5_e5 x1=96.9 y1=249.7 x2=96.9 y2=291.3 stroke=#000000 sw=1.6
+line id=b5_e6 x1=48.3 y1=291.9 x2=96.9 y2=291.3 stroke=#000000 sw=1.6
+line id=b5_e7 x1=23.9 y1=271.7 x2=48.3 y2=291.9 stroke=#000000 sw=1.6
+circle id=b5_n2 cx=46.6 cy=250.3 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b5_n2_t x=46.8 y=253.3 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=b5_n3 cx=96.9 cy=249.7 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b5_n3_t x=96.6 y=253.2 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3"
+circle id=b5_n0 cx=23.9 cy=271.7 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b5_n0_t x=24.1 y=275.2 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=b5_n1 cx=48.3 cy=291.9 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b5_n1_t x=48.0 y=294.9 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=b5_n4 cx=96.9 cy=291.3 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b5_n4_t x=96.6 y=294.8 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4"
 text id=b5_lbl x=67.5 y=311.5 size=9.25 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Maximum Clique"
 
 # --- B6 Maximum Common Subgraph ---
-line id=b6_e0 x1=171.1 y1=243.1 x2=150.2 y2=263.9 stroke=#000000 sw=2.2
+line id=b6_e0 x1=171.1 y1=243.1 x2=150.2 y2=263.9 stroke=#000000 sw=1.6
 line id=b6_e1 x1=150.2 y1=263.9 x2=170.3 y2=284.7 stroke=#155b1d sw=2.8
 line id=b6_e2 x1=204.5 y1=258.6 x2=224.4 y2=280.7 stroke=#155b1d sw=2.8
 line id=b6_red x1=176 y1=268.5 x2=192 y2=268.5 stroke=#d01c1c sw=1.8 arrow=both arrow_size=5
-circle id=b6_n2 cx=171.1 cy=243.1 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b6_n2_t x=171.2 y=246.6 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=b6_n1 cx=150.2 cy=263.9 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b6_n1_t x=150.3 y=267.4 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=b6_n0 cx=170.3 cy=284.7 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b6_n0_t x=169.9 y=288.2 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=b6_n1b cx=204.5 cy=258.6 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b6_n1b_t x=204.6 y=262.1 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=b6_n0b cx=224.4 cy=280.7 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b6_n0b_t x=224.5 y=284.2 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
+circle id=b6_n2 cx=171.1 cy=243.1 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b6_n2_t x=171.2 y=246.6 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=b6_n1 cx=150.2 cy=263.9 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b6_n1_t x=150.3 y=267.4 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=b6_n0 cx=170.3 cy=284.7 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b6_n0_t x=169.9 y=288.2 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=b6_n1b cx=204.5 cy=258.6 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b6_n1b_t x=204.6 y=262.1 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=b6_n0b cx=224.4 cy=280.7 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b6_n0b_t x=224.5 y=284.2 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
 text id=b6_lbl1 x=184.5 y=303.0 size=9.5 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Maximum"
 text id=b6_lbl2 x=194.0 y=315.0 size=10.5 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Common Subgraph"
 
 # --- B7 Maximum Independent Set ---
-line id=b7_e0 x1=267.1 y1=240.7 x2=298.8 y2=264.2 stroke=#000000 sw=2.2
-line id=b7_e1 x1=328.9 y1=240.3 x2=298.8 y2=264.2 stroke=#000000 sw=2.2
-line id=b7_e2 x1=298.8 y1=264.2 x2=278.0 y2=283.2 stroke=#000000 sw=2.2
-line id=b7_e3 x1=298.8 y1=264.2 x2=319.5 y2=283.5 stroke=#000000 sw=2.2
-circle id=b7_n1 cx=267.1 cy=240.7 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b7_n1_t x=267.7 y=244.2 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
-circle id=b7_n2 cx=328.9 cy=240.3 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b7_n2_t x=329.0 y=243.3 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=b7_n0 cx=298.8 cy=264.2 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b7_n0_t x=298.9 y=267.7 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=b7_n4 cx=278.0 cy=283.2 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b7_n4_t x=278.1 y=286.7 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="4"
-circle id=b7_n3 cx=319.5 cy=283.5 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b7_n3_t x=319.6 y=287.0 size=9.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="3"
+line id=b7_e0 x1=267.1 y1=240.7 x2=298.8 y2=264.2 stroke=#000000 sw=1.6
+line id=b7_e1 x1=328.9 y1=240.3 x2=298.8 y2=264.2 stroke=#000000 sw=1.6
+line id=b7_e2 x1=298.8 y1=264.2 x2=278.0 y2=283.2 stroke=#000000 sw=1.6
+line id=b7_e3 x1=298.8 y1=264.2 x2=319.5 y2=283.5 stroke=#000000 sw=1.6
+circle id=b7_n1 cx=267.1 cy=240.7 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b7_n1_t x=267.7 y=244.2 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
+circle id=b7_n2 cx=328.9 cy=240.3 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b7_n2_t x=329.0 y=243.3 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=b7_n0 cx=298.8 cy=264.2 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b7_n0_t x=298.9 y=267.7 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=b7_n4 cx=278.0 cy=283.2 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b7_n4_t x=278.1 y=286.7 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4"
+circle id=b7_n3 cx=319.5 cy=283.5 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b7_n3_t x=319.6 y=287.0 size=9.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3"
 text id=b7_lbl1 x=299.5 y=303.5 size=10.5 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Maximum"
 text id=b7_lbl2 x=298.5 y=315.0 size=9.5 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Independent Set"
 
 # --- B8 Minimum Vertex Cover ---
-line id=b8_e0 x1=382.1 y1=241.8 x2=426.2 y2=242.6 stroke=#000000 sw=2.2
-line id=b8_e1 x1=426.2 y1=242.6 x2=389.6 y2=266.3 stroke=#000000 sw=2.2
-line id=b8_e2 x1=426.2 y1=242.6 x2=419.4 y2=281.5 stroke=#000000 sw=2.2
-line id=b8_e3 x1=426.2 y1=242.6 x2=451.8 y2=264.4 stroke=#000000 sw=2.2
-line id=b8_e4 x1=419.4 y1=281.5 x2=451.8 y2=264.4 stroke=#000000 sw=2.2
-circle id=b8_n3 cx=382.1 cy=241.8 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b8_n3_t x=382.0 y=245.4 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="3"
-circle id=b8_n2 cx=426.2 cy=242.6 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b8_n2_t x=426.1 y=245.7 size=8.75 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="2"
-circle id=b8_n4 cx=389.6 cy=266.3 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b8_n4_t x=389.5 y=269.4 size=9.0 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="4"
-circle id=b8_n0 cx=451.8 cy=264.4 r=8.9 fill=#4e6db7 stroke=#312441 sw=1.6
-text id=b8_n0_t x=452.2 y=268.0 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="0"
-circle id=b8_n1 cx=419.4 cy=281.5 r=8.9 fill=#4fa531 stroke=#2f6a2f sw=1.6
-text id=b8_n1_t x=419.8 y=285.1 size=9.5 font="Comic Sans MS" weight=bold color=#ffffff align=middle text="1"
+line id=b8_e0 x1=382.1 y1=241.8 x2=426.2 y2=242.6 stroke=#000000 sw=1.6
+line id=b8_e1 x1=426.2 y1=242.6 x2=389.6 y2=266.3 stroke=#000000 sw=1.6
+line id=b8_e2 x1=426.2 y1=242.6 x2=419.4 y2=281.5 stroke=#000000 sw=1.6
+line id=b8_e3 x1=426.2 y1=242.6 x2=451.8 y2=264.4 stroke=#000000 sw=1.6
+line id=b8_e4 x1=419.4 y1=281.5 x2=451.8 y2=264.4 stroke=#000000 sw=1.6
+circle id=b8_n3 cx=382.1 cy=241.8 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b8_n3_t x=382.0 y=245.4 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="3"
+circle id=b8_n2 cx=426.2 cy=242.6 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b8_n2_t x=426.1 y=245.7 size=8.75 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="2"
+circle id=b8_n4 cx=389.6 cy=266.3 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b8_n4_t x=389.5 y=269.4 size=9.0 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="4"
+circle id=b8_n0 cx=451.8 cy=264.4 r=8.9 fill=#446fbe stroke=#2a2a5e sw=1.6
+text id=b8_n0_t x=452.2 y=268.0 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="0"
+circle id=b8_n1 cx=419.4 cy=281.5 r=8.9 fill=#4fa531 stroke=#226610 sw=1.6
+text id=b8_n1_t x=419.8 y=285.1 size=9.5 font="Comic Sans MS" weight=bold color=#f0f0f0 align=middle text="1"
 text id=b8_lbl1 x=414.5 y=304.0 size=10.25 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Minimum"
 text id=b8_lbl2 x=415.0 y=315.5 size=9.75 font="Comic Sans MS" weight=bold color=#1f2a2a align=middle text="Vertex Cover"
 
@@ -455,76 +327,80 @@ text id=b8_lbl2 x=415.0 y=315.5 size=9.75 font="Comic Sans MS" weight=bold color
 text id=np_header x=247.5 y=335.0 size=12.0 font="Comic Sans MS" color=#2f3a4a align=middle text="NP-Complete Problems"
 
 # --- Orange panel: Problem Generation ---
-text id=o1_title x=68.0 y=358.5 size=9.75 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Problem Generation"
-text id=o1_l0 x=21.0 y=368.5 size=5.0 font="Comic Sans MS" color=#2a1a12 text="You are required to solve the"
-text id=o1_l1 x=22.5 y=375.5 size=5.5 font="Comic Sans MS" weight=bold color=#2a1a12 text="Maximum Clique Problem for an"
-text id=o1_l2 x=20.0 y=383.0 size=5.0 font="Comic Sans MS" color=#2a1a12 text="undirected academic network,"
-text id=o1_l3 x=20.5 y=390.0 size=5.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="<Task Definition>"
-text id=o1_l4 x=20.0 y=397.5 size=5.5 font="Comic Sans MS" weight=bold color=#2a1a12 text="<Example Demonstration>"
-text id=o1_l5 x=20.5 y=404.5 size=5.25 font="Comic Sans MS" weight=bold color=#2a1a12 text="Problem to Solve:"
-text id=o1_l6 x=21.0 y=411.5 size=5.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="Authors in the network: Claudiu,"
-text id=o1_l7 x=19.5 y=419.5 size=5.5 font="Comic Sans MS" color=#2a1a12 text="Daniel, Nicola, Fabien, Valentin"
-text id=o1_l8 x=23.0 y=426.0 size=5.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="Research collaborations between"
-text id=o1_l9 x=20.0 y=433.5 size=5.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="these authors: Claudiu and Nicola,"
-text id=o1_l10 x=20.0 y=440.5 size=5.5 font="Comic Sans MS" color=#2a1a12 text="Claudiu and Daniel, Claudiu and"
-text id=o1_l11 x=19.0 y=448.0 size=5.5 font="Comic Sans MS" color=#2a1a12 text="Valentin, Daniel and Nicola, Daniel and"
-text id=o1_l12 x=23.5 y=455.5 size=5.0 font="Comic Sans MS" color=#2a1a12 text="Fabien, Daniel and Valentin, Nicola and"
-text id=o1_l13 x=19.0 y=462.5 size=5.5 font="Comic Sans MS" color=#2a1a12 text="Valentin, Nicola and Fabien."
-text id=o1_l14 x=19.5 y=469.5 size=5.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="Identify the clique with the maximum"
-text id=o1_l15 x=18.0 y=476.5 size=5.5 font="Comic Sans MS" weight=bold color=#2a1a12 text="number of authors in this network."
-text id=o1_l16 x=18.5 y=483.5 size=5.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="Present your answer in the following"
-text id=o1_l17 x=22.5 y=491.0 size=4.75 font="Comic Sans MS" weight=bold color=#2a1a12 text="format: [AuthorA, AuthorB, AuthorC,"
-text id=o1_l18 x=17.0 y=498.5 size=5.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="AuthorD, ...]."
+text id=o1_title x=68.0 y=358.5 size=9.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Problem Generation"
+text id=o1_l0 x=21.0 y=368.5 size=5.0 font="Comic Sans MS" color=#3a2a20 text="You are required to solve the"
+text id=o1_l1 x=22.5 y=375.5 size=5.5 font="Comic Sans MS" weight=bold color=#3a2a20 text="Maximum Clique Problem for an"
+text id=o1_l2 x=19.5 y=383.0 size=5.2 font="Comic Sans MS" color=#3a2a20 text="undirected academic network,"
+text id=o1_l3 x=20.5 y=390.0 size=5.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="<Task Definition>"
+text id=o1_l4 x=20.0 y=397.5 size=5.5 font="Comic Sans MS" weight=bold color=#3a2a20 text="<Example Demonstration>"
+text id=o1_l5 x=20.5 y=404.5 size=5.25 font="Comic Sans MS" weight=bold color=#3a2a20 text="Problem to Solve:"
+text id=o1_l6 x=21.0 y=411.5 size=5.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="Authors in the network: Claudiu,"
+text id=o1_l7 x=19.5 y=419.5 size=5.5 font="Comic Sans MS" color=#3a2a20 text="Daniel, Nicola, Fabien, Valentin"
+text id=o1_l8 x=23.0 y=426.0 size=5.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="Research collaborations between"
+text id=o1_l9 x=19.5 y=433.5 size=5.1 font="Comic Sans MS" weight=bold color=#3a2a20 text="these authors: Claudiu and Nicola,"
+text id=o1_l10 x=20.0 y=440.5 size=5.5 font="Comic Sans MS" color=#3a2a20 text="Claudiu and Daniel, Claudiu and"
+text id=o1_l11 x=19.0 y=448.0 size=5.5 font="Comic Sans MS" color=#3a2a20 text="Valentin, Daniel and Nicola, Daniel and"
+text id=o1_l12 x=20.0 y=455.5 size=5.4 font="Comic Sans MS" color=#3a2a20 text="Fabien, Daniel and Valentin, Nicola and"
+text id=o1_l13 x=19.0 y=462.5 size=5.5 font="Comic Sans MS" color=#3a2a20 text="Valentin, Nicola and Fabien."
+text id=o1_l14 x=19.5 y=469.5 size=5.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="Identify the clique with the maximum"
+text id=o1_l15 x=18.5 y=476.5 size=5.35 font="Comic Sans MS" weight=bold color=#3a2a20 text="number of authors in this network."
+text id=o1_l16 x=18.5 y=483.5 size=5.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="Present your answer in the following"
+text id=o1_l17 x=22.5 y=491.0 size=4.75 font="Comic Sans MS" weight=bold color=#3a2a20 text="format: [AuthorA, AuthorB, AuthorC,"
+text id=o1_l18 x=17.0 y=498.5 size=5.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="AuthorD, ...]."
 
 # --- Orange panel: LLM Inference + Scorer ---
-text id=o2_title1 x=168.5 y=358.0 size=9.5 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="LLM Inference"
-text id=o2_title2 x=272.5 y=358.5 size=10.0 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Scorer"
-line id=o2_arr0 x1=111 y1=354.5 x2=138 y2=354.5 stroke=#8a4a22 sw=1.6 arrow=end arrow_size=6
-line id=o2_arr1 x1=222 y1=353.5 x2=248 y2=353.5 stroke=#8a4a22 sw=1.6 arrow=end arrow_size=6
-line id=o2_arr_down x1=66 y1=320 x2=66 y2=344 stroke=#8a4a22 sw=1.6 arrow=end arrow_size=6
-rect id=o2_box1 x=130.4 y=363.9 w=100.1 h=35.5 rx=6 fill=#fce5d6 stroke=#9a6e4e sw=1.6
-rect id=o2_box2 x=130.4 y=409.8 w=100.1 h=35.1 rx=6 fill=#fce5d6 stroke=#9a6e4e sw=1.6
-rect id=o2_box3 x=130.4 y=459.2 w=100.1 h=35.3 rx=6 fill=#fce5d6 stroke=#9a6e4e sw=1.6
-text id=o2_b1a x=139.5 y=380.5 size=5.5 font="Comic Sans MS" weight=bold color=#2a1a12 text="Deepseek-V2:"
-text id=o2_b1b x=170.0 y=381.0 size=5.5 font="Comic Sans MS" color=#2a1a12 text="(Claudiu, Daniel,"
-text id=o2_b1c x=136.5 y=388.0 size=6.0 font="Comic Sans MS" color=#2a1a12 text="Nicola, Valentin)"
-text id=o2_b2a x=136.5 y=419.5 size=6.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="GPT-4o:"
-text id=o2_b2b x=151.5 y=419.0 size=6.0 font="Comic Sans MS" color=#2a1a12 text="The Maximum Clique"
-text id=o2_b2c x=135.0 y=427.0 size=6.25 font="Comic Sans MS" color=#2a1a12 text="in the given network consists"
-text id=o2_b2d x=135.5 y=434.0 size=6.25 font="Comic Sans MS" color=#2a1a12 text="of the following authors:"
-text id=o2_b2e x=134.5 y=441.0 size=6.25 font="Comic Sans MS" color=#2a1a12 text="[Daniel, Nicola, Valentin]"
-text id=o2_b3a x=137.0 y=472.5 size=6.0 font="Comic Sans MS" weight=bold color=#2a1a12 text="Llama3-8B:"
-text id=o2_b3b x=159.5 y=472.5 size=5.75 font="Comic Sans MS" color=#2a1a12 text="One Maximum"
-text id=o2_b3c x=132.5 y=480.0 size=6.5 font="Comic Sans MS" color=#2a1a12 text="Clique: [Claudiu, Daniel, Nicola,"
-text id=o2_b3d x=137.0 y=487.5 size=6.5 font="Comic Sans MS" color=#2a1a12 text="Fabien]"
-rect id=btn_green x=245 y=372 w=63 h=20 rx=4 fill=#50aa31 stroke=#0f3a0c sw=1.8
-rect id=btn_yellow x=245.5 y=418 w=62.5 h=20 rx=4 fill=#ffc002 stroke=#3a1a00 sw=1.8
-rect id=btn_red x=245 y=468 w=64 h=20 rx=4 fill=#f50202 stroke=#8a1a18 sw=1.8
+text id=o2_title1 x=168.5 y=358.0 size=9.5 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="LLM Inference"
+text id=o2_title2 x=272.5 y=358.5 size=10.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Scorer"
+line id=o2_arr0 x1=111 y1=354.5 x2=138 y2=354.5 stroke=#8a4a22 sw=1.3 arrow=end arrow_size=5
+line id=o2_arr1 x1=222 y1=353.5 x2=248 y2=353.5 stroke=#8a4a22 sw=1.3 arrow=end arrow_size=5
+line id=o2_arr_down x1=66 y1=320 x2=66 y2=344 stroke=#8a4a22 sw=1.3 arrow=end arrow_size=5
+rect id=o2_box1 x=130.4 y=363.9 w=100.1 h=35.5 rx=6 fill=#f9e2d3 stroke=#9f836f sw=1.4
+rect id=o2_box2 x=130.4 y=409.8 w=100.1 h=35.1 rx=6 fill=#f9e2d3 stroke=#9f836f sw=1.4
+rect id=o2_box3 x=130.4 y=459.2 w=100.1 h=35.3 rx=6 fill=#f9e2d3 stroke=#9f836f sw=1.4
+text id=o2_b1a x=137.0 y=380.5 size=6.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="Deepseek-V2:"
+text id=o2_b1b x=179.5 y=381.0 size=6.0 font="Comic Sans MS" color=#3a2a20 text="(Claudiu, Daniel,"
+text id=o2_b1c x=136.5 y=388.0 size=6.0 font="Comic Sans MS" color=#3a2a20 text="Nicola, Valentin)"
+text id=o2_b2a x=136.5 y=419.5 size=6.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="GPT-4o:"
+text id=o2_b2b x=164.5 y=419.0 size=6.0 font="Comic Sans MS" color=#3a2a20 text="The Maximum Clique"
+text id=o2_b2c x=135.0 y=427.0 size=6.25 font="Comic Sans MS" color=#3a2a20 text="in the given network consists"
+text id=o2_b2d x=137.0 y=434.0 size=6.25 font="Comic Sans MS" color=#3a2a20 text="of the following authors:"
+text id=o2_b2e x=134.5 y=441.0 size=6.25 font="Comic Sans MS" color=#3a2a20 text="[Daniel, Nicola, Valentin]"
+text id=o2_b3a x=137.0 y=472.5 size=6.0 font="Comic Sans MS" weight=bold color=#3a2a20 text="Llama3-8B:"
+text id=o2_b3b x=172.0 y=472.5 size=6.0 font="Comic Sans MS" color=#3a2a20 text="One Maximum"
+text id=o2_b3c x=131.5 y=480.0 size=6.4 font="Comic Sans MS" color=#3a2a20 text="Clique: [Claudiu, Daniel, Nicola,"
+text id=o2_b3d x=137.0 y=487.5 size=6.5 font="Comic Sans MS" color=#3a2a20 text="Fabien]"
+rect id=btn_green x=245 y=372 w=63 h=20 rx=4 fill=#50aa31 stroke=#0f3a0c sw=1.2
+rect id=btn_yellow x=245.5 y=418 w=62.5 h=20 rx=4 fill=#ffc002 stroke=#3a1a00 sw=1.2
+rect id=btn_red x=245 y=468 w=64 h=20 rx=4 fill=#f50202 stroke=#8a1a18 sw=1.2
 text id=btn_green_t x=276.5 y=385.0 size=8.5 font="Comic Sans MS" color=#c8fcac align=middle text="Correct"
-text id=btn_yellow_t x=276.5 y=431.0 size=8.0 font="Comic Sans MS" color=#fff185 align=middle text="Suboptimal"
+text id=btn_yellow_t x=276.5 y=431.0 size=8.3 font="Comic Sans MS" color=#fff185 align=middle text="Suboptimal"
 text id=btn_red_t x=277.0 y=481.5 size=8.5 font="Comic Sans MS" color=#ffb1ad align=middle text="Hallucinatory"
-line id=o2_a0 x1=230 y1=381 x2=242 y2=381 stroke=#000000 sw=2.0 arrow=end arrow_size=3.5
-line id=o2_a1 x1=230 y1=427 x2=242 y2=427 stroke=#000000 sw=2.0 arrow=end arrow_size=3.5
-line id=o2_a2 x1=230 y1=477 x2=242 y2=477 stroke=#000000 sw=2.0 arrow=end arrow_size=3.5
+line id=o2_a0 x1=230 y1=381 x2=242 y2=381 stroke=#000000 sw=1.6 arrow=end arrow_size=3.5
+line id=o2_a1 x1=230 y1=427 x2=242 y2=427 stroke=#000000 sw=1.6 arrow=end arrow_size=3.5
+line id=o2_a2 x1=230 y1=477 x2=242 y2=477 stroke=#000000 sw=1.6 arrow=end arrow_size=3.5
 
 # --- Reasoning Quadrants ---
-line id=q_vaxis x1=391 y1=365 x2=391 y2=491 stroke=#9a8a82 sw=1.3 arrow=both arrow_size=6
-line id=q_haxis x1=323 y1=425.3 x2=463 y2=425.3 stroke=#9a8a82 sw=1.3 arrow=both arrow_size=6
-text id=q_small x=393.0 y=362.0 size=9.75 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Small Graphs"
-text id=q_large x=392.5 y=501.5 size=10.0 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Large Graphs"
-text id=q_sf x=348.5 y=381.5 size=6.75 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Straight-forward"
-text id=q_comp x=350.0 y=391.5 size=7.5 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Computation"
-text id=q_exh x=432.5 y=382.0 size=8.25 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Exhaustive"
-text id=q_enum x=431.0 y=392.0 size=9.0 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Enumeration"
-text id=q_direct x=356.5 y=423.0 size=8.5 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Direct"
-text id=q_reason x=357.0 y=433.0 size=8.0 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Reasoning"
-text id=q_meta x=430.5 y=422.0 size=6.75 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Meta"
-text id=q_plan x=431.5 y=432.5 size=8.25 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Planning"
-text id=q_long x=354.5 y=465.0 size=8.75 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Long-range"
-text id=q_loc x=356.5 y=474.0 size=6.5 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Location"
-text id=q_heur x=430.5 y=463.5 size=6.75 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Heuristic"
-text id=q_approx x=433.5 y=474.0 size=8.25 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="Approximation"
-text id=q_p x=324.0 y=433.5 size=12.0 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="P"
-text id=q_np x=464.0 y=438.5 size=7.5 font="Comic Sans MS" weight=bold color=#2a1a12 align=middle text="NP"
+line id=q_vaxis x1=391 y1=365 x2=391 y2=491 stroke=#9a8a82 sw=1.0 arrow=both arrow_size=6
+line id=q_haxis x1=323 y1=425.3 x2=463 y2=425.3 stroke=#9a8a82 sw=1.0 arrow=both arrow_size=6
+text id=q_small x=393.0 y=362.0 size=9.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Small Graphs"
+text id=q_large x=392.5 y=501.5 size=10.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Large Graphs"
+text id=q_sf x=348.5 y=381.5 size=6.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Straight-forward"
+text id=q_comp x=350.0 y=391.5 size=7.5 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Computation"
+text id=q_exh x=432.5 y=382.0 size=8.25 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Exhaustive"
+text id=q_enum x=431.0 y=392.0 size=9.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Enumeration"
+text id=q_direct x=356.5 y=423.0 size=8.5 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Direct"
+text id=q_reason x=357.0 y=433.0 size=8.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Reasoning"
+text id=q_meta x=430.5 y=422.0 size=6.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Meta"
+text id=q_plan x=431.5 y=432.5 size=8.25 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Planning"
+text id=q_long x=354.5 y=465.0 size=8.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Long-range"
+text id=q_loc x=356.5 y=474.0 size=6.5 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Location"
+text id=q_heur x=430.5 y=463.5 size=6.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Heuristic"
+text id=q_approx x=433.5 y=474.0 size=8.25 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Approximation"
+text id=q_p x=324.0 y=433.5 size=12.0 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="P"
+text id=q_np x=464.0 y=438.5 size=7.5 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="NP"
 text id=q_title x=397.0 y=522.0 size=9.5 font="Comic Sans MS" color=#6b3a2a align=middle text="Reasoning Quadrants"
 text id=o_title x=147.0 y=523.5 size=12.0 font="Comic Sans MS" color=#6b3a2a align=middle text="Evaluation Framework"
+
+
+
+

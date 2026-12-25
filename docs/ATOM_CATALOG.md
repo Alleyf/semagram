@@ -94,14 +94,16 @@ clock` 走专用分支）。
 | `donut`/`pie` 图表原子（`values colors ri start gap labels pct label_out center`，SVG + PPTX） | 基础图元补缺 | C01 #4（3×5 段环形图） | §19 |
 | canvas `rect_rx=`/`zone_rx=` 默认圆角（元素显式 `rx=` 仍优先） | canvas 属性 | A01 #5、A03 #6、F01 #2、T03 #5、P01 #5 | §20 |
 | benchmark 诊断字段 `ssim_soft`（双图 σ=1px 模糊后的 SSIM，仅诊断、不参与门禁） | QA 能力 | P01/P02/S02/T01/T02 的「锐利矢量 vs JPEG」差距量化 | `scripts/benchmark.py` |
+| `crop_asset.mjs` 裁参考图照片区域并输出 `asset` 行（相对 `src=`，CLI/verify 自动内联 data URI） | 工具/流程 | HD01/C02/S02/P03/S03/C03/F02 的色块网格 | `tests/run_tests.mjs` §25 |
+| benchmark 结构门：允许 `<image>`（照片嵌入位图），`mosaic_cells`（≤8px 纯色 rect）> 400 判 `mosaic_suspect` 并失败 | QA 门禁 | 色块糊图捷径 | `scripts/benchmark.py` |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
 1. **`rect` 默认 `rx=8`/默认描边**（A01 #5、A03 #6、F01 #2、T03 #5、P01 #5）：已提供 canvas `rect_rx=0` 统一关闭，
    但默认值仍保持 8（改默认会影响既有示例）。
 2. **`rect rot` 只旋转 label**（S01 #6）：旋转矩形用 `poly`。
-3. **照片/自然图像**（A01 #2、T03 #2、A02 #2、C01 #5、S02 #2）：手画路线禁止嵌入位图，只能用原生图元近似；
-   不引入 `mosaic`/`thumb` 这类会变成位图后门的原子（明确排除）。
+3. **照片/自然图像**：按用户决定，照片**保留为嵌入位图**（`asset` + `crop_asset.mjs` 裁图），不再用纯色网格近似；
+   结构门已允许 `<image>` 并拒绝色块网格（`mosaic_cells > 400`）。
 4. **宏内元素的 `shift` 与算术插值**（A02 #5）：宏体坐标是 `${x}` 占位符，`iterate` 的 `shift` 无法直接改，
    也不支持 `${x+cw*2}` 这类算术；需要改宏默认值或 `use` 参数（`set`/`replace` 可用）。
 5. **`blur`、`scale_x` 与字面字体只作用于 SVG**：PPTX 导出仍按 `--font arial|times` 声明字体、不写软边/压缩

@@ -1,18 +1,43 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-24T17:53:40.456Z",
+ "createdAt": "2026-12-25T01:25:57.350Z",
  "input": "../../../benchmark/candidates/S02_hand.sema",
  "reference": "../../../benchmark/originals/S02.jpg",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "99f85cc0c990f729ba6a9988799c2abd3a2c0c03e1a4e983c6efe1ec04f7daa5"
+  "html": "d1ac6b519261b4ffb1afc0a695455bd3a8d49b2a8d858d50f99ec8b8c4cc7a7f"
  },
  "digests": {
-  "input": "1d8a59cf1fcbab22a9c1d94a4ed9e3ff05bfd2ea840a8f7bdd46af0a9f7e8653",
+  "input": "eb8764441f8b836847cfb1fe3f5d54d26d8014340dd5d41ae587ada8babf5f96",
   "reference": "fccfe653f4e5152d7f1bf021a0db3f196730c9559ba3103b49eb9ff75f8ada81",
-  "assets": []
+  "assets": [
+   {
+    "src": "./assets/th1.png",
+    "sha256": "85d100f9047d267ab05d94c09cee147a24fcab728f6ad5e6206cac08252b8cfe"
+   },
+   {
+    "src": "./assets/th2.png",
+    "sha256": "4dc5d55b39df7276f649da5ab2f8acaf4d1598f606955554a0f62b7f21c40388"
+   },
+   {
+    "src": "./assets/th3.png",
+    "sha256": "2abc618517b1d677c59792faa823e72490768f8dd4cde2d85e8681f7eb68ef1e"
+   },
+   {
+    "src": "./assets/th4.png",
+    "sha256": "cdbe641734c4929e4c6bec21be6ab57b25c8e9c1b573cbd5c9bb8bc27c1c4f0e"
+   },
+   {
+    "src": "./assets/th5.png",
+    "sha256": "4aff528b23315a03d521ebb871ef75b8006049b4f990f9ac0d62f5f85b89ce2a"
+   },
+   {
+    "src": "./assets/th6.png",
+    "sha256": "9b5adc511bc89de4fcd0d0ef710f9ef3384c5a86587904e5f24cc85e5fdb5a31"
+   }
+  ]
  },
  "canvas": {
   "w": 912,
@@ -64,20 +89,20 @@
   "format": "semagram",
   "counts": {
    "text": 92,
-   "rect": 82,
-   "line": 23,
-   "circle": 19,
-   "ellipse": 27,
+   "rect": 33,
+   "line": 22,
+   "circle": 16,
+   "asset": 6,
    "poly": 2
   },
   "edges": 0,
   "formulas": 0,
   "formulaDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "pictures": 0,
+  "pictures": 6,
   "groups": 0,
-  "ids": 245,
-  "overlappingBoxes": 497,
-  "nativeObjects": 245
+  "ids": 171,
+  "overlappingBoxes": 267,
+  "nativeObjects": 171
  },
  "gate": {
   "maxMean": 14,
@@ -85,69 +110,69 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 8.86,
-  "inkIoU": 0.725,
-  "diffInkPixels": 50081,
+  "meanAbs": 6.66,
+  "inkIoU": 0.74,
+  "diffInkPixels": 47121,
   "tiles": [
    {
     "tile": 0,
-    "mean": 6.57,
-    "mismatch": 2054
+    "mean": 5.51,
+    "mismatch": 1803
    },
    {
     "tile": 1,
-    "mean": 9.8,
-    "mismatch": 3449
+    "mean": 7.88,
+    "mismatch": 3200
    },
    {
     "tile": 2,
-    "mean": 6.61,
-    "mismatch": 489
+    "mean": 6.37,
+    "mismatch": 633
    },
    {
     "tile": 3,
-    "mean": 9.75,
-    "mismatch": 2200
+    "mean": 7.74,
+    "mismatch": 1919
    },
    {
     "tile": 4,
-    "mean": 9.76,
-    "mismatch": 2724
+    "mean": 7.38,
+    "mismatch": 2296
    },
    {
     "tile": 5,
-    "mean": 13.9,
-    "mismatch": 6529
+    "mean": 8.42,
+    "mismatch": 5696
    },
    {
     "tile": 6,
-    "mean": 7.47,
-    "mismatch": 1396
+    "mean": 6.39,
+    "mismatch": 1378
    },
    {
     "tile": 7,
-    "mean": 6.69,
-    "mismatch": 1369
+    "mean": 5.57,
+    "mismatch": 1222
    },
    {
     "tile": 8,
-    "mean": 6.29,
-    "mismatch": 7647
+    "mean": 4.65,
+    "mismatch": 7515
    },
    {
     "tile": 9,
-    "mean": 12.77,
-    "mismatch": 9265
+    "mean": 6.48,
+    "mismatch": 8898
    },
    {
     "tile": 10,
-    "mean": 8.85,
-    "mismatch": 6984
+    "mean": 7.62,
+    "mismatch": 6907
    },
    {
     "tile": 11,
-    "mean": 7.86,
-    "mismatch": 5975
+    "mean": 5.88,
+    "mismatch": 5654
    }
   ],
   "hotspots": [

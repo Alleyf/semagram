@@ -1,18 +1,35 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-24T17:53:42.639Z",
+ "createdAt": "2026-12-25T01:26:02.158Z",
  "input": "../../../benchmark/candidates/T01_hand.sema",
  "reference": "../../../benchmark/references/T01.webp",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "99f85cc0c990f729ba6a9988799c2abd3a2c0c03e1a4e983c6efe1ec04f7daa5"
+  "html": "d1ac6b519261b4ffb1afc0a695455bd3a8d49b2a8d858d50f99ec8b8c4cc7a7f"
  },
  "digests": {
-  "input": "f18a7d3c3d14e81ff63661de2e9af0f011dc3dd15ea7da3bd08d9c14fb26e10d",
+  "input": "3716d2d2f40c65da0a3ec771c87b89b52a9ce2eacd11932e871fcb485735572b",
   "reference": "355516fedfb58e46fd1fc4cc6d27f2a2fa5dfd5da13ec01f42f4eb79a52d67fc",
-  "assets": []
+  "assets": [
+   {
+    "src": "./assets/logo_of.png",
+    "sha256": "916efac675585105ade84e82fed8877b5ced49e3d8a1cc6437bdbe87e4626910"
+   },
+   {
+    "src": "./assets/logo_db.png",
+    "sha256": "33241adf9bf641a6b06823981d182c12e3da9315479d7a350574dc946f69597c"
+   },
+   {
+    "src": "./assets/logo_dblp.png",
+    "sha256": "97d46bbde80ce1e277aee00e05162c6869d5896f5c0ffe937f993a829e4a31c4"
+   },
+   {
+    "src": "./assets/logo_pc.png",
+    "sha256": "e0632de2415c345f902a038303a24d00e45cb9181ffb2ae7bcd598d3641e9540"
+   }
+  ]
  },
  "canvas": {
   "w": 480,
@@ -64,127 +81,128 @@
   "format": "semagram",
   "counts": {
    "rect": 9,
-   "line": 166,
-   "path": 76,
+   "line": 114,
+   "path": 48,
    "text": 129,
-   "ellipse": 5,
-   "circle": 102
+   "ellipse": 7,
+   "circle": 51,
+   "asset": 4
   },
   "edges": 0,
   "formulas": 0,
   "formulaDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "pictures": 0,
+  "pictures": 4,
   "groups": 0,
-  "ids": 487,
-  "overlappingBoxes": 9320,
-  "nativeObjects": 487
+  "ids": 362,
+  "overlappingBoxes": 6028,
+  "nativeObjects": 362
  },
  "gate": {
   "maxMean": 14,
   "minIoU": 0.45,
-  "pass": false
+  "pass": true
  },
  "metrics": {
-  "meanAbs": 15.55,
-  "inkIoU": 0.664,
-  "diffInkPixels": 23469,
+  "meanAbs": 13.04,
+  "inkIoU": 0.711,
+  "diffInkPixels": 18592,
   "tiles": [
    {
     "tile": 0,
-    "mean": 15.6,
-    "mismatch": 2281
+    "mean": 14,
+    "mismatch": 1642
    },
    {
     "tile": 1,
-    "mean": 19.29,
-    "mismatch": 2541
+    "mean": 13.27,
+    "mismatch": 1409
    },
    {
     "tile": 2,
-    "mean": 19.2,
-    "mismatch": 2924
+    "mean": 13.84,
+    "mismatch": 1878
    },
    {
     "tile": 3,
-    "mean": 13.14,
-    "mismatch": 1510
+    "mean": 12.23,
+    "mismatch": 1483
    },
    {
     "tile": 4,
-    "mean": 15.05,
-    "mismatch": 1613
+    "mean": 13.74,
+    "mismatch": 1667
    },
    {
     "tile": 5,
-    "mean": 18.42,
-    "mismatch": 2300
+    "mean": 13.54,
+    "mismatch": 1590
    },
    {
     "tile": 6,
-    "mean": 14.56,
-    "mismatch": 1900
+    "mean": 10.54,
+    "mismatch": 1188
    },
    {
     "tile": 7,
-    "mean": 13.67,
-    "mismatch": 1460
+    "mean": 12.77,
+    "mismatch": 1382
    },
    {
     "tile": 8,
-    "mean": 17.77,
-    "mismatch": 2357
+    "mean": 16.32,
+    "mismatch": 2141
    },
    {
     "tile": 9,
-    "mean": 14.91,
-    "mismatch": 2112
+    "mean": 13.36,
+    "mismatch": 1789
    },
    {
     "tile": 10,
-    "mean": 12.43,
-    "mismatch": 971
+    "mean": 10.82,
+    "mismatch": 931
    },
    {
     "tile": 11,
-    "mean": 12.56,
-    "mismatch": 1500
+    "mean": 12.05,
+    "mismatch": 1492
    }
   ],
   "hotspots": [
    {
-    "x": 256,
-    "y": 176,
-    "diffPx": 156,
-    "share": 0.007
-   },
-   {
-    "x": 272,
-    "y": 176,
-    "diffPx": 129,
+    "x": 224,
+    "y": 304,
+    "diffPx": 93,
     "share": 0.005
    },
    {
-    "x": 320,
-    "y": 176,
-    "diffPx": 125,
-    "share": 0.005
+    "x": 336,
+    "y": 512,
+    "diffPx": 78,
+    "share": 0.004
    },
    {
-    "x": 288,
-    "y": 160,
-    "diffPx": 110,
-    "share": 0.005
+    "x": 144,
+    "y": 304,
+    "diffPx": 77,
+    "share": 0.004
    },
    {
-    "x": 272,
-    "y": 160,
-    "diffPx": 109,
-    "share": 0.005
+    "x": 416,
+    "y": 304,
+    "diffPx": 75,
+    "share": 0.004
    },
    {
-    "x": 160,
-    "y": 176,
-    "diffPx": 103,
+    "x": 144,
+    "y": 48,
+    "diffPx": 74,
+    "share": 0.004
+   },
+   {
+    "x": 352,
+    "y": 512,
+    "diffPx": 74,
     "share": 0.004
    }
   ]

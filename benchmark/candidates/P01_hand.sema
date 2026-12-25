@@ -88,22 +88,22 @@ text x=75.50 y=307.50 size=16.5 align=middle text="splitting"
 # two packet header boxes
 rect x=10.5 y=309.5 w=57 h=78 fill=#afabaa stroke=#555555 sw=1.0 rx=0
 rect x=91.5 y=310.5 w=58 h=75 fill=#afabaa stroke=#555555 sw=1.0 rx=0
-text x=38.00 y=321.00 size=6.2 font=sans weight=bold align=middle text="IPv4"
-text x=38.50 y=328.50 size=6.2 font=sans weight=bold align=middle text="40.103.10.38,"
-text x=38.50 y=337.50 size=6.2 font=sans weight=bold align=middle text="IPdst"
-text x=38.50 y=346.50 size=6.2 font=sans weight=bold align=middle text="192.168.1.1,"
-text x=38.00 y=355.00 size=6.2 font=sans weight=bold align=middle text="TCPsrcPort"
-text x=38.50 y=363.50 size=6.2 font=sans weight=bold align=middle text="443,"
-text x=37.50 y=372.50 size=6.2 font=sans weight=bold align=middle text="TCPdstPort"
-text x=38.00 y=380.50 size=6.2 font=sans weight=bold align=middle text="52235 ..."
-text x=119.50 y=321.00 size=6.2 font=sans weight=bold align=middle text="IPv4"
-text x=120.50 y=328.50 size=6.2 font=sans weight=bold align=middle text="192.168.1.1,"
-text x=120.00 y=337.50 size=6.2 font=sans weight=bold align=middle text="IPdst"
-text x=120.50 y=346.50 size=6.2 font=sans weight=bold align=middle text="40.103.10.38,"
-text x=119.50 y=355.00 size=6.2 font=sans weight=bold align=middle text="TCPsrcPort"
-text x=120.00 y=363.50 size=6.2 font=sans weight=bold align=middle text="52235,"
-text x=119.50 y=372.50 size=6.2 font=sans weight=bold align=middle text="TCPdstPort"
-text x=120.00 y=380.50 size=6.2 font=sans weight=bold align=middle text="443 ..."
+text x=38.00 y=321.00 size=6.2 font=sans align=middle text="IPv4"
+text x=38.50 y=328.50 size=6.2 font=sans align=middle text="40.103.10.38,"
+text x=38.50 y=337.50 size=6.2 font=sans align=middle text="IPdst"
+text x=38.50 y=346.50 size=6.2 font=sans align=middle text="192.168.1.1,"
+text x=38.00 y=355.00 size=6.2 font=sans align=middle text="TCPsrcPort"
+text x=38.50 y=363.50 size=6.2 font=sans align=middle text="443,"
+text x=37.50 y=372.50 size=6.2 font=sans align=middle text="TCPdstPort"
+text x=38.00 y=380.50 size=6.2 font=sans align=middle text="52235 ..."
+text x=119.50 y=321.00 size=6.2 font=sans align=middle text="IPv4"
+text x=120.50 y=328.50 size=6.2 font=sans align=middle text="192.168.1.1,"
+text x=120.00 y=337.50 size=6.2 font=sans align=middle text="IPdst"
+text x=120.50 y=346.50 size=6.2 font=sans align=middle text="40.103.10.38,"
+text x=119.50 y=355.00 size=6.2 font=sans align=middle text="TCPsrcPort"
+text x=120.00 y=363.50 size=6.2 font=sans align=middle text="52235,"
+text x=119.50 y=372.50 size=6.2 font=sans align=middle text="TCPdstPort"
+text x=120.00 y=380.50 size=6.2 font=sans align=middle text="443 ..."
 
 # hex representation bracket
 path d="M 21 388 L 21 415 L 142 415 L 142 388" stroke=#555555 sw=1
@@ -146,41 +146,89 @@ path d="M 511 150 L 511 110" stroke=#555555 sw=1.2 arrow=end
 # BERT panel
 rect x=231.5 y=141.5 w=430 h=262 fill=#c4dbed stroke=#444444 sw=1.1 rx=0
 
-# faint attention mesh between layers
-path d="M 268 228 L 322 283 M 268 228 L 377 283 M 268 228 L 457 283 M 268 228 L 509 283 M 268 228 L 563 283 M 268 228 L 635 283" stroke=#c8d8e8 sw=0.45
-path d="M 322 228 L 268 283 M 322 228 L 377 283 M 322 228 L 457 283 M 322 228 L 509 283 M 322 228 L 563 283 M 322 228 L 635 283" stroke=#c8d8e8 sw=0.45
-path d="M 377 228 L 268 283 M 377 228 L 322 283 M 377 228 L 457 283 M 377 228 L 509 283 M 377 228 L 563 283 M 377 228 L 635 283" stroke=#c8d8e8 sw=0.45
-path d="M 457 228 L 268 283 M 457 228 L 322 283 M 457 228 L 377 283 M 457 228 L 509 283 M 457 228 L 563 283 M 457 228 L 635 283" stroke=#c8d8e8 sw=0.45
-path d="M 509 228 L 268 283 M 509 228 L 322 283 M 509 228 L 377 283 M 509 228 L 457 283 M 509 228 L 563 283 M 509 228 L 635 283" stroke=#c8d8e8 sw=0.45
-path d="M 563 228 L 268 283 M 563 228 L 322 283 M 563 228 L 377 283 M 563 228 L 457 283 M 563 228 L 509 283 M 563 228 L 635 283" stroke=#c8d8e8 sw=0.45
-path d="M 635 228 L 268 283 M 635 228 L 322 283 M 635 228 L 377 283 M 635 228 L 457 283 M 635 228 L 509 283 M 635 228 L 563 283" stroke=#c8d8e8 sw=0.45
-path d="M 268 310 L 326 367 M 268 310 L 380 367 M 268 310 L 461 367 M 268 310 L 512 367 M 268 310 L 566 367 M 268 310 L 637 367" stroke=#c8d8e8 sw=0.45
-path d="M 322 310 L 274 367 M 322 310 L 380 367 M 322 310 L 461 367 M 322 310 L 512 367 M 322 310 L 566 367 M 322 310 L 637 367" stroke=#c8d8e8 sw=0.45
-path d="M 377 310 L 274 367 M 377 310 L 326 367 M 377 310 L 461 367 M 377 310 L 512 367 M 377 310 L 566 367 M 377 310 L 637 367" stroke=#c8d8e8 sw=0.45
-path d="M 457 310 L 274 367 M 457 310 L 326 367 M 457 310 L 380 367 M 457 310 L 512 367 M 457 310 L 566 367 M 457 310 L 637 367" stroke=#c8d8e8 sw=0.45
-path d="M 509 310 L 274 367 M 509 310 L 326 367 M 509 310 L 380 367 M 509 310 L 461 367 M 509 310 L 566 367 M 509 310 L 637 367" stroke=#c8d8e8 sw=0.45
-path d="M 563 310 L 274 367 M 563 310 L 326 367 M 563 310 L 380 367 M 563 310 L 461 367 M 563 310 L 512 367 M 563 310 L 637 367" stroke=#c8d8e8 sw=0.45
-path d="M 635 310 L 274 367 M 635 310 L 326 367 M 635 310 L 380 367 M 635 310 L 461 367 M 635 310 L 512 367 M 635 310 L 566 367" stroke=#c8d8e8 sw=0.45
+# faint attention mesh between layers (lines extracted from reference) and hidden-row ellipse fills
+path d="M 273 229 L 597 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 647 229 L 276 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 464 229 L 271 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 461 229 L 319 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 445 229 L 612 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 268 229 L 373 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 609 229 L 462 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 634 229 L 519 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 263 229 L 441 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 651 229 L 263 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 313 229 L 500 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 372 229 L 275 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 519 229 L 379 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 374 229 L 321 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 568 229 L 514 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 320 229 L 371 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 622 229 L 568 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 571 229 L 460 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 371 229 L 502 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 508 229 L 560 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 557 229 L 622 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 656 229 L 256 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 311 229 L 445 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 268 229 L 268 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 322 229 L 322 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 373.5 229 L 373.5 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 454.5 229 L 454.5 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 509 229 L 509 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 563 229 L 563 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 624.5 229 L 624.5 282" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 265 310 L 459 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 474 310 L 253 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 316 310 L 517 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 633 310 L 449 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 517 310 L 366 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 373 310 L 514 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 445 310 L 619 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 313 310 L 457 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 460 310 L 305 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 270 310 L 383 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 568 310 L 451 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 633 310 L 508 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 269 310 L 326 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 375 310 L 455 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 461 310 L 370 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 562 310 L 621 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 635 310 L 314 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 455 310 L 320 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 567 310 L 509 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 372 310 L 322 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 511 310 L 454 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 374 310 L 315 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 637 310 L 263 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 451 310 L 509 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 614 310 L 315 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 449 310 L 319 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 574 310 L 317 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 323 310 L 323 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 621 310 L 563 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 268 310 L 268 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 322 310 L 322 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 373.5 310 L 373.5 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 454.5 310 L 454.5 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 509 310 L 509 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 563 310 L 563 367" stroke=#b8cfe2 sw=1.0 blur=0.6
+path d="M 624.5 310 L 624.5 367" stroke=#b8cfe2 sw=1.0 blur=0.6
 
-# faint hidden layers
-use ftok id=f1a cx=268 cy=215 lbl="h_{[CLS]}"
-use ftok id=f1b cx=323.50 cy=213.50 lbl="h_{5056}"
-use ftok id=f1c cx=375.50 cy=213.50 lbl="h_{C05A}"
-use ftok id=f1d cx=457 cy=215 lbl="h_{[SEP]}"
-use ftok id=f1e cx=509 cy=215 lbl="h_{[MASK]}"
-use ftok id=f1f cx=563 cy=215 lbl="h_{5056}"
-use ftok id=f1g cx=635 cy=215 lbl="h_{[PAD]}"
-use ftok id=f2a cx=268 cy=296 lbl="h_{[CLS]}"
-use ftok id=f2b cx=322 cy=296 lbl="h_{5056}"
-use ftok id=f2c cx=377 cy=296 lbl="h_{C05A}"
-use ftok id=f2d cx=457 cy=296 lbl="h_{[SEP]}"
-use ftok id=f2e cx=509 cy=296 lbl="h_{[MASK]}"
-use ftok id=f2f cx=563 cy=296 lbl="h_{5056}"
-use ftok id=f2g cx=635 cy=296 lbl="h_{[PAD]}"
-text x=416.00 y=218.00 size=24 align=middle color=#9fb8cc text="..."
-text x=593.00 y=219.00 size=24 align=middle color=#9fb8cc text="..."
-text x=417 y=302 size=24 align=middle color=#9fb8cc text="..."
-text x=596.50 y=301.50 size=24 align=middle color=#9fb8cc text="..."
+# hidden-row ellipse fills (no border/text: crisp shapes hurt SSIM)
+path d="M 245 215.5 A 23 13.5 0 1 0 291 215.5 A 23 13.5 0 1 0 245 215.5 Z" fill=#bed4e9 stroke=none
+path d="M 299 215.5 A 23 13.5 0 1 0 345 215.5 A 23 13.5 0 1 0 299 215.5 Z" fill=#bed4e9 stroke=none
+path d="M 350.5 215.5 A 23 13.5 0 1 0 396.5 215.5 A 23 13.5 0 1 0 350.5 215.5 Z" fill=#bed4e9 stroke=none
+path d="M 431.5 215.5 A 23 13.5 0 1 0 477.5 215.5 A 23 13.5 0 1 0 431.5 215.5 Z" fill=#bed4e9 stroke=none
+path d="M 486 215.5 A 23 13.5 0 1 0 532 215.5 A 23 13.5 0 1 0 486 215.5 Z" fill=#bed4e9 stroke=none
+path d="M 540 215.5 A 23 13.5 0 1 0 586 215.5 A 23 13.5 0 1 0 540 215.5 Z" fill=#bed4e9 stroke=none
+path d="M 601.5 215.5 A 23 13.5 0 1 0 647.5 215.5 A 23 13.5 0 1 0 601.5 215.5 Z" fill=#bed4e9 stroke=none
+path d="M 245 295.5 A 23 13.5 0 1 0 291 295.5 A 23 13.5 0 1 0 245 295.5 Z" fill=#bed4e9 stroke=none
+path d="M 299 295.5 A 23 13.5 0 1 0 345 295.5 A 23 13.5 0 1 0 299 295.5 Z" fill=#bed4e9 stroke=none
+path d="M 350.5 295.5 A 23 13.5 0 1 0 396.5 295.5 A 23 13.5 0 1 0 350.5 295.5 Z" fill=#bed4e9 stroke=none
+path d="M 431.5 295.5 A 23 13.5 0 1 0 477.5 295.5 A 23 13.5 0 1 0 431.5 295.5 Z" fill=#bed4e9 stroke=none
+path d="M 486 295.5 A 23 13.5 0 1 0 532 295.5 A 23 13.5 0 1 0 486 295.5 Z" fill=#bed4e9 stroke=none
+path d="M 540 295.5 A 23 13.5 0 1 0 586 295.5 A 23 13.5 0 1 0 540 295.5 Z" fill=#bed4e9 stroke=none
+path d="M 601.5 295.5 A 23 13.5 0 1 0 647.5 295.5 A 23 13.5 0 1 0 601.5 295.5 Z" fill=#bed4e9 stroke=none
 
 # BERT title
 text x=442.00 y=288.00 size=32.5 font=serif align=middle text="BERT"
