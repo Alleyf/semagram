@@ -79,6 +79,8 @@ cross、graph、doc…），整体使用、不再拆。
 门禁：
 - `verify --fast --strict`：`meanAbs ≤ 14`、`inkIoU ≥ 0.45`（复刻基线）。
 - benchmark：vector 门 `SSIM ≥ 0.90`、`IoU ≥ 0.85`、`MAE ≤ 0.05`，结构门（text ≥ 3、几何 ≥ 10、无位图）。
+- `verify` 的 `complexity` 门（微观图元数 + 宏观 SVG 体积）：图元总数 ≤ 1500、单一类型 ≤ 800、SVG ≤ 1.5MB；超限说明细化方式有问题（逐格 rect 网格、栅格描摹、过细纹理），应改用原子/嵌入位图/密集 `heatmap` 自动栅格化。可用 `--max-primitives`/`--max-per-type`/`--max-svg-kb` 临时覆盖。
+- 按描述生成路径的风格与 Critic 清单见 `docs/STYLE_GUIDE.md`（PaperBanana 式 Retriever → Planner → Stylist → Visualizer → Critic）。
 
 当前基线（阶段 2 第八轮之后）：48 张原图，手画候选 **19 张**（A01 / A02 / A03 / C01 / C02 / C03 / F01 / F02 / F03 / HD01 / P01 / P02 / P03 / S01 / S02 / S03 / T01 / T02 / T03），
 `hand_drawn_pass` **13 张**：HD01（SSIM 0.940 / IoU 0.921 / MAE 0.013，11 张嵌入位图照片）、C02（0.926 / 0.926 / 0.024，18 张嵌入位图照片）、
