@@ -1,0 +1,186 @@
+# Multimodal LLM taxonomy — radial survey figure (round 11)
+# Center badge -> 6 capability families -> 14 leaf sub-areas (curved radial connectors);
+# bottom-left: papers-per-family bars; bottom-right: 2x2 data-scale x reasoning-depth map;
+# top-right: large brain illustration + 3D LLM core.
+canvas w=1000 h=640 bg=#ffffff font=arial rect_rx=0 snap=4
+
+# ---------- figure title ----------
+text x=24 y=40 size=20 weight=700 color=#111827 text="Multimodal LLM Taxonomy"
+text x=976 y=40 size=11 weight=700 align=end color=#475569 text="6 families · 14 leaves"
+
+# ================= pastel panels =================
+panel x=20 y=64 w=640 h=400 rx=16 fill=#eaf4ff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=680 y=64 w=300 h=256 rx=16 fill=#f2eefc stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=20 y=480 w=300 h=140 rx=16 fill=#e9f8ee stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+panel x=680 y=336 w=300 h=284 rx=16 fill=#fff6df stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+
+# ================= radial panel header =================
+rect x=28 y=72 w=136 h=36 rx=12 fill=#1d4ed8 stroke=none shadow="2,3,6,0.12"
+text x=96 y=96 size=16 weight=700 align=middle color=#ffffff text="Taxonomy"
+text x=648 y=96 size=11 align=end color=#475569 text="6 families · 14 leaves"
+
+# ================= radial connectors (behind nodes) =================
+# center -> family nodes
+line x1=340 y1=264 x2=340 y2=192 stroke=#1d4ed8 sw=2.4 arrow=end arrow_size=6 arrow_units=px
+line x1=340 y1=264 x2=388 y2=248 stroke=#b45309 sw=2.4 arrow=end arrow_size=6 arrow_units=px
+line x1=340 y1=264 x2=396 y2=284 stroke=#be123c sw=2.4 arrow=end arrow_size=6 arrow_units=px
+line x1=340 y1=264 x2=340 y2=340 stroke=#0f766e sw=2.4 arrow=end arrow_size=6 arrow_units=px
+line x1=340 y1=264 x2=284 y2=284 stroke=#0369a1 sw=2.4 arrow=end arrow_size=6 arrow_units=px
+line x1=340 y1=264 x2=292 y2=248 stroke=#9f1239 sw=2.4 arrow=end arrow_size=6 arrow_units=px
+
+# family -> leaves (curved radial branches)
+path d="M 340 164 Q 290 130 220 116" fill=none stroke=#1d4ed8 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 340 164 L 340 108" fill=none stroke=#1d4ed8 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 340 164 Q 390 130 460 116" fill=none stroke=#1d4ed8 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 468 222 Q 488 188 508 160" fill=none stroke=#b45309 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 468 222 L 536 220" fill=none stroke=#b45309 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 468 310 L 536 308" fill=none stroke=#be123c sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 468 310 Q 488 344 508 368" fill=none stroke=#be123c sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 340 364 Q 290 398 220 412" fill=none stroke=#0f766e sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 340 364 L 340 420" fill=none stroke=#0f766e sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 340 364 Q 390 398 460 412" fill=none stroke=#0f766e sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 212 310 L 144 308" fill=none stroke=#0369a1 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 212 310 Q 192 344 172 368" fill=none stroke=#0369a1 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 212 222 Q 192 188 172 160" fill=none stroke=#9f1239 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+path d="M 212 222 L 144 220" fill=none stroke=#9f1239 sw=2.0 linecap=round arrow=end arrow_size=5 arrow_units=px
+
+# ================= center badge =================
+circle cx=340 cy=264 r=56 fill=radial:#ffffff->#dbeafe stroke=#1d4ed8 sw=2.4 shadow="2,3,6,0.16"
+illustration kind=brain x=314 y=216 size=52
+text x=340 y=288 size=13 weight=700 align=middle color=#111827 text="Multimodal"
+text x=340 y=304 size=13 weight=700 align=middle color=#111827 text="LLM"
+
+# ================= family nodes =================
+# Perception (top)
+rect x=276 y=140 w=128 h=52 rx=12 fill=#dbeafe stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=eye x=284 y=148 size=36 color=#1d4ed8 style=filled
+text x=324 y=172 size=13 weight=700 color=#111827 text="Perception"
+# Reasoning (upper-right)
+rect x=404 y=196 w=128 h=52 rx=12 fill=#fef3c7 stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=brain x=412 y=204 size=36 color=#b45309 style=filled
+text x=452 y=228 size=13 weight=700 color=#111827 text="Reasoning"
+# Generation (lower-right)
+rect x=404 y=284 w=128 h=52 rx=12 fill=#ffe4e6 stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=image x=412 y=292 size=36 color=#be123c style=filled
+text x=452 y=316 size=13 weight=700 color=#111827 text="Generation"
+# Retrieval (bottom)
+rect x=276 y=340 w=128 h=52 rx=12 fill=#dcfce7 stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=search x=284 y=348 size=36 color=#0f766e style=filled
+text x=324 y=372 size=13 weight=700 color=#111827 text="Retrieval"
+# Planning (lower-left)
+rect x=148 y=284 w=128 h=52 rx=12 fill=#e0f2fe stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=checklist x=156 y=292 size=36 color=#0369a1 style=filled
+text x=196 y=316 size=13 weight=700 color=#111827 text="Planning"
+# Safety (upper-left)
+rect x=148 y=196 w=128 h=52 rx=12 fill=#fecdd3 stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
+icon kind=shield x=156 y=204 size=36 color=#9f1239 style=filled
+text x=196 y=228 size=13 weight=700 color=#111827 text="Safety"
+
+# ================= leaf chips =================
+# Perception leaves
+rect x=168 y=84 w=104 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=172 y=92 w=4 h=16 rx=2 fill=#1d4ed8 stroke=none
+text x=184 y=104 size=11 weight=600 color=#111827 text="Vision Encoders"
+rect x=288 y=76 w=104 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=292 y=84 w=4 h=16 rx=2 fill=#1d4ed8 stroke=none
+text x=304 y=96 size=11 weight=600 color=#111827 text="Video & Audio"
+rect x=408 y=84 w=104 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=412 y=92 w=4 h=16 rx=2 fill=#1d4ed8 stroke=none
+text x=424 y=104 size=11 weight=600 color=#111827 text="OCR & Parsing"
+
+# Reasoning leaves
+rect x=452 y=128 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=456 y=136 w=4 h=16 rx=2 fill=#b45309 stroke=none
+text x=468 y=148 size=11 weight=600 color=#111827 text="Chain-of-Thought"
+rect x=536 y=204 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=540 y=212 w=4 h=16 rx=2 fill=#b45309 stroke=none
+text x=552 y=224 size=11 weight=600 color=#111827 text="Visual Math"
+
+# Generation leaves
+rect x=536 y=292 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=540 y=300 w=4 h=16 rx=2 fill=#be123c stroke=none
+text x=552 y=312 size=11 weight=600 color=#111827 text="Text-to-Image"
+rect x=452 y=368 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=456 y=376 w=4 h=16 rx=2 fill=#be123c stroke=none
+text x=468 y=388 size=11 weight=600 color=#111827 text="Video Synthesis"
+
+# Retrieval leaves
+rect x=168 y=412 w=104 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=172 y=420 w=4 h=16 rx=2 fill=#0f766e stroke=none
+text x=184 y=432 size=11 weight=600 color=#111827 text="Cross-Modal"
+rect x=288 y=420 w=104 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=292 y=428 w=4 h=16 rx=2 fill=#0f766e stroke=none
+text x=304 y=440 size=11 weight=600 color=#111827 text="Vector Search"
+rect x=408 y=412 w=104 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=412 y=420 w=4 h=16 rx=2 fill=#0f766e stroke=none
+text x=424 y=432 size=11 weight=600 color=#111827 text="Web Retrieval"
+
+# Planning leaves
+rect x=32 y=292 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=36 y=300 w=4 h=16 rx=2 fill=#0369a1 stroke=none
+text x=48 y=312 size=11 weight=600 color=#111827 text="Embodied Agents"
+rect x=116 y=368 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=120 y=376 w=4 h=16 rx=2 fill=#0369a1 stroke=none
+text x=132 y=388 size=11 weight=600 color=#111827 text="GUI Navigation"
+
+# Safety leaves
+rect x=116 y=128 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=120 y=136 w=4 h=16 rx=2 fill=#9f1239 stroke=none
+text x=132 y=148 size=11 weight=600 color=#111827 text="Jailbreak Defense"
+rect x=32 y=204 w=112 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0 shadow="1,2,4,0.10"
+rect x=36 y=212 w=4 h=16 rx=2 fill=#9f1239 stroke=none
+text x=48 y=224 size=11 weight=600 color=#111827 text="Hallucination"
+
+# ================= top-right: focus panel =================
+rect x=688 y=72 w=284 h=36 rx=12 fill=#6d28d9 stroke=none shadow="2,3,6,0.12"
+icon kind=brain x=692 y=72 size=36 color=#ffffff style=line
+text x=736 y=96 size=16 weight=700 color=#ffffff text="Survey at a glance"
+rect x=688 y=108 w=284 h=4 rx=2 fill=#a78bfa->#6d28d9 stroke=none
+illustration kind=brain x=692 y=116 size=116 shadow="2,3,6,0.14"
+text x=820 y=144 size=16 weight=700 color=#111827 text="6 families"
+text x=820 y=168 size=13 color=#111827 text="14 sub-areas"
+text x=820 y=192 size=13 color=#111827 text="4-level stack"
+text x=820 y=216 size=11 color=#475569 text="perception → safety"
+box3d x=692 y=264 w=120 h=32 depth=8 fill=#ede9fe top=#f5f3ff side=#c4b5fd stroke=#1e293b sw=1.5 label="LLM core" label_size=11 label_color=#111827
+rect x=824 y=264 w=72 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
+text x=860 y=284 size=11 align=middle color=#111827 text="138 papers"
+rect x=900 y=264 w=72 h=32 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
+text x=936 y=284 size=11 align=middle color=#111827 text="4 levels"
+
+# ================= bottom-left: papers per family =================
+rect x=28 y=488 w=284 h=36 rx=12 fill=#0f766e stroke=none shadow="2,3,6,0.12"
+icon kind=scale x=32 y=488 size=36 color=#ffffff style=line
+text x=76 y=512 size=16 weight=700 color=#ffffff text="Papers per family"
+text x=304 y=512 size=11 align=end color=#ffffff text="n = 138"
+rect x=28 y=524 w=284 h=4 rx=2 fill=#5eead4->#0f766e stroke=none
+bars dir=h x=40 y=532 w=264 h=76 values="32,28,24,21,18,15" labels="Perception,Reasoning,Generation,Retrieval,Planning,Safety" colors="#1d4ed8,#b45309,#be123c,#0f766e,#0369a1,#9f1239" label_size=11 label_color=#475569 label_w=68
+
+# ================= bottom-right: 2x2 positioning map =================
+rect x=688 y=344 w=284 h=36 rx=12 fill=#b45309 stroke=none shadow="2,3,6,0.12"
+icon kind=target x=692 y=344 size=36 color=#ffffff style=line
+text x=736 y=368 size=16 weight=700 color=#ffffff text="Positioning map"
+rect x=688 y=380 w=284 h=4 rx=2 fill=#fbbf24->#b45309 stroke=none
+text x=728 y=400 size=11 color=#475569 text="Reasoning depth ↑"
+text x=952 y=588 size=11 align=end color=#475569 text="Data scale →"
+rect x=728 y=404 w=112 h=80 rx=8 fill=#e0f2fe stroke=none
+rect x=840 y=404 w=112 h=80 rx=8 fill=#fdeef2 stroke=none
+rect x=728 y=484 w=112 h=80 rx=8 fill=#f1f5f9 stroke=none
+rect x=840 y=484 w=112 h=80 rx=8 fill=#e9f8ee stroke=none
+line x1=840 y1=404 x2=840 y2=564 stroke=#1e293b sw=1.5 dash="4,4"
+line x1=728 y1=484 x2=952 y2=484 stroke=#1e293b sw=1.5 dash="4,4"
+text x=736 y=420 size=11 color=#475569 text="Deep · small"
+text x=944 y=420 size=11 align=end color=#475569 text="Deep · large"
+text x=736 y=556 size=11 color=#475569 text="Shallow · small"
+text x=944 y=556 size=11 align=end color=#475569 text="Shallow · large"
+circle cx=828 cy=432 r=7 fill=#b45309 stroke=#ffffff sw=1.5
+text x=816 y=436 size=11 align=end color=#111827 text="Reasoning"
+circle cx=808 cy=448 r=7 fill=#0369a1 stroke=#ffffff sw=1.5
+text x=796 y=452 size=11 align=end color=#111827 text="Planning"
+circle cx=852 cy=468 r=7 fill=#9f1239 stroke=#ffffff sw=1.5
+text x=864 y=472 size=11 color=#111827 text="Safety"
+circle cx=920 cy=492 r=7 fill=#be123c stroke=#ffffff sw=1.5
+text x=908 y=496 size=11 align=end color=#111827 text="Generation"
+circle cx=896 cy=508 r=7 fill=#1d4ed8 stroke=#ffffff sw=1.5
+text x=908 y=512 size=11 color=#111827 text="Perception"
+circle cx=908 cy=524 r=7 fill=#0f766e stroke=#ffffff sw=1.5
+text x=896 y=528 size=11 align=end color=#111827 text="Retrieval"
