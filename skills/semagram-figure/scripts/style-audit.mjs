@@ -15,7 +15,7 @@ import { findRoot } from "./_lib.mjs";
 // #475569 is the STYLE_GUIDE weak-text token (dark slate ink), not a gray annotation.
 const GRAY_EXEMPT = new Set(["#475569"]);
 // Internal stroke widths of composite atoms are not author-chosen line weights.
-const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module"]);
+const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module", "illustration"]);
 
 const hex2rgb = (h) => {
   const n = parseInt(String(h).replace("#", ""), 16);
@@ -188,7 +188,7 @@ export function auditStyle(file, svgPath) {
 
       // Icon glyphs are drawn inside translate+scale groups with their own 24x24 stroke widths;
       // they are one atom, so their internals must not inflate the figure's stroke-width count.
-      const svgBody = svg.replace(/<g transform="translate\([^)]*\) scale\([^)]*\)">[\s\S]*?<\/g>/g, "");
+      const svgBody = svg.replace(/<g transform="translate\([^)]*\) scale\([^)]*\)"[^>]*>[\s\S]*?<\/g>/g, "");
       const els = [...svgBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);
       const swBody = svgBody.replace(/<g data-prim="module">[\s\S]*?<\/g>/g, "");
       const swEls = [...swBody.matchAll(/<(rect|polygon|circle|path) ([^>]*)>/g)].map((x) => x[2]);

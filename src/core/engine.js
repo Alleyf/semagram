@@ -221,6 +221,306 @@
     image:      (c) => `<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><circle cx="8.5" cy="10" r="1.6" fill="${c}"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/>`,
   };
 
+  // ===== Rich Multi-Colour Vector Illustrations (24×24 coordinate space) =====
+  // Each illustration is a flat set of native shapes (no nested groups, gradients, filters or
+  // arcs) so the same fragment exports cleanly through the native PPTX fragment path.
+  const hexRgb = (h) => {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h || "").trim());
+    if (!m) return null;
+    let s = m[1];
+    if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+    return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  };
+  const rgbHex = (r, g, b) => "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const mixHex = (a, b, t) => {
+    const A = hexRgb(a), B = hexRgb(b);
+    if (!A || !B) return a;
+    return rgbHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+  };
+  const lighten = (c, t) => mixHex(c, "#ffffff", t);
+  const darken = (c, t) => mixHex(c, "#0f172a", t);
+
+  const ILLUSTRATION_DEFAULTS = {
+    robot:       { color: "#f97316", accent: "#38bdf8", fill: "#fff7ed" },
+    book:        { color: "#2563eb", accent: "#f59e0b", fill: "#ffffff" },
+    network:     { color: "#6366f1", accent: "#f59e0b", fill: "#c7d2fe" },
+    search_tree: { color: "#0ea5e9", accent: "#f97316", fill: "#bae6fd" },
+    document:    { color: "#3b82f6", accent: "#f59e0b", fill: "#ffffff" },
+    database:    { color: "#0d9488", accent: "#f59e0b", fill: "#5eead4" },
+    brain:       { color: "#ec4899", accent: "#8b5cf6", fill: "#fbcfe8" },
+    magnifier:   { color: "#2563eb", accent: "#f59e0b", fill: "#dbeafe" },
+    lightbulb:   { color: "#f59e0b", accent: "#fde047", fill: "#fef3c7" },
+    chart:       { color: "#10b981", accent: "#f97316", fill: "#ffffff" },
+    gear:        { color: "#64748b", accent: "#f59e0b", fill: "#f1f5f9" },
+    cloud:       { color: "#38bdf8", accent: "#6366f1", fill: "#bae6fd" },
+    server:      { color: "#475569", accent: "#22c55e", fill: "#f1f5f9" },
+    user:        { color: "#6366f1", accent: "#f59e0b", fill: "#eef2ff" },
+    folder:      { color: "#f59e0b", accent: "#3b82f6", fill: "#ffffff" },
+    flask:       { color: "#8b5cf6", accent: "#22c55e", fill: "#ede9fe" },
+  };
+
+  const ILLUSTRATIONS = {
+    robot: (c, a, f, sw) => {
+      const ol = "#1e293b", light = lighten(c, 0.28), face = f;
+      return `<line x1="12" y1="2.6" x2="12" y2="5.2" stroke="${ol}" stroke-width="${sw}" stroke-linecap="round"/>` +
+        `<circle cx="12" cy="1.9" r="1.15" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="2.4" y="8.4" width="2" height="4.2" rx="1" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="19.6" y="8.4" width="2" height="4.2" rx="1" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="4.2" y="5.2" width="15.6" height="10.6" rx="3.2" fill="${c}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="6.4" y="7.2" width="11.2" height="6.6" rx="2.2" fill="${face}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<circle cx="9.3" cy="10.2" r="1.55" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="14.7" cy="10.2" r="1.55" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="9.5" cy="10.4" r="0.72" fill="${ol}"/>` +
+        `<circle cx="14.5" cy="10.4" r="0.72" fill="${ol}"/>` +
+        `<path d="M9.2 12.2 Q12 14.2 14.8 12.2" fill="none" stroke="${ol}" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<rect x="6" y="15.6" width="12" height="5.2" rx="2.2" fill="${light}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<circle cx="12" cy="18.2" r="1.35" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="6.2" y1="17.2" x2="3.6" y2="19.4" stroke="${ol}" stroke-width="${sw}" stroke-linecap="round"/>` +
+        `<line x1="17.8" y1="17.2" x2="20.4" y2="19.4" stroke="${ol}" stroke-width="${sw}" stroke-linecap="round"/>` +
+        `<circle cx="3.2" cy="19.8" r="1.1" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<circle cx="20.8" cy="19.8" r="1.1" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<circle cx="8" cy="21.6" r="1.9" fill="${ol}"/><circle cx="8" cy="21.6" r="0.75" fill="#cbd5e1"/>` +
+        `<circle cx="16" cy="21.6" r="1.9" fill="${ol}"/><circle cx="16" cy="21.6" r="0.75" fill="#cbd5e1"/>`;
+    },
+    book: (c, a, f, sw) => {
+      const ol = "#1e293b", dark = darken(c, 0.22);
+      return `<rect x="4" y="3" width="16" height="18" rx="2.2" fill="${dark}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="6" y="4.4" width="13.6" height="15.2" rx="1.2" fill="${f}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<line x1="17.2" y1="7.6" x2="19.2" y2="7.6" stroke="#cbd5e1" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="17.2" y1="10.6" x2="19.2" y2="10.6" stroke="#cbd5e1" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="17.2" y1="13.6" x2="19.2" y2="13.6" stroke="#cbd5e1" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="17.2" y1="16.6" x2="19.2" y2="16.6" stroke="#cbd5e1" stroke-width="${sw * 0.7}"/>` +
+        `<rect x="4" y="3" width="12.8" height="18" rx="2.2" fill="${c}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="4" y="3" width="2.4" height="18" rx="1.2" fill="${dark}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<line x1="8.4" y1="8.2" x2="14.2" y2="8.2" stroke="#ffffff" stroke-width="${sw * 0.9}" stroke-linecap="round"/>` +
+        `<line x1="8.4" y1="10.8" x2="13" y2="10.8" stroke="#ffffff" stroke-width="${sw * 0.9}" stroke-linecap="round"/>` +
+        `<circle cx="10.8" cy="14.8" r="1.8" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<path d="M12.8 3 h2.4 v7.4 l-1.2 -1.5 l-1.2 1.5 z" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.8}" stroke-linejoin="round"/>`;
+    },
+    network: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(3, Math.min(12, Math.round(num(attrs && attrs.n, 6))));
+      const c0 = n <= 4 ? Math.ceil(n / 2) : Math.ceil(n / 3);
+      const c1 = n <= 4 ? n - c0 : Math.ceil((n - c0) / 2);
+      const cols = n <= 4 ? [c0, c1] : [c0, c1, n - c0 - c1];
+      const xs = cols.length === 2 ? [6, 18] : [4.2, 12, 19.8];
+      const layers = cols.map((cnt, j) => {
+        const ys = [];
+        for (let i = 0; i < cnt; i++) ys.push(cnt === 1 ? 12 : 4.6 + i * (14.8 / (cnt - 1)));
+        return { x: xs[j], ys };
+      });
+      const r = cols.some(cnt => cnt >= 4) ? 1.7 : 2.05;
+      const fills = [c, a, f, darken(c, 0.12)];
+      let edges = "", nodes = "";
+      for (let j = 0; j < layers.length - 1; j++) {
+        layers[j].ys.forEach(y1 => layers[j + 1].ys.forEach(y2 => {
+          edges += `<line x1="${layers[j].x}" y1="${y1.toFixed(2)}" x2="${layers[j + 1].x}" y2="${y2.toFixed(2)}" stroke="#94a3b8" stroke-width="${sw * 0.65}" stroke-opacity="0.75"/>`;
+        }));
+      }
+      let k = 0;
+      layers.forEach((L, j) => L.ys.forEach(y => {
+        const fill = fills[k % fills.length];
+        nodes += `<circle cx="${L.x}" cy="${y.toFixed(2)}" r="${r}" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+          `<circle cx="${(L.x - r * 0.28).toFixed(2)}" cy="${(y - r * 0.28).toFixed(2)}" r="${(r * 0.3).toFixed(2)}" fill="#ffffff" fill-opacity="0.65"/>`;
+        k++;
+      }));
+      return edges + nodes;
+    },
+    search_tree: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const depth = Math.max(1, Math.min(3, Math.round(num(attrs && attrs.depth, 2))));
+      const hl = String((attrs && attrs.highlight) || "").toLowerCase();
+      const levels = [];
+      for (let l = 0; l <= depth; l++) {
+        const cnt = 1 << l, y = 3.2 + l * (18.2 / depth), xs = [];
+        for (let i = 0; i < cnt; i++) xs.push(cnt === 1 ? 12 : 2.6 + i * (18.8 / (cnt - 1)));
+        levels.push({ y, xs });
+      }
+      const hlNodes = new Set(), hlEdges = new Set();
+      if (hl === "left" || hl === "right") {
+        let idx = 0;
+        hlNodes.add("0:0");
+        for (let l = 0; l < depth; l++) {
+          const ci = idx * 2 + (hl === "right" ? 1 : 0);
+          hlEdges.add(`${l}:${idx}->${ci}`);
+          hlNodes.add(`${l + 1}:${ci}`);
+          idx = ci;
+        }
+      }
+      let edges = "", hlEdgesSvg = "", nodes = "", hlNodesSvg = "";
+      for (let l = 0; l < depth; l++) {
+        levels[l].xs.forEach((px, pi) => {
+          [pi * 2, pi * 2 + 1].forEach(ci => {
+            const cx = levels[l + 1].xs[ci], cy = levels[l + 1].y, py = levels[l].y;
+            const seg = (stroke, w) => `<line x1="${px.toFixed(2)}" y1="${py.toFixed(2)}" x2="${cx.toFixed(2)}" y2="${cy.toFixed(2)}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"/>`;
+            if (hlEdges.has(`${l}:${pi}->${ci}`)) hlEdgesSvg += seg(a, sw * 1.15);
+            else edges += seg("#94a3b8", sw * 0.75);
+          });
+        });
+      }
+      for (let l = 0; l <= depth; l++) {
+        const r = Math.max(1.15, 2.25 - l * 0.32);
+        levels[l].xs.forEach((x, i) => {
+          const y = levels[l].y, on = hlNodes.has(`${l}:${i}`);
+          const fill = on ? a : (l === depth ? f : c);
+          const node = `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r.toFixed(2)}" fill="${fill}" stroke="${ol}" stroke-width="${sw * (on ? 0.9 : 0.8)}"/>`;
+          if (on) hlNodesSvg += node; else nodes += node;
+        });
+      }
+      return edges + hlEdgesSvg + nodes + hlNodesSvg;
+    },
+    document: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      return `<path d="M5 2.4 h8.8 l5.2 5.2 v13.2 q0 1.6 -1.6 1.6 h-12.4 q-1.6 0 -1.6 -1.6 v-16.8 q0 -1.6 1.6 -1.6 z" fill="${f}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M13.8 2.4 v3.8 q0 1.4 1.4 1.4 h3.8 z" fill="${lighten(c, 0.55)}" stroke="${ol}" stroke-width="${sw * 0.8}" stroke-linejoin="round"/>` +
+        `<rect x="6.6" y="6.4" width="5.4" height="2.1" rx="1.05" fill="${c}"/>` +
+        `<line x1="6.6" y1="11.4" x2="17.2" y2="11.4" stroke="#94a3b8" stroke-width="${sw * 0.85}" stroke-linecap="round"/>` +
+        `<line x1="6.6" y1="14" x2="17.2" y2="14" stroke="#94a3b8" stroke-width="${sw * 0.85}" stroke-linecap="round"/>` +
+        `<line x1="6.6" y1="16.6" x2="14.4" y2="16.6" stroke="#94a3b8" stroke-width="${sw * 0.85}" stroke-linecap="round"/>` +
+        `<circle cx="16.6" cy="18.4" r="2.1" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.75}"/>` +
+        `<path d="M15.6 18.4 l0.7 0.7 l1.3 -1.4" fill="none" stroke="#ffffff" stroke-width="${sw * 0.85}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    },
+    database: (c, a, f, sw) => {
+      const ol = "#1e293b", top = f, dark = darken(c, 0.15);
+      return `<path d="M4.5 5.6 v12.6 c0 1.7 3.4 3.1 7.5 3.1 s7.5 -1.4 7.5 -3.1 v-12.6 z" fill="${c}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M4.5 11.2 c0 1.7 3.4 3.1 7.5 3.1 s7.5 -1.4 7.5 -3.1" fill="none" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<path d="M4.5 15.8 c0 1.7 3.4 3.1 7.5 3.1 s7.5 -1.4 7.5 -3.1" fill="none" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<ellipse cx="12" cy="5.6" rx="7.5" ry="3.1" fill="${top}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<ellipse cx="12" cy="5.6" rx="4.6" ry="1.7" fill="${dark}" fill-opacity="0.35"/>` +
+        `<circle cx="15.6" cy="9.2" r="0.75" fill="${a}"/><circle cx="15.6" cy="13.8" r="0.75" fill="${a}"/><circle cx="15.6" cy="18.4" r="0.75" fill="${a}"/>` +
+        `<path d="M6.6 8.4 v8.8" stroke="#ffffff" stroke-opacity="0.35" stroke-width="${sw * 1.3}" stroke-linecap="round"/>`;
+    },
+    brain: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      return `<path d="M12 4.2 C10.8 2.6 8.2 2.4 6.8 4 C4.6 4 3 5.8 3.2 8 C1.8 9.2 1.8 11.6 3.2 12.8 C2.8 15.2 4.6 17.4 7 17.6 C7.6 19.6 9.8 20.6 11.6 19.6 C11.9 19.4 12 19.1 12 18.8 Z" fill="${c}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M12 4.2 C13.2 2.6 15.8 2.4 17.2 4 C19.4 4 21 5.8 20.8 8 C22.2 9.2 22.2 11.6 20.8 12.8 C21.2 15.2 19.4 17.4 17 17.6 C16.4 19.6 14.2 20.6 12.4 19.6 C12.1 19.4 12 19.1 12 18.8 Z" fill="${a}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<line x1="12" y1="4.4" x2="12" y2="18.6" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<path d="M7.4 7.4 C8.6 6.8 9.4 8 8.6 8.8 C7.8 9.6 8.8 10.6 9.8 10.2" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="${sw * 0.9}" stroke-linecap="round"/>` +
+        `<path d="M16.6 7.4 C15.4 6.8 14.6 8 15.4 8.8 C16.2 9.6 15.2 10.6 14.2 10.2" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="${sw * 0.9}" stroke-linecap="round"/>` +
+        `<path d="M6 11.4 C7.2 11 8 12 7.4 12.9" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<path d="M18 11.4 C16.8 11 16 12 16.6 12.9" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<path d="M8.6 14.6 C9.6 14 10.6 14.8 10.4 15.8" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<path d="M15.4 14.6 C14.4 14 13.4 14.8 13.6 15.8" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<circle cx="7.2" cy="13.8" r="1" fill="${f}" stroke="${ol}" stroke-width="${sw * 0.6}"/>` +
+        `<circle cx="16.8" cy="13.8" r="1" fill="${lighten(a, 0.45)}" stroke="${ol}" stroke-width="${sw * 0.6}"/>`;
+    },
+    magnifier: (c, a, f, sw) => {
+      const ol = "#1e293b", lens = f;
+      return `<line x1="15.4" y1="15.4" x2="21" y2="21" stroke="${ol}" stroke-width="${sw * 3.1}" stroke-linecap="round"/>` +
+        `<line x1="15.4" y1="15.4" x2="21" y2="21" stroke="${c}" stroke-width="${sw * 1.7}" stroke-linecap="round"/>` +
+        `<circle cx="10.4" cy="10.4" r="7.2" fill="${lens}" stroke="${ol}" stroke-width="${sw * 1.15}"/>` +
+        `<circle cx="10.4" cy="10.4" r="5.6" fill="none" stroke="${c}" stroke-width="${sw * 0.7}" stroke-opacity="0.55"/>` +
+        `<path d="M6.4 8.2 C6.9 6.9 8 5.9 9.3 5.5" fill="none" stroke="#ffffff" stroke-width="${sw * 1.2}" stroke-linecap="round"/>` +
+        `<path d="M10.4 7.2 l1.05 2.15 l2.15 1.05 l-2.15 1.05 l-1.05 2.15 l-1.05 -2.15 l-2.15 -1.05 l2.15 -1.05 z" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.7}" stroke-linejoin="round"/>`;
+    },
+    lightbulb: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      return `<circle cx="12" cy="9.6" r="8.4" fill="${f}" fill-opacity="0.6"/>` +
+        `<line x1="12" y1="1.2" x2="12" y2="2.4" stroke="${c}" stroke-width="${sw * 1.1}" stroke-linecap="round"/>` +
+        `<line x1="5.4" y1="3.2" x2="6.4" y2="4.2" stroke="${c}" stroke-width="${sw * 1.1}" stroke-linecap="round"/>` +
+        `<line x1="18.6" y1="3.2" x2="17.6" y2="4.2" stroke="${c}" stroke-width="${sw * 1.1}" stroke-linecap="round"/>` +
+        `<line x1="2.2" y1="8.4" x2="3.6" y2="8.4" stroke="${c}" stroke-width="${sw * 1.1}" stroke-linecap="round"/>` +
+        `<line x1="21.8" y1="8.4" x2="20.4" y2="8.4" stroke="${c}" stroke-width="${sw * 1.1}" stroke-linecap="round"/>` +
+        `<path d="M12 3.4 C8.5 3.4 5.7 6.2 5.7 9.7 C5.7 11.8 6.8 13.4 8.1 14.5 C8.9 15.2 9.4 16.1 9.5 17.1 h5 c0.1 -1 0.6 -1.9 1.4 -2.6 C17.2 13.4 18.3 11.8 18.3 9.7 C18.3 6.2 15.5 3.4 12 3.4 z" fill="${a}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M8.5 8.4 C8.9 6.9 10.1 5.7 11.6 5.4" fill="none" stroke="#ffffff" stroke-width="${sw * 1.15}" stroke-linecap="round" stroke-opacity="0.85"/>` +
+        `<path d="M10.2 12.6 l1.8 -2.1 l1.8 2.1" fill="none" stroke="${ol}" stroke-width="${sw * 0.85}" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<rect x="9.2" y="17.2" width="5.6" height="2.1" rx="0.8" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="9.8" y="19.5" width="4.4" height="1.8" rx="0.8" fill="${darken(c, 0.15)}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="10.6" y="21.5" width="2.8" height="1.2" rx="0.6" fill="${ol}"/>`;
+    },
+    chart: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      return `<rect x="2.4" y="3.2" width="19.2" height="17.6" rx="2.6" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<line x1="5" y1="8.2" x2="19" y2="8.2" stroke="#e2e8f0" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="5" y1="12.2" x2="19" y2="12.2" stroke="#e2e8f0" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="5" y1="16.2" x2="19" y2="16.2" stroke="#e2e8f0" stroke-width="${sw * 0.7}"/>` +
+        `<rect x="5.2" y="13.6" width="2.7" height="4.8" rx="0.6" fill="${lighten(c, 0.5)}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<rect x="8.9" y="10.8" width="2.7" height="7.6" rx="0.6" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<rect x="12.6" y="12.4" width="2.7" height="6" rx="0.6" fill="${lighten(c, 0.25)}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<rect x="16.3" y="8.8" width="2.7" height="9.6" rx="0.6" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<polyline points="6.5,10.6 10.2,7.6 13.9,9.4 17.6,5.6" fill="none" stroke="${ol}" stroke-width="${sw * 1.05}" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="6.5" cy="10.6" r="0.95" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="10.2" cy="7.6" r="0.95" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="13.9" cy="9.4" r="0.95" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="17.6" cy="5.6" r="0.95" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="4.6" y1="18.4" x2="19.6" y2="18.4" stroke="${ol}" stroke-width="${sw * 0.85}" stroke-linecap="round"/>`;
+    },
+    gear: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      const gearPts = (cx, cy, rOut, rIn, teeth) => {
+        const pts = [];
+        for (let k = 0; k < teeth; k++) {
+          const base = (k * 2 * Math.PI) / teeth, step = (2 * Math.PI) / teeth;
+          const angs = [base - step * 0.26, base - step * 0.15, base + step * 0.15, base + step * 0.26];
+          const rads = [rIn, rOut, rOut, rIn];
+          angs.forEach((ang, i) => pts.push([cx + Math.cos(ang) * rads[i], cy + Math.sin(ang) * rads[i]]));
+        }
+        return pts.map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
+      };
+      return `<polygon points="${gearPts(19.2, 19.2, 3.9, 2.8, 6)}" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.85}" stroke-linejoin="round"/>` +
+        `<circle cx="19.2" cy="19.2" r="1.25" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.75}"/>` +
+        `<polygon points="${gearPts(10.2, 10.2, 9.2, 7.1, 8)}" fill="${c}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<circle cx="10.2" cy="10.2" r="5.2" fill="${f}" stroke="${ol}" stroke-width="${sw * 0.85}"/>` +
+        `<circle cx="10.2" cy="10.2" r="2.3" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.85}"/>` +
+        `<path d="M6.4 7.4 C7.2 5.8 8.6 4.8 10.2 4.6" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="${sw * 1.1}" stroke-linecap="round"/>`;
+    },
+    cloud: (c, a, f, sw) => {
+      const ol = "#1e293b", cloudFill = f;
+      return `<path d="M6.6 14.4 h10.8 C20.2 14.4 22.2 12.4 22.2 9.9 C22.2 7.5 20.3 5.6 17.9 5.6 C17.6 5.6 17.3 5.6 17 5.7 C16.1 3.6 14 2.2 11.6 2.2 C8.4 2.2 5.8 4.7 5.6 7.9 C3.8 8.3 2.4 9.9 2.4 11.9 C2.4 13.4 3.3 14.4 4.6 14.4 Z" fill="${cloudFill}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M7.4 11.6 C7.4 10.4 8.2 9.5 9.4 9.3" fill="none" stroke="#ffffff" stroke-width="${sw * 1.1}" stroke-linecap="round" stroke-opacity="0.8"/>` +
+        `<rect x="6.2" y="15.8" width="11.6" height="5.8" rx="1.4" fill="#ffffff" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="7.6" y="17" width="8.8" height="1.5" rx="0.75" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.6}"/>` +
+        `<rect x="7.6" y="19.2" width="8.8" height="1.5" rx="0.75" fill="${lighten(a, 0.45)}" stroke="${ol}" stroke-width="${sw * 0.6}"/>` +
+        `<circle cx="8.6" cy="17.75" r="0.42" fill="#ffffff"/><circle cx="8.6" cy="19.95" r="0.42" fill="#ffffff"/>` +
+        `<circle cx="15.4" cy="17.75" r="0.42" fill="#ffffff"/><circle cx="15.4" cy="19.95" r="0.42" fill="#ffffff"/>`;
+    },
+    server: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      const unit = (y, fill) => `<rect x="5.6" y="${y}" width="12.8" height="4.4" rx="1.2" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.85}"/>` +
+        `<line x1="7.4" y1="${y + 1.5}" x2="10.4" y2="${y + 1.5}" stroke="#ffffff" stroke-opacity="0.55" stroke-width="${sw * 0.75}" stroke-linecap="round"/>` +
+        `<line x1="7.4" y1="${y + 2.9}" x2="10.4" y2="${y + 2.9}" stroke="#ffffff" stroke-opacity="0.55" stroke-width="${sw * 0.75}" stroke-linecap="round"/>` +
+        `<circle cx="14.2" cy="${y + 2.2}" r="0.72" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.5}"/>` +
+        `<circle cx="16.2" cy="${y + 2.2}" r="0.72" fill="${lighten(a, 0.45)}" stroke="${ol}" stroke-width="${sw * 0.5}"/>`;
+      return `<rect x="4" y="2.4" width="16" height="19.2" rx="2.2" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        unit(4.2, lighten(c, 0.18)) + unit(9.8, c) + unit(15.4, darken(c, 0.12)) +
+        `<rect x="6.4" y="21.6" width="2.6" height="1.1" rx="0.5" fill="${ol}"/>` +
+        `<rect x="15" y="21.6" width="2.6" height="1.1" rx="0.5" fill="${ol}"/>`;
+    },
+    user: (c, a, f, sw) => {
+      const ol = "#1e293b", skin = "#fcd9b6", hair = darken(c, 0.35);
+      return `<rect x="2.4" y="2.4" width="19.2" height="19.2" rx="4.6" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<path d="M5.6 21.6 v-1.4 c0 -3.5 2.9 -5.9 6.4 -5.9 s6.4 2.4 6.4 5.9 v1.4 z" fill="${c}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M10.3 14.6 l1.7 2.1 l1.7 -2.1" fill="none" stroke="${ol}" stroke-width="${sw * 0.75}" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="12" cy="9.4" r="3.9" fill="${skin}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<path d="M8.1 8.9 C8.1 6.7 9.8 5.2 12 5.2 C14.2 5.2 15.9 6.7 15.9 8.9 C15.1 7.7 13.7 7.1 12 7.1 C10.3 7.1 8.9 7.7 8.1 8.9 Z" fill="${hair}" stroke="${ol}" stroke-width="${sw * 0.75}" stroke-linejoin="round"/>` +
+        `<circle cx="10.5" cy="9.8" r="0.42" fill="${ol}"/><circle cx="13.5" cy="9.8" r="0.42" fill="${ol}"/>` +
+        `<path d="M11 11.4 Q12 12.2 13 11.4" fill="none" stroke="${ol}" stroke-width="${sw * 0.65}" stroke-linecap="round"/>` +
+        `<circle cx="12" cy="17.8" r="1.15" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.65}"/>`;
+    },
+    folder: (c, a, f, sw) => {
+      const ol = "#1e293b", front = lighten(c, 0.22);
+      return `<path d="M3 6.2 C3 5.2 3.8 4.4 4.8 4.4 h4.4 l2.1 2.3 h7.9 C20.2 6.7 21 7.5 21 8.5 v10.2 C21 19.8 20.2 20.6 19.2 20.6 H4.8 C3.8 20.6 3 19.8 3 18.8 Z" fill="${c}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<rect x="6.6" y="6.6" width="11" height="4.6" rx="0.9" fill="${f}" stroke="${ol}" stroke-width="${sw * 0.75}"/>` +
+        `<line x1="8.4" y1="8.2" x2="14.6" y2="8.2" stroke="#cbd5e1" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+        `<line x1="8.4" y1="9.7" x2="12.8" y2="9.7" stroke="#cbd5e1" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+        `<rect x="3" y="9.6" width="18" height="11" rx="1.8" fill="${front}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="8.6" y="12.6" width="6.8" height="2.4" rx="1.2" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="10.4" cy="13.8" r="0.45" fill="#ffffff"/><circle cx="12" cy="13.8" r="0.45" fill="#ffffff"/><circle cx="13.6" cy="13.8" r="0.45" fill="#ffffff"/>`;
+    },
+    flask: (c, a, f, sw) => {
+      const ol = "#1e293b", glass = f, liquid = a;
+      return `<circle cx="15.2" cy="3.2" r="0.85" fill="${a}" fill-opacity="0.75" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<circle cx="17.2" cy="1.5" r="0.55" fill="${a}" fill-opacity="0.6" stroke="${ol}" stroke-width="${sw * 0.5}"/>` +
+        `<path d="M9.4 6.4 h5.2 v3.4 l4.7 8.3 C20.2 19.7 19.2 21.4 17.4 21.4 H6.6 C4.8 21.4 3.8 19.7 4.7 18.1 l4.7 -8.3 z" fill="${glass}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M7.5 14.2 h9 l2.3 4.1 C19.4 19.4 18.8 20.4 17.6 20.4 H6.4 C5.2 20.4 4.6 19.4 5.2 18.3 z" fill="${liquid}" stroke="${ol}" stroke-width="${sw * 0.75}" stroke-linejoin="round"/>` +
+        `<circle cx="10.4" cy="16.8" r="0.85" fill="#ffffff" fill-opacity="0.75"/>` +
+        `<circle cx="13.6" cy="18.2" r="0.65" fill="#ffffff" fill-opacity="0.7"/>` +
+        `<circle cx="12.2" cy="15.4" r="0.5" fill="#ffffff" fill-opacity="0.7"/>` +
+        `<path d="M9.6 11.2 l-1.9 3.4" fill="none" stroke="#ffffff" stroke-width="${sw * 1.1}" stroke-linecap="round" stroke-opacity="0.9"/>` +
+        `<rect x="8.2" y="5.6" width="7.6" height="1.7" rx="0.85" fill="${lighten(c, 0.35)}" stroke="${ol}" stroke-width="${sw * 0.8}"/>`;
+    },
+  };
+
   // ===== Presets (v5.0) =====
   const PRESETS = {
     autolayout_demo: `# Semagram v7.0 — 自动排版 (row/col) + Radar 雷达图 + 工程图标演示
@@ -991,8 +1291,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const sp = bl.text.match(/^([a-z_]+)\b(.*)$/);
         if (!sp) return { line: bl.text, w: 0, h: 0, no: bl.no };
         const ba = parseAttrs(sp[2] || "");
-        const bw = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.w, 100);
-        const bh = sp[1] === "circle" ? num(ba.r, 20) * 2 : num(ba.h, 44);
+        const iconSize = sp[1] === "icon" ? num(ba.size, 21.6) : sp[1] === "illustration" ? num(ba.size, 96) : null;
+        const bw = sp[1] === "circle" ? num(ba.r, 20) * 2 : iconSize !== null ? num(ba.w, iconSize) : num(ba.w, 100);
+        const bh = sp[1] === "circle" ? num(ba.r, 20) * 2 : iconSize !== null ? num(ba.h, iconSize) : num(ba.h, 44);
         maxW = Math.max(maxW, bw); maxH = Math.max(maxH, bh);
         return { cmd: sp[1], rest: sp[2] || "", attrs: ba, w: bw, h: bh, no: bl.no };
       });
@@ -1843,6 +2144,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
       }
       if (t === "vec") { const n = num(a.n, 1), cw = num(a.cw, 12), ch = num(a.ch, 12); return [num(a.x), num(a.y), num(a.x) + (a.dir === "h" ? n * cw : cw), num(a.y) + (a.dir === "h" ? ch : n * ch)]; }
+      if (t === "illustration") { const s = num(a.size, num(a.w, num(a.h, 96))); return [num(a.x), num(a.y), num(a.x) + num(a.w, s), num(a.y) + num(a.h, s)]; }
       if (t === "vec_col") { const r = num(a.r, 5), gap = num(a.gap, 14), n = num(a.n, 1); return [num(a.x) - r, num(a.y) - r, num(a.x) + r, num(a.y) + (n - 1) * gap + r]; }
       if (a.x !== undefined && a.y !== undefined && a.w !== undefined && a.h !== undefined) { const x = num(a.x), y = num(a.y); return [x, y, x + num(a.w), y + num(a.h)]; }
       return null;
@@ -2159,6 +2461,22 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           }
           break;
         }
+        case "panel": {
+          // Pastel teaser panel: rounded fill + thin border + optional title.
+          const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 120);
+          const fl = resolveColor(a.fill, theme, "#f8fafc"), st = resolveColor(a.stroke, theme, "#cbd5e1");
+          const sw = num(a.sw, 1.2), rx = num(a.rx, 12);
+          const dash = a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "";
+          const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${sw}"${dash}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
+          let ps = withShadow(box, a, x, y, x + w, y + h);
+          if (a.title) {
+            const tsz = num(a.title_size, num(a.size, 13.5)), tcol = resolveColor(a.title_color, theme, "#1e293b");
+            const pad = num(a.pad, 12), center = a.title_align === "center";
+            ps += `<text x="${(center ? x + w / 2 : x + pad).toFixed(1)}" y="${(y + pad + tsz * 0.82).toFixed(1)}" text-anchor="${center ? "middle" : "start"}" font-family="${FONT_SANS}" font-size="${tsz}" font-weight="${parseWeight(a.weight, "700")}" fill="${tcol}">${esc(a.title)}</text>`;
+          }
+          s = ps;
+          break;
+        }
         case "poly": {
           const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
           let ps = hasBlur(a) ? `<g filter="url(#${blurFilter(a.blur)})">${pbox}</g>` : pbox;
@@ -2246,10 +2564,28 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "icon": {
           // `kind` is the documented attribute name; `name` is accepted as an alias.
-          const nm = a.kind || a.name || "cpu", fn = ICONS[nm] || ICONS.cpu, sz = num(a.size, num(a.r, 12) * 1.8), col = resolveColor(a.color, theme, theme.ink), ic = col;
-          const accent = a.accent ? resolveColor(a.accent, theme, col) : undefined;
+          const nm = a.kind || a.name || "cpu", fn = ICONS[nm] || ICONS.cpu, sz = num(a.size, num(a.r, 12) * 1.8), baseCol = resolveColor(a.color, theme, theme.ink);
+          const accent = a.accent ? resolveColor(a.accent, theme, baseCol) : undefined;
+          const style = String(a.style || "line").toLowerCase();
           const cx = num(a.cx, num(a.x, 0)), cy = num(a.cy, num(a.y, 0)), r = num(a.r, sz * 0.5);
-          if (["db","gpu","server","lock","clock"].includes(nm)) s = ""; else s = `<g transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${fn(ic, accent)}</g>`;
+          // Large icons get proportionally heavier strokes so they do not read as thin at 48–160px.
+          const boost = sz >= 40 ? Math.min(1.4, 1 + (sz - 40) / 100) : 1;
+          const boostSw = (markup) => boost === 1 ? markup : markup.replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(Number(v) * boost).toFixed(2)}"`);
+          const tile = (fill) => `<rect x="1" y="1" width="22" height="22" rx="5.5" fill="${fill}"/>`;
+          const special = ["db","gpu","server","lock","clock"].includes(nm);
+          const col = special && style === "filled" ? "#ffffff" : baseCol;
+          if (special) {
+            s = "";
+            if (style === "duotone" || style === "filled") {
+              const tr = r * 1.08, tf = style === "filled" ? baseCol : lighten(baseCol, 0.82);
+              s += `<rect x="${(cx - tr).toFixed(1)}" y="${(cy - tr).toFixed(1)}" width="${(tr * 2).toFixed(1)}" height="${(tr * 2).toFixed(1)}" rx="${(r * 0.42).toFixed(1)}" fill="${tf}"/>`;
+            }
+          } else {
+            const glyph = style === "duotone" ? tile(lighten(baseCol, 0.82)) + fn(baseCol, accent)
+              : style === "filled" ? tile(baseCol) + fn("#ffffff", accent || "#ffffff")
+              : fn(baseCol, accent);
+            s = `<g transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${boostSw(glyph)}</g>`;
+          }
           
           if (nm === "db") {
             s += `<ellipse cx="${cx}" cy="${cy - r * 0.45}" rx="${r * 0.72}" ry="${r * 0.28}" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="1.4"/>` +
@@ -2264,7 +2600,29 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           } else if (nm === "clock") {
             s += `<circle cx="${cx}" cy="${cy}" r="${r * 0.78}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>` +
                  `<path d="M ${cx} ${cy - r * 0.45} L ${cx} ${cy} L ${cx + r * 0.35} ${cy + r * 0.2}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`;
-          } break;
+          }
+          if (special) s = boostSw(s);
+          break;
+        }
+        case "illustration": {
+          const nm = String(a.kind || a.name || "robot").toLowerCase();
+          const fn = ILLUSTRATIONS[nm];
+          if (!fn) { errors.push(`L${it.line}: unknown illustration kind ${nm}`); break; }
+          const def = ILLUSTRATION_DEFAULTS[nm] || {};
+          const size = num(a.size, num(a.w, num(a.h, 96)));
+          const sx = num(a.w, size) / 24, sy = num(a.h, size) / 24;
+          const scale = Math.min(sx, sy);
+          const x = num(a.x, 0), y = num(a.y, 0);
+          const c = resolveColor(a.color, theme, def.color || theme.known);
+          const ac = resolveColor(a.accent, theme, def.accent || "#1e293b");
+          const fl = resolveColor(a.fill, theme, def.fill || "#f8fafc");
+          // Keep the rendered stroke near 2px across 48–160px instead of thinning at small sizes.
+          const sw = Math.max(0.32, Math.min(1.5, 2.0 / scale));
+          const body = fn(c, ac, fl, sw, a).replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${Number(v).toFixed(2)}"`);
+          const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
+          const inner = `<g transform="translate(${x}, ${y}) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})" data-prim="illustration" data-kind="${esc(nm)}"${op}>${body}</g>`;
+          s = withShadow(inner, a, x, y, x + size, y + size);
+          break;
         }
         case "box3d": {
           // Extruded 3D pastel milestone slab (paper teaser / hero pipeline bar style)
@@ -3817,18 +4175,20 @@ end`,
       const stop = (pos, c) => `<a:gs pos="${pos}">${alphaXml ? `<a:srgbClr val="${hex6(c)}">${alphaXml}</a:srgbClr>` : `<a:srgbClr val="${hex6(c)}"/>`}</a:gs>`;
       return `<a:gradFill><a:gsLst>${stop(0,c0)}${stop(100000,c1)}</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`;
     };
-    function mark(it, first, issue) {
+    function mark(it, first, issue, before) {
       const approximations=[];
       const sh = shadowSpec(it.attrs.shadow) || (it.type==='box3d' && it.attrs.shadow!=='0' ? DEFAULT_SHADOW : null);
       if (!issue && first!==spId && sh) {
-        const last=shapes.at(-1), close=last.startsWith('<p:grpSp>')?'</p:grpSpPr>':'</p:spPr>';
+        const idx = it.type==='panel' && before!==undefined ? before : shapes.length-1;
+        const last=shapes[idx], close=last.startsWith('<p:grpSp>')?'</p:grpSpPr>':'</p:spPr>';
         const dist=Math.round(Math.hypot(sh.dx,sh.dy)*9525);
         const dir=Math.round(((Math.atan2(sh.dy,sh.dx)*180/Math.PI+360)%360)*60000);
         const effect=`<a:effectLst><a:outerShdw blurRad="${Math.round(sh.blur*9525)}" dist="${dist}" dir="${dir}" algn="ctr" rotWithShape="0"><a:srgbClr val="0F172A"><a:alpha val="${Math.round(sh.opacity*100000)}"/></a:srgbClr></a:outerShdw></a:effectLst>`;
-        if (last.includes(close)) shapes[shapes.length-1]=last.replace(close,effect+close);
+        if (last.includes(close)) shapes[idx]=last.replace(close,effect+close);
         else approximations.push('shadow');
       }
       if(it.attrs.dashoffset!==undefined && num(it.attrs.dashoffset,0)!==0) approximations.push('dashoffset');
+      if(it.type==='illustration' && it.attrs.opacity!==undefined && num(it.attrs.opacity,1)!==1) approximations.push('opacity');
       if(it.type==='math' && it.attrs.halo && it.attrs.halo!=='none') approximations.push('halo');
       if(it.type==='ellipse') {
         const rg=radialGradSpec(it.attrs.fill), blurred=blurSigma(it.attrs.blur)>0;
@@ -3904,14 +4264,14 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge']);
+    const shared=new Set(['icon','illustration','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;
-      if (it.type==='rsi_atom' && !_customPrimitives[a.name]) return mark(it,first,'unregistered atom');
+      if (it.type==='rsi_atom' && !_customPrimitives[a.name]) return mark(it,first,'unregistered atom',before);
       if (shared.has(it.type) || (it.type==='circle' && a.alpha && !a.label && !radialGradSpec(a.fill)) || (it.type==='rect' && (a.rot || a.sub || /->/.test(String(a.fill||''))))) {
-        try {drawFragment(it);mark(it,first);}
-        catch (err) {shapes.length=before;spId=first;mark(it,first,err.message);}
+        try {drawFragment(it);mark(it,first,null,before);}
+        catch (err) {shapes.length=before;spId=first;mark(it,first,err.message,before);}
         return;
       }
       if (it.type === "rect" || it.type === "zone" || it.type === "banner") {
@@ -3920,11 +4280,25 @@ end`,
           resolveColor(a.fill,theme,theme.bg), resolveColor(a.stroke,theme,zone?theme.muted:theme.ink),
           num(a.sw,zone?1.4:1.3)*0.75, radius>0?'roundRect':'rect', a.label, a.label_color || '#111827',
           a.label_size || 12, parseWeight(a.weight,'700') >= '600', a.dash, radius);
+      } else if (it.type === "panel") {
+        const x = num(a.x), y = num(a.y), pw = num(a.w, 220), ph = num(a.h, 120), rx = num(a.rx, 12);
+        addBox(it.id || "panel", x, y, pw, ph, resolveColor(a.fill, theme, "#f8fafc"), resolveColor(a.stroke, theme, "#cbd5e1"),
+          num(a.sw, 1.2) * 0.75, rx > 0 ? "roundRect" : "rect", "", "#111827", 8, false, a.dash, rx);
+        if (a.opacity !== undefined) {
+          const alpha = Math.round(100000 * Math.max(0, Math.min(1, num(a.opacity))));
+          shapes[shapes.length - 1] = shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/, `<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
+        }
+        if (a.title) {
+          const tsz = num(a.title_size, num(a.size, 13.5)), tcol = resolveColor(a.title_color, theme, "#1e293b");
+          const pad = num(a.pad, 12), center = a.title_align === "center";
+          drawText(`${it.id || "panel"}_title`, String(a.title), center ? x + pw / 2 : x + pad, y + pad + tsz * 0.82, tsz,
+            center ? "middle" : "start", tcol, parseWeight(a.weight, "700") >= "600");
+        }
       } else if (it.type === "asset" || it.type === "photo") {
         const ax = num(a.x), ay = num(a.y), aw = num(a.w, 120), ah = num(a.h, 90);
         const uri = String(a.src || "");
         if (!addPic(it.id || it.type, ax, ay, aw, ah, uri)) {
-          mark(it,first,'missing or unsupported image');
+          mark(it,first,'missing or unsupported image',before);
           return;
         }
       } else if (it.type === "circle" || it.type === "dot") {
@@ -4073,7 +4447,7 @@ end`,
           addPoly(`${it.id || "radar"}_data`, dataPts, a.fill || "#dbeafe", a.stroke || "#2563eb", 1.5, true);
         }
       }
-      mark(it,first);
+      mark(it,first,null,before);
     };
     // Only join consecutive siblings. Regrouping across unrelated shapes would change z-order.
     function drawLayer(layer) {

@@ -699,4 +699,81 @@ assert.ok(r9Trace.get("gb").shapeIds.length >= 9, "grouped_bars must export ever
 assert.ok(r9Trace.get("cv").shapeIds.length >= 2, "multi-series curve must export its polylines and markers to PPTX");
 assert.ok(r9Trace.get("hm").shapeIds.length >= 6, "heatmap with cell labels must export its cells and labels to PPTX");
 
+// 40. Rich illustration atoms, icon duotone/filled styles, and pastel panels
+const illusKinds = ["robot","book","network","search_tree","document","database","brain","magnifier","lightbulb","chart","gear","cloud","server","user","folder","flask"];
+const illusDsl = `canvas w=680 h=760 bg=#ffffff\n` + illusKinds.map((k, i) => `illustration id=il_${k} kind=${k} x=${(i % 4) * 160 + 20} y=${Math.floor(i / 4) * 180 + 20} size=96`).join("\n");
+const illusRes = Semagram.compile(illusDsl, Semagram.themes.original);
+assert.equal(illusRes.errors.length, 0, `illustration compile errors: ${illusRes.errors.join("; ")}`);
+assert.equal((illusRes.svg.match(/data-prim="illustration"/g) || []).length, illusKinds.length, "every illustration kind must emit data-prim=illustration");
+assert.ok(!illusRes.svg.includes("undefined") && !illusRes.svg.includes("NaN"), "illustrations must not emit undefined/NaN geometry");
+for (const k of illusKinds) assert.ok(illusRes.svg.includes(`data-kind="${k}"`), `illustration ${k} must emit its kind marker`);
+const illusPptx = Semagram.exportNativePptx(illusDsl, Semagram.themes.original);
+assert.equal((illusPptx.issues || []).length, 0, `illustration PPTX export must have no issues: ${JSON.stringify((illusPptx.issues || []).slice(0, 2))}`);
+const illusTrace = new Map(illusPptx.trace.map(r => [r.id, r]));
+for (const k of illusKinds) {
+  const row = illusTrace.get(`il_${k}`);
+  assert.ok(row && row.shapeIds.length >= 4, `illustration ${k} must export native PPTX shapes`);
+  assert.equal(row.approximations.length, 0, `illustration ${k} must export without approximations: ${row.approximations.join(",")}`);
+}
+const illusFrag = (svg, kind) => {
+  const i = svg.indexOf(`data-kind="${kind}"`);
+  assert.ok(i >= 0, `missing illustration fragment ${kind}`);
+  return svg.slice(i, svg.indexOf("</g>", i));
+};
+const illusOptDsl = `canvas w=520 h=240 bg=#ffffff
+illustration id=il_net kind=network x=10 y=10 size=80 n=9
+illustration id=il_tree kind=search_tree x=110 y=10 size=80 depth=3 highlight=left
+illustration id=il_robot kind=robot x=210 y=10 size=80 color=#0ea5e9 accent=#f43f5e shadow=1
+illustration id=il_book kind=book x=310 y=10 size=80 opacity=0.6
+illustration id=il_chart kind=chart x=410 y=10 size=80 w=80 h=80`;
+const illusOptRes = Semagram.compile(illusOptDsl, Semagram.themes.original);
+assert.equal(illusOptRes.errors.length, 0, `illustration options compile errors: ${illusOptRes.errors.join("; ")}`);
+assert.equal((illusFrag(illusOptRes.svg, "network").match(/<circle /g) || []).length, 18, "network n=9 must draw 9 nodes with highlights");
+assert.equal((illusFrag(illusOptRes.svg, "search_tree").match(/<circle /g) || []).length, 15, "search_tree depth=3 must draw 15 nodes");
+assert.ok(illusFrag(illusOptRes.svg, "search_tree").includes('stroke="#f97316"'), "search_tree highlight=left must colour the highlighted path");
+assert.ok(illusOptRes.svg.includes('filter="url(#sh_'), "illustration shadow=1 must emit a shadow filter");
+assert.ok(illusFrag(illusOptRes.svg, "robot").includes('fill="#0ea5e9"') && illusFrag(illusOptRes.svg, "robot").includes('fill="#f43f5e"'), "illustration color=/accent= must override the palette");
+assert.ok(illusFrag(illusOptRes.svg, "book").includes('opacity="0.6"'), "illustration opacity= must be emitted");
+const illusOptPptx = Semagram.exportNativePptx(illusOptDsl, Semagram.themes.original);
+assert.equal((illusOptPptx.issues || []).length, 0, `illustration options PPTX export must have no issues: ${JSON.stringify((illusOptPptx.issues || []).slice(0, 2))}`);
+const illusOptTrace = new Map(illusOptPptx.trace.map(r => [r.id, r]));
+assert.ok(illusOptTrace.get("il_book").approximations.includes("opacity"), "illustration opacity must be marked as a PPTX approximation");
+assert.ok(illusOptTrace.get("il_robot").shapeIds.length >= 4, "shadowed illustration must still export native shapes");
+// icon styles: duotone adds a tinted tile fill, filled uses the main colour with a white glyph
+const iconStyleDsl = `canvas w=320 h=160 bg=#ffffff
+icon id=ic_line kind=cpu x=20 y=20 size=24 color=#2563eb
+icon id=ic_duo kind=cpu x=100 y=20 size=48 color=#2563eb style=duotone
+icon id=ic_fill kind=cpu x=180 y=20 size=48 color=#2563eb style=filled
+icon id=ic_big kind=cpu x=20 y=90 size=56 color=#2563eb
+icon id=ic_small kind=cpu x=100 y=90 size=24 color=#2563eb`;
+const iconStyleRes = Semagram.compile(iconStyleDsl, Semagram.themes.original);
+assert.equal(iconStyleRes.errors.length, 0, `icon style compile errors: ${iconStyleRes.errors.join("; ")}`);
+const iconFrag = (svg, id) => {
+  const i = svg.indexOf(`id="node_${id}"`);
+  assert.ok(i >= 0, `missing icon node ${id}`);
+  return svg.slice(i, svg.indexOf("</g>", svg.indexOf("</g>", i) + 4) + 4);
+};
+const duoFrag = iconFrag(iconStyleRes.svg, "ic_duo");
+assert.ok(/<rect x="1" y="1" width="22" height="22" rx="5\.5" fill="#[0-9a-f]{6}"\/>/.test(duoFrag), "icon style=duotone must add a tinted fill tile");
+assert.ok(duoFrag.includes('fill="none"') && duoFrag.includes('stroke="#2563eb"'), "icon style=duotone must keep the coloured glyph stroke");
+const fillFrag = iconFrag(iconStyleRes.svg, "ic_fill");
+assert.ok(fillFrag.includes('rx="5.5" fill="#2563eb"') && fillFrag.includes('stroke="#ffffff"'), "icon style=filled must fill with the main colour and draw a white glyph");
+assert.ok(iconFrag(iconStyleRes.svg, "ic_big").includes('stroke-width="2.32"'), "icon size=56 must thicken its strokes");
+assert.ok(iconFrag(iconStyleRes.svg, "ic_small").includes('stroke-width="2"'), "icon size=24 must keep the default stroke width");
+const iconStylePptx = Semagram.exportNativePptx(iconStyleDsl, Semagram.themes.original);
+assert.equal((iconStylePptx.issues || []).length, 0, `icon style PPTX export must have no issues: ${JSON.stringify((iconStylePptx.issues || []).slice(0, 2))}`);
+// pastel panel atom: rounded fill + thin border + optional title, SVG and PPTX
+const panelDsl = `canvas w=420 h=220 bg=#ffffff
+panel id=pn x=20 y=20 w=180 h=120 fill=#eff6ff stroke=#bfdbfe rx=14 title="Pastel Panel" title_color=#1e3a8a
+panel id=pn2 x=220 y=20 w=180 h=120 fill=#fef3c7 stroke=#fde68a rx=14 title="Shadowed" shadow=1`;
+const panelRes = Semagram.compile(panelDsl, Semagram.themes.original);
+assert.equal(panelRes.errors.length, 0, `panel compile errors: ${panelRes.errors.join("; ")}`);
+assert.ok(panelRes.svg.includes('fill="#eff6ff"') && panelRes.svg.includes('rx="14"') && panelRes.svg.includes(">Pastel Panel<"), "panel must draw a pastel rounded card with its title");
+assert.ok(panelRes.svg.includes('filter="url(#sh_'), "panel shadow=1 must emit a shadow filter");
+const panelPptx = Semagram.exportNativePptx(panelDsl, Semagram.themes.original);
+assert.equal((panelPptx.issues || []).length, 0, `panel PPTX export must have no issues: ${JSON.stringify((panelPptx.issues || []).slice(0, 2))}`);
+const panelTrace = new Map(panelPptx.trace.map(r => [r.id, r]));
+assert.ok(panelTrace.get("pn").shapeIds.length >= 2 && panelTrace.get("pn2").shapeIds.length >= 2, "panel must export its card and title as native PPTX shapes");
+assert.equal(panelTrace.get("pn2").approximations.length, 0, "panel shadow must export natively without approximations");
+
 console.log(`PASS: strict closing audit succeeded (${Object.keys(Semagram.presets).length} presets, ${Object.keys(Semagram.themes).length} themes, math symbols, canvas bounds, data-binding, lint checks, wave/stack primitives, fonts, OMML PPTX)`);

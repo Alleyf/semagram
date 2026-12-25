@@ -187,7 +187,7 @@ export function dslElements(doc) {
       const b = bboxOfPath(a.d);
       if (b) box = b;
       label = a.d || "";
-    } else if (["rect", "wave", "block_arrow", "image", "box"].includes(type)) {
+    } else if (["rect", "panel", "wave", "block_arrow", "image", "box"].includes(type)) {
       box = { x: num("x") || 0, y: num("y") || 0, w: num("w") || 0, h: num("h") || 0 };
     } else if (Number.isFinite(num("x")) && Number.isFinite(num("y"))) {
       box = { x: num("x"), y: num("y"), w: num("w") || 0, h: num("h") || 0 };
