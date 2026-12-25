@@ -82,28 +82,28 @@ cross、graph、doc…），整体使用、不再拆。
 - `verify` 的 `complexity` 门（微观图元数 + 宏观 SVG 体积）：图元总数 ≤ 1500、单一类型 ≤ 800、SVG ≤ 1.5MB；超限说明细化方式有问题（逐格 rect 网格、栅格描摹、过细纹理），应改用原子/嵌入位图/密集 `heatmap` 自动栅格化。可用 `--max-primitives`/`--max-per-type`/`--max-svg-kb` 临时覆盖。
 - 按描述生成路径的风格与 Critic 清单见 `docs/STYLE_GUIDE.md`（PaperBanana 式 Retriever → Planner → Stylist → Visualizer → Critic）。
 
-当前基线（阶段 2 第十轮之后）：48 张原图，手画候选 **19 张**（A01 / A02 / A03 / C01 / C02 / C03 / F01 / F02 / F03 / HD01 / P01 / P02 / P03 / S01 / S02 / S03 / T01 / T02 / T03），
+当前基线（阶段 2 第十一轮之后）：48 张原图，手画候选 **19 张**（A01 / A02 / A03 / C01 / C02 / C03 / F01 / F02 / F03 / HD01 / P01 / P02 / P03 / S01 / S02 / S03 / T01 / T02 / T03），
 `hand_drawn_pass` **14 张**：HD01（SSIM 0.940 / IoU 0.921 / MAE 0.013，11 张嵌入位图照片）、C02（0.926 / 0.926 / 0.024，18 张嵌入位图照片）、
 S01（0.924 / 0.915 / 0.027）、S03（0.907 / 0.939 / 0.022，4 张嵌入位图 3D 曲面插图 + 6 个密集 heatmap 自动栅格化）、P03（0.904 / 0.986 / 0.023，17 张嵌入位图猫图）、
 C03（0.902 / 0.972 / 0.030，15 个 4×4 矩阵网格为 `heatmap` 图元）、S02（0.902 / 0.964 / 0.023，6 张嵌入位图缩略图）、A01（0.883 / 0.954 / 0.031，照片嵌入位图）、
 A03（0.855 / 0.949 / 0.039）、P02（0.853 / 0.877 / 0.028）、T03（0.852 / 0.972 / 0.032）、F01（0.852 / 0.990 / 0.038）、P01（0.851 / 0.942 / 0.031）、
 C01（0.850 / 0.805 / 0.033，建筑照片 + Python logo 嵌入位图）。
-19 张全部通过结构门（`mosaic_cells` ≤ 400，照片/插图均为 `<image>` 嵌入位图，无位图网格）与 `complexity` 门（图元 122–740、SVG 21–365KB）。
+19 张全部通过结构门（`mosaic_cells` ≤ 400，照片/插图均为 `<image>` 嵌入位图，无位图网格）与 `complexity` 门（图元 122–754、SVG 21–364KB）。
 
 未过门 5 张（括号内为诊断字段 `ssim_soft`，双图 σ=1px 模糊后的 SSIM，不参与门禁）：
-- T01 0.890 / 0.987 / 0.033（0.951，差 0.010）、T02 0.834 / 0.989 / 0.032（0.903）；
-- F03 0.754 / 0.777 / 0.049（0.842，MAE 已过）、A02 0.709 / 0.856 / 0.064（0.828，IoU 已过）、F02 0.597 / 0.760 / 0.061（0.767）。
+- T01 0.895 / 0.987 / 0.032（0.954，差 0.005）、T02 0.834 / 0.989 / 0.032（0.903）；
+- F03 0.767 / 0.780 / 0.049（0.853，MAE 已过）、A02 0.738 / 0.869 / 0.059（0.851，IoU 已过）、F02 0.614 / 0.763 / 0.060（0.786）。
 
-`verify --fast --strict`（`--renderer inkscape`，与 benchmark 门禁同栅格器）：18 张通过（meanAbs 3.39–12.68），2 张未过（F02 15.90、A02 15.89）。
+`verify --fast --strict`（`--renderer inkscape`，与 benchmark 门禁同栅格器）：18 张通过（meanAbs 3.39–12.06），2 张未过（A02 14.57、F02 15.64）。
 
-第九轮（`feat/round-9`）要点：6 个复刻 subagent + 2 个引擎 subagent + 2 个「按描述生成」subagent 并行。
-C03 过门（14/19，0.890→0.902，verify 8.69→8.24）；T01 0.879→0.890（verify 9.20→8.57）、T02 0.830→0.834（verify 8.65→8.64）、F03 0.739→0.754（verify 12.68→12.03，MAE 0.049 首次过门）、A02 0.663→0.709（verify 18.81→15.89，IoU 0.856 过门）、F02 0.585→0.597（verify 16.24→15.90）。
-引擎/质检：`grouped_bars` 分组柱状图原子（多序列、误差棒、数值标签、图例、共享坐标轴）；`curve` 多序列 `series=` + `ymin/ymax/marker_r/line_sw/marker_stroke/axes/legend`；`heatmap` `cell_labels/cell_label_size/cell_label_color/colorbar_title/colorbar_ticks/colorbar_w`；`snap` 豁免数据原子（元素级 `snap=0/1`）；`blur=0` 不再输出滤镜、小 σ 保留两位小数；`style-audit` 灰字排除 `#475569`、`medianTextPctW` 按画布宽度分档、`dots` 图例词扩展、线宽统计跳过 `stroke=none` 与原子内部、只传 `.sema` 时自动编译 SVG；`geometry` 对齐用 `circle/text` 锚点并展开 `tokens`；`detail-audit` 数据图元计入微图（纯数据图阈值 `micro ≥ 3 / types ≥ 2`，文本框堆砌图仍拒绝）。
+第十轮（`feat/round-10`）要点：4 个复刻 subagent + 2 个引擎/研究 subagent + 5 个「按描述生成」升级 subagent 并行。
+T01 0.890→0.895（verify 8.57→8.39）、T02 0.834→0.834（verify 8.64）、F03 0.754→0.767（verify 12.03→12.06，Ink Free 换 Comic Sans MS 逐行拟合）、A02 0.709→0.738（verify 15.89→14.57）、F02 0.597→0.614（verify 15.90→15.64）。
+引擎/质检：`illustration` 原子（16 个多色矢量插图 robot/book/network/search_tree/document/database/brain/magnifier/lightbulb/chart/gear/cloud/server/user/folder/flask，48–160px，`color/accent/fill/shadow`，`network n=`、`search_tree depth= highlight=`，原生导出 PPTX）；`icon style=line|duotone|filled`（`size>=40` 自动加粗）；`panel` 粉彩面板原子；`style-audit` 的 `panels` 检查修复（原正则混入字面退格导致恒为 0）并改为只对高饱和色块或 >5 个面板告警、识别 `panel` 原子；修复 `math` 的 `ightarrow`/`\leftarrow` 被 `\left`/`ight` 剥离逻辑吃掉。
 
-**按描述生成（generation track）**：`docs/validation/generation/` 下有八张从纯文字描述生成的图（`pipeline_rag` 900×260、`conceptual_compare` 900×300、`architecture_transformer`、`taxonomy_tree`、`ablation_bars` 1100×436、`agent_loop` 1000×420、`training_pipeline_3d` 1000×460、`paper_wkm` 1160×640），
-均通过 `verify --design --strict --geometry`（geometry 0 违例、style-audit 0 告警、complexity 通过）。生成流程按 PaperBanana 式 Retriever → Planner → Stylist → Visualizer → Critic，风格 token 见 `docs/STYLE_GUIDE.md`。
-`paper_wkm` 是「论文方法 → 主图」验证：只读 arXiv 2405.14205 的方法文字、不看原图生成主图，再与 benchmark 里的论文原主图 F01.jpg 对比（review meanAbs 39.55 / ssim 0.399，原图是搜索树 teaser、生成图是机制流水线；对比结论见 `paper_wkm_report.md`）。
-生成路径的已知 gap（详见各自 `_report.md`）：缺自动布局容器、跨 zone 连线仍需手写坐标、`detail-audit` 只计带 label 的 rect、`iterate.mjs` 必须带 `--ref`（纯描述生成无法自动精修）。
+**按描述生成（generation track）**：`docs/validation/generation/` 下有八张从纯文字描述生成的图（`pipeline_rag`、`conceptual_compare`、`architecture_transformer`、`taxonomy_tree`、`ablation_bars`、`agent_loop`、`training_pipeline_3d`、`paper_wkm`），
+均通过 `verify --design --strict --geometry`（geometry 0 违例、style-audit 0 告警、complexity 通过）。生成流程按 PaperBanana 式 Retriever → Planner → Stylist → Visualizer → Critic；风格依据 `docs/TOP_CONFERENCE_ANATOMY.md`（顶会原图解剖）与 `docs/STYLE_GUIDE.md`（§0 三条硬规则：每图 ≥1 个 ≥10%W×18%H 视觉锚点 + ≥2 次锚点；功能图标 ≥3.5%W、主插图 ≥9%W；2–5 个粉彩面板 + 高饱和焦点；宽高比 1.3–1.8；字号 4 级按 %W）。
+第十轮把 8 张生成图全部按新规范重做：粉彩 `panel` 面板 + 渐变标题条 + 软阴影 + 大 `illustration` 插图（80–140px）+ `icon style=duotone|filled`（36–44px）+ 4 级字号（20–26 / 16–20 / 13–16 / 11–13.5）+ 3D `slab`/`box3d`；非白像素占比 0.52–0.77、粉彩占比 0.30–0.62、宽高比 1.5–1.8。
+`paper_wkm` 是「论文方法 → 主图」验证：只读 arXiv 2405.14205 的方法文字、不看原图生成 teaser 式主图（双粉彩面板 + 机器人/书本/网络/搜索树插图 + 红绿路径 + 图例），再与 benchmark 里的论文原主图 F01.jpg 对比（review meanAbs 44.48 / ssim 0.330；原图搜索树约 35–39%W、机器人跨面板顶边，生成图机制更完整、色盲安全；对比结论见 `paper_wkm_report.md`）。
 
 **位图 vs 图元的边界（用户决定，必须分清）**：
 - **该裁的（嵌入位图 `asset`）**：照片、自然图像、纹理、logo/图标贴图 —— 没有语义图元可表达，用 `crop_asset.mjs` 裁成**无损 PNG**（默认 PNG，1:1 像素，不重编码、不缩放），`src=` 相对路径，CLI/verify 自动内联 data URI。
