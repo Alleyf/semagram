@@ -219,7 +219,15 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   for (const t of transparent ? [] : texts) {
     const c = centerOf(t.box);
     let behind = null;
-    for (const s of solids) if (containsBox(s.box, t.box) || pointInBox(c, s.box)) behind = s;
+    for (const s of solids) {
+      if (containsBox(s.box, t.box) || pointInBox(c, s.box)) behind = s;
+      else {
+        // A text box that mostly sits on a filled shape is read against that shape even when its
+        // centre lands a few pixels outside (wide math runs, overhanging labels).
+        const ov = intersectArea(t.box, s.box);
+        if (ov > 0 && ov >= 0.5 * boxArea(t.box)) behind = s;
+      }
+    }
     let bgColor = bg;
     if (behind) {
       const fill = parseColor(behind.fill);

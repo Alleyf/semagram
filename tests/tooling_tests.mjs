@@ -259,9 +259,7 @@ if (has("ffmpeg") && chromePath()) {
   assert.ok(!ok.warnings.some((w) => /^(typeSizes|strokeWidths|radii|nearAlign)=/.test(w)), `clean figure must not trip the scale checks: ${ok.warnings.join(" | ")}`);
   // canvas snap=4 rounds the compiled geometry, so the near-miss check must round the same way
   const snapped = path.join(tmp, "snapped.sema");
-  fs.writeFileSync(snapped, `canvas w=300 h=120 bg=#ffffff snap=4
-` + Array.from({ length: 10 }, (_, i) => `rect x=${13 + i * 0.7} y=${20 + i * 9} w=40 h=12 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`).join("
-"));
+  fs.writeFileSync(snapped, `canvas w=300 h=120 bg=#ffffff snap=4\n` + Array.from({ length: 10 }, (_, i) => `rect x=${13 + i * 0.7} y=${20 + i * 9} w=40 h=12 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2`).join("\n"));
   const snapRes = auditStyle(snapped);
   assert.ok(snapRes.nearAlign <= 2, `snap=4 must not report near-miss alignment (got ${snapRes.nearAlign})`);
   // icon internals carry their own 24x24 stroke widths and must not inflate the figure's count

@@ -81,6 +81,11 @@ try {
   assert.equal(okLarge.contrast.violations.length, 0);
   const onPanel = analyzeGeometry({ ...base, atoms: [shape("panel", [0, 0, 200, 100], { fill: "#111827" }), text("t", [10, 10, 90, 26], { fill: "#ffffff" })] });
   assert.equal(onPanel.contrast.violations.length, 0);
+  // a math run's box is estimated from its LaTeX source and can overhang the panel that holds it
+  const wideMath = analyzeGeometry({ ...base, atoms: [shape("panel", [40, 0, 160, 100], { fill: "#1d4ed8" }), { ...text("m", [0, 10, 200, 30], { fill: "#ffffff" }), kind: "math", type: "math" }] });
+  assert.equal(wideMath.contrast.violations.length, 0);
+  const offPanel = analyzeGeometry({ ...base, atoms: [shape("panel", [0, 0, 60, 100], { fill: "#1d4ed8" }), { ...text("m", [70, 10, 200, 30], { fill: "#ffffff" }), kind: "math", type: "math" }] });
+  assert.equal(offPanel.contrast.violations.length, 1);
   const transparent = analyzeGeometry({ ...base, background: "none", atoms: [text("t", [10, 10, 90, 26], { fill: "#ffffff" })] });
   assert.equal(transparent.contrast.skipped, "transparent canvas");
   assert.equal(transparent.contrast.violations.length, 0);
