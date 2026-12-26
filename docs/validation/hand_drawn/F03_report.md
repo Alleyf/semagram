@@ -164,3 +164,20 @@
 Round 11 在 Round 10 基础上做局部精修：把剩余 3 行 Ink Free（`Preference`、p3 右卡 `Image`、绿右卡 `Original`）换成 Comic Sans MS 并逐行拟合，对 15 行热点文字（标题 1/3、`Is there any`/`focal airspace`、`Fine-Tuning`、`Direct Copy Homework from Others`、GT 卡/p3 卡/红卡 `Original`/`Image`/`Unrelated`/`Med-LVLM` 等）做 `x/y/size/scale_x/letter_spacing/blur` 坐标下降，把指标从 verify meanAbs 12.44 / 12.06（Chrome/Inkscape）、benchmark SSIM 0.7671 / IoU 0.7803 / MAE 0.04925 提升到 **verify meanAbs 12.24（Chrome）/ 11.83（Inkscape）、inkIoU 0.680 / 0.692、benchmark SSIM 0.7727 / ssim_soft 0.8588 / IoU 0.7847 / MAE 0.04836**。
 
 **verify 硬门（meanAbs ≤ 14、inkIoU ≥ 0.45）通过**，结构门通过（text 73、几何 169、mosaic_cells 0、flat_assets 0），已导出 `docs/validation/hand_drawn/F03.svg`。**benchmark MAE 保持过门（0.04836 ≤ 0.05）**；`pixel_gate` 仍因 SSIM 0.7727 < 0.90、IoU 0.7847 < 0.85 未通过。剩余差距主要来自参考图非标准圆体字形/字重（文字仍占残差约 45%）与 JPEG 软边；如实记录，未下调阈值、未伪造指标。
+
+---
+
+## Round 12（`feat/round-12`）
+
+**最终指标（实测）**
+- `verify --fast --strict --renderer inkscape`：**PASS** — meanAbs **9.92**（≤14）、inkIoU **0.755**（≥0.45）、ssim 0.825、diffInk 24473；complexity 279 图元（text=73 line=69 image=58 path=43 rect=36）、SVG 264KB。
+- `python scripts/benchmark_handdrawn.py`：SSIM **0.8303**（0.7727→+0.0576）、foreground IoU **0.8420**（0.7847→+0.0573）、MAE **0.0407**（≤0.05，PASS）、ssim_soft **0.8965**（0.8588→+0.0377）；结构门通过（mosaic_cells 0、flat_assets 0）。
+- `pixel_gate` 仍为 false：IoU 0.8420 距 0.85 差 0.008；SSIM 0.8303 距 0.90 仍远（文字字体/JPEG 软边结构性差距）。
+
+**本轮改动（均在 `benchmark/candidates/F03_hand.sema`）**
+1. **面板 1/2 几何修正**：p1 由 (10,8,440×194) 改为 (10.6,10.6,437.5×189.8)，p2 由 (451,11,367×189) 改为 (451.3,10.7,367.7×189.4)；p1 边框带错配 2772→36 px。
+2. **3 个面板 + 6 个卡片虚线边框改为逐边 `line` + 拟合相位**：参考图每条边虚线相位独立（非连续路径），原单 rect 无法对齐。按参考逐边拟合周期（面板 12.3px、卡片 4.1px）、线宽/模糊（黄 sw3.5 blur0.75、绿 sw3.5 blur0.5、红 sw3.4 blur0.5、卡片 sw1.9 blur0.2）与 dashoffset，并用渲染结果闭环微调 0.5px 相位；边框带错配 16000→3589 px。
+3. **粉色箭头 L123**：由 (700,152)→(646,132) 改为 (702,163)→(624,134)、颜色 #f08a8a→#f0a091、sw1.5→1.3、blur0.5→0.7；该元素错配 708→约 100 px。
+4. **L155 `RAG-Based Preference Fine-Tuning` 文字微调**：x 47→45.5、y 228.5→228.25、size 11.13→10.88、blur 0.60→0.53（局部 MAE 23.24→21.81）。
+
+**剩余热点**：文字仍占残差主体（标题 2/3、`Direct Copy Homework from Others`、`Cannot …` 等），参考为非标准圆体字重 + JPEG 软边；`docs/validation/hand_drawn/F03.svg` 已按新候选重新导出。

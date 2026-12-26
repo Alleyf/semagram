@@ -100,10 +100,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.7526711821556091,
-        "mae": 0.055994968861341476,
-        "foreground_iou": 0.8718107547043461,
-        "ssim_soft": 0.8586624264717102
+        "ssim": 0.7574959397315979,
+        "mae": 0.055183280259370804,
+        "foreground_iou": 0.8756457502482037,
+        "ssim_soft": 0.8635678887367249
       },
       "reference_size": [
         1005,
@@ -251,12 +251,12 @@
         "format": "semagram",
         "svg_counts": {
           "text": 73,
-          "path": 40,
+          "path": 41,
           "rect": 36,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
-          "line": 33,
+          "line": 69,
           "image": 58,
           "g": 97
         },
@@ -265,10 +265,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.7726729512214661,
-        "mae": 0.048356544226408005,
-        "foreground_iou": 0.7847294938917976,
-        "ssim_soft": 0.8588221669197083
+        "ssim": 0.8303144574165344,
+        "mae": 0.04071894288063049,
+        "foreground_iou": 0.8420364550597109,
+        "ssim_soft": 0.8965420126914978
       },
       "reference_size": [
         956,
@@ -320,10 +320,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.6267342567443848,
-        "mae": 0.05800940841436386,
-        "foreground_iou": 0.7692096248995645,
-        "ssim_soft": 0.7982127070426941
+        "ssim": 0.6295596957206726,
+        "mae": 0.05737541243433952,
+        "foreground_iou": 0.7713005908888748,
+        "ssim_soft": 0.7995265126228333
       },
       "reference_size": [
         480,
@@ -691,12 +691,12 @@
         "format": "semagram",
         "svg_counts": {
           "text": 198,
-          "path": 50,
+          "path": 51,
           "rect": 304,
           "ellipse": 0,
           "polygon": 0,
           "polyline": 0,
-          "line": 1,
+          "line": 8,
           "image": 0,
           "g": 105
         },
@@ -705,10 +705,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.843285858631134,
-        "mae": 0.031447503715753555,
-        "foreground_iou": 0.9886747218559052,
-        "ssim_soft": 0.9152364730834961
+        "ssim": 0.8708027005195618,
+        "mae": 0.02860834263265133,
+        "foreground_iou": 0.9895196194735791,
+        "ssim_soft": 0.9369084239006042
       },
       "reference_size": [
         962,
