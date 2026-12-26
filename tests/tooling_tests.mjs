@@ -625,6 +625,43 @@ math x=20 y=60 size=18 expr="a_{t+1} = \\\\argmax_{\\\\alpha}[\\\\gamma p_{\\\\m
 math x=20 y=120 size=18 expr="\\\\sum_{t} \\\\| z_0 - f_\\\\theta(z_t, t) \\\\|^2"`);
   const mathCleanRes = auditStyle(mathClean);
   assert.equal(mathCleanRes.mathLeak, 0, `supported math commands must not leak: ${mathCleanRes.warnings.join(" | ")}`);
+  // round 14: Method Figure, not a technical poster — no code/tables/loss curves in method figures,
+  // no cartoon illustrations, no wall-to-wall coloured panels, no overflow, no duplicate chips.
+  const poster = path.join(tmp, "poster.sema");
+  fs.writeFileSync(poster, `canvas w=1000 h=600 bg=#ffffff
+panel style=paper x=20 y=20 w=960 h=560 fill=#eaf4ff title="Pipeline" title_style=text
+code x=40 y=80 w=300 h=120 title="train.py" size=12 lines="def train(x):\\n    return x"
+table x=40 y=220 w=300 cols="Method,Acc" rows="Ours|78.4;Base|72.6" size=13
+curve x=40 y=340 w=300 h=120 values="1,2,3"
+illustration kind=robot x=400 y=80 size=96
+chip_row x=400 y=220 items="revise,revise,accept" w=88 h=32 gap=8
+chip_row x=400 y=280 items="revise,revise,accept" w=88 h=32 gap=8
+text x=860 y=80 size=18 text="A title past the edge"
+math x=400 y=360 size=18 expr="r_t\\\\geq\\\\tau\\\\Rightarrow accept"`);
+  const posterRes = auditStyle(poster);
+  assert.equal(posterRes.figureKind, "method");
+  assert.equal(posterRes.codeBlocks, 1, "code block must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("codeBlocks=")), "code block in a method figure must warn");
+  assert.equal(posterRes.resultTables, 1, "result table must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("resultTables=")), "result table in a method figure must warn");
+  assert.equal(posterRes.lossCurves, 1, "loss curve must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("lossCurves=")), "loss curve in a method figure must warn");
+  assert.equal(posterRes.cartoonIcons, 1, "cartoon illustration must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("cartoonIcons=")), "cartoon illustration must warn");
+  assert.ok(posterRes.panelArea > 0.35 && posterRes.warnings.some((w) => w.startsWith("panelArea=")), "wall-to-wall panel fill must warn");
+  assert.ok(posterRes.overflow >= 1 && posterRes.warnings.some((w) => w.startsWith("overflow=")), "text past the panel edge must warn");
+  assert.equal(posterRes.dupContent, 1, "duplicate chip_row must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("dupContent=")), "duplicate chip_row must warn");
+  assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
+  const dataFig = path.join(tmp, "datafig.sema");
+  fs.writeFileSync(dataFig, `canvas w=1000 h=600 bg=#ffffff figure=data
+panel style=paper x=20 y=20 w=460 h=260 fill=#eaf4ff title="Ablation" title_style=text
+table x=40 y=80 w=400 cols="Method,Acc" rows="Ours|78.4;Base|72.6" size=13
+curve x=520 y=40 w=400 h=200 values="1,2,3"`);
+  const dataRes = auditStyle(dataFig);
+  assert.equal(dataRes.figureKind, "data");
+  assert.ok(!dataRes.warnings.some((w) => /^(codeBlocks|resultTables|lossCurves)=/.test(w)), `data figure must be exempt from method-figure content checks: ${dataRes.warnings.join(" | ")}`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds

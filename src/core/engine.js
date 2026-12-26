@@ -1862,6 +1862,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const a = parseAttrs(line.slice(7));
         canvas.w = num(a.w, canvas.w); canvas.h = num(a.h, canvas.h); canvas.bg = a.bg || canvas.bg; canvas.font = a.font || canvas.font || "";
         if (a.profile) canvas.profile = a.profile;
+        if (a.figure) canvas.figure = a.figure;
         if (a.detail) canvas.detail = a.detail;
         if (a.rect_rx !== undefined) canvas.rect_rx = a.rect_rx;
         if (a.zone_rx !== undefined) canvas.zone_rx = a.zone_rx;

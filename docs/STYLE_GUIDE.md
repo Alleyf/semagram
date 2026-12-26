@@ -26,6 +26,14 @@
 18. **反馈回路走外轨**：跨模块的反向/反馈箭头沿最外侧空白走正交折线（直角或小圆角），用虚线区分「训练/反馈流」与实线「前向推理流」，**不得穿过任何子框或文字**（`geometry` 的 `obstacles` advisory 必须为 0）；面板宽度按内容分配（核心模块 ≥40%W，其余收窄），画布宽高比 1.3–2.3（`style-audit` 的 `aspectRatio`、`equalPanels`）。
 19. **统一英文排版**：投国际顶会时图内全部用规范英文 + 无衬线字体（Arial/Helvetica/Inter/Roboto）+ 衬线/LaTeX 数学字体；线宽统一（0.75–1.5pt 级别）、圆角比例一致、图标用同一套极简线性风格或手绘几何图形。
 20. **公式必须真的渲染出来**：`math` 原子只支持引擎已实现的 LaTeX 子集（`\frac` `\sqrt` `\sum` `\hat/\bar/\tilde/\vec` `\mathrm/\mathbf/\mathcal/\mathbb` 与 `normalizeMathSymbols` 里的符号/函数名）；未识别的命令会把字面反斜杠画进图里（如 `\argmax`、`\,`）。`style-audit` 的 `mathLeak` 必须为 0；写完公式先渲染 PNG 目检，不要只看审计数字。
+21. **主图只讲方法与创新，不做实验看板**：method / architecture / pipeline / framework / conceptual / teaser 类主图禁止 `code` / `code_window` 代码块、`table` 结果表/超参表、`curve` 损失曲线——这些内容属于 Table 1 / Experimental Setup / Appendix；腾出的空间放大核心计算模块（注意力权重连线、特征融合、状态更新路径）并留 15%–20% 呼吸留白。数据类图（ablation / taxonomy）以数据为内容，用 `canvas figure=data` 显式声明豁免 `resultTables`/`lossCurves`。`style-audit`：`codeBlocks` 任何图都必须为 0；`resultTables`、`lossCurves` 在 method 类必须为 0。
+22. **去卡通化**：禁止机器人、书本、风景照、浏览器小窗、圆柱数据库这类具象卡通插画；改用极简线条图标（`icon style=line`）、几何节点、张量立方体（`box3d`/`slab`）或真实数据缩略图（`asset`/`heatmap`/`render_grid`）。`style-audit`：`cartoonIcons` 必须为 0。
+23. **极细描边**：结构描边 0.5–0.75pt（≈0.7–1.0px），浅灰 `#cbd5e1`/`#94a3b8` 或同色系深色；禁止粗黑描边大面积使用（`stroke-width > 1.2` 的占比 ≤ 20%）；文字/胶囊/矩阵框优先无边框浅色填充。`style-audit`：`thickStrokes`（>1.2px 占比）。
+24. **计算图表达力，不靠大色块分区**：用张量/矩阵/向量/图结构的几何（3D 立方体、矩阵格、向量条、节点-边图、注意力连线）表达机制；面板底色面积 ≤ 35% 画布（`style-audit` `panelArea`），优先白底 + 留白 + 对齐基准线 + 清晰数据流箭头；留 15%–20% 呼吸留白（`geometry` `whitespace` ≥ 0.15）。
+25. **零溢出**：文字/组件不得冲出所在面板或画布边界（`style-audit` `overflow` 必须为 0）；标题与下划线留 4–6px 间距；面板内边距 ≥ 12px。
+26. **不重复内容**：同一组标签/结论不在两个面板重复出现（`style-audit` `dupContent` 必须为 0）。
+27. **符号间距**：公式/文本里的关系符号（`≥ ≤ ⇒ → = +`）两侧留空格；写 `r_t \geq \tau \Rightarrow accept` 而不是 `r_t\geq\tau\Rightarrow accept`（`style-audit` `tightSymbols` 必须为 0）。
+28. **真实数据缩略图**：医学/CV 图用真实灰度切片（`asset`）或 3D 体素网格（`box3d`/`slab`/`render_grid`），不用风景照图标；重建结果用真实灰度图或体素网格，不用几何形状占位；注意力矩阵不要画成完美对角（用合理的非对角权重）。
 
 ## 1. 画布与网格
 
@@ -86,6 +94,6 @@
 ## 7. Critic 清单（出图后逐项跑）
 
 1. `node skills/semagram-figure/scripts/verify.mjs <sema> --design --strict --geometry --outdir .tmp/<name>`：detail-audit、geometry、complexity 全过。
-2. `node skills/semagram-figure/scripts/style-audit.mjs <sema>`：0 告警（只传 `.sema` 时自动编译临时 SVG 跑 SVG 级检查：字号/线宽/圆角种类、近失对齐、灰字、prose、panels、dashed、dots 图例；仪表盘味：`headerBars`、`cardGrid`、`hues`、`flowArrows`、`whiteCards`、`dashedZones`、`stepBadges`、`artifacts`、`genericIcons`、`placeholderTokens`、`shadowDensity`、`rxUniformity`、`pastelArea`、`satArea`；round 13 论文图风格：`figureTitle`、`subtitle`、`venueBadge`、`panelShadow`、`panelRxUniform`、`iconTiles`、`genericLabels`、`textScale`、`mediaArtifacts`；round 13b：`nativeCode`、`pseudoMath`、`disclaimers`、`aspectRatio`、`equalPanels`；round 13c：`mathLeak`）。
+2. `node skills/semagram-figure/scripts/style-audit.mjs <sema>`：0 告警（只传 `.sema` 时自动编译临时 SVG 跑 SVG 级检查：字号/线宽/圆角种类、近失对齐、灰字、prose、panels、dashed、dots 图例；仪表盘味：`headerBars`、`cardGrid`、`hues`、`flowArrows`、`whiteCards`、`dashedZones`、`stepBadges`、`artifacts`、`genericIcons`、`placeholderTokens`、`shadowDensity`、`rxUniformity`、`pastelArea`、`satArea`；round 13 论文图风格：`figureTitle`、`subtitle`、`venueBadge`、`panelShadow`、`panelRxUniform`、`iconTiles`、`genericLabels`、`textScale`、`mediaArtifacts`；round 13b：`nativeCode`、`pseudoMath`、`disclaimers`、`aspectRatio`、`equalPanels`；round 13c：`mathLeak`；round 14 Method Figure：`codeBlocks`、`resultTables`、`lossCurves`、`cartoonIcons`、`panelArea`、`overflow`、`dupContent`、`tightSymbols`）。
 3. 渲染 PNG 用 `read` 直接看图，对照 §0 硬规则与 `TOP_CONFERENCE_ANATOMY.md` §5 检查清单：无图内标题、面板平涂、无图标贴片、真实产物、字号、锚点大小、粉彩面板、密度、阴影/渐变/3D、标签碰撞、箭头方向，至少 3 轮。
 4. 记录每轮改动与审计拦截项，写进 `_report.md` 的 gap 清单。
