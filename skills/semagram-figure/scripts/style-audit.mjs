@@ -129,6 +129,94 @@ export function auditStyle(file, svgPath) {
   m.dashed = dashed;
   if (dashed > 6) warnings.push(`dashed=${dashed}: 虚线容器过多；只让真正的分组（段/分支）用虚线，其余用实线或留白分组`);
 
+  // 7b) dashboard smell: saturated header bars (panel title_style=bar or wide short saturated rects)
+  const panelLines = lines.filter((l) => /^panel\b/.test(l.trim()));
+  const panelWidths = panelLines.map((l) => Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0)).filter((v) => v > 0);
+  const fillOf = (t) => {
+    const raw = (/fill=(?:"([^"]+)"|([^\s]+))/.exec(t) || []).slice(1).find(Boolean) || "";
+    return raw.split("->")[0].trim();
+  };
+  const isSaturatedHex = (hex) => {
+    const mm = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!mm) return false;
+    const c = hex2rgb(mm[1]);
+    return chromaOf(c) >= 0.35 && lumOf(c) <= 0.82;
+  };
+  let headerBars = 0;
+  for (const l of panelLines) {
+    const t = l.trim();
+    if (!/\btitle=/.test(t)) continue;
+    const ts = (/title_style=([a-z]+)/.exec(t) || [])[1];
+    if (!ts || ts.toLowerCase() === "bar") headerBars++;
+  }
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^rect\b/.test(t)) continue;
+    const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
+    const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
+    if (!(w > 0 && h > 0 && h <= 40)) continue;
+    if (!isSaturatedHex(fillOf(t))) continue;
+    if (panelWidths.some((pw) => w >= pw * 0.8)) headerBars++;
+  }
+  m.headerBars = headerBars;
+  if (headerBars > 2) warnings.push(`headerBars=${headerBars}: 高饱和标题条超过 2 个（仪表盘味）；改用 panel title_style=text|line，标题用深色文字 + 细强调线`);
+
+  // 7c) dashboard smell: a grid of identical rounded white cards
+  const cardGroups = {};
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(rect|panel)\b/.test(t)) continue;
+    const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
+    const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
+    const rx = Number((/\brx=([\d.]+)/.exec(t) || [])[1] || 0);
+    if (!(w > 0 && h > 0 && rx >= 6)) continue;
+    const fill = fillOf(t);
+    if (!fill || !NEAR_WHITE(fill)) continue;
+    const key = `${w}x${h}`;
+    cardGroups[key] = (cardGroups[key] || 0) + 1;
+  }
+  const cardGrid = Math.max(0, ...Object.values(cardGroups));
+  m.cardGrid = cardGrid;
+  if (cardGrid >= 5) {
+    const [key, cnt] = Object.entries(cardGroups).sort((a, b) => b[1] - a[1])[0];
+    warnings.push(`cardGrid=${cnt}: 同尺寸圆角白卡阵列（${key} × ${cnt}）像仪表盘卡片网格；改为不等宽/不等高分区、粉彩面板分组或留白`);
+  }
+
+  // 7d) flow arrows connecting panels/stages
+  const panelsBox = panelLines.map((l) => {
+    const t = l.trim();
+    return {
+      x: Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1] || 0),
+      y: Number((/\by=(-?[\d.]+)/.exec(t) || [])[1] || 0),
+      w: Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0),
+      h: Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0),
+    };
+  }).filter((p) => p.w > 0 && p.h > 0);
+  const insidePanel = (px, py) => panelsBox.findIndex((p) => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h);
+  let flowArrows = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^(edge|block_arrow)\b/.test(t)) { flowArrows++; continue; }
+    if (!/^(line|path)\b/.test(t) || !/\barrow=(end|both)\b/.test(t)) continue;
+    let x1, y1, x2, y2;
+    if (/^line\b/.test(t)) {
+      x1 = Number((/\bx1=(-?[\d.]+)/.exec(t) || [])[1]);
+      y1 = Number((/\by1=(-?[\d.]+)/.exec(t) || [])[1]);
+      x2 = Number((/\bx2=(-?[\d.]+)/.exec(t) || [])[1]);
+      y2 = Number((/\by2=(-?[\d.]+)/.exec(t) || [])[1]);
+    } else {
+      const d = (/d="([^"]*)"/.exec(t) || [])[1] || "";
+      const nums = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      if (nums.length >= 4) { x1 = nums[0]; y1 = nums[1]; x2 = nums[nums.length - 2]; y2 = nums[nums.length - 1]; }
+    }
+    if (![x1, y1, x2, y2].every(Number.isFinite)) { flowArrows++; continue; }
+    if (!panelsBox.length) { flowArrows++; continue; }
+    const a = insidePanel(x1, y1), b = insidePanel(x2, y2);
+    if (!(a !== -1 && a === b)) flowArrows++;
+  }
+  m.flowArrows = flowArrows;
+  if (flowArrows < 2) warnings.push(`flowArrows=${flowArrows}: 跨面板/跨阶段流程箭头少于 2 个；用 line/path arrow=end 或 edge 连接阶段，避免各面板各自为政`);
+
   // ---------- SVG-level checks (colour / ink / typography) ----------
   // Standalone runs on a .sema compile a temporary SVG so the SVG-level checks still run.
   let svgFile = svgPath && fs.existsSync(svgPath) ? svgPath : null;
@@ -178,7 +266,7 @@ export function auditStyle(file, svgPath) {
       m.medianTextThreshold = Number(medianThreshold.toFixed(2));
       const gray = texts.filter((x) => {
         const f = (/fill="(#[0-9a-fA-F]{6})"/.exec(x.a) || [])[1];
-        if (!f || GRAY_EXEMPT.has(f.toLowerCase())) return false;
+        if (!f || GRAY_EXEMPT.has(f.toLowerCase()) || NEAR_WHITE(f)) return false;
         const c = hex2rgb(f);
         return lumOf(c) > 0.32 && chromaOf(c) < 0.16;
       });
@@ -198,6 +286,7 @@ export function auditStyle(file, svgPath) {
       let ink = 0, tot = 0;
       const fills = new Set();
       const famCount = {};
+      const satFamCount = {};
       for (const a of els) {
         const sf = (/stroke="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
         if (sf && sf.toLowerCase() !== "#ffffff") {
@@ -217,6 +306,7 @@ export function auditStyle(file, svgPath) {
               h = (h * 60 + 360) % 360;
               const fam = HUE_FAMILY(h);
               famCount[fam] = (famCount[fam] || 0) + 1;
+              if (d >= 0.35 && lumOf(c) <= 0.82) satFamCount[fam] = (satFamCount[fam] || 0) + 1;
             }
           }
         }
@@ -225,9 +315,11 @@ export function auditStyle(file, svgPath) {
       m.inkStrokePct = inkPct;
       m.fills = fills.size;
       m.hueFamilies = Object.values(famCount).filter((v) => v >= 3).length;
+      m.saturatedHues = Object.values(satFamCount).filter((v) => v >= 2).length;
       if (inkPct < 40) warnings.push(`inkOutline=${inkPct}%: 结构件描边以彩色为主（顶会图多为墨色描边 + 彩色填充）；把圆角模块/容器描边改为 #1e293b sw≥1.4`);
       if (m.fills > 60) warnings.push(`fills=${m.fills}: 填充色过多（>60 种）；矩阵/条可共用同一渐变阶，其余合并到 ≤4 色系`);
-      if (m.hueFamilies > 4) warnings.push(`hues=${m.hueFamilies}: 色系超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
+      if (m.saturatedHues > 4) warnings.push(`hues=${m.saturatedHues}: 高饱和色相家族超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
+      else if (m.hueFamilies > 4) warnings.push(`hues=${m.hueFamilies}: 色系超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
 
       // 8) typographic / stroke / radius scale: a hand-made figure keeps one small scale
       const distinctSizes = [...new Set(sizes.map((v) => Math.round(v * 10) / 10))];
@@ -284,7 +376,7 @@ export function auditStyle(file, svgPath) {
   m.nearAlign = nearMiss(xs) + nearMiss(ys);
   if (m.nearAlign > 12) warnings.push(`nearAlign=${m.nearAlign}: 有 ${m.nearAlign} 处边线相差 0.5–3px（看起来像没对齐）；把同组元素吸附到同一 x/y 或同一间距`);
 
-  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette)" : "ok (DSL checks only; SVG-level checks skipped)";
+  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard)" : "ok (DSL checks only; SVG-level checks skipped)";
   return { warnings, detail, ...m };
 }
 

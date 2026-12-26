@@ -427,6 +427,46 @@ tokens x=20 y=260 items="a,b" w=30 h=20 gap=4 fill=#dbeafe stroke=#1e293b sw=1.4
   assert.equal(swComp.status, 0, swComp.stderr);
   const swRes = auditStyle(swSema, swSvg);
   assert.equal(swRes.strokeWidths, 3, `only author stroke widths (1.2, 1.8, tokens 1.4) count; got ${swRes.strokeWidths}`);
+  // dashboard-smell checks: header bars, identical white card grid, missing flow arrows, saturated hues
+  const dashSema = path.join(tmp, "dashboard.sema");
+  fs.writeFileSync(dashSema, `canvas w=900 h=600 bg=#ffffff
+panel x=20 y=20 w=260 h=180 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=14 title="A" title_style=bar
+panel x=300 y=20 w=260 h=180 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=14 title="B" title_style=bar
+panel x=580 y=20 w=260 h=180 fill=#fff6df stroke=#1e293b sw=1.5 rx=14 title="C" title_style=bar
+rect x=20 y=240 w=260 h=30 fill=#1d4ed8
+rect x=20 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=160 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=300 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=440 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=580 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b`);
+  const dashRes = auditStyle(dashSema);
+  assert.ok(dashRes.headerBars >= 4 && dashRes.warnings.some((w) => w.startsWith("headerBars=")), `dashboard header bars must warn (got ${dashRes.headerBars})`);
+  assert.equal(dashRes.cardGrid, 5, `five identical white cards must be counted (got ${dashRes.cardGrid})`);
+  assert.ok(dashRes.warnings.some((w) => w.startsWith("cardGrid=")), "identical white card grid must warn");
+  assert.equal(dashRes.flowArrows, 0, "no arrows must count as zero flow arrows");
+  assert.ok(dashRes.warnings.some((w) => w.startsWith("flowArrows=")), "missing flow arrows must warn");
+  const paperSema = path.join(tmp, "paper.sema");
+  fs.writeFileSync(paperSema, `canvas w=900 h=420 bg=#ffffff
+panel x=20 y=20 w=300 h=160 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=14 title="Input" title_style=text accent=#1d4ed8
+panel x=560 y=20 w=320 h=160 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=14 title="Output" title_style=line
+line x1=330 y1=100 x2=550 y2=100 arrow=end label="encode"
+path d="M 550 140 Q 440 180 330 140" arrow=end label="feedback"
+rect x=20 y=240 w=180 h=90 rx=10 fill=#ffffff stroke=#1e293b
+rect x=240 y=240 w=260 h=70 rx=10 fill=#ffffff stroke=#1e293b`);
+  const paperRes = auditStyle(paperSema);
+  assert.equal(paperRes.headerBars, 0, `title_style=text/line must not count as header bars (got ${paperRes.headerBars})`);
+  assert.ok(paperRes.cardGrid < 5, "non-identical cards must not trip cardGrid");
+  assert.equal(paperRes.flowArrows, 2, `two cross-panel arrows must count (got ${paperRes.flowArrows})`);
+  assert.ok(!paperRes.warnings.some((w) => /^(headerBars|cardGrid|flowArrows)=/.test(w)), `paper-style figure must not trip dashboard checks: ${paperRes.warnings.join(" | ")}`);
+  const hueSema = path.join(tmp, "hues.sema");
+  fs.writeFileSync(hueSema, `canvas w=600 h=200 bg=#ffffff
+` + ["#dc2626", "#ea580c", "#16a34a", "#1d4ed8", "#7c3aed"].flatMap((c, i) => [
+    `rect x=${20 + i * 110} y=20 w=80 h=40 rx=4 fill=${c} stroke=#1e293b`,
+    `rect x=${20 + i * 110} y=80 w=80 h=40 rx=4 fill=${c} stroke=#1e293b`,
+  ]).join("\n"));
+  const hueRes = auditStyle(hueSema);
+  assert.ok(hueRes.saturatedHues > 4, `five saturated hue families must be counted (got ${hueRes.saturatedHues})`);
+  assert.ok(hueRes.warnings.some((w) => w.startsWith("hues=")), "more than four saturated hue families must warn");
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds

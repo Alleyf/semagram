@@ -187,6 +187,16 @@ export function dslElements(doc) {
       const b = bboxOfPath(a.d);
       if (b) box = b;
       label = a.d || "";
+    } else if (type === "dot_row") {
+      const n = Math.max(1, Math.round(num("n") || 5)), r = Math.max(1, num("r") || 5), gap = num("gap") || 14;
+      const x = num("x") || 0, y = num("y") || 0;
+      box = { x: x - r, y: y - r, w: (n - 1) * gap + 2 * r, h: 2 * r + (a.labels ? (num("label_size") || 10.5) + 4 : 0) };
+      label = a.labels || "";
+    } else if (type === "chip_row") {
+      const items = String(a.items || a.labels || "a,b,c").split(",").filter(v => v.trim());
+      const w = num("w") || 44, h = num("h") || 22, gap = num("gap") || 6;
+      box = { x: num("x") || 0, y: num("y") || 0, w: items.length * w + Math.max(0, items.length - 1) * gap, h };
+      label = items.join(" ");
     } else if (["rect", "panel", "wave", "block_arrow", "image", "box"].includes(type)) {
       box = { x: num("x") || 0, y: num("y") || 0, w: num("w") || 0, h: num("h") || 0 };
     } else if (Number.isFinite(num("x")) && Number.isFinite(num("y"))) {

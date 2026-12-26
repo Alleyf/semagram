@@ -24,8 +24,10 @@
 | `text` | `x y size font weight color align rot underline letter_spacing halo halo_width shadow text` | 全部 | **新增 `letter_spacing`（别名 `ls`）** 匹配参考字宽；**修复**：元素级 `font=` 现在优先于 canvas `font=`（canvas 只设默认字体）；`halo=<color>` 同色描边垫底提升彩色底可读性；`shadow=` 可配置阴影 |
 | `math` | `x y size expr align color weight halo halo_width shadow` | 公式、符号 | 单字母默认斜体；正体粗体 token 用 `text` + 下标双 text 宏；`halo=` 光晕、`shadow=` 可配置阴影；round 11 补齐 `\kappa`/`\varphi`/`\vartheta`/`\chi`/`\zeta`/`\eta`/`\iota`/`\nu`/`\xi`/`\upsilon`/`\varrho`/`\varsigma`/`\varpi`/`\Re`/`\Im`/`\aleph`/`\triangle`/`\square`/`\diamond`/`\blacksquare`（SVG 与 OMML 均渲染为 Unicode，不留字面反斜杠） |
 | `icon` | `kind x y size color accent style shadow` | 图标/logo | **新增 `accent` 第二色**（`robot` 机身/天线、`doc_search` 放大镜）；**新增 `style=line|duotone|filled`**（默认 `line` 不变；`duotone` 浅色圆角底 + 主色描边；`filled` 主色实心圆角底 + 白色字形）；`size>=40` 描边按比例加粗（`size=56` ×1.16，上限 ×1.4）；见第 2 节 |
-| `illustration` | `kind x y size color accent fill shadow opacity`（或 `w h`；`network n=`、`search_tree depth= highlight=`、`quadrant labels=`、`radial n=`、`stack_cards n=`、`render_grid n=`、`waveform bars=`、`matrix n=`） | teaser/主图主视觉、彩色插图 | **24 个多色矢量插图**（24×24 坐标系，按 `size/24` 缩放，视觉描边约 2px）：`robot book network search_tree document database brain magnifier lightbulb chart gear cloud server user folder flask quadrant radial stack_cards photo_frame render_grid waveform point_cloud matrix`；SVG `<g data-prim="illustration" data-kind="…">`，PPTX 走 `shared` 片段导出原生形状；见第 2.1 节 |
-| `panel` | `x y w h fill stroke sw rx title title_color title_size title_align pad weight shadow dash opacity` | 粉彩面板/卡片、teaser 分区 | **新增快捷原子**：粉彩圆角底 + 细描边 + 可选标题（默认 `rx=12 sw=1.2`，标题无衬线粗体）；SVG 与 PPTX 均导出原生圆角矩形 + 文本；`rect`/`zone` 的 `fill=` 仍可直接用粉彩色 |
+| `illustration` | `kind x y size color accent fill shadow opacity`（或 `w h`；`network n=`、`search_tree depth= highlight=`、`quadrant labels=`、`radial n=`、`stack_cards n=`、`render_grid n=`、`waveform bars=`、`matrix n=`、`file_stack n=`、`step_badge n= text= r=`） | teaser/主图主视觉、彩色插图 | **26 个多色矢量插图**（24×24 坐标系，按 `size/24` 缩放，视觉描边约 2px）：`robot book network search_tree document database brain magnifier lightbulb chart gear cloud server user folder flask quadrant radial stack_cards photo_frame render_grid waveform point_cloud matrix file_stack step_badge`；SVG `<g data-prim="illustration" data-kind="…">`，PPTX 走 `shared` 片段导出原生形状；见第 2.1 节 |
+| `panel` | `x y w h fill stroke sw rx title title_color title_size title_align title_style=text\|bar\|line accent bar_color bar_h accent_w pad weight shadow dash opacity` | 粉彩面板/卡片、teaser 分区 | **新增快捷原子**：粉彩圆角底 + 细描边 + 可选标题（默认 `rx=12 sw=1.2`，标题无衬线粗体）；`title_style=bar`（默认）画高饱和标题条 + 白/深色标题（仪表盘风格）；`text` 只画深色标题 + 可选 `accent=` 细强调线；`line` 顶部画 3.5px 同色系强调线 + 深色标题；SVG 与 PPTX 均导出原生圆角矩形 + 文本/形状；`rect`/`zone` 的 `fill=` 仍可直接用粉彩色 |
+| `dot_row` | `x y n= r= gap= colors= active= active_color= stroke= sw= labels= label_size= label_color=` | packet/token/序列示意 | **新增**：一行 n 个可编辑 `<circle>`（`x y` 为第一个圆心，`gap=` 圆心距默认 14，`r=` 默认 5）；`active="1,3,5"` 1-based 高亮；`labels=` 在每个点下方标注；SVG 与 PPTX 共用 |
+| `chip_row` | `x y items= w= h= gap= rx= colors= fill= stroke= sw= size= color= weight=` | token/字段/标签序列 | **新增**：每个芯片一个圆角矩形 + 居中文本（可编辑）；`colors=` 逐芯片循环着色，省略用 `fill=`；SVG 与 PPTX 共用 |
 | `badge` | `x y w h text fill color size rx icon stroke sw pad icon_size icon_color` | OSS 徽章、状态标签、版本/许可标签 | 圆角小标签 + 居中文本 + 可选 `icon=`；`w` 省略时按文本+图标自动宽度；SVG 与 PPTX 均导出原生形状 |
 | `zone` / `banner` | `x y w h rx fill stroke dash dashoffset shadow` / `x y w h fill` | 分区底、侧边标题条 | 分区底 `rx=12`；`banner` 竖排标题 |
 | `block_arrow` | `x y w h dir c0 c1 alpha stroke` | 流程箭头、渐变条 | 唯一原生渐变图元（`c0→c1`） |
@@ -82,13 +84,23 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 | `waveform` | 音频/信号波形：对称包络竖条 | `bars=` 6–40（默认 18） | `#0ea5e9` / `#8b5cf6` |
 | `point_cloud` | 3D 点云：坐标轴 + 深度大小/颜色变化的散点 | — | `#6366f1` / `#f43f5e` |
 | `matrix` | 矩阵网格：n×n 彩色格子 + 行列刻度 | `n=` 3–6（默认 4） | `#0d9488` / `#f59e0b` |
+| `file_stack` | 3–4 张错位叠放的文档/pcap 文件：折角 + 文本行 + 强调色徽章 | `n=` 3–4（默认 3） | `#3b82f6` / `#f59e0b` |
+| `step_badge` | 编号圆形徽章：主色圆 + 内环 + 居中编号（深底白字/浅底深字） | `n=` 默认 1 或 `text="1"`、`r=` 5–11（默认 9.2） | `#2563eb` / `#f59e0b` |
 
 示例：`illustration kind=robot x=40 y=30 size=96 shadow=1`、`illustration kind=network x=200 y=30 size=96 n=9`、`illustration kind=search_tree x=360 y=30 size=96 depth=3 highlight=left`、`illustration kind=quadrant x=40 y=30 size=96 labels="Q1,Q2,Q3,Q4"`、`illustration kind=radial x=200 y=30 size=96 n=8`、`illustration kind=waveform x=360 y=30 size=96 bars=24`。
 
-### 2.2 粉彩面板（`panel`，round 10）
+### 2.2 粉彩面板（`panel`，round 10；`title_style` round 12）
 
 `panel x=20 y=20 w=220 h=120 fill=#eff6ff stroke=#bfdbfe rx=14 title="Module" title_color=#1e3a8a shadow=1`
 等价于「粉彩圆角底 + 细描边 + 可选标题」的快捷组合；需要更复杂内容时仍可直接用 `rect`/`zone` 的 `fill=` 粉彩色（如 `#eff6ff`/`#fef3c7`/`#fce7f3`/`#f0fdf4`/`#ede9fe`）加子元素。
+
+**论文图标题样式（round 12）**：`title_style=text|bar|line`（默认 `bar`）。
+- `bar`：面板顶部画高饱和标题条（`bar_color=` 或 `accent=` 或由 `fill` 派生的同色系饱和色，高 `bar_h=` 默认 `1.9×title_size`）+ 白/深色标题文字；仪表盘风格，`style-audit` 的 `headerBars` 会统计。
+- `text`：只画深色标题文字（`#1e293b`）+ 可选 `accent=` 细强调线（标题下方 2px 下划线，宽 `accent_w=` 默认标题宽）。
+- `line`：面板顶部画 3.5px 同色系强调线（`accent=` 或由 `stroke`/`fill` 派生）+ 深色标题文字。
+- 论文图生成默认用 `text`/`line`，避免「仪表盘标题条」；SVG 与 PPTX 均导出原生形状/文本。
+
+示例：`panel x=24 y=64 w=300 h=160 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=16 title="Input" title_style=text accent=#1d4ed8`、`panel x=560 y=64 w=320 h=160 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=16 title="Output" title_style=line`。
 
 ## 3. 宏模式（`def/use`，不进图元层）
 
@@ -181,6 +193,12 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 | `curve ylabel=` 旋转 -90 并自动预留左侧空间，放在 y 刻度标签左侧不重叠；`grouped_bars` 内部字号全部从 `label_size=` 派生（不再 `±0.5`）；`bars` x 轴标签复用 `label_size=`；`heatmap colorbar_title=` 放到色条上方并避让顶部刻度（贴顶时右移 + 顶部刻度下移）；格内数值去掉多余小数尾零（`0.0` → `0`）；`tokens item_colors=` 逐芯片颜色 | 图表原子修复 | 第十轮 paper_wkm / pipeline_rag 报告 gap #4/#5/#6/#7 | `tests/run_tests.mjs`、`tests/geometry_tests.mjs` |
 | `geometry` 的 `palette.chromatic` 排除 `text`/`math` 文字色与粉彩填充（lum ≥ 0.86 且 chroma ≤ 0.36）；`contrast` 解析渐变填充（`fill=c0->c1` 取中间色）；`rot=-90` 的 `text` 用锚点而非未旋转估算框参与对比度/对齐 | QA 修复 | 第十轮 paper_wkm / pipeline_rag 报告 gap #7、#8 | `tests/geometry_tests.mjs` |
 | `icon` 专用分支 `db/gpu/server/lock/clock` 内部形状包进 `<g data-prim="icon">`，`style-audit` 跳过其内部线宽/圆角/填充；`style=duotone` 在 5 个专用图标上输出浅色底 | 图标原子修复 | 第十轮 pipeline_rag 报告 gap #1 | `tests/run_tests.mjs`、`tests/tooling_tests.mjs` |
+| `panel title_style=text\|bar\|line`（`accent=`/`bar_color=`/`bar_h=`/`accent_w=`；`text` 深色标题 + 可选细强调线，`line` 顶部 3.5px 同色系强调线 + 深色标题，`bar` 高饱和标题条；SVG + PPTX） | 基础图元扩展 | 第十二轮用户反馈（生成图像仪表盘卡片网格，缺论文图标题样式） | `tests/run_tests.mjs` §46 |
+| `dot_row` 圆点序列原子（`n r gap colors active active_color stroke sw labels label_size label_color`；n 个可编辑 `<circle>`，1-based `active=` 高亮，`labels=` 下方标注；SVG + PPTX `shared`） | 基础图元补缺 | 第十二轮（packet/token/序列示意） | `tests/run_tests.mjs` §46 |
+| `chip_row` 彩色芯片行原子（`items w h gap rx colors fill stroke sw size color weight`；每芯片圆角矩形 + 居中文本；SVG + PPTX `shared`） | 基础图元补缺 | 第十二轮（token/字段/标签序列） | `tests/run_tests.mjs` §46 |
+| `illustration` 新增 `file_stack`（`n=` 3–4 错位叠放文档/pcap + 折角 + 文本行 + 徽章）与 `step_badge`（`n=`/`text=`、`r=`、`color=` 编号圆形徽章），共 26 个 kind | 基础图元补缺 | 第十二轮（论文图主视觉/步骤编号） | `tests/run_tests.mjs` §46 |
+| `line`/`path` `label="..."` 便捷标签（中点自动放置，默认白底 halo；`label_bg=` 圆角底 pill、`label_stroke=`/`label_sw=`/`label_rx=`、`label_color=`/`label_size=`/`label_weight=`、`label_pos=auto\|above\|below\|left\|right`、`label_offset=`、`label_halo_width=`；SVG + PPTX） | 流程原子扩展 | 第十二轮（避免手写标签坐标） | `tests/run_tests.mjs` §46 |
+| `style-audit` 仪表盘味检查（advisory）：`headerBars`（`panel title_style=bar` 或宽 ≥ 面板宽 80% 且高 ≤ 40px 的高饱和 `rect` > 2）、`cardGrid`（同 w/h、`rx ≥ 6` 圆角白卡 ≥ 5）、`hues`（高饱和色相家族 > 4）、`flowArrows`（跨面板/跨阶段箭头 < 2）；近白文字不再计入 `grayText` | QA 能力 | 第十二轮用户反馈（仪表盘卡片网格） | `tests/tooling_tests.mjs` §8 |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 
