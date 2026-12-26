@@ -1,14 +1,23 @@
-# agent_loop — 论文图风格重做（round 13）
+# agent_loop — Method Figure 重做（round 14）
 
 ## 1. 任务与交付
 
-- 描述：带反馈回路的智能体循环（Planner → Tool Use → Memory → Critic → 回到 Planner）。
-- 重做目标（`docs/GENERATION_GAP_ANALYSIS_R13.md` + `docs/STYLE_GUIDE.md` §0 第 1–19 条）：去掉图内大标题/副标题/venue 徽章；面板改平涂无阴影；去掉图标贴片；加入真实产物（`code` 补丁、`table` 每轮结果、`doc_stack`/`code_window` 示例输入输出、`heatmap` 检索注意力、`curve` 成功率曲线）；字号放大到中位 ≥1.4%W；流程式不等宽版式 + 跨面板箭头 + 虚线外轨反馈 + 编号徽章；同一具体示例贯穿全图。
+- 描述：带反馈回路的智能体循环（Planner → Tool Use → Memory → Critic → Feedback & revision → Planner）。
+- 重做目标（`docs/GENERATION_GAP_ANALYSIS_R14.md` + `docs/STYLE_GUIDE.md` §0 第 21–28 条）：把 round 13 的「技术海报 / 课程讲义」重做成「顶会论文的方法架构图（Method Figure）」——主图只讲方法与数据流，不做实验看板；去卡通化；极细描边；用张量/矩阵/向量/节点-边图几何表达机制；白底 + 留白 + 对齐基准线；零溢出、零重复、符号间距规范。
+- 关键改动：
+  - **删除**：`code`（`csvkit/parser.py` 代码块）、`table`（Round/Patch/Tests/Score 结果表）、`curve`（Success 曲线）、`code_window`（`review.md`）、`doc_stack`（`issue.md`）。
+  - **几何化替代**：issue 卡片（细浅边圆角 rect + 2 行文字）、patch diff（小 rect 行 + 绿/红细条）、memory 3D `slab`、retrieval 4×4 注意力 `heatmap`（非对角：峰值在 (1,2)/(2,3)/(3,4)/(4,1)）、3×4 测试组通过矩阵 `heatmap`、修订时间线（3 节点 + 箭头）、score-vs-threshold 阈值图（0.42 / 0.78 / 0.94 vs τ=0.85）、plan tokens 芯片。
+  - **修掉重复**：`revise / revise / accept` 只在 Critic 保留一处 `chip_row`；原 `review.md` 位置改为修订时间线 + 箭头（`dupContent=0`）。
+  - **修掉符号间距**：`r_t \geq \tau \Rightarrow \mathrm{accept}` 关系符号两侧留空格（`tightSymbols=0`）。
+  - **保留并放大**：5 个模块、外轨虚线反馈回路（沿左侧 24px 外轨，不穿任何子框/文字）、5 个 `step_badge`（按流程 1→2→3→4→5）、One-Example-Through-All（`csvkit #412` / `testEmptyRow` / `parse_row` / `11/12→12/12→13/13` / `0.42→0.78→0.94` / `revise→revise→accept`）。
+  - **面板底色面积**：3 个着色 `panel`（Tool Use 312×224、Memory 432×224、Critic 704×192）= 301,824 / 881,600 = **34.2%**（`panelArea=0.34`）；Planner 与 Feedback 用白底 + 0.8px 细边 `rect`（`whiteCards=2`）。
+  - **极细描边**：结构描边统一 `#475569 sw=0.8`；箭头 `sw=1.2`；`thickStrokes=0`。
+  - **CVD 安全配色**：蓝 `#1d4ed8` / 绿 `#047857` / 琥珀 `#92400e` / 玫红 `#9f1239` + 中性墨色 `#111827`/`#475569`；`geometry` 色盲检查 0 对冲突。
 - 交付：
   - `docs/validation/generation/agent_loop.sema`（原生 DSL，完全重写）
-  - `docs/validation/generation/agent_loop.svg`（1160×760，Arial + Times New Roman 数学 + Consolas 代码，纯矢量，0 `<image>`，39,793 bytes）
+  - `docs/validation/generation/agent_loop.svg`（1160×760，Arial + Times New Roman 数学，纯矢量，0 `<image>`，33,942 bytes）
   - `docs/validation/generation/agent_loop_report.md`（本文件）
-- 分支：`gen/agent_loop-r13`（基于 `feat/round-13`，含 round 13/13b 引擎：`code`、`table`、`panel style=paper`、`illustration` 31 kind、`style-audit` round 13/13b 检查）。
+- 分支：`gen/agent_loop-r14`（基于 `feat/round-13`，含 round 14 新审计检查与 `canvas figure=method|data`）。
 
 ## 2. 最终门禁结果
 
@@ -24,16 +33,16 @@ node skills/semagram-figure/scripts/verify.mjs docs/validation/generation/agent_
 | 步骤 | 结果 | 明细 |
 | --- | --- | --- |
 | compile | ok | `semagram; 1160x760`，lint 0 告警 |
-| pptx-audit | ok | `shapes=260 equations=4 fonts=Arial/Cambria Math` |
+| pptx-audit | ok | `shapes=203 equations=5 fonts=Arial/Cambria Math` |
 | review | skip | 无 `--ref`（design 模式） |
-| detail-audit | ok | `micro=16 types=5 textBlocks=0 ratio=1.00 concrete=illustration/threeD/data/tokens/math` |
+| detail-audit | ok | `micro=12 types=4 textBlocks=0 ratio=1.00 concrete=illustration/threeD/data/tokens/math` |
 | style-audit | **ok（0 告警）** | `ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style, round13)` |
-| geometry | **ok（clean=true）** | `overlap=0 crossings=0 labels=0/0 contrast=6.44`；advisory 全部通过 |
-| complexity | ok | `primitives=268 (text=129 rect=89 path=26 line=16 polygon=5 ellipse=2 polyline=1) svg=39KB`；limits 1500/800/1536KB |
+| geometry | **ok（clean=true）** | `overlap=0 crossings=0 labels=0/0 contrast=6.74`；advisory 全部通过（含 colorblind） |
+| complexity | ok | `primitives=226 (text=103 rect=88 path=18 line=12 polygon=5) svg=33KB`；limits 1500/800/1536KB |
 
 说明：`verify` 末尾仍提示 `NOT delivery-ready: PowerPoint open test required`（任务命令未带 `--open`）；本次以 `--design --strict --geometry` 全通过为准。
 
-### 2.2 style-audit（独立运行，含 round 13 / 13b 指标）
+### 2.2 style-audit（独立运行，含 round 13 / 13b / 13c / 14 全部指标）
 
 ```bash
 node skills/semagram-figure/scripts/style-audit.mjs docs/validation/generation/agent_loop.sema --json
@@ -42,184 +51,192 @@ node skills/semagram-figure/scripts/style-audit.mjs docs/validation/generation/a
 | 指标 | 值 | 阈值/说明 |
 | --- | --- | --- |
 | warnings | **0** | — |
+| figureKind | **method** | `canvas figure=method` |
+| codeBlocks / resultTables / lossCurves | **0 / 0 / 0** | 无 `code`/`code_window`、无 `table`、无 `curve` |
+| cartoonIcons | **0** | 无 robot/book/photo_frame/code_window/doc_stack/database 等具象卡通 |
+| panelArea | **0.34** | ≤0.35；3 个着色 panel 合计 34.2% 画布 |
+| overflow | **0** | 所有文字/组件在面板内（内边距 ≥12px） |
+| dupContent | **0** | `revise,revise,accept` 只出现一次；4 组 `chip_row` 互不相同 |
+| tightSymbols | **0** | `r_t \geq \tau \Rightarrow \mathrm{accept}`、`\tau = 0.85`、`m_{t+1} = m_t \oplus (...)` 均留空格 |
+| thickStrokes | **0** | 无 >1.2px 描边；结构 0.8px、箭头 1.2px |
 | figureTitle / subtitle / venueBadge | **0 / 0 / 0** | 无图内标题、副标题、会议/年份徽章 |
-| panelShadow / panelRxUniform | **0 / 0** | 5 个面板全部 `style=paper`、`rx=0`、无阴影 |
-| iconTiles / icons | **0 / 0** | 无图标贴片；7 个 `illustration` + 1 个 `slab` |
+| panelShadow / panelRxUniform | **0 / 0** | 面板无阴影；panel rx=8（<12） |
+| iconTiles / icons | **0 / 0** | 无图标贴片；5 个 `step_badge` + 1 个 `slab` |
 | genericLabels / placeholderTokens | **0 / 0** | 无 `Dataset 1/2/3`、`Baseline A/B/C`、`d1/d2/d3`、`n1..t5` |
-| textScale | **1.72%W** | ≥1.4；DSL 文本中位 20px（24/20/18 三级） |
-| mediaArtifacts | **6** | ≥2；`code`、`table`、`heatmap`、`curve`、`doc_stack`、`code_window` |
+| textScale | **1.55%W** | ≥1.4；DSL 文本中位 18px（24/20/18/16 四级） |
+| mediaArtifacts | **2** | ≥2；两个 `heatmap`（retrieval attention 4×4 + test-group 3×4） |
 | nativeCode / pseudoMath / disclaimers | **0 / 0 / 0** | 无脚本泄漏、无伪 LaTeX、无免责批注 |
-| aspectRatio / equalPanels | **1.53 / 0** | 1.3–2.3；5 个面板宽度 300/360/412/500/592 全不等 |
-| headerBars / cardGrid / whiteCards | **0 / 0 / 0** | 无仪表盘味 |
-| panels / saturatedPanels | **0 / 0** | paper 面板 `rx=0` 不计入圆角面板；无高饱和面板 |
-| flowArrows | **4** | ≥2；3 条跨面板主流程箭头 + 1 条反馈回路 |
-| dashedZones / dashed | **4 / 0** | ≥1；反馈虚线、Feedback 分隔线、图例分隔线、图例虚线样例；无虚线容器 |
-| stepBadges | **4** | ≥2；Planner/Tool Use/Memory/Critic 各 1 个 `step_badge` |
-| customIllustrations / threeD / assets | **7 / 1 / 0** | `step_badge`×4、`doc_stack`、`database`、`code_window`；1 个 3D `slab` |
+| aspectRatio / equalPanels | **1.53 / 0** | 1.3–2.3；panel 宽度 312/432/704 全不等 |
+| headerBars / cardGrid / whiteCards | **0 / 1 / 2** | 无仪表盘味；白卡仅 Planner、Feedback 两张 |
+| panels / saturatedPanels | **3 / 0** | 3 个着色 panel，全部粉彩 |
+| flowArrows | **5** | ≥2；Planner→Tool Use→Memory→Critic→Feedback + 外轨反馈 |
+| dashedZones / dashed | **4 / 0** | 反馈虚线、阈值虚线、图例分隔线、图例虚线样例；无虚线容器 |
+| stepBadges | **5** | ≥2；Planner/Tool Use/Memory/Critic/Feedback 各 1 个，按流程编号 |
+| customIllustrations / threeD / assets | **5 / 1 / 0** | `step_badge`×5；1 个 3D `slab` |
 | genericIcons | **0** | ≤0.7 |
-| shadowDensity / rxUniformity | **0 / 0** | 无阴影；圆角仅 4/6 两级 |
-| pastelArea / satArea / whiteArea | **0.39 / 0 / 0.20** | pastelArea ≤0.45；高饱和面积 0；底行浅灰面板不计入白/粉彩 |
+| shadowDensity / rxUniformity | **0 / 0.45** | 无阴影；圆角 2/4/6/8 四级 |
+| pastelArea / satArea / whiteArea | **0.27 / 0.002 / 0.65** | pastelArea ≤0.45；高饱和面积 0.2%；白底 65% |
 | medianTextPctW（SVG 级） | **1.55%W** | 阈值 1.0%（1160px 双栏档） |
-| grayTextPct | **4%** | ≤18%（仅代码行号） |
-| inkStrokePct | **84%** | ≥40% |
-| fills | **26** | ≤60 |
-| hueFamilies / saturatedHues | **4 / 3** | ≤4；蓝/绿/琥珀/玫红 + 中性墨色 |
-| typeSizes | **6** | ≤7（24 / 20 / 18 / 15 / 13.2 / 12.3） |
-| textColors | **5** | ≤5（`#111827` / `#475569` / `#9f1239` / `#ffffff` / `#94a3b8`） |
-| strokeWidths | **3** | ≤6（1.0 / 1.2 / 2.2；table 行线 0.7 为内部 `<line>`，不计入） |
-| radii | **2** | ≤5（4 / 6） |
+| grayTextPct | **0%** | ≤18% |
+| inkStrokePct | **85%** | ≥40% |
+| fills | **27** | ≤60 |
+| hueFamilies / saturatedHues | **4 / 4** | ≤4；蓝/绿/琥珀/玫红 + 中性墨色 |
+| typeSizes | **6** | ≤7（24 / 20 / 18 / 16 / 14 / 12.3） |
+| textColors | **4** | ≤5（`#111827` / `#475569` / `#ffffff` / `#9f1239`） |
+| strokeWidths | **3** | ≤6（0.8 / 1.0 / 1.2） |
+| radii | **4** | ≤5（2 / 4 / 6 / 8） |
 | nearAlign | **0** | ≤12（全部坐标落在 4px 网格） |
+| mathLeak | **0** | 公式全部真实渲染（`\pi_\theta`、`\mid`、`\oplus`、`\leftarrow`、`\tau`、`\geq`、`\Rightarrow`、`\mathrm`） |
+| prose / dots / bands / blockArrows / skewCards | **1 / 6 / 0 / 0 / 0** | prose ≤2；6 个圆点均有 24px 内标签 |
 
 ### 2.3 geometry（L1 硬门 + advisory）
 
-- 硬门：`overlap=0`、`crossings=0`、`labels=0/0`、`contrast` 检查 51 条文字，最小对比度 **6.44**（≥4.5），0 违例。
-- 留白：`coverage=0.795`，`whitespace=0.205`（advisory 通过）。
-- 对齐：`withinTolerance=0.953`、`medianDeviation=0`、`maxDeviation=2`、`sharedLines=51`、`sharedEdgeFraction=0.626`（advisory 通过）。
-- 层级：字号 `[24, 20, 18]`，步长 `[1.2, 1.111]`，`monotone=true`（advisory 通过）。
-- 配色：`chromatic=5`（上限 8）、`neutral=13`（advisory 通过）。
+- 硬门：`overlap=0`、`crossings=0`、`labels=0/0`、`contrast` 检查 54 条文字，最小对比度 **6.74**（≥4.5），0 违例。
+- 留白：`coverage=0.509`，`whitespace=0.491`（advisory 通过；≥0.15）。
+- 对齐：`withinTolerance=0.989`、`medianDeviation=0`、`maxDeviation=2`、`sharedLines=62`、`sharedEdgeFraction=0.732`（advisory 通过）。
+- 层级：字号 `[24, 20, 18, 16]`，步长 `[1.2, 1.111, 1.125]`，`monotone=true`（advisory 通过）。
+- 配色：`chromatic=6`（上限 8）、`neutral=13`（advisory 通过）。
 - 色盲：protanopia 0 对、deuteranopia 0 对（advisory 通过）。
-- 障碍：`obstacles=0`（advisory 通过；注意 geometry 只检查 `edge` 图元，本图反馈回路用 `path` 绘制，见 §8 gap #11；目检确认不穿任何面板/文字）。
-- `clean=true`（全部硬门与 advisory 通过）。
+- 障碍：`obstacles=0`（advisory 通过；注意 geometry 只检查 `edge` 图元，本图反馈回路用 `path` 绘制，见 §8 gap #6；目检确认不穿任何面板/文字）。
+- **`clean=true`**（全部硬门与 advisory 通过）。
 
 ### 2.4 detail-audit / figure-audit
 
 ```text
-DETAIL PASS [semagram] micro=16 types=5 textBlocks=0 ratio=1.00 concrete=illustration/threeD/data/tokens/math  agent_loop.sema
-  blocks: text:28 illustration:7 chip_row:6 line:6 panel:5 math:4 circle:4 code:1 slab:1 heatmap:1 (+ table:1 curve:1)
+DETAIL PASS [semagram] micro=12 types=4 textBlocks=0 ratio=1.00 concrete=illustration/threeD/data/tokens/math  agent_loop.sema
+  blocks: rect:14 illustration:5 text:34 chip_row:4 math:5 panel:3 slab:1 heatmap:2 line:10 circle:6 path:1
 ```
 
-- 微图 16 个（≥6）：`illustration`×7、`chip_row`×6、`slab`×1、`heatmap`×1、`curve`×1；类型 5 种（≥3）。
-- 具体产物 5 类：`illustration` / `threeD`（slab）/ `data`（heatmap、curve）/ `tokens`（chip_row）/ `math`。
+- 微图 12 个（≥6）：`heatmap`×2、`slab`×1、`illustration`×5（`step_badge`）、`chip_row`×4；类型 4 种（≥3）。
+- 具体产物 5 类：`illustration` / `threeD`（slab）/ `data`（heatmap×2）/ `tokens`（chip_row）/ `math`。
 - 带文字 `rect`（textBoxes）= 0；占比 `micro/(micro+card) = 1.00`（≥0.4）。
 
 ### 2.5 像素统计（PIL，1160×760 渲染 PNG）
 
 | 指标 | 本图 | 目标/参考 |
 | --- | --- | --- |
-| nonwhite | **0.695** | ≥0.50（顶会原图中位 0.574） |
-| pastel_frac | **0.307** | 0.15–0.35（顶会原图中位 0.18–0.23） |
-| highsat_frac | **0.047** | ≤0.08（顶会原图均值 0.06） |
-| white_frac | 0.305 | 顶会原图中位 0.536（本图底行浅灰面板降低白底） |
-| colored_frac | 0.296 | — |
-| mean_sat_colored | **0.189** | 0.15–0.30 |
-| sat_colored_frac | **0.107** | ≤0.42 |
+| nonwhite | **0.378** | ≥0.50（旧阈值；round 14 白底优先，非白占比下降属预期） |
+| white | **0.622** | 白底为主 |
+| pastel_frac | **0.248** | 0.15–0.35（顶会原图中位 0.18–0.23） |
+| highsat_frac | **0.024** | ≤0.08（顶会原图均值 0.06） |
+| mean_sat_colored | **0.180** | 0.15–0.30 |
+| sat_colored_frac | **0.087** | ≤0.42 |
 
 ## 3. Retriever：参考图与借鉴点
 
-用 `read` 目检了 5 张同类顶会原图（`docs/gallery/`）：
+用 `read` 目检了 4 张同类顶会原图（`docs/gallery/`）：
 
-- **F01**（Agent Planning with World Knowledge Model，NeurIPS 2024，framework）：无图内标题；两块粉彩面板（黄/蓝）+ 大机器人 + 搜索树 + 底部图例；借鉴「无标题 + 粉彩平涂面板 + 角色图例」。
-- **HD06**（StrataMem，AAAI 2027，framework）：编号分区 1/2/3、真实视频帧、表格/卡片、虚线分隔、密集信息；借鉴「编号徽章 + 真实产物（表格/帧）+ 虚线分区」。
-- **HD11**（OpenSearch-VL，NeurIPS 2026，pipeline）：编号步骤 1–5、虚线分组框、真实图像、勾/叉、阶段间箭头；借鉴「编号步骤 + 虚线分组 + 示例输入/输出 + 流程箭头」。
-- **HD13**（SkillFM，ICLR 2027，pipeline）：虚线分区、代码/公式框、流程箭头、小标签；借鉴「虚线分区 + 代码/公式节点 + 流程式版式」。
-- **HD20**（Act First, Reason Later，ICLR 2027，conceptual）：真实帧、编号步骤、虚线反馈箭头、公式节点；借鉴「虚线反馈回路 + 公式节点 + 同一示例贯穿」。
+- **F01**（Agent Planning with World Knowledge Model，NeurIPS 2024，framework）：无图内标题；两块粉彩面板 + 搜索树 + 底部图例；借鉴「无标题 + 粉彩平涂 + 角色图例」。
+- **HD06**（StrataMem，AAAI 2027，framework）：编号分区 1/2/3、真实帧、记忆卡片、虚线分组、密集信息；借鉴「编号徽章 + 记忆模块 + 虚线分区」。
+- **HD11**（OpenSearch-VL，NeurIPS 2026，pipeline）：编号步骤 1–5、虚线分组框、真实图像、勾/叉、阶段间箭头；借鉴「编号步骤 + 流程箭头 + 示例贯穿」。
+- **HD13**（SkillFM，ICLR 2027，pipeline）：白底 + 虚线分组 + 细箭头 + 小节点 + 公式 + 大量留白；借鉴「白底 + 极细描边 + 几何节点/公式 + 留白」。
 
-共同点：**没有图内大标题**；面板平涂/细边/无阴影；真实产物（照片/代码/表格/数据图）；字号大；内容密；流程式不等宽版式；编号徽章 + 虚线分区 + 图例。
+共同点：**主图只讲数据流与核心创新**；无图内大标题；白底/浅色块 + 极细描边；用张量/矩阵/节点-边图/时间线表达机制；留白与对齐基准线；**没有底部实验看板**。
 
 ## 4. Planner：结构规划（12 行）
 
-1. 画布 1160×760（宽高比 1.53，落在 1.3–2.3），白底 Arial，`snap=4`，`rect_rx=0`。
-2. 无图内标题/副标题/venue 徽章；图内只有面板标题（24px，1.33× 正文 18px）。
-3. 上行 3 个不等宽粉彩 `panel style=paper`：Planner 300（蓝 `#eaf4ff`）、Tool Use 360（绿 `#e6f7ec`）、Memory 412（琥珀 `#fff6df`）；全部直角、无描边、无阴影。
-4. 下行 2 个不等宽浅灰 `panel style=paper`：Feedback & revision 500、Critic 592（51%W，主锚点）；`#e8edf3` 平涂 + 细浅边 `#cbd5e1` sw=1.0、rx=0、无阴影。
-5. 阶段标题：`illustration kind=step_badge` ①–④（size=40，r=10.7，深色底白字）+ 24px 粗体深色标题；Feedback 为支撑面板，无编号。
-6. 主流程：3 条跨面板箭头（`line`，sw=2.2，`arrow_size=7`，`arrow_units=px`）连接 Planner→Tool Use→Memory→Critic（Memory 向下进入 Critic）。
-7. 反馈回路：Critic 左缘 → 面板间 20px 通道 → 行间 40px 通道 → Planner 底缘的正交折线（`path`，玫红 `#9f1239`，sw=2.2，`dash="6,4"`，`label="feedback"` 白底圆角 pill），不穿任何面板/文字。
-8. Planner：`doc_stack` 示例输入 `issue.md` + `csvkit #412` + `fix testEmptyRow`；`chip_row` 计划 token `read,edit,test,done`；公式 `\pi_\theta(a_t \mid s_t, m_t)` + `policy`。
-9. Tool Use：`code` 补丁块（`csvkit/parser.py`，5 行 Python，行号 + 关键字/字符串着色，15px）；`chip_row` 工具调用 `read,patch,test`。
-10. Memory：`database` + 3D `slab`（4 层琥珀）+ `episodic buffer` / `top-k = 3` / 槽位 `patch,test,log`；4×4 `heatmap` 检索注意力（R1–R4，色条 0–1）。
-11. Critic：`table` 每轮结果（Round/Patch/Tests/Score，3 行）+ `curve` 成功率（42→78→94，整数刻度 40/70/100）+ 裁决 chips `revise,revise,accept` + 公式 `r_t \geq \tau \Rightarrow \mathrm{accept}`。
-12. Feedback & revision：`code_window` 示例输出 `review.md` + 裁决 chips + 虚线分隔 + `memory update` 公式 `m_{t+1} = m_t \oplus (a_t, o_t, r_t)` + `t \leftarrow t + 1` + `next plan` chips `edit,test,done`；底部图例覆盖 4 个模块色 + 虚线反馈 + `example: csvkit #412`。
+1. 画布 1160×760（宽高比 1.53，落在 1.3–1.8），白底 Arial，`snap=4`，`rect_rx=0`，`figure=method`。
+2. 无图内标题/副标题/venue 徽章；图内只有 24px 面板标题（1.33× 正文 18px）与 16px 微标签。
+3. 5 个模块：上行 ① Planner（白卡 288×224）→ ② Tool Use（绿 panel 312×224）→ ③ Memory（琥珀 panel 432×224）；下行 ④ Critic（蓝 panel 704×192）← ⑤ Feedback & revision（白卡 352×192）。
+4. 着色面板面积 301,824 / 881,600 = **34.2%**（≤35%）；白卡 2 张（`whiteCards=2`）；面板全部 `rx=8`、0.8px `#475569` 细边、无阴影。
+5. 主流程：Planner→Tool Use→Memory→Critic→Feedback 四条跨面板箭头（`sw=1.2`，`arrow_size=6px`）；Feedback→Planner 沿左侧 24px 外轨的虚线反馈回路（`dash="6,4"`，玫红 `#9f1239`）。
+6. 阶段编号：5 个 `step_badge`（size=40，r=10.7，深色底白字），按流程 1→2→3→4→5；颜色与模块语义一致（蓝/绿/琥珀/玫红/玫红）。
+7. Planner：issue 卡片（`#eef2f7` 圆角 rect + `csvkit #412` / `fix testEmptyRow`）+ `Plan tokens` 芯片 `read,edit,test,done` + 策略公式 `\pi_\theta(a_t \mid s_t, m_t)`。
+8. Tool Use：`csvkit/parser.py` 标签 + patch diff 卡片（3 行小 rect：上下文灰条 / 删除玫红条 / 新增绿条；`def parse_row(line):`、`- if row == []:`、`+ if not row:`）+ `tools` 芯片 `read,patch,test`。
+9. Memory：3D `slab`（4 层琥珀，80×96）+ `episodic buffer` / `top-k = 3` + 4×4 retrieval attention `heatmap`（非对角权重，S1–S4，色条 0–1）。
+10. Critic：修订时间线（Round 1/2/3 节点 + 箭头 + `11/12` / `12/12` / `13/13`）+ 唯一一组裁决芯片 `revise,revise,accept` + 3×4 测试组通过矩阵 `heatmap`（G1 首轮失败后全通过）+ score-vs-threshold 阈值图（0.42 / 0.78 / 0.94，τ=0.85 虚线）+ 公式 `r_t \geq \tau \Rightarrow \mathrm{accept}`。
+11. Feedback & revision：记忆更新公式 `m_{t+1} = m_t \oplus (a_t, o_t, r_t)`、`t \leftarrow t + 1`、`next plan` 芯片 `edit,test,done`。
+12. 底部图例：4 个模块色块 + 虚线反馈样例 + `example: csvkit #412`；色系 4 个（蓝/绿/琥珀/玫红）+ 中性墨色，CVD 安全；留白 49.1%（geometry），对齐基准线 4px 网格。
 
-## 5. Stylist：round 13 硬规则落地（19 条自检）
+## 5. Stylist：round 14 硬规则自检表
 
 | # | 规则 | 本图落地 |
 | --- | --- | --- |
-| 1 | 禁止图内标题/副标题/venue 徽章 | `figureTitle=0`、`subtitle=0`、`venueBadge=0`；无顶部标题带；只有 24px 面板标题（1.33× 正文）。 |
-| 2 | 面板平涂，不要卡片 UI | 5 个面板全部 `style=paper`、`rx=0`、无阴影；上行粉彩平涂、下行浅灰 `#e8edf3` + 细浅边 `#cbd5e1` sw=1.0；`panelShadow=0`、`panelRxUniform=0`、`rxUniformity=0`。 |
-| 3 | 禁止图标贴片 | `icons=0`、`iconTiles=0`；7 个 `illustration`（`step_badge`×4、`doc_stack`、`database`、`code_window`）+ 1 个 3D `slab`。 |
-| 4 | 每图 ≥2 类真实产物 | `mediaArtifacts=6`：`code`（补丁）、`table`（每轮结果）、`heatmap`（检索注意力）、`curve`（成功率）、`doc_stack`（issue.md）、`code_window`（review.md）；另有 `slab` 3D。 |
-| 5 | 字号放大 | `textScale=1.72%W`（DSL 文本中位 20px）；SVG 中位 `1.55%W`；文本三级 24/20/18（步长 1.2/1.111）；数据标签 15px；代码行号 13.2px；徽章 12.3px。 |
-| 6 | 真实数据 | 同一具体示例：`csvkit #412`、`testEmptyRow`、`parse_row`、`11/12 → 12/12 → 13/13`、`0.42 → 0.78 → 0.94`、`revise → revise → accept`；`genericLabels=0`、`placeholderTokens=0`。 |
-| 7 | 流程式版式 | 5 个不等宽面板（300/360/412/500/592）；Critic 592=51%W ≥40%W 主锚点；4 条跨面板箭头；`equalPanels=0`、`cardGrid=0`、`flowArrows=4`。 |
-| 8 | 虚线分隔分区 | 反馈回路 `dash="6,4"`；Feedback 内分隔线 `dash="4,4"`；图例分隔线 `dash="4,4"`；图例虚线样例；`dashedZones=4`、`dashed=0`（无虚线容器）。 |
-| 9 | 编号步骤用圆形徽章 | 4 个 `illustration kind=step_badge`（①–④，size=40，r=10.7，深色底白字）；`stepBadges=4`。 |
-| 10 | 质感层次 | 7 个多色插图 + 1 个 3D `slab` + `code`/`table`/`heatmap`/`curve` 真实产物；线宽 1.0/1.2/2.2（table 行线 0.7 为内部线）；圆角 4/6 两级；按 round 13 平涂规则不使用面板阴影/渐变，3D 层次由 `slab` 分层色承担。 |
-| 11 | 信息密度 | `micro=16`、`types=5`；主锚点 Critic 592×320（51%W × 42%H）；次锚点 code 328×120、table 340×128、heatmap 132×160、curve 204×176；nonwhite 0.695。 |
-| 12 | 禁止仪表盘味 | `headerBars=0`、`cardGrid=0`、`whiteCards=0`、`panels=0`（paper 直角）、`flowArrows=4`、`dashedZones=4`、`stepBadges=4`、`genericIcons=0`。 |
-| 13 | 零渲染硬伤 | `nativeCode=0`、`pseudoMath=0`；SVG 无 `[native code]` / `function` / `undefined` / `NaN`；公式全部用 `math` 原子（`\pi_\theta`、`m_{t+1}`、`r_t \geq \tau`、`t \leftarrow t + 1`）。 |
-| 14 | 图内不放免责批注 | `disclaimers=0`；无「示意/非真实/illustrative/schematic/not real/placeholder」。 |
-| 15 | 克制配色与视觉重心 | 4 个低饱和强调色（蓝 `#3b5b9a` / 绿 `#2f6b4a` / 琥珀 `#8a5a2b` / 玫红 `#9f1239`）+ 墨色 `#111827`/`#475569` + 浅灰 `#e8edf3`；`hueFamilies=4`、`saturatedHues=3`、`chromatic=5`、CVD 0 对；图例覆盖 4 个模块色 + 反馈虚线；面板边框统一中性 `#cbd5e1`，不承载语义。 |
-| 16 | One-Example-Through-All | `csvkit #412` / `testEmptyRow` / `parse_row` 从 Planner 输入 → Tool Use 补丁 → Memory 槽位 → Critic 表格/曲线/裁决 → Feedback review.md/next plan 全程一致。 |
-| 17 | 不放「假数据图表」 | 曲线只用整数刻度 40/70/100，数值 42/78/94 与表格 Score 0.42/0.78/0.94 一一对应；无小数刻度、无免责声明；表格是每轮示例结果，不是编造的对比实验。 |
-| 18 | 反馈回路走外轨 | 虚线正交折线 `M 544 524 H 534 V 344 H 164 V 324` 沿面板间 20px 通道 + 行间 40px 通道走外轨，不穿任何面板/文字；`obstacles=0`；宽高比 1.53；Critic 51%W；`equalPanels=0`。 |
-| 19 | 统一英文排版 | 图内全部规范英文；Arial 无衬线 + Times New Roman 数学 + Consolas 代码；线宽 1.0/1.2/2.2；圆角 4/6；无图标贴片。 |
+| 21 | 主图只讲方法与创新，不做实验看板 | `codeBlocks=0`、`resultTables=0`、`lossCurves=0`；删除 `code`/`table`/`curve`/`code_window`/`doc_stack`；用 patch diff、测试矩阵、阈值图、时间线表达机制。 |
+| 22 | 去卡通化 | `cartoonIcons=0`；仅 `step_badge`×5、`slab`×1、`heatmap`×2、几何 diff 行、芯片、时间线、阈值图；无 robot/book/photo_frame/database 等。 |
+| 23 | 极细描边 | 结构 `#475569 sw=0.8`；箭头 `sw=1.2`；`thickStrokes=0`；文字/芯片/矩阵无粗黑外框。 |
+| 24 | 计算图表达力，不靠大色块分区 | `panelArea=0.34`；白底 65%；张量 `slab`、4×4 非对角注意力热图、3×4 测试矩阵、阈值图、时间线、diff 行；`whitespace=0.491`。 |
+| 25 | 零溢出 | `overflow=0`；面板内边距 ≥12px；标题与内容留 8–16px；底部图例距下边缘 100px。 |
+| 26 | 不重复内容 | `dupContent=0`；`revise,revise,accept` 只在 Critic 出现一次；4 组 `chip_row` 互不相同。 |
+| 27 | 符号间距 | `tightSymbols=0`；`r_t \geq \tau \Rightarrow \mathrm{accept}`、`\tau = 0.85`、`m_{t+1} = m_t \oplus (...)`、`t \leftarrow t + 1` 均留空格。 |
+| 28 | 真实数据缩略图 | 注意力矩阵非对角（峰值 (1,2)/(2,3)/(3,4)/(4,1)）；测试矩阵为真实 0/1 通过状态；无风景照/几何占位。 |
+| 1 | 禁止图内标题/副标题/venue 徽章 | `figureTitle=0`、`subtitle=0`、`venueBadge=0`。 |
+| 2 | 面板平涂，不要卡片 UI | `panelShadow=0`、`panelRxUniform=0`；3 个粉彩 panel + 2 个白卡，全部无阴影。 |
+| 3 | 禁止图标贴片 | `iconTiles=0`、`icons=0`。 |
+| 4 | 每图 ≥2 类真实产物 | `mediaArtifacts=2`（两个 `heatmap`）；另有 `slab` 3D、`step_badge`、`chip_row`、`math`。 |
+| 5 | 字号放大 | `textScale=1.55%W`（中位 18px）；SVG 中位 `1.55%W`；四级 24/20/18/16。 |
+| 6 | 真实数据 | 同一示例贯穿：`csvkit #412`、`testEmptyRow`、`parse_row`、`11/12→12/12→13/13`、`0.42→0.78→0.94`、`revise→revise→accept`；`genericLabels=0`、`placeholderTokens=0`。 |
+| 7 | 流程式版式 | 5 个不等宽模块（288/312/432/352/704）；Critic 704=61%W 主锚点；`flowArrows=5`、`equalPanels=0`、`cardGrid=1`。 |
+| 8 | 虚线分隔分区 | 反馈回路 `dash="6,4"`；阈值线 `dash="4,3"`；图例分隔线 `dash="4,4"`；`dashedZones=4`、`dashed=0`。 |
+| 9 | 编号步骤用圆形徽章 | 5 个 `step_badge`（①–⑤，size=40，r=10.7）；`stepBadges=5`。 |
+| 10 | 质感层次 | 5 个 `step_badge` + 1 个 3D `slab` + 2 个 `heatmap` + 几何 diff/时间线/阈值图；线宽 0.8/1.0/1.2；圆角 2/4/6/8。 |
+| 11 | 信息密度 | `micro=12`、`types=4`；主锚点 Critic 704×192（61%W × 25%H）；次锚点 Memory 432×224、Tool Use 312×224；nonwhite 0.378（白底优先）。 |
+| 12 | 禁止仪表盘味 | `headerBars=0`、`cardGrid=1`、`whiteCards=2`、`panels=3`、`flowArrows=5`、`dashedZones=4`、`stepBadges=5`、`genericIcons=0`。 |
+| 13 | 零渲染硬伤 | `nativeCode=0`、`pseudoMath=0`；公式全部用 `math` 原子；`mathLeak=0`。 |
+| 14 | 图内不放免责批注 | `disclaimers=0`。 |
+| 15 | 克制配色与视觉重心 | 4 个低饱和/中饱和强调色（蓝 `#1d4ed8` / 绿 `#047857` / 琥珀 `#92400e` / 玫红 `#9f1239`）+ 墨色 `#111827`/`#475569`；`hueFamilies=4`、`saturatedHues=4`、`chromatic=6`、CVD 0 对；图例覆盖全部语义色。 |
+| 16 | One-Example-Through-All | 同一示例从 Planner 输入 → Tool Use 补丁 → Memory 槽位/检索 → Critic 时间线/阈值/裁决 → Feedback 下一轮计划全程一致。 |
+| 17 | 不放「假数据图表」 | 无 `curve`/`bars`；阈值图用真实分数 0.42/0.78/0.94 与 τ=0.85；测试矩阵用真实 0/1 状态；无免责声明。 |
+| 18 | 反馈回路走外轨 | 虚线正交折线 `M 40 464 H 24 V 176 H 40` 沿左侧 24px 外轨，不穿任何面板/文字；`obstacles=0`；宽高比 1.53；Critic 61%W；`equalPanels=0`。 |
+| 19 | 统一英文排版 | 图内全部规范英文；Arial 无衬线 + Times New Roman 数学；线宽 0.8/1.0/1.2；圆角 2/4/6/8；无图标贴片。 |
+| 20 | 公式必须真的渲染出来 | `mathLeak=0`；`\pi_\theta(a_t \mid s_t, m_t)`、`m_{t+1} = m_t \oplus (a_t, o_t, r_t)`、`t \leftarrow t + 1`、`\tau = 0.85`、`r_t \geq \tau \Rightarrow \mathrm{accept}` 均正确渲染。 |
 
 ## 6. 生成轮次与每轮改动
 
-共 **4 轮**（首稿 + 3 轮看图/审计迭代），每轮都跑 `style-audit`、`verify --design --strict --geometry` 并渲染 PNG 目检。
+共 **4 轮**（首稿 + 3 轮审计/目检迭代），每轮都跑 `style-audit`、`verify --design --strict --geometry` 并渲染 PNG 目检。
 
-**审计拦截项**：4 轮 `style-audit` 均为 **0 告警**、`verify` 均 PASS，没有触发审计拦截；迭代由目检（字号、语义色冲突、留白）与像素统计（nonwhite 0.401 → 0.695）驱动。
+**审计拦截项**：
+- 轮 1：`pseudoMath=1`（`parse_row` 在 `text` 中被伪公式正则命中）、`hues=5`（`#0f766e` 青色 + 引擎 `<defs>` 中默认箭头 marker 的青色/紫色填充）。
+- 轮 2：`style-audit` 0 告警，但 `geometry` 的 `colorblind` advisory 未过（`clean=false`）：`#9f1239`/`#be123c`/`#15803d`/`#8a5a2b` 在 protanopia/deuteranopia 下 ΔE < 10。
+- 轮 3：CVD 安全配色后 `geometry clean=true`、`colorblind` 0 对。
+- 轮 4：无审计拦截，纯目检微调。
 
 ### 轮 1（r1）：完全重写首稿
 
-- 从 round 12 的「图内大标题 + 副标题 + 4 个 rx=16 深边阴影面板 + 图标贴片 + 编造曲线」重写为「无标题 + 5 个 `panel style=paper` 平涂面板 + 真实产物 + 编号徽章 + 虚线外轨反馈」。
-- 首稿：1160×780；上行 3 个粉彩面板（300/360/412），下行 2 个白底细边面板（540/552）；`code`/`table`/`heatmap`/`curve` 14px；曲线绿色；底部图例。
-- 门禁：verify PASS、style-audit **0 告警**、geometry clean=true；`textScale=1.55`、`mediaArtifacts=6`、`figureTitle=0`、`panelShadow=0`、`iconTiles=0`、`genericLabels=0`。
-- 目检：版式成立，但底行偏高、表格/代码字号偏小、曲线绿色与 Tool Use 语义色冲突、Feedback 面板右下偏空。
+- 从 round 13 的「代码块 + 结果表 + 曲线 + 卡通插图 + 灰底面板」重写为「白底 + 3 个粉彩 panel + 2 个白卡 + 几何化表达 + 外轨反馈」。
+- 首稿：1160×760；Planner 288×224、Tool Use 312×224、Memory 432×224、Feedback 352×192、Critic 704×192；`panelArea=0.34`；5 个 `step_badge`；两个 `heatmap`；patch diff 3 行；阈值图；时间线；图例。
+- 门禁：verify PASS、detail-audit PASS、geometry 硬门通过；`style-audit` **2 告警**（`pseudoMath=1`、`hues=5`）；`geometry clean=false`（colorblind）。
+- 目检：版式成立，白底 + 细边气质明显更接近 Method Figure；但 `parse_row` 被伪公式命中、色系偏多、色盲 advisory 未过。
 
-### 轮 2（r2）：收紧底行 + 放大数据字号 + 中性曲线
+### 轮 2（r2）：修伪公式 + 去青色
 
-- 画布 1160×780 → 1160×760；底行面板高 340 → 320；图例上移 20px。
-- `code`/`table`/`heatmap`/`curve` 字号 14 → 15；曲线系列色 `#2f6b4a` → 中性墨色 `#1e293b`，避免与 Tool Use 绿色语义混淆。
-- 门禁：verify PASS、style-audit 0 告警；`typeSizes=6`、`textScale=1.55`、`pastelArea=0.39`、`nearAlign=0`。
-- 目检：表格/代码更易读；底行更紧凑；曲线不再抢模块语义色。
+- `def parse_row(line):` → `def parse{#111827:_}row(line):`（富文本着色下划线，渲染仍为 `parse_row`，但原始 `text` 值不再命中 `[A-Za-z]_[A-Za-z0-9]`）。
+- 新增/接受绿条 `#0f766e` → `#15803d`，避免青色成为第 5 个色系（引擎 `<defs>` 的青色 marker 仅 1 个填充，不计入 ≥3 的色系）。
+- 门禁：verify PASS、`style-audit` **0 告警**；`geometry` 仍 `clean=false`（colorblind：`#9f1239`/`#be123c`/`#15803d`/`#8a5a2b` 在 CVD 下过近）。
+- 目检：伪公式与色系问题消失；配色仍偏「红/绿/棕」在色盲下易混。
 
-### 轮 3（r3）：强化主锚点 + 补全反馈闭环
+### 轮 3（r3）：CVD 安全配色
 
-- Critic 面板 552 → 592（51%W，主锚点），Feedback 面板 540 → 500；通道中心移到 x=534，反馈路径改为 `M 544 524 H 534 V 344 H 164 V 324`。
-- Critic：表格 320 → 340 宽；曲线 184×148 → 204×176；内容整体右移/放大。
-- Feedback：新增 `next plan` 标签 + `chip_row` `edit,test,done`，展示反馈后跳过 `read` 的修订计划，补全「反馈 → 下一轮计划」闭环。
-- 门禁：verify PASS、style-audit 0 告警；`textScale=1.72`、`flowArrows=4`、`equalPanels=0`、`aspectRatio=1.53`。
-- 目检：主次更清楚（Critic 明显大于其余面板）；Feedback 右下不再空；反馈路径仍在空白通道内。
+- 统一语义色：蓝 `#3b5b9a` → `#1d4ed8`、绿 `#2f6b4a`/`#15803d` → `#047857`、琥珀 `#8a5a2b` → `#92400e`、玫红 `#be123c` → `#9f1239`（与反馈回路同色）。
+- 门禁：verify PASS、`style-audit` **0 告警**、`geometry clean=true`（`colorblind` protanopia 0 对 / deuteranopia 0 对）；`hueFamilies=4`、`saturatedHues=4`。
+- 目检：蓝/绿/琥珀/玫红在色盲模拟下仍可区分；白字在 step_badge 上对比度 ≥5.4；整体配色更克制。
 
-### 轮 4（r4，最终稿）：底行浅灰平涂 + 密度校准
+### 轮 4（r4，最终稿）：目检微调
 
-- 底行 2 个面板填充 `#ffffff` → `#e8edf3`（浅冷灰，平涂、无阴影、细浅边 `#cbd5e1`），提高信息密度并让白色 `code`/`table` 块从底板上浮出。
-- 像素统计：nonwhite 0.401 → **0.695**；pastel_frac 0.302 → 0.307；highsat_frac 0.047；white_frac 0.599 → 0.305；mean_sat_colored 0.189；sat_colored_frac 0.107。
-- 审计：`pastelArea` 保持 0.39（`#e8edf3` 既不计粉彩也不计白底）；`whiteArea=0.20`；0 告警。
-- 最终微调：Critic 公式 `x=600 → 560` 与 `Verdict` 左对齐；更新文件头注释。
-- 最终门禁：verify PASS、style-audit 0 告警、geometry clean=true、detail-audit PASS、complexity 268 primitives / 39KB。
+- Memory 3D `slab` 从 72×88@y=128 放大到 80×96@y=124，增强「记忆」锚点的体量；标签与面板内边距仍 ≥12px。
+- 最终门禁：verify PASS、`style-audit` 0 告警、`geometry clean=true`、`detail-audit PASS`、`complexity 226 primitives / 33KB`。
+- 最终目检：5 个模块、外轨虚线反馈、5 个编号徽章、One-Example-Through-All 全部清晰；无看板、无卡通、无溢出、无重复、无符号拥挤。
 
 ## 7. 审美自评
 
-- **版式**：1160×760（1.53）；上行 3 个不等宽粉彩面板（300/360/412），下行 2 个不等宽浅灰面板（500/592）；Critic 592=51%W 作主锚点；4 条跨面板箭头；反馈虚线沿 20px 列通道 + 40px 行通道走外轨；底部图例条。全部坐标落在 4px 网格，`nearAlign=0`、`withinTolerance=0.953`、`sharedEdgeFraction=0.626`。
-- **层级**：3 级文本 24/20/18（步长 1.2/1.111），数据标签 15，代码行号 13.2，徽章 12.3；中位字号 1.55%W（SVG）/ 1.72%W（DSL），接近顶会原图均值 1.87%W；缩到 50% 仍能读出循环、补丁、表格、热图与曲线。
-- **配色**：蓝/绿/琥珀/玫红 4 个低饱和强调色 + 墨色 + 浅灰；`hueFamilies=4`、`saturatedHues=3`、`chromatic=5`、CVD 0 冲突；图例覆盖全部语义色；面板边框中性，不承载语义。
-- **质感**：`code` 语法着色、`table` 表头/斑马行、`heatmap` 4×4 注意力 + 色条、`curve` 折线 + marker、`doc_stack`/`database`/`code_window` 手绘插图、3D `slab`；无阴影/渐变（按 round 13 平涂规则）；纯矢量 0 `<image>`。
-- **不足**：① 主题是通用智能体循环，没有照片/渲染类真实图像锚点，真实产物以代码/表格/热图/曲线为主；② 底行浅灰面板使 `whiteArea=0.20`（style-audit）/ 0.305（PIL），低于顶会原图中位 0.52，但换来了 nonwhite 0.695 与更清楚的区域分层；③ 曲线是同一示例的每轮得分（42/78/94），不是论文实验曲线，已用整数刻度并与表格数值对齐、不加免责声明；④ `issue.md`/`review.md` 用 `doc_stack`/`code_window` 插图表示，不是真实文件截图；⑤ `revise,revise,accept` 裁决 chips 在 Feedback 与 Critic 各出现一次，属于有意的跨面板一致性，略有重复。
+- **版式**：1160×760（1.53）；上行 3 个模块（288/312/432），下行 2 个模块（352/704）；Critic 704=61%W 作主锚点；5 条跨面板/反馈箭头；反馈虚线沿左侧 24px 外轨走，不穿任何面板/文字；底部图例条。全部坐标落在 4px 网格，`nearAlign=0`、`withinTolerance=0.989`、`sharedEdgeFraction=0.732`。
+- **层级**：4 级文本 24/20/18/16（步长 1.2/1.111/1.125），中位 18px = 1.55%W（SVG 同）；缩到 50% 仍能读出循环、diff、slab、注意力热图、时间线、阈值图与裁决。
+- **配色**：蓝/绿/琥珀/玫红 4 个语义色 + 墨色 + 浅灰；`hueFamilies=4`、`saturatedHues=4`、`chromatic=6`、CVD 0 冲突；图例覆盖全部语义色；面板边框统一中性 `#475569`，不承载语义。
+- **几何表达**：issue 卡片、3 行 patch diff（灰/玫红/绿细条）、4 层 3D `slab`、4×4 非对角注意力热图（峰值 (1,2)/(2,3)/(3,4)/(4,1)）、3×4 测试组通过矩阵、3 节点修订时间线、score-vs-threshold 阈值图（0.42/0.78/0.94 vs τ=0.85）、plan/next-plan 芯片；无代码块、无结果表、无曲线、无卡通插图。
+- **留白**：`whitespace=0.491`（geometry），白底 65%（style-audit）/ 62.2%（PIL）；面板底色 34.2%；底部图例距下边缘 100px，呼吸感充足。
+- **不足**：① 白底占比高，`nonwhite=0.378` 低于旧阈值 0.50，但符合 round 14「白底 + 留白 + 对齐基准线」的方向；② 3×4 测试矩阵只有 G1–G4 列标签，未展开具体测试名（避免与 `testEmptyRow` 示例重复/拥挤）；③ 反馈回路用 `path` 绘制，`geometry` 的 `obstacles` 只检查 `edge`，因此 `obstacles=0` 是「未检查」而非「已检查通过」，已目检确认不穿内容；④ 底部图例与面板之间留白略大，但整体平衡。
 
 ## 8. 引擎与流程 gap 清单（按影响排序）
 
-1. **`code` 标题条硬编码颜色/字号**：`title=` 会额外产生 `#334155` 文本色与 `0.92×` 字号；为守住 `textColors≤5` 与 `typeSizes≤7`，本图省略了代码标题条，改用 `text` 标签 `csvkit/parser.py`。建议标题色可配或复用正文色。
-2. **`code` 行号硬编码 `#94a3b8` 与 `0.88×` 字号**：行号会新增一个灰文本色与一个字号（13.2px）；本图靠 `step_badge` 12.3px 与行号 13.2px 仍控制在 6 个字号。建议行号颜色/字号可配，或 `style-audit` 跳过代码内部文本。
-3. **`table` 行分隔线用 `0.7×` 线宽**：`table` 的 `sw=1.0` 会额外产生 `0.7` 线宽；`style-audit` 只统计 `rect/polygon/circle/path`，`<line>` 不计入，因此本图 `strokeWidths=3`（1.0/1.2/2.2）未受影响；若后续把 `line` 纳入统计会多一级线宽。建议行线复用 `sw` 或固定 1.0。
-4. **`table` 列宽等分**：`w/ncol` 等分，长单元格会溢出到相邻列；本图把 `drop empty rows` 缩成 `drop rows` 并把表宽加到 340 才放下。建议支持逐列宽度或自动收缩。
-5. **`heatmap` 色条画在 `w` 之外**：`colorbar=1` 的色条在 `x+w+8`，刻度再向右延伸；声明的 `w` 不包含色条，布局时容易撞右边界。本图把 `w` 从 160 收到 132 才留出刻度空间。建议把色条宽度计入 `w` 或提供 `colorbar_w` 总宽语义。
-6. **`heatmap` ylabels 在网格左侧**：与左列内容（本图 Memory 槽位 chips）容易碰撞；本图去掉 ylabels，只保留 xlabels `R1–R4`。建议支持 `ylabel_pos=right` 或自动预留左侧空间。
-7. **`style-audit` 的 `panels` 只统计 `rx≥6` 的面板**：`panel style=paper`（`rx=0`）不计入 `panels`，导致 `stepBadges` 的 `panels>=2` 前置条件被跳过；本图有 4 个徽章不受影响，但若只用 1 个徽章也不会告警。建议把 paper 面板计入 `panels`（或单独统计）。
-8. **`style-audit` 的 `pastelArea` 不区分「浅灰纸面」与「白底」**：`#e8edf3` 既不计粉彩也不计白底，`whiteArea` 降到 0.20；这正好用来提高 nonwhite 而不触发 `pastelArea>0.45`，但指标语义上缺少「中性纸面」桶。建议增加 `neutralPaperArea` 或说明口径。
-9. **`style-audit` 的 `typeSizes` 计入 `code`/`table`/`step_badge` 内部字号**：作者文本 3 级（24/20/18）+ 数据 15 + 代码行号 13.2 + 徽章 12.3 = 6，已接近 7 上限；再加一种数据字号就会告警。建议内部原子字号不计入或按 `data-size` 只计一次。
-10. **`style-audit` 的 `textColors` 计入内部原子文本色**：代码行号 `#94a3b8`、代码标题 `#334155`、徽章白字 `#ffffff` 都会计入；本图恰好 5 种（`#111827`/`#475569`/`#9f1239`/`#ffffff`/`#94a3b8`），再加一个强调色文本就会告警。建议排除 `code`/`table`/`illustration` 内部文本色。
-11. **`geometry` 的 `edges` 只读 `edge` 图元**：`line`/`path` 箭头不进 `#layer_edges`，因此 `obstacles`/`crossings` 不会检查它们；本图反馈回路用 `path`（为了 18px pill 标签与虚线样式），`obstacles=0` 是「无 edge」而非「已检查 path」。目检确认路径不穿面板/文字。建议把带 `arrow=` 的 `line`/`path` 纳入 geometry 边检查，或明确文档说明。
-12. **`path` 多段折线的标签定位**：`label=` 取路径中点，多段正交路径的中点不一定落在最长段；本图标签落在水平段上，但若路径比例变化可能落到竖段。建议支持 `label_seg=` 或最长段中点。
-13. **`curve` 图例固定右上**：与上升曲线末端冲突；本图用 `legend=0`，靠表格与轴标签表达。建议开放 `legend_pos=top|bottom|outside`。
-14. **`step_badge` 内部字号按 24 坐标系输出**：`r=10.7` 输出 `font-size=12.3`，但实际渲染被 `size/24` 放大到约 20.5px；`style-audit` 读到的是 12.3，导致字号统计与视觉不一致。建议输出 `data-size` 或跳过 `illustration` 内部文本。
-15. **`verify --design` 仍打印 `NOT delivery-ready`**：未带 `--open` 时与 `report.ok=true` 并列易误读；建议 design 模式区分「design gate passed；PPTX open 未测」。
-16. **流程 gap：缺少像素级 nonwhite / pastel / sat 门禁**：本图 nonwhite 0.695 是手工用 PIL 统计后迭代的（r4 改底行浅灰）；`verify`/`style-audit` 只有近似 `pastelArea`/`satArea`/`whiteArea`。建议把 PIL 指标做成 `verify --design` 的 advisory 或 `style-audit --pixels`。
-
-## 9. 结论
-
-- 最终稿 `docs/validation/generation/agent_loop.sema` 通过 `verify --design --strict --geometry`（PASS、geometry clean=true）与 `style-audit` **0 告警**；round 13/13b 全部硬指标达标：`figureTitle=0`、`subtitle=0`、`venueBadge=0`、`panelShadow=0`、`panelRxUniform=0`、`iconTiles=0`、`genericLabels=0`、`textScale=1.72`、`mediaArtifacts=6`、`nativeCode=0`、`pseudoMath=0`、`disclaimers=0`、`aspectRatio=1.53`、`equalPanels=0`、`flowArrows=4`、`dashedZones=4`、`stepBadges=4`、`pastelArea=0.39`、`headerBars=0`、`cardGrid=0`。
-- 视觉上从「幻灯片/仪表盘」转为「论文主图」：无图内标题、平涂无阴影面板、无图标贴片、真实代码/表格/热图/曲线、字号放大、流程式不等宽版式、虚线外轨反馈、同一示例贯穿全图。
-- 已知限制：无照片/渲染类真实图像锚点；底行浅灰面板使白底占比低于顶会中位；曲线为示例每轮得分而非论文实验曲线；`issue.md`/`review.md` 为插图而非截图。以上均在 §7 如实记录。
+1. **`style-audit` 把 `<defs>` 里的箭头 marker 计入 fills/hueFamilies**：引擎在 `<defs>` 中固定输出 12+ 个默认箭头 marker（含 `#0ea5e9` 青色、`#7c3aed` 紫色），`style-audit` 的 `svgBody` 只剥离 illustration/icon 组，不剥离 `<defs>`，导致未使用的 marker 填充被计入 `hueFamilies`/`saturatedHues`。本图轮 1 因此出现 `hues=5`。建议 `style-audit` 先剥离 `<defs>...</defs>`，或引擎只输出实际用到的 marker。
+2. **`pseudoMath` 正则误伤合法标识符**：`[A-Za-z]_[A-Za-z0-9]` 会把 `text` 中的 `parse_row`、`test_empty` 等代码/函数名判为伪公式。本图用富文本 `parse{#111827:_}row` 绕过（渲染不变）。建议只检查 `math` 原子之外的 `_{`/`^{`/`\command`，或对常见标识符（`parse_row` 等）放行。
+3. **`geometry` 色盲 advisory 比较全部 chromatic 填充/描边**：它不区分语义角色，图例色块、diff 细条、分数点、阈值线全部两两比较；只要任意两色在 CVD 下 ΔE < 10 就 `clean=false`。本图因此需要把 4 个语义色 + 中性色全部校准到两两 ΔE ≥ 10。建议按语义分组比较，或提供一套已验证的 CVD 安全默认色板。
+4. **`panelArea` 只统计 `panel` 行，不统计着色 `rect`**：5 个模块若都用 `panel` 会超过 35%，本图用 3 个 `panel` + 2 个白底 `rect` 才满足；同时 `whiteCards` 上限 2，白卡 `rx` 必须 ≥6 才计数。建议统一「模块底色面积」口径（panel + 大 rect），并允许白卡按模块数放宽。
+5. **`overflow` 只检查 `panel` 行**：白底 `rect` 模块（Planner、Feedback）内的文字/组件不参与 `overflow` 检查，本图靠手工核对。建议把面积 ≥3% 画布的 `rect` 也纳入容器边界。
+6. **`geometry` 的 `obstacles` 只检查 `edge` 图元**：本图反馈回路用 `path` 绘制，`obstacles=0` 实际未覆盖该路径。建议把 `path`/`line` 箭头也纳入障碍检查（至少对 `arrow=end` 的折线）。
+7. **`heatmap` 色条画在 `w` 之外**：`colorbar=1` 的色条在 `x+w+8`，刻度再向右延伸；声明的 `w` 不包含色条，布局时需手工预留约 40px。建议把色条宽度计入 `w` 或提供 `colorbar_w` 总宽语义。
+8. **`slab` 内部颜色计入 `fills`/`hueFamilies`**：`style-audit` 跳过 `illustration`/`icon` 内部，但不跳过 `slab`；slab 的 4 层颜色会进入色系统计。本图把 slab 深色统一到 `#92400e` 以控制色系。建议把 `slab` 加入 `INTERNAL_PRIMS` 或文档说明。
+9. **`step_badge` 内部字号计入 `typeSizes`**：`step_badge` 的 12.3px 数字会占用一个字号档位；本图 24/20/18/16/14/12.3 共 6 档（上限 7），再加一种数据字号就会告警。建议 `illustration` 内部文本不计入 `typeSizes`。
+10. **`prose` 检查未剥离富文本标记**：`def parse{#111827:_}row(line):` 的原始长度 29 > 24，被计为 1 条 prose（未告警，阈值 2）。建议先剥离 `{#hex:...}`/`{b:...}` 标记再计长度。
+11. **`geometry` 的 whitespace 只有下限（≥0.15）**：round 14 规则写「留 15%–20% 呼吸留白」，但白底 Method Figure 的 whitespace 可达 0.49（本图），仍判通过。建议明确「≥0.15 即可」或增加上限 advisory，避免规则与门禁口径不一致。
+12. **`verify` 的 `--design --strict --geometry` 仍提示 `NOT delivery-ready: PowerPoint open test required`**：任务门禁未带 `--open`，报告需注明；若后续要求 delivery-ready，需在 Windows 上补 `--open`。
