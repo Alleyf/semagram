@@ -108,7 +108,7 @@ path id=box_o2_c3 d="M 138.5 507.77 A 13 13 0 0 0 125.88 494.4" fill=none stroke
 # --- header ---
 text id=h_local x=15.5 y=21.0 size=11.0 font="Comic Sans MS" color=#344e2b text="Local" blur=0.3 stroke=#344e2b sw=0.15
 line id=h_local_arrow x1=66.0 y1=17.5 x2=49.0 y2=17.5 stroke=#33402f sw=1.4 arrow=end arrow_size=5 blur=0.5
-text id=h_poly x=242.0 y=20.0 size=12.0 font="Comic Sans MS" color=#344e2b align=middle text="Polynomial-Time Problems" blur=0.3 stroke=#344e2b sw=0.15
+text id=h_poly x=242.0 y=20.0 size=12.05 font="Comic Sans MS" color=#344e2b align=middle text="Polynomial-Time Problems" blur=0.3 stroke=#344e2b sw=0.15
 line id=h_global_arrow x1=411.0 y1=17.95 x2=430.0 y2=17.95 stroke=#33402f sw=1.4 arrow=end arrow_size=5 blur=0.5
 text id=h_global x=436.0 y=20.5 size=10.8 font="Comic Sans MS" color=#344e2b text="global" blur=0.3
 
@@ -173,7 +173,7 @@ circle id=g3_n4 cx=310.4 cy=83.1 r=8.85 fill=#466eb7 stroke=#2a2450 sw=1.6 blur=
 text id=g3_n4_t x=310.4 y=86.3 size=8.0 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="4" blur=0.3 stroke=#f0f0f0 sw=0.15
 circle id=g3_n5 cx=338.30 cy=60.73 r=8.9 fill=#4fa531 stroke=#246420 sw=1.6 blur=0.3
 text id=g3_n5_t x=338.30 y=63.93 size=9.5 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="5" blur=0.3 stroke=#f0f0f0 sw=0.15
-text id=g3_lbl x=300.3 y=111.0 size=9.43 font="Comic Sans MS" weight=normal color=#1c2b16 align=middle text="Connected Component" blur=0.3 stroke=#1c2b16 sw=0.35
+text id=g3_lbl x=300.3 y=111.0 size=9.58 font="Comic Sans MS" weight=normal color=#1c2b16 align=middle text="Connected Component" blur=0.3 stroke=#1c2b16 sw=0.35
 
 # --- G4 Graph Diameter ---
 line id=g4_e0 x1=388.07 y1=40.9 x2=387.37 y2=85.9 stroke=#155b1d sw=2.8 blur=0.35
@@ -194,13 +194,13 @@ text id=g4_n4_t x=449.7 y=88.6 size=9.0 font="Comic Sans MS" weight=normal color
 text id=g4_lbl x=416.5 y=111.0 size=9.56 font="Comic Sans MS" weight=normal color=#1c2b16 align=middle text="Graph Diameter" blur=0.3 stroke=#1c2b16 sw=0.15
 
 # --- GraphArena title + dataset logos ---
-text id=grapharena x=241.0 y=143.75 size=19.38 font="Comic Sans MS" weight=normal color=#0a0f12 align=middle text="GraphArena" blur=0.3 stroke=#0a0f12 sw=0.15
+text id=grapharena x=241.0 y=143.75 size=19.28 font="Comic Sans MS" weight=normal color=#0a0f12 align=middle text="GraphArena" blur=0.3 stroke=#0a0f12 sw=0.15
 # Dataset logos: raster logo marks cropped from the reference thumbnail (natural-image regions)
 asset id=logo_of x=130 y=150 w=58 h=56 src="./assets/logo_of.png"
 asset id=logo_db x=184 y=150 w=52 h=50 src="./assets/logo_db.png"
 asset id=logo_dblp x=238 y=150 w=48 h=50 src="./assets/logo_dblp.png"
 asset id=logo_pc x=286 y=150 w=52 h=56 src="./assets/logo_pc.png"
-text id=lbl_of x=154.00 y=215.25 size=9.8 font="Comic Sans MS" color=#1f2a2a align=middle text="OpenFlights" blur=0.4 stroke=#1f2a2a sw=0.15
+text id=lbl_of x=154.00 y=215.25 size=9.60 font="Comic Sans MS" color=#1f2a2a align=middle text="OpenFlights" blur=0.4 stroke=#1f2a2a sw=0.15
 text id=lbl_db x=211.5 y=215.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="DBpedia" blur=0.4 stroke=#1f2a2a sw=0.15
 text id=lbl_dblp x=262.0 y=216.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="DBLP" blur=0.4 stroke=#1f2a2a sw=0.15
 text id=lbl_pc x=314.0 y=215.0 size=9.5 font="Comic Sans MS" color=#1f2a2a align=middle text="PubChem" blur=0.4 stroke=#1f2a2a sw=0.15
@@ -244,7 +244,7 @@ circle id=b4_n1 cx=390.8 cy=187.4 r=8.9 fill=#466eb7 stroke=#2a2450 sw=1.6 blur=
 text id=b4_n1_t x=391.0 y=190.9 size=9.75 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="1" blur=0.3 stroke=#f0f0f0 sw=0.15
 circle id=b4_n2 cx=440.4 cy=187.3 r=8.9 fill=#466eb7 stroke=#2a2450 sw=1.6 blur=0.3
 text id=b4_n2_t x=440.1 y=190.8 size=8.75 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="2" blur=0.3 stroke=#f0f0f0 sw=0.15
-text id=b4_lbl x=415.5 y=209.25 size=9.52 font="Comic Sans MS" weight=normal color=#0f1924 align=middle text="Travelling Salesman" blur=0 stroke=#0f1924 sw=0.25 scale_x=1.02
+text id=b4_lbl x=415.5 y=209.25 size=9.42 font="Comic Sans MS" weight=normal color=#0f1924 align=middle text="Travelling Salesman" blur=0 stroke=#0f1924 sw=0.25 scale_x=1.02
 
 # --- B5 Maximum Clique ---
 line id=b5_e0 x1=46.6 y1=250.2 x2=96.9 y2=249.6 stroke=#000000 sw=1.8 blur=0.3
@@ -265,7 +265,7 @@ circle id=b5_n1 cx=48.3 cy=291.9 r=8.85 fill=#4fa531 stroke=#246420 sw=1.6 blur=
 text id=b5_n1_t x=48.0 y=294.9 size=8.75 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="1" blur=0.3 stroke=#f0f0f0 sw=0.15
 circle id=b5_n4 cx=96.9 cy=291.3 r=8.9 fill=#4fa531 stroke=#246420 sw=1.6 blur=0.3
 text id=b5_n4_t x=96.6 y=294.8 size=8.75 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="4" blur=0.3 stroke=#f0f0f0 sw=0.15
-text id=b5_lbl x=67.3 y=311.5 size=9.51 font="Comic Sans MS" weight=normal color=#0f1924 align=middle text="Maximum Clique" blur=0.3 stroke=#0f1924 sw=0.15
+text id=b5_lbl x=67.3 y=311.5 size=9.61 font="Comic Sans MS" weight=normal color=#0f1924 align=middle text="Maximum Clique" blur=0.3 stroke=#0f1924 sw=0.15
 
 # --- B6 Maximum Common Subgraph ---
 line id=b6_e0 x1=171.02 y1=243.01 x2=150.12 y2=263.81 stroke=#000000 sw=1.8 blur=0.3
@@ -300,8 +300,8 @@ circle id=b7_n4 cx=278.0 cy=283.2 r=9.3 fill=#4fa531 stroke=#246420 sw=1.6 blur=
 text id=b7_n4_t x=278.1 y=286.7 size=8.75 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="4" blur=0.3 stroke=#f0f0f0 sw=0.15
 circle id=b7_n3 cx=319.5 cy=283.5 r=9.35 fill=#4fa531 stroke=#246420 sw=1.6 blur=0.3
 text id=b7_n3_t x=319.6 y=287.0 size=9.75 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="3" blur=0.3 stroke=#f0f0f0 sw=0.15
-text id=b7_lbl1 x=298.5 y=303.5 size=9.5 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Maximum" blur=0.3
-text id=b7_lbl2 x=298.75 y=315.00 size=9.35 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Independent Set" blur=0.3
+text id=b7_lbl1 x=298.5 y=303.5 size=9.45 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Maximum" blur=0.3
+text id=b7_lbl2 x=298.75 y=315.00 size=9.40 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Independent Set" blur=0.3
 
 # --- B8 Minimum Vertex Cover ---
 line id=b8_e0 x1=382.1 y1=241.83 x2=426.2 y2=242.63 stroke=#000000 sw=1.8 blur=0.3
@@ -320,10 +320,10 @@ text id=b8_n0_t x=452.2 y=268.0 size=9.5 font="Comic Sans MS" weight=normal colo
 circle id=b8_n1 cx=419.4 cy=281.5 r=8.9 fill=#4fa531 stroke=#246420 sw=1.6 blur=0.3
 text id=b8_n1_t x=419.8 y=285.1 size=9.5 font="Comic Sans MS" weight=normal color=#f0f0f0 align=middle text="1" blur=0.3 stroke=#f0f0f0 sw=0.15
 text id=b8_lbl1 x=414.00 y=304.00 size=9.6 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Minimum" blur=0.3
-text id=b8_lbl2 x=414.7 y=315.7 size=9.6 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Vertex Cover" blur=0.3
+text id=b8_lbl2 x=414.7 y=315.7 size=9.50 font="Comic Sans MS" weight=bold color=#0f1924 align=middle text="Vertex Cover" blur=0.3
 
 # --- NP-Complete Problems header ---
-text id=np_header x=247.75 y=335.25 size=12.0 font="Comic Sans MS" color=#082337 align=middle text="NP-Complete Problems" blur=0.3
+text id=np_header x=247.75 y=335.25 size=12.05 font="Comic Sans MS" color=#082337 align=middle text="NP-Complete Problems" blur=0.3
 
 # --- Orange panel: Problem Generation ---
 text id=o1_title x=68.25 y=358.00 size=9.75 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Problem Generation" blur=0.35
@@ -333,23 +333,23 @@ text id=o1_l2 x=19.00 y=383.25 size=5.2 font="Comic Sans MS" color=#1e0c04 text=
 text id=o1_l3 x=21.00 y=390.25 size=5.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="<Task Definition>" blur=0.45 stroke=#1e0c04 sw=0.1
 text id=o1_l4 x=20.0 y=397.5 size=5.5 font="Comic Sans MS" weight=bold color=#1e0c04 text="<Example Demonstration>" blur=0.45 stroke=#1e0c04 sw=0.1
 text id=o1_l5 x=20.5 y=404.5 size=5.25 font="Comic Sans MS" weight=bold color=#1e0c04 text="Problem to Solve:" blur=0.45 stroke=#1e0c04 sw=0.1
-text id=o1_l6 x=21.500 y=411.500 size=5.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="Authors in the network: Claudiu," blur=0.45 stroke=#1e0c04 sw=0.1
+text id=o1_l6 x=21.500 y=411.500 size=5.05 font="Comic Sans MS" weight=bold color=#1e0c04 text="Authors in the network: Claudiu," blur=0.45 stroke=#1e0c04 sw=0.1
 text id=o1_l7 x=19.25 y=419.25 size=5.5 font="Comic Sans MS" color=#1e0c04 text="Daniel, Nicola, Fabien, Valentin" blur=0.45 stroke=#1e0c04 sw=0.1
-text id=o1_l8 x=23.000 y=426.250 size=5.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="Research collaborations between" blur=0.45 stroke=#1e0c04 sw=0.1
+text id=o1_l8 x=23.000 y=426.250 size=5.05 font="Comic Sans MS" weight=bold color=#1e0c04 text="Research collaborations between" blur=0.45 stroke=#1e0c04 sw=0.1
 text id=o1_l9 x=19.5 y=433.5 size=5.1 font="Comic Sans MS" weight=bold color=#1e0c04 text="these authors: Claudiu and Nicola," blur=0.45 stroke=#1e0c04 sw=0.1
 text id=o1_l10 x=20.0 y=440.5 size=5.5 font="Comic Sans MS" color=#1e0c04 text="Claudiu and Daniel, Claudiu and" blur=0.45 stroke=#1e0c04 sw=0.05
 text id=o1_l11 x=19.25 y=447.75 size=5.5 font="Comic Sans MS" color=#1e0c04 text="Valentin, Daniel and Nicola, Daniel and" blur=0.45 stroke=#1e0c04 sw=0.05
 text id=o1_l12 x=19.75 y=455.25 size=5.4 font="Comic Sans MS" color=#1e0c04 text="Fabien, Daniel and Valentin, Nicola and" blur=0.45 stroke=#1e0c04 sw=0.05
-text id=o1_l13 x=19.0 y=462.5 size=5.5 font="Comic Sans MS" color=#1e0c04 text="Valentin, Nicola and Fabien." blur=0.45 stroke=#1e0c04 sw=0.05
-text id=o1_l14 x=19.5 y=469.5 size=5.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="Identify the clique with the maximum" blur=0.45 stroke=#1e0c04 sw=0.15
-text id=o1_l15 x=18.500 y=476.750 size=5.35 font="Comic Sans MS" weight=bold color=#1e0c04 text="number of authors in this network." blur=0.45 stroke=#1e0c04 sw=0.15
-text id=o1_l16 x=19.00 y=483.75 size=5.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="Present your answer in the following" blur=0.5 stroke=#1e0c04 sw=0.05
-text id=o1_l17 x=21.00 y=491.25 size=4.75 font="Comic Sans MS" weight=bold color=#1e0c04 text="format: [AuthorA, AuthorB, AuthorC," blur=0.6 stroke=#1e0c04 sw=0.05
+text id=o1_l13 x=19.0 y=462.5 size=5.45 font="Comic Sans MS" color=#1e0c04 text="Valentin, Nicola and Fabien." blur=0.45 stroke=#1e0c04 sw=0.05
+text id=o1_l14 x=19.5 y=469.5 size=5.05 font="Comic Sans MS" weight=bold color=#1e0c04 text="Identify the clique with the maximum" blur=0.45 stroke=#1e0c04 sw=0.15
+text id=o1_l15 x=18.500 y=476.750 size=5.30 font="Comic Sans MS" weight=bold color=#1e0c04 text="number of authors in this network." blur=0.45 stroke=#1e0c04 sw=0.15
+text id=o1_l16 x=19.00 y=483.75 size=4.95 font="Comic Sans MS" weight=bold color=#1e0c04 text="Present your answer in the following" blur=0.5 stroke=#1e0c04 sw=0.05
+text id=o1_l17 x=21.00 y=491.25 size=4.80 font="Comic Sans MS" weight=bold color=#1e0c04 text="format: [AuthorA, AuthorB, AuthorC," blur=0.6 stroke=#1e0c04 sw=0.05
 text id=o1_l18 x=17.500 y=498.500 size=5.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="AuthorD, ...]." blur=0.45 stroke=#1e0c04 sw=0.1
 
 # --- Orange panel: LLM Inference + Scorer ---
 text id=o2_title1 x=178.800 y=358.000 size=9.3 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="LLM Inference" blur=0.3
-text id=o2_title2 x=272.75 y=358.00 size=9.65 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Scorer" blur=0.3
+text id=o2_title2 x=272.75 y=358.00 size=9.55 font="Comic Sans MS" weight=bold color=#3a2a20 align=middle text="Scorer" blur=0.3
 line id=o2_arr0 x1=113.5 y1=354.86 x2=135.5 y2=354.86 stroke=#936a51 sw=1.6 arrow=end arrow_color=#6e3719 arrow_size=3.1 arrow_width=1.5 blur=0.5
 line id=o2_arr1 x1=223.5 y1=354.52 x2=246.5 y2=354.52 stroke=#6b3b20 sw=1.6 arrow=end arrow_color=#6e3719 arrow_size=3.1 arrow_width=1.5 blur=0.5
 line id=o2_arr_down x1=66.79 y1=320.5 x2=66.79 y2=345.0 stroke=#62463b sw=1.6 arrow=end arrow_color=#783c23 arrow_size=3.1 arrow_width=1.5 blur=0.5
@@ -361,12 +361,12 @@ text id=o2_b1b x=179.00 y=380.75 size=6.0 font="Comic Sans MS" color=#1e0c04 tex
 text id=o2_b1c x=136.5 y=388.0 size=6.0 font="Comic Sans MS" color=#1e0c04 text="Nicola, Valentin)" blur=0.4 stroke=#1e0c04 sw=0.1
 text id=o2_b2a x=136.5 y=419.5 size=6.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="GPT-4o:" blur=0.4 stroke=#1e0c04 sw=0.1
 text id=o2_b2b x=164.5 y=419.0 size=6.0 font="Comic Sans MS" color=#1e0c04 text="The Maximum Clique" blur=0.4 stroke=#1e0c04 sw=0.1
-text id=o2_b2c x=135.0 y=427.0 size=6.25 font="Comic Sans MS" color=#1e0c04 text="in the given network consists" blur=0.5 stroke=#1e0c04 sw=0.1
+text id=o2_b2c x=135.0 y=427.0 size=6.15 font="Comic Sans MS" color=#1e0c04 text="in the given network consists" blur=0.5 stroke=#1e0c04 sw=0.1
 text id=o2_b2d x=135.500 y=434.250 size=6.25 font="Comic Sans MS" color=#1e0c04 text="of the following authors:" blur=0.4 stroke=#1e0c04 sw=0.1
-text id=o2_b2e x=134.5 y=441.0 size=6.25 font="Comic Sans MS" color=#1e0c04 text="[Daniel, Nicola, Valentin]" blur=0.5 stroke=#1e0c04 sw=0.1
+text id=o2_b2e x=134.5 y=441.0 size=6.20 font="Comic Sans MS" color=#1e0c04 text="[Daniel, Nicola, Valentin]" blur=0.5 stroke=#1e0c04 sw=0.1
 text id=o2_b3a x=137.250 y=472.500 size=6.0 font="Comic Sans MS" weight=bold color=#1e0c04 text="Llama3-8B:" blur=0.4 stroke=#1e0c04 sw=0.1
 text id=o2_b3b x=172.0 y=472.5 size=6.0 font="Comic Sans MS" color=#1e0c04 text="One Maximum" blur=0.4 stroke=#1e0c04 sw=0.1
-text id=o2_b3c x=133.500 y=479.750 size=6.4 font="Comic Sans MS" color=#1e0c04 text="Clique: [Claudiu, Daniel, Nicola," blur=0.5 stroke=#1e0c04 sw=0.1
+text id=o2_b3c x=133.500 y=479.750 size=6.35 font="Comic Sans MS" color=#1e0c04 text="Clique: [Claudiu, Daniel, Nicola," blur=0.5 stroke=#1e0c04 sw=0.1
 text id=o2_b3d x=136.000 y=487.250 size=6.5 font="Comic Sans MS" color=#1e0c04 text="Fabien]" blur=0.4 stroke=#1e0c04 sw=0.1
 rect id=btn_green x=245 y=371.95 w=63 h=19.92 rx=4 fill=#4ea62d stroke=#2a6e1a sw=1.5
 rect id=btn_yellow x=246.0 y=417.89 w=62.0 h=19.98 rx=4 fill=#fcc00a stroke=#8a5208 sw=1.5
@@ -381,12 +381,12 @@ line id=o2_a2 x1=230.0 y1=477.13 x2=243.5 y2=477.13 stroke=#000000 sw=1.8 arrow=
 # --- Reasoning Quadrants ---
 line id=q_vaxis x1=391.0 y1=365 x2=391.0 y2=491 stroke=#9a8a82 sw=1.3 arrow=both arrow_size=6 arrow_width=1.5 blur=0.5
 line id=q_haxis x1=323.0 y1=425.12 x2=463.0 y2=425.12 stroke=#9a8a82 sw=1.2 arrow=both arrow_size=6 arrow_width=1.5 blur=0.5
-text id=q_small x=394.50 y=361.80 size=9.0 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="Small Graphs" blur=0.3 stroke=#1e0c04 sw=0.05
-text id=q_large x=394.00 y=501.25 size=9.76 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Large Graphs" blur=0.3 stroke=#1e0c04 sw=0.15
+text id=q_small x=394.50 y=361.80 size=9.15 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="Small Graphs" blur=0.3 stroke=#1e0c04 sw=0.05
+text id=q_large x=394.00 y=501.25 size=9.56 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Large Graphs" blur=0.3 stroke=#1e0c04 sw=0.15
 text id=q_sf x=352.50 y=381.50 size=8.39 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Straight-forward" blur=0.3 stroke=#1e0c04 sw=0.15
 text id=q_comp x=352.0 y=391.5 size=8.30 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Computation" blur=0.3 stroke=#1e0c04 sw=0.15
 text id=q_exh x=432.5 y=382.0 size=8.50 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Exhaustive" blur=0.3 stroke=#1e0c04 sw=0.15
-text id=q_enum x=432.25 y=391.75 size=8.59 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Enumeration" blur=0.3 stroke=#1e0c04 sw=0.15
+text id=q_enum x=432.25 y=391.75 size=8.39 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Enumeration" blur=0.3 stroke=#1e0c04 sw=0.15
 text id=q_direct x=356.75 y=422.75 size=8.23 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Direct" blur=0.3 stroke=#1e0c04 sw=0.15
 text id=q_reason x=356.75 y=433.00 size=8.53 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Reasoning" blur=0.3 stroke=#1e0c04 sw=0.15
 text id=q_meta x=431.75 y=422.00 size=7.99 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Meta" blur=0.3 stroke=#1e0c04 sw=0.15
@@ -397,8 +397,8 @@ text id=q_heur x=433.25 y=464.25 size=8.12 font="Comic Sans MS" weight=normal co
 text id=q_approx x=433.50 y=474.25 size=8.46 font="Comic Sans MS" weight=normal color=#1e0c04 align=middle text="Approximation" blur=0.3 stroke=#1e0c04 sw=0.15
 text id=q_p x=322.75 y=440.25 size=12.0 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="P" blur=0.3 stroke=#1e0c04 sw=0.05
 text id=q_np x=465.0 y=439.5 size=9.0 font="Comic Sans MS" weight=bold color=#1e0c04 align=middle text="NP" blur=0.3 stroke=#1e0c04 sw=0.05
-text id=q_title x=397.50 y=523.25 size=12.1 font="Comic Sans MS" color=#522509 align=middle text="Reasoning Quadrants" blur=0.35 stroke=#522509 sw=0.05
-text id=o_title x=147.25 y=523.25 size=12.0 font="Comic Sans MS" color=#4a1c02 align=middle text="Evaluation Framework" blur=0.3
+text id=q_title x=397.50 y=523.25 size=12.05 font="Comic Sans MS" color=#522509 align=middle text="Reasoning Quadrants" blur=0.35 stroke=#522509 sw=0.05
+text id=o_title x=147.25 y=523.25 size=12.05 font="Comic Sans MS" color=#4a1c02 align=middle text="Evaluation Framework" blur=0.3
 
 
 

@@ -32,7 +32,7 @@ const resolve = (v, fallback) => {
 
 // Rendered width of a formula: the LaTeX source is far wider than the glyphs it draws, so strip
 // commands, braces and script markers down to the visible symbols before measuring.
-const MATH_SYMBOLS = { cdot: "·", times: "×", div: "÷", pm: "±", mp: "∓", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", sim: "∼", to: "→", rightarrow: "→", leftarrow: "←", Rightarrow: "⇒", Leftarrow: "⇐", leftrightarrow: "↔", infty: "∞", partial: "∂", nabla: "∇", sum: "∑", prod: "∏", int: "∫", sqrt: "√", alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", psi: "ψ", omega: "ω", Delta: "Δ", Gamma: "Γ", Lambda: "Λ", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω", ldots: "…", cdots: "⋯", dots: "…", quad: " ", qquad: " ", left: "", right: "", mathit: "", mathbf: "", mathrm: "", text: "", operatorname: "", mathcal: "", mathbb: "" };
+const MATH_SYMBOLS = { cdot: "·", times: "×", div: "÷", pm: "±", mp: "∓", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", sim: "∼", to: "→", rightarrow: "→", leftarrow: "←", Rightarrow: "⇒", Leftarrow: "⇐", leftrightarrow: "↔", infty: "∞", partial: "∂", nabla: "∇", sum: "∑", prod: "∏", int: "∫", sqrt: "√", alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", psi: "ψ", omega: "ω", kappa: "κ", vartheta: "ϑ", chi: "χ", zeta: "ζ", eta: "η", iota: "ι", nu: "ν", xi: "ξ", upsilon: "υ", varrho: "ϱ", varsigma: "ς", varpi: "ϖ", Re: "ℜ", Im: "ℑ", aleph: "ℵ", triangle: "△", square: "□", diamond: "◇", blacksquare: "■", Delta: "Δ", Gamma: "Γ", Lambda: "Λ", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω", ldots: "…", cdots: "⋯", dots: "…", quad: " ", qquad: " ", left: "", right: "", mathit: "", mathbf: "", mathrm: "", text: "", operatorname: "", mathcal: "", mathbb: "" };
 export function mathRenderedWidth(expr, size) {
   let s = String(expr ?? "");
   s = s.replace(/\\([A-Za-z]+)/g, (_, name) => {
@@ -124,8 +124,9 @@ function sceneAtoms(scene) {
     const anchor = a.type === "text" || a.type === "math"
       ? worldPoints(a.matrix, [[0, 0]])[0]
       : a.type === "ellipse" ? worldPoints(a.matrix, [[Number(a.w) / 2 || 0, Number(a.h) / 2 || 0]])[0] : null;
+    const rot = a.type === "text" && a.matrix ? Math.round(Math.atan2(a.matrix[1], a.matrix[0]) * 180 / Math.PI) : 0;
     return {
-      id: a.id, type: a.type, kind, box: worldBox(a.matrix, localBox(a)), anchor, poly,
+      id: a.id, type: a.type, kind, box: worldBox(a.matrix, localBox(a)), anchor, poly, rot,
       fill: style.fill && style.fill !== "none" ? style.fill : null, stroke: style.stroke && style.stroke !== "none" ? style.stroke : null,
       strokeWidth: Number(style.strokeWidth) || 1, alpha: a.alpha ?? 1,
       text: a.text ?? null, fontSize: Number(style.fontSize) || (a.type === "math" ? Number(a.fontSize) || 16 : 12),
@@ -172,7 +173,7 @@ export function dslAtoms(engine, source, theme) {
   for (const it of ordered) {
     const a = it.attrs || {};
     const type = it.type;
-    let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null, anchor = null;
+    let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null, anchor = null, rot = 0;
     if (type === "text") {
       kind = "text";
       const size = num(a, "size", 12), lines = strip(a.text).split("\n");
@@ -181,7 +182,7 @@ export function dslAtoms(engine, source, theme) {
       const x = num(a, "x", 0), y = num(a, "y", 0);
       const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
       box = [left, y - size, left + w, y + (lines.length - 1) * size * 1.25 + size * 0.25];
-      anchor = [x, y];
+      anchor = [x, y]; rot = num(a, "rot", 0);
       fill = resolve(a.color, THEME.ink); text = strip(a.text); fontSize = size; fontWeight = a.weight || "normal"; fontFamily = family; align = a.align || "start";
       runs = runsOf(a.text, fill);
     } else if (type === "math") {
@@ -236,7 +237,9 @@ export function dslAtoms(engine, source, theme) {
     } else if (type === "tokens") {
       const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 34), h = num(a, "h", 20), gap = num(a, "gap", 4);
       const items = String(a.items || a.labels || "x_1,x_2,x_3").split(",").map(v => v.trim()).filter(Boolean);
-      const cols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : [resolve(a.fill, "#e0f2fe")];
+      const cols = a.item_colors
+        ? String(a.item_colors).split(",").map(c => c.trim()).filter(Boolean).map(c => resolve(c, "#e0f2fe"))
+        : a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : [resolve(a.fill, "#e0f2fe")];
       const st = a.stroke === "none" ? null : resolve(a.stroke, THEME.ink);
       const sw = num(a, "sw", 1.2), size = num(a, "size", 10.5), color = resolve(a.color, THEME.ink), alpha = num(a, "opacity", 1);
       const fontRaw = String(a.font || (doc.canvas && doc.canvas.font) || res.canvas?.font || "").trim();
@@ -261,7 +264,7 @@ export function dslAtoms(engine, source, theme) {
     if (!box || !box.every(Number.isFinite)) continue;
     const poly = type === "poly" ? String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite)) : null;
     atoms.push({
-      id: it.id || null, type, kind, box, anchor: anchor && anchor.every(Number.isFinite) ? anchor : null, poly: poly && poly.length >= 3 ? poly : null, fill, stroke, strokeWidth: num(a, "sw", 1), alpha: num(a, "opacity", 1),
+      id: it.id || null, type, kind, box, anchor: anchor && anchor.every(Number.isFinite) ? anchor : null, poly: poly && poly.length >= 3 ? poly : null, fill, stroke, strokeWidth: num(a, "sw", 1), alpha: num(a, "opacity", 1), rot,
       text, fontSize, fontWeight, fontFamily, align, runs,
     });
   }

@@ -22,9 +22,9 @@
 | `brace` | `x y h w dir stroke sw` | 分组标注、区间 | 竖向 `dir=left/right`；**新增横向 `dir=up/down`**（`w` 跨度、`h` 深度），用于引脚/柱状图上方括号 |
 | `wave` | `x y w h rx pad cycles amp_px t0 t1 frame color wave_sw` | 信号/波形示意 | `frame=0` 无边框；`t0/t1` 截取相位窗口；填充包络仍需 `poly` |
 | `text` | `x y size font weight color align rot underline letter_spacing halo halo_width shadow text` | 全部 | **新增 `letter_spacing`（别名 `ls`）** 匹配参考字宽；**修复**：元素级 `font=` 现在优先于 canvas `font=`（canvas 只设默认字体）；`halo=<color>` 同色描边垫底提升彩色底可读性；`shadow=` 可配置阴影 |
-| `math` | `x y size expr align color weight halo halo_width shadow` | 公式、符号 | 单字母默认斜体；正体粗体 token 用 `text` + 下标双 text 宏；`halo=` 光晕、`shadow=` 可配置阴影 |
+| `math` | `x y size expr align color weight halo halo_width shadow` | 公式、符号 | 单字母默认斜体；正体粗体 token 用 `text` + 下标双 text 宏；`halo=` 光晕、`shadow=` 可配置阴影；round 11 补齐 `\kappa`/`\varphi`/`\vartheta`/`\chi`/`\zeta`/`\eta`/`\iota`/`\nu`/`\xi`/`\upsilon`/`\varrho`/`\varsigma`/`\varpi`/`\Re`/`\Im`/`\aleph`/`\triangle`/`\square`/`\diamond`/`\blacksquare`（SVG 与 OMML 均渲染为 Unicode，不留字面反斜杠） |
 | `icon` | `kind x y size color accent style shadow` | 图标/logo | **新增 `accent` 第二色**（`robot` 机身/天线、`doc_search` 放大镜）；**新增 `style=line|duotone|filled`**（默认 `line` 不变；`duotone` 浅色圆角底 + 主色描边；`filled` 主色实心圆角底 + 白色字形）；`size>=40` 描边按比例加粗（`size=56` ×1.16，上限 ×1.4）；见第 2 节 |
-| `illustration` | `kind x y size color accent fill shadow opacity`（或 `w h`；`network n=`、`search_tree depth= highlight=`） | teaser/主图主视觉、彩色插图 | **新增 16 个多色矢量插图**（24×24 坐标系，按 `size/24` 缩放，视觉描边约 2px）：`robot book network search_tree document database brain magnifier lightbulb chart gear cloud server user folder flask`；SVG `<g data-prim="illustration" data-kind="…">`，PPTX 走 `shared` 片段导出原生形状；见第 2.1 节 |
+| `illustration` | `kind x y size color accent fill shadow opacity`（或 `w h`；`network n=`、`search_tree depth= highlight=`、`quadrant labels=`、`radial n=`、`stack_cards n=`、`render_grid n=`、`waveform bars=`、`matrix n=`） | teaser/主图主视觉、彩色插图 | **24 个多色矢量插图**（24×24 坐标系，按 `size/24` 缩放，视觉描边约 2px）：`robot book network search_tree document database brain magnifier lightbulb chart gear cloud server user folder flask quadrant radial stack_cards photo_frame render_grid waveform point_cloud matrix`；SVG `<g data-prim="illustration" data-kind="…">`，PPTX 走 `shared` 片段导出原生形状；见第 2.1 节 |
 | `panel` | `x y w h fill stroke sw rx title title_color title_size title_align pad weight shadow dash opacity` | 粉彩面板/卡片、teaser 分区 | **新增快捷原子**：粉彩圆角底 + 细描边 + 可选标题（默认 `rx=12 sw=1.2`，标题无衬线粗体）；SVG 与 PPTX 均导出原生圆角矩形 + 文本；`rect`/`zone` 的 `fill=` 仍可直接用粉彩色 |
 | `badge` | `x y w h text fill color size rx icon stroke sw pad icon_size icon_color` | OSS 徽章、状态标签、版本/许可标签 | 圆角小标签 + 居中文本 + 可选 `icon=`；`w` 省略时按文本+图标自动宽度；SVG 与 PPTX 均导出原生形状 |
 | `zone` / `banner` | `x y w h rx fill stroke dash dashoffset shadow` / `x y w h fill` | 分区底、侧边标题条 | 分区底 `rx=12`；`banner` 竖排标题 |
@@ -47,9 +47,9 @@ clock` 走专用分支）。
 
 `robot` / `doc_search` 支持 `accent` 第二色（`icon kind=robot color=#1f2937 accent=#f97316`）。
 
-**样式（round 10）**：`icon` 新增 `style=line|duotone|filled`（默认 `line` 与旧行为一致）。`duotone` 在 24×24 图标下垫一层主色浅色圆角底（`rx=5.5`）+ 主色描边字形；`filled` 用主色实心圆角底 + 白色字形（`accent=` 显式给出时保留辅色）；`db/gpu/server/lock/clock` 专用分支同样支持。`size>=40` 时描边按 `1 + (size-40)/100` 加粗（上限 ×1.4，`size=56` → ×1.16），避免大尺寸显得单薄；`shadow=` 可配置阴影。
+**样式（round 10）**：`icon` 新增 `style=line|duotone|filled`（默认 `line` 与旧行为一致）。`duotone` 在 24×24 图标下垫一层主色浅色圆角底（`rx=5.5`）+ 主色描边字形；`filled` 用主色实心圆角底 + 白色字形（`accent=` 显式给出时保留辅色）；`db/gpu/server/lock/clock` 专用分支同样支持（round 11 起内部形状统一包进 `<g data-prim="icon" data-kind="…">`，`style-audit` 跳过其内部线宽/圆角/填充；`duotone` 在 5 个专用图标上同样输出主色浅色圆角底）。`size>=40` 时描边按 `1 + (size-40)/100` 加粗（上限 ×1.4，`size=56` → ×1.16），避免大尺寸显得单薄；`shadow=` 可配置阴影。
 
-### 2.1 彩色插图原子（`illustration kind=…`，round 10）
+### 2.1 彩色插图原子（`illustration kind=…`，round 10–11）
 
 面向「按描述生成」路径的 teaser/主图主视觉：多色、带填充与细节，在 48–160px 下清晰有质感。统一属性：
 `x y size`（或 `w h`，默认 96px）、`color=`（主色）、`accent=`（辅色）、`fill=`（浅底色）、`shadow=`（复用阴影滤镜）、`opacity=`。
@@ -74,8 +74,16 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 | `user` | 人物头像卡片 | — | `#6366f1` / `#f59e0b` |
 | `folder` | 文件夹 + 纸张 + 标签 | — | `#f59e0b` / `#3b82f6` |
 | `flask` | 烧瓶 + 液体 + 气泡 | — | `#8b5cf6` / `#22c55e` |
+| `quadrant` | 2×2 象限图：四象限粉彩底 + 中心徽章/圆点 | `labels="A,B,C,D"` 四象限标签（默认无字） | `#6366f1` / `#f59e0b` |
+| `radial` | 径向分类图：中心圆 + 外环节点 + 连线 | `n=` 4–10（默认 6） | `#0ea5e9` / `#f97316` |
+| `stack_cards` | 3D 倾斜堆叠卡片（浅→深同色系） | `n=` 2–5（默认 3） | `#6366f1` / `#f59e0b` |
+| `photo_frame` | 白边相框 + 内阴影 + 天空/太阳/山形剪影/水面 | — | `#38bdf8` / `#f59e0b` |
+| `render_grid` | 渲染小图网格：每格双色渐变底 + 简单几何体 | `n=` 2–3（默认 2，即 2×2/3×3） | `#6366f1` / `#f97316` |
+| `waveform` | 音频/信号波形：对称包络竖条 | `bars=` 6–40（默认 18） | `#0ea5e9` / `#8b5cf6` |
+| `point_cloud` | 3D 点云：坐标轴 + 深度大小/颜色变化的散点 | — | `#6366f1` / `#f43f5e` |
+| `matrix` | 矩阵网格：n×n 彩色格子 + 行列刻度 | `n=` 3–6（默认 4） | `#0d9488` / `#f59e0b` |
 
-示例：`illustration kind=robot x=40 y=30 size=96 shadow=1`、`illustration kind=network x=200 y=30 size=96 n=9`、`illustration kind=search_tree x=360 y=30 size=96 depth=3 highlight=left`。
+示例：`illustration kind=robot x=40 y=30 size=96 shadow=1`、`illustration kind=network x=200 y=30 size=96 n=9`、`illustration kind=search_tree x=360 y=30 size=96 depth=3 highlight=left`、`illustration kind=quadrant x=40 y=30 size=96 labels="Q1,Q2,Q3,Q4"`、`illustration kind=radial x=200 y=30 size=96 n=8`、`illustration kind=waveform x=360 y=30 size=96 bars=24`。
 
 ### 2.2 粉彩面板（`panel`，round 10）
 
@@ -167,6 +175,12 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 | `icon style=line|duotone|filled` + `size>=40` 描边按比例加粗（`size=56` ×1.16，上限 ×1.4）；`shadow=` 支持 | 图标原子增强 | 第十轮「按描述生成」报告（大尺寸图标单薄、缺填充样式） | §40 |
 | `panel` 粉彩面板快捷原子（`x y w h fill stroke sw rx title title_color title_size title_align pad weight shadow dash opacity`；SVG + PPTX 原生圆角矩形 + 文本） | 基础图元补缺 | 第十轮「按描述生成」报告（teaser 粉彩面板/卡片） | §40 |
 | `style-audit` 跳过 `illustration` 内部线宽与 `translate(...) scale(...)` 组；`figure-audit` 的 `RICH_DSL` 纳入 `illustration`/`panel`；`geometry`/`_elements` 识别 `illustration`/`panel` 包围盒 | QA 适配 | 第十轮插图原子接入 | `tests/tooling_tests.mjs` |
+| `illustration` 新增 8 个 kind：`quadrant`（`labels=`）、`radial`（`n=` 4–10）、`stack_cards`（`n=` 2–5）、`photo_frame`、`render_grid`（`n=` 2–3）、`waveform`（`bars=` 6–40）、`point_cloud`、`matrix`（`n=` 3–6）；全部 24×24 扁平矢量、SVG `data-prim="illustration"`、PPTX `shared` 原生导出无 approximation | 基础图元补缺 | 第十一轮「按描述生成」报告（顶会 teaser/主图大尺寸彩色矢量锚点） | §42 |
+| `geometry` overlap 循环局部 `round` 遮蔽外层取整函数，`area`/`fraction` 输出 `false` → 重命名局部判断为 `isRound`，诊断字段恢复数值 | QA 修复 | 第十轮 paper_wkm 报告 gap #2 | `tests/geometry_tests.mjs` |
+| `math` 补齐 `\kappa`/`\varphi`/`\vartheta`/`\chi`/`\zeta`/`\eta`/`\iota`/`\nu`/`\xi`/`\upsilon`/`\varrho`/`\varsigma`/`\varpi`/`\Re`/`\Im`/`\aleph`/`\triangle`/`\square`/`\diamond`/`\blacksquare`（SVG + OMML） | `math` 语法 | 第十轮 paper_wkm 报告 gap #3（`\kappa` 渲染成字面量） | `tests/run_tests.mjs` |
+| `curve ylabel=` 旋转 -90 并自动预留左侧空间，放在 y 刻度标签左侧不重叠；`grouped_bars` 内部字号全部从 `label_size=` 派生（不再 `±0.5`）；`bars` x 轴标签复用 `label_size=`；`heatmap colorbar_title=` 放到色条上方并避让顶部刻度（贴顶时右移 + 顶部刻度下移）；格内数值去掉多余小数尾零（`0.0` → `0`）；`tokens item_colors=` 逐芯片颜色 | 图表原子修复 | 第十轮 paper_wkm / pipeline_rag 报告 gap #4/#5/#6/#7 | `tests/run_tests.mjs`、`tests/geometry_tests.mjs` |
+| `geometry` 的 `palette.chromatic` 排除 `text`/`math` 文字色与粉彩填充（lum ≥ 0.86 且 chroma ≤ 0.36）；`contrast` 解析渐变填充（`fill=c0->c1` 取中间色）；`rot=-90` 的 `text` 用锚点而非未旋转估算框参与对比度/对齐 | QA 修复 | 第十轮 paper_wkm / pipeline_rag 报告 gap #7、#8 | `tests/geometry_tests.mjs` |
+| `icon` 专用分支 `db/gpu/server/lock/clock` 内部形状包进 `<g data-prim="icon">`，`style-audit` 跳过其内部线宽/圆角/填充；`style=duotone` 在 5 个专用图标上输出浅色底 | 图标原子修复 | 第十轮 pipeline_rag 报告 gap #1 | `tests/run_tests.mjs`、`tests/tooling_tests.mjs` |
 
 ## 5. 已知缺口（按优先级，待后续迭代）
 

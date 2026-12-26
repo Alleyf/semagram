@@ -1,13 +1,13 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-25T17:56:10.352Z",
+ "createdAt": "2026-12-25T19:58:27.067Z",
  "input": "../../../benchmark/candidates/P01_hand.sema",
  "reference": "../../../benchmark/originals/P01.jpg",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "56fffd20917caf6ea462d4d920a7179ed224abdffca8b2e32897e0284c840352"
+  "html": "090d5355951968e05875aa83da3d82d4503d4da5bb90f54f47c4e3d18b0adce3"
  },
  "digests": {
   "input": "48f4840b0cb8434c36ce173fc7f608fe2262ab80d7fa60d419bf2fd3334192e0",

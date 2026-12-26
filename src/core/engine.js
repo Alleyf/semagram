@@ -239,6 +239,7 @@
   };
   const lighten = (c, t) => mixHex(c, "#ffffff", t);
   const darken = (c, t) => mixHex(c, "#0f172a", t);
+  const f2 = (v) => Number(v).toFixed(2);
 
   const ILLUSTRATION_DEFAULTS = {
     robot:       { color: "#f97316", accent: "#38bdf8", fill: "#fff7ed" },
@@ -257,6 +258,14 @@
     user:        { color: "#6366f1", accent: "#f59e0b", fill: "#eef2ff" },
     folder:      { color: "#f59e0b", accent: "#3b82f6", fill: "#ffffff" },
     flask:       { color: "#8b5cf6", accent: "#22c55e", fill: "#ede9fe" },
+    quadrant:    { color: "#6366f1", accent: "#f59e0b", fill: "#ffffff" },
+    radial:      { color: "#0ea5e9", accent: "#f97316", fill: "#e0f2fe" },
+    stack_cards: { color: "#6366f1", accent: "#f59e0b", fill: "#eef2ff" },
+    photo_frame: { color: "#38bdf8", accent: "#f59e0b", fill: "#ffffff" },
+    render_grid: { color: "#6366f1", accent: "#f97316", fill: "#ffffff" },
+    waveform:    { color: "#0ea5e9", accent: "#8b5cf6", fill: "#f0f9ff" },
+    point_cloud: { color: "#6366f1", accent: "#f43f5e", fill: "#eef2ff" },
+    matrix:      { color: "#0d9488", accent: "#f59e0b", fill: "#ffffff" },
   };
 
   const ILLUSTRATIONS = {
@@ -518,6 +527,213 @@
         `<circle cx="12.2" cy="15.4" r="0.5" fill="#ffffff" fill-opacity="0.7"/>` +
         `<path d="M9.6 11.2 l-1.9 3.4" fill="none" stroke="#ffffff" stroke-width="${sw * 1.1}" stroke-linecap="round" stroke-opacity="0.9"/>` +
         `<rect x="8.2" y="5.6" width="7.6" height="1.7" rx="0.85" fill="${lighten(c, 0.35)}" stroke="${ol}" stroke-width="${sw * 0.8}"/>`;
+    },
+    quadrant: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const x0 = 4.2, y0 = 4.2, gap = 0.8, cell = 7.6;
+      const tints = [lighten(c, 0.78), lighten(a, 0.78), lighten(c, 0.55), lighten(a, 0.55)];
+      const dots = [
+        [[5.5, 5.6], [6.4, 5.4], [5.4, 6.9]],
+        [[18.5, 5.6], [17.6, 5.4], [18.6, 6.9]],
+        [[5.5, 18.4], [6.4, 18.6], [5.4, 17.1]],
+        [[18.5, 18.4], [17.6, 18.6], [18.6, 17.1]],
+      ];
+      let s = `<rect x="2" y="2" width="20" height="20" rx="3" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>`;
+      for (let i = 0; i < 4; i++) {
+        const qx = x0 + (i % 2) * (cell + gap), qy = y0 + Math.floor(i / 2) * (cell + gap);
+        s += `<rect x="${f2(qx)}" y="${f2(qy)}" width="${cell}" height="${cell}" rx="1.3" fill="${tints[i]}" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
+        const dotFill = i % 2 === 0 ? darken(c, 0.15) : darken(a, 0.15);
+        for (const [dx, dy] of dots[i]) s += `<circle cx="${dx}" cy="${dy}" r="0.55" fill="${dotFill}" fill-opacity="0.75"/>`;
+      }
+      s += `<line x1="12" y1="3.2" x2="12" y2="20.8" stroke="${ol}" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+        `<line x1="3.2" y1="12" x2="20.8" y2="12" stroke="${ol}" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+        `<circle cx="12" cy="12" r="2.7" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.9}"/>` +
+        `<circle cx="12" cy="12" r="1.25" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<circle cx="11.6" cy="11.6" r="0.4" fill="#ffffff" fill-opacity="0.8"/>`;
+      if (attrs && attrs.labels) {
+        const labs = String(attrs.labels).split(",").map(v => v.trim()).slice(0, 4);
+        const centers = [[7.8, 7.8], [16.2, 7.8], [7.8, 16.2], [16.2, 16.2]];
+        labs.forEach((lb, i) => {
+          if (!lb) return;
+          const txt = lb.length > 5 ? lb.slice(0, 5) : lb;
+          s += `<text x="${centers[i][0]}" y="${centers[i][1] + 0.9}" text-anchor="middle" font-family="Arial, sans-serif" font-size="2.5" font-weight="700" fill="${ol}">${esc(txt)}</text>`;
+        });
+      }
+      return s;
+    },
+    radial: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(4, Math.min(10, Math.round(num(attrs && attrs.n, 6))));
+      const cx = 12, cy = 12, R = 8.1;
+      const fills = [a, c, lighten(a, 0.35), darken(c, 0.12)];
+      let lines = "", nodes = "";
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        const nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R;
+        lines += `<line x1="${f2(cx + Math.cos(ang) * 3.6)}" y1="${f2(cy + Math.sin(ang) * 3.6)}" x2="${f2(nx)}" y2="${f2(ny)}" stroke="${lighten(c, 0.35)}" stroke-width="${sw * 0.75}" stroke-linecap="round"/>`;
+      }
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        const nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R;
+        const fill = fills[i % fills.length];
+        nodes += `<circle cx="${f2(nx)}" cy="${f2(ny)}" r="1.85" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+          `<circle cx="${f2(nx - 0.5)}" cy="${f2(ny - 0.5)}" r="0.5" fill="#ffffff" fill-opacity="0.7"/>`;
+      }
+      return `<circle cx="12" cy="12" r="${R}" fill="none" stroke="${lighten(c, 0.55)}" stroke-width="${sw * 0.55}" stroke-dasharray="1.2 1.4"/>` +
+        lines +
+        `<circle cx="12" cy="12" r="3.5" fill="${c}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<circle cx="12" cy="12" r="1.7" fill="${f}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<circle cx="11.4" cy="11.4" r="0.55" fill="#ffffff" fill-opacity="0.75"/>` +
+        nodes;
+    },
+    stack_cards: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(2, Math.min(5, Math.round(num(attrs && attrs.n, 3))));
+      const w = 12.6, h = 14.6;
+      let s = "";
+      for (let i = 0; i < n; i++) {
+        const t = n > 1 ? i / (n - 1) : 1;
+        const off = (i - (n - 1) / 2) * 1.55;
+        const cx = 12 + off, cy = 12 + off;
+        const rot = -(n - 1 - i) * 4.2;
+        const fill = t >= 1 ? c : mixHex(f, c, t);
+        s += `<rect x="${f2(cx - w / 2)}" y="${f2(cy - h / 2)}" width="${w}" height="${h}" rx="1.7" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.85}" transform="rotate(${f2(rot)} ${f2(cx)} ${f2(cy)})"/>`;
+      }
+      s += `<circle cx="9.2" cy="9.2" r="1.5" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.65}"/>` +
+        `<circle cx="8.8" cy="8.8" r="0.45" fill="#ffffff" fill-opacity="0.75"/>` +
+        `<line x1="8.2" y1="12.4" x2="15.8" y2="12.4" stroke="#ffffff" stroke-opacity="0.8" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="8.2" y1="14.4" x2="14.2" y2="14.4" stroke="#ffffff" stroke-opacity="0.65" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="8.2" y1="16.4" x2="12.8" y2="16.4" stroke="#ffffff" stroke-opacity="0.5" stroke-width="${sw * 0.8}" stroke-linecap="round"/>`;
+      return s;
+    },
+    photo_frame: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      const px = 4.2, py = 5.4, pw = 15.6, ph = 11.6, horizon = 13.8;
+      const sky = [lighten(c, 0.78), lighten(c, 0.58), lighten(c, 0.36), lighten(c, 0.16)];
+      const bandH = (horizon - py) / sky.length;
+      let s = `<rect x="3" y="4.2" width="19.6" height="17.2" rx="1.8" fill="#0f172a" fill-opacity="0.16"/>` +
+        `<rect x="2.2" y="3.4" width="19.6" height="17.2" rx="1.8" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${sky[0]}"/>`;
+      sky.forEach((col, i) => {
+        s += `<rect x="${px}" y="${f2(py + i * bandH)}" width="${pw}" height="${f2(bandH + 0.02)}" fill="${col}"/>`;
+      });
+      s += `<circle cx="15.6" cy="8.6" r="2.7" fill="${a}" fill-opacity="0.25"/>` +
+        `<circle cx="15.6" cy="8.6" r="1.75" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<circle cx="15.1" cy="8.1" r="0.45" fill="#ffffff" fill-opacity="0.8"/>` +
+        `<polygon points="${px},${horizon} 7.6,9.4 9.6,11.6 11.8,8.8 15.2,${horizon}" fill="${darken(c, 0.32)}" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>` +
+        `<polygon points="${px},${horizon} 6.4,11.4 8.8,12.8 12.2,10.2 16.4,${horizon}" fill="${darken(c, 0.52)}" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>` +
+        `<rect x="${px}" y="${horizon}" width="${pw}" height="${f2(py + ph - horizon)}" fill="${lighten(c, 0.28)}" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<line x1="6.6" y1="15.2" x2="10.4" y2="15.2" stroke="#ffffff" stroke-opacity="0.65" stroke-width="${sw * 0.6}" stroke-linecap="round"/>` +
+        `<line x1="12.8" y1="16" x2="17.4" y2="16" stroke="#ffffff" stroke-opacity="0.5" stroke-width="${sw * 0.6}" stroke-linecap="round"/>` +
+        `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="none" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<rect x="8.2" y="18.4" width="7.6" height="1.1" rx="0.55" fill="#cbd5e1"/>`;
+      return s;
+    },
+    render_grid: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(2, Math.min(3, Math.round(num(attrs && attrs.n, 2))));
+      const gx = 3.2, gy = 3.2, gw = 17.6, gap = n === 2 ? 1 : 0.8;
+      const cell = (gw - gap * (n - 1)) / n;
+      const palette = [
+        c, a, mixHex(c, "#8b5cf6", 0.55), mixHex(a, "#10b981", 0.5),
+        mixHex(c, "#ec4899", 0.5), mixHex(a, "#0ea5e9", 0.5),
+        darken(c, 0.12), mixHex(c, a, 0.5), mixHex(a, "#f97316", 0.45),
+      ];
+      let s = `<rect x="2" y="2" width="20" height="20" rx="2.6" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>`;
+      for (let i = 0; i < n * n; i++) {
+        const col = i % n, row = Math.floor(i / n);
+        const x = gx + col * (cell + gap), y = gy + row * (cell + gap);
+        const base = palette[i % palette.length];
+        s += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(cell)}" height="${f2(cell)}" rx="1.1" fill="${lighten(base, 0.55)}" stroke="${ol}" stroke-width="${sw * 0.6}"/>` +
+          `<rect x="${f2(x + 0.32)}" y="${f2(y + cell * 0.46)}" width="${f2(cell - 0.64)}" height="${f2(cell * 0.54 - 0.32)}" rx="0.75" fill="${base}"/>`;
+        const cx = x + cell / 2, cy = y + cell / 2, r = cell * 0.24, shape = i % 9;
+        if (shape === 0) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
+        else if (shape === 1) s += `<polygon points="${f2(cx)},${f2(cy - r * 1.1)} ${f2(cx + r * 1.05)},${f2(cy + r * 0.85)} ${f2(cx - r * 1.05)},${f2(cy + r * 0.85)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
+        else if (shape === 2) s += `<rect x="${f2(cx - r * 0.9)}" y="${f2(cy - r * 0.9)}" width="${f2(r * 1.8)}" height="${f2(r * 1.8)}" rx="0.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
+        else if (shape === 3) s += `<polygon points="${f2(cx)},${f2(cy - r * 1.15)} ${f2(cx + r * 1.15)},${f2(cy)} ${f2(cx)},${f2(cy + r * 1.15)} ${f2(cx - r * 1.15)},${f2(cy)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
+        else if (shape === 4) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="none" stroke="#ffffff" stroke-width="${sw * 1.1}"/>` + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.4)}" fill="#ffffff"/>`;
+        else if (shape === 5) s += `<line x1="${f2(cx - r)}" y1="${f2(cy)}" x2="${f2(cx + r)}" y2="${f2(cy)}" stroke="#ffffff" stroke-width="${sw * 1.2}" stroke-linecap="round"/>` + `<line x1="${f2(cx)}" y1="${f2(cy - r)}" x2="${f2(cx)}" y2="${f2(cy + r)}" stroke="#ffffff" stroke-width="${sw * 1.2}" stroke-linecap="round"/>`;
+        else if (shape === 6) s += `<polygon points="${f2(cx - r * 1.1)},${f2(cy - r * 0.8)} ${f2(cx + r * 1.1)},${f2(cy - r * 0.8)} ${f2(cx)},${f2(cy + r * 1.05)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
+        else if (shape === 7) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.95)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>` + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.35)}" fill="${base}"/>`;
+        else s += `<rect x="${f2(cx - r * 0.85)}" y="${f2(cy - r * 0.85)}" width="${f2(r * 1.7)}" height="${f2(r * 1.7)}" rx="0.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" transform="rotate(45 ${f2(cx)} ${f2(cy)})"/>`;
+      }
+      return s;
+    },
+    waveform: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const bars = Math.max(6, Math.min(40, Math.round(num(attrs && attrs.bars, 18))));
+      const x0 = 3.6, x1 = 20.4, cy = 12, maxH = 7.4;
+      const pitch = (x1 - x0) / bars, bw = Math.max(0.16, pitch * 0.56);
+      let s = `<rect x="2" y="2.4" width="20" height="19.2" rx="3" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<line x1="${x0}" y1="${cy}" x2="${x1}" y2="${cy}" stroke="${lighten(c, 0.45)}" stroke-width="${sw * 0.55}" stroke-linecap="round"/>`;
+      for (let i = 0; i < bars; i++) {
+        const t = bars > 1 ? i / (bars - 1) : 0.5;
+        const env = 0.28 + 0.72 * Math.pow(Math.sin(Math.PI * t), 0.65);
+        const wob = 0.58 + 0.42 * Math.abs(Math.sin(i * 1.73 + 0.6));
+        const h = Math.max(0.55, maxH * env * wob);
+        const x = x0 + i * pitch + (pitch - bw) / 2;
+        s += `<rect x="${f2(x)}" y="${f2(cy - h)}" width="${f2(bw)}" height="${f2(h * 2)}" rx="${f2(Math.min(bw / 2, 0.35))}" fill="${mixHex(c, a, t)}" stroke="${ol}" stroke-width="${sw * 0.35}"/>`;
+      }
+      return s;
+    },
+    point_cloud: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      const ox = 5.4, oy = 18.6, ax = 21.2, ay = 3.2, azx = 10.2, azy = 14.4;
+      let s = `<circle cx="12.6" cy="11.4" r="8.4" fill="${f}" fill-opacity="0.75"/>` +
+        `<line x1="${ox}" y1="${oy}" x2="${ax}" y2="${oy}" stroke="#64748b" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="${ox}" y1="${oy}" x2="${ox}" y2="${ay}" stroke="#64748b" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<line x1="${ox}" y1="${oy}" x2="${azx}" y2="${azy}" stroke="#64748b" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<polygon points="${ax},${oy} ${f2(ax - 1.5)},${f2(oy - 0.75)} ${f2(ax - 1.5)},${f2(oy + 0.75)}" fill="#64748b"/>` +
+        `<polygon points="${ox},${ay} ${f2(ox - 0.75)},${f2(ay + 1.5)} ${f2(ox + 0.75)},${f2(ay + 1.5)}" fill="#64748b"/>` +
+        `<polygon points="${azx},${azy} ${f2(azx - 1.25)},${f2(azy - 0.35)} ${f2(azx - 0.35)},${f2(azy - 1.25)}" fill="#64748b"/>`;
+      const raw = [];
+      for (let i = 0; i < 22; i++) {
+        raw.push({
+          u: Math.abs(Math.sin(i * 12.9898 + 1.3) * 43758.5453) % 1,
+          v: Math.abs(Math.sin(i * 78.233 + 2.7) * 43758.5453) % 1,
+          w: Math.abs(Math.sin(i * 37.719 + 0.9) * 43758.5453) % 1,
+          i,
+        });
+      }
+      const wmin = Math.min(...raw.map(p => p.w)), wmax = Math.max(...raw.map(p => p.w));
+      const pts = raw.map(p => {
+        const z = (p.w - wmin) / (wmax - wmin || 1);
+        return {
+          x: 12.8 + (p.u * 2 - 1) * 6.2 + (z - 0.5) * 1.8,
+          y: 11.2 - (p.v * 2 - 1) * 5.0 + (z - 0.5) * 1.4,
+          z, i: p.i,
+        };
+      });
+      pts.sort((p, q) => p.z - q.z);
+      for (const p of pts) {
+        const r = 0.45 + p.z * 0.85;
+        const fill = p.i % 6 === 0 ? a : mixHex(lighten(c, 0.55), c, p.z);
+        s += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(r)}" fill="${fill}" fill-opacity="0.9" stroke="${ol}" stroke-width="${sw * 0.35}"/>`;
+      }
+      return s;
+    },
+    matrix: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(3, Math.min(6, Math.round(num(attrs && attrs.n, 4))));
+      const gx = 4.6, gy = 4.6, gw = 15.8;
+      const pitch = gw / n, gap = n >= 5 ? 0.3 : 0.4, cell = pitch - gap;
+      let s = `<rect x="2" y="2" width="20" height="20" rx="2.6" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<line x1="3.9" y1="${gy}" x2="3.9" y2="${f2(gy + gw)}" stroke="${ol}" stroke-width="${sw * 0.65}" stroke-linecap="round"/>` +
+        `<line x1="${gx}" y1="3.9" x2="${f2(gx + gw)}" y2="3.9" stroke="${ol}" stroke-width="${sw * 0.65}" stroke-linecap="round"/>`;
+      for (let i = 0; i < n; i++) {
+        const cy = gy + i * pitch + pitch / 2, cx = gx + i * pitch + pitch / 2;
+        s += `<line x1="2.9" y1="${f2(cy)}" x2="3.9" y2="${f2(cy)}" stroke="${ol}" stroke-width="${sw * 0.6}" stroke-linecap="round"/>` +
+          `<line x1="${f2(cx)}" y1="2.9" x2="${f2(cx)}" y2="3.9" stroke="${ol}" stroke-width="${sw * 0.6}" stroke-linecap="round"/>`;
+      }
+      for (let r = 0; r < n; r++) {
+        for (let col = 0; col < n; col++) {
+          const v = 0.5 + 0.5 * Math.sin(r * 2.3 + col * 1.7 + 0.6);
+          const fill = v > 0.82 ? a : mixHex(lighten(c, 0.78), darken(c, 0.18), v);
+          const x = gx + col * pitch + gap / 2, y = gy + r * pitch + gap / 2;
+          s += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(cell)}" height="${f2(cell)}" rx="0.45" fill="${fill}" stroke="${ol}" stroke-width="${sw * 0.45}"/>`;
+        }
+      }
+      return s;
     },
   };
 
@@ -1726,6 +1942,13 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\lambda", "λ").replaceAll("\\mu", "μ").replaceAll("\\pi", "π")
       .replaceAll("\\rho", "ρ").replaceAll("\\sigma", "σ").replaceAll("\\tau", "τ")
       .replaceAll("\\phi", "φ").replaceAll("\\psi", "ψ").replaceAll("\\omega", "ω")
+      .replaceAll("\\kappa", "κ").replaceAll("\\varphi", "φ").replaceAll("\\vartheta", "ϑ")
+      .replaceAll("\\chi", "χ").replaceAll("\\zeta", "ζ").replaceAll("\\eta", "η")
+      .replaceAll("\\iota", "ι").replaceAll("\\nu", "ν").replaceAll("\\xi", "ξ")
+      .replaceAll("\\upsilon", "υ").replaceAll("\\varrho", "ϱ").replaceAll("\\varsigma", "ς")
+      .replaceAll("\\varpi", "ϖ").replaceAll("\\Re", "ℜ").replaceAll("\\Im", "ℑ")
+      .replaceAll("\\aleph", "ℵ").replaceAll("\\triangle", "△").replaceAll("\\blacksquare", "■")
+      .replaceAll("\\square", "□").replaceAll("\\diamond", "◇")
       .replaceAll("\\Delta", "Δ").replaceAll("\\Sigma", "Σ").replaceAll("\\Omega", "Ω").replaceAll("\\Phi", "Φ")
       .replaceAll("\\Gamma", "Γ").replaceAll("\\Theta", "Θ").replaceAll("\\Lambda", "Λ")
       .replaceAll("\\Xi", "Ξ").replaceAll("\\Pi", "Π").replaceAll("\\Upsilon", "Υ")
@@ -2575,33 +2798,32 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const special = ["db","gpu","server","lock","clock"].includes(nm);
           const col = special && style === "filled" ? "#ffffff" : baseCol;
           if (special) {
-            s = "";
+            let inner = "";
             if (style === "duotone" || style === "filled") {
               const tr = r * 1.08, tf = style === "filled" ? baseCol : lighten(baseCol, 0.82);
-              s += `<rect x="${(cx - tr).toFixed(1)}" y="${(cy - tr).toFixed(1)}" width="${(tr * 2).toFixed(1)}" height="${(tr * 2).toFixed(1)}" rx="${(r * 0.42).toFixed(1)}" fill="${tf}"/>`;
+              inner += `<rect x="${(cx - tr).toFixed(1)}" y="${(cy - tr).toFixed(1)}" width="${(tr * 2).toFixed(1)}" height="${(tr * 2).toFixed(1)}" rx="${(r * 0.42).toFixed(1)}" fill="${tf}"/>`;
             }
+            if (nm === "db") {
+              inner += `<ellipse cx="${cx}" cy="${cy - r * 0.45}" rx="${r * 0.72}" ry="${r * 0.28}" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="1.4"/>` +
+                       `<path d="M ${cx - r * 0.72} ${cy - r * 0.45} L ${cx - r * 0.72} ${cy + r * 0.45} A ${r * 0.72} ${r * 0.28} 0 0 0 ${cx + r * 0.72} ${cy + r * 0.45} L ${cx + r * 0.72} ${cy - r * 0.45}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>`;
+            } else if (nm === "gpu" || nm === "server") {
+              inner += `<rect x="${cx - r * 0.8}" y="${cy - r * 0.55}" width="${r * 1.6}" height="${r * 1.1}" rx="3" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-width="1.4"/>` +
+                       `<line x1="${cx - r * 0.55}" y1="${cy - r * 0.15}" x2="${cx + r * 0.55}" y2="${cy - r * 0.15}" stroke="${col}" stroke-width="1.2"/>` +
+                       `<circle cx="${cx + r * 0.42}" cy="${cy + r * 0.22}" r="${r * 0.14}" fill="${col}"/>`;
+            } else if (nm === "lock") {
+              inner += `<path d="M ${cx - r * 0.35} ${cy - r * 0.1} L ${cx - r * 0.35} ${cy - r * 0.45} A ${r * 0.35} ${r * 0.35} 0 0 1 ${cx + r * 0.35} ${cy - r * 0.45} L ${cx + r * 0.35} ${cy - r * 0.1}" fill="none" stroke="${col}" stroke-width="1.4"/>` +
+                       `<rect x="${cx - r * 0.55}" y="${cy - r * 0.1}" width="${r * 1.1}" height="${r * 0.8}" rx="2.5" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.4"/>`;
+            } else if (nm === "clock") {
+              inner += `<circle cx="${cx}" cy="${cy}" r="${r * 0.78}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>` +
+                       `<path d="M ${cx} ${cy - r * 0.45} L ${cx} ${cy} L ${cx + r * 0.35} ${cy + r * 0.2}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`;
+            }
+            s = `<g data-prim="icon" data-kind="${esc(nm)}">${boostSw(inner)}</g>`;
           } else {
             const glyph = style === "duotone" ? tile(lighten(baseCol, 0.82)) + fn(baseCol, accent)
               : style === "filled" ? tile(baseCol) + fn("#ffffff", accent || "#ffffff")
               : fn(baseCol, accent);
             s = `<g transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${boostSw(glyph)}</g>`;
           }
-          
-          if (nm === "db") {
-            s += `<ellipse cx="${cx}" cy="${cy - r * 0.45}" rx="${r * 0.72}" ry="${r * 0.28}" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="1.4"/>` +
-                 `<path d="M ${cx - r * 0.72} ${cy - r * 0.45} L ${cx - r * 0.72} ${cy + r * 0.45} A ${r * 0.72} ${r * 0.28} 0 0 0 ${cx + r * 0.72} ${cy + r * 0.45} L ${cx + r * 0.72} ${cy - r * 0.45}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>`;
-          } else if (nm === "gpu" || nm === "server") {
-            s += `<rect x="${cx - r * 0.8}" y="${cy - r * 0.55}" width="${r * 1.6}" height="${r * 1.1}" rx="3" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-width="1.4"/>` +
-                 `<line x1="${cx - r * 0.55}" y1="${cy - r * 0.15}" x2="${cx + r * 0.55}" y2="${cy - r * 0.15}" stroke="${col}" stroke-width="1.2"/>` +
-                 `<circle cx="${cx + r * 0.42}" cy="${cy + r * 0.22}" r="${r * 0.14}" fill="${col}"/>`;
-          } else if (nm === "lock") {
-            s += `<path d="M ${cx - r * 0.35} ${cy - r * 0.1} L ${cx - r * 0.35} ${cy - r * 0.45} A ${r * 0.35} ${r * 0.35} 0 0 1 ${cx + r * 0.35} ${cy - r * 0.45} L ${cx + r * 0.35} ${cy - r * 0.1}" fill="none" stroke="${col}" stroke-width="1.4"/>` +
-                 `<rect x="${cx - r * 0.55}" y="${cy - r * 0.1}" width="${r * 1.1}" height="${r * 0.8}" rx="2.5" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.4"/>`;
-          } else if (nm === "clock") {
-            s += `<circle cx="${cx}" cy="${cy}" r="${r * 0.78}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>` +
-                 `<path d="M ${cx} ${cy - r * 0.45} L ${cx} ${cy} L ${cx + r * 0.35} ${cy + r * 0.2}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`;
-          }
-          if (special) s = boostSw(s);
           break;
         }
         case "illustration": {
@@ -2855,7 +3077,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               s += `<line x1="${mx}" y1="${by-eh}" x2="${mx}" y2="${by+eh}" stroke="${theme.ink}" stroke-width="1.2"/><line x1="${mx-4}" y1="${by-eh}" x2="${mx+4}" y2="${by-eh}" stroke="${theme.ink}" stroke-width="1.2"/>`;
             }
             if (!/^(0|false|no)$/i.test(String(a.value_labels ?? ""))) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5 - (errs[i] ? (errs[i]/maxV)*ph : 0)).toFixed(1)}" text-anchor="middle" font-size="${blsz}" font-weight="600" fill="${theme.ink}">${v}</text>`;
-            if (labs[i]) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${blsz + 0.5}" fill="${blcol}">${esc(labs[i])}</text>`;
+            if (labs[i]) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${oy + 14}" text-anchor="middle" font-size="${blsz}" fill="${blcol}">${esc(labs[i])}</text>`;
           });
           break;
         }
@@ -2899,21 +3121,25 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const showGrid = /^(1|true|yes|on)$/i.test(String(a.grid ?? "0"));
           const showLegend = /^(1|true|yes|on)$/i.test(String(a.legend ?? "0"));
           const ylabel = a.ylabel ? String(a.ylabel) : "";
-          const left = Math.max(30, num(a.left, 34)), right = 12, top = showLegend ? 26 : 12, bottom = 24;
-          const ox = x + left, oy = y + h - bottom, pw = Math.max(10, w - left - right), ph = Math.max(10, h - top - bottom);
+          const right = 12, top = showLegend ? 26 : 12, bottom = 24;
           let maxV = 0;
           series.forEach((sr, si) => sr.vals.forEach((v, gi) => { maxV = Math.max(maxV, v + (errs[si][gi] || 0)); }));
           let ymax = a.ymax !== undefined ? num(a.ymax, 0) : maxV * 1.12;
           if (!(ymax > 0)) ymax = maxV > 0 ? maxV * 1.12 : 1;
-          const mapY = (v) => oy - (v / ymax) * ph;
           const fmtTick = (v) => {
             const t = Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
             return t.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
           };
-          const fmtVal = (v) => String(Math.round(v * 100) / 100);
+          const fmtVal = (v) => String(Number(v.toFixed(2)));
           const nTicks = Math.max(2, Math.min(8, Math.round(num(a.yticks, 5))));
+          const tickVals = Array.from({ length: nTicks }, (_, k) => (ymax * k) / (nTicks - 1));
+          const tickW = Math.max(...tickVals.map(tv => measureW(fmtTick(tv), labelSize, FONT_SANS)));
+          const ylSpace = ylabel ? labelSize + 8 : 0;
+          const left = Math.max(30, num(a.left, 34), tickW + 5 + ylSpace + (ylabel ? 6 : 8));
+          const ox = x + left, oy = y + h - bottom, pw = Math.max(10, w - left - right), ph = Math.max(10, h - top - bottom);
+          const mapY = (v) => oy - (v / ymax) * ph;
           for (let k = 0; k < nTicks; k++) {
-            const tv = (ymax * k) / (nTicks - 1), ty = mapY(tv);
+            const tv = tickVals[k], ty = mapY(tv);
             if (showGrid && k > 0) s += `<line x1="${ox.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(ox + pw).toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#e2e8f0" stroke-width="0.8"/>`;
             s += `<line x1="${(ox - 3).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${theme.ink}" stroke-width="0.8"/>`;
             s += `<text x="${(ox - 5).toFixed(1)}" y="${(ty + labelSize * 0.35).toFixed(1)}" text-anchor="end" font-size="${labelSize}" fill="${labelCol}">${fmtTick(tv)}</text>`;
@@ -2935,11 +3161,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
                 s += `<line x1="${(mx - 3.5).toFixed(1)}" y1="${eTop.toFixed(1)}" x2="${(mx + 3.5).toFixed(1)}" y2="${eTop.toFixed(1)}" stroke="${theme.ink}" stroke-width="1.1"/>`;
                 s += `<line x1="${(mx - 3.5).toFixed(1)}" y1="${eBot.toFixed(1)}" x2="${(mx + 3.5).toFixed(1)}" y2="${eBot.toFixed(1)}" stroke="${theme.ink}" stroke-width="1.1"/>`;
               }
-              if (showValues) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(mapY(v + ev) - 4).toFixed(1)}" text-anchor="middle" font-size="${Math.max(6, labelSize - 0.5)}" font-weight="600" fill="${theme.ink}">${fmtVal(v)}</text>`;
+              if (showValues) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(mapY(v + ev) - 4).toFixed(1)}" text-anchor="middle" font-size="${labelSize}" font-weight="600" fill="${theme.ink}">${fmtVal(v)}</text>`;
             }
-            if (groups[gi]) s += `<text x="${(ox + gi * slot + slot / 2).toFixed(1)}" y="${(oy + 14).toFixed(1)}" text-anchor="middle" font-size="${labelSize + 0.5}" fill="${labelCol}">${esc(groups[gi])}</text>`;
+            if (groups[gi]) s += `<text x="${(ox + gi * slot + slot / 2).toFixed(1)}" y="${(oy + 14).toFixed(1)}" text-anchor="middle" font-size="${labelSize}" fill="${labelCol}">${esc(groups[gi])}</text>`;
           }
-          if (ylabel) s += `<text transform="translate(${(x + 10).toFixed(1)}, ${(y + top + ph / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="${labelSize + 0.5}" fill="${labelCol}">${esc(ylabel)}</text>`;
+          if (ylabel) s += `<text transform="translate(${(x + 4 + labelSize / 2).toFixed(1)}, ${(y + top + ph / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="${labelSize}" fill="${labelCol}">${esc(ylabel)}</text>`;
           if (showLegend) {
             let lx = ox + pw;
             const ly = y + 12;
@@ -2984,7 +3210,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const markerR = Math.max(0, num(a.marker_r, num(a.marker_size, 3)));
           const lineSw = Math.max(0.1, num(a.line_sw, num(a.sw, 2.2)));
           const markerStroke = a.marker_stroke === undefined ? "#fff" : (String(a.marker_stroke).toLowerCase() === "none" ? "" : resolveColor(a.marker_stroke, theme, "#fff"));
-          const ox = x + 32, oy = y + h - 22, pw = w - 42, ph = h - 32 - (showLegend ? 16 : 0);
+          const oy = y + h - 22, ph = h - 32 - (showLegend ? 16 : 0);
           const explicitMin = a.ymin !== undefined && a.ymin !== "", explicitMax = a.ymax !== undefined && a.ymax !== "";
           let ymin, ymax;
           if (explicitMin || explicitMax) {
@@ -3000,20 +3226,27 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             ymax = Math.max(...series[0].vals.map((v, i) => v + (ci[i] || 0))) * 1.1 || 1;
           }
           if (!(ymax > ymin)) ymax = ymin + 1;
-          const mapY = (v) => oy - ((v - ymin) / (ymax - ymin)) * ph;
-          if (showAxes) s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="curve"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="curve"/>`;
+          const fmtTick = (v) => {
+            const t = Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+            return t.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+          };
           const ytickRaw = a.yticks ?? a.y_ticks;
+          let yTicks = null;
           if (ytickRaw !== undefined && ytickRaw !== null && String(ytickRaw).trim() !== "") {
             const raw = String(ytickRaw).trim();
             const n = Math.max(2, Math.min(10, Math.round(Number(raw))));
-            const ticks = /^[\d.]+$/.test(raw)
+            yTicks = /^[\d.]+$/.test(raw)
               ? Array.from({ length: n }, (_, i) => ymin + ((ymax - ymin) * i) / (n - 1))
               : raw.split(",").map(Number).filter(Number.isFinite);
-            const fmtTick = (v) => {
-              const t = Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
-              return t.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
-            };
-            for (const tv of ticks) {
+          }
+          const tickW = yTicks && yTicks.length ? Math.max(...yTicks.map(tv => measureW(fmtTick(tv), clsz, FONT_SANS))) : 0;
+          const ylSpace = a.ylabel ? clsz + 8 : 0;
+          const leftPad = Math.max(32, (tickW ? tickW + 5 : 0) + ylSpace + (a.ylabel ? 6 : 8));
+          const ox = x + leftPad, pw = Math.max(10, w - leftPad - 10);
+          const mapY = (v) => oy - ((v - ymin) / (ymax - ymin)) * ph;
+          if (showAxes) s += `<line x1="${ox}" y1="${y+6}" x2="${ox}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="curve"/><line x1="${ox}" y1="${oy}" x2="${ox+pw}" y2="${oy}" stroke="${theme.ink}" stroke-width="1.2" data-prim="curve"/>`;
+          if (yTicks) {
+            for (const tv of yTicks) {
               const ty = mapY(tv);
               s += `<line x1="${(ox - 3).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox}" y2="${ty.toFixed(1)}" stroke="${theme.ink}" stroke-width="0.8" data-prim="curve"/>`;
               s += `<text x="${(ox - 5).toFixed(1)}" y="${(ty + clsz * 0.35).toFixed(1)}" text-anchor="end" font-size="${clsz}" fill="${clcol}">${fmtTick(tv)}</text>`;
@@ -3046,8 +3279,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               lx -= 8;
             }
           }
-          if (a.xlabel) s += `<text x="${ox + pw / 2}" y="${oy + 26}" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.xlabel)}</text>`;
-          if (a.ylabel) s += `<text transform="translate(${x + 10}, ${y + ph / 2 + 6}) rotate(-90)" text-anchor="middle" font-size="${clsz + 0.5}" fill="${clcol}">${esc(a.ylabel)}</text>`;
+          if (a.xlabel) s += `<text x="${(ox + pw / 2).toFixed(1)}" y="${oy + 26}" text-anchor="middle" font-size="${clsz}" fill="${clcol}">${esc(a.xlabel)}</text>`;
+          if (a.ylabel) s += `<text transform="translate(${(x + 4 + clsz / 2).toFixed(1)}, ${(y + ph / 2 + 6).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="${clsz}" fill="${clcol}">${esc(a.ylabel)}</text>`;
           break;
         }
         case "tokens": {
@@ -3055,7 +3288,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           // architecture figures, so it is one atom instead of N rect+text pairs.
           const tx0 = num(a.x), ty0 = num(a.y), tw = num(a.w, 34), th = num(a.h, 20), tgap = num(a.gap, 4), trx = num(a.rx, 4);
           const titems = String(a.items || a.labels || "x_1,x_2,x_3").split(",").map(v => v.trim()).filter(Boolean);
-          const tcols = a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : [resolveColor(a.fill, theme, "#e0f2fe")];
+          const tcols = a.item_colors
+            ? String(a.item_colors).split(",").map(c => c.trim()).filter(Boolean).map(c => resolveColor(c, theme, "#e0f2fe"))
+            : a.colors ? String(a.colors).split(",").map(c => c.trim()).filter(Boolean) : [resolveColor(a.fill, theme, "#e0f2fe")];
           const tst = a.stroke === "none" ? "none" : resolveColor(a.stroke, theme, theme.ink), tsw = num(a.sw, 1.2);
           const tsz = num(a.size, 10.5), tcol = resolveColor(a.color, theme, theme.ink), tff = textFont(a);
           titems.forEach((t, i) => {
@@ -3157,7 +3392,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const clRaw = a.cell_label_color !== undefined ? String(a.cell_label_color).trim() : "auto";
             const clAuto = !clRaw || clRaw.toLowerCase() === "auto";
             const clFixed = clAuto ? "" : resolveColor(clRaw, theme, "#111827");
-            const fmtCell = (v) => Number.isFinite(v) ? String(Math.round(v * 100) / 100) : "";
+            const fmtCell = (v) => Number.isFinite(v) ? String(Number(v.toFixed(2))) : "";
             for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
               const rgb = cellRgb(valueAt(r, c));
               const ink = clAuto ? (luminance({ r: rgb[0], g: rgb[1], b: rgb[2] }) > 0.45 ? "#111827" : "#ffffff") : clFixed;
@@ -3182,7 +3417,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const v = 1 - (k + 0.5) / steps;
               s += `<rect x="${cbx}" y="${(y + (k / steps) * cbh).toFixed(1)}" width="${cbw}" height="${(cbh / steps + 0.6).toFixed(1)}" fill="${cellColor(v)}"/>`;
             }
-            if (a.colorbar_title) s += `<text x="${(cbx + cbw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(a.colorbar_title)}</text>`;
+            // The title sits above the ramp; when the heatmap is too close to the canvas top to
+            // lift it clear of the top tick, move it right of the ramp and push the top tick down.
+            const cbTitle = a.colorbar_title ? String(a.colorbar_title) : "";
+            const titleAbove = cbTitle && y - hlsz - 3 >= 2;
+            const topTickShift = cbTitle && !titleAbove ? hlsz + 4 : 0;
+            if (cbTitle) {
+              if (titleAbove) s += `<text x="${(cbx + cbw / 2).toFixed(1)}" y="${(y - hlsz - 3).toFixed(1)}" text-anchor="middle" font-size="${hlsz}" fill="${hlcol}">${esc(cbTitle)}</text>`;
+              else s += `<text x="${(cbx + cbw + 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="start" font-size="${hlsz}" fill="${hlcol}">${esc(cbTitle)}</text>`;
+            }
             const tickRaw = a.colorbar_ticks;
             let ticks;
             if (tickRaw !== undefined && tickRaw !== null && String(tickRaw).trim() !== "") {
@@ -3195,7 +3438,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const fmtCb = (v) => String(Number(v.toFixed(2)));
             for (const tv of ticks) {
               const t = vhi > vlo ? (tv - vlo) / (vhi - vlo) : 0.5;
-              const ty = y + (1 - t) * cbh;
+              const ty = y + (1 - t) * cbh + (topTickShift && t >= 1 - 1e-9 ? topTickShift : 0);
               s += `<line x1="${(cbx + cbw).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(cbx + cbw + 2.5).toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${hlcol}" stroke-width="0.8"/>`;
               s += `<text x="${(cbx + cbw + 4).toFixed(1)}" y="${(ty + hlsz * 0.35).toFixed(1)}" font-size="${hlsz}" fill="${hlcol}">${fmtCb(tv)}</text>`;
             }

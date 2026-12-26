@@ -784,3 +784,143 @@ math x=10 y=40 size=16 expr="a \\rightarrow b \\leftarrow c \\left( x \\right)"`
 assert.equal(arrowRes.errors.length, 0, `arrow compile errors: ${arrowRes.errors.join("; ")}`);
 assert.ok(arrowRes.svg.includes("→") && arrowRes.svg.includes("←"), "rightarrow and leftarrow must render as arrows");
 assert.ok(!arrowRes.svg.includes("arrow"), "left/right stripping must not eat rightarrow/leftarrow");
+
+// 42. Eight more illustration kinds (round 11)
+const illus2Kinds = ["quadrant","radial","stack_cards","photo_frame","render_grid","waveform","point_cloud","matrix"];
+const illus2Dsl = `canvas w=680 h=760 bg=#ffffff\n` + illus2Kinds.map((k, i) => `illustration id=il2_${k} kind=${k} x=${(i % 4) * 160 + 20} y=${Math.floor(i / 4) * 180 + 20} size=96`).join("\n");
+const illus2Res = Semagram.compile(illus2Dsl, Semagram.themes.original);
+assert.equal(illus2Res.errors.length, 0, `round 11 illustration compile errors: ${illus2Res.errors.join("; ")}`);
+assert.equal((illus2Res.svg.match(/data-prim="illustration"/g) || []).length, illus2Kinds.length, "every round 11 illustration kind must emit data-prim=illustration");
+assert.ok(!illus2Res.svg.includes("undefined") && !illus2Res.svg.includes("NaN"), "round 11 illustrations must not emit undefined/NaN geometry");
+for (const k of illus2Kinds) assert.ok(illus2Res.svg.includes(`data-kind="${k}"`), `round 11 illustration ${k} must emit its kind marker`);
+const illus2Pptx = Semagram.exportNativePptx(illus2Dsl, Semagram.themes.original);
+assert.equal((illus2Pptx.issues || []).length, 0, `round 11 illustration PPTX export must have no issues: ${JSON.stringify((illus2Pptx.issues || []).slice(0, 2))}`);
+const illus2Trace = new Map(illus2Pptx.trace.map(r => [r.id, r]));
+for (const k of illus2Kinds) {
+  const row = illus2Trace.get(`il2_${k}`);
+  assert.ok(row && row.shapeIds.length >= 4, `round 11 illustration ${k} must export native PPTX shapes`);
+  assert.equal(row.approximations.length, 0, `round 11 illustration ${k} must export without approximations: ${row.approximations.join(",")}`);
+}
+const illus2OptDsl = `canvas w=680 h=240 bg=#ffffff
+illustration id=il2_quad kind=quadrant x=10 y=10 size=80
+illustration id=il2_quad_lab kind=quadrant x=100 y=10 size=80 labels="A,B,C,D"
+illustration id=il2_rad6 kind=radial x=190 y=10 size=80
+illustration id=il2_rad9 kind=radial x=280 y=10 size=80 n=9
+illustration id=il2_stack3 kind=stack_cards x=370 y=10 size=80
+illustration id=il2_stack5 kind=stack_cards x=460 y=10 size=80 n=5
+illustration id=il2_grid2 kind=render_grid x=10 y=110 size=80
+illustration id=il2_grid3 kind=render_grid x=100 y=110 size=80 n=3
+illustration id=il2_wave18 kind=waveform x=190 y=110 size=80
+illustration id=il2_wave26 kind=waveform x=280 y=110 size=80 bars=26
+illustration id=il2_mat4 kind=matrix x=370 y=110 size=80
+illustration id=il2_mat5 kind=matrix x=460 y=110 size=80 n=5
+illustration id=il2_pc kind=point_cloud x=550 y=110 size=80 color=#0d9488 accent=#f59e0b shadow=1
+illustration id=il2_op kind=matrix x=550 y=10 size=80 opacity=0.6`;
+const illus2OptRes = Semagram.compile(illus2OptDsl, Semagram.themes.original);
+assert.equal(illus2OptRes.errors.length, 0, `round 11 illustration options compile errors: ${illus2OptRes.errors.join("; ")}`);
+const illus2Frag = (svg, id) => {
+  const i = svg.indexOf(`id="node_${id}"`);
+  assert.ok(i >= 0, `missing round 11 illustration node ${id}`);
+  return svg.slice(i, svg.indexOf("</g>", i));
+};
+assert.ok(!illus2Frag(illus2OptRes.svg, "il2_quad").includes("<text"), "quadrant must not draw labels by default");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_quad_lab").match(/<text /g) || []).length, 4, "quadrant labels= must draw four labels");
+assert.ok(illus2Frag(illus2OptRes.svg, "il2_quad_lab").includes(">A<") && illus2Frag(illus2OptRes.svg, "il2_quad_lab").includes(">D<"), "quadrant labels= must render the supplied text");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_rad6").match(/<circle /g) || []).length, 16, "radial default n=6 must draw 6 outer nodes");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_rad9").match(/<circle /g) || []).length, 22, "radial n=9 must draw 9 outer nodes");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_stack3").match(/<rect /g) || []).length, 3, "stack_cards default n=3 must draw 3 cards");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_stack5").match(/<rect /g) || []).length, 5, "stack_cards n=5 must draw 5 cards");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid2").match(/rx="1\.1"/g) || []).length, 4, "render_grid default n=2 must draw a 2x2 grid");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid3").match(/rx="1\.1"/g) || []).length, 9, "render_grid n=3 must draw a 3x3 grid");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_wave18").match(/<rect /g) || []).length, 19, "waveform default bars=18 must draw 18 bars plus its card");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_wave26").match(/<rect /g) || []).length, 27, "waveform bars=26 must draw 26 bars plus its card");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_mat4").match(/<rect /g) || []).length, 17, "matrix default n=4 must draw a 4x4 grid plus its card");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_mat5").match(/<rect /g) || []).length, 26, "matrix n=5 must draw a 5x5 grid plus its card");
+assert.ok(illus2Frag(illus2OptRes.svg, "il2_pc").includes('fill="#0d9488"') && illus2Frag(illus2OptRes.svg, "il2_pc").includes('fill="#f59e0b"'), "point_cloud color=/accent= must override the palette");
+assert.ok(illus2OptRes.svg.includes('filter="url(#sh_'), "round 11 illustration shadow=1 must emit a shadow filter");
+assert.ok(illus2Frag(illus2OptRes.svg, "il2_op").includes('opacity="0.6"'), "round 11 illustration opacity= must be emitted");
+const illus2OptPptx = Semagram.exportNativePptx(illus2OptDsl, Semagram.themes.original);
+assert.equal((illus2OptPptx.issues || []).length, 0, `round 11 illustration options PPTX export must have no issues: ${JSON.stringify((illus2OptPptx.issues || []).slice(0, 2))}`);
+const illus2OptTrace = new Map(illus2OptPptx.trace.map(r => [r.id, r]));
+assert.ok(illus2OptTrace.get("il2_op").approximations.includes("opacity"), "round 11 illustration opacity must be marked as a PPTX approximation");
+for (const id of ["il2_quad_lab","il2_rad9","il2_stack5","il2_grid3","il2_wave26","il2_mat5","il2_pc"]) {
+  const row = illus2OptTrace.get(id);
+  assert.ok(row && row.shapeIds.length >= 4, `round 11 option illustration ${id} must export native PPTX shapes`);
+  assert.equal(row.approximations.length, 0, `round 11 option illustration ${id} must export without approximations: ${row.approximations.join(",")}`);
+}
+// 43. round 11 math symbols: Greek variants, letterlike and geometric shapes (SVG + OMML)
+const r11Symbols = ["\\kappa","\\varphi","\\vartheta","\\chi","\\zeta","\\eta","\\iota","\\nu","\\xi","\\upsilon","\\varrho","\\varsigma","\\varpi","\\Re","\\Im","\\aleph","\\triangle","\\square","\\diamond","\\blacksquare"];
+const r11Expected = ["κ","φ","ϑ","χ","ζ","η","ι","ν","ξ","υ","ϱ","ς","ϖ","ℜ","ℑ","ℵ","△","□","◇","■"];
+const r11Math = Semagram.compile(`canvas w=900 h=80 bg=#ffffff\nmath x=10 y=44 size=14 expr="${r11Symbols.join(" ")}"`, Semagram.themes.original);
+assert.equal(r11Math.errors.length, 0, `round 11 math compile errors: ${r11Math.errors.join("; ")}`);
+for (let i = 0; i < r11Symbols.length; i++) {
+  assert.ok(r11Math.svg.includes(r11Expected[i]), `math ${r11Symbols[i]} must render as ${r11Expected[i]}`);
+  assert.ok(!r11Math.svg.includes(r11Symbols[i]), `math ${r11Symbols[i]} must not remain literal`);
+}
+const r11Omml = Semagram.mathToOmml(r11Symbols.join(" "), { sz: 12 });
+for (let i = 0; i < r11Symbols.length; i++) {
+  assert.ok(r11Omml.includes(r11Expected[i]), `OMML ${r11Symbols[i]} must render as ${r11Expected[i]}`);
+  assert.ok(!r11Omml.includes(r11Symbols[i]), `OMML ${r11Symbols[i]} must not remain literal`);
+}
+
+// 44. round 11 chart polish: curve ylabel clears tick labels, heatmap colorbar title clears the top tick,
+// heatmap cell labels drop trailing zeros, grouped_bars/bars share one label_size, tokens item_colors
+const r11ChartDsl = `canvas w=760 h=420 bg=#ffffff
+curve id=cv x=20 y=20 w=260 h=160 values="0.92,0.71,0.54,0.41" yticks="0,0.5,1" ylabel="Loss" xlabel="Epoch" label_size=10
+heatmap id=hm x=320 y=60 w=100 h=80 cols=2 rows=2 values="0.0,1.0,0.5,0.25" cell_labels=1 colorbar=1 colorbar_title="Score" colorbar_ticks=3
+heatmap id=hmt x=460 y=10 w=100 h=80 cols=2 rows=2 values="0,1,0.5,0.25" colorbar=1 colorbar_title="Score" colorbar_ticks=3
+grouped_bars id=gb x=20 y=220 w=300 h=170 series="D1:78.4,75.2;D2:70.1,72.3" groups="A,B" value_labels=1 ylabel="Acc" label_size=13 legend=1
+bars id=br x=360 y=220 w=180 h=140 values="0.9,0.6" labels="a,b" label_size=13
+tokens id=tk x=560 y=240 items="a,b,c" item_colors="#f87171,#4ade80,#60a5fa" w=30 h=20`;
+const r11Chart = Semagram.compile(r11ChartDsl, Semagram.themes.original);
+assert.equal(r11Chart.errors.length, 0, `round 11 chart compile errors: ${r11Chart.errors.join("; ")}`);
+const r11Svg = r11Chart.svg;
+const r11Frag = (id, nextId) => {
+  const start = r11Svg.indexOf(`id="node_${id}"`);
+  assert.ok(start >= 0, `missing node ${id}`);
+  const end = nextId ? r11Svg.indexOf(`id="node_${nextId}"`, start) : r11Svg.indexOf("</g>", start);
+  return r11Svg.slice(start, end > start ? end : undefined);
+};
+const cvFrag = r11Frag("cv", "hm");
+const cvYlabel = /<text transform="translate\(([\d.]+), ([\d.]+)\) rotate\(-90\)"[^>]*>Loss<\/text>/.exec(cvFrag);
+assert.ok(cvYlabel, "curve ylabel= must render a rotated y-axis title");
+const cvTicks = [...cvFrag.matchAll(/<text x="([\d.]+)" y="[\d.]+" text-anchor="end" font-size="10"[^>]*>([^<]+)<\/text>/g)];
+assert.equal(cvTicks.length, 3, "curve yticks= must render three tick labels");
+assert.ok(Number(cvYlabel[1]) + 5 < Math.min(...cvTicks.map(m => Number(m[1]))) - 14, "curve ylabel must sit left of the y tick labels without overlapping");
+const hmFrag = r11Frag("hm", "hmt");
+const hmTitle = /<text x="([\d.]+)" y="([\d.]+)"[^>]*>Score<\/text>/.exec(hmFrag);
+const hmTopTick = /<text x="[\d.]+" y="([\d.]+)" font-size="9.5"[^>]*>1<\/text>/.exec(hmFrag);
+assert.ok(hmTitle && hmTopTick && Number(hmTitle[2]) < Number(hmTopTick[1]) - 9.5, "heatmap colorbar_title must clear the top tick label");
+assert.ok(hmFrag.includes(">0<") && hmFrag.includes(">1<") && hmFrag.includes(">0.5<") && hmFrag.includes(">0.25<"), "heatmap cell labels must drop trailing zeros");
+assert.ok(!hmFrag.includes(">0.0<") && !hmFrag.includes(">1.0<"), "heatmap cell labels must not print trailing .0");
+const hmtFrag = r11Frag("hmt", "gb");
+const hmtTitle = /<text x="([\d.]+)" y="([\d.]+)"[^>]*>Score<\/text>/.exec(hmtFrag);
+const hmtTopTick = /<text x="[\d.]+" y="([\d.]+)" font-size="9.5"[^>]*>1<\/text>/.exec(hmtFrag);
+assert.ok(hmtTitle && hmtTopTick && Number(hmtTitle[2]) < Number(hmtTopTick[1]) - 9.5, "colorbar_title near the canvas top must still clear the top tick");
+const gbFrag = r11Frag("gb", "br");
+assert.deepEqual([...new Set([...gbFrag.matchAll(/font-size="([\d.]+)"/g)].map(m => m[1]))], ["13"], "grouped_bars internal text must all derive from label_size=");
+const brFrag = r11Frag("br", "tk");
+assert.deepEqual([...new Set([...brFrag.matchAll(/font-size="([\d.]+)"/g)].map(m => m[1]))], ["13"], "bars x-axis labels must use label_size=");
+const tkFrag = r11Frag("tk");
+assert.deepEqual([...tkFrag.matchAll(/<rect[^>]*fill="(#[0-9a-f]{6})"/g)].map(m => m[1]).slice(0, 3), ["#f87171", "#4ade80", "#60a5fa"], "tokens item_colors= must colour each chip individually");
+
+// 45. round 11 icon special shapes: db/gpu/server/lock/clock wrap internals in data-prim=icon and duotone gets a light tile
+const r11IconDsl = `canvas w=520 h=160 bg=#ffffff
+icon id=db_d kind=db x=20 y=20 size=40 color=#2563eb style=duotone
+icon id=gpu_d kind=gpu x=80 y=20 size=40 color=#2563eb style=duotone
+icon id=srv_d kind=server x=140 y=20 size=40 color=#2563eb style=duotone
+icon id=lock_d kind=lock x=200 y=20 size=40 color=#2563eb style=duotone
+icon id=clk_d kind=clock x=260 y=20 size=40 color=#2563eb style=duotone
+icon id=db_f kind=db x=20 y=90 size=40 color=#2563eb style=filled
+icon id=lock_l kind=lock x=80 y=90 size=40 color=#2563eb`;
+const r11Icon = Semagram.compile(r11IconDsl, Semagram.themes.original);
+assert.equal(r11Icon.errors.length, 0, `round 11 icon compile errors: ${r11Icon.errors.join("; ")}`);
+assert.equal((r11Icon.svg.match(/<g data-prim="icon"/g) || []).length, 7, "special icons must wrap their shapes in a data-prim=icon group");
+for (const id of ["db_d", "gpu_d", "srv_d", "lock_d", "clk_d"]) {
+  const start = r11Icon.svg.indexOf(`id="node_${id}"`);
+  const frag = r11Icon.svg.slice(start, r11Icon.svg.indexOf("</g>", start));
+  assert.ok(/<rect x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" rx="[^"]+" fill="#d8e3fb"\/>/.test(frag), `${id} duotone must draw a light tile behind the glyph`);
+}
+const dbFillStart = r11Icon.svg.indexOf('id="node_db_f"');
+const dbFillFrag = r11Icon.svg.slice(dbFillStart, r11Icon.svg.indexOf("</g>", dbFillStart));
+assert.ok(dbFillFrag.includes('fill="#2563eb"') && dbFillFrag.includes('stroke="#ffffff"'), "special icon style=filled must use a solid tile and a white glyph");
