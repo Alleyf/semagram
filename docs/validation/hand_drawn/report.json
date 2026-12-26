@@ -3,7 +3,7 @@
   "originals": 48,
   "hand_drawn": 19,
   "hand_drawn_evaluated": 19,
-  "hand_drawn_pass": 14,
+  "hand_drawn_pass": 15,
   "imported": 29,
   "imported_pass": 8,
   "missing": 0,
@@ -791,8 +791,8 @@
       "category": "taxonomy",
       "split": "dev",
       "mode": "vector",
-      "status": "pixel_gate_failed",
-      "pixel_gate": false,
+      "status": "pixel_gate_pass_review_pending",
+      "pixel_gate": true,
       "human_review": "pending",
       "reference_present": true,
       "candidate_present": true,
@@ -815,10 +815,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8980225920677185,
-        "mae": 0.031235557049512863,
-        "foreground_iou": 0.987264668774885,
-        "ssim_soft": 0.9546119570732117
+        "ssim": 0.9003540873527527,
+        "mae": 0.030339155346155167,
+        "foreground_iou": 0.9875608946650333,
+        "ssim_soft": 0.9553656578063965
       },
       "reference_size": [
         480,
