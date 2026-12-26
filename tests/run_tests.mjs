@@ -993,3 +993,38 @@ const chFrag = r12Chart.svg.slice(chStart, r12Chart.svg.indexOf("</g>", chStart)
 assert.ok(chFrag.includes('data-prim="icon" data-kind="chart"'), "icon kind=chart must draw its own bar-chart glyph instead of falling back to cpu");
 assert.ok((chFrag.match(/<rect /g) || []).length >= 4, "chart icon must draw a duotone tile plus three bars");
 assert.ok(r12Chart.lintWarnings.some(w => /未知 icon kind: no_such_icon/.test(w)), "unknown icon kind must raise a lint warning instead of silently rendering cpu");
+
+// 48. round 13 paper-figure atoms: code, table, panel style=paper, illustration molecule/code_window/doc_stack/pcap_stack/packet_dots
+const r13Dsl = `canvas w=900 h=520 bg=#ffffff
+panel id=pp style=paper x=20 y=20 w=420 h=220 fill=#eaf4ff title="Code" title_style=text accent=#1d4ed8
+code id=cd x=36 y=64 w=388 h=150 title="train.py" size=11 lines="def train(model, x):\\n    # forward pass\\n    logits = model(x, 'pcap')\\n    return logits"
+table id=tb x=460 y=20 w=400 cols="Method,D1,D2,D3" rows="Ours|78.4|75.2|76.8;KitNET|72.6|69.8|71.2" size=12
+illustration id=mo kind=molecule x=40 y=260 size=96
+illustration id=cw kind=code_window x=160 y=260 size=96
+illustration id=ds kind=doc_stack x=280 y=260 size=96
+illustration id=ps kind=pcap_stack x=400 y=260 size=96
+illustration id=pd kind=packet_dots x=520 y=260 size=96 n=10`;
+const r13 = Semagram.compile(r13Dsl, Semagram.themes.original);
+assert.equal(r13.errors.length, 0, `round 13 compile errors: ${r13.errors.join("; ")}`);
+const r13Frag = (id) => {
+  const start = r13.svg.indexOf(`id="node_${id}"`);
+  assert.ok(start >= 0, `missing round 13 node ${id}`);
+  return r13.svg.slice(start, r13.svg.indexOf("</g>", start));
+};
+const ppFrag = r13Frag("pp");
+assert.ok(!/<rect[^>]*stroke=/.test(ppFrag), "panel style=paper must not draw a border");
+assert.ok(!ppFrag.includes("filter="), "panel style=paper must not draw a shadow");
+assert.ok(/rx="0"/.test(ppFrag), "panel style=paper must use square corners by default");
+const cdFrag = r13Frag("cd");
+assert.ok(cdFrag.includes("train.py") && cdFrag.includes(">1<") && cdFrag.includes(">2<"), "code must draw the title and line numbers");
+assert.ok(cdFrag.includes('fill="#1d4ed8"') && cdFrag.includes('fill="#0f766e"'), "code must colour keywords and strings");
+const tbFrag = r13Frag("tb");
+assert.ok(tbFrag.includes(">Method<") && tbFrag.includes(">Ours<") && tbFrag.includes(">KitNET<"), "table must draw the header and rows");
+assert.ok((tbFrag.match(/<line /g) || []).length >= 2, "table must draw row separators");
+for (const id of ["mo", "cw", "ds", "ps", "pd"]) {
+  const f = r13Frag(id);
+  assert.ok(f.includes('data-prim="illustration"'), `round 13 illustration ${id} must emit a data-prim=illustration group`);
+  assert.ok(!f.includes("undefined"), `round 13 illustration ${id} must not emit undefined geometry`);
+}
+const r13Pptx = Semagram.exportNativePptx(r13Dsl, Semagram.themes.original);
+assert.equal((r13Pptx.issues || []).length, 0, `round 13 PPTX export must have no issues: ${JSON.stringify((r13Pptx.issues || []).slice(0, 2))}`);

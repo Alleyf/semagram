@@ -307,6 +307,68 @@ export function auditStyle(file, svgPath) {
   if (m.pastelArea > 0.45) warnings.push(`pastelArea=${m.pastelArea}: 粉彩面积超过 45%（顶会原图中位 0.14）；粉彩是底不是满屏面板，留白与白底应占一半`);
   if (m.satArea > 0.1) warnings.push(`satArea=${m.satArea}: 高饱和面积超过 10%（顶会原图均值 0.06）；高饱和只给数据标记与焦点`);
 
+  // 7f) round 13 paper-figure checks: no in-figure title/subtitle/venue badge, flat panels,
+  //     no icon tiles, larger text, real artifacts and real data labels.
+  const textSizes = textLines.map((l) => Number((/\bsize=([\d.]+)/.exec(l) || [])[1] || 0)).filter((v) => v > 0).sort((a, b) => a - b);
+  const medSize = textSizes.length ? textSizes[Math.floor(textSizes.length / 2)] : 12;
+  let figureTitle = 0, subtitle = 0, venueBadge = 0;
+  for (const l of textLines) {
+    const t = l.trim();
+    const sz = Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || 0);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1] || 0);
+    const txt = (/text="([^"]*)"/.exec(t) || [])[1] || "";
+    if (y >= ch * 0.14) continue;
+    if (sz >= medSize * 1.6 && txt.length >= 6) figureTitle++;
+    else if (sz >= medSize * 0.95 && sz < medSize * 1.6 && txt.length > 18) subtitle++;
+    if (/(NeurIPS|CVPR|ICCV|ECCV|ICML|ICLR|ACL|EMNLP|NAACL|AAAI|IJCAI|KDD|SIGIR|arXiv|20\d\d)/i.test(txt)) venueBadge++;
+  }
+  m.figureTitle = figureTitle;
+  m.subtitle = subtitle;
+  m.venueBadge = venueBadge;
+  if (figureTitle > 0) warnings.push(`figureTitle=${figureTitle}: 图内大标题是幻灯片/海报味；顶会图的标题在论文 caption 里，图内只留面板标题（≤1.3× 正文）`);
+  if (subtitle > 0) warnings.push(`subtitle=${subtitle}: 图内副标题/说明句是幻灯片味；删掉副标题，把信息交给图形与面板标题`);
+  if (venueBadge > 0) warnings.push(`venueBadge=${venueBadge}: 图内会议/年份/元信息徽章是海报味；顶会图不写 venue 徽章`);
+
+  const panelShadow = panelLines.filter((l) => /shadow=/.test(l) && !/shadow=(0|none)\b/.test(l)).length;
+  m.panelShadow = panelShadow;
+  if (panelShadow > 0) warnings.push(`panelShadow=${panelShadow}: 面板带阴影是卡片 UI 味；面板用平涂浅底（panel style=paper 或 shadow=0），阴影只给 1–2 个锚点`);
+  const panelRxs = panelLines.map((l) => Number((/\brx=([\d.]+)/.exec(l) || [])[1] || 0));
+  const panelRxUniform = panelRxs.length >= 2 && panelRxs.every((v) => v === panelRxs[0]) && panelRxs[0] >= 12;
+  m.panelRxUniform = panelRxUniform ? 1 : 0;
+  if (panelRxUniform) warnings.push(`panelRxUniform=1: 所有面板统一 rx=${panelRxs[0]} 是 UI 卡片模板；面板用直角/小圆角（rx≤8）或 panel style=paper`);
+
+  const iconTiles = lines.filter((l) => /^icon\b/.test(l.trim()) && /style=(duotone|filled)/.test(l)).length;
+  m.iconTiles = iconTiles;
+  if (iconTiles > 0) warnings.push(`iconTiles=${iconTiles}: 圆角方形图标贴片像 App 图标；改用 style=line 纯线图标或 illustration 手绘插图`);
+
+  const genericRe = /(Dataset\s*\d|Baseline\s*[A-D]\b|Method\s*[A-D]\b|Model\s*[A-D]\b|\bD[123]\b|\bd[123]\b|\bA\/B\/C\b)/;
+  let genericLabels = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    const vals = [];
+    for (const m of t.matchAll(/(?:text|labels|categories|series|items|cols|rows|title)="([^"]*)"/g)) vals.push(m[1]);
+    if (vals.some((v) => genericRe.test(v))) genericLabels++;
+  }
+  m.genericLabels = genericLabels;
+  if (genericLabels > 0) warnings.push(`genericLabels=${genericLabels}: 出现 Dataset 1/2/3、Baseline A/B/C、d1/d2/d3 等占位标签；改用论文真实数据集名/数值/示例`);
+
+  const medPctW = Number((100 * medSize / cw).toFixed(2));
+  m.textScale = medPctW;
+  if (medPctW < 1.4) warnings.push(`textScale=${medPctW}%W: 中位字号小于 1.4%W（顶会原图均值 1.87%W）；放大字号、减少小字，用图形而不是小字表达机制`);
+
+  const mediaKinds = new Set(["photo_frame", "render_grid", "chart", "matrix", "point_cloud", "waveform", "quadrant", "radial", "stack_cards", "pcap_stack", "packet_dots", "code_window", "doc_stack", "molecule"]);
+  let mediaArtifacts = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^(asset|code|table|heatmap|bars|grouped_bars|curve|scatter|boxplot|radar)\b/.test(t)) mediaArtifacts++;
+    else if (/^illustration\b/.test(t)) {
+      const k = (/kind=([a-z_]+)/.exec(t) || [])[1];
+      if (mediaKinds.has(k)) mediaArtifacts++;
+    }
+  }
+  m.mediaArtifacts = mediaArtifacts;
+  if (mediaArtifacts < 2) warnings.push(`mediaArtifacts=${mediaArtifacts}: 真实产物（照片/渲染/代码/表格/数据图/矩阵/点云/波形）少于 2 类；顶会图 58% 含照片/渲染/截图，用真实产物替代抽象方框`);
+
   // ---------- SVG-level checks (colour / ink / typography) ----------
   // Standalone runs on a .sema compile a temporary SVG so the SVG-level checks still run.
   let svgFile = svgPath && fs.existsSync(svgPath) ? svgPath : null;
@@ -466,7 +528,7 @@ export function auditStyle(file, svgPath) {
   m.nearAlign = nearMiss(xs) + nearMiss(ys);
   if (m.nearAlign > 12) warnings.push(`nearAlign=${m.nearAlign}: 有 ${m.nearAlign} 处边线相差 0.5–3px（看起来像没对齐）；把同组元素吸附到同一 x/y 或同一间距`);
 
-  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style)" : "ok (DSL checks only; SVG-level checks skipped)";
+  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style, round13)" : "ok (DSL checks only; SVG-level checks skipped)";
   return { warnings, detail, ...m };
 }
 

@@ -550,6 +550,47 @@ rect x=420 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1`);
   assert.ok(dashSmellRes.shadowDensity > 12 && dashSmellRes.warnings.some((w) => w.startsWith("shadowDensity=")), "too many shadows must warn");
   assert.ok(dashSmellRes.rxUniformity > 0.8 && dashSmellRes.warnings.some((w) => w.startsWith("rxUniformity=")), "uniform radii must warn");
   assert.ok(dashSmellRes.satArea > 0.1 && dashSmellRes.warnings.some((w) => w.startsWith("satArea=")), "large high-saturation area must warn");
+  // round 13 paper-figure checks: no in-figure title/subtitle/venue badge, flat panels, no icon tiles,
+  // larger text, real artifacts and real data labels
+  const slideSmell = path.join(tmp, "slide_smell.sema");
+  fs.writeFileSync(slideSmell, `canvas w=900 h=420 bg=#ffffff
+text x=20 y=30 size=26 weight=bold text="A Slide Title"
+text x=20 y=52 size=12 text="A subtitle sentence that explains the figure"
+text x=800 y=30 size=11 text="NeurIPS 2024"
+panel x=20 y=70 w=300 h=180 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=16 title="A" title_style=text shadow=1
+panel x=340 y=70 w=300 h=180 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=16 title="B" title_style=text shadow=1
+icon kind=graph x=40 y=120 size=32 style=duotone
+icon kind=target x=90 y=120 size=32 style=filled
+text x=40 y=200 size=10 text="Dataset 1"
+text x=120 y=200 size=10 text="Baseline A"
+text x=200 y=200 size=10 text="d1"
+text x=40 y=230 size=10 text="small label"
+text x=120 y=230 size=10 text="another small label"
+text x=200 y=230 size=10 text="third small label"`);
+  const slideRes = auditStyle(slideSmell);
+  assert.ok(slideRes.figureTitle >= 1 && slideRes.warnings.some((w) => w.startsWith("figureTitle=")), "in-figure title must warn");
+  assert.ok(slideRes.subtitle >= 1 && slideRes.warnings.some((w) => w.startsWith("subtitle=")), "in-figure subtitle must warn");
+  assert.ok(slideRes.venueBadge >= 1 && slideRes.warnings.some((w) => w.startsWith("venueBadge=")), "venue badge must warn");
+  assert.ok(slideRes.panelShadow >= 2 && slideRes.warnings.some((w) => w.startsWith("panelShadow=")), "panel shadows must warn");
+  assert.equal(slideRes.panelRxUniform, 1);
+  assert.ok(slideRes.warnings.some((w) => w.startsWith("panelRxUniform=")), "uniform panel rx must warn");
+  assert.equal(slideRes.iconTiles, 2);
+  assert.ok(slideRes.warnings.some((w) => w.startsWith("iconTiles=")), "icon tiles must warn");
+  assert.ok(slideRes.genericLabels >= 3 && slideRes.warnings.some((w) => w.startsWith("genericLabels=")), "generic labels must warn");
+  assert.ok(slideRes.textScale < 1.4 && slideRes.warnings.some((w) => w.startsWith("textScale=")), "small median text must warn");
+  assert.ok(slideRes.mediaArtifacts < 2 && slideRes.warnings.some((w) => w.startsWith("mediaArtifacts=")), "missing real artifacts must warn");
+  const paper13 = path.join(tmp, "paper13.sema");
+  fs.writeFileSync(paper13, `canvas w=900 h=420 bg=#ffffff
+panel style=paper x=20 y=20 w=420 h=200 fill=#eaf4ff title="Training" title_style=text accent=#1d4ed8
+code x=36 y=60 w=388 h=140 title="train.py" size=12 lines="def train(model, x):\\n    logits = model(x)\\n    return logits"
+table x=460 y=20 w=400 cols="Method,CIC-IDS,UNSW-NB15" rows="Ours|78.4|75.2;KitNET|72.6|69.8" size=13
+illustration kind=molecule x=40 y=260 size=96
+illustration kind=pcap_stack x=160 y=260 size=96
+bars x=300 y=250 w=200 h=120 values="3,5,2" labels="A,B,C" label_size=13
+text x=540 y=280 size=18 weight=bold text="Ours"
+text x=540 y=320 size=18 text="KitNET"`);
+  const p13 = auditStyle(paper13);
+  assert.ok(!p13.warnings.some((w) => /^(figureTitle|subtitle|venueBadge|panelShadow|panelRxUniform|iconTiles|genericLabels|textScale|mediaArtifacts)=/.test(w)), `paper-style figure must not trip round 13 checks: ${p13.warnings.join(" | ")}`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds
