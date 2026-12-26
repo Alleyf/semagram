@@ -1,129 +1,102 @@
-# Conceptual comparison of attention context mechanisms — paper-figure style (round 12)
+# Conceptual comparison of attention context mechanisms — paper-figure style (round 13)
 # (a) Sliding window  ->  (b) Dense global  ->  (c) Learned sparse
-# Paper-figure grammar: pastel panels + dark title text (no saturated header bars),
-# large illustrations, real token chips, attention-weight dot rows, 8x8 attention maps,
-# cross-panel flow arrows, dashed separator, numbered step badges, shared loss curve
-# and a context-reach vs. cost summary plane. 3 hue families + 1 warning colour.
-canvas w=1160 h=760 bg=#ffffff font=arial rect_rx=0 snap=4
+# One example through all panels: "The cat sat on the mat it saw" (query = saw, target = cat).
+# No in-figure title / subtitle / venue badge; flat paper panels (no shadow, square corners);
+# real artifacts: 3 pseudocode blocks, 3 attention heatmaps, comparison table, weight bars,
+# real token chips; flow layout with unequal widths (core panel 41%W), cross-panel arrows,
+# dashed separator, numbered step badges, legend covering every semantic colour.
+canvas w=1180 h=900 bg=#ffffff font=arial rect_rx=0 snap=4
 
-# ---------- figure title ----------
-text x=28 y=46 size=26 weight=700 color=#111827 text="Attention Context Mechanisms: A Conceptual Comparison"
-text x=1132 y=46 size=14 align=end color=#475569 text="8 tokens · query “it”"
+# ================= shared example strip (one example through all panels) =================
+panel x=24 y=24 w=1132 h=76 style=paper fill=#f8fafc stroke=#cbd5e1 sw=1.0
+text x=40 y=72 size=20 weight=700 color=#111827 text="Example input"
+chip_row x=200 y=64 items="The,cat,sat,on,the,mat,it,saw" w=52 h=30 gap=6 rx=4 colors="#ffffff,#fecdd3,#ffffff,#ffffff,#ffffff,#ffffff,#ffffff,#fbbf24" stroke=#334155 sw=1.0 size=14 color=#111827 weight=600
+path d="M 632 62 C 632 40, 284 40, 284 62" fill=none stroke=#be123c sw=2.2 arrow=end arrow_size=6 arrow_units=px
+text x=458 y=42 size=18 weight=600 align=middle color=#be123c text="long-range link"
+text x=700 y=56 size=20 weight=700 color=#111827 text="query token: saw"
+text x=700 y=86 size=18 color=#334155 text="target: cat"
+text x=920 y=56 size=18 weight=600 color=#111827 text="gap = 6 tokens"
+text x=920 y=86 size=18 weight=600 color=#111827 text="w = 3 · k = 3"
 
-# ================= pastel comparison panels (unequal widths) =================
-panel x=24 y=84 w=308 h=372 rx=16 fill=#fff6df stroke=#1e293b sw=1.6 title="Sliding Window" title_style=line accent=#b45309 title_color=#111827 title_size=19 pad=14 shadow="2,3,6,0.12"
-panel x=380 y=84 w=328 h=372 rx=16 fill=#eaf4ff stroke=#1e293b sw=1.6 title="Dense Global" title_style=line accent=#1d4ed8 title_color=#111827 title_size=19 pad=14 shadow="2,3,6,0.12"
-panel x=756 y=84 w=380 h=372 rx=16 fill=#e9f8ee stroke=#1e293b sw=1.6 title="Learned Sparse" title_style=line accent=#15803d title_color=#111827 title_size=19 pad=14 shadow="2,3,6,0.12"
+# ================= flow arrows: example -> three mechanisms =================
+line x1=168 y1=102 x2=168 y2=114 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+line x1=490 y1=102 x2=490 y2=114 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+line x1=912 y1=102 x2=912 y2=114 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
 
-# ================= numbered step badges (straddle the panel top edge) =================
-illustration kind=step_badge n=1 x=38 y=70 size=28 color=#b45309
-illustration kind=step_badge n=2 x=394 y=70 size=28 color=#1d4ed8
-illustration kind=step_badge n=3 x=770 y=70 size=28 color=#15803d
+# ================= (a) Sliding window — flat warm panel =================
+panel x=24 y=116 w=288 h=480 style=paper fill=#fff6df
+illustration kind=step_badge x=40 y=130 size=28 n=1 color=#b45309
+text x=76 y=152 size=24 weight=700 color=#111827 text="Sliding window"
+text x=40 y=184 size=18 color=#334155 text="window w = 3"
+chip_row x=40 y=196 items="The,cat,sat,on,the,mat,it,saw" w=30 h=30 gap=2 rx=4 colors="#ffffff,#fecdd3,#ffffff,#ffffff,#ffffff,#fef3c7,#fef3c7,#fbbf24" stroke=#334155 sw=1.0 size=14 color=#111827 weight=600
+rect x=38 y=238 w=164 h=164 rx=0 fill=none stroke=#334155 sw=1.0 snap=0
+heatmap x=40 y=240 w=160 h=160 cols=8 rows=8 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.35,0.65,0,0,0,0,0,0, 0.18,0.52,0.30,0,0,0,0,0, 0,0.18,0.52,0.30,0,0,0,0, 0,0,0.18,0.52,0.30,0,0,0, 0,0,0,0.18,0.52,0.30,0,0, 0,0,0,0,0.18,0.52,0.30,0, 0,0,0,0,0,0.18,0.52,0.30"
+rect x=38 y=378 w=164 h=22.5 rx=2 fill=none stroke=#b45309 sw=2.0 snap=0
+rect x=59 y=379 w=20.5 h=20.5 rx=2 fill=none stroke=#be123c sw=2.0 dash="3,2" snap=0
+text x=69 y=395 size=20 weight=700 align=middle color=#be123c text="×"
+math x=208 y=276 size=20 color=#111827 expr="\mathcal{O}(n \cdot w)"
+text x=208 y=312 size=18 weight=700 color=#be123c text="Misses"
+text x=208 y=334 size=18 weight=700 color=#be123c text="'cat'"
+code x=36 y=444 w=264 title="window.py" size=14 line_numbers=0 rx=4 fill=#f8fafc stroke=#334155 sw=1.0 lines="# window w = 3\nfor i in range(n):\n  lo = max(0, i - w + 1)\n  s = q[i] @ K[lo:i+1].T\n  a[i, lo:i+1] = softmax(s)"
 
-# ================= (a) Sliding window =================
-text x=38 y=140 size=14 color=#475569 text="Local window · w = 3"
-illustration kind=network x=224 y=96 size=88 n=6 color=#b45309 accent=#f59e0b fill=#fef3c7
+# ================= (b) Dense global — near-white panel (baseline) =================
+panel x=340 y=116 w=300 h=480 fill=#f4f9ff stroke=#cbd5e1 sw=1.2 rx=0
+illustration kind=step_badge x=356 y=130 size=28 n=2 color=#1d4ed8
+text x=392 y=152 size=24 weight=700 color=#111827 text="Dense global"
+text x=356 y=184 size=18 color=#334155 text="all pairs · 8 tokens"
+chip_row x=356 y=196 items="The,cat,sat,on,the,mat,it,saw" w=31 h=30 gap=2 rx=4 colors="#dbeafe,#fecdd3,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#fbbf24" stroke=#334155 sw=1.0 size=14 color=#111827 weight=600
+rect x=354 y=238 w=176 h=176 rx=0 fill=none stroke=#334155 sw=1.0 snap=0
+heatmap x=356 y=240 w=172 h=172 cols=8 rows=8 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.55,0.45,0,0,0,0,0,0, 0.30,0.45,0.25,0,0,0,0,0, 0.20,0.30,0.35,0.15,0,0,0,0, 0.15,0.20,0.25,0.30,0.10,0,0,0, 0.12,0.18,0.15,0.20,0.25,0.10,0,0, 0.10,0.15,0.12,0.10,0.15,0.28,0.10,0, 0.06,0.34,0.05,0.04,0.05,0.12,0.24,0.10"
+rect x=354 y=388.5 w=176 h=24 rx=2 fill=none stroke=#1d4ed8 sw=2.0 snap=0
+rect x=376.5 y=389.5 w=22 h=22 rx=2 fill=none stroke=#be123c sw=2.0 snap=0
+math x=536 y=276 size=20 color=#111827 expr="\mathcal{O}(n^{2})"
+text x=536 y=312 size=18 weight=700 color=#334155 text="All pairs"
+text x=536 y=334 size=18 weight=700 color=#334155 text="noisy"
+code x=352 y=444 w=276 title="dense.py" size=14 line_numbers=0 rx=4 fill=#f8fafc stroke=#334155 sw=1.0 lines="# all pairs\nfor i in range(n):\n  s = q[i] @ K[:i+1].T\n  a[i, :i+1] = softmax(s)"
 
-text x=52 y=200 size=14 color=#475569 text="Input tokens"
-chip_row x=52 y=208 items="The,cat,sat,on,the,mat,it,saw" w=28 h=24 gap=4 rx=6 colors="#ffffff,#ffffff,#ffffff,#ffffff,#ffffff,#ffffff,#fef3c7,#ffffff" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
-
-text x=52 y=252 size=14 color=#475569 text="Attention weights"
-dot_row x=66 y=268 n=8 r=5.5 gap=32 colors="#cbd5e1" active="5,6,7" active_color=#b45309 stroke=#1e293b sw=1.2 labels="0,0,0,0,0.07,0.33,0.60,0" label_size=12 label_color=#475569
-
-rect x=38 y=296 w=152 h=152 rx=0 fill=#ffffff stroke=#cbd5e1 sw=1.0
-heatmap x=44 y=302 w=140 h=140 cols=8 rows=8 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.55,1.00,0,0,0,0,0,0, 0.12,0.55,1.00,0,0,0,0,0, 0,0.12,0.55,1.00,0,0,0,0, 0,0,0.12,0.55,1.00,0,0,0, 0,0,0,0.12,0.55,1.00,0,0, 0,0,0,0,0.12,0.55,1.00,0, 0,0,0,0,0,0.12,0.55,1.00"
-
-text x=254 y=316 size=12 align=middle color=#475569 text="Complexity"
-math x=254 y=342 size=19 align=middle color=#111827 expr="\mathcal{O}(n \cdot w)"
-icon kind=cross x=234 y=360 size=40 color=#e11d48 style=filled
-text x=254 y=420 size=14 weight=600 align=middle color=#111827 text="No long-range"
-text x=254 y=438 size=14 weight=600 align=middle color=#111827 text="links"
-
-# ================= (b) Dense global =================
-text x=394 y=140 size=14 color=#475569 text="All pairs · n² links"
-illustration kind=network x=600 y=96 size=88 n=10 color=#1d4ed8 accent=#60a5fa fill=#dbeafe
-
-text x=420 y=200 size=14 color=#475569 text="Input tokens"
-chip_row x=420 y=208 items="The,cat,sat,on,the,mat,it,saw" w=28 h=24 gap=4 rx=6 colors="#ffffff,#ffffff,#ffffff,#ffffff,#ffffff,#ffffff,#dbeafe,#ffffff" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
-
-text x=420 y=252 size=14 color=#475569 text="Attention weights"
-dot_row x=434 y=268 n=8 r=5.5 gap=32 colors="#cbd5e1" active="1,2,3,4,5,6,7,8" active_color=#1d4ed8 stroke=#1e293b sw=1.2 labels="0.06,0.10,0.05,0.04,0.06,0.09,0.54,0.05" label_size=12 label_color=#475569
-
-rect x=394 y=296 w=152 h=152 rx=0 fill=#ffffff stroke=#cbd5e1 sw=1.0
-heatmap x=400 y=302 w=140 h=140 cols=8 rows=8 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0.35,0.22,0.18,0.28,0.20,0.15,0.12, 0.30,1.00,0.40,0.22,0.18,0.30,0.25,0.16, 0.20,0.38,1.00,0.45,0.25,0.18,0.22,0.20, 0.16,0.20,0.42,1.00,0.38,0.28,0.18,0.24, 0.26,0.16,0.22,0.36,1.00,0.42,0.30,0.20, 0.18,0.28,0.16,0.26,0.40,1.00,0.38,0.28, 0.12,0.18,0.10,0.08,0.12,0.16,1.00,0.10, 0.14,0.16,0.20,0.18,0.15,0.22,0.30,1.00"
-
-text x=620 y=316 size=12 align=middle color=#475569 text="Complexity"
-math x=620 y=342 size=19 align=middle color=#111827 expr="\mathcal{O}(n^{2})"
-icon kind=warn x=600 y=360 size=40 color=#e11d48 style=filled
-text x=620 y=420 size=14 weight=600 align=middle color=#111827 text="Noisy, costly"
-
-# ================= (c) Learned sparse =================
-text x=770 y=140 size=14 color=#475569 text="Sparse selection · k=3"
-illustration kind=search_tree x=1028 y=96 size=88 depth=2 highlight=left color=#15803d accent=#22c55e fill=#bbf7d0
-
-text x=820 y=200 size=14 color=#475569 text="Input tokens"
-chip_row x=820 y=208 items="The,cat,sat,on,the,mat,it,saw" w=28 h=24 gap=4 rx=6 colors="#ffffff,#ffffff,#ffffff,#ffffff,#ffffff,#ffffff,#bbf7d0,#ffffff" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
-
-text x=820 y=252 size=14 color=#475569 text="Attention weights"
-dot_row x=834 y=268 n=8 r=5.5 gap=32 colors="#cbd5e1" active="2,6,7" active_color=#15803d stroke=#1e293b sw=1.2 labels="0,0.35,0,0,0,0.23,0.42,0" label_size=12 label_color=#475569
-
-rect x=770 y=296 w=152 h=152 rx=0 fill=#ffffff stroke=#cbd5e1 sw=1.0
-heatmap x=776 y=302 w=140 h=140 cols=8 rows=8 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0.45,0.15,0,0,0,0,0, 0.35,1.00,0.30,0,0,0,0,0, 0,0.35,1.00,0.30,0,0,0,0, 0,0,0.35,1.00,0.30,0,0,0, 0,0,0,0.35,1.00,0.30,0,0, 0,0.25,0,0,0.25,1.00,0.25,0, 0,0.85,0,0,0,0.55,1.00,0, 0,0,0,0,0,0.35,0.45,1.00"
-# outline the long-range cell (row 7 "it" -> col 2 "cat")
-rect x=792.7 y=407.1 w=18.2 h=18.2 rx=2 fill=none stroke=#15803d sw=2.0 snap=0
-
-text x=1022 y=316 size=12 align=middle color=#475569 text="Complexity"
-math x=1022 y=342 size=19 align=middle color=#111827 expr="\mathcal{O}(n \cdot k)"
-icon kind=tick x=1002 y=360 size=40 color=#15803d style=filled
-text x=1022 y=420 size=14 weight=600 align=middle color=#111827 text="Long-range, low cost"
+# ================= (c) Learned sparse — core panel (41%W), flat green =================
+panel x=668 y=116 w=488 h=480 style=paper fill=#e9f8ee
+illustration kind=step_badge x=684 y=130 size=28 n=3 color=#0f766e
+text x=720 y=152 size=24 weight=700 color=#111827 text="Learned sparse"
+text x=684 y=184 size=18 color=#334155 text="learned top-k · k = 3"
+chip_row x=684 y=196 items="The,cat,sat,on,the,mat,it,saw" w=48 h=32 gap=6 rx=4 colors="#ffffff,#fecdd3,#ffffff,#ffffff,#ffffff,#bbf7d0,#bbf7d0,#fbbf24" stroke=#334155 sw=1.0 size=14 color=#111827 weight=600
+rect x=682 y=238 w=200 h=200 rx=0 fill=none stroke=#334155 sw=1.0 snap=0
+heatmap x=684 y=240 w=196 h=196 cols=8 rows=8 gap=1.5 rx=2 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.60,0.40,0,0,0,0,0,0, 0.25,0.50,0.25,0,0,0,0,0, 0.20,0.35,0.30,0.15,0,0,0,0, 0,0.25,0.30,0.35,0.10,0,0,0, 0,0.30,0,0.20,0.25,0.25,0,0, 0,0.35,0,0,0,0.30,0.35,0, 0,0.46,0,0,0,0.20,0.34,0"
+rect x=682 y=409.5 w=200 h=27 rx=2 fill=none stroke=#0f766e sw=2.0 snap=0
+rect x=707.5 y=410.5 w=25 h=25 rx=2 fill=none stroke=#be123c sw=2.0 snap=0
+math x=892 y=280 size=24 color=#111827 expr="\mathcal{O}(n \cdot k)"
+text x=892 y=320 size=20 weight=700 color=#0f766e text="Finds 'cat'"
+text x=892 y=346 size=18 color=#334155 text="long-range, low cost"
+text x=892 y=380 size=18 weight=600 color=#111827 text="top-3 keys"
+chip_row x=892 y=392 items="cat .46,it .34,mat .20" w=76 h=28 gap=6 rx=4 colors="#bbf7d0,#bbf7d0,#bbf7d0" stroke=#334155 sw=1.0 size=14 color=#111827 weight=600
+code x=680 y=444 w=464 title="sparse.py" size=14 line_numbers=0 rx=4 fill=#f8fafc stroke=#334155 sw=1.0 lines="# learned top-k, k = 3\nfor i in range(n):\n  idx = topk(q[i] @ K[:i+1].T, k)\n  a[i, idx] = softmax(q[i] @ K[idx].T)  # top-3"
 
 # ================= cross-panel flow arrows =================
-line x1=336 y1=268 x2=376 y2=268 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px label="wider" label_size=12 label_color=#111827 label_bg=#ffffff label_rx=2 label_offset=8
-line x1=712 y1=268 x2=752 y2=268 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px label="sparser" label_size=12 label_color=#111827 label_bg=#ffffff label_rx=2 label_offset=8
+line x1=314 y1=588 x2=338 y2=588 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="wider" label_size=18 label_color=#111827 label_bg=#ffffff label_rx=2 label_pos=below label_offset=6
+line x1=642 y1=588 x2=666 y2=588 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="sparse" label_size=18 label_color=#111827 label_bg=#ffffff label_rx=2 label_pos=below label_offset=6
 
 # ================= dashed separator =================
-line x1=24 y1=472 x2=1136 y2=472 stroke=#cbd5e1 sw=1.2 dash="5,4" linecap=butt
+line x1=24 y1=622 x2=1156 y2=622 stroke=#94a3b8 sw=1.0 dash="4,3" linecap=butt
 
-# ================= bottom band: shared loss curve =================
-text x=40 y=508 size=14 weight=700 color=#111827 text="Validation loss"
-curve x=40 y=520 w=420 h=150 series="Sliding:0.95,0.93,0.91,0.90,0.89,0.88:#b45309;Dense:0.95,0.82,0.78,0.74,0.70,0.67:#1d4ed8;Ours:0.95,0.72,0.55,0.42,0.34,0.28:#15803d" ymin=0.2 ymax=1.0 yticks="0.3,0.6,0.9" labels="0,1k,2k,3k,4k,5k" xlabel="training steps" label_size=12 label_color=#475569 line_sw=2.4 marker_r=3.5
-text x=456 y=552 size=12 weight=700 color=#111827 text="0.88"
-text x=456 y=583 size=12 weight=700 color=#111827 text="0.67"
-text x=456 y=640 size=12 weight=700 color=#111827 text="0.28"
+# ================= bottom band: real cost table + weight bars + legend =================
+text x=24 y=648 size=20 weight=700 color=#111827 text="Cost at n = 4096 tokens"
+table x=24 y=660 w=640 cols="Mechanism,Sees 'cat',Pairs,Memory" rows="Sliding window|No|1.05M|2.1 MB;Dense global|Yes|16.8M|33.6 MB;Learned sparse|Yes|0.26M|0.52 MB" size=18 row_h=36 header_fill=#e2e8f0 zebra_fill=#f8fafc stroke=#334155 sw=1.0 rx=0
+text x=24 y=830 size=18 color=#334155 text="n = 4096 · w = 256"
+text x=24 y=854 size=18 color=#334155 text="k = 64 · fp16"
 
-line x1=40 y1=696 x2=60 y2=696 stroke=#b45309 sw=2.4
-text x=66 y=700 size=12 color=#111827 text="Sliding window"
-line x1=190 y1=696 x2=210 y2=696 stroke=#1d4ed8 sw=2.4
-text x=216 y=700 size=12 color=#111827 text="Dense global"
-line x1=330 y1=696 x2=350 y2=696 stroke=#15803d sw=2.4
-text x=356 y=700 size=12 color=#111827 text="Ours (sparse)"
+text x=700 y=648 size=20 weight=700 color=#111827 text="Attention weight on 'cat'"
+bars x=700 y=660 w=300 h=140 values="0,0.34,0.46" labels="Sliding,Dense,Sparse" colors="#b45309,#1d4ed8,#0f766e" label_size=18 label_color=#334155
 
-text x=40 y=732 size=12 color=#475569 text="Attention weight"
-text x=160 y=732 size=12 align=end color=#475569 text="low"
-rect x=164 y=722 w=16 h=10 rx=2 fill=#f1f5f9 stroke=#cbd5e1 sw=1.0
-rect x=184 y=722 w=16 h=10 rx=2 fill=#dbeafe stroke=#cbd5e1 sw=1.0
-rect x=204 y=722 w=16 h=10 rx=2 fill=#60a5fa stroke=#cbd5e1 sw=1.0
-rect x=224 y=722 w=16 h=10 rx=2 fill=#1d4ed8 stroke=#cbd5e1 sw=1.0
-text x=246 y=732 size=12 color=#475569 text="high"
-
-# ================= bottom band: context reach vs. cost =================
-text x=580 y=508 size=14 weight=700 color=#111827 text="Context reach vs. cost"
-line x1=580 y1=676 x2=1090 y2=676 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
-line x1=580 y1=676 x2=580 y2=528 stroke=#1e293b sw=1.6 arrow=end arrow_size=6 arrow_units=px
-text x=600 y=694 size=12 color=#475569 text="local"
-text x=1080 y=694 size=12 align=end color=#475569 text="full"
-text x=572 y=670 size=12 align=end color=#475569 text="low"
-text x=572 y=536 size=12 align=end color=#475569 text="high"
-text x=540 y=602 size=12 align=middle color=#475569 rot=-90 text="Cost"
-text x=835 y=714 size=12 align=middle color=#475569 text="Context reach"
-
-rect x=860 y=592 w=220 h=80 rx=10 fill=none stroke=#15803d sw=1.2 dash="5,4"
-text x=972 y=664 size=12 align=middle color=#111827 text="high reach · low cost"
-
-circle cx=660 cy=636 r=10 fill=#b45309 stroke=#1e293b sw=1.6
-text x=660 y=620 size=14 weight=600 align=middle color=#111827 text="Sliding (a)"
-circle cx=980 cy=560 r=10 fill=#1d4ed8 stroke=#1e293b sw=1.6
-text x=980 y=544 size=14 weight=600 align=middle color=#111827 text="Dense (b)"
-circle cx=980 cy=636 r=11 fill=#15803d stroke=#1e293b sw=1.6
-path d="M 980 584 L 980 621" stroke=#15803d sw=2.0 dash="4,3" arrow=end arrow_size=6 arrow_units=px label="learned sparsity" label_size=12 label_color=#111827 label_bg=#ffffff label_rx=2 label_pos=left label_offset=8
-text x=1004 y=640 size=14 weight=600 align=start color=#111827 text="Ours (c)"
+rect x=700 y=812 w=476 h=64 rx=0 fill=none stroke=#94a3b8 sw=1.0 dash="4,3" snap=0
+rect x=716 y=822 w=14 h=14 rx=4 fill=#fff6df stroke=#b45309 sw=1.0
+text x=738 y=836 size=18 color=#111827 text="Sliding window"
+rect x=866 y=822 w=14 h=14 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=1.0
+text x=888 y=836 size=18 color=#111827 text="Dense global"
+rect x=1006 y=822 w=14 h=14 rx=4 fill=#e9f8ee stroke=#0f766e sw=1.0
+text x=1028 y=836 size=18 color=#111827 text="Learned sparse"
+rect x=716 y=850 w=14 h=14 rx=4 fill=#fbbf24 stroke=#b45309 sw=1.0
+text x=738 y=864 size=18 color=#111827 text="Query token"
+rect x=866 y=850 w=14 h=14 rx=4 fill=#fecdd3 stroke=#be123c sw=1.0
+text x=888 y=864 size=18 color=#111827 text="Target 'cat'"
+rect x=1016 y=850 w=14 h=14 rx=4 fill=#ffffff stroke=#be123c sw=1.0 dash="3,2"
+text x=1038 y=864 size=18 color=#111827 text="Missed link"
