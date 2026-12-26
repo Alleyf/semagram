@@ -266,3 +266,13 @@ The residual is `inkTone` 51.6% + `shade` 36.8% + `extra` 5.5% + `bgTone` 6.2% (
 - The benchmark run reported `hand_drawn_evaluated=11` (only 18 reference `.webp` files were present in the gitignored `benchmark/references/` directory), not 19; T01 itself was evaluated correctly.
 - Round 11 was run on branch `hand/T01-r11` off `feat/round-10`; the locked T01 reference bytes were copied from `E:/aivec-studio/benchmark/references/T01.webp` into the gitignored `benchmark/references/` for local scoring (sha256 `355516fe…` matches the manifest lock).
 - Round 10 was run on branch `hand/T01-r10` off `feat/round-9`; the locked T01 reference bytes were copied from `E:/aivec-studio/benchmark/references/T01.webp` into the gitignored `benchmark/references/` for local scoring (sha256 `355516fe…` matches the manifest lock).
+
+## Round 12 (passed pixel_gate)
+
+- benchmark: **pixel_gate=true** (`pixel_gate_pass_review_pending`), SSIM **0.900354** (gate ≥0.90, +0.0023), MAE **0.030339** (≤0.05), IoU **0.987561** (≥0.85), ssim_soft **0.955366**; structure_gate=true, mosaic_cells=0, flat_assets=0; `hand_drawn_pass` 14 → 15.
+- verify `--fast --strict --renderer inkscape`: PASS — meanAbs **8.14**, ssim 0.8937, inkIoU 0.853, inkIoU_soft 0.815, diffInk 9518; residual missing=0% extra=4.9% inkTone=48.8% bgTone=6.5% shade=39.8%.
+- verify `--fast --strict` (Chrome): PASS — meanAbs 9.55, ssim 0.8629, inkIoU 0.819.
+- complexity: 342 primitives, 141 KB SVG.
+- Changes: (1) the 4 dataset logo assets (`logo_of/db/dblp/pc.png`) were re-cropped from a PIL-decoded lossless PNG of the reference (ffmpeg's WebP decode differed from the benchmark's PIL decode by MAE 2.1–4.0; the logos are now pixel-identical to the reference, +0.0007); (2) 13 text elements got sub-pixel position / size refinements (`g3_lbl`, `b7_lbl1`, `g1_lbl`, `g2_lbl`, `b8_lbl2`, `b7_lbl2`, `b1_lbl`, `o2_b2d`, `g4_lbl`, `btn_red_t`, `btn_green_t`, `o2_b1c`, `o2_b3d`, +0.0016).
+- Rejected after measurement: box-corner arc blur 0.2–0.8 (0.7 still best), box-edge blur 0.1–0.5, button/panel colour tweaks, 16 regular+stroke labels switched to Arial regular, label stroke-width ±0.05/0.1.
+- SVG exported: `docs/validation/hand_drawn/T01.svg`.

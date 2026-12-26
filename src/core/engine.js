@@ -240,6 +240,65 @@
   const lighten = (c, t) => mixHex(c, "#ffffff", t);
   const darken = (c, t) => mixHex(c, "#0f172a", t);
   const f2 = (v) => Number(v).toFixed(2);
+  // Same-hue saturated accent derived from a pastel fill (panel title_style=line/text).
+  const saturateHex = (hex, s = 0.62, l = 0.44) => {
+    const rgb = hexRgb(hex);
+    if (!rgb) return hex;
+    const [r, g, b] = rgb.map(v => v / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0;
+    if (d > 1e-6) h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+    h /= 6;
+    const hue2 = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    return rgbHex(hue2(p, q, h + 1 / 3) * 255, hue2(p, q, h) * 255, hue2(p, q, h - 1 / 3) * 255);
+  };
+  // Midpoint + tangent of an SVG path (for line/path label= placement).
+  const pathMidpoint = (d) => {
+    let cmds;
+    try { cmds = nativePath(String(d || "")); } catch (_) { return null; }
+    const pts = [];
+    let cx = 0, cy = 0, sx = 0, sy = 0;
+    const push = (x, y) => { if (Number.isFinite(x) && Number.isFinite(y)) pts.push([x, y]); };
+    for (const [op, coords] of cmds) {
+      if (op === "moveTo") { [cx, cy] = coords[0]; sx = cx; sy = cy; push(cx, cy); }
+      else if (op === "lnTo") { [cx, cy] = coords[0]; push(cx, cy); }
+      else if (op === "cubicBezTo") {
+        const [p1, p2, p3] = coords;
+        for (let k = 1; k <= 8; k++) {
+          const t = k / 8, u = 1 - t;
+          push(u * u * u * cx + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * cy + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]);
+        }
+        [cx, cy] = p3;
+      } else if (op === "quadBezTo") {
+        const [p1, p2] = coords;
+        for (let k = 1; k <= 8; k++) {
+          const t = k / 8, u = 1 - t;
+          push(u * u * cx + 2 * u * t * p1[0] + t * t * p2[0], u * u * cy + 2 * u * t * p1[1] + t * t * p2[1]);
+        }
+        [cx, cy] = p2;
+      } else if (op === "close") { push(sx, sy); cx = sx; cy = sy; }
+    }
+    if (!pts.length) return null;
+    if (pts.length === 1) return { x: pts[0][0], y: pts[0][1], dx: 1, dy: 0 };
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      if (len > 1e-6) { segs.push([pts[i - 1], pts[i], len]); total += len; }
+    }
+    if (!total) return { x: pts[0][0], y: pts[0][1], dx: 1, dy: 0 };
+    let acc = 0;
+    for (const [p0, p1, len] of segs) {
+      if (acc + len >= total / 2) {
+        const t = (total / 2 - acc) / len;
+        return { x: p0[0] + (p1[0] - p0[0]) * t, y: p0[1] + (p1[1] - p0[1]) * t, dx: p1[0] - p0[0], dy: p1[1] - p0[1] };
+      }
+      acc += len;
+    }
+    const last = segs[segs.length - 1];
+    return { x: last[1][0], y: last[1][1], dx: last[1][0] - last[0][0], dy: last[1][1] - last[0][1] };
+  };
 
   const ILLUSTRATION_DEFAULTS = {
     robot:       { color: "#f97316", accent: "#38bdf8", fill: "#fff7ed" },
@@ -266,6 +325,8 @@
     waveform:    { color: "#0ea5e9", accent: "#8b5cf6", fill: "#f0f9ff" },
     point_cloud: { color: "#6366f1", accent: "#f43f5e", fill: "#eef2ff" },
     matrix:      { color: "#0d9488", accent: "#f59e0b", fill: "#ffffff" },
+    file_stack:  { color: "#3b82f6", accent: "#f59e0b", fill: "#ffffff" },
+    step_badge:  { color: "#2563eb", accent: "#f59e0b", fill: "#dbeafe" },
   };
 
   const ILLUSTRATIONS = {
@@ -734,6 +795,43 @@
         }
       }
       return s;
+    },
+    file_stack: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const n = Math.max(3, Math.min(4, Math.round(num(attrs && attrs.n, 3))));
+      const w = 12.2, h = 15.4, fold = 2.8;
+      let s = "";
+      for (let i = n - 1; i >= 0; i--) {
+        const x = 3.2 + i * 1.6, y = 6.2 - i * 1.6;
+        const fill = i === 0 ? f : mixHex(f, c, 0.16 + (n - 1 - i) * 0.14);
+        s += `<path d="M ${f2(x)} ${f2(y)} h ${f2(w - fold)} l ${f2(fold)} ${f2(fold)} v ${f2(h - fold - 1.2)} q 0 1.2 -1.2 1.2 h ${f2(-(w - 2.4))} q -1.2 0 -1.2 -1.2 v ${f2(-(h - 2.4))} q 0 -1.2 1.2 -1.2 z" fill="${fill}" stroke="${ol}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+          `<path d="M ${f2(x + w - fold)} ${f2(y)} l ${f2(fold)} ${f2(fold)} h ${f2(-fold)} z" fill="${lighten(c, 0.5)}" stroke="${ol}" stroke-width="${sw * 0.75}" stroke-linejoin="round"/>`;
+        if (i === 0) {
+          s += `<rect x="${f2(x + 1.4)}" y="${f2(y + 1.5)}" width="${f2(w - fold - 2.2)}" height="1.9" rx="0.95" fill="${c}"/>` +
+            `<line x1="${f2(x + 1.4)}" y1="${f2(y + 5.8)}" x2="${f2(x + w - 1.6)}" y2="${f2(y + 5.8)}" stroke="#94a3b8" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+            `<line x1="${f2(x + 1.4)}" y1="${f2(y + 8.2)}" x2="${f2(x + w - 1.6)}" y2="${f2(y + 8.2)}" stroke="#94a3b8" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+            `<line x1="${f2(x + 1.4)}" y1="${f2(y + 10.6)}" x2="${f2(x + w - 1.6)}" y2="${f2(y + 10.6)}" stroke="#94a3b8" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+            `<line x1="${f2(x + 1.4)}" y1="${f2(y + 12.8)}" x2="${f2(x + w - 4.2)}" y2="${f2(y + 12.8)}" stroke="#94a3b8" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+            `<circle cx="${f2(x + w - 2.5)}" cy="${f2(y + h - 2.5)}" r="1.45" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.65}"/>`;
+        } else {
+          s += `<line x1="${f2(x + 1.4)}" y1="${f2(y + 5.6)}" x2="${f2(x + w - 1.6)}" y2="${f2(y + 5.6)}" stroke="#cbd5e1" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+            `<line x1="${f2(x + 1.4)}" y1="${f2(y + 8.0)}" x2="${f2(x + w - 1.6)}" y2="${f2(y + 8.0)}" stroke="#cbd5e1" stroke-width="${sw * 0.7}" stroke-linecap="round"/>`;
+        }
+      }
+      return s;
+    },
+    step_badge: (c, a, f, sw, attrs) => {
+      const ol = "#1e293b";
+      const r = Math.max(5, Math.min(11, num(attrs && attrs.r, 9.2)));
+      const raw = attrs && attrs.text !== undefined ? String(attrs.text) : String(Math.max(1, Math.round(num(attrs && attrs.n, 1))));
+      const txt = raw.slice(0, 3);
+      const fs = txt.length >= 3 ? r * 0.78 : txt.length === 2 ? r * 0.95 : r * 1.15;
+      const rgb = hexRgb(c) || [37, 99, 235];
+      const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+      const tc = lum < 0.62 ? "#ffffff" : ol;
+      return `<circle cx="12" cy="12" r="${f2(r)}" fill="${c}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<circle cx="12" cy="12" r="${f2(Math.max(1, r - 1.1))}" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="${sw * 0.6}"/>` +
+        `<text x="12" y="${f2(12 + fs * 0.35)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${f2(fs)}" font-weight="700" fill="${tc}">${esc(txt)}</text>`;
     },
   };
 
@@ -1739,6 +1837,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const cx = num(a.cx, 120), cy = num(a.cy, 120), rings = Math.max(1, Math.round(num(a.rings, 2))), rStep = num(a.r_step, 42), r = rings * rStep + 14;
       return { l: cx - r, r: cx + r, t: cy - r, b: cy + r, cx, cy, w: r * 2, h: r * 2 };
     }
+    if (it.type === "dot_row") {
+      const x = num(a.x), y = num(a.y), n = Math.max(1, Math.round(num(a.n, 5))), r = Math.max(1, num(a.r, 5)), gap = num(a.gap, 14);
+      const l = x - r, rr = x + (n - 1) * gap + r, t = y - r, b = y + r + (a.labels ? num(a.label_size, 10.5) + 4 : 0);
+      return { l, r: rr, t, b, cx: (l + rr) / 2, cy: (t + b) / 2, w: rr - l, h: b - t };
+    }
+    if (it.type === "chip_row") {
+      const x = num(a.x), y = num(a.y), w = num(a.w, 44), h = num(a.h, 22), gap = num(a.gap, 6);
+      const n = Math.max(1, String(a.items || a.labels || "a,b,c").split(",").filter(v => v.trim()).length);
+      const ww = n * w + (n - 1) * gap;
+      return { l: x, r: x + ww, t: y, b: y + h, cx: x + ww / 2, cy: y + h / 2, w: ww, h };
+    }
     const x = num(a.x), y = num(a.y), w = num(a.w, 40), h = num(a.h, 40);
     return { l: x, r: x + w, t: y, b: y + h, cx: x + w / 2, cy: y + h / 2, w, h };
   }
@@ -2310,6 +2419,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (it.type === "scatter" && it.attrs.data && !String(it.attrs.data).trim().startsWith("[") && !_datasets[it.attrs.data]) {
         warns.push(`未找到数据集: ${it.attrs.data}`);
       }
+      if (it.type === "icon") {
+        const nm = String(it.attrs.kind || it.attrs.name || "cpu").toLowerCase();
+        if (!ICONS[nm] && !["db", "gpu", "server", "lock", "clock", "chart"].includes(nm)) warns.push(`未知 icon kind: ${nm}（已回退为 cpu）`);
+      }
     });
     // Missing edge references
     edges.forEach(e => {
@@ -2487,6 +2600,35 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (ckw) return ckw;
       if (canvasFontRaw) return canvasFontRaw;
       return MATH_FONT;
+    };
+    // line/path label=: small label at the arrow midpoint (white halo or label_bg= pill).
+    const arrowLabelSvg = (a, mx, my, dx, dy) => {
+      if (!a.label) return "";
+      const lsz = num(a.label_size, 10.5), lcol = resolveColor(a.label_color, theme, "#111827");
+      const ff = textFont(a), lwt = parseWeight(a.weight, "600");
+      const txt = String(a.label);
+      const tw = measureW(txt, lsz, ff, lwt);
+      const off = num(a.label_offset, 10);
+      const pos = String(a.label_pos || "auto").toLowerCase();
+      const side = pos === "auto" ? (Math.abs(dx) >= Math.abs(dy) ? "above" : "right") : pos;
+      let lx, ly, anchor;
+      if (side === "below") { lx = mx; ly = my + off + lsz * 0.8; anchor = "middle"; }
+      else if (side === "left") { lx = mx - off; ly = my + lsz * 0.35; anchor = "end"; }
+      else if (side === "right") { lx = mx + off; ly = my + lsz * 0.35; anchor = "start"; }
+      else { lx = mx; ly = my - off; anchor = "middle"; }
+      const left = anchor === "middle" ? lx - tw / 2 : anchor === "end" ? lx - tw : lx;
+      const top = ly - lsz * 0.82;
+      let out = "";
+      if (a.label_bg && String(a.label_bg).toLowerCase() !== "none") {
+        const bgc = resolveColor(a.label_bg, theme, "#ffffff");
+        const bst = a.label_stroke && a.label_stroke !== "none" ? ` stroke="${resolveColor(a.label_stroke, theme, theme.ink)}" stroke-width="${num(a.label_sw, 0.8)}"` : "";
+        out += `<rect x="${(left - 4).toFixed(1)}" y="${(top - 2.5).toFixed(1)}" width="${(tw + 8).toFixed(1)}" height="${(lsz * 1.15 + 5).toFixed(1)}" rx="${num(a.label_rx, 4)}" fill="${bgc}"${bst}/>`;
+      } else {
+        const hw = num(a.label_halo_width, 3);
+        out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-family="${ff}" font-size="${lsz}" font-weight="${lwt}" fill="#ffffff" stroke="#ffffff" stroke-width="${hw}" stroke-linejoin="round">${esc(txt)}</text>`;
+      }
+      out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-family="${ff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(txt)}</text>`;
+      return out;
     };
     const lintWarnings = [...new Set([...preflightWarnings, ...runLint(doc, theme)])];
     const missingAtoms = new Set();
@@ -2686,6 +2828,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "panel": {
           // Pastel teaser panel: rounded fill + thin border + optional title.
+          // title_style=bar (default) draws a saturated header bar (dashboard style);
+          // text = dark title + optional thin accent underline; line = 3.5px top accent line + dark title.
           const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 120);
           const fl = resolveColor(a.fill, theme, "#f8fafc"), st = resolveColor(a.stroke, theme, "#cbd5e1");
           const sw = num(a.sw, 1.2), rx = num(a.rx, 12);
@@ -2693,9 +2837,43 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}" stroke="${st}" stroke-width="${sw}"${dash}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
           let ps = withShadow(box, a, x, y, x + w, y + h);
           if (a.title) {
-            const tsz = num(a.title_size, num(a.size, 13.5)), tcol = resolveColor(a.title_color, theme, "#1e293b");
-            const pad = num(a.pad, 12), center = a.title_align === "center";
-            ps += `<text x="${(center ? x + w / 2 : x + pad).toFixed(1)}" y="${(y + pad + tsz * 0.82).toFixed(1)}" text-anchor="${center ? "middle" : "start"}" font-family="${FONT_SANS}" font-size="${tsz}" font-weight="${parseWeight(a.weight, "700")}" fill="${tcol}">${esc(a.title)}</text>`;
+            const tsz = num(a.title_size, num(a.size, 13.5)), pad = num(a.pad, 12), center = a.title_align === "center";
+            const tstyle = String(a.title_style || "bar").toLowerCase();
+            const tcol = resolveColor(a.title_color, theme, "#1e293b");
+            const titleX = center ? x + w / 2 : x + pad, anchor = center ? "middle" : "start";
+            const titleW = measureW(String(a.title), tsz, FONT_SANS, parseWeight(a.weight, "700"));
+            const derivedAccent = () => {
+              if (a.accent) return resolveColor(a.accent, theme, "#1d4ed8");
+              const srgb = hexRgb(st);
+              if (srgb) {
+                const chroma = (Math.max(...srgb) - Math.min(...srgb)) / 255;
+                const lum = (0.299 * srgb[0] + 0.587 * srgb[1] + 0.114 * srgb[2]) / 255;
+                if (chroma >= 0.25 && lum < 0.85) return st;
+              }
+              return saturateHex(fl);
+            };
+            if (tstyle === "bar") {
+              const barH = Math.max(24, num(a.bar_h, tsz * 1.9));
+              const barFill = a.bar_color ? resolveColor(a.bar_color, theme, "#1d4ed8") : (a.accent ? resolveColor(a.accent, theme, "#1d4ed8") : saturateHex(fl));
+              const rgb = hexRgb(barFill) || [30, 64, 175];
+              const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+              const barTcol = a.title_color ? tcol : (lum < 0.62 ? "#ffffff" : "#111827");
+              ps += `<rect x="${x}" y="${y}" width="${w}" height="${barH.toFixed(1)}" rx="${rx}" fill="${barFill}"/>` +
+                `<rect x="${x}" y="${(y + barH / 2).toFixed(1)}" width="${w}" height="${(barH / 2).toFixed(1)}" fill="${barFill}"/>` +
+                `<text x="${titleX.toFixed(1)}" y="${(y + barH / 2 + tsz * 0.35).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT_SANS}" font-size="${tsz}" font-weight="${parseWeight(a.weight, "700")}" fill="${barTcol}">${esc(a.title)}</text>`;
+            } else if (tstyle === "line") {
+              const accent = derivedAccent();
+              const lineW = Math.max(8, w - rx * 2);
+              ps += `<rect x="${(x + rx).toFixed(1)}" y="${(y + 1.5).toFixed(1)}" width="${lineW.toFixed(1)}" height="3.5" rx="1.75" fill="${accent}"/>` +
+                `<text x="${titleX.toFixed(1)}" y="${(y + pad + tsz * 0.82 + 2).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT_SANS}" font-size="${tsz}" font-weight="${parseWeight(a.weight, "700")}" fill="${tcol}">${esc(a.title)}</text>`;
+            } else {
+              ps += `<text x="${titleX.toFixed(1)}" y="${(y + pad + tsz * 0.82).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT_SANS}" font-size="${tsz}" font-weight="${parseWeight(a.weight, "700")}" fill="${tcol}">${esc(a.title)}</text>`;
+              if (a.accent) {
+                const aw = Math.min(Math.max(16, num(a.accent_w, titleW)), Math.max(8, w - pad * 2));
+                const ax = center ? x + w / 2 - aw / 2 : x + pad;
+                ps += `<rect x="${ax.toFixed(1)}" y="${(y + pad + tsz * 0.82 + 5).toFixed(1)}" width="${aw.toFixed(1)}" height="2" rx="1" fill="${resolveColor(a.accent, theme, "#1d4ed8")}"/>`;
+              }
+            }
           }
           s = ps;
           break;
@@ -2795,7 +2973,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const boost = sz >= 40 ? Math.min(1.4, 1 + (sz - 40) / 100) : 1;
           const boostSw = (markup) => boost === 1 ? markup : markup.replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(Number(v) * boost).toFixed(2)}"`);
           const tile = (fill) => `<rect x="1" y="1" width="22" height="22" rx="5.5" fill="${fill}"/>`;
-          const special = ["db","gpu","server","lock","clock"].includes(nm);
+          const special = ["db","gpu","server","lock","clock","chart"].includes(nm);
           const col = special && style === "filled" ? "#ffffff" : baseCol;
           if (special) {
             let inner = "";
@@ -2816,6 +2994,12 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             } else if (nm === "clock") {
               inner += `<circle cx="${cx}" cy="${cy}" r="${r * 0.78}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>` +
                        `<path d="M ${cx} ${cy - r * 0.45} L ${cx} ${cy} L ${cx + r * 0.35} ${cy + r * 0.2}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`;
+            } else if (nm === "chart") {
+              const bw = r * 0.3, gap = r * 0.16, x0 = cx - r * 0.62, base = cy + r * 0.55;
+              inner += `<path d="M ${x0 - r * 0.12} ${cy - r * 0.62} L ${x0 - r * 0.12} ${base} L ${cx + r * 0.78} ${base}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>` +
+                       `<rect x="${x0}" y="${base - r * 0.5}" width="${bw}" height="${r * 0.5}" rx="1.5" fill="${col}" fill-opacity="0.35" stroke="${col}" stroke-width="1.1"/>` +
+                       `<rect x="${x0 + bw + gap}" y="${base - r * 0.95}" width="${bw}" height="${r * 0.95}" rx="1.5" fill="${col}" fill-opacity="0.55" stroke="${col}" stroke-width="1.1"/>` +
+                       `<rect x="${x0 + (bw + gap) * 2}" y="${base - r * 0.72}" width="${bw}" height="${r * 0.72}" rx="1.5" fill="${col}" fill-opacity="0.75" stroke="${col}" stroke-width="1.1"/>`;
             }
             s = `<g data-prim="icon" data-kind="${esc(nm)}">${boostSw(inner)}</g>`;
           } else {
@@ -3300,6 +3484,40 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           });
           break;
         }
+        case "dot_row": {
+          // A row of dots for packet/token/sequence diagrams: n editable circles, optional
+          // active indices (1-based) and labels under each dot.
+          const dx0 = num(a.x), dy0 = num(a.y), dn = Math.max(1, Math.min(60, Math.round(num(a.n, 5))));
+          const dr = Math.max(1, num(a.r, 5)), dgap = num(a.gap, 14);
+          const dcols = String(a.colors || "#cbd5e1").split(",").map(v => v.trim()).filter(Boolean).map(v => resolveColor(v, theme, "#cbd5e1"));
+          const dactCol = resolveColor(a.active_color, theme, "#1d4ed8");
+          const dact = new Set(String(a.active || "").split(",").map(v => Number(v.trim())).filter(Number.isFinite));
+          const dst = a.stroke === "none" ? "none" : resolveColor(a.stroke, theme, "#1e293b"), dsw = num(a.sw, 1.2);
+          const dlabs = a.labels ? String(a.labels).split(",").map(v => v.trim()) : [];
+          const dlsz = num(a.label_size, 10.5), dlcol = resolveColor(a.label_color, theme, "#475569"), dff = textFont(a);
+          for (let i = 0; i < dn; i++) {
+            const cx = dx0 + i * dgap, cy = dy0;
+            const fill = dact.has(i + 1) ? dactCol : dcols[i % dcols.length];
+            s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${dr}" fill="${fill}"${dst !== "none" ? ` stroke="${dst}" stroke-width="${dsw}"` : ""}/>`;
+            if (dlabs[i]) s += `<text x="${cx.toFixed(1)}" y="${(cy + dr + dlsz + 3).toFixed(1)}" text-anchor="middle" font-family="${dff}" font-size="${dlsz}" fill="${dlcol}">${esc(dlabs[i])}</text>`;
+          }
+          break;
+        }
+        case "chip_row": {
+          // A row of coloured chips (token/field/tag sequence): rounded rect + centred text.
+          const cx0 = num(a.x), cy0 = num(a.y), cw = num(a.w, 44), ch = num(a.h, 22), cgap = num(a.gap, 6), crx = num(a.rx, 6);
+          const citems = String(a.items || a.labels || "a,b,c").split(",").map(v => v.trim()).filter(Boolean);
+          const ccolsRaw = a.colors || a.item_colors;
+          const ccols = ccolsRaw ? String(ccolsRaw).split(",").map(v => v.trim()).filter(Boolean).map(v => resolveColor(v, theme, "#e0f2fe")) : [resolveColor(a.fill, theme, "#e0f2fe")];
+          const cst = a.stroke === "none" ? "none" : resolveColor(a.stroke, theme, "#1e293b"), csw = num(a.sw, 1.2);
+          const csz = num(a.size, 11), ccol = resolveColor(a.color, theme, "#111827"), cff = textFont(a), cwt = parseWeight(a.weight, "600");
+          citems.forEach((t, i) => {
+            const bx = cx0 + i * (cw + cgap);
+            s += `<rect x="${bx.toFixed(1)}" y="${cy0.toFixed(1)}" width="${cw}" height="${ch}" rx="${crx}" fill="${ccols[i % ccols.length]}"${cst !== "none" ? ` stroke="${cst}" stroke-width="${csw}"` : ""}/>`;
+            s += `<text x="${(bx + cw / 2).toFixed(1)}" y="${(cy0 + ch / 2 + csz * 0.35).toFixed(1)}" text-anchor="middle" font-family="${cff}" font-size="${csz}" font-weight="${cwt}" fill="${ccol}">${esc(t)}</text>`;
+          });
+          break;
+        }
         case "badge": {
           // Generic OSS-style badge: rounded label + centred text + optional leading icon.
           const bx = num(a.x), by = num(a.y), bh = num(a.h, 20);
@@ -3455,6 +3673,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const blur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, dXs.length ? Math.min(...dXs) : 0, dYs.length ? Math.min(...dYs) : 0, dXs.length ? Math.max(...dXs) : 0, dYs.length ? Math.max(...dYs) : 0)})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
+          if (a.label) {
+            const pm = pathMidpoint(a.d);
+            if (pm) s += arrowLabelSvg(a, pm.x, pm.y, pm.dx, pm.dy);
+          }
           break;
         }
         case "line": {
@@ -3465,6 +3687,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const blur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, num(a.x1), num(a.y1), num(a.x2), num(a.y2))})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
+          if (a.label) {
+            const x1 = num(a.x1), y1 = num(a.y1), x2 = num(a.x2), y2 = num(a.y2);
+            s += arrowLabelSvg(a, (x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1);
+          }
           break;
         }
         case "scatter": {
@@ -4507,7 +4733,7 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','illustration','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge']);
+    const shared=new Set(['icon','illustration','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge','dot_row','chip_row']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;
@@ -4525,17 +4751,51 @@ end`,
           a.label_size || 12, parseWeight(a.weight,'700') >= '600', a.dash, radius);
       } else if (it.type === "panel") {
         const x = num(a.x), y = num(a.y), pw = num(a.w, 220), ph = num(a.h, 120), rx = num(a.rx, 12);
-        addBox(it.id || "panel", x, y, pw, ph, resolveColor(a.fill, theme, "#f8fafc"), resolveColor(a.stroke, theme, "#cbd5e1"),
+        const fl = resolveColor(a.fill, theme, "#f8fafc"), st = resolveColor(a.stroke, theme, "#cbd5e1");
+        addBox(it.id || "panel", x, y, pw, ph, fl, st,
           num(a.sw, 1.2) * 0.75, rx > 0 ? "roundRect" : "rect", "", "#111827", 8, false, a.dash, rx);
         if (a.opacity !== undefined) {
           const alpha = Math.round(100000 * Math.max(0, Math.min(1, num(a.opacity))));
           shapes[shapes.length - 1] = shapes.at(-1).replace(/<a:srgbClr val="([A-F0-9]+)"\/>/, `<a:srgbClr val="$1"><a:alpha val="${alpha}"/></a:srgbClr>`);
         }
         if (a.title) {
-          const tsz = num(a.title_size, num(a.size, 13.5)), tcol = resolveColor(a.title_color, theme, "#1e293b");
-          const pad = num(a.pad, 12), center = a.title_align === "center";
-          drawText(`${it.id || "panel"}_title`, String(a.title), center ? x + pw / 2 : x + pad, y + pad + tsz * 0.82, tsz,
-            center ? "middle" : "start", tcol, parseWeight(a.weight, "700") >= "600");
+          const tsz = num(a.title_size, num(a.size, 13.5)), pad = num(a.pad, 12), center = a.title_align === "center";
+          const tstyle = String(a.title_style || "bar").toLowerCase();
+          const tcol = resolveColor(a.title_color, theme, "#1e293b");
+          const titleX = center ? x + pw / 2 : x + pad, align = center ? "middle" : "start";
+          const titleW = measureW(String(a.title), tsz, latinFont === "Arial" ? FONT_SANS : FONT_SERIF, parseWeight(a.weight, "700"));
+          const derivedAccent = () => {
+            if (a.accent) return resolveColor(a.accent, theme, "#1d4ed8");
+            const srgb = hexRgb(st);
+            if (srgb) {
+              const chroma = (Math.max(...srgb) - Math.min(...srgb)) / 255;
+              const lum = (0.299 * srgb[0] + 0.587 * srgb[1] + 0.114 * srgb[2]) / 255;
+              if (chroma >= 0.25 && lum < 0.85) return st;
+            }
+            return saturateHex(fl);
+          };
+          if (tstyle === "bar") {
+            const barH = Math.max(24, num(a.bar_h, tsz * 1.9));
+            const barFill = a.bar_color ? resolveColor(a.bar_color, theme, "#1d4ed8") : (a.accent ? resolveColor(a.accent, theme, "#1d4ed8") : saturateHex(fl));
+            const rgb = hexRgb(barFill) || [30, 64, 175];
+            const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+            const barTcol = a.title_color ? tcol : (lum < 0.62 ? "#ffffff" : "#111827");
+            addBox(`${it.id || "panel"}_bar`, x, y, pw, barH, barFill, "none", 0, rx > 0 ? "roundRect" : "rect", "", "#111827", 8, false, undefined, rx);
+            addBox(`${it.id || "panel"}_bar2`, x, y + barH / 2, pw, barH / 2, barFill, "none", 0, "rect", "", "#111827", 8, false);
+            drawText(`${it.id || "panel"}_title`, String(a.title), titleX, y + barH / 2 + tsz * 0.35, tsz, align, barTcol, parseWeight(a.weight, "700") >= "600");
+          } else if (tstyle === "line") {
+            const accent = derivedAccent();
+            const lineW = Math.max(8, pw - rx * 2);
+            addBox(`${it.id || "panel"}_line`, x + rx, y + 1.5, lineW, 3.5, accent, "none", 0, "roundRect", "", "#111827", 8, false, undefined, 1.75);
+            drawText(`${it.id || "panel"}_title`, String(a.title), titleX, y + pad + tsz * 0.82 + 2, tsz, align, tcol, parseWeight(a.weight, "700") >= "600");
+          } else {
+            drawText(`${it.id || "panel"}_title`, String(a.title), titleX, y + pad + tsz * 0.82, tsz, align, tcol, parseWeight(a.weight, "700") >= "600");
+            if (a.accent) {
+              const aw = Math.min(Math.max(16, num(a.accent_w, titleW)), Math.max(8, pw - pad * 2));
+              const ax = center ? x + pw / 2 - aw / 2 : x + pad;
+              addBox(`${it.id || "panel"}_accent`, ax, y + pad + tsz * 0.82 + 5, aw, 2, resolveColor(a.accent, theme, "#1d4ed8"), "none", 0, "roundRect", "", "#111827", 8, false, undefined, 1);
+            }
+          }
         }
       } else if (it.type === "asset" || it.type === "photo") {
         const ax = num(a.x), ay = num(a.y), aw = num(a.w, 120), ah = num(a.h, 90);

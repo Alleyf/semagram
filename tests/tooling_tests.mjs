@@ -155,6 +155,27 @@ assert.ok(mapped[0].near.length <= 2);
   const bad = run("figure-audit.mjs", [badSpec, "--json"]);
   assert.equal(bad.status, 1);
   assert.equal(JSON.parse(bad.stdout).pass, false);
+  // panels without explicit links get auto flow links between consecutive panels
+  const autoSpec = path.join(tmp, "auto.spec.json");
+  fs.writeFileSync(autoSpec, JSON.stringify({ version: 1, panels: [
+    { id: "a", title: "A", blocks: [
+      { type: "tokens", items: ["5056", "C05A"] },
+      { type: "heatmap", rows: 3, cols: 4 },
+      { type: "bars", categories: ["KitNET", "DT", "IF"], series: [{ name: "ER", values: [0.4, 0.5, 0.6] }] },
+    ] },
+    { id: "b", title: "B", blocks: [
+      { type: "curve", series: [{ name: "loss", values: [0.9, 0.6, 0.4, 0.3] }] },
+      { type: "graph", nodes: ["z0", "zt"], edges: [["z0", "zt"]] },
+      { type: "formula", expr: "q(z_t | z_{t-1})" },
+    ] },
+  ] }), "utf8");
+  const autoOut = path.join(tmp, "auto.sema");
+  const ac = spawnSync(process.execPath, [path.join(root, "bin", "mechanism.mjs"), autoSpec, "-o", autoOut, "--json"], { cwd: root, encoding: "utf8" });
+  assert.equal(ac.status, 0, ac.stderr);
+  const autoDsl = fs.readFileSync(autoOut, "utf8");
+  assert.match(autoDsl, /^path /m, "panels without links must get an auto flow link");
+  const autoAudit = run("figure-audit.mjs", [autoOut, "--json"]);
+  assert.equal(autoAudit.status, 0, autoAudit.stderr + autoAudit.stdout);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
@@ -427,6 +448,108 @@ tokens x=20 y=260 items="a,b" w=30 h=20 gap=4 fill=#dbeafe stroke=#1e293b sw=1.4
   assert.equal(swComp.status, 0, swComp.stderr);
   const swRes = auditStyle(swSema, swSvg);
   assert.equal(swRes.strokeWidths, 3, `only author stroke widths (1.2, 1.8, tokens 1.4) count; got ${swRes.strokeWidths}`);
+  // dashboard-smell checks: header bars, identical white card grid, missing flow arrows, saturated hues
+  const dashSema = path.join(tmp, "dashboard.sema");
+  fs.writeFileSync(dashSema, `canvas w=900 h=600 bg=#ffffff
+panel x=20 y=20 w=260 h=180 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=14 title="A" title_style=bar
+panel x=300 y=20 w=260 h=180 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=14 title="B" title_style=bar
+panel x=580 y=20 w=260 h=180 fill=#fff6df stroke=#1e293b sw=1.5 rx=14 title="C" title_style=bar
+rect x=20 y=240 w=260 h=30 fill=#1d4ed8
+rect x=20 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=160 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=300 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=440 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=580 y=300 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b`);
+  const dashRes = auditStyle(dashSema);
+  assert.ok(dashRes.headerBars >= 4 && dashRes.warnings.some((w) => w.startsWith("headerBars=")), `dashboard header bars must warn (got ${dashRes.headerBars})`);
+  assert.equal(dashRes.cardGrid, 5, `five identical white cards must be counted (got ${dashRes.cardGrid})`);
+  assert.ok(dashRes.warnings.some((w) => w.startsWith("cardGrid=")), "identical white card grid must warn");
+  assert.equal(dashRes.flowArrows, 0, "no arrows must count as zero flow arrows");
+  assert.ok(dashRes.warnings.some((w) => w.startsWith("flowArrows=")), "missing flow arrows must warn");
+  const paperSema = path.join(tmp, "paper.sema");
+  fs.writeFileSync(paperSema, `canvas w=900 h=420 bg=#ffffff
+panel x=20 y=20 w=300 h=160 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=14 title="Input" title_style=text accent=#1d4ed8
+panel x=560 y=20 w=320 h=160 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=14 title="Output" title_style=line
+line x1=330 y1=100 x2=550 y2=100 arrow=end label="encode"
+path d="M 550 140 Q 440 180 330 140" arrow=end label="feedback"
+rect x=20 y=240 w=180 h=90 rx=10 fill=#ffffff stroke=#1e293b
+rect x=240 y=240 w=260 h=70 rx=10 fill=#ffffff stroke=#1e293b`);
+  const paperRes = auditStyle(paperSema);
+  assert.equal(paperRes.headerBars, 0, `title_style=text/line must not count as header bars (got ${paperRes.headerBars})`);
+  assert.ok(paperRes.cardGrid < 5, "non-identical cards must not trip cardGrid");
+  assert.equal(paperRes.flowArrows, 2, `two cross-panel arrows must count (got ${paperRes.flowArrows})`);
+  assert.ok(!paperRes.warnings.some((w) => /^(headerBars|cardGrid|flowArrows)=/.test(w)), `paper-style figure must not trip dashboard checks: ${paperRes.warnings.join(" | ")}`);
+  const hueSema = path.join(tmp, "hues.sema");
+  fs.writeFileSync(hueSema, `canvas w=600 h=200 bg=#ffffff
+` + ["#dc2626", "#ea580c", "#16a34a", "#1d4ed8", "#7c3aed"].flatMap((c, i) => [
+    `rect x=${20 + i * 110} y=20 w=80 h=40 rx=4 fill=${c} stroke=#1e293b`,
+    `rect x=${20 + i * 110} y=80 w=80 h=40 rx=4 fill=${c} stroke=#1e293b`,
+  ]).join("\n"));
+  const hueRes = auditStyle(hueSema);
+  assert.ok(hueRes.saturatedHues > 4, `five saturated hue families must be counted (got ${hueRes.saturatedHues})`);
+  assert.ok(hueRes.warnings.some((w) => w.startsWith("hues=")), "more than four saturated hue families must warn");
+  // paper-figure style checks (round 12 hard rules): white cards, dashed zones, step badges,
+  // examples/illustrations, generic icons, placeholder tokens, shadow/radius discipline, pixel shares
+  const paperStyle = path.join(tmp, "paper_style.sema");
+  fs.writeFileSync(paperStyle, `canvas w=900 h=420 bg=#ffffff
+panel x=20 y=20 w=300 h=180 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=14 title="Input" title_style=text accent=#1d4ed8
+panel x=560 y=20 w=320 h=180 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=14 title="Output" title_style=line
+line x1=330 y1=100 x2=550 y2=100 arrow=end label="encode"
+path d="M 550 140 Q 440 180 330 140" arrow=end label="feedback"
+line x1=450 y1=20 x2=450 y2=200 dash="3,3" stroke=#475569 sw=1.2
+illustration kind=step_badge x=30 y=30 size=26 n=1
+illustration kind=step_badge x=570 y=30 size=26 n=2
+illustration kind=file_stack x=60 y=90 size=64 n=3
+chip_row x=200 y=100 items="5056,C05A" w=44 h=22 gap=6
+rect x=20 y=240 w=180 h=90 rx=10 fill=#ffffff stroke=#1e293b
+rect x=240 y=240 w=260 h=70 rx=10 fill=#ffffff stroke=#1e293b`);
+  const paperStyleRes = auditStyle(paperStyle);
+  assert.equal(paperStyleRes.whiteCards, 2, `two white data cards must be counted (got ${paperStyleRes.whiteCards})`);
+  assert.ok(paperStyleRes.dashedZones >= 1, "dashed separator must be counted");
+  assert.equal(paperStyleRes.stepBadges, 2, `two step badges must be counted (got ${paperStyleRes.stepBadges})`);
+  assert.ok(paperStyleRes.customIllustrations >= 3, "illustrations must be counted");
+  assert.equal(paperStyleRes.placeholderTokens, 0, "real tokens must not count as placeholders");
+  assert.ok(!paperStyleRes.warnings.some((w) => /^(whiteCards|dashedZones|stepBadges|artifacts|genericIcons|placeholderTokens|shadowDensity|rxUniformity|pastelArea|satArea)=/.test(w)), `paper-style figure must not trip the round 12 checks: ${paperStyleRes.warnings.join(" | ")}`);
+  const dashSmell = path.join(tmp, "dash_smell.sema");
+  fs.writeFileSync(dashSmell, `canvas w=900 h=420 bg=#ffffff
+panel x=20 y=20 w=300 h=180 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=14 title="A" title_style=text
+panel x=560 y=20 w=320 h=180 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=14 title="B" title_style=text
+rect x=20 y=240 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=160 y=240 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+rect x=300 y=240 w=120 h=80 rx=10 fill=#ffffff stroke=#1e293b
+icon kind=graph x=40 y=60 size=32
+icon kind=target x=90 y=60 size=32
+icon kind=sync x=140 y=60 size=32
+icon kind=gear x=190 y=60 size=32
+text x=40 y=340 size=12 text="n1"
+text x=90 y=340 size=12 text="m2"
+rect x=400 y=240 w=120 h=80 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=540 y=240 w=120 h=80 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=680 y=240 w=120 h=80 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=20 y=360 w=120 h=40 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=160 y=360 w=120 h=40 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=300 y=360 w=120 h=40 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=440 y=360 w=120 h=40 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=580 y=360 w=120 h=40 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=720 y=360 w=120 h=40 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=20 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=100 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=180 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=260 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=340 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1
+rect x=420 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1`);
+  const dashSmellRes = auditStyle(dashSmell);
+  assert.ok(dashSmellRes.whiteCards > 2 && dashSmellRes.warnings.some((w) => w.startsWith("whiteCards=")), "more than two white cards must warn");
+  assert.equal(dashSmellRes.dashedZones, 0, "no dashed lines must count as zero");
+  assert.ok(dashSmellRes.warnings.some((w) => w.startsWith("dashedZones=")), "missing dashed separator must warn");
+  assert.ok(dashSmellRes.warnings.some((w) => w.startsWith("stepBadges=")), "missing step badges must warn");
+  assert.ok(dashSmellRes.warnings.some((w) => w.startsWith("artifacts=")), "missing example/illustration/3D must warn");
+  assert.ok(dashSmellRes.genericIcons > 0.7 && dashSmellRes.warnings.some((w) => w.startsWith("genericIcons=")), "generic-icon-heavy figure must warn");
+  assert.equal(dashSmellRes.placeholderTokens, 2, `n1/m2 placeholders must be counted (got ${dashSmellRes.placeholderTokens})`);
+  assert.ok(dashSmellRes.warnings.some((w) => w.startsWith("placeholderTokens=")), "placeholder tokens must warn");
+  assert.ok(dashSmellRes.shadowDensity > 12 && dashSmellRes.warnings.some((w) => w.startsWith("shadowDensity=")), "too many shadows must warn");
+  assert.ok(dashSmellRes.rxUniformity > 0.8 && dashSmellRes.warnings.some((w) => w.startsWith("rxUniformity=")), "uniform radii must warn");
+  assert.ok(dashSmellRes.satArea > 0.1 && dashSmellRes.warnings.some((w) => w.startsWith("satArea=")), "large high-saturation area must warn");
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds
@@ -474,6 +597,48 @@ rect x=260 y=160 w=100 h=30 rx=4 fill=#dbeafe stroke=#1e293b label="C"`);
   const wkm = run("figure-audit.mjs", ["examples/wkm_agent_planning.sema", "--json"]);
   assert.equal(wkm.status, 1);
   assert.equal(JSON.parse(wkm.stdout).pass, false, "the text-box-heavy counterexample must keep failing");
+  // the old loophole: 3 panels + 6 icons + 2 math used to count as mechanism micro-visuals
+  const loophole = path.join(tmp, "loophole.sema");
+  fs.writeFileSync(loophole, `canvas w=600 h=240 bg=#ffffff\n` + [
+    `panel x=20 y=20 w=160 h=80 fill=#eaf4ff stroke=#1e293b rx=12 title="A"`,
+    `panel x=200 y=20 w=160 h=80 fill=#eaf4ff stroke=#1e293b rx=12 title="B"`,
+    `panel x=380 y=20 w=160 h=80 fill=#eaf4ff stroke=#1e293b rx=12 title="C"`,
+    `icon kind=graph x=30 y=120 size=32`, `icon kind=target x=80 y=120 size=32`, `icon kind=sync x=130 y=120 size=32`,
+    `icon kind=gear x=180 y=120 size=32`, `icon kind=lock x=230 y=120 size=32`, `icon kind=cpu x=280 y=120 size=32`,
+    `math x=30 y=200 size=14 expr="a+b"`, `math x=120 y=200 size=14 expr="c+d"`,
+  ].join("\n"));
+  const loopRun = run("figure-audit.mjs", [loophole, "--json"]);
+  assert.equal(loopRun.status, 1, "panels + icons + math must not pass as mechanism micro-visuals");
+  const loopRep = JSON.parse(loopRun.stdout);
+  assert.equal(loopRep.rich, 0, `panel/icon/math must not count as micro-visuals (got rich=${loopRep.rich})`);
+  assert.ok(loopRep.containers === 3 && loopRep.labels === 8, `containers/labels must be counted separately (got ${loopRep.containers}/${loopRep.labels})`);
+  // concrete artifacts: illustration + real tokens + data pass; a figure without any asset/illustration/3D fails
+  const concrete = path.join(tmp, "concrete.sema");
+  fs.writeFileSync(concrete, `canvas w=600 h=240 bg=#ffffff
+illustration kind=file_stack x=20 y=20 size=64 n=3
+chip_row x=120 y=30 items="5056,C05A" w=44 h=22 gap=6
+heatmap x=20 y=110 w=120 h=80 cols=4 rows=3 gap=1 rx=2 pad=0
+curve x=160 y=110 w=120 h=80 values="1,2,3"
+bars x=300 y=110 w=120 h=80 values="3,5,2"
+math x=440 y=130 size=16 expr="q(z_t|z_{t-1})"`);
+  const concRun = run("figure-audit.mjs", [concrete, "--json"]);
+  assert.equal(concRun.status, 0, concRun.stderr + concRun.stdout);
+  const concRep = JSON.parse(concRun.stdout);
+  assert.equal(concRep.pass, true);
+  assert.ok(concRep.concreteCats.includes("illustration") && concRep.concreteCats.includes("data") && concRep.concreteCats.includes("tokens"), JSON.stringify(concRep.concreteCats));
+  const noTexture = path.join(tmp, "no_texture.sema");
+  fs.writeFileSync(noTexture, `canvas w=600 h=240 bg=#ffffff
+heatmap x=20 y=20 w=120 h=80 cols=4 rows=3 gap=1 rx=2 pad=0
+curve x=160 y=20 w=120 h=80 values="1,2,3"
+bars x=300 y=20 w=120 h=80 values="3,5,2"
+math x=440 y=40 size=16 expr="a+b"
+tokens x=20 y=130 items="a,b,c" w=30 h=20 gap=4
+vec x=160 y=130 n=4 cw=12 ch=12
+dot_row x=300 y=130 n=4 r=5 gap=12
+chip_row x=420 y=130 items="x,y" w=30 h=18 gap=4`);
+  const ntRun = run("figure-audit.mjs", [noTexture, "--json"]);
+  assert.equal(ntRun.status, 1, "a figure without asset/illustration/3D must fail the texture rule");
+  assert.ok(JSON.parse(ntRun.stdout).detail.includes("no example/illustration/3D artifact"));
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 9) review SSIM matches the gate definition (identical frames = 1, a shifted frame < 1)

@@ -1,90 +1,97 @@
-# Parameter-Efficient Fine-Tuning taxonomy — top-conference style (round 10)
-# Root -> 3 pastel branch cards (duotone icons) -> 2x2 leaf chips per branch;
-# right panel: large book illustration, horizontal method-count bars, 3D family slab.
-canvas w=1000 h=600 bg=#ffffff font=arial rect_rx=0 snap=4
+# Parameter-Efficient Fine-Tuning taxonomy — paper-figure style (round 12)
+# Layout: 2 pastel panels (tree 660px + data 452px) with dark titles and top accent lines;
+# bottom dashed zone holds the concrete example input -> frozen backbone -> example output flow.
+# Palette: blue / amber / teal + rose warning; 4 type sizes (26 / 18 / 14 / 12).
+canvas w=1200 h=780 bg=#ffffff font=arial rect_rx=0 snap=4
 
 # ---------- figure title ----------
-text x=24 y=40 size=20 weight=700 color=#111827 text="Parameter-Efficient Fine-Tuning Taxonomy"
-text x=976 y=40 size=11 align=end color=#334155 text="3 families · 11 methods"
+text x=24 y=44 size=26 weight=700 color=#111827 text="Parameter-Efficient Fine-Tuning Taxonomy"
+text x=1176 y=44 size=12 align=end color=#475569 text="3 families · 11 methods"
 
-# ================= pastel panels =================
-panel x=24 y=64 w=640 h=512 rx=16 fill=#eaf4ff stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
-panel x=680 y=64 w=296 h=512 rx=16 fill=#e9f8ee stroke=#1e293b sw=1.5 shadow="2,3,6,0.14"
+# ================= pastel panels (unequal widths) =================
+panel x=24 y=100 w=660 h=330 rx=16 fill=#eaf4ff stroke=#1e293b sw=1.6 title="Taxonomy tree" title_style=line title_align=center title_size=18 title_color=#111827 accent=#1d4ed8 shadow="2,3,6,0.12"
+panel x=724 y=100 w=452 h=330 rx=16 fill=#fff6df stroke=#1e293b sw=1.6 title="Method families" title_style=line title_align=center title_size=18 title_color=#111827 accent=#b45309 shadow="2,3,6,0.12"
 
-# ================= left: taxonomy tree =================
-rect x=32 y=72 w=624 h=40 rx=12 fill=#dbeafe->#93c5fd stroke=#1e293b sw=1.0
-icon kind=graph x=40 y=76 size=36 color=#1d4ed8 style=filled
-text x=88 y=96 size=16 weight=700 color=#111827 text="Method families"
+# numbered stage badges
+illustration kind=step_badge x=40 y=112 size=28 r=10.4348 n=1 color=#1d4ed8
+illustration kind=step_badge x=740 y=112 size=28 r=10.4348 n=2 color=#b45309
+illustration kind=step_badge x=44 y=464 size=28 r=10.4348 n=3 color=#0f766e
 
-# root node
-rect x=48 y=268 w=136 h=88 rx=12 fill=#1d4ed8 stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
-icon kind=cpu x=64 y=280 size=36 color=#ffffff
-text x=108 y=304 size=16 weight=700 color=#ffffff text="PEFT"
-text x=64 y=336 size=11 color=#ffffff text="backbone frozen"
+# ================= panel 1: taxonomy tree =================
+# root node (dark ink anchor)
+rect x=44 y=240 w=120 h=64 rx=8 fill=#1e293b stroke=#1e293b sw=1.6
+text x=104 y=268 size=14 weight=700 align=middle color=#ffffff text="PEFT"
+text x=104 y=288 size=12 align=middle color=#ffffff text="backbone frozen"
 
-# root -> branches
-path d="M184 312 H208 M208 148 V476 M208 148 H232 M208 312 H232 M208 476 H232" fill=none stroke=#1e293b sw=2.0 linecap=round
+# root -> branch orthogonal trunk
+path d="M164 272 H192 M192 196 V348 M192 196 H220 M192 272 H220 M192 348 H220" fill=none stroke=#1e293b sw=1.6 linecap=round
 
-# branch 1: Adapter-based
-rect x=232 y=116 w=176 h=64 rx=12 fill=#dbeafe stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
-icon kind=tools x=244 y=128 size=36 color=#1d4ed8 style=duotone
-text x=292 y=144 size=13 weight=700 color=#111827 text="Adapter-based"
-text x=292 y=164 size=11 color=#334155 text="4 methods"
-path d="M408 148 H416 M416 130 V166 M416 130 H424 M416 166 H424" fill=none stroke=#1e293b sw=2.0 linecap=round
-rect x=424 y=116 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=476 y=136 size=13 align=middle color=#111827 text="Bottleneck"
-rect x=536 y=116 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=588 y=136 size=13 align=middle color=#111827 text="Parallel"
-rect x=424 y=152 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=476 y=172 size=13 align=middle color=#111827 text="AdapterFusion"
-rect x=536 y=152 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=588 y=172 size=13 align=middle color=#111827 text="Compacter"
+# branch 1: Adapter-based (blue)
+rect x=220 y=170 w=140 h=52 rx=8 fill=#dbeafe->#eff6ff stroke=#1e293b sw=1.6
+text x=232 y=192 size=14 weight=700 color=#111827 text="Adapter-based"
+text x=232 y=212 size=12 color=#334155 text="4 methods"
+path d="M360 196 H376 M376 180 V212 M376 180 H388 M376 212 H388" fill=none stroke=#1e293b sw=1.6 linecap=round
+chip_row x=388 y=168 items="Bottleneck,Parallel" w=112 h=24 gap=8 rx=8 colors="#dbeafe" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
+chip_row x=388 y=200 items="AdapterFusion,Compacter" w=112 h=24 gap=8 rx=8 colors="#dbeafe" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
 
-# branch 2: Prompt-based
-rect x=232 y=280 w=176 h=64 rx=12 fill=#ffedd5 stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
-icon kind=chat x=244 y=292 size=36 color=#b45309 style=duotone
-text x=292 y=308 size=13 weight=700 color=#111827 text="Prompt-based"
-text x=292 y=328 size=11 color=#334155 text="3 methods"
-path d="M408 312 H416 M416 294 V330 M416 294 H424 M416 330 H424" fill=none stroke=#1e293b sw=2.0 linecap=round
-rect x=424 y=280 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=476 y=300 size=13 align=middle color=#111827 text="Prompt tuning"
-rect x=536 y=280 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=588 y=300 size=13 align=middle color=#111827 text="Prefix tuning"
-rect x=424 y=316 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=476 y=336 size=13 align=middle color=#111827 text="P-tuning v2"
-rect x=536 y=316 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=588 y=336 size=13 align=middle color=#111827 text="Soft prompts"
+# branch 2: Prompt-based (amber)
+rect x=220 y=246 w=140 h=52 rx=8 fill=#ffedd5->#fff7ed stroke=#1e293b sw=1.6
+text x=232 y=268 size=14 weight=700 color=#111827 text="Prompt-based"
+text x=232 y=288 size=12 color=#334155 text="3 methods"
+path d="M360 272 H376 M376 256 V288 M376 256 H388 M376 288 H388" fill=none stroke=#1e293b sw=1.6 linecap=round
+chip_row x=388 y=244 items="Prompt tuning,Prefix tuning" w=112 h=24 gap=8 rx=8 colors="#ffedd5" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
+chip_row x=388 y=276 items="P-tuning v2" w=112 h=24 gap=8 rx=8 colors="#ffedd5" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
 
-# branch 3: Low-rank updates
-rect x=232 y=444 w=176 h=64 rx=12 fill=#dcfce7 stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
-icon kind=link x=244 y=456 size=36 color=#15803d style=duotone
-text x=292 y=472 size=13 weight=700 color=#111827 text="Low-rank"
-text x=292 y=492 size=11 color=#334155 text="4 methods"
-path d="M408 476 H416 M416 458 V494 M416 458 H424 M416 494 H424" fill=none stroke=#1e293b sw=2.0 linecap=round
-rect x=424 y=444 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=476 y=464 size=13 align=middle color=#111827 text="LoRA"
-rect x=536 y=444 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=588 y=464 size=13 align=middle color=#111827 text="AdaLoRA"
-rect x=424 y=480 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=476 y=500 size=13 align=middle color=#111827 text="QLoRA"
-rect x=536 y=480 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.0
-text x=588 y=500 size=13 align=middle color=#111827 text="DoRA"
+# branch 3: Low-rank (teal)
+rect x=220 y=322 w=140 h=52 rx=8 fill=#ccfbf1->#f0fdfa stroke=#1e293b sw=1.6
+text x=232 y=344 size=14 weight=700 color=#111827 text="Low-rank"
+text x=232 y=364 size=12 color=#334155 text="4 methods"
+path d="M360 348 H376 M376 332 V364 M376 332 H388 M376 364 H388" fill=none stroke=#1e293b sw=1.6 linecap=round
+chip_row x=388 y=320 items="LoRA,AdaLoRA" w=112 h=24 gap=8 rx=8 colors="#ccfbf1" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
+chip_row x=388 y=352 items="QLoRA,DoRA" w=112 h=24 gap=8 rx=8 colors="#ccfbf1" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
 
-text x=48 y=544 size=11 color=#334155 text="3 families · 11 methods"
+# family legend (dot_row)
+dot_row x=400 y=396 n=3 r=6 gap=100 colors="#1d4ed8,#b45309,#0f766e" stroke=#1e293b sw=1.2 labels="Adapter,Prompt,Low-rank" label_size=12 label_color=#334155
 
-# ================= right: method counts =================
-rect x=688 y=72 w=280 h=40 rx=12 fill=#dcfce7->#86efac stroke=#1e293b sw=1.0
-icon kind=chart x=696 y=76 size=36 color=#15803d style=filled
-text x=744 y=96 size=16 weight=700 color=#111827 text="Methods per family"
+# ================= panel 2: method families data =================
+illustration kind=book x=876 y=144 size=148 color=#1d4ed8 accent=#b45309 fill=#ffffff shadow=1
+text x=950 y=312 size=12 align=middle color=#334155 text="PEFT survey · 11 methods"
+bars x=744 y=324 w=412 h=96 dir=h values="4,3,4" labels="Adapter,Prompt,Low-rank" colors="#1d4ed8,#b45309,#0f766e" label_size=12 label_color=#334155 label_w=72
 
-illustration kind=book x=772 y=124 size=112 shadow=1
-text x=828 y=248 size=11 align=middle color=#334155 text="11 PEFT methods"
-text x=704 y=268 size=11 color=#334155 text="Method count"
-bars x=704 y=272 w=248 h=136 dir=h values="4,3,4" labels="Adapter,Prompt,Low-rank" colors="#1d4ed8,#b45309,#15803d" label_size=11 label_color=#334155 label_w=64
-math x=828 y=436 size=13 align=middle color=#111827 expr="N = n_1 + n_2 + n_3 = 11"
-box3d x=768 y=464 w=120 h=32 depth=8 fill=#dcfce7 top=#e9f8ee side=#86efac stroke=#1e293b sw=1.5 label="3 families" label_size=13 label_color=#111827
+# cross-panel flow arrow: taxonomy -> method counts
+line x1=684 y1=272 x2=724 y2=272 stroke=#1e293b sw=2.4 arrow=end arrow_size=6 arrow_units=px label="count" label_bg=#ffffff label_rx=8 label_size=12 label_color=#111827
 
-rect x=704 y=512 w=248 h=48 rx=12 fill=#ffffff stroke=#1e293b sw=1.5 shadow="2,3,6,0.12"
-icon kind=shield x=716 y=520 size=36 color=#15803d style=duotone
-text x=764 y=532 size=13 weight=700 color=#111827 text="Frozen backbone"
-text x=764 y=552 size=11 color=#334155 text="train <1% params"
+# ================= bottom dashed zone: example input -> output =================
+zone x=24 y=448 w=1152 h=300 rx=16 fill=none stroke=#cbd5e1 sw=1.4 dash="3,3"
+text x=84 y=488 size=18 weight=700 color=#111827 text="Example input → output"
+
+# example input card (white card 1)
+rect x=48 y=516 w=300 h=216 rx=12 fill=#ffffff stroke=#1e293b sw=1.4
+text x=64 y=540 size=14 weight=700 color=#111827 text="Example input"
+illustration kind=file_stack x=92 y=552 size=80 n=3 color=#1d4ed8 accent=#b45309 fill=#ffffff shadow=1
+text x=132 y=648 size=12 align=middle color=#334155 text="GLUE tasks"
+illustration kind=document x=200 y=556 size=72 color=#1d4ed8 accent=#b45309 fill=#ffffff
+text x=236 y=648 size=12 align=middle color=#334155 text="Prompt template"
+chip_row x=64 y=672 items="[CLS],the,cat,[SEP]" w=56 h=28 gap=8 rx=8 colors="#dbeafe,#ffedd5,#ccfbf1,#dbeafe" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600
+
+# flow: freeze backbone
+line x1=356 y1=624 x2=420 y2=624 stroke=#1e293b sw=2.4 arrow=end arrow_size=6 arrow_units=px label="freeze θ" label_bg=#ffffff label_rx=8 label_size=12 label_color=#111827
+
+# frozen backbone 3D block + adapted layers dot_row
+box3d x=432 y=596 w=220 h=56 depth=10 fill=#eaf4ff top=#f8fbff side=#bfdbfe stroke=#1e293b sw=1.6 label="LLaMA-7B · frozen" label_size=14 label_color=#111827 shadow="2,3,6,0.12"
+text x=542 y=676 size=12 align=middle color=#334155 text="Adapted layers (Δθ < 1%)"
+dot_row x=472 y=700 n=8 r=6 gap=20 colors="#cbd5e1" active="2,4,6,8" active_color=#1d4ed8 stroke=#1e293b sw=1.2 labels="L1,L2,L3,L4,L5,L6,L7,L8" label_size=12 label_color=#334155
+
+# flow: adapt
+line x1=660 y1=624 x2=724 y2=624 stroke=#1e293b sw=2.4 arrow=end arrow_size=6 arrow_units=px label="adapt" label_bg=#ffffff label_rx=8 label_size=12 label_color=#111827
+
+# example output card (white card 2)
+rect x=736 y=516 w=416 h=216 rx=12 fill=#ffffff stroke=#1e293b sw=1.4
+text x=752 y=540 size=14 weight=700 color=#111827 text="Example output"
+illustration kind=stack_cards x=760 y=552 size=80 n=3 color=#1d4ed8 accent=#b45309 fill=#dbeafe shadow=1
+text x=800 y=656 size=12 align=middle color=#334155 text="Adapted weights"
+math x=880 y=584 size=14 color=#111827 expr="\theta' = \theta + \Delta\theta"
+text x=880 y=612 size=12 color=#334155 text="trainable params < 1%"
+rect x=1040 y=560 w=96 h=28 rx=12 fill=#fee2e2 stroke=#be123c sw=1.2
+text x=1088 y=580 size=12 align=middle color=#111827 text="Δθ ≪ θ"
+chip_row x=756 y=676 items="Adapter,Prompt,Low-rank" w=112 h=28 gap=8 rx=8 colors="#dbeafe,#ffedd5,#ccfbf1" stroke=#1e293b sw=1.2 size=12 color=#111827 weight=600

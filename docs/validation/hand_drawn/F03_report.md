@@ -1,34 +1,34 @@
 # F03 手画复刻报告（framework，956×486）
 
-## 1. 最终指标（Round 11）
+## 1. 最终指标（Round 12）
 
 | 门禁 | 指标 | 结果 | 阈值 | 判定 |
 | --- | --- | --- | --- | --- |
-| `verify --fast --strict`（Chrome） | meanAbs | **12.24** | ≤ 14 | **PASS** |
-| `verify --fast --strict`（Chrome） | inkIoU | **0.680** | ≥ 0.45 | **PASS** |
-| `verify --fast --strict`（Chrome） | ssim | 0.7591 | — | — |
-| `verify --fast --strict`（Chrome） | inkIoU_soft | 0.665 | — | — |
-| `verify --fast --strict`（Chrome） | diffInk | 31301 | — | — |
-| `verify` 残差分解（Chrome） | missing / extra / inkTone / bgTone / shade | 31.3% / 19.1% / 30.2% / 5.1% / 14.3% | — | — |
-| `verify --fast --strict --renderer inkscape` | meanAbs | **11.83** | ≤ 14 | **PASS** |
-| `verify --fast --strict --renderer inkscape` | inkIoU | **0.692** | ≥ 0.45 | **PASS** |
-| `verify --fast --strict --renderer inkscape` | ssim | 0.7686 | — | — |
-| `verify --fast --strict --renderer inkscape` | inkIoU_soft | 0.675 | — | — |
-| `verify --fast --strict --renderer inkscape` | diffInk | 31719 | — | — |
-| `verify` 残差分解（Inkscape） | missing / extra / inkTone / bgTone / shade | 20.3% / 21.3% / 37.4% / 5.8% / 15.2% | — | — |
-| benchmark vector 门 | SSIM | **0.7727** | ≥ 0.90 | FAIL |
-| benchmark vector 门 | ssim_soft | 0.8588 | — | — |
-| benchmark vector 门 | foreground IoU | **0.7847** | ≥ 0.85 | FAIL |
-| benchmark vector 门 | MAE | **0.04836** | ≤ 0.05 | **PASS** |
-| benchmark 结构门 | text / 几何 / 位图 | 73 / 169 / 58 | text ≥ 3、几何 ≥ 10、无 flat 位图 | **PASS** |
+| `verify --fast --strict`（Chrome） | meanAbs | **9.96** | ≤ 14 | **PASS** |
+| `verify --fast --strict`（Chrome） | inkIoU | **0.761** | ≥ 0.45 | **PASS** |
+| `verify --fast --strict`（Chrome） | ssim | 0.8279 | — | — |
+| `verify --fast --strict`（Chrome） | inkIoU_soft | 0.742 | — | — |
+| `verify --fast --strict`（Chrome） | diffInk | 23042 | — | — |
+| `verify` 残差分解（Chrome） | missing / extra / inkTone / bgTone / shade | 29.3% / 17.8% / 30.9% / 3% / 19.1% | — | — |
+| `verify --fast --strict --renderer inkscape` | meanAbs | **9.5** | ≤ 14 | **PASS** |
+| `verify --fast --strict --renderer inkscape` | inkIoU | **0.772** | ≥ 0.45 | **PASS** |
+| `verify --fast --strict --renderer inkscape` | ssim | 0.8373 | — | — |
+| `verify --fast --strict --renderer inkscape` | inkIoU_soft | 0.751 | — | — |
+| `verify --fast --strict --renderer inkscape` | diffInk | 22596 | — | — |
+| `verify` 残差分解（Inkscape） | missing / extra / inkTone / bgTone / shade | 16.8% / 19% / 38.7% / 4.6% / 20.9% | — | — |
+| benchmark vector 门 | SSIM | **0.84288** | ≥ 0.90 | FAIL |
+| benchmark vector 门 | ssim_soft | 0.90540 | — | — |
+| benchmark vector 门 | foreground IoU | **0.85051** | ≥ 0.85 | **PASS** |
+| benchmark vector 门 | MAE | **0.039105** | ≤ 0.05 | **PASS** |
+| benchmark 结构门 | text / 几何 / 位图 | 73 / 202 / 58 | text ≥ 3、几何 ≥ 10、无 flat 位图 | **PASS** |
 | benchmark 结构门 | `mosaic_cells` / `mosaic_suspect` | 0 / false | ≤ 400 | **PASS** |
 | benchmark 结构门 | `flat_assets` | 0 | 0 | **PASS** |
-| benchmark `pixel_gate` | 综合 | **false** | 全过 | FAIL（SSIM/IoU 未达） |
+| benchmark `pixel_gate` | 综合 | **false** | 全过 | FAIL（仅 SSIM 未达） |
 
-- 编译：`compile ok`，956×486，SVG 结构计数 text=73、path=40、rect=36、ellipse=0、line=33、image=58、g=97；SVG 253KB。
-- **verify 硬门通过**（Chrome 12.24 / Inkscape 11.83，均 ≤ 14；inkIoU 0.680 / 0.692 ≥ 0.45），已导出 `docs/validation/hand_drawn/F03.svg`。
-- **benchmark 指标继续提升**：SSIM 0.7671 → **0.7727**（+0.0055），ssim_soft 0.8534 → **0.8588**，foreground IoU 0.7803 → **0.7847**，MAE 0.04925 → **0.04836**（−0.00089，仍 ≤ 0.05）。`pixel_gate` 仍因 SSIM < 0.90、IoU < 0.85 未通过。
-- 迭代记录：Round 6 结束 15.76 / 0.577（Chrome）、15.51 / 0.591（Inkscape），SSIM 0.6772 / IoU 0.7392 / MAE 0.0620 → Round 7 删除红面板左卡多余内容 15.60 → 图标裁成无损 PNG 位图 13.70 → 3 个 doc 图标回退为图元（消除 flat_assets）13.88 → 卡片边框重定位 13.81 → 直线箭头加粗/箭头放大 13.73 → 编号框/灰色方块/偏好对框/底部红字校准 13.61 → 画布底色 #fdfdf7 + 徽章左移 1px 13.56（Inkscape 口径）→ Round 8 卡片边框/箭头/面板校准 12.68（Inkscape）、SSIM 0.7388 / IoU 0.7682 / MAE 0.0517 → Round 9 几何微移 + doc 宏重绘 + 文字坐标下降 + RAG 标签重做 + 曲线箭头微移 12.03（Inkscape）、SSIM 0.7536 / IoU 0.7772 / MAE 0.0490 → Round 10 全量文字换 Comic Sans MS 并逐行重拟合 + 全局文字 blur 0.6→0.5 12.06（Inkscape）、SSIM 0.7671 / IoU 0.7803 / MAE 0.04925 → Round 11 剩余 3 行 Ink Free 换 Comic Sans MS + 15 行文字坐标下降 11.83（Inkscape）、SSIM 0.7727 / IoU 0.7847 / MAE 0.04836。
+- 编译：`compile ok`，956×486，SVG 结构计数 text=73、path=39、rect=36、ellipse=0、line=69、image=58、g=97；SVG 265KB。
+- **verify 硬门通过**（Chrome 9.96 / Inkscape 9.5，均 ≤ 14；inkIoU 0.761 / 0.772 ≥ 0.45），已导出 `docs/validation/hand_drawn/F03.svg`。
+- **benchmark 指标大幅提升**：SSIM 0.7727 → **0.84288**（+0.0702），ssim_soft 0.8588 → **0.90540**，foreground IoU 0.7847 → **0.85051**（首次过 0.85 门），MAE 0.04836 → **0.039105**（−0.00925，≤ 0.05）。`pixel_gate` 仅剩 SSIM 0.8429 < 0.90 未达（IoU、MAE、结构门全过）。
+- 迭代记录：Round 6 结束 15.76 / 0.577（Chrome）、15.51 / 0.591（Inkscape），SSIM 0.6772 / IoU 0.7392 / MAE 0.0620 → Round 7 删除红面板左卡多余内容 15.60 → 图标裁成无损 PNG 位图 13.70 → 3 个 doc 图标回退为图元（消除 flat_assets）13.88 → 卡片边框重定位 13.81 → 直线箭头加粗/箭头放大 13.73 → 编号框/灰色方块/偏好对框/底部红字校准 13.61 → 画布底色 #fdfdf7 + 徽章左移 1px 13.56（Inkscape 口径）→ Round 8 卡片边框/箭头/面板校准 12.68（Inkscape）、SSIM 0.7388 / IoU 0.7682 / MAE 0.0517 → Round 9 几何微移 + doc 宏重绘 + 文字坐标下降 + RAG 标签重做 + 曲线箭头微移 12.03（Inkscape）、SSIM 0.7536 / IoU 0.7772 / MAE 0.0490 → Round 10 全量文字换 Comic Sans MS 并逐行重拟合 + 全局文字 blur 0.6→0.5 12.06（Inkscape）、SSIM 0.7671 / IoU 0.7803 / MAE 0.04925 → Round 11 剩余 3 行 Ink Free 换 Comic Sans MS + 15 行文字坐标下降 11.83（Inkscape）、SSIM 0.7727 / IoU 0.7847 / MAE 0.04836 → Round 12 面板/卡片虚线边框改逐边 line 并逐边拟合周期/相位 + 角点延伸、doc 宏重绘与重裁、qbox/偏好对框/GT 框/柱状图/编号框渐变/曲线箭头/橙字重做、多行文字微调 9.5（Inkscape）、SSIM 0.84288 / IoU 0.85051 / MAE 0.039105。
 
 ## 1.1 Round 8 改动与收益
 
@@ -93,6 +93,25 @@
   - L225 `Cannot Solve Problems by Self`（最后一行 Ink Free，仍是最大热点）：Comic Sans MS bold size 13.5 / sx 1.0 / ls 0.4 / x 596.5 / y 315 / blur 0.4 局部 SSIM 0.298→0.4025、整图 SSIM +0.0007，但整图 MAE +0.0003（0.04944）、IoU −0.0003，未保留；30 种本机字体按参考 cap 高/宽度匹配扫描（Comic Sans MS/Segoe UI/Calibri/Candara/Corbel/Trebuchet/Verdana/Tahoma/Arial/Segoe Print/MV Boli/Century Gothic/Lucida Sans/DejaVu/Liberation/Georgia/Cambria/Constantia/Palatino/Consolas/Cascadia/Segoe UI Semibold/Ink Free/Franklin/Rockwell/Gill Sans/Tw Cen/Perpetua 等）均未超过 Ink Free 基线的局部 MAE（0.1369），最佳 Segoe Print 0.1739、Comic Sans MS bold 0.17~0.19。
   - L260 `Copied homework is Wrong`、L88 `Adaptive-k Reports`、L83 `opacity present?`、L133 `Preference` 二次坐标下降：未找到进一步整图收益，保持原参数。
 
+## 1.5 Round 12 改动与收益
+
+本轮只做局部精修，未重写、未新增位图、未引入色块网格。核心是**把 3 个面板与 6 个卡片的虚线边框从单条 `rect` 改为「fill-only rect + 逐边 `line`」**，从而可以逐边独立拟合虚线周期/相位/dashoffset 与线宽/模糊，并把每条边延伸到角点；同时重做 doc 宏、qbox、偏好对框、GT 框、柱状图、编号框、曲线箭头与橙字，并对多行文字做微调。
+
+- **3 个面板虚线边框改逐边 `line`**（`linecap=butt`，逐边拟合周期/相位/dashoffset）：黄面板 (16.46,237.92,326.88×233.51) `sw=3.5 blur=0.75`、绿面板 (353.5,212.2,454.5×125) `sw=3.5 blur=0.5`、红面板 (353.7,347.45,454.3×124.35) `sw=3.4 blur=0.5`，周期 P≈12.3px；面板 1/2 几何修正为 p1 `rect x=10.6 y=10.6 w=437.5 h=189.8 rx=2`、p2 `rect x=451.3 y=10.7 w=367.7 h=189.4 rx=2`。参考面板虚线周期实测约 12.3px（此前单 rect 只能取 11/12px 且无法逐边对齐相位）。
+- **6 个卡片虚线边框改逐边 `line`**：p3c1 (20.3,365.1,158×95.8)、p3c2 (178.2,366.1,157.9×95.8)、gc1 (476,219.3,150.9×81.3)、gc2 (645.8,218,155.7×81.1)、rc1 (476,355,150.9×83.3)、rc2 (646.1,355,150.8×85)，`stroke=#111111 sw=2.1 dash="2.20,1.91" blur=0.2`（P≈4.11px），逐边 dashoffset 对齐点阵相位。
+- **角点延伸**：把 3 个面板与 6 个卡片的 24 条边框线全部延伸到矩形角点（起点回退 2px 并把 dashoffset 减 2 mod P，保持中段相位不变），补齐参考图四角的墨迹；红/绿/黄面板四角与 6 个卡片四角均按参考实测修正。IoU 0.84909 → **0.85051**（过 0.85 门），SSIM 0.84086 → **0.84288**，MAE 0.03932 → **0.039105**。
+- **doc 宏重绘**：`rect y+1.5 h=24.5 stroke=#323c32 sw=1.2`；三条横线 y+6.5/y+14/y+21、x+5..x+17 与 x+4..x+11、`stroke=#5c665d sw=1.2`；折角下移 0.5、加宽；`use doc` 位置 doc_a2 (622,95)、doc_t1 (577,158)；`doc_t2` (601,157,22×27)、`doc_t3` (640,157,23×27) 重新裁切。
+- **qbox 重做**：`rect x=712.5 y=42.8 w=100 h=46.0 rx=2 fill=#ecf8ec stroke=#a1b9a1 sw=2.8 dash="3,2.1" blur=0.4`；`Question` 文字 `scale_x=0.95 x=683 y=81.5 size=10.2 ls=0.4`。
+- **偏好对框**：`rect x=826.5 y=30.3 w=114.0 h=43.5 rx=2 fill=#d4d6d1 stroke=#0a0a0a sw=1.4 blur=0.3`。
+- **GT 框**：`rect x=207.5 y=243.5 w=124 h=83 rx=2 fill=#fffdf5 stroke=#c08a55 sw=1.2 blur=0.6`。
+- **相似度柱状图 4 根柱**按参考实测改为 (732,169,7×13)、(741,154,6×28)、(749,164,6×18)、(757,172,7×10)。
+- **3 个编号框填充**改为渐变 `fill=#96b4cd->#64809b dir=down`。
+- **8 条曲线箭头**改为 `sw=1.5 arrow_size=6 blur=0.4`。
+- **`Think it by Self` 橙色文字**改为 `blur=0.45 x=157 y=358.5 size=12.5 ls=0.6 color=#d9821a scale_x=1.19`。
+- **粉色箭头 L123**：`line x1=702 y1=163 x2=622 y2=134.5 stroke=#f0a091 sw=1.3 arrow=end arrow_size=7.5 blur=0.7`。
+- **多行文字微调**（L155 `RAG-Based Preference Fine-Tuning`、L170 `Direct Copy Homework from Others`、L93 `Is there any`、L254 `Learn How to Copy`、L95 `opacity present?`、L138 `Constructed`、L139 `Preference Pairs`、L142 `Preference Data`、L146 `Fine-Tuning`、L150 `Stronger Med-LVLM`、L113 `Similarity Scores`、L107 `Top-k Reports`、L35 `Domain-Aware`、L100 `Adaptive-k Reports`、L171 `Think it by Self`、L253 `Cannot Solve`、L296 `Copied homework`、L297 `Avoid Interference`）。
+- **无效尝试（未保留）**：黄面板边框内移 0.35px（IoU 0.8480→0.8474）、标题 3 缩窄（SSIM 0.8402→0.8395）、卡片边框 `sw=1.6/2.0/2.3`（均差于 2.1）、卡片 dash `2.30,1.81`（IoU 0.8491→0.8485）、红面板 dash `6.55,5.78`（红边 523→574）、黄面板 dash `6.60,5.72`（黄边 894→956）、GT 框渐变填充（破坏 IoU）、粉箭头 `arrow_size=10` / 颜色 `#e88a78`、L76 标题缩小到 13.4（SSIM 0.8429→0.8425）、L155 `scale_x` 网格（1.00~1.30 均未超过当前 1.25）。
+
 ## 2. Round 7 改了什么
 
 ### 2.1 内容纠错（红面板左卡）
@@ -132,35 +151,36 @@
 
 ## 4. 残余热点与原因
 
-`verify` 残差分解（Chrome）：`missingInk` 31.3% > `inkTone` 30.2% > `extraInk` 19.1% > `shade` 14.3% > `bgTone` 5.1%。误差构成：
+`verify` 残差分解（Chrome）：`inkTone` 30.9% > `missingInk` 29.3% > `extraInk` 17.8% > `shade` 19.1% > `bgTone` 3%。误差构成：
 
-- **文字（仍占约 45%）**：Round 11 把剩余 3 行 Ink Free（`Preference`、p3 右卡 `Image`、绿右卡 `Original`）换成 Comic Sans MS 并对 15 行热点文字做坐标下降后，文字区域局部 SSIM 明显提升（如 L133 0.35→0.66、L182 0.17→0.52、L156 0.61→0.61 等），但参考字体仍比 Comic Sans MS 更粗更黑（参考文字 meanL≈90，候选≈120~150），且字宽/基线逐行有 1~2px 差异；继续加粗（stroke）会把墨迹加到参考空隙里使 MAE 越过 0.05。最后一行 Ink Free `Cannot Solve Problems by Self`（L225，热点 (552,288)）换 Comic Sans MS 局部 SSIM 可 +0.10 但整图 MAE +0.0003、IoU −0.0003，未保留。
+- **文字（仍占残差最大头）**：Round 12 对 18 行文字做了微调，但参考字体仍比 Comic Sans MS 更粗更黑（参考文字 meanL≈90，候选≈120~150），且字宽/基线逐行有 1~2px 差异；继续加粗（stroke）会把墨迹加到参考空隙里使 MAE 上升。当前最大文字热点为 L76 `Adaptive Retrieved Context Selection`（1746px，候选墨迹比参考多 30%）、L155 `RAG-Based Preference Fine-Tuning`（909px）、L170 `Direct Copy Homework from Others`（908px）。
+- **面板/卡片虚线边框（约 3.1k px）**：Round 12 改逐边 `line` 并逐边拟合周期/相位 + 角点延伸后，边框总失配从 ~5.5k 降到 3.1k（黄面板 894、红面板 523、p2 279、rc2 281、rc1 232、gc2 190、p3c1 165、p3c2 154、gc1 152、绿面板 171、p1 36）；剩余主要是参考 JPEG 虚线长短不均（参考黄面板周期 11.85~12.6px 抖动、红面板 12.0~12.3px）与候选均匀 dash 的逐段相位漂移，继续加长/缩短 dash 均使整图变差。
 - **图标位图（约 0.1M）**：40 个图标已裁成 1:1 无损 PNG，剩余主要是 JPEG 重采样/渲染器差异。
 - **自然图像 asset（约 0.14M）**：学生/机器人/胸片 21 个位图，剩余为 JPEG 噪声与渲染差异。
-- **边框/箭头/面板/背景（约 1.5M）**：卡片虚线相位与参考点阵不完全一致；面板虚线周期/相位错位（实测参考黄/红面板周期约 12.5px、候选 11/12px，但改 dash/加粗/去模糊均使整图变差）；箭头位置与参考有 1~2px 偏差。
-- **3 个 doc 图元（约 0.09M）**：为满足 `flat_assets=0` 回退为图元，参考白纸图标的细灰线与折角无法逐像素重合；当前最大热点 (576,160) 即 `doc` 宏（L7/L15）。
+- **箭头/小元素**：粉色箭头 L123（374 miss，参考箭头头部更大且与文字重叠）、GT 框（328 miss，参考边框有渐变/阴影）、橙字 `Think it by Self`（230 miss）等，均为 1~2px 级偏差或 JPEG 软边。
+- **3 个 doc 图元**：为满足 `flat_assets=0` 保留为图元，Round 12 重绘后与参考白纸图标的细灰线/折角更接近，但无法逐像素重合。
 
 ### 为什么 benchmark `pixel_gate` 仍未过（诚实说明）
 
-`pixel_gate` 要求 SSIM ≥ 0.90、IoU ≥ 0.85、MAE ≤ 0.05。Round 11 把 SSIM 从 0.7671 推到 **0.7727**、IoU 0.7803 → **0.7847**、MAE 0.04925 → **0.04836**（仍过 0.05）。剩余差距主要来自参考图非标准字体的字形/字重差异（文字仍占残差约 45%）与 JPEG 软边；在「文字/框/箭头仍用图元、图标/照片用位图」的约束下，SSIM 0.90 不可达（playbook 的 oracle 实验也显示同类图即使整块替换为参考像素也仅 0.86~0.93）。未下调任何阈值、未伪造指标。
+`pixel_gate` 要求 SSIM ≥ 0.90、IoU ≥ 0.85、MAE ≤ 0.05。Round 12 把 SSIM 从 0.7727 推到 **0.84288**（+0.0702）、ssim_soft 0.8588 → **0.90540**、IoU 0.7847 → **0.85051**（过 0.85 门）、MAE 0.04836 → **0.039105**（过 0.05 门）。**IoU、MAE、结构门全部通过，仅 SSIM 0.8429 < 0.90 未达**。`ssim_soft`（双图 σ=1px 模糊后）已达 0.9054，说明结构已基本对齐；剩余 SSIM 差距是「清晰矢量 vs JPEG 缩略图软边」的固有差距（benchmark 源码注释也把 ssim_soft 定义为区分结构失配与 crisp-vector-vs-JPEG softness gap 的诊断量）。在「文字/框/箭头仍用图元、图标/照片用位图、不得靠加模糊凑 SSIM」的约束下，SSIM 0.90 不可达。未下调任何阈值、未伪造指标。
 
 ## 5. 引擎 gap 清单
 
 1. **参考圆体字重/字形仍无法完全匹配**：参考图文字是直立圆体且比 Comic Sans MS 更粗更黑（meanL≈90 vs 120~150），本机无对应字重；`stroke` 伪粗体因字形位置不重合反而增加 MAE。
    - 建议：提供可变字重（`weight=500/600`）或字形级对齐工具，而非整行缩放；文档记录「直立圆体参考图优先 `Comic Sans MS` + 逐行 `size/letter_spacing/scale_x` 拟合」。
-2. **逐行字体拟合缺少工具**：Round 10/11 用外部脚本对每行做 `font/size/letter_spacing/scale_x/blur` 网格搜索与坐标下降才拿到 +0.0135 / +0.0055 SSIM；`iterate --propose align` 只做位移，不搜索字号/字距/字体。
+2. **逐行字体拟合缺少工具**：Round 10~12 用外部脚本对每行做 `font/size/letter_spacing/scale_x/blur` 网格搜索与坐标下降才拿到 +0.0135 / +0.0055 / +0.0702 SSIM；`iterate --propose align` 只做位移，不搜索字号/字距/字体。
    - 建议：`iterate` 增加 `--propose text`（逐行字体/字号/字距/scale_x/blur 坐标下降，局部 SSIM/MAE 双目标）。
-3. **虚线相位/周期不可自动拟合**：`rect dash=` 从路径起点起算，参考面板周期约 12.5px、候选 11/12px；手动改 dash/加粗/去模糊均变差。
-   - 建议：`iterate --propose` 增加 dash 相位/周期搜索。
+3. **虚线边框无法逐边拟合**：`rect dash=` 只能整圈一个 dash/dashoffset，且从路径起点起算，无法逐边对齐相位；Round 12 只能手工拆成 4 条 `line` 并逐边拟合周期/相位/dashoffset。
+   - 建议：`rect` 支持 `dash-top/dash-right/dash-bottom/dash-left` 或 `iterate --propose` 增加逐边 dash 相位/周期搜索。
 4. **`flat_assets` 诊断对白纸类图标过严**：`doc` 图标 64×64 4-bit 颜色数 39~44，被计为 flat；实际是自包含图标而非图表。
    - 建议：`flat_assets` 排除尺寸 ≤ 32px 的小图标，或按颜色数/边缘复杂度区分图标与热力图。
 5. **`iterate --propose align` 对宏内文本/图标收益有限**：宏内坐标是 `${x}` 占位符，`shift` 只能改宏默认值或 `use` 参数。
    - 建议：让 `iterate` 对 `use` 行生成参数级 shift 提案。
-6. **逐行渲染缺少常驻渲染器**：本轮为逐行搜索临时用 `inkscape --shell` 常驻进程（单次导出 ~0.13s，比逐次启动 ~2.2s 快 ~15×）；`verify`/`iterate` 每次仍重新启动 Inkscape。
+6. **逐行渲染缺少常驻渲染器**：Round 11/12 为逐行搜索临时用 `inkscape --shell` 常驻进程（单次导出 ~0.13s，比逐次启动 ~2.2s 快 ~15×）；`verify`/`iterate` 每次仍重新启动 Inkscape。
    - 建议：`iterate`/`verify` 批量评估时复用常驻 Inkscape shell 或提供 `--render-server`。
 
 ## 6. 结论
 
-Round 11 在 Round 10 基础上做局部精修：把剩余 3 行 Ink Free（`Preference`、p3 右卡 `Image`、绿右卡 `Original`）换成 Comic Sans MS 并逐行拟合，对 15 行热点文字（标题 1/3、`Is there any`/`focal airspace`、`Fine-Tuning`、`Direct Copy Homework from Others`、GT 卡/p3 卡/红卡 `Original`/`Image`/`Unrelated`/`Med-LVLM` 等）做 `x/y/size/scale_x/letter_spacing/blur` 坐标下降，把指标从 verify meanAbs 12.44 / 12.06（Chrome/Inkscape）、benchmark SSIM 0.7671 / IoU 0.7803 / MAE 0.04925 提升到 **verify meanAbs 12.24（Chrome）/ 11.83（Inkscape）、inkIoU 0.680 / 0.692、benchmark SSIM 0.7727 / ssim_soft 0.8588 / IoU 0.7847 / MAE 0.04836**。
+Round 12 在 Round 11 基础上做局部精修：把 3 个面板与 6 个卡片的虚线边框从单条 `rect` 改为「fill-only rect + 逐边 `line`」并逐边拟合周期/相位/dashoffset、把 24 条边框线延伸到角点；重绘 doc 宏并重裁 `doc_t2`/`doc_t3`、重做 qbox/偏好对框/GT 框/相似度柱状图/编号框渐变/8 条曲线箭头/橙字/粉色箭头；对 18 行文字做微调。指标从 verify meanAbs 12.24 / 11.83（Chrome/Inkscape）、benchmark SSIM 0.7727 / IoU 0.7847 / MAE 0.04836 提升到 **verify meanAbs 9.96（Chrome）/ 9.5（Inkscape）、inkIoU 0.761 / 0.772、benchmark SSIM 0.84288 / ssim_soft 0.90540 / IoU 0.85051 / MAE 0.039105**。
 
-**verify 硬门（meanAbs ≤ 14、inkIoU ≥ 0.45）通过**，结构门通过（text 73、几何 169、mosaic_cells 0、flat_assets 0），已导出 `docs/validation/hand_drawn/F03.svg`。**benchmark MAE 保持过门（0.04836 ≤ 0.05）**；`pixel_gate` 仍因 SSIM 0.7727 < 0.90、IoU 0.7847 < 0.85 未通过。剩余差距主要来自参考图非标准圆体字形/字重（文字仍占残差约 45%）与 JPEG 软边；如实记录，未下调阈值、未伪造指标。
+**verify 硬门（meanAbs ≤ 14、inkIoU ≥ 0.45）通过**，结构门通过（text 73、几何 202、mosaic_cells 0、flat_assets 0），已导出 `docs/validation/hand_drawn/F03.svg`。**benchmark IoU（0.85051 ≥ 0.85）与 MAE（0.039105 ≤ 0.05）均过门**；`pixel_gate` 仅因 SSIM 0.84288 < 0.90 未通过（ssim_soft 0.90540 已过 0.90，差距为清晰矢量 vs JPEG 软边）。如实记录，未下调阈值、未伪造指标。

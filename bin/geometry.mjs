@@ -257,6 +257,53 @@ export function dslAtoms(engine, source, theme) {
         });
       });
       continue;
+    } else if (type === "dot_row") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), n = Math.max(1, Math.min(60, Math.round(num(a, "n", 5))));
+      const r = Math.max(1, num(a, "r", 5)), gap = num(a, "gap", 14);
+      const cols = String(a.colors || "#cbd5e1").split(",").map(v => v.trim()).filter(Boolean).map(v => resolve(v, "#cbd5e1"));
+      const actCol = resolve(a.active_color, "#1d4ed8");
+      const act = new Set(String(a.active || "").split(",").map(v => Number(v.trim())).filter(Number.isFinite));
+      const st = a.stroke === "none" ? null : resolve(a.stroke, THEME.ink), sw = num(a, "sw", 1.2), alpha = num(a, "opacity", 1);
+      const labs = a.labels ? String(a.labels).split(",").map(v => v.trim()) : [];
+      const lsz = num(a, "label_size", 10.5), lcol = resolve(a.label_color, "#475569");
+      const fontRaw = String(a.font || (doc.canvas && doc.canvas.font) || res.canvas?.font || "").trim();
+      const family = /^(sans|arial)$/i.test(fontRaw) ? "Arial" : /^(times|serif|math)$/i.test(fontRaw) || !fontRaw ? "Times New Roman" : fontRaw;
+      for (let i = 0; i < n; i++) {
+        const cx = x + i * gap, cy = y;
+        atoms.push({
+          id: it.id ? `${it.id}:${i}` : null, type: "circle", kind: "shape", box: [cx - r, cy - r, cx + r, cy + r], anchor: [cx, cy], poly: null,
+          fill: act.has(i + 1) ? actCol : cols[i % cols.length], stroke: st, strokeWidth: sw, alpha, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+        });
+        if (labs[i]) {
+          const tw = estimateTextWidth(labs[i], `${lsz}px ${family}`);
+          atoms.push({
+            id: it.id ? `${it.id}:${i}:text` : null, type: "text", kind: "text", box: [cx - tw / 2, cy + r + 3, cx + tw / 2, cy + r + 3 + lsz], anchor: [cx, cy + r + 3 + lsz * 0.8], poly: null,
+            fill: lcol, stroke: null, strokeWidth: 1, alpha, text: labs[i], fontSize: lsz, fontWeight: "normal", fontFamily: family, align: "middle", runs: [{ text: labs[i], fill: lcol }],
+          });
+        }
+      }
+      continue;
+    } else if (type === "chip_row") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 44), h = num(a, "h", 22), gap = num(a, "gap", 6), rx = num(a, "rx", 6);
+      const items = String(a.items || a.labels || "a,b,c").split(",").map(v => v.trim()).filter(Boolean);
+      const colsRaw = a.colors || a.item_colors;
+      const cols = colsRaw ? String(colsRaw).split(",").map(v => v.trim()).filter(Boolean).map(v => resolve(v, "#e0f2fe")) : [resolve(a.fill, "#e0f2fe")];
+      const st = a.stroke === "none" ? null : resolve(a.stroke, THEME.ink), sw = num(a, "sw", 1.2), size = num(a, "size", 11), color = resolve(a.color, "#111827"), alpha = num(a, "opacity", 1);
+      const fontRaw = String(a.font || (doc.canvas && doc.canvas.font) || res.canvas?.font || "").trim();
+      const family = /^(sans|arial)$/i.test(fontRaw) ? "Arial" : /^(times|serif|math)$/i.test(fontRaw) || !fontRaw ? "Times New Roman" : fontRaw;
+      items.forEach((t, i) => {
+        const bx = x + i * (w + gap), cx = bx + w / 2, cy = y + h / 2;
+        atoms.push({
+          id: it.id ? `${it.id}:${i}` : null, type: "rect", kind: "shape", box: [bx, y, bx + w, y + h], poly: null,
+          fill: cols[i % cols.length], stroke: st, strokeWidth: sw, alpha, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+        });
+        const tw = estimateTextWidth(t, `${size}px ${family}`);
+        atoms.push({
+          id: it.id ? `${it.id}:${i}:text` : null, type: "text", kind: "text", box: [cx - tw / 2, cy - size * 0.7, cx + tw / 2, cy + size * 0.3], anchor: [cx, cy], poly: null,
+          fill: color, stroke: null, strokeWidth: 1, alpha, text: t, fontSize: size, fontWeight: "normal", fontFamily: family, align: "middle", runs: [{ text: t, fill: color }],
+        });
+      });
+      continue;
     } else if (a.x !== undefined && a.y !== undefined && a.w !== undefined && a.h !== undefined) {
       const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h];
       fill = resolve(a.fill, type === "rsi_atom" ? a.color : null); stroke = resolve(a.stroke, null);

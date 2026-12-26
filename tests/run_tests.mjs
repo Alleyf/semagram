@@ -924,3 +924,72 @@ for (const id of ["db_d", "gpu_d", "srv_d", "lock_d", "clk_d"]) {
 const dbFillStart = r11Icon.svg.indexOf('id="node_db_f"');
 const dbFillFrag = r11Icon.svg.slice(dbFillStart, r11Icon.svg.indexOf("</g>", dbFillStart));
 assert.ok(dbFillFrag.includes('fill="#2563eb"') && dbFillFrag.includes('stroke="#ffffff"'), "special icon style=filled must use a solid tile and a white glyph");
+
+// 46. round 12 paper-figure style atoms: panel title_style, dot_row, chip_row, file_stack, step_badge, arrow labels
+const r12Dsl = `canvas w=680 h=460 bg=#ffffff
+panel id=p_text x=20 y=20 w=200 h=120 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=14 title="Text Panel" title_style=text accent=#1d4ed8
+panel id=p_line x=240 y=20 w=200 h=120 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=14 title="Line Panel" title_style=line
+panel id=p_bar x=460 y=20 w=200 h=120 fill=#fff6df stroke=#1e293b sw=1.5 rx=14 title="Bar Panel" title_style=bar
+dot_row id=dr x=40 y=200 n=5 r=6 gap=16 colors="#cbd5e1,#93c5fd" active="1,3,5" active_color=#1d4ed8 labels="a,b,c,d,e"
+chip_row id=cr x=240 y=190 items="tok,cls,sep" w=44 h=22 gap=6 colors="#dbeafe,#fde68a,#bbf7d0" size=11
+illustration id=fs kind=file_stack x=460 y=180 size=72 n=4
+illustration id=sb kind=step_badge x=560 y=180 size=48 n=3
+illustration id=sb2 kind=step_badge x=620 y=180 size=48 text="12" color=#fde68a
+line id=ln x1=40 y1=280 x2=200 y2=280 arrow=end label="flow"
+path id=pt2 d="M 240 280 Q 300 240 360 280" arrow=end label="curve" label_bg=#ffffff`;
+const r12 = Semagram.compile(r12Dsl, Semagram.themes.original);
+assert.equal(r12.errors.length, 0, `round 12 compile errors: ${r12.errors.join("; ")}`);
+const r12Frag = (id) => {
+  const start = r12.svg.indexOf(`id="node_${id}"`);
+  assert.ok(start >= 0, `missing round 12 node ${id}`);
+  return r12.svg.slice(start, r12.svg.indexOf("</g>", start));
+};
+const pTextFrag = r12Frag("p_text");
+assert.ok(pTextFrag.includes(">Text Panel<") && pTextFrag.includes('fill="#1d4ed8"') && pTextFrag.includes('height="2"'), "panel title_style=text must draw a dark title plus an accent underline");
+assert.ok(!/<rect[^>]*height="(?:2[0-9]|[3-9][0-9])/.test(pTextFrag), "panel title_style=text must not draw a title bar");
+const pLineFrag = r12Frag("p_line");
+assert.ok(/<rect x="254\.0" y="21\.5" width="172\.0" height="3\.5" rx="1\.75" fill="#[0-9a-f]{6}"\/>/.test(pLineFrag), "panel title_style=line must draw a 3.5px top accent line");
+assert.ok(pLineFrag.includes(">Line Panel<"), "panel title_style=line must draw the title text");
+const pBarFrag = r12Frag("p_bar");
+assert.ok(/<rect x="460" y="20" width="200" height="25\.\d" rx="14" fill="#[0-9a-f]{6}"\/>/.test(pBarFrag), "panel title_style=bar must draw a filled title bar");
+assert.ok(pBarFrag.includes('fill="#ffffff">Bar Panel<'), "panel title_style=bar must draw white title text on the bar");
+const drFrag = r12Frag("dr");
+assert.equal((drFrag.match(/<circle /g) || []).length, 5, "dot_row n=5 must draw five editable circles");
+assert.equal((drFrag.match(/fill="#1d4ed8"/g) || []).length, 3, "dot_row active= must colour the active dots");
+assert.equal((drFrag.match(/<text /g) || []).length, 5, "dot_row labels= must label every dot");
+assert.ok(drFrag.includes(">a<") && drFrag.includes(">e<"), "dot_row labels= must render the supplied labels");
+const crFrag = r12Frag("cr");
+assert.equal((crFrag.match(/<rect /g) || []).length, 3, "chip_row must draw one rounded rect per chip");
+assert.equal((crFrag.match(/<text /g) || []).length, 3, "chip_row must draw centred text per chip");
+assert.deepEqual([...crFrag.matchAll(/<rect[^>]*fill="(#[0-9a-f]{6})"/g)].map(m => m[1]), ["#dbeafe", "#fde68a", "#bbf7d0"], "chip_row colors= must colour each chip");
+assert.ok(crFrag.includes(">tok<") && crFrag.includes(">sep<"), "chip_row must render every item");
+const fsFrag = r12Frag("fs");
+assert.ok(fsFrag.includes('data-kind="file_stack"') && (fsFrag.match(/<path /g) || []).length >= 8, "file_stack n=4 must draw four folded sheets");
+const sbFrag = r12Frag("sb");
+assert.ok(sbFrag.includes('data-kind="step_badge"') && sbFrag.includes(">3<") && sbFrag.includes('fill="#ffffff"'), "step_badge n=3 must draw a numbered badge with white text");
+const sb2Frag = r12Frag("sb2");
+assert.ok(sb2Frag.includes(">12<") && sb2Frag.includes('fill="#1e293b"'), "step_badge text= must render the label with dark text on a light badge");
+const lnFrag = r12Frag("ln");
+assert.ok(lnFrag.includes(">flow<") && lnFrag.includes('stroke="#ffffff" stroke-width="3"'), "line label= must draw a white-halo label at the midpoint");
+const pt2Frag = r12Frag("pt2");
+assert.ok(pt2Frag.includes(">curve<") && /<rect x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" rx="4" fill="#ffffff"\/>/.test(pt2Frag), "path label= label_bg= must draw a rounded background pill");
+const r12Pptx = Semagram.exportNativePptx(r12Dsl, Semagram.themes.original);
+assert.equal((r12Pptx.issues || []).length, 0, `round 12 PPTX export must have no issues: ${JSON.stringify((r12Pptx.issues || []).slice(0, 2))}`);
+const r12Trace = new Map(r12Pptx.trace.map(r => [r.id, r]));
+for (const id of ["p_text", "p_line", "p_bar", "dr", "cr", "fs", "sb", "sb2", "ln", "pt2"]) {
+  const row = r12Trace.get(id);
+  assert.ok(row && row.shapeIds.length >= 2, `round 12 ${id} must export native PPTX shapes`);
+  assert.equal(row.approximations.length, 0, `round 12 ${id} must export without approximations: ${row.approximations.join(",")}`);
+}
+
+// 47. round 12 icon kind=chart draws its own glyph; unknown icon kinds raise a lint warning instead of silently rendering cpu
+const r12ChartDsl = `canvas w=200 h=120 bg=#ffffff
+icon id=ch kind=chart x=20 y=20 size=48 color=#1d4ed8 style=duotone
+icon id=unk kind=no_such_icon x=100 y=20 size=48 color=#1d4ed8`;
+const r12Chart = Semagram.compile(r12ChartDsl, Semagram.themes.original);
+assert.equal(r12Chart.errors.length, 0, `chart icon compile errors: ${r12Chart.errors.join("; ")}`);
+const chStart = r12Chart.svg.indexOf('id="node_ch"');
+const chFrag = r12Chart.svg.slice(chStart, r12Chart.svg.indexOf("</g>", chStart));
+assert.ok(chFrag.includes('data-prim="icon" data-kind="chart"'), "icon kind=chart must draw its own bar-chart glyph instead of falling back to cpu");
+assert.ok((chFrag.match(/<rect /g) || []).length >= 4, "chart icon must draw a duotone tile plus three bars");
+assert.ok(r12Chart.lintWarnings.some(w => /未知 icon kind: no_such_icon/.test(w)), "unknown icon kind must raise a lint warning instead of silently rendering cpu");

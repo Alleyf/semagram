@@ -1,99 +1,101 @@
 # Agent Planning with World Knowledge Model (Qiao et al., NeurIPS 2024) — teaser main figure
-# Round 11: F01-inspired teaser composition — large search trees (~28%W), shared agent robot
-# straddling the panel top edge, large book/network knowledge illustrations, red/green paths,
-# task cards + trajectory chips as example input/output.
-canvas w=1160 h=720 bg=#ffffff font=arial rect_rx=0 snap=4
+# Round 12: paper-figure style redo. Two pastel panels (yellow / blue) with dark title text
+# (no saturated header bars), shared agent robot straddling the panel top edge, two large
+# 320px search trees (red failed path / green correct path), book + network knowledge
+# illustrations, red/green legend, trajectory chips (example output), formulas and final action.
+canvas w=1160 h=860 bg=#ffffff font=arial rect_rx=0 snap=4
 
 # ---------- figure title + legend ----------
-text x=28 y=40 size=26 weight=700 color=#111827 text="Agent Planning with World Knowledge Model"
-line x1=628 y1=32 x2=660 y2=32 stroke=#be123c sw=2.4 arrow=end arrow_size=6 arrow_units=px
-text x=668 y=37 size=13.5 color=#334155 text="failed trial"
-line x1=756 y1=32 x2=788 y2=32 stroke=#0f766e sw=2.4 arrow=end arrow_size=6 arrow_units=px
-text x=796 y=37 size=13.5 color=#334155 text="correct path"
-rect x=896 y=24 w=14 h=14 rx=4 fill=#b45309 stroke=none
-text x=916 y=37 size=13.5 color=#334155 text="task knowledge"
-rect x=1028 y=24 w=14 h=14 rx=4 fill=#1d4ed8 stroke=none
-text x=1048 y=37 size=13.5 color=#334155 text="state knowledge"
+text x=28 y=44 size=26 weight=700 color=#111827 text="Agent Planning with World Knowledge Model"
+line x1=620 y1=36 x2=652 y2=36 stroke=#be123c sw=2.4 arrow=end arrow_size=6 arrow_units=px
+text x=660 y=41 size=13.5 color=#334155 text="failed trial"
+line x1=740 y1=36 x2=772 y2=36 stroke=#0f766e sw=2.4 arrow=end arrow_size=6 arrow_units=px
+text x=780 y=41 size=13.5 color=#334155 text="correct path"
+rect x=872 y=29 w=14 h=14 rx=4 fill=#1d4ed8 stroke=none
+text x=896 y=41 size=13.5 color=#334155 text="task knowledge"
+rect x=1012 y=29 w=14 h=14 rx=4 fill=#0f766e stroke=none
+text x=1036 y=41 size=13.5 color=#334155 text="state knowledge"
+
+# ---------- example input: task instruction ----------
+rect x=28 y=56 w=420 h=48 rx=12 fill=#ffffff stroke=#1e293b sw=1.6
+icon kind=doc_search x=36 y=60 size=40 color=#1d4ed8 accent=#0f766e style=duotone
+text x=88 y=84 size=16 weight=700 color=#111827 text="Task: Put a clean egg in the microwave"
+line x1=452 y1=80 x2=508 y2=80 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="task u" label_size=13.5 label_bg=#ffffff label_color=#111827
+
+# ---------- shared LLM agent straddling the panel top edge ----------
+illustration kind=robot x=516 y=52 size=132 shadow="2,3,6,0.14"
+rect x=528 y=188 w=104 h=28 rx=8 fill=#ffffff stroke=#1e293b sw=1.4 label="Agent π_θ" label_size=13.5 label_color=#111827 weight=bold
+line x1=548 y1=184 x2=496 y2=132 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="π_θ" label_size=13.5 label_bg=#ffffff label_color=#111827
+line x1=612 y1=184 x2=664 y2=132 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="π_θ" label_size=13.5 label_bg=#ffffff label_color=#111827
 
 # ================= (a) Traditional agent planning =================
-rect x=24 y=96 w=544 h=600 rx=18 fill=#fff6df stroke=#d9b36c sw=1.6 shadow="2,3,6,0.14"
-rect x=36 y=104 w=452 h=40 rx=18 fill=#b45309 stroke=none
-text x=52 y=130 size=20 weight=700 color=#ffffff text="(a) Traditional agent planning"
-rect x=40 y=148 w=444 h=4 rx=2 fill=#f59e0b->#d97706 stroke=none
+panel x=28 y=112 w=500 h=408 fill=#fff6df stroke=#1e293b sw=1.6 rx=16 title="(a) Traditional agent planning" title_style=text title_color=#111827 title_size=20 pad=44 shadow="2,3,6,0.14"
+illustration kind=step_badge x=36 y=148 size=28 n=1 color=#be123c
+line x1=72 y1=178 x2=352 y2=178 stroke=#be123c sw=3 linecap=round
+illustration kind=search_tree x=36 y=188 size=320 depth=3 highlight=left color=#94a3b8 fill=#e2e8f0 accent=#be123c shadow="2,3,6,0.14"
+text x=240 y=212 size=13.5 color=#111827 text="first step"
+
+# action probabilities (hallucinated action dominates)
+text x=344 y=208 size=16 weight=700 color=#111827 text="Action probs"
+bars x=344 y=220 w=168 h=120 values="0.62,0.24,0.14" labels="heat,clean,take" colors="#be123c,#94a3b8,#94a3b8" label_size=13.5 label_color=#334155
+rect x=344 y=356 w=168 h=52 rx=8 fill=#fda4af stroke=#be123c sw=1.4
+icon kind=cross x=352 y=368 size=28 color=#be123c
+text x=388 y=380 size=13.5 weight=700 color=#111827 text="hallucinatory"
+text x=388 y=398 size=13.5 weight=700 color=#111827 text="action"
+math x=344 y=452 size=16 color=#111827 expr="a_{t+1} \sim \pi_{\theta}(\cdot \mid h_t)"
+text x=344 y=476 size=13.5 color=#be123c text="blind trial-and-error"
 
 # ================= (b) Agent planning with WKM =================
-rect x=592 y=96 w=544 h=600 rx=18 fill=#eaf4ff stroke=#9ec5f0 sw=1.6 shadow="2,3,6,0.14"
-rect x=672 y=104 w=452 h=40 rx=18 fill=#1d4ed8 stroke=none
-text x=688 y=130 size=20 weight=700 color=#ffffff text="(b) Agent planning with WKM"
-rect x=676 y=148 w=444 h=4 rx=2 fill=#60a5fa->#1d4ed8 stroke=none
+panel x=632 y=112 w=500 h=408 fill=#eaf4ff stroke=#1e293b sw=1.6 rx=16 title="(b) Agent planning with WKM" title_style=text title_color=#111827 title_size=20 pad=44 shadow="2,3,6,0.14"
+illustration kind=step_badge x=640 y=148 size=28 n=2 color=#1d4ed8
+line x1=676 y1=178 x2=954 y2=178 stroke=#1d4ed8 sw=3 linecap=round
+illustration kind=search_tree x=632 y=188 size=320 depth=3 highlight=right color=#94a3b8 fill=#e2e8f0 accent=#0f766e shadow="2,3,6,0.14"
+text x=836 y=212 size=13.5 color=#111827 text="first step"
 
-# shared LLM agent straddling the panel top edge
-illustration kind=robot x=514 y=50 size=132 shadow="2,3,6,0.14"
-rect x=504 y=186 w=152 h=28 rx=10 fill=#ffffff stroke=#1e293b sw=1.4 shadow="2,3,6,0.12" label="LLM agent π_θ" label_size=13.5 label_color=#111827 weight=bold
+# global task knowledge (book)
+illustration kind=book x=960 y=188 size=108 color=#1d4ed8 accent=#0f766e shadow="2,3,6,0.12"
+text x=948 y=316 size=16 weight=700 color=#111827 text="Task knowledge"
+math x=1080 y=316 size=16 color=#111827 expr="\kappa"
+text x=948 y=334 size=13.5 color=#334155 text="egg in fridge"
+text x=948 y=352 size=13.5 color=#334155 text="locate, clean, heat"
 
-# task instruction (example input, identical in both panels)
-rect x=40 y=160 w=456 h=52 rx=10 fill=#ffffff stroke=#1e293b sw=1.6 shadow="2,3,6,0.12"
-icon kind=doc_search x=48 y=164 size=44 color=#1d4ed8 accent=#b45309 style=duotone
-text x=104 y=192 size=16 weight=700 color=#111827 text="Task: Put a clean egg in the microwave"
-rect x=664 y=160 w=456 h=52 rx=10 fill=#ffffff stroke=#1e293b sw=1.6 shadow="2,3,6,0.12"
-icon kind=doc_search x=672 y=164 size=44 color=#1d4ed8 accent=#b45309 style=duotone
-text x=728 y=192 size=16 weight=700 color=#111827 text="Task: Put a clean egg in the microwave"
+# local state knowledge (network)
+illustration kind=network x=960 y=360 size=108 n=9 color=#0f766e accent=#1d4ed8 shadow="2,3,6,0.12"
+text x=948 y=488 size=16 weight=700 color=#111827 text="State knowledge"
+math x=1088 y=488 size=16 color=#111827 expr="s_t"
+text x=948 y=506 size=13.5 color=#334155 text="egg in hand"
 
-# ---------- (a) blind trial-and-error: big red-path search tree ----------
-illustration kind=search_tree x=40 y=224 size=320 depth=3 highlight=left accent=#be123c shadow="2,3,6,0.14"
-text x=200 y=576 size=16 weight=700 align=middle color=#111827 text="Trial-and-error"
-text x=228 y=242 size=13.5 color=#334155 text="first step"
+# ---------- dashed stage separator ----------
+line x1=28 y1=532 x2=1132 y2=532 stroke=#94a3b8 sw=1.2 dash="3,3" linecap=butt
+line x1=580 y1=544 x2=580 y2=832 stroke=#94a3b8 sw=1.2 dash="3,3" linecap=butt
 
-# trajectory chips (example output)
-text x=372 y=236 size=16 weight=700 color=#111827 text="Trajectory"
-rect x=372 y=244 w=180 h=36 rx=8 fill=#fff1f2 stroke=#be123c sw=1.4
-icon kind=cross x=380 y=250 size=24 color=#be123c
-text x=412 y=267 size=13.5 color=#111827 text="go to countertop"
-rect x=372 y=288 w=180 h=36 rx=8 fill=#fff1f2 stroke=#be123c sw=1.4
-icon kind=cross x=380 y=294 size=24 color=#be123c
-text x=412 y=311 size=13.5 color=#111827 text="go to fridge"
-rect x=372 y=332 w=180 h=36 rx=8 fill=#fff1f2 stroke=#be123c sw=1.4
-icon kind=cross x=380 y=338 size=24 color=#be123c
-text x=412 y=355 size=13.5 color=#111827 text="heat egg (unclean)"
-rect x=372 y=376 w=180 h=36 rx=8 fill=#f0fdfa stroke=#0f766e sw=1.4
-icon kind=tick x=380 y=382 size=24 color=#0f766e
-text x=412 y=399 size=13.5 color=#111827 text="clean egg in sinkbasin"
+# ---------- example output: trajectory chips ----------
+line x1=278 y1=520 x2=278 y2=568 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="trajectory" label_size=13.5 label_bg=#ffffff label_color=#111827
+zone x=28 y=572 w=532 h=140 rx=12 fill=none stroke=#94a3b8 sw=1.2 dash="3,3"
+text x=40 y=600 size=16 weight=700 color=#111827 text="Trajectory"
+text x=140 y=600 size=13.5 color=#334155 text="example output"
+chip_row x=40 y=612 items="go to countertop,go to fridge" w=250 h=38 gap=12 rx=8 colors="#fda4af,#fda4af" stroke=#1e293b sw=1.4 size=13.5 color=#111827 weight=600
+chip_row x=40 y=660 items="heat egg (unclean),clean egg in sinkbasin" w=250 h=38 gap=12 rx=8 colors="#fda4af,#99f6e4" stroke=#1e293b sw=1.4 size=13.5 color=#111827 weight=600
 
-# agent action probabilities (hallucinated action dominates)
-rect x=372 y=420 w=180 h=168 rx=10 fill=#ffffff stroke=#1e293b sw=1.6 shadow="2,3,6,0.12"
-text x=384 y=444 size=16 weight=700 color=#111827 text="Action probs"
-bars dir=h x=384 y=456 w=156 h=116 values="0.62,0.24,0.14" labels="heat,clean,take" colors="#be123c,#cbd5e1,#cbd5e1" label_size=13.5 label_color=#334155 label_w=48
+# step sequence (3 failed trials + 1 correct step)
+text x=28 y=752 size=16 weight=700 color=#111827 text="Step sequence"
+dot_row x=48 y=780 n=4 r=8 gap=64 colors="#be123c,#be123c,#be123c,#0f766e" active="4" active_color=#0f766e labels="1,2,3,4" label_size=13.5 label_color=#334155
+text x=48 y=824 size=13.5 color=#be123c text="failed trials"
+text x=240 y=824 size=13.5 color=#0f766e text="correct step"
 
-# policy formula + hallucinated action
-rect x=40 y=596 w=512 h=92 rx=10 fill=#ffffff stroke=#1e293b sw=1.6 shadow="2,3,6,0.12"
-math x=56 y=624 size=16 color=#111827 expr="a_{t+1} \sim \pi_{\theta}(\cdot \mid h_t)"
-text x=56 y=660 size=13.5 color=#be123c text="blind trial-and-error"
-rect x=356 y=620 w=184 h=44 rx=8 fill=#fff1f2 stroke=#be123c sw=1.4
-icon kind=cross x=364 y=630 size=24 color=#be123c
-text x=396 y=648 size=13.5 weight=700 color=#111827 text="hallucinated action"
-
-# ---------- (b) WKM-guided planning: big green-path search tree ----------
-illustration kind=search_tree x=604 y=224 size=320 depth=3 highlight=right accent=#0f766e shadow="2,3,6,0.14"
-text x=764 y=576 size=16 weight=700 align=middle color=#111827 text="Guided search"
-text x=792 y=242 size=13.5 color=#334155 text="first step"
-
-# global task knowledge (big book)
-rect x=936 y=224 w=188 h=228 rx=10 fill=#ffffff stroke=#b45309 sw=1.6 shadow="2,3,6,0.12"
-illustration kind=book x=954 y=228 size=152 shadow="2,3,6,0.12"
-text x=948 y=404 size=16 weight=700 color=#111827 text="Task knowledge κ"
-text x=948 y=424 size=13.5 color=#334155 text="egg likely in fridge"
-text x=948 y=442 size=13.5 color=#111827 text="locate → clean → heat"
-
-# local state knowledge (big network)
-rect x=936 y=460 w=188 h=228 rx=10 fill=#ffffff stroke=#1d4ed8 sw=1.6 shadow="2,3,6,0.12"
-illustration kind=network x=954 y=464 size=152 n=10 shadow="2,3,6,0.12"
-text x=948 y=640 size=16 weight=700 color=#111827 text="State knowledge s_t"
-text x=948 y=660 size=13.5 color=#334155 text="Found and took the egg."
-text x=948 y=678 size=13.5 color=#111827 text="Next: clean egg in sink."
-
-# weighted fusion + final action
-rect x=604 y=596 w=320 h=92 rx=10 fill=#ffffff stroke=#1e293b sw=1.6 shadow="2,3,6,0.12"
-math x=620 y=624 size=16 color=#111827 expr="a_{t+1} = \argmax(\gamma p_{\mathrm{agent}} + (1-\gamma) p_{\mathrm{know}})"
-rect x=620 y=636 w=288 h=44 rx=8 fill=#f0fdfa stroke=#0f766e sw=1.4
-icon kind=tick x=628 y=646 size=24 color=#0f766e
-text x=660 y=664 size=13.5 weight=700 color=#111827 text="clean egg in sinkbasin"
+# ---------- inference formulas + final action ----------
+line x1=882 y1=520 x2=882 y2=560 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="inference" label_size=13.5 label_bg=#ffffff label_color=#111827
+zone x=600 y=564 w=532 h=268 rx=12 fill=none stroke=#94a3b8 sw=1.2 dash="3,3"
+text x=620 y=592 size=16 weight=700 color=#111827 text="Inference"
+math x=620 y=624 size=16 color=#111827 expr="a_{t+1} \sim \pi_{\theta}(\cdot \mid h_t)"
+text x=620 y=650 size=13.5 color=#be123c text="blind trial-and-error"
+math x=620 y=696 size=16 color=#111827 expr="a_{t+1} = \argmax(\gamma p_{\mathrm{agent}} + (1-\gamma) p_{\mathrm{know}})"
+text x=620 y=722 size=13.5 color=#0f766e text="world knowledge guided"
+text x=620 y=744 size=13.5 color=#334155 text="Example output"
+rect x=620 y=756 w=300 h=48 rx=8 fill=#99f6e4 stroke=#0f766e sw=1.4
+icon kind=tick x=630 y=766 size=28 color=#0f766e
+text x=668 y=786 size=16 weight=700 color=#111827 text="clean egg in sinkbasin"
+rect x=930 y=756 w=186 h=48 rx=8 fill=#fda4af stroke=#be123c sw=1.4
+icon kind=cross x=938 y=766 size=28 color=#be123c
+text x=972 y=774 size=13.5 weight=700 color=#111827 text="hallucinatory"
+text x=972 y=792 size=13.5 weight=700 color=#111827 text="action"
