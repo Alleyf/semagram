@@ -591,6 +591,26 @@ text x=540 y=280 size=18 weight=bold text="Ours"
 text x=540 y=320 size=18 text="KitNET"`);
   const p13 = auditStyle(paper13);
   assert.ok(!p13.warnings.some((w) => /^(figureTitle|subtitle|venueBadge|panelShadow|panelRxUniform|iconTiles|genericLabels|textScale|mediaArtifacts)=/.test(w)), `paper-style figure must not trip round 13 checks: ${p13.warnings.join(" | ")}`);
+  // round 13b: script leaks, pseudo-LaTeX in text, disclaimer annotations, flat aspect ratio, equal panels
+  const leak = path.join(tmp, "leak.sema");
+  fs.writeFileSync(leak, `canvas w=1600 h=400 bg=#ffffff
+panel x=20 y=20 w=300 h=200 fill=#eaf4ff stroke=none title="A" title_style=text
+panel x=340 y=20 w=300 h=200 fill=#e9f8ee stroke=none title="B" title_style=text
+text x=40 y=80 size=14 text="function sub() { [native code] }"
+text x=40 y=110 size=14 text="R_{seen} and a_{i,k}"
+text x=40 y=140 size=14 text="数值为示意分数"
+text x=40 y=170 size=14 text="Ours"
+text x=40 y=200 size=14 text="KitNET"`);
+  const leakRes = auditStyle(leak);
+  assert.equal(leakRes.nativeCode, 1, "native code leak must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("nativeCode=")), "native code leak must warn");
+  assert.equal(leakRes.pseudoMath, 1, "pseudo-LaTeX text must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("pseudoMath=")), "pseudo-LaTeX text must warn");
+  assert.equal(leakRes.disclaimers, 1, "disclaimer annotation must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("disclaimers=")), "disclaimer annotation must warn");
+  assert.ok(leakRes.aspectRatio > 2.4 && leakRes.warnings.some((w) => w.startsWith("aspectRatio=")), "flat canvas must warn");
+  assert.equal(leakRes.equalPanels, 1, "equal-width panels must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("equalPanels=")), "equal-width panels must warn");
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds

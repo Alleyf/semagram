@@ -369,6 +369,29 @@ export function auditStyle(file, svgPath) {
   m.mediaArtifacts = mediaArtifacts;
   if (mediaArtifacts < 2) warnings.push(`mediaArtifacts=${mediaArtifacts}: 真实产物（照片/渲染/代码/表格/数据图/矩阵/点云/波形）少于 2 类；顶会图 58% 含照片/渲染/截图，用真实产物替代抽象方框`);
 
+  // 7g) round 13b: script leaks, pseudo-LaTeX in text, disclaimer annotations, aspect ratio, equal panels
+  const allTextVals = [];
+  for (const l of lines) {
+    const t = l.trim();
+    for (const mm of t.matchAll(/(?:text|label|title|labels|categories|series|items|cols|rows)="([^"]*)"/g)) allTextVals.push(mm[1]);
+  }
+  const nativeCode = allTextVals.filter((v) => /\[native code\]|function\s+\w*\s*\(/.test(v)).length;
+  m.nativeCode = nativeCode;
+  if (nativeCode > 0) warnings.push(`nativeCode=${nativeCode}: 图内出现 [native code] / function 片段（脚本变量冲突泄漏）；这是必须修掉的渲染硬伤`);
+  const pseudoMath = allTextVals.filter((v) => /_\{|\^\{|\\[a-zA-Z]{2,}|[A-Za-z]_[A-Za-z0-9]/.test(v)).length;
+  m.pseudoMath = pseudoMath;
+  if (pseudoMath > 0) warnings.push(`pseudoMath=${pseudoMath}: 文本里出现 LaTeX/下划线伪公式（如 R_{seen}、a_{i,k}、d_ff）；改用 math 原子渲染斜体变量与正规下标`);
+  const disclaimers = allTextVals.filter((v) => /示意|非真实|illustrative|schematic|not real|placeholder|for illustration/i.test(v)).length;
+  m.disclaimers = disclaimers;
+  if (disclaimers > 0) warnings.push(`disclaimers=${disclaimers}: 图内出现「示意/非真实/illustrative」等免责批注；说明句移到 caption，图内只留模块名、关键符号与核心流向`);
+  const aspect = Number((cw / ch).toFixed(2));
+  m.aspectRatio = aspect;
+  if (aspect > 2.4) warnings.push(`aspectRatio=${aspect}: 画布过于扁长（>2.4）；控制在 1.3–2.3（或上下双行），保证缩到论文排版尺寸时最小字号仍可读`);
+  const panelWs = panelLines.map((l) => Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0)).filter((v) => v > 0);
+  const equalPanels = panelWs.length >= 2 && panelWs.every((v) => Math.abs(v - panelWs[0]) <= 1);
+  m.equalPanels = equalPanels ? 1 : 0;
+  if (equalPanels) warnings.push(`equalPanels=1: ${panelWs.length} 个面板等宽；按内容分配宽度（核心模块 ≥40%W，其余收窄），避免等宽卡片阵列`);
+
   // ---------- SVG-level checks (colour / ink / typography) ----------
   // Standalone runs on a .sema compile a temporary SVG so the SVG-level checks still run.
   let svgFile = svgPath && fs.existsSync(svgPath) ? svgPath : null;

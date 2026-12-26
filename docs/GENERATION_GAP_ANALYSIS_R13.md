@@ -55,3 +55,20 @@
 
 ### P2（流程）
 - Planner 强制「先看 3–5 张同图型顶会原图，抄版式语法（无标题、平涂、真实产物、字号）」；Critic 跑 `style-audit` 新增检查并逐条对照。
+
+---
+
+## 5. round 13b：来自一张 TKG 主图评审的补充规则
+
+用户给出一张 TKG 主图（模块 ① 双通道融合 / ② 关系归纳 / ③ 门控与降级 / ④ 原型更新）的评审意见，归纳出 8 条可推广的硬规则（已写入 `STYLE_GUIDE.md` §0 第 13–19 条，并落到审计）：
+
+| 问题 | 规则 | 审计 |
+| --- | --- | --- |
+| 代码渲染 Bug：`function sub() { [native code] }` | 图内不得出现脚本泄漏 | `style-audit` `nativeCode` |
+| 伪 LaTeX：`R_{seen}`、`a_{i,k}`、`z_{ind}`、`L_align` 纯文本 | 公式一律用 `math` 原子 | `style-audit` `pseudoMath` |
+| 免责批注：「数值为示意分数」「非真实实验曲线」「权重 0.6/0.4 为示意」 | 说明句移到 caption | `style-audit` `disclaimers` |
+| 回传箭头横穿模块 ③ 子框并压字 | 反馈回路走外轨正交折线 + 虚线，不穿子框/文字 | `geometry` `obstacles` advisory |
+| 4 个等宽高饱和圆角大框、3.2:1 扁长 | 不等宽（核心模块 ≥40%W）、宽高比 1.3–2.3、低饱和 2–3 主色 + 白底 | `style-audit` `equalPanels`、`aspectRatio`、`hues` |
+| 图例与配色不一致（模块 ① 蓝色不在图例里；边框色承载语义） | 图例覆盖所有语义色；边框色不承载语义 | 规则 + 目检 |
+| 示例前后割裂（① 用 Alice/Museum_A，② 变成抽象 h→e2→e3→t） | One-Example-Through-All | 规则 + 目检 |
+| 假数据图表 + 免责声明 | 无真实数据时用抽象色条/概率条 + 公式节点 | 规则 + `disclaimers` |
