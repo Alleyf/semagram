@@ -50,8 +50,9 @@
 - 引擎新增原子：`code`（等宽代码块，行号 + 关键字/字符串/注释着色）、`table`（数据表，表头 + 斑马行 + 对齐）；`illustration` 新增 `molecule`、`code_window`、`doc_stack`、`pcap_stack`、`packet_dots`。
 - `panel` 支持 `style=paper`（平涂、无描边、rx=0、无阴影）作为论文图默认写法。
 
-### P1（重做 10 张生成图）
+### P1（重做 10 张生成图）——已完成（10/10）
 - 去掉图内标题/副标题/venue 徽章；面板改平涂无阴影；去掉图标贴片；加入真实产物（照片/渲染/代码/表格/真实数据图）；字号放大到 ≥1.4%W；真实数据集/数值/示例；流程式不等宽版式。
+- 结果：10 张全部 `verify --design --strict --geometry` PASS + `style-audit` 0 告警（`figureTitle=0 subtitle=0 venueBadge=0 panelShadow=0 panelRxUniform=0 iconTiles=0 genericLabels=0 textScale 1.41–1.72 mediaArtifacts 3–8 nativeCode=0 pseudoMath=0 disclaimers=0 aspectRatio 1.31–1.59 equalPanels=0`）；每张 3–5 个 `panel style=paper` 不等宽面板、3–6 条跨面板箭头、2–5 条虚线分隔、3–5 个 `step_badge`、真实产物 3–8 类（`code`/`table`/`heatmap`/`curve`/`grouped_bars`/`photo_frame`/`render_grid`/`pcap_stack`/`doc_stack`/`code_window`/`box3d`）、One-Example-Through-All 贯穿。
 
 ### P2（流程）
 - Planner 强制「先看 3–5 张同图型顶会原图，抄版式语法（无标题、平涂、真实产物、字号）」；Critic 跑 `style-audit` 新增检查并逐条对照。
@@ -72,3 +73,15 @@
 | 图例与配色不一致（模块 ① 蓝色不在图例里；边框色承载语义） | 图例覆盖所有语义色；边框色不承载语义 | 规则 + 目检 |
 | 示例前后割裂（① 用 Alice/Museum_A，② 变成抽象 h→e2→e3→t） | One-Example-Through-All | 规则 + 目检 |
 | 假数据图表 + 免责声明 | 无真实数据时用抽象色条/概率条 + 公式节点 | 规则 + `disclaimers` |
+
+---
+
+## 6. round 13c：公式渲染泄漏（目检发现）
+
+重做后的 10 张图逐张渲染 PNG 目检时发现：`paper_wkm` 的 `a_{t+1} = \argmax_{\alpha}[…]` 和 `architecture_transformer` 的 `softmax(QK^\top/\sqrt{d_k})\,V` 把字面反斜杠画进了图里（`\argmax`、`\,`）。根因在引擎 `normalizeMathSymbols`：
+
+1. 函数名归一化用 `\b` 收尾，而 `\argmax_{\alpha}` 后面紧跟 `_`（`_` 在 JS 正则里是词字符），`\b` 不成立 → `\argmax` 没被归一化；`\max_{x}`、`\log_{2}` 同理。
+2. `\,` `\;` `\:` `\!` 这类间距命令没有归一化。
+3. `.sema` 里按惯例写 `\\argmax`（双反斜杠），引擎不做 `\\` → `\` 折叠，会先留下一个孤立反斜杠。
+
+修复：`normalizeMathSymbols` 开头折叠 `\\` → `\`；函数名归一化改用 `(?![A-Za-z])`；新增 `\,` `\;` `\:` `\!` → 空格。审计：`style-audit` 新增 `mathLeak`（编译后 SVG 的 `<text>` 里出现字面反斜杠即告警），`STYLE_GUIDE.md` §0 第 20 条；`tests/tooling_tests.mjs` 覆盖「不支持的 `\unknowncmd` 必须告警 / `\argmax` `\,` `\sum` 必须 0 泄漏」。修复后 10 张生成图重编译全部 `mathLeak=0`，回归门 19/19 无退化（聚合 meanAbs 170.33→170.32）。

@@ -415,6 +415,9 @@ export function auditStyle(file, svgPath) {
       const svg = fs.readFileSync(svgFile, "utf8");
       const W = Number((/width="([\d.]+)"/.exec(svg) || [])[1] || cw);
       const texts = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((x) => ({ a: x[1], t: x[2] }));
+      const mathLeak = texts.filter((x) => x.t.includes("\\")).length;
+      m.mathLeak = mathLeak;
+      if (mathLeak > 0) warnings.push(`mathLeak=${mathLeak}: 编译后的 SVG 里出现字面反斜杠（\\argmax、\\, 等未识别的 LaTeX 命令）；改用引擎支持的 math 命令或修正写法`);
       // A formula emits one <text> per glyph, script, fraction and limit; only its main size
       // belongs to the figure's type scale. Skip text inside data-prim="math" groups and count
       // the group's data-size once.

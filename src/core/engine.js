@@ -2136,10 +2136,12 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
 
   function normalizeMathSymbols(expr) {
     return String(expr || "")
+      .replace(/\\\\/g, "\\")
       .replaceAll("\\|", "‖")
       .replace(/\\left\s*\./g, "").replace(/\\right\s*\./g, "")
       .replace(/\\left(?![a-zA-Z])/g, "").replace(/\\right(?![a-zA-Z])/g, "")
       .replaceAll("\\qquad", "  ").replaceAll("\\quad", " ")
+      .replace(/\\[,;:!]/g, " ")
       .replaceAll("\\langle", "⟨").replaceAll("\\rangle", "⟩")
       .replaceAll("\\cdots", "⋯").replaceAll("\\ldots", "…").replaceAll("\\dots", "…")
       .replaceAll("\\alpha", "α").replaceAll("\\beta", "β").replaceAll("\\gamma", "γ")
@@ -2163,7 +2165,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
       .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
       .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
-      .replace(/\\(log|ln|exp|sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|max|min|arg|argmax|argmin|softmax|sigmoid|det|lim|sup|inf|Pr|dim|mod|gcd)\b/g, "$1")
+      .replace(/\\(log|ln|exp|sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|max|min|arg|argmax|argmin|softmax|sigmoid|det|lim|sup|inf|Pr|dim|mod|gcd)(?![A-Za-z])/g, "$1")
       .replaceAll("\\leq", "≤").replaceAll("\\geq", "≥").replaceAll("\\ne", "≠")
       .replaceAll("\\top", "⊤").replaceAll("\\perp", "⊥").replaceAll("\\mid", "|").replaceAll("\\Vert", "‖")
       .replaceAll("\\propto", "∝").replaceAll("\\sim", "∼").replaceAll("\\equiv", "≡")

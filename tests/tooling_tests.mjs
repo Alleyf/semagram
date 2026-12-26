@@ -611,6 +611,20 @@ text x=40 y=200 size=14 text="KitNET"`);
   assert.ok(leakRes.aspectRatio > 2.4 && leakRes.warnings.some((w) => w.startsWith("aspectRatio=")), "flat canvas must warn");
   assert.equal(leakRes.equalPanels, 1, "equal-width panels must be counted");
   assert.ok(leakRes.warnings.some((w) => w.startsWith("equalPanels=")), "equal-width panels must warn");
+  // round 13c: math commands that the engine cannot render leak a literal backslash into the SVG
+  const mathLeak = path.join(tmp, "mathleak.sema");
+  fs.writeFileSync(mathLeak, `canvas w=600 h=200 bg=#ffffff
+math x=20 y=60 size=18 expr="a_{t+1} = \\\\argmax_{\\\\alpha}[\\\\gamma p_{\\\\mathrm{agent}}] \\\\, x"
+math x=20 y=120 size=18 expr="\\\\unknowncmd{x}"`);
+  const mathLeakRes = auditStyle(mathLeak);
+  assert.equal(mathLeakRes.mathLeak, 1, "unsupported math command must leak one literal backslash");
+  assert.ok(mathLeakRes.warnings.some((w) => w.startsWith("mathLeak=")), "math leak must warn");
+  const mathClean = path.join(tmp, "mathclean.sema");
+  fs.writeFileSync(mathClean, `canvas w=600 h=200 bg=#ffffff
+math x=20 y=60 size=18 expr="a_{t+1} = \\\\argmax_{\\\\alpha}[\\\\gamma p_{\\\\mathrm{agent}}] \\\\, x"
+math x=20 y=120 size=18 expr="\\\\sum_{t} \\\\| z_0 - f_\\\\theta(z_t, t) \\\\|^2"`);
+  const mathCleanRes = auditStyle(mathClean);
+  assert.equal(mathCleanRes.mathLeak, 0, `supported math commands must not leak: ${mathCleanRes.warnings.join(" | ")}`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds
