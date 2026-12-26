@@ -1,143 +1,145 @@
-# DiffuPac: Contextual Mimicry via Diffusion — main figure generated from the paper text only (round 11)
-# 1160x720 (aspect 1.61). Five pastel panels + one white chart card:
-#   (1) blue   : pcap pre-processing (sessions -> unidirectional flows -> hex WordPiece tokens)
-#   (2) green  : BERT pre-training (token+position+segment embeddings -> 12-layer encoder -> MUM + SSP heads)
-#   (3) amber  : diffusion fine-tuning (contextual concat -> targeted noising -> BERT reverse denoising)
-#   (4) amber  : targeted noising heatmap over diffusion steps (main anchor, 204x136 grid)
-#   (5) pink   : model dictionary (mutable vs immutable fields, recombined packet)
-#   (6) white  : evasion rate grouped bars (Botnet, CICFlowMeter, 6 classifiers)
-canvas w=1160 h=720 bg=#ffffff font=arial rect_rx=0 snap=4
+# DiffuPac: Contextual Mimicry via Diffusion — main figure, paper-figure style (round 12)
+# 1160x768 (aspect 1.51). Three unequal columns (left 204 / middle 480 / right 340) with
+# dashed vertical separators + step badges, a big BERT anchor box (faint network lines,
+# real token chips, 3D layer slab, hidden states, yellow MUM/SSP heads), a diffusion dot-row
+# chain (green normal / red malicious / blue Gaussian noise) with q / p_theta / L_VLB, and a
+# bottom data strip (12x8 targeted-noising heatmap + Evasion Rate grouped bars, Table 2a).
+canvas w=1160 h=768 bg=#ffffff font=arial rect_rx=0 snap=4
 
 # ---------- header ----------
-text x=28 y=40 size=26 weight=700 color=#111827 text="DiffuPac: Contextual Mimicry via Diffusion"
-text x=28 y=64 size=14 color=#475569 text="BERT-guided diffusion for classifier-free adversarial packets"
-badge x=860 y=20 w=272 h=32 text="NeurIPS 2024 · zero NIDS knowledge" fill=#eff6ff color=#111827 stroke=#1e293b sw=1.4 size=14 rx=6 weight=700
+text x=28 y=44 size=26 weight=700 color=#111827 text="DiffuPac: Contextual Mimicry via Diffusion"
+text x=28 y=68 size=13 color=#475569 text="BERT-guided diffusion for classifier-free adversarial packets"
+badge x=1000 y=24 w=132 h=28 text="NeurIPS 2024" fill=#eaf4ff color=#111827 stroke=#1e293b sw=1.2 size=13 rx=6 weight=700
 
-# ---------- panel 1: pcap pre-processing (blue) ----------
-panel x=24 y=76 w=284 h=356 fill=#eff6ff stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
-rect x=36 y=88 w=260 h=44 rx=10 fill=#dbeafe->#bfdbfe shadow="1,2,4,0.12"
-icon kind=folder x=42 y=88 size=44 color=#1d4ed8 style=duotone
-text x=94 y=116 size=17 weight=700 color=#111827 text="① pcap Pre-processing"
-illustration kind=network x=40 y=140 size=108 n=8 color=#1d4ed8 accent=#059669 fill=#dbeafe shadow="2,3,6,0.14"
-text x=94 y=264 size=12 align=middle color=#475569 text="pcap capture"
-text x=156 y=152 size=14 weight=700 color=#111827 text="Session split"
-text x=156 y=170 size=12 color=#475569 text="IP · port · protocol"
-rect x=156 y=180 w=136 h=64 rx=10 fill=#ffffff stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-rect x=164 y=188 w=120 h=22 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2 label="src→dst flow" label_size=12
-rect x=164 y=214 w=120 h=22 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 label="dst→src flow" label_size=12
-text x=40 y=288 size=14 weight=700 color=#111827 text="Byte → hex tokens"
-tokens x=40 y=296 w=56 h=28 gap=6 rx=6 items="5056,C05A,7508,A814" fill=#ffffff stroke=#1e293b sw=1.4 size=14 color=#111827
-text x=40 y=344 size=14 weight=700 color=#111827 text="WordPiece sequence"
-tokens x=40 y=352 w=56 h=28 gap=6 rx=6 items="[CLS],5056,C05A,[SEP]" colors="#dbeafe,#ffffff,#ffffff,#dbeafe" stroke=#1e293b sw=1.4 size=14 color=#111827
-text x=40 y=404 size=12 color=#475569 text="first 3 packets / flow"
-text x=168 y=404 size=12 color=#475569 text="vocab 65,536"
+# ---------- stage panels (2 pastel panels; BERT box + bottom data strip are the 2 white cards) ----------
+panel x=24 y=148 w=204 h=392 fill=#eaf4ff stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
+panel x=796 y=148 w=340 h=392 fill=#fff6df stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
+rect x=272 y=148 w=480 h=392 rx=14 fill=#f4f9ff stroke=#1e293b sw=1.6 shadow="2,3,6,0.14"
+rect x=24 y=564 w=1112 h=180 rx=16 fill=#ffffff stroke=#1e293b sw=1.6 shadow="2,3,6,0.14"
 
-# ---------- panel 2: BERT pre-training (green) ----------
-panel x=324 y=76 w=332 h=356 fill=#e9f8ee stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
-rect x=336 y=88 w=308 h=44 rx=10 fill=#bbf7d0->#86efac shadow="1,2,4,0.12"
-icon kind=brain x=342 y=88 size=44 color=#059669 style=duotone
-text x=394 y=116 size=17 weight=700 color=#111827 text="② BERT Pre-training"
-text x=340 y=152 size=14 weight=700 color=#111827 text="Embedding sum"
-math x=640 y=152 size=14 align=end color=#334155 expr="d = 768"
-text x=340 y=176 size=12 color=#334155 text="Token"
-tokens x=392 y=160 w=28 h=22 gap=4 rx=6 items="t1,t2,t3,t4,t5" fill=#dbeafe stroke=#1e293b sw=1.2 size=12 color=#111827
-text x=340 y=202 size=12 color=#334155 text="Position"
-tokens x=392 y=186 w=28 h=22 gap=4 rx=6 items="p1,p2,p3,p4,p5" fill=#dcfce7 stroke=#1e293b sw=1.2 size=12 color=#111827
-text x=340 y=228 size=12 color=#334155 text="Segment"
-tokens x=392 y=212 w=28 h=22 gap=4 rx=6 items="s1,s1,s2,s2,s2" fill=#fde0a0 stroke=#1e293b sw=1.2 size=12 color=#111827
-op cx=568 cy=198 r=12 sym="+" fill=#ffffff stroke=#1e293b sw=1.4 size=16 color=#111827
-text x=588 y=204 size=14 weight=700 color=#111827 text="768-d"
-slab x=340 y=240 w=120 h=84 n=6 cap=14 tilt=0.24 colors="#dcfce7,#bbf7d0,#86efac,#4ade80,#22c55e,#16a34a" stroke=#1e293b sw=1.2
-text x=400 y=348 size=12 align=middle color=#475569 text="12 layers · 12 heads"
-illustration kind=brain x=516 y=228 size=108 color=#059669 accent=#22c55e fill=#dcfce7 shadow="2,3,6,0.14"
-text x=570 y=348 size=12 align=middle color=#475569 text="contextual encoder"
-rect x=336 y=356 w=150 h=52 rx=10 fill=#ffffff stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-text x=344 y=372 size=14 weight=700 color=#111827 text="MUM head"
-text x=478 y=372 size=12 align=end color=#475569 text="15% mask"
-tokens x=344 y=378 w=42 h=22 gap=4 rx=6 items="t1,[MASK],t3" colors="#dcfce7,#fde0a0,#dcfce7" stroke=#1e293b sw=1.2 size=12 color=#111827
-rect x=494 y=356 w=150 h=52 rx=10 fill=#ffffff stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-text x=502 y=372 size=14 weight=700 color=#111827 text="SSP head"
-rect x=502 y=378 w=64 h=22 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2 label="src→dst" label_size=12
-rect x=570 y=378 w=64 h=22 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 label="dst→src" label_size=12
-math x=490 y=422 size=14 align=middle color=#334155 expr="L = L_{MUM} + L_{SSP}"
+# ---------- dashed stage separators ----------
+line x1=250 y1=100 x2=250 y2=528 stroke=#94a3b8 sw=1.2 dash="3,3"
+line x1=774 y1=100 x2=774 y2=528 stroke=#94a3b8 sw=1.2 dash="3,3"
 
-# ---------- panel 3: diffusion fine-tuning (amber) ----------
-panel x=672 y=76 w=464 h=356 fill=#fff6df stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
-rect x=684 y=88 w=440 h=44 rx=10 fill=#fde0a0->#fbbf24 shadow="1,2,4,0.12"
-icon kind=sync x=690 y=88 size=44 color=#b45309 style=duotone
-text x=742 y=116 size=17 weight=700 color=#111827 text="③ Diffusion Fine-tuning"
-text x=684 y=152 size=12 color=#475569 text="normal S_ben"
-tokens x=684 y=158 w=22 h=24 gap=4 rx=6 items="n1,n2,n3,n4" fill=#dbeafe stroke=#1e293b sw=1.2 size=12 color=#111827
-text x=792 y=152 size=12 color=#475569 text="malicious S_mal"
-tokens x=792 y=158 w=22 h=24 gap=4 rx=6 items="m1,m2,m3,m4" fill=#fecdd3 stroke=#1e293b sw=1.2 size=12 color=#111827
-line x1=900 y1=170 x2=920 y2=170 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
-text x=928 y=152 size=12 color=#475569 text="concatenated S_benmal"
-tokens x=928 y=158 w=18 h=24 gap=4 rx=6 items="n1,n2,n3,n4,m1,m2,m3,m4" colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe,#fecdd3,#fecdd3,#fecdd3,#fecdd3" stroke=#1e293b sw=1.2 size=12 color=#111827
-text x=684 y=200 size=12 color=#475569 text="contextual pairing"
-badge x=796 y=182 w=88 h=24 text="cos ≥ 0.9" fill=#ffffff color=#b45309 stroke=#1e293b sw=1.2 size=12 rx=6 weight=700
-text x=684 y=224 size=14 weight=700 color=#111827 text="Forward: targeted noising"
-math x=1124 y=224 size=12 align=end color=#334155 expr="q(z_t \mid z_{t-1})"
-tokens x=684 y=232 w=20 h=24 gap=4 rx=6 items="n1,n2,n3,n4,m1,m2,m3,m4" colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe,#fecdd3,#fecdd3,#fecdd3,#fecdd3" stroke=#1e293b sw=1.2 size=12 color=#111827
-line x1=872 y1=244 x2=896 y2=244 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
-tokens x=904 y=232 w=20 h=24 gap=4 rx=6 items="n1,n2,n3,n4,ε,ε,ε,ε" colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe,#fecdd3,#fecdd3,#fecdd3,#fecdd3" stroke=#1e293b sw=1.2 size=12 color=#111827
-text x=684 y=268 size=12 color=#475569 text="noise on S_mal only"
-math x=1124 y=268 size=12 align=end color=#334155 expr="z_t = x_t \oplus y_t"
-text x=684 y=288 size=14 weight=700 color=#111827 text="Reverse: BERT denoising"
-box3d x=684 y=300 w=96 h=40 depth=8 fill=#fde0a0 top=#fde0a0 side=#fbbf24 stroke=#1e293b sw=1.4 label="BERT" label_size=14 label_color=#111827 shadow="2,3,6,0.14"
-line x1=796 y1=320 x2=820 y2=320 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
-tokens x=828 y=308 w=20 h=24 gap=4 rx=6 items="n1,n2,n3,n4,m1,m2,m3,m4" fill=#dbeafe stroke=#1e293b sw=1.2 size=12 color=#111827
-line x1=1024 y1=320 x2=1048 y2=320 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
-rect x=1052 y=300 w=72 h=40 rx=10 fill=#ffffff stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-text x=1088 y=316 size=12 weight=700 align=middle color=#111827 text="adversarial\npacket"
-rect x=684 y=360 w=160 h=26 rx=6 fill=#ffffff stroke=#1e293b sw=1.4 label="normal packet guidance" label_size=12
-rect x=852 y=360 w=132 h=26 rx=6 fill=#ffffff stroke=#1e293b sw=1.4 label="classifier-free" label_size=12
-text x=684 y=412 size=12 color=#475569 text="reconstruct z_0 from z_t"
-math x=1124 y=414 size=14 align=end color=#334155 expr="\min L_{VLB} = \sum_{t} \| z_0 - f_\theta(z_t, t) \|^2"
+# ---------- column 1: Pcap Preprocessing ----------
+illustration kind=file_stack x=76 y=156 size=96 n=4 color=#1d4ed8 accent=#b45309 fill=#ffffff shadow="2,3,6,0.14"
+text x=36 y=272 size=13 weight=700 color=#111827 text="capture.pcap"
+text x=36 y=288 size=13 color=#475569 text="first 3 packets / flow"
+line x1=126 y1=294 x2=126 y2=310 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+text x=36 y=330 size=15 weight=700 color=#111827 text="Session split"
+text x=36 y=346 size=13 color=#475569 text="IP · port · protocol"
+chip_row x=36 y=354 items="src→dst,dst→src" w=72 h=24 gap=6 rx=6 colors="#ffffff,#fde0a0" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
+line x1=126 y1=384 x2=126 y2=400 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+text x=36 y=420 size=15 weight=700 color=#111827 text="Byte → hex"
+chip_row x=36 y=428 items="5056,C05A,7508,A814" w=40 h=26 gap=6 rx=6 colors="#ffffff,#dbeafe,#ffffff,#dbeafe" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
+line x1=126 y1=460 x2=126 y2=476 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+text x=36 y=496 size=15 weight=700 color=#111827 text="WordPiece"
+chip_row x=36 y=504 items="[CLS],5056,C05A,[SEP]" w=40 h=26 gap=6 rx=6 colors="#ffffff,#dbeafe,#ffffff,#dbeafe" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
 
-# ---------- panel 4: targeted noising heatmap (amber, main anchor) ----------
-panel x=24 y=444 w=440 h=252 fill=#fff6df stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
-rect x=36 y=456 w=416 h=44 rx=10 fill=#fde0a0->#fbbf24 shadow="1,2,4,0.12"
-icon kind=flame x=42 y=456 size=44 color=#b45309 style=duotone
-text x=94 y=484 size=17 weight=700 color=#111827 text="Targeted Noising over Diffusion Steps"
-math x=452 y=512 size=12 align=end color=#334155 expr="z_t = x_t \oplus y_t"
-heatmap x=72 y=516 w=216 h=154 cols=12 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f8fafc,#bfdbfe,#fde0a0,#fb7185,#be123c" xlabels="n1,n2,n3,n4,n5,n6,m1,m2,m3,m4,m5,m6" ylabels="t=0,t=1,t=2,t=3,t=4,t=5,t=6,T" colorbar=1 colorbar_title="noise" colorbar_ticks="0,0.5,1" label_size=12 label_color=#475569 label_pad=6 values="0.07,0.06,0.09,0.05,0.08,0.07,0.05,0.08,0.05,0.07,0.05,0.05;0.08,0.10,0.06,0.06,0.09,0.11,0.25,0.23,0.28,0.20,0.27,0.22;0.06,0.06,0.07,0.10,0.06,0.08,0.37,0.35,0.36,0.33,0.32,0.34;0.09,0.08,0.07,0.09,0.08,0.07,0.50,0.50,0.46,0.49,0.48,0.51;0.09,0.07,0.11,0.06,0.08,0.10,0.57,0.60,0.56,0.61,0.62,0.61;0.10,0.07,0.09,0.09,0.08,0.08,0.75,0.76,0.72,0.73,0.68,0.74;0.09,0.11,0.10,0.07,0.07,0.09,0.80,0.84,0.81,0.81,0.80,0.86;0.06,0.06,0.07,0.10,0.05,0.08,0.96,0.98,0.98,0.98,0.94,0.95"
-line x1=180 y1=516 x2=180 y2=652 stroke=#1e293b sw=1.2 dash="3,3"
-line x1=336 y1=524 x2=336 y2=644 stroke=#b45309 sw=2.4 arrow=end arrow_size=7 arrow_units=px
-line x1=364 y1=652 x2=364 y2=532 stroke=#1d4ed8 sw=2.4 arrow=end arrow_size=7 arrow_units=px
-text x=376 y=552 size=12 weight=700 color=#111827 text="Forward"
-text x=376 y=570 size=12 color=#475569 text="add noise"
-text x=376 y=616 size=12 weight=700 color=#111827 text="Reverse"
-text x=376 y=634 size=12 color=#475569 text="BERT denoise"
-dot cx=44 cy=680 r=5 fill=#1d4ed8 stroke=#1e293b sw=1.2
-text x=54 y=684 size=12 color=#334155 text="normal (clean)"
-dot cx=164 cy=680 r=5 fill=#be123c stroke=#1e293b sw=1.2
-text x=174 y=684 size=12 color=#334155 text="malicious (noised)"
+# ---------- column 2: Pre-training (BERT anchor box) ----------
+text x=288 y=172 size=15 weight=700 color=#111827 text="BERT Encoder"
+text x=736 y=172 size=13 align=end color=#475569 text="12 layers · 12 heads"
+math x=736 y=194 size=15 align=end color=#475569 expr="d = 768"
+text x=288 y=206 size=13 weight=600 color=#111827 text="Token"
+chip_row x=346 y=190 items="[CLS],5056,C05A,7508,A814,[SEP]" w=50 h=26 gap=6 rx=6 colors="#dbeafe,#ffffff,#ffffff,#ffffff,#ffffff,#dbeafe" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
+text x=288 y=240 size=13 weight=600 color=#111827 text="Position"
+chip_row x=346 y=224 items="0,1,2,3,4,5" w=50 h=24 gap=6 rx=6 colors="#dcfce7" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
+text x=288 y=272 size=13 weight=600 color=#111827 text="Segment"
+chip_row x=346 y=256 items="A,A,A,B,B,B" w=50 h=24 gap=6 rx=6 colors="#fde0a0" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
+op cx=712 cy=236 r=13 sym="+" fill=#ffffff stroke=#1e293b sw=1.2 size=15 color=#111827
+line x1=512 y1=284 x2=512 y2=302 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+line x1=288 y1=316 x2=532 y2=316 stroke=#dbeafe sw=1.0
+line x1=288 y1=332 x2=532 y2=332 stroke=#dbeafe sw=1.0
+line x1=288 y1=348 x2=532 y2=348 stroke=#dbeafe sw=1.0
+line x1=332 y1=360 x2=372 y2=398 stroke=#93c5fd sw=1.0
+line x1=364 y1=360 x2=430 y2=398 stroke=#93c5fd sw=1.0
+line x1=396 y1=360 x2=488 y2=398 stroke=#93c5fd sw=1.0
+line x1=428 y1=360 x2=546 y2=398 stroke=#93c5fd sw=1.0
+line x1=460 y1=360 x2=604 y2=398 stroke=#93c5fd sw=1.0
+line x1=492 y1=360 x2=662 y2=398 stroke=#93c5fd sw=1.0
+slab x=312 y=308 w=200 h=64 n=6 cap=12 tilt=0.22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8" stroke=#1e293b sw=1.2
+text x=542 y=328 size=15 weight=700 color=#111827 text="12-layer Transformer"
+text x=542 y=348 size=13 color=#475569 text="multi-head attention"
+text x=542 y=366 size=13 color=#475569 text="12 heads · 768-d"
+text x=288 y=416 size=13 weight=600 color=#111827 text="Hidden"
+chip_row x=346 y=400 items="h_[CLS],h_5056,h_C05A,h_7508,h_A814,h_[SEP]" w=54 h=26 gap=6 rx=6 colors="#ffffff" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
+line x1=398 y1=428 x2=398 y2=446 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+line x1=622 y1=428 x2=622 y2=446 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+rect x=288 y=448 w=214 h=68 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 shadow="1,2,4,0.10"
+text x=300 y=468 size=15 weight=700 color=#111827 text="MUM"
+text x=490 y=468 size=13 align=end color=#475569 text="15% mask"
+text x=300 y=484 size=13 color=#475569 text="Masked flow model"
+chip_row x=300 y=490 items="[CLS],[MASK],C05A" w=52 h=22 gap=6 rx=6 colors="#ffffff,#fde0a0,#ffffff" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
+rect x=518 y=448 w=218 h=68 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 shadow="1,2,4,0.10"
+text x=530 y=468 size=15 weight=700 color=#111827 text="SSP"
+text x=724 y=468 size=13 align=end color=#475569 text="pair BCE"
+text x=530 y=484 size=13 color=#475569 text="Same-origin pair"
+chip_row x=530 y=490 items="src→dst,dst→src" w=76 h=22 gap=6 rx=6 colors="#ffffff,#ffffff" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
 
-# ---------- panel 5: model dictionary (pink) ----------
-panel x=480 y=444 w=300 h=252 fill=#fdeef2 stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"
-rect x=492 y=456 w=276 h=44 rx=10 fill=#fecdd3->#fda4af shadow="1,2,4,0.12"
-icon kind=shield x=498 y=456 size=44 color=#be123c style=duotone
-text x=550 y=484 size=17 weight=700 color=#111827 text="Model Dictionary"
-text x=492 y=516 size=12 color=#475569 text="mutable vs immutable"
-rect x=492 y=524 w=276 h=64 rx=10 fill=#ffffff stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-text x=504 y=542 size=14 weight=700 color=#111827 text="Mutable fields"
-text x=756 y=542 size=12 align=end color=#b45309 text="modified"
-rect x=504 y=552 w=76 h=24 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 label="TCP flags" label_size=12
-rect x=586 y=552 w=52 h=24 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 label="TTL" label_size=12
-rect x=644 y=552 w=112 h=24 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 label="Window size" label_size=12
-rect x=492 y=596 w=276 h=64 rx=10 fill=#ffffff stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-text x=504 y=614 size=14 weight=700 color=#111827 text="Immutable fields"
-text x=756 y=614 size=12 align=end color=#334155 text="preserved"
-rect x=504 y=624 w=76 h=24 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2 label="5-tuple" label_size=12
-rect x=586 y=624 w=80 h=24 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2 label="Payload" label_size=12
-badge x=492 y=664 w=276 h=24 text="recombined packet · functionality kept" fill=#ffffff color=#111827 stroke=#1e293b sw=1.4 size=12 rx=6 weight=700
+# ---------- column 3: Fine-tuning with Diffusion Model ----------
+math x=966 y=170 size=15 align=middle color=#111827 expr="\min L_{VLB} = \sum_t \| z_0 - f_\theta(z_t, t) \|^2"
+text x=808 y=194 size=13 weight=600 color=#111827 text="normal S_ben"
+dot_row x=856 y=210 n=4 r=5 gap=14 colors="#059669" stroke=#1e293b sw=1.2
+badge x=926 y=198 w=120 h=24 text="cos ≥ 0.9" fill=#ffffff color=#b45309 stroke=#1e293b sw=1.2 size=13 rx=6 weight=700
+text x=808 y=232 size=13 weight=600 color=#111827 text="malicious S_mal"
+dot_row x=856 y=248 n=4 r=5 gap=14 colors="#be123c" stroke=#1e293b sw=1.2
+text x=926 y=244 size=13 color=#475569 text="FAISS"
+line x1=876 y1=258 x2=876 y2=274 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+text x=884 y=270 size=13 color=#475569 text="concat"
+text x=808 y=290 size=13 weight=600 color=#111827 text="S_benmal"
+dot_row x=856 y=306 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#be123c,#be123c,#be123c" stroke=#1e293b sw=1.2
+math x=976 y=310 size=15 align=start color=#111827 expr="z_0"
+math x=808 y=352 size=15 align=start color=#111827 expr="z_{t-1}"
+dot_row x=856 y=348 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#3b82f6,#be123c,#3b82f6" stroke=#1e293b sw=1.2
+math x=808 y=398 size=15 align=start color=#111827 expr="z_t"
+dot_row x=856 y=394 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#be123c,#3b82f6,#3b82f6" stroke=#1e293b sw=1.2
+math x=808 y=444 size=15 align=start color=#111827 expr="z_T"
+dot_row x=856 y=440 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#3b82f6,#3b82f6,#3b82f6" stroke=#1e293b sw=1.2
+line x1=972 y1=318 x2=972 y2=440 stroke=#b45309 sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=986 y1=440 x2=986 y2=318 stroke=#1d4ed8 sw=2.2 arrow=end arrow_size=7 arrow_units=px
+text x=1000 y=340 size=13 weight=700 color=#b45309 text="forward"
+math x=1000 y=362 size=15 align=start color=#111827 expr="q(z_t \mid z_{t-1})"
+text x=1000 y=408 size=13 weight=700 color=#111827 text="reverse"
+math x=1000 y=430 size=15 align=start color=#111827 expr="p_\theta(z_{t-1} \mid z_t)"
+text x=808 y=484 size=13 weight=600 color=#111827 text="adversarial packet"
+dot_row x=856 y=500 n=8 r=5 gap=14 colors="#059669" stroke=#1e293b sw=1.2
+text x=976 y=492 size=13 weight=700 color=#be123c text="evades NIDS"
+badge x=976 y=500 w=140 h=22 text="classifier-free" fill=#ffffff color=#111827 stroke=#1e293b sw=1.2 size=13 rx=6 weight=600
 
-# ---------- panel 6: evasion rate chart (white card) ----------
-rect x=796 y=444 w=340 h=252 rx=16 fill=#ffffff stroke=#1e293b sw=1.4 shadow="2,3,6,0.14"
-rect x=808 y=456 w=316 h=44 rx=10 fill=#fecdd3->#fda4af shadow="1,2,4,0.12"
-icon kind=chart x=814 y=456 size=44 color=#be123c style=duotone
-text x=866 y=484 size=17 weight=700 color=#111827 text="Evasion Rate"
-badge x=1012 y=466 w=104 h=24 text="+6.69 pp avg" fill=#ffffff color=#be123c stroke=#1e293b sw=1.2 size=12 rx=6 weight=700
-grouped_bars x=808 y=512 w=316 h=156 series="GAN+PSO:37.24,35.88,39.78,41.05,88.79,24.72:#64748b;TANTRA:50.69,49.62,42.93,53.87,91.95,30.52:#f59e0b;DiffuPac:46.48,60.98,49.71,63.05,64.49,42.08:#be123c" groups="KitNET,DT,IF,MLP,SVM,LR" colors="#64748b,#f59e0b,#be123c" ymax=100 yticks="0,25,50,75,100" grid=1 legend=1 label_size=12 label_color=#475569
-text x=808 y=684 size=12 color=#475569 text="Botnet · CICFlowMeter"
-text x=1124 y=684 size=12 align=end color=#475569 text="MER (%) · higher = best"
+# ---------- bottom data strip: targeted noising heatmap + evasion rate bars ----------
+text x=40 y=594 size=19 weight=700 color=#111827 text="Targeted Noising"
+text x=222 y=594 size=13 color=#475569 text="diffusion steps"
+dot cx=340 cy=590 r=5 fill=#059669 stroke=#1e293b sw=1.2
+text x=350 y=594 size=13 color=#475569 text="normal"
+dot cx=402 cy=590 r=5 fill=#be123c stroke=#1e293b sw=1.2
+text x=412 y=594 size=13 color=#475569 text="malicious"
+dot cx=478 cy=590 r=5 fill=#3b82f6 stroke=#1e293b sw=1.2
+text x=488 y=594 size=13 color=#475569 text="noise"
+heatmap x=88 y=620 w=240 h=112 cols=12 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#eaf4ff,#bfdbfe,#fde0a0,#fb7185,#be123c" xlabels="50,C0,75,A8,1F,9B,7D,A1,3C,8E,4F,2B" ylabels="t=0,t=1,t=2,t=3,t=4,t=5,t=6,T" colorbar=1 colorbar_title="σ" colorbar_ticks="0,0.5,1" label_size=13 label_color=#475569 label_pad=6 values="0.06,0.05,0.07,0.06,0.08,0.07,0.09,0.08,0.06,0.07,0.08,0.07;0.06,0.07,0.05,0.06,0.22,0.24,0.20,0.23,0.21,0.25,0.22,0.20;0.07,0.06,0.06,0.07,0.36,0.34,0.38,0.35,0.33,0.37,0.36,0.34;0.06,0.07,0.08,0.06,0.50,0.48,0.52,0.49,0.51,0.47,0.50,0.53;0.07,0.06,0.07,0.08,0.63,0.66,0.61,0.64,0.62,0.65,0.60,0.67;0.08,0.07,0.06,0.07,0.76,0.78,0.74,0.77,0.75,0.79,0.73,0.76;0.07,0.08,0.07,0.06,0.86,0.88,0.84,0.87,0.85,0.89,0.83,0.86;0.07,0.06,0.08,0.07,0.96,0.98,0.95,0.97,0.96,0.99,0.94,0.97"
+line x1=160 y1=620 x2=160 y2=713 stroke=#1e293b sw=1.2 dash="3,3"
+line x1=392 y1=628 x2=392 y2=708 stroke=#b45309 sw=2.4 arrow=end arrow_size=7 arrow_units=px label="forward" label_pos=right label_size=13 label_offset=6
+line x1=520 y1=708 x2=520 y2=628 stroke=#1d4ed8 sw=2.2 arrow=end arrow_size=7 arrow_units=px label="reverse" label_pos=left label_size=13 label_offset=6
+math x=400 y=694 size=15 align=start color=#111827 expr="q(z_t \mid z_{t-1})"
+math x=400 y=718 size=15 align=start color=#111827 expr="p_\theta(z_{t-1} \mid z_t)"
+line x1=540 y1=580 x2=540 y2=728 stroke=#94a3b8 sw=1.2 dash="3,3"
+text x=560 y=594 size=19 weight=700 color=#111827 text="Evasion Rate"
+text x=692 y=594 size=13 color=#475569 text="Botnet · CICFlowMeter"
+badge x=1000 y=578 w=120 h=24 text="+6.69 pp avg" fill=#fdeef2 color=#be123c stroke=#1e293b sw=1.2 size=13 rx=6 weight=700
+grouped_bars x=572 y=616 w=548 h=120 series="GAN+PSO:37.24,35.88,39.78,41.05,88.79,24.72:#64748b;TANTRA:50.69,49.62,42.93,53.87,91.95,30.52:#f59e0b;DiffuPac:46.48,60.98,49.71,63.05,64.49,42.08:#be123c" groups="KitNET,DT,IF,MLP,SVM,LR" colors="#64748b,#f59e0b,#be123c" ymax=100 yticks="0,25,50,75,100" grid=1 legend=1 label_size=13 label_color=#475569
+
+# ---------- cross-panel flow arrows ----------
+line x1=228 y1=521 x2=272 y2=521 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px label="tokens" label_size=13 label_offset=8
+line x1=752 y1=306 x2=796 y2=306 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px label="BERT" label_size=13 label_offset=8
+line x1=966 y1=540 x2=966 y2=564 stroke=#be123c sw=2.4 arrow=end arrow_size=7 arrow_units=px label="MER" label_size=13 label_offset=8
+
+# ---------- stage badges + titles ----------
+illustration kind=step_badge n=1 x=28 y=100 size=24 color=#1d4ed8 r=10
+text x=60 y=118 size=19 weight=700 color=#111827 text="Pcap"
+text x=60 y=140 size=19 weight=700 color=#111827 text="Preprocessing"
+illustration kind=step_badge n=2 x=272 y=100 size=24 color=#047857 r=10
+text x=304 y=118 size=19 weight=700 color=#111827 text="Pre-training"
+text x=752 y=118 size=13 align=end color=#475569 text="WordPiece · 65,536"
+math x=752 y=140 size=15 align=end color=#111827 expr="L = L_{MUM} + L_{SSP}"
+illustration kind=step_badge n=3 x=800 y=100 size=24 color=#b45309 r=10
+text x=832 y=118 size=19 weight=700 color=#111827 text="Fine-tuning with"
+text x=832 y=140 size=19 weight=700 color=#111827 text="Diffusion Model"
