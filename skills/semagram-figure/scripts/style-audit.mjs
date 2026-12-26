@@ -217,6 +217,96 @@ export function auditStyle(file, svgPath) {
   m.flowArrows = flowArrows;
   if (flowArrows < 2) warnings.push(`flowArrows=${flowArrows}: 跨面板/跨阶段流程箭头少于 2 个；用 line/path arrow=end 或 edge 连接阶段，避免各面板各自为政`);
 
+  // 7e) paper-figure style (round 12 hard rules): white cards, dashed zones, step badges,
+  //     examples/illustrations, generic icons, placeholder tokens, shadow/radius discipline and
+  //     pixel-share approximations (pastel / high-saturation / white).
+  const rectLines = lines.filter((l) => /^(rect|panel)\b/.test(l.trim()));
+  let whiteCards = 0;
+  for (const l of rectLines) {
+    const t = l.trim();
+    const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
+    const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
+    const rx = Number((/\brx=([\d.]+)/.exec(t) || [])[1] || 0);
+    const fill = fillOf(t);
+    if (rx >= 6 && w * h >= cw * ch * 0.004 && fill && NEAR_WHITE(fill)) whiteCards++;
+  }
+  m.whiteCards = whiteCards;
+  if (whiteCards > 2) warnings.push(`whiteCards=${whiteCards}: 白卡超过 2 张（仪表盘味）；面板内默认用粉彩底承载内容，白卡只留给真实数据/示例`);
+
+  const dashedZones = lines.filter((l) => /^(line|rect|zone|path)\b/.test(l.trim()) && /dash=/.test(l)).length;
+  m.dashedZones = dashedZones;
+  if (dashedZones < 1) warnings.push(`dashedZones=0: 缺少虚线分隔/分组（顶会图约 2/3 用虚线分区）；用 dash="3,3" 的 line/rect 分隔阶段或分支`);
+
+  const badgeTexts = textLines.filter((l) => /text="[①②③④⑤⑥⑦⑧⑨⑩]/.test(l)).length;
+  const badgeIllus = lines.filter((l) => /^illustration\b/.test(l.trim()) && /kind=step_badge/.test(l)).length;
+  const stepBadges = badgeTexts + badgeIllus;
+  m.stepBadges = stepBadges;
+  if (panels >= 2 && stepBadges < 2) warnings.push(`stepBadges=${stepBadges}: 多面板流程/框架图少于 2 个编号徽章；用 ① 或 illustration kind=step_badge 标出阶段顺序`);
+
+  const assets = lines.filter((l) => /^asset\b/.test(l.trim())).length;
+  const customIllustrations = lines.filter((l) => /^illustration\b/.test(l.trim())).length;
+  const icons = lines.filter((l) => /^icon\b/.test(l.trim())).length;
+  const threeD = lines.filter((l) => /^(box3d|slab)\b/.test(l.trim())).length;
+  m.assets = assets;
+  m.customIllustrations = customIllustrations;
+  m.icons = icons;
+  m.threeD = threeD;
+  if (assets + customIllustrations + threeD < 1) warnings.push(`artifacts=0: 缺少示例输入/输出或手绘插图/3D 块；每图至少 1 个论文具体对象（asset / illustration / box3d / slab）`);
+  const genericIcons = icons + customIllustrations + assets > 0 ? icons / (icons + customIllustrations + assets) : 0;
+  m.genericIcons = Number(genericIcons.toFixed(2));
+  if (icons >= 4 && genericIcons > 0.7) warnings.push(`genericIcons=${m.genericIcons}: 通用图标占比过高（${icons} 图标 vs ${customIllustrations} 插图 / ${assets} 贴图）；用论文定制插图或真实示例替代通用图标`);
+
+  const placeholderTokens = textLines.filter((l) => {
+    const t = (/text="([^"]*)"/.exec(l) || [])[1] || "";
+    return /\b[nmtx][1-9]\b/.test(t);
+  }).length;
+  m.placeholderTokens = placeholderTokens;
+  if (placeholderTokens > 0) warnings.push(`placeholderTokens=${placeholderTokens}: 出现 n1..n4 / m1..m4 / t1..t5 占位符；改用论文真实值（如 5056/C05A、[CLS]/[SEP]）`);
+
+  const shadowCount = lines.filter((l) => /shadow=/.test(l) && !/shadow=(0|none)\b/.test(l)).length;
+  m.shadowDensity = shadowCount;
+  if (shadowCount > 12) warnings.push(`shadowDensity=${shadowCount}: 阴影超过 12 处；阴影只给 1–2 个锚点，其余用描边/底色分层`);
+
+  const rxCounts = {};
+  let rxRects = 0;
+  for (const l of rectLines) {
+    const rx = Number((/\brx=([\d.]+)/.exec(l.trim()) || [])[1] || 0);
+    if (rx > 0) { rxCounts[rx] = (rxCounts[rx] || 0) + 1; rxRects++; }
+  }
+  const rxUniformity = rxRects >= 8 ? Math.max(...Object.values(rxCounts)) / rxRects : 0;
+  m.rxUniformity = Number(rxUniformity.toFixed(2));
+  if (rxUniformity > 0.8) warnings.push(`rxUniformity=${m.rxUniformity}: ${Math.round(rxUniformity * 100)}% 的圆角矩形用同一 rx；圆角保持 2–3 级（面板 14–18 / 小元素 6–8）`);
+
+  // Pixel-share approximation: painter's algorithm over fills on a coarse grid.
+  const G = 120;
+  const bgHex = (/bg=(#[0-9a-fA-F]{6})/.exec(first) || [])[1] || "#ffffff";
+  const grid = new Array(G * G).fill(bgHex);
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(rect|panel|zone)\b/.test(t)) continue;
+    const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1] || 0);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1] || 0);
+    const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
+    const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
+    const fill = fillOf(t);
+    if (!fill || !/^#[0-9a-fA-F]{6}$/.test(fill) || !(w > 0 && h > 0)) continue;
+    const x0 = Math.max(0, Math.floor(x / cw * G)), x1 = Math.min(G, Math.ceil((x + w) / cw * G));
+    const y0 = Math.max(0, Math.floor(y / ch * G)), y1 = Math.min(G, Math.ceil((y + h) / ch * G));
+    for (let gy = y0; gy < y1; gy++) for (let gx = x0; gx < x1; gx++) grid[gy * G + gx] = fill;
+  }
+  let pastelCells = 0, satCells = 0, whiteCells = 0;
+  for (const c of grid) {
+    const rgb = hex2rgb(c), lum = lumOf(rgb), ch2 = chromaOf(rgb);
+    if (lum > 0.955 && ch2 < 0.06) { whiteCells++; continue; }
+    if (lum >= 0.86 && ch2 <= 0.36 && ch2 > 0.06) pastelCells++;
+    if (ch2 >= 0.35 && lum <= 0.82) satCells++;
+  }
+  m.pastelArea = Number((pastelCells / (G * G)).toFixed(2));
+  m.satArea = Number((satCells / (G * G)).toFixed(3));
+  m.whiteArea = Number((whiteCells / (G * G)).toFixed(2));
+  if (m.pastelArea > 0.45) warnings.push(`pastelArea=${m.pastelArea}: 粉彩面积超过 45%（顶会原图中位 0.14）；粉彩是底不是满屏面板，留白与白底应占一半`);
+  if (m.satArea > 0.1) warnings.push(`satArea=${m.satArea}: 高饱和面积超过 10%（顶会原图均值 0.06）；高饱和只给数据标记与焦点`);
+
   // ---------- SVG-level checks (colour / ink / typography) ----------
   // Standalone runs on a .sema compile a temporary SVG so the SVG-level checks still run.
   let svgFile = svgPath && fs.existsSync(svgPath) ? svgPath : null;
@@ -376,7 +466,7 @@ export function auditStyle(file, svgPath) {
   m.nearAlign = nearMiss(xs) + nearMiss(ys);
   if (m.nearAlign > 12) warnings.push(`nearAlign=${m.nearAlign}: 有 ${m.nearAlign} 处边线相差 0.5–3px（看起来像没对齐）；把同组元素吸附到同一 x/y 或同一间距`);
 
-  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard)" : "ok (DSL checks only; SVG-level checks skipped)";
+  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style)" : "ok (DSL checks only; SVG-level checks skipped)";
   return { warnings, detail, ...m };
 }
 

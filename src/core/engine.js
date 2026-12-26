@@ -2419,6 +2419,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       if (it.type === "scatter" && it.attrs.data && !String(it.attrs.data).trim().startsWith("[") && !_datasets[it.attrs.data]) {
         warns.push(`未找到数据集: ${it.attrs.data}`);
       }
+      if (it.type === "icon") {
+        const nm = String(it.attrs.kind || it.attrs.name || "cpu").toLowerCase();
+        if (!ICONS[nm] && !["db", "gpu", "server", "lock", "clock", "chart"].includes(nm)) warns.push(`未知 icon kind: ${nm}（已回退为 cpu）`);
+      }
     });
     // Missing edge references
     edges.forEach(e => {
@@ -2969,7 +2973,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const boost = sz >= 40 ? Math.min(1.4, 1 + (sz - 40) / 100) : 1;
           const boostSw = (markup) => boost === 1 ? markup : markup.replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(Number(v) * boost).toFixed(2)}"`);
           const tile = (fill) => `<rect x="1" y="1" width="22" height="22" rx="5.5" fill="${fill}"/>`;
-          const special = ["db","gpu","server","lock","clock"].includes(nm);
+          const special = ["db","gpu","server","lock","clock","chart"].includes(nm);
           const col = special && style === "filled" ? "#ffffff" : baseCol;
           if (special) {
             let inner = "";
@@ -2990,6 +2994,12 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             } else if (nm === "clock") {
               inner += `<circle cx="${cx}" cy="${cy}" r="${r * 0.78}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4"/>` +
                        `<path d="M ${cx} ${cy - r * 0.45} L ${cx} ${cy} L ${cx + r * 0.35} ${cy + r * 0.2}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`;
+            } else if (nm === "chart") {
+              const bw = r * 0.3, gap = r * 0.16, x0 = cx - r * 0.62, base = cy + r * 0.55;
+              inner += `<path d="M ${x0 - r * 0.12} ${cy - r * 0.62} L ${x0 - r * 0.12} ${base} L ${cx + r * 0.78} ${base}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>` +
+                       `<rect x="${x0}" y="${base - r * 0.5}" width="${bw}" height="${r * 0.5}" rx="1.5" fill="${col}" fill-opacity="0.35" stroke="${col}" stroke-width="1.1"/>` +
+                       `<rect x="${x0 + bw + gap}" y="${base - r * 0.95}" width="${bw}" height="${r * 0.95}" rx="1.5" fill="${col}" fill-opacity="0.55" stroke="${col}" stroke-width="1.1"/>` +
+                       `<rect x="${x0 + (bw + gap) * 2}" y="${base - r * 0.72}" width="${bw}" height="${r * 0.72}" rx="1.5" fill="${col}" fill-opacity="0.75" stroke="${col}" stroke-width="1.1"/>`;
             }
             s = `<g data-prim="icon" data-kind="${esc(nm)}">${boostSw(inner)}</g>`;
           } else {

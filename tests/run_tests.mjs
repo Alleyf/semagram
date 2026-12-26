@@ -981,3 +981,15 @@ for (const id of ["p_text", "p_line", "p_bar", "dr", "cr", "fs", "sb", "sb2", "l
   assert.ok(row && row.shapeIds.length >= 2, `round 12 ${id} must export native PPTX shapes`);
   assert.equal(row.approximations.length, 0, `round 12 ${id} must export without approximations: ${row.approximations.join(",")}`);
 }
+
+// 47. round 12 icon kind=chart draws its own glyph; unknown icon kinds raise a lint warning instead of silently rendering cpu
+const r12ChartDsl = `canvas w=200 h=120 bg=#ffffff
+icon id=ch kind=chart x=20 y=20 size=48 color=#1d4ed8 style=duotone
+icon id=unk kind=no_such_icon x=100 y=20 size=48 color=#1d4ed8`;
+const r12Chart = Semagram.compile(r12ChartDsl, Semagram.themes.original);
+assert.equal(r12Chart.errors.length, 0, `chart icon compile errors: ${r12Chart.errors.join("; ")}`);
+const chStart = r12Chart.svg.indexOf('id="node_ch"');
+const chFrag = r12Chart.svg.slice(chStart, r12Chart.svg.indexOf("</g>", chStart));
+assert.ok(chFrag.includes('data-prim="icon" data-kind="chart"'), "icon kind=chart must draw its own bar-chart glyph instead of falling back to cpu");
+assert.ok((chFrag.match(/<rect /g) || []).length >= 4, "chart icon must draw a duotone tile plus three bars");
+assert.ok(r12Chart.lintWarnings.some(w => /未知 icon kind: no_such_icon/.test(w)), "unknown icon kind must raise a lint warning instead of silently rendering cpu");

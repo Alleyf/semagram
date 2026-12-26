@@ -37,7 +37,7 @@
 
 自包含、整体复用、不再拆。原有 25 个：`lock flame cpu database brain check warn robot user cross tick gear graph
 doc_search plus_badge gavel scale shield scroll bulb scissors checklist q_bubble sync hazard`（另有 `db gpu server
-clock` 走专用分支）。
+clock chart` 走专用分支）。未知 `kind` 不再静默回退 `cpu`：编译期 lint 报 `未知 icon kind: …（已回退为 cpu）`。
 
 **新增 3 个**（来自 S01 / F01 / T03 的 gap 清单，均为自包含图标）：
 
@@ -49,7 +49,7 @@ clock` 走专用分支）。
 
 `robot` / `doc_search` 支持 `accent` 第二色（`icon kind=robot color=#1f2937 accent=#f97316`）。
 
-**样式（round 10）**：`icon` 新增 `style=line|duotone|filled`（默认 `line` 与旧行为一致）。`duotone` 在 24×24 图标下垫一层主色浅色圆角底（`rx=5.5`）+ 主色描边字形；`filled` 用主色实心圆角底 + 白色字形（`accent=` 显式给出时保留辅色）；`db/gpu/server/lock/clock` 专用分支同样支持（round 11 起内部形状统一包进 `<g data-prim="icon" data-kind="…">`，`style-audit` 跳过其内部线宽/圆角/填充；`duotone` 在 5 个专用图标上同样输出主色浅色圆角底）。`size>=40` 时描边按 `1 + (size-40)/100` 加粗（上限 ×1.4，`size=56` → ×1.16），避免大尺寸显得单薄；`shadow=` 可配置阴影。
+**样式（round 10）**：`icon` 新增 `style=line|duotone|filled`（默认 `line` 与旧行为一致）。`duotone` 在 24×24 图标下垫一层主色浅色圆角底（`rx=5.5`）+ 主色描边字形；`filled` 用主色实心圆角底 + 白色字形（`accent=` 显式给出时保留辅色）；`db/gpu/server/lock/clock/chart` 专用分支同样支持（round 11 起内部形状统一包进 `<g data-prim="icon" data-kind="…">`，`style-audit` 跳过其内部线宽/圆角/填充；`duotone` 在专用图标上同样输出主色浅色圆角底）。`size>=40` 时描边按 `1 + (size-40)/100` 加粗（上限 ×1.4，`size=56` → ×1.16），避免大尺寸显得单薄；`shadow=` 可配置阴影。`chart`（round 12 补齐）画坐标轴 + 三根柱，此前会静默回退 `cpu`。
 
 ### 2.1 彩色插图原子（`illustration kind=…`，round 10–11）
 

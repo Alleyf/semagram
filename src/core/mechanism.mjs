@@ -730,7 +730,13 @@ export function compileMechanism(spec) {
   const title = spec.title ? String(spec.title) : "";
   const subtitle = spec.subtitle ? String(spec.subtitle) : "";
   const headerBottom = title && subtitle ? 64 : title ? 50 : subtitle ? 34 : 16;
-  const hasLinks = Array.isArray(spec.links) && spec.links.length > 0;
+  // Panels in a mechanism figure form a flow: when the spec omits links, connect consecutive panels.
+  const links = Array.isArray(spec.links) && spec.links.length > 0
+    ? spec.links
+    : spec.panels.length >= 2
+      ? spec.panels.slice(1).map((p, i) => ({ from: spec.panels[i].id || `p${i + 1}`, to: p.id || `p${i + 2}`, y: 0.5, ty: 0.5, auto: true }))
+      : [];
+  const hasLinks = links.length > 0;
   const gap = num(spec.panelGap, hasLinks ? 34 : 16);
   const n = spec.panels.length;
 
@@ -792,7 +798,7 @@ export function compileMechanism(spec) {
   // Cross-panel links
   const linkLines = [];
   const byId = new Map(spec.panels.map((p, i) => [p.id || "p" + (i + 1), i]));
-  (spec.links || []).forEach((lk) => {
+  links.forEach((lk) => {
     const ai = byId.get(lk.from), bi = byId.get(lk.to);
     if (ai === undefined || bi === undefined) throw new Error(`Unknown link panel: ${lk.from} -> ${lk.to}`);
     const A = boxes[ai], B = boxes[bi];
