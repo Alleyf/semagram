@@ -167,6 +167,45 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     }
   }
 
+  // 2b) Edge obstacles: an edge that runs through a solid shape or a text box it does not connect
+  //     reads as a line crossing content (feedback arrows must route around the outside).
+  const segmentHitsBox = (p, q, box, shrink = 1.5) => {
+    const x0 = box[0] + shrink, y0 = box[1] + shrink, x1 = box[2] - shrink, y1 = box[3] - shrink;
+    if (x1 <= x0 || y1 <= y0) return false;
+    let t0 = 0, t1 = 1;
+    const dx = q[0] - p[0], dy = q[1] - p[1];
+    const clip = (den, num) => {
+      if (Math.abs(den) < 1e-9) return num >= 0;
+      const r = num / den;
+      if (den < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+      else { if (r < t0) return false; if (r < t1) t1 = r; }
+      return true;
+    };
+    return clip(-dx, p[0] - x0) && clip(dx, x1 - p[0]) && clip(-dy, p[1] - y0) && clip(dy, y1 - p[1]) && t0 <= t1;
+  };
+  const obstacles = { shapes: [], texts: [] };
+  for (let i = 0; i < edges.length; i++) {
+    const E = edges[i];
+    const pts = E.points || [];
+    if (pts.length < 2) continue;
+    const start = pts[0], end = pts[pts.length - 1];
+    for (let p = 1; p < pts.length; p++) {
+      const a = pts[p - 1], b = pts[p];
+      for (const s of solids) {
+        if (!s.box) continue;
+        const area = boxArea(s.box);
+        if (area > canvasArea * 0.06) continue;
+        if (start[0] >= s.box[0] && start[0] <= s.box[2] && start[1] >= s.box[1] && start[1] <= s.box[3]) continue;
+        if (end[0] >= s.box[0] && end[0] <= s.box[2] && end[1] >= s.box[1] && end[1] <= s.box[3]) continue;
+        if (segmentHitsBox(a, b, s.box)) { obstacles.shapes.push({ edge: E.id || `edge${i}`, shape: label(s) }); break; }
+      }
+      for (const t of texts) {
+        if (!t.box) continue;
+        if (segmentHitsBox(a, b, t.box, 1)) { obstacles.texts.push({ edge: E.id || `edge${i}`, text: label(t) }); break; }
+      }
+    }
+  }
+
   // 3) Edge label occlusion: a label box covered by a solid shape, another label, or another edge.
   const labelItems = [];
   for (const e of edges) {
@@ -314,6 +353,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   };
   const advisories = {
     crossings: crossings.length === 0,
+    obstacles: obstacles.shapes.length === 0 && obstacles.texts.length === 0,
     whitespace: coverage >= T.minCoverage && coverage <= T.maxCoverage,
     alignment: within >= T.minGridWithin && sharedFraction >= T.minSharedEdges,
     hierarchy: hierarchy.monotone,
@@ -325,6 +365,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     counts: { atoms: ordered.length, text: texts.length, shapes: solids.length, edges: edges.length, labels: labelItems.length },
     overlap: { count: overlaps.length, pairs: overlaps.slice(0, 20) },
     crossings: { count: crossings.length, pairs: crossings.slice(0, 20) },
+    obstacles: { count: obstacles.shapes.length + obstacles.texts.length, shapes: obstacles.shapes.slice(0, 20), texts: obstacles.texts.slice(0, 20) },
     labels: { total: labelItems.length, occluded: occludedLabels.length, rate: labelItems.length ? round(occludedLabels.length / labelItems.length, 3) : 0, items: occludedLabels.slice(0, 20) },
     whitespace: { coverage: round(coverage, 3), whitespace: round(1 - coverage, 3) },
     alignment: {

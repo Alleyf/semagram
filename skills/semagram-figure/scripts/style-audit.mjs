@@ -307,6 +307,230 @@ export function auditStyle(file, svgPath) {
   if (m.pastelArea > 0.45) warnings.push(`pastelArea=${m.pastelArea}: 粉彩面积超过 45%（顶会原图中位 0.14）；粉彩是底不是满屏面板，留白与白底应占一半`);
   if (m.satArea > 0.1) warnings.push(`satArea=${m.satArea}: 高饱和面积超过 10%（顶会原图均值 0.06）；高饱和只给数据标记与焦点`);
 
+  // 7f) round 13 paper-figure checks: no in-figure title/subtitle/venue badge, flat panels,
+  //     no icon tiles, larger text, real artifacts and real data labels.
+  const textSizes = textLines.map((l) => Number((/\bsize=([\d.]+)/.exec(l) || [])[1] || 0)).filter((v) => v > 0).sort((a, b) => a - b);
+  const medSize = textSizes.length ? textSizes[Math.floor(textSizes.length / 2)] : 12;
+  let figureTitle = 0, subtitle = 0, venueBadge = 0;
+  for (const l of textLines) {
+    const t = l.trim();
+    const sz = Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || 0);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1] || 0);
+    const txt = (/text="([^"]*)"/.exec(t) || [])[1] || "";
+    if (y >= ch * 0.14) continue;
+    if (sz >= medSize * 1.6 && txt.length >= 6) figureTitle++;
+    else if (sz >= medSize * 0.95 && sz < medSize * 1.6 && txt.length > 18) subtitle++;
+    if (/(NeurIPS|CVPR|ICCV|ECCV|ICML|ICLR|ACL|EMNLP|NAACL|AAAI|IJCAI|KDD|SIGIR|arXiv|20\d\d)/i.test(txt)) venueBadge++;
+  }
+  m.figureTitle = figureTitle;
+  m.subtitle = subtitle;
+  m.venueBadge = venueBadge;
+  if (figureTitle > 0) warnings.push(`figureTitle=${figureTitle}: 图内大标题是幻灯片/海报味；顶会图的标题在论文 caption 里，图内只留面板标题（≤1.3× 正文）`);
+  if (subtitle > 0) warnings.push(`subtitle=${subtitle}: 图内副标题/说明句是幻灯片味；删掉副标题，把信息交给图形与面板标题`);
+  if (venueBadge > 0) warnings.push(`venueBadge=${venueBadge}: 图内会议/年份/元信息徽章是海报味；顶会图不写 venue 徽章`);
+
+  const panelShadow = panelLines.filter((l) => /shadow=/.test(l) && !/shadow=(0|none)\b/.test(l)).length;
+  m.panelShadow = panelShadow;
+  if (panelShadow > 0) warnings.push(`panelShadow=${panelShadow}: 面板带阴影是卡片 UI 味；面板用平涂浅底（panel style=paper 或 shadow=0），阴影只给 1–2 个锚点`);
+  const panelRxs = panelLines.map((l) => Number((/\brx=([\d.]+)/.exec(l) || [])[1] || 0));
+  const panelRxUniform = panelRxs.length >= 2 && panelRxs.every((v) => v === panelRxs[0]) && panelRxs[0] >= 12;
+  m.panelRxUniform = panelRxUniform ? 1 : 0;
+  if (panelRxUniform) warnings.push(`panelRxUniform=1: 所有面板统一 rx=${panelRxs[0]} 是 UI 卡片模板；面板用直角/小圆角（rx≤8）或 panel style=paper`);
+
+  const iconTiles = lines.filter((l) => /^icon\b/.test(l.trim()) && /style=(duotone|filled)/.test(l)).length;
+  m.iconTiles = iconTiles;
+  if (iconTiles > 0) warnings.push(`iconTiles=${iconTiles}: 圆角方形图标贴片像 App 图标；改用 style=line 纯线图标或 illustration 手绘插图`);
+
+  const genericRe = /(Dataset\s*\d|Baseline\s*[A-D]\b|Method\s*[A-D]\b|Model\s*[A-D]\b|\bD[123]\b|\bd[123]\b|\bA\/B\/C\b)/;
+  let genericLabels = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    const vals = [];
+    for (const m of t.matchAll(/(?:text|labels|categories|series|items|cols|rows|title)="([^"]*)"/g)) vals.push(m[1]);
+    if (vals.some((v) => genericRe.test(v))) genericLabels++;
+  }
+  m.genericLabels = genericLabels;
+  if (genericLabels > 0) warnings.push(`genericLabels=${genericLabels}: 出现 Dataset 1/2/3、Baseline A/B/C、d1/d2/d3 等占位标签；改用论文真实数据集名/数值/示例`);
+
+  const medPctW = Number((100 * medSize / cw).toFixed(2));
+  m.textScale = medPctW;
+  if (medPctW < 1.4) warnings.push(`textScale=${medPctW}%W: 中位字号小于 1.4%W（顶会原图均值 1.87%W）；放大字号、减少小字，用图形而不是小字表达机制`);
+
+  const mediaKinds = new Set(["photo_frame", "render_grid", "chart", "matrix", "point_cloud", "waveform", "quadrant", "radial", "stack_cards", "pcap_stack", "packet_dots", "code_window", "doc_stack", "molecule"]);
+  let mediaArtifacts = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^(asset|code|table|heatmap|bars|grouped_bars|curve|scatter|boxplot|radar)\b/.test(t)) mediaArtifacts++;
+    else if (/^illustration\b/.test(t)) {
+      const k = (/kind=([a-z_]+)/.exec(t) || [])[1];
+      if (mediaKinds.has(k)) mediaArtifacts++;
+    }
+  }
+  m.mediaArtifacts = mediaArtifacts;
+  if (mediaArtifacts < 2) warnings.push(`mediaArtifacts=${mediaArtifacts}: 真实产物（照片/渲染/代码/表格/数据图/矩阵/点云/波形）少于 2 类；顶会图 58% 含照片/渲染/截图，用真实产物替代抽象方框`);
+
+  // 7g) round 13b: script leaks, pseudo-LaTeX in text, disclaimer annotations, aspect ratio, equal panels
+  const allTextVals = [];
+  for (const l of lines) {
+    const t = l.trim();
+    for (const mm of t.matchAll(/(?:text|label|title|labels|categories|series|items|cols|rows)="([^"]*)"/g)) allTextVals.push(mm[1]);
+  }
+  const nativeCode = allTextVals.filter((v) => /\[native code\]|function\s+\w*\s*\(/.test(v)).length;
+  m.nativeCode = nativeCode;
+  if (nativeCode > 0) warnings.push(`nativeCode=${nativeCode}: 图内出现 [native code] / function 片段（脚本变量冲突泄漏）；这是必须修掉的渲染硬伤`);
+  const pseudoMath = allTextVals.filter((v) => /_\{|\^\{|\\[a-zA-Z]{2,}|[A-Za-z]_[A-Za-z0-9]/.test(v)).length;
+  m.pseudoMath = pseudoMath;
+  if (pseudoMath > 0) warnings.push(`pseudoMath=${pseudoMath}: 文本里出现 LaTeX/下划线伪公式（如 R_{seen}、a_{i,k}、d_ff）；改用 math 原子渲染斜体变量与正规下标`);
+  const disclaimers = allTextVals.filter((v) => /示意|非真实|illustrative|schematic|not real|placeholder|for illustration/i.test(v)).length;
+  m.disclaimers = disclaimers;
+  if (disclaimers > 0) warnings.push(`disclaimers=${disclaimers}: 图内出现「示意/非真实/illustrative」等免责批注；说明句移到 caption，图内只留模块名、关键符号与核心流向`);
+  const aspect = Number((cw / ch).toFixed(2));
+  m.aspectRatio = aspect;
+  if (aspect > 2.4) warnings.push(`aspectRatio=${aspect}: 画布过于扁长（>2.4）；控制在 1.3–2.3（或上下双行），保证缩到论文排版尺寸时最小字号仍可读`);
+  const panelWs = panelLines.map((l) => Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0)).filter((v) => v > 0);
+  const equalPanels = panelWs.length >= 2 && panelWs.every((v) => Math.abs(v - panelWs[0]) <= 1);
+  m.equalPanels = equalPanels ? 1 : 0;
+  if (equalPanels) warnings.push(`equalPanels=1: ${panelWs.length} 个面板等宽；按内容分配宽度（核心模块 ≥40%W，其余收窄），避免等宽卡片阵列`);
+
+  // 7h) round 14: Method Figure, not a technical poster.
+  //     (1) method figures carry data flow + core innovation only: no code blocks, result tables,
+  //         hyper-parameter tables or loss curves (those live in Table 1 / Experimental Setup / Appendix).
+  //         Data figures opt out with `canvas figure=data`.
+  const figureKind = (/figure=(method|data)/.exec(first) || [])[1] || "method";
+  m.figureKind = figureKind;
+  let codeBlocks = 0, resultTables = 0, lossCurves = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^code\b/.test(t)) codeBlocks++;
+    else if (/^illustration\b/.test(t) && /kind=code_window\b/.test(t)) codeBlocks++;
+    else if (/^table\b/.test(t)) resultTables++;
+    else if (/^curve\b/.test(t)) lossCurves++;
+  }
+  m.codeBlocks = codeBlocks;
+  m.resultTables = resultTables;
+  m.lossCurves = lossCurves;
+  if (codeBlocks > 0) warnings.push(`codeBlocks=${codeBlocks}: 图里放 *.py 代码块是技术博客味；代码属于 Appendix/Listing，把空间还给核心计算模块`);
+  if (figureKind !== "data") {
+    if (resultTables > 0) warnings.push(`resultTables=${resultTables}: 主图里放结果表/超参表是实验看板味；这些属于 Table 1 / Experimental Setup，主图只讲方法与数据流`);
+    if (lossCurves > 0) warnings.push(`lossCurves=${lossCurves}: 主图里放 Loss 曲线是实验看板味；训练曲线属于实验章节，主图只讲方法与数据流`);
+  }
+
+  //     (2) de-cartoonize: no robot/book/landscape photo/browser window/cylinder db illustrations;
+  //         use minimal line icons, geometric nodes, tensor cubes or real data thumbnails.
+  const CARTOON_KINDS = new Set(["robot", "book", "photo_frame", "code_window", "doc_stack", "pcap_stack", "file_stack", "database", "server", "cloud", "brain", "lightbulb", "magnifier", "gear", "flask", "user", "folder", "chart", "document"]);
+  let cartoonIcons = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^illustration\b/.test(t)) {
+      const k = (/kind=([a-z_]+)/.exec(t) || [])[1] || "robot";
+      if (CARTOON_KINDS.has(k)) cartoonIcons++;
+    }
+  }
+  m.cartoonIcons = cartoonIcons;
+  if (cartoonIcons > 0) warnings.push(`cartoonIcons=${cartoonIcons}: 机器人/书本/风景照/浏览器小窗/圆柱数据库这类具象卡通插画偏科普 PPT；改用极简线条图标、几何节点、张量立方体或真实数据缩略图`);
+
+  //     (3) large coloured background panels for zoning: keep panel fill area ≤ 35% of the canvas,
+  //         let whitespace + alignment guides + data-flow arrows carry the structure.
+  let panelAreaPx = 0;
+  for (const l of panelLines) {
+    const w = Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0);
+    const h = Number((/\bh=([\d.]+)/.exec(l) || [])[1] || 0);
+    panelAreaPx += w * h;
+  }
+  m.panelArea = Number((panelAreaPx / Math.max(1, cw * ch)).toFixed(2));
+  if (m.panelArea > 0.35) warnings.push(`panelArea=${m.panelArea}: 面板底色铺了 ${Math.round(m.panelArea * 100)}% 画布（>35%）；顶会主图靠留白、对齐基准线与数据流箭头分区，不是靠大面积色块背景板`);
+
+  //     (4) overflow: a text/box whose centre sits inside a panel but whose box runs past the panel edge.
+  const boxes = [];
+  for (const l of lines) {
+    const t = l.trim();
+    const type = t.split(" ")[0];
+    const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    let w = Number((/\bw=([\d.]+)/.exec(t) || [])[1]);
+    let h = Number((/\bh=([\d.]+)/.exec(t) || [])[1]);
+    if (type === "text" || type === "math") {
+      const sz = Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || 14);
+      const txt = (/text="([^"]*)"/.exec(t) || [])[1] || (/expr="([^"]*)"/.exec(t) || [])[1] || "";
+      const plain = txt.replace(/\{[^}]*\}/g, "").replace(/\\[a-zA-Z]+/g, "x");
+      w = Math.max(8, plain.length * sz * 0.56);
+      h = sz * 1.2;
+      if (/align=(middle|center)/.test(t)) boxes.push({ type, x: x - w / 2, y: y - h * 0.8, w, h, line: t });
+      else if (/align=(end|right)/.test(t)) boxes.push({ type, x: x - w, y: y - h * 0.8, w, h, line: t });
+      else boxes.push({ type, x, y: y - h * 0.8, w, h, line: t });
+      continue;
+    } else if (type === "illustration" || type === "icon") {
+      const s = Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || (type === "icon" ? 22 : 96));
+      w = w || s; h = h || s;
+    } else if (type === "circle" || type === "dot") {
+      const r = Number((/\br=([\d.]+)/.exec(t) || [])[1] || 6);
+      w = w || r * 2; h = h || r * 2;
+    }
+    if (!(w > 0 && h > 0)) continue;
+    boxes.push({ type, x, y, w, h, line: t });
+  }
+  const panelBoxes = panelLines.map((l) => ({
+    x: Number((/\bx=(-?[\d.]+)/.exec(l) || [])[1] || 0),
+    y: Number((/\by=(-?[\d.]+)/.exec(l) || [])[1] || 0),
+    w: Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0),
+    h: Number((/\bh=([\d.]+)/.exec(l) || [])[1] || 0),
+  })).filter((b) => b.w > 0 && b.h > 0);
+  let overflow = 0;
+  const overflowSamples = [];
+  for (const b of boxes) {
+    if (b.type === "panel" || b.type === "zone" || b.type === "rect") continue;
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    for (const p of panelBoxes) {
+      if (cx < p.x || cx > p.x + p.w || cy < p.y || cy > p.y + p.h) continue;
+      const over = Math.max(p.x - b.x, b.y + b.h - (p.y + p.h), b.x + b.w - (p.x + p.w), p.y - b.y);
+      if (over > 3) { overflow++; overflowSamples.push(b.line.slice(0, 40)); }
+      break;
+    }
+  }
+  m.overflow = overflow;
+  if (overflow > 0) warnings.push(`overflow=${overflow}: ${overflow} 个元素冲出所在面板边界（如 "${overflowSamples[0]}…"）；面板内边距 ≥12px，标题/胶囊/表格不得压边或溢出`);
+
+  //     (5) duplicate content: the same short chip_row (verdict/status chips) repeated in two places.
+  //         Long chip_rows (token sequences) are One-Example-Through-All and stay exempt.
+  const chipSeen = new Map();
+  let dupContent = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^chip_row\b/.test(t)) {
+      const items = (/items="([^"]*)"/.exec(t) || [])[1] || "";
+      if (items && items.split(",").length <= 4) { if (chipSeen.has(items)) dupContent++; else chipSeen.set(items, 1); }
+    }
+  }
+  m.dupContent = dupContent;
+  if (dupContent > 0) warnings.push(`dupContent=${dupContent}: 同一组 chip_row 标签在两个面板重复出现（如 revise/revise/accept 放两次）；每块信息只出现一次，重复内容删掉或合并`);
+
+  //     (6) tight symbols: relation operators in math/text without surrounding spaces.
+  const BS = String.fromCharCode(92);
+  const REL = ["geq", "leq", "Rightarrow", "rightarrow", "to", "approx", "neq", "times", "pm"].map((c) => BS + c).concat(["≥", "≤", "⇒", "→", "≈", "≠"]);
+  let tightSymbols = 0;
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(math|text)\b/.test(t)) continue;
+    const v = (/expr="([^"]*)"/.exec(t) || [])[1] || (/text="([^"]*)"/.exec(t) || [])[1] || "";
+    const tight = REL.some((r) => {
+      let i = v.indexOf(r);
+      while (i >= 0) {
+        let before = i > 0 ? v[i - 1] : " ";
+        if (before === BS) before = i > 1 ? v[i - 2] : " ";
+        let after = i + r.length < v.length ? v[i + r.length] : " ";
+        if (after === BS) after = i + r.length + 1 < v.length ? v[i + r.length + 1] : " ";
+        if (before !== " " && before !== BS) return true;
+        if (after !== " " && after !== BS) return true;
+        i = v.indexOf(r, i + 1);
+      }
+      return false;
+    });
+    if (tight) tightSymbols++;
+  }
+  m.tightSymbols = tightSymbols;
+  if (tightSymbols > 0) warnings.push(`tightSymbols=${tightSymbols}: 关系符号（≥ ≤ ⇒ → =）两侧缺空格，公式读起来挤；写成 "r_t \\geq \\tau \\Rightarrow accept"`);
+
   // ---------- SVG-level checks (colour / ink / typography) ----------
   // Standalone runs on a .sema compile a temporary SVG so the SVG-level checks still run.
   let svgFile = svgPath && fs.existsSync(svgPath) ? svgPath : null;
@@ -330,6 +554,9 @@ export function auditStyle(file, svgPath) {
       const svg = fs.readFileSync(svgFile, "utf8");
       const W = Number((/width="([\d.]+)"/.exec(svg) || [])[1] || cw);
       const texts = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((x) => ({ a: x[1], t: x[2] }));
+      const mathLeak = texts.filter((x) => x.t.includes("\\")).length;
+      m.mathLeak = mathLeak;
+      if (mathLeak > 0) warnings.push(`mathLeak=${mathLeak}: 编译后的 SVG 里出现字面反斜杠（\\argmax、\\, 等未识别的 LaTeX 命令）；改用引擎支持的 math 命令或修正写法`);
       // A formula emits one <text> per glyph, script, fraction and limit; only its main size
       // belongs to the figure's type scale. Skip text inside data-prim="math" groups and count
       // the group's data-size once.
@@ -419,11 +646,16 @@ export function auditStyle(file, svgPath) {
       m.textColors = textColors.size;
       if (textColors.size > 5) warnings.push(`textColors=${textColors.size}: 文字颜色超过 5 种；正文墨色 + 1–2 个强调色足够`);
       const sws = new Set(), rxs = new Set();
+      let swTotal = 0, swThick = 0;
       for (const a of swEls) {
         const prim = (/data-prim="([^"]+)"/.exec(a) || [])[1];
         if (!(prim && INTERNAL_PRIMS.has(prim)) && !/stroke="none"/.test(a)) {
           const sw = (/stroke-width="([\d.]+)"/.exec(a) || [])[1];
-          if (sw && Number(sw) > 0) sws.add(Number(sw));
+          if (sw && Number(sw) > 0) {
+            sws.add(Number(sw));
+            swTotal++;
+            if (Number(sw) > 1.2) swThick++;
+          }
         }
       }
       for (const a of els) {
@@ -432,6 +664,8 @@ export function auditStyle(file, svgPath) {
       }
       m.strokeWidths = sws.size;
       if (sws.size > 6) warnings.push(`strokeWidths=${sws.size}: 线宽种类过多（>6）；用 1–2 个主值（如 1.2 细线 / 1.8 结构线）`);
+      m.thickStrokes = Number((swThick / Math.max(1, swTotal)).toFixed(2));
+      if (m.thickStrokes > 0.2) warnings.push(`thickStrokes=${m.thickStrokes}: ${Math.round(m.thickStrokes * 100)}% 的描边粗于 1.2px（>20%）；结构描边改 0.5–0.75pt（≈0.7–1.0px）浅灰/同色系深色，或去掉外框只靠浅色填充分层`);
       m.radii = rxs.size;
       if (rxs.size > 5) warnings.push(`radii=${rxs.size}: 圆角半径种类过多（>5）；统一到 2–3 个值`);
     } finally {
@@ -466,7 +700,7 @@ export function auditStyle(file, svgPath) {
   m.nearAlign = nearMiss(xs) + nearMiss(ys);
   if (m.nearAlign > 12) warnings.push(`nearAlign=${m.nearAlign}: 有 ${m.nearAlign} 处边线相差 0.5–3px（看起来像没对齐）；把同组元素吸附到同一 x/y 或同一间距`);
 
-  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style)" : "ok (DSL checks only; SVG-level checks skipped)";
+  const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style, round13)" : "ok (DSL checks only; SVG-level checks skipped)";
   return { warnings, detail, ...m };
 }
 

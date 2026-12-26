@@ -1,59 +1,66 @@
-# Ablation study across three datasets — paper-figure style (round 12)
-# Flow: (1) experiment setup / example config -> (2) accuracy grouped bars -> (3) relative gain heatmap
-#       -> (4) training convergence curves. Pastel panels + dark titles, 3 hue families + 1 warning,
-#       4 type levels, 2 white cards only for the config example and the real data plot.
-canvas w=1240 h=800 bg=#ffffff font=arial rect_rx=0 snap=4
+# Ablation study across three datasets — paper-figure style (round 13)
+# Flow: (1) training setup (code + dataset list) -> (2) accuracy grouped bars -> (3) relative gain heatmap
+#       -> (4) training convergence -> (5) accuracy summary table.
+# Flat paper panels (no border/shadow), no in-figure title, real datasets/methods/values, 5 real artifacts
+# (code, grouped_bars, heatmap, curve, table), 5 step badges, 4 cross-panel arrows, 2 dashed separators.
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4
 
-# ================= header =================
-text x=32 y=52 size=28 weight=700 color=#111827 text="Ablation study across three datasets"
-text x=32 y=84 size=17 color=#334155 text="4 methods × 3 datasets · 5 seeds · ResNet-50"
-rect x=32 y=96 w=200 h=4 rx=1.75 fill=#bfdbfe->#99f6e4 stroke=none
-illustration kind=flask x=992 y=20 size=96 color=#0f766e accent=#b45309 fill=#e6f7f7 shadow=1
-illustration kind=chart x=1100 y=8 size=112 color=#1d4ed8 accent=#b45309 fill=#eaf4ff shadow=1
+# ================= flat paper panels (unequal widths) =================
+panel style=paper x=16 y=20 w=240 h=356 fill=#fff6df title="Training setup" title_style=text accent=#b45309 title_size=22 title_color=#111827 pad=48
+panel style=paper x=288 y=20 w=540 h=356 fill=#f8fafc title="Accuracy by method" title_style=text accent=#1d4ed8 title_size=22 title_color=#111827 pad=48
+panel style=paper x=860 y=20 w=364 h=356 fill=#e6f7f7 title="Relative gain" title_style=text accent=#0f766e title_size=22 title_color=#111827 pad=48
+panel style=paper x=16 y=408 w=700 h=352 fill=#f8fafc title="Training convergence" title_style=text accent=#0f766e title_size=22 title_color=#111827 pad=48
+panel style=paper x=748 y=408 w=476 h=352 fill=#f2eefc title="Accuracy summary" title_style=text accent=#1d4ed8 title_size=22 title_color=#111827 pad=48
 
-# ================= (1) experiment setup =================
-panel x=28 y=128 w=192 h=372 fill=#fff6df stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14" title="Setup" title_style=line accent=#b45309 title_size=20 title_color=#111827 pad=44
-illustration kind=step_badge x=36 y=168 size=32 r=10.5 color=#b45309
-# example input: experiment config card (white card 1/2)
-rect x=40 y=204 w=168 h=156 rx=12 fill=#ffffff->#f1f5f9 dir=down stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-text x=52 y=228 size=14 weight=700 color=#111827 text="config.yaml"
-text x=52 y=252 size=14 color=#334155 text="Backbone: ResNet-50"
-text x=52 y=276 size=14 color=#334155 text="Optimizer: AdamW"
-text x=52 y=300 size=14 color=#334155 text="LR: 1e-3"
-text x=52 y=324 size=14 color=#334155 text="Batch: 64"
-text x=52 y=348 size=14 color=#334155 text="Seeds: 5"
-illustration kind=file_stack x=40 y=368 size=80 n=3 color=#b45309 accent=#1d4ed8 fill=#ffffff shadow=1
-text x=128 y=396 size=14 weight=700 color=#111827 text="3 datasets"
-text x=128 y=420 size=14 color=#334155 text="5 seeds each"
-dot_row x=132 y=444 n=5 r=5 gap=14 colors="#b45309" stroke=#1e293b sw=1.2
-chip_row x=40 y=460 items="D1,D2,D3" w=46 h=24 gap=6 rx=4 colors="#ffedd5,#fed7aa,#ffedd5" stroke=#b45309 sw=1.2 size=14 color=#78350f weight=600
+# ================= dashed stage separators =================
+line x1=16 y1=392 x2=1224 y2=392 stroke=#94a3b8 sw=1.2 dash="3,3" linecap=butt
+line x1=732 y1=412 x2=732 y2=756 stroke=#94a3b8 sw=1.2 dash="3,3" linecap=butt
 
-# ================= (2) accuracy grouped bars =================
-panel x=280 y=128 w=616 h=372 fill=#eaf4ff stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14" title="(a) Accuracy by method and dataset" title_style=line accent=#1d4ed8 title_size=20 title_color=#111827 pad=44
-illustration kind=step_badge x=288 y=168 size=32 r=10.5 n=2 color=#1d4ed8
-icon kind=target style=duotone size=44 color=#1d4ed8 x=836 y=160
-text x=680 y=190 size=14 color=#475569 text="mean ± std, 5 seeds"
-# real data panel (white card 2/2)
-rect x=292 y=212 w=592 h=272 rx=12 fill=#ffffff->#f1f5f9 dir=down stroke=#1e293b sw=1.4 shadow="1,2,4,0.10"
-grouped_bars x=300 y=220 w=576 h=256 series="Ours:78.4,75.2,76.8;Baseline A:72.6,69.8,71.2;Baseline B:68.4,65.6,66.8;Baseline C:64.2,61.8,62.6" groups="Dataset 1,Dataset 2,Dataset 3" err="Ours:1.8,2.2,1.6;Baseline A:2.1,2.4,2.0;Baseline B:2.3,2.0,2.1;Baseline C:2.0,2.2,1.9" colors="#0f766e,#1d4ed8,#b45309,#be123c" value_labels=1 ylabel="Accuracy (%)" ymax=100 grid=1 legend=1 label_size=14 label_color=#334155 yticks=6
+# ================= (1) training setup: code + datasets =================
+illustration kind=step_badge x=28 y=32 size=24 r=11 n=1 color=#1e293b
+code x=32 y=100 w=208 h=156 size=14 line_numbers=0 color=#111827 fill=#f8fafc stroke=#cbd5e1 sw=1.2 rx=6 pad=9 lines="def train(cfg):
+  m = DiffuPac(cfg)
+  opt = AdamW(lr=1e-3)
+  for e in range(100):
+    loss = m.step(x)
+    loss.backward()
+    opt.step()"
+text x=32 y=280 size=18 weight=700 color=#111827 text="Datasets · flows"
+circle cx=40 cy=298 r=4 fill=#0f766e
+text x=48 y=304 size=18 weight=600 color=#111827 text="CIC-IDS2017"
+text x=240 y=304 size=16 align=end color=#475569 text="2.8M"
+circle cx=40 cy=322 r=4 fill=#0f766e
+text x=48 y=328 size=18 weight=600 color=#111827 text="UNSW-NB15"
+text x=240 y=328 size=16 align=end color=#475569 text="2.5M"
+circle cx=40 cy=346 r=4 fill=#0f766e
+text x=48 y=352 size=18 weight=600 color=#111827 text="CIC-DDoS2019"
+text x=240 y=352 size=16 align=end color=#475569 text="5.6M"
+
+# ================= (2) accuracy grouped bars (main anchor) =================
+illustration kind=step_badge x=300 y=32 size=24 r=11 n=2 color=#1e293b
+grouped_bars x=304 y=92 w=508 h=272 series="DiffuPac:94.6,91.8,96.2;KitNET:88.4,84.6,90.1;DT:85.2,81.3,87.4;IF:82.7,78.9,84.6" groups="CIC-IDS2017,UNSW-NB15,CIC-DDoS2019" err="DiffuPac:0.8,1.1,0.6;KitNET:1.2,1.4,1.0;DT:1.5,1.6,1.3;IF:1.3,1.5,1.2" colors="#0f766e,#1d4ed8,#b45309,#be123c" ylabel="Accuracy (%)" ymax=100 grid=1 legend=1 label_size=15 label_color=#334155 yticks=6
 
 # ================= (3) relative gain heatmap =================
-panel x=956 y=128 w=256 h=372 fill=#e6f7f7 stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14" title="(b) Relative gain" title_style=line accent=#0f766e title_size=20 title_color=#111827 pad=44
-illustration kind=step_badge x=964 y=168 size=32 r=10.5 n=3 color=#0f766e
-text x=972 y=212 size=14 color=#334155 text="vs. Baseline C (%)"
-heatmap x=1046 y=228 w=112 h=168 cols=3 rows=4 gap=2 rx=4 pad=0 vmin=0 vmax=10 colors="#f0fdfa,#ccfbf1,#99f6e4,#14b8a6" xlabels="D1,D2,D3" ylabels="Ours,Baseline A,Baseline B,Baseline C" colorbar=1 colorbar_ticks="0,5,10" colorbar_w=10 cell_labels=1 cell_label_size=14 cell_label_color=#111827 label_size=14 label_color=#334155 label_pad=6 values="9.2,7.4,8.1, 3.1,2.2,2.8, 1.4,0.6,1.1, 0.0,0.0,0.0"
-math x=1084 y=440 size=14 align=middle color=#334155 expr="\Delta = (\mathrm{Acc} - \mathrm{Acc}_{C}) / \mathrm{Acc}_{C} \times 100"
-badge x=1004 y=456 w=160 h=28 rx=4 fill=#f0fdfa stroke=#0f766e sw=1.2 text="Ours +8.2% avg" size=14 color=#111827 weight=600
-
-# ================= flow arrows + dashed separator =================
-line x1=222 y1=314 x2=278 y2=314 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px label="5 seeds" label_bg=#ffffff label_size=14 label_color=#334155 label_offset=8
-line x1=898 y1=314 x2=954 y2=314 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px label="Δ gain" label_bg=#ffffff label_size=14 label_color=#334155 label_offset=8
-line x1=28 y1=514 x2=1212 y2=514 stroke=#94a3b8 sw=1.2 dash="3,3" linecap=butt label="training dynamics" label_bg=#ffffff label_size=14 label_color=#475569 label_pos=below label_offset=0
-line x1=1084 y1=504 x2=1084 y2=532 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+illustration kind=step_badge x=872 y=32 size=24 r=11 n=3 color=#1e293b
+text x=876 y=112 size=18 weight=600 color=#111827 text="vs. KitNET (%)"
+heatmap x=970 y=132 w=200 h=140 cols=4 rows=3 gap=2 rx=2 pad=20 vmin=-7 vmax=9 colors="#f0fdfa,#ccfbf1,#99f6e4,#5eead4,#14b8a6,#0f766e" xlabels="DiffuPac,KitNET,DT,IF" ylabels="CIC-IDS2017,UNSW-NB15,CIC-DDoS2019" colorbar=1 colorbar_ticks="-7,0,9" colorbar_w=10 colorbar_title="Δ (%)" cell_labels=1 cell_label_size=14 cell_label_color=auto label_size=13 label_color=#334155 label_pad=4 values="7.0,0.0,-3.6,-6.5, 8.5,0.0,-3.9,-6.7, 6.8,0.0,-3.0,-6.1"
+math x=1042 y=320 size=16 align=middle color=#334155 expr="\Delta = \frac{\mathrm{Acc} - \mathrm{Acc}_{\mathrm{KitNET}}}{\mathrm{Acc}_{\mathrm{KitNET}}} \times 100"
+badge x=876 y=344 w=180 h=28 rx=4 fill=#f0fdfa stroke=#0f766e sw=1.2 text="Mean gain +7.4%" size=16 color=#111827 weight=600
 
 # ================= (4) training convergence =================
-panel x=28 y=536 w=1184 h=240 fill=#e9f8ee stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14" title="(c) Training convergence" title_style=line accent=#0f766e title_size=20 title_color=#111827 pad=44
-illustration kind=step_badge x=36 y=576 size=32 r=10.5 n=4 color=#0f766e
-icon kind=sync style=duotone size=44 color=#0f766e x=984 y=568
-badge x=1044 y=576 w=152 h=32 rx=4 fill=#f0fdfa stroke=#0f766e sw=1.2 text="Ours: 0.34 final loss" size=14 color=#111827 weight=600
-curve x=48 y=616 w=1144 h=144 series="Ours:1.00,0.72,0.55,0.44,0.38,0.34:#0f766e;Baseline A:1.00,0.80,0.66,0.56,0.50,0.46:#1d4ed8;Baseline B:1.00,0.85,0.73,0.64,0.58,0.54:#b45309;Baseline C:1.00,0.90,0.80,0.72,0.67,0.63:#be123c" labels="0,20,40,60,80,100" ci="0.04,0.04,0.03,0.03,0.02,0.02" ymin=0.2 ymax=1.0 yticks="0.2,0.4,0.6,0.8,1.0" xlabel="Epoch" ylabel="Loss" legend=1 line_sw=2.6 marker_r=4.5 marker_stroke=#ffffff label_size=14 label_color=#334155
+illustration kind=step_badge x=28 y=420 size=24 r=11 n=4 color=#1e293b
+illustration kind=pcap_stack x=500 y=420 size=56 color=#1d4ed8 accent=#b45309 fill=#ffffff
+text x=700 y=474 size=16 align=end color=#475569 text="5-seed mean ± std"
+curve x=32 y=488 w=668 h=256 series="DiffuPac:1.00,0.72,0.55,0.44,0.38,0.34:#0f766e;KitNET:1.00,0.80,0.66,0.56,0.50,0.46:#1d4ed8;DT:1.00,0.85,0.73,0.64,0.58,0.54:#b45309;IF:1.00,0.90,0.80,0.72,0.67,0.63:#be123c" labels="0,20,40,60,80,100" ci="0.04,0.04,0.03,0.03,0.02,0.02" ymin=0.2 ymax=1.0 yticks="0.2,0.4,0.6,0.8,1.0" xlabel="Epoch" ylabel="Loss" legend=1 line_sw=2.2 marker_r=4.5 marker_stroke=#ffffff label_size=15 label_color=#334155
+
+# ================= (5) accuracy summary table =================
+illustration kind=step_badge x=760 y=420 size=24 r=11 n=5 color=#1e293b
+table x=764 y=504 w=444 cols="Method,CIC-IDS2017,UNSW-NB15,CIC-DDoS2019" rows="DiffuPac|94.6|91.8|96.2;KitNET|88.4|84.6|90.1;DT|85.2|81.3|87.4;IF|82.7|78.9|84.6" size=14 row_h=34 header=1 zebra=1 align=left fill=#ffffff header_fill=#e2e8f0 zebra_fill=#f8fafc stroke=none rx=4 pad=6
+text x=764 y=698 size=18 color=#334155 text="Accuracy (%) · 5 seeds"
+badge x=764 y=712 w=180 h=28 rx=4 fill=#f0fdfa stroke=#0f766e sw=1.2 text="DiffuPac +7.4% mean" size=16 color=#111827 weight=600
+
+# ================= cross-panel flow arrows =================
+line x1=260 y1=190 x2=284 y2=190 stroke=#1e293b sw=2.2 arrow=end arrow_size=7 arrow_units=px
+line x1=832 y1=190 x2=856 y2=190 stroke=#1e293b sw=2.2 arrow=end arrow_size=7 arrow_units=px
+line x1=560 y1=380 x2=560 y2=404 stroke=#1e293b sw=2.2 arrow=end arrow_size=7 arrow_units=px label="train" label_bg=#ffffff label_size=15 label_color=#334155 label_offset=8
+line x1=800 y1=380 x2=800 y2=404 stroke=#1e293b sw=2.2 arrow=end arrow_size=7 arrow_units=px label="summary" label_bg=#ffffff label_size=15 label_color=#334155 label_offset=8

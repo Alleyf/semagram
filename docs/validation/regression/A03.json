@@ -1,13 +1,13 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-26T04:50:30.229Z",
+ "createdAt": "2026-12-26T12:11:10.573Z",
  "input": "../../../benchmark/candidates/A03_hand.sema",
  "reference": "../../../benchmark/originals/A03.jpg",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "d37114f1d04cc14a424e3073f58b70f4aadcea2a511d8e7581364caf5d24b63f"
+  "html": "1ce67f3bc08554a741a905ef5233374cf15cb977f8577b98b4914e8204b3c284"
  },
  "digests": {
   "input": "776cd8e03eb2dbbcdf86e0c9da51ca4add21184e7fba7ee71567835e31c49f46",
@@ -85,9 +85,9 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 10.43,
+  "meanAbs": 10.42,
   "inkIoU": 0.805,
-  "diffInkPixels": 22742,
+  "diffInkPixels": 22734,
   "tiles": [
    {
     "tile": 0,
@@ -121,13 +121,13 @@
    },
    {
     "tile": 6,
-    "mean": 14.55,
-    "mismatch": 2337
+    "mean": 14.36,
+    "mismatch": 2293
    },
    {
     "tile": 7,
-    "mean": 12.58,
-    "mismatch": 2125
+    "mean": 12.65,
+    "mismatch": 2161
    },
    {
     "tile": 8,

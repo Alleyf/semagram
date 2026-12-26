@@ -1,15 +1,15 @@
-# paper_wkm — 顶会 teaser 主图「论文图风格」重做（round 12）
+# paper_wkm — 顶会 teaser 主图「论文图风格」重做（round 13）
 
 ## 1. 任务与交付
 
 - 论文：**Agent Planning with World Knowledge Model**（Qiao et al., NeurIPS 2024, arXiv:2405.14205）。
-- 目标：按 `docs/GENERATION_GAP_ANALYSIS.md` 的 5 条根因与 12 条「论文图风格」硬规则重做 Figure 1 主图：左黄右蓝粉彩面板 + 深色标题文字（无高饱和标题条）+ 两棵 320px 大搜索树（红失败路径 / 绿正确路径）+ 跨面板顶边机器人 + 书本/网络知识插图 + 红绿图例 + 轨迹 chips + 公式；生成阶段不看 F01，提交后再打开 F01 对比。
+- 目标：按 `docs/GENERATION_GAP_ANALYSIS_R13.md` 的 7 条根因、`docs/STYLE_GUIDE.md` §0 的 19 条硬规则（round 13 + 13b）重做 Figure 1 主图：左黄右蓝平涂面板 + 深色标题文字（无高饱和标题条、无图内大标题/副标题/venue 徽章）+ 两棵 320px 大搜索树（红失败路径 / 绿正确路径）+ 跨面板顶边机器人 + 书本/网络插图 + 红绿图例 + 轨迹 chips + 公式 + 真实 ALFWorld 任务示例 + 真实 Table 1 数据图（bars + table）。
 - 交付：
   - `docs/validation/generation/paper_wkm.sema`
-  - `docs/validation/generation/paper_wkm.svg`（1160×860，Arial + Cambria Math，纯矢量）
+  - `docs/validation/generation/paper_wkm.svg`（1200×860，Arial + Cambria Math，纯矢量，39.9 KB）
   - `docs/validation/generation/paper_wkm_report.md`（本文件）
-- 分支：`gen/paper_wkm-r12`（基于 `feat/round-12`，含 round 12 新引擎能力：`panel title_style=text|line`、`dot_row`、`chip_row`、`illustration kind=file_stack|step_badge`、`line/path label=`、`style-audit` 仪表盘味检查）。
-- 提交：生成完成后先提交 `178fbb02c`（sema + svg），随后才打开 F01 对比；对比后把右下白卡改为虚线推导区并补本报告，最终提交见 `git log -1`（分支 `gen/paper_wkm-r12`，未 push、未开 PR）。
+- 分支：`gen/paper_wkm-r13`（基于 `feat/round-13`，含 round 13 新引擎能力：`code`、`table`、`panel style=paper`、5 个新 illustration、style-audit round 13/13b 检查）。
+- 提交：`a58c85dc9`（`Redo paper_wkm in paper-figure style (round 13)`，仅 `paper_wkm.sema` + `paper_wkm.svg`；未 push、未开 PR）。生成阶段未打开 F01；提交后才打开 `docs/gallery/F01.webp` 做对比（见 §9）。
 
 ## 2. 论文方法摘要（读到的要点）
 
@@ -19,49 +19,52 @@
   - **Task knowledge synthesis**：expert 轨迹（chosen）vs experienced agent 采样轨迹（rejected）对比，自合成 task knowledge κ。
   - **State knowledge summarization**：对 expert 轨迹每一步自总结 state knowledge s_t，组成 `(a_t, s_t, a_{t+1})` 三元组，构建 **state knowledge base B**（检索而非直接拼进上下文）。
   - **Inference**：WKM 先由任务 u 生成 κ 拼进历史 `h_t=(u,κ,a0,o0,…,at,ot)` 做全局引导；每步 WKM 由 h_t 生成 s_t，以 s_t 为 query 在 B 中做 kNN 检索，统计 next action 得到 `P_know`；agent 给出 `P_agent`；加权融合 `a_{t+1} = argmax(γ·p_agent + (1−γ)·p_know)`。
-- Figure 1 caption：**Traditional agent planning vs. Agent planning with world knowledge model**；主图按「传统 vs. WKM」双面板 teaser 设计。
+- 真实示例（论文 §1 / Figure 1 讨论）：任务 **“put a clean egg in microwave”**；expert 动作含 `go to fridge 1`、`open fridge 1`、`take egg 2`、`clean egg 2`；sampled 轨迹含 `go to countertop 1`、`go to countertop 2`。
+- 真实数据（论文 Table 1，Mistral-7B）：WKM 相对最佳 baseline 的提升为 ALFWorld Seen **+3.13**（73.57 vs 70.44）、ALFWorld Unseen **+5.44**（76.87 vs 71.43）、WebShop **+1.39**（65.48 vs 64.09）、ScienceWorld Seen **+2.80**（62.12 vs 59.32）、ScienceWorld Unseen **+1.77**（53.62 vs 51.85）。
 
 ## 3. Retriever：同类顶会原图观察（生成阶段，均非 F01）
 
-用 `read` 看了 `docs/gallery/` 的 4 张同类原图（按 `index.json` 的 pattern 选 teaser / framework）：
+用 `read` 看了 `docs/gallery/` 的 5 张同类原图（按 `index.json` 的 pattern 选 framework / pipeline / teaser）：
 
-| 图 | 版式 | 面板标题 | 色系/质感 | 本轮借鉴 |
+| 图 | 版式 | 面板/标题 | 真实产物与质感 | 本轮借鉴 |
 | --- | --- | --- | --- | --- |
-| F03（ICLR 2025, framework） | 3 个粉彩面板 + 右列流程 | 深色标题文字 + 编号圆，无高饱和标题条 | 蓝/黄/粉粉彩 + 粗墨边 + 手绘卡通插图 | 粉彩面板 + 深色标题 + 编号徽章；面板内大插图 + 标签的密度 |
-| HD06（AAAI 2027, framework） | 上中下三带 + 虚线分组 | 深色标题 + 编号方块，无标题条 | 白底 + 粉彩带 + 照片/热图/时间线 | 虚线分组、编号步骤、示例帧/轨迹 |
-| S01（ICML 2025, teaser） | 上下对比 + 中间大渐变条 | 深色标题文字 | 白底 + 蓝紫渐变 + 粗墨边 + 红/绿/蓝语义色 | 红/绿语义对比、大标签、示例输入/输出 |
-| HD08（ICLR 2027, framework） | 4 列粉彩面板 + 底部虚线分组 | 深色标题 + 编号圆 | 蓝/黄/绿/粉粉彩 + 白卡 + 图标 | 粉彩面板区分语义、编号徽章、底部虚线分组 |
+| F03（ICLR 2025, framework） | 3 个粉彩面板 + 右列流程 | 深色标题文字 + 编号圆，无图内大标题 | 手绘卡通插图、真实报告/热图、粗墨边 | 粉彩面板 + 深色标题 + 编号徽章；面板内大插图 + 标签的密度 |
+| P02（ACL 2026, teaser） | 4 步流程 + 右侧评估列 | 面板标题在顶部色条内，无图内大标题 | 真实表格、折线图、柱状图、公式 | 真实表格/图表作为主内容；流程式不等宽 |
+| HD13（ICLR 2027, pipeline） | 上中下三带 + 虚线分组 | 分区标题 + 编号，无 venue 徽章 | 真实公式、代码块、热图、柱状图 | 虚线分区、编号步骤、真实公式/数据 |
+| S01（ICML 2025, teaser） | 上下对比 + 中间大渐变条 | 深色标题文字，无图内大标题 | 真实文本片段、红/绿语义色、大标签 | 红/绿语义对比、大标签、示例输入/输出 |
+| HD06（AAAI 2027, framework） | 上中下三带 + 虚线分组 | 深色标题 + 编号方块，无标题条 | 真实视频帧照片、真实文本、时间线 | 虚线分组、编号步骤、真实示例贯穿、白底 + 浅灰辅助线 |
 
-结论：顶会 teaser/framework 主图普遍是「2–4 个粉彩面板 + 深色标题文字（无高饱和标题条）+ 大锚点（大插图/大搜索树/大图表）+ 红/绿语义路径 + 图例 + 示例输入/输出 + 虚线分组」；白卡只用于真实数据/示例，标题条与等宽卡片网格是少数派做法。
+结论：顶会 teaser/framework 主图普遍是「**无图内大标题/副标题/venue 徽章** + 2–4 个平涂/细边面板 + 大锚点（大搜索树/大插图/大图表）+ 红/绿语义路径 + 图例 + 真实示例/真实数据 + 虚线分组」；高饱和标题条、统一圆角卡片、图标贴片是少数派做法。
 
 ## 4. Planner：结构规划（12 行）
 
-1. 画布 **1160×860**（宽高比 **1.349**，落在 1.3–1.8，接近顶会中位 1.44），白底，Arial，`snap=4`，`rect_rx=0`。
-2. 顶部：图标题 26px 粗体（x=28,y=44）+ 右上图例（红箭头 failed trial、绿箭头 correct path、蓝块 task knowledge、青绿块 state knowledge）。
-3. 左上 **示例输入**：白卡任务卡（`doc_search` 40px duotone 图标 + 16px 粗体 “Task: Put a clean egg in the microwave”），箭头 `task u` 指向机器人。
-4. **共享 agent 机器人** 132px（11.4%W）跨两面板顶边接缝（x=516..648, y=52..184），下方白底胶囊 “Agent π_θ”；两条 `π_θ` 箭头从机器人指向左右面板。
-5. 左右两个**不等宽？** 等宽 500×408 粉彩面板（左黄 `#fff6df`、右蓝 `#eaf4ff`，rx=16，墨边 `#1e293b sw=1.6`，`shadow="2,3,6,0.14"`）；标题用 `panel title_style=text` 深色标题文字 + 手绘 3px 同色系强调下划线（**无标题条**）。
-6. 面板标题左侧各一个 `illustration kind=step_badge` 编号徽章（① 红、② 蓝，28px）。
-7. (a) 主锚点：**320px `search_tree`**（27.6%W，`depth=3 highlight=left accent=#be123c` 红色失败路径），根节点旁 “first step”；右侧 “Action probs” 横向/纵向条形图（heat 0.62 红、clean 0.24、take 0.14）+ 红框 “hallucinatory action” chip + 策略公式 `a_{t+1} ~ π_θ(· | h_t)` + 红字 “blind trial-and-error”。
-8. (b) 主锚点：**320px `search_tree`**（`highlight=right accent=#0f766e` 绿色正确路径），根节点旁 “first step”；右侧 **108px `book`**（蓝/青绿）“Task knowledge κ”（egg in fridge；locate, clean, heat）与 **108px `network`**（n=9，青绿/蓝）“State knowledge s_t”（egg in hand）。
-9. 虚线分隔：y=532 横向虚线分隔面板与底部；x=580 纵向虚线分隔底部左右；轨迹 chips 与推理公式各用虚线圆角分组框。
-10. 底部左：**示例输出** “Trajectory” 4 个 `chip_row`（3 个红失败动作 + 1 个青绿正确动作：go to countertop / go to fridge / heat egg (unclean) / clean egg in sinkbasin）+ “Step sequence” `dot_row`（3 红 1 绿，labels 1–4，failed trials / correct step）。
-11. 底部右：虚线 “Inference” 推导区——策略公式 `a_{t+1} ~ π_θ(· | h_t)`（blind trial-and-error）+ 融合公式 `a_{t+1} = argmax(γ p_agent + (1−γ) p_know)`（world knowledge guided）+ “Example output” 绿勾 chip “clean egg in sinkbasin” + 红叉 chip “hallucinatory action”。
-12. 信息流：任务 u → 机器人 → 左右面板（传统试错 vs WKM 引导）→ 轨迹/推理 → 最终动作；色系：黄/蓝粉彩底 + 红（失败/警示）+ 青绿（正确/state knowledge）+ 蓝（task knowledge/结构）；4 级字号 26/20/16/13.5；结构描边 1.2/1.4/1.6、流程箭头 2.2–2.4、强调线 3.0；圆角 16/12/8/4/2。
+1. 画布 **1200×860**（宽高比 **1.40**，落在 1.3–2.3），白底，Arial，`snap=4`，`rect_rx=0`；**不写图内标题/副标题/venue 徽章**。
+2. 顶部：左上 4 项图例（红箭头 failed trial、绿箭头 correct path、蓝块 task knowledge、青绿块 state knowledge）；中间 **112px 机器人** 跨两面板顶边接缝（x=500..612, y=0..112），右侧 “Agent π_θ”。
+3. 左面板 **(a) Traditional agent planning**：`panel style=paper`，黄 `#fff6df`，x=24..544（w=520，43.3%W），h=464；深色标题 22px（`title_style=text`，无标题条、无描边、无阴影、直角）。
+4. 左面板内容：白底任务条 “Task: put a clean egg in microwave”（真实 ALFWorld 任务）→ 编号徽章 ① + “Blind trial-and-error” → **320px `search_tree`**（主锚点，26.7%W × 37.2%H，`highlight=left accent=#be123c` 红失败路径）→ 右侧白底内嵌列：无刻度 “Action probs” 条形图（heat 红 / clean、take 灰，`value_labels=0` 只表达排序）+ 红框 “hallucinatory action” + 策略公式 `a_{t+1} ~ π_θ(· | h_t)` + 红字 “blind trial-and-error”。
+5. 右面板 **(b) Agent planning with WKM**：`panel style=paper`，蓝 `#eaf4ff`，x=568..1176（w=608，50.7%W ≥40% 核心模块），h=464；深色标题 22px。
+6. 右面板内容：编号徽章 ② + “World knowledge guided” → **320px `search_tree`**（主锚点，`highlight=right accent=#0f766e` 绿正确路径）→ 右侧两格白底知识区：**84px `book`** + “Task knowledge κ”（egg in fridge / clean in sinkbasin）、**84px `network` n=9** + “State knowledge s_t”（egg in hand / next: sinkbasin）→ **3D 知识库块 `box3d` “B”** + “kNN over B / top-k votes” → 底部融合公式 `a_{t+1} = argmax_α[γ p_agent + (1−γ) p_know]` + 绿字 “world knowledge guided”。
+7. 跨面板流程：机器人 → 左/右面板各 1 条实线箭头；左面板 → 右面板 1 条 “WKM” 箭头；左面板 → 底部 bars、右面板 → 底部 table 各 1 条实线箭头（共 6 条跨面板/跨阶段箭头）。
+8. 虚线分隔：y=564 横向虚线分隔面板与底部真实数据带；右侧外轨虚线反馈路径（sampled 轨迹 → task knowledge，标注 “knowledge synthesis”）。
+9. 底部左：真实数据 **`bars dir=h`** “WKM gain over best baseline (Mistral-7B, pts)”（ALFWorld Seen 3.13 / Unseen 5.44 / WebShop 1.39 / ScienceWorld Seen 2.80 / Unseen 1.77，来自 Table 1）。
+10. 底部右：真实数据 **`table`** “Main results (Mistral-7B, avg. reward)”（Dataset / Best baseline / WKM (ours)，5 行真实数值，表头浅蓝 + 斑马行）。
+11. 底部最下：真实 ALFWorld 轨迹 **`chip_row` ×2** —— “Expert path” 绿 chips（go to fridge 1 / open fridge 1 / take egg 2 / clean egg 2）与 “Sampled path” 红 chips（go to countertop 1 / go to countertop 2）。
+12. 色系：黄/蓝粉彩底 + 红 `#be123c`（失败/警示）+ 青绿 `#0f766e`（正确/state knowledge）+ 蓝 `#1d4ed8`（task knowledge）+ 琥珀 `#b45309`（真实增益数据）；墨色 `#111827`/`#334155`；字号 5 级（22 面板标题 / 20 区块标题 / 18 正文 / 16 注释 / 14 chip），中位 18px = **1.5%W**。
 
 ## 5. Stylist / Visualizer：关键实现
 
-- **粉彩面板**：`panel` 原子，`fill=#fff6df` / `#eaf4ff`，`stroke=#1e293b sw=1.6 rx=16`，`shadow="2,3,6,0.14"`；`title_style=text`（深色 `#111827` 20px 粗体），**不使用 `title_style=bar`**；标题下划线用 `line sw=3 linecap=round` 手绘（避免额外圆角种类）。
-- **大插图（`illustration`）**：`search_tree` 320px ×2（27.6%W，红/绿路径，非高亮节点 `#94a3b8`/`#e2e8f0`）、`robot` 132px（11.4%W，跨面板顶边）、`book` 108px（9.3%W）、`network` 108px n=9（9.3%W）、`step_badge` 28px ×2；全部带软阴影（共 7 处阴影）。
-- **功能图标**：任务卡 `icon kind=doc_search size=40 style=duotone color=#1d4ed8 accent=#0f766e`（3.4%W，主图标）；内联状态图标 `cross`/`tick` 28px（2.4%W，均配文字标签，非唯一视觉焦点）。
-- **白卡**：仅 1 张（左上任务卡，示例输入）；右下推理区改为**虚线分组框**（`zone fill=none dash="3,3"`），避免大块白卡。
-- **序列/芯片**：`chip_row` ×2（4 个轨迹 chip，`w=250 h=38 rx=8`，红 `#fda4af` / 青绿 `#99f6e4`）、`dot_row` ×1（4 个步骤点，3 红 1 绿，active=4）。
-- **机制微图**：`bars` ×1（Action probs 0.62/0.24/0.14）、`math` ×5（策略公式 ×2、融合公式、κ、s_t）、`illustration` ×7、`chip_row` ×2、`dot_row` ×1；`detail-audit` micro=11、types=4、ratio=0.92、concrete=illustration/data/tokens/math。
-- **字号**：26（图标题）/ 20（面板标题）/ 16（正文、任务、知识标题、公式、区块标题）/ 13.5（注释、图例、chip、轴标签）；中位 13.5px = 1.16%W；标题/正文 1.625；相邻比 1.30/1.25/1.185。
-- **配色**：粉彩 `#fff6df`（传统）/ `#eaf4ff`（WKM）；强调色红 `#be123c`（失败/警示）、青绿 `#0f766e`（正确路径/state knowledge）、蓝 `#1d4ed8`（task knowledge/结构）；chip 填充 `#fda4af` / `#99f6e4`；墨色 `#1e293b`/`#111827`/`#334155`。`style-audit` `hueFamilies=4`（蓝/红/橙/青，其中橙来自引擎固定 marker 定义，非可见内容）、`saturatedHues=4`。
-- **质感**：面板/插图软阴影（7 处）；手绘多色插图（robot/book/network/search_tree/step_badge）；虚线分组（4 处）；圆角 5 级（16/12/8/4/2）；结构描边 3 级（1.2/1.4/1.6，`style-audit strokeWidths=3`），流程箭头 2.2–2.4，标题强调线 3.0。
+- **面板**：`panel style=paper`（平涂、无描边、rx=0、无阴影），左黄 `#fff6df` / 右蓝 `#eaf4ff`；`title_style=text` 深色 22px 标题，**无标题条**；面板不等宽（520 vs 608，核心 WKM 面板 50.7%W）。
+- **无图内标题/副标题/venue 徽章**：顶部只有图例与机器人；面板标题是唯一标题级文字。
+- **无图标贴片**：0 个 `icon`；全部用 `illustration`（robot、search_tree ×2、book、network、step_badge ×2）与 `box3d`。
+- **真实产物（≥2 类）**：`bars` ×2（左面板无刻度概率条 + 底部真实 Table 1 增益条）、`table` ×1（真实 Table 1 主结果）、`chip_row` ×2（真实 ALFWorld 动作序列）、`box3d` ×1（state knowledge base B）、`illustration` ×7；`mediaArtifacts=3`。
+- **真实数据**：ALFWorld / WebShop / ScienceWorld / Mistral-7B / WKM / Best baseline / 真实数值 70.44/73.57 等；无 `Dataset 1/2/3`、`Baseline A/B/C`、`d1/d2/d3`。
+- **One-Example-Through-All**：同一任务 “put a clean egg in microwave” 贯穿任务条 → task knowledge（egg in fridge / clean in sinkbasin）→ state knowledge（egg in hand / next: sinkbasin）→ expert/sampled 轨迹 chips → 最终动作选择公式。
+- **反馈回路走外轨**：`path d="M 1176 820 L 1188 820 L 1188 160 L 1168 160"` 沿最右侧空白走正交折线，虚线 `dash="5,4"`，不穿过任何子框/文字；箭头指向 task knowledge 白底区右缘。
+- **公式全部用 `math`**：5 个公式（策略公式 ×2、融合公式、κ、s_t），无伪 LaTeX 文本。
+- **字号**：22 / 20 / 18 / 16 / 14 五级；`text` 原子中位 18px = 1.5%W；SVG 级中位（含 table/chip/bars 标签）1.33%W。
+- **质感**：7 个手绘插图 + 1 个 3D 块 + 2 处阴影（robot、book）+ 4 级圆角（0/4/6/8）+ 4 级线宽（1.2/1.3/1.6/2.2–2.4）+ 2 处虚线。
 
-## 6. 最终门禁结果
+## 6. Critic：最终门禁结果
 
 命令：
 
@@ -73,161 +76,101 @@ node skills/semagram-figure/scripts/figure-audit.mjs docs/validation/generation/
 node bin/geometry.mjs docs/validation/generation/paper_wkm.sema
 ```
 
-结果：**VERIFY PASS**（`report.ok = true`），`style-audit` **0 告警**，`geometry` **PASS / clean=true**。
+结果：**VERIFY PASS**（`report.ok = true`），`style-audit` **0 告警**，`geometry` **PASS / clean=true**，`detail-audit` **PASS**。
 
 | 步骤 | 结果 | 明细 |
 | --- | --- | --- |
-| compile | ok | `semagram; 1160x860`，lint 0 告警 |
-| pptx-audit | ok | `shapes=256 equations=5 fonts=Arial/Cambria Math` |
-| review | skip | 无 `--ref`（design 模式） |
-| detail-audit | ok | `micro=11 types=4 textBlocks=1 ratio=0.92 concrete=illustration/data/tokens/math`（illustration 7、bars 1、chip_row 2、dot_row 1、math 5） |
-| style-audit | **ok（0 告警）** | `headerBars=0 cardGrid=1 flowArrows=7 whiteCards=1 dashedZones=4 stepBadges=2 customIllustrations=7 icons=4 genericIcons=0.36 placeholderTokens=0 shadowDensity=7 rxUniformity=0.44 pastelArea=0.42 satArea=0.001 whiteArea=0.54`；`medianTextPctW=1.16 grayTextPct=0 inkStrokePct=75 fills=19 hueFamilies=4 saturatedHues=4 typeSizes=5 textColors=5 strokeWidths=3 radii=5 nearAlign=0` |
-| geometry | **ok（clean=true）** | `atoms=73 text=42 shapes=28 edges=0`；`overlap=0 crossings=0 labelOcclusion=0/0 whitespace=0.307`；`alignment within=0.93 sharedEdges=0.66`；`hierarchy [26,16,13.5] monotone`；`contrast min=5.47 violations=0`；`palette chromatic=6 neutral=6 colorblind=0` |
-| complexity | ok | `primitives=217 (text=87 line=72 rect=35 path=23) svg=40KB`；limits 1500/800/1536KB |
+| compile | ok | `semagram; 1200x860`，lint 0 告警 |
+| pptx-audit | ok | `shapes=266 equations=5 fonts=Arial/Cambria Math` |
+| detail-audit | ok | `micro=12 types=4 textBlocks=0 ratio=1.00 concrete=illustration/threeD/data/tokens/math` |
+| style-audit | ok（advisory） | `ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style, round13)`，0 告警 |
+| geometry | ok | `overlap=0 crossings=0 labels=0/0 contrast=4.92`；advisories 全 true（obstacles=0、whitespace coverage=0.666、alignment within=0.893 / shared=0.587、hierarchy monotone、palette chromatic=6、colorblind 0/0） |
+| complexity | ok | `primitives=229 (text=98 line=71 rect=38 path=20 polygon=2) svg=39KB`；上限 1500/800/1536KB |
+| review | skip | 无 `--ref`（`--design` 模式像素复核为咨询项） |
+| PowerPoint open | 未跑 | `verify` 提示 `NOT delivery-ready: PowerPoint open test required`；本轮只交付 `.sema`/`.svg`，未跑 `--open` |
 
-说明：`verify` 末尾提示 `NOT delivery-ready: PowerPoint open test required`，因为任务指定的门禁命令未带 `--open`；本次交付以 `--design --strict --geometry` 全通过为准，未做 PowerPoint 实开测试。
+**style-audit round 13 / 13b 指标（0 告警）**：
 
-### 6.1 像素统计（PIL/numpy，与 gap 分析同口径）
-
-| 指标 | 本图 round 12 | F01 原图（520×214） | 说明 |
+| 指标 | 值 | 指标 | 值 |
 | --- | --- | --- | --- |
-| 非白像素占比 | **0.525** | 0.795 | 达标（≥0.50）；低于 F01 的满版树 |
-| 白底占比 | 0.476 | 0.205 | 留白更多 |
-| 粉彩浅色占比 | **0.363** | 0.617 | 略高于 0.35 目标，远低于 F01 |
-| 高饱和占比 | **0.044** | 0.026 | 低（≤0.10） |
-| 暗部占比 | 0.031 | 0.040 | 接近 |
-| 平均饱和度 | **0.119** | 0.155 | 落在 0.10–0.22 |
-| 彩色像素平均饱和度 | **0.471** | 0.236 | 高于 0.42 指导线：两棵 320px 搜索树的红/青绿路径节点为大面积实心圆（见 §10 引擎 gap） |
-| Colorfulness | 43.9 | 36.5 | 略高于 F01 |
+| `figureTitle` | **0** | `subtitle` | **0** |
+| `venueBadge` | **0** | `panelShadow` | **0** |
+| `panelRxUniform` | **0** | `iconTiles` | **0** |
+| `genericLabels` | **0** | `textScale` | **1.5%W** |
+| `mediaArtifacts` | **3** | `nativeCode` | **0** |
+| `pseudoMath` | **0** | `disclaimers` | **0** |
+| `aspectRatio` | **1.4** | `equalPanels` | **0** |
+| `headerBars` | **0** | `cardGrid` | **1** |
+| `whiteCards` | **1** | `flowArrows` | **6** |
+| `dashedZones` | **2** | `stepBadges` | **2** |
+| `pastelArea` | **0.38** | `satArea` | **0.001** |
+| `shadowDensity` | **2** | `rxUniformity` | **0** |
+| `typeSizes` | **6** | `strokeWidths` | **4** |
+| `radii` | **4** | `textColors` | **5** |
+| `saturatedHues` | **4** | `hueFamilies` | **4** |
+| `medianTextPctW`（SVG 级） | **1.33%W** | `grayTextPct` | **0%** |
+| `inkStrokePct` | **57%** | `nearAlign` | **0** |
+| `prose` | **0** | `placeholderTokens` | **0** |
+| `genericIcons` | **0** | `fills` | **22** |
 
-## 7. 12 条硬规则自检表
+**probe（最终 PNG）**：`1200x860 ink=49.8% bg=#feffff palette=8 blocks=35 text=40`（text 为 probe 上限 40；非白像素 50.2%）。
 
-| # | 硬规则 | 本图实测 | 结论 |
+## 7. round 13 硬规则自检表（19 条）
+
+| # | 规则 | 本轮落实 | 证据 |
 | --- | --- | --- | --- |
-| 1 | 禁止高饱和标题条 | `headerBars=0`；面板 `title_style=text` 深色标题 + 手绘 3px 强调下划线 | 达标 |
-| 2 | 粉彩面板 + 深色标题文字 | 2 个粉彩面板（`#fff6df` / `#eaf4ff`，rx=16，墨边 sw=1.6）；白卡 1 张（任务卡示例输入） | 达标 |
-| 3 | ≤3 色系 + 1 警示色 | 黄/蓝粉彩 + 蓝/青绿/红；`hueFamilies=4`（含引擎 marker 橙）、`saturatedHues=4`；`satArea=0.001`；平均饱和度 0.119 | 达标（彩色像素饱和度 0.471 见 §10） |
-| 4 | 流程式布局，不是卡片网格 | 2 面板 + 7 条跨面板/跨阶段箭头（task→robot、robot→左右面板、左右面板→轨迹/推理、图例）；`cardGrid=1` | 达标 |
-| 5 | 虚线分隔分区 | `dashedZones=4`（横向/纵向分隔线 + 轨迹分组框 + 推理分组框） | 达标 |
-| 6 | 编号步骤圆形徽章 | `stepBadges=2`（① 红 / ② 蓝，`illustration kind=step_badge` 28px） | 达标 |
-| 7 | ≥1 个示例输入/输出 | 示例输入：任务卡（doc_search 40px + 任务句）；示例输出：4 个轨迹 chip + 最终动作 chip + 步骤点阵 | 达标 |
-| 8 | ≥1 个手绘插图或 3D 块 | `robot` 132px、`search_tree` 320px ×2、`book` 108px、`network` 108px、`step_badge` ×2（共 7 个 illustration） | 达标 |
-| 9 | 论文原术语与真实数据 | Task: Put a clean egg in the microwave；go to countertop / go to fridge / heat egg (unclean) / clean egg in sinkbasin；Task knowledge κ；State knowledge s_t；Action probs 0.62/0.24/0.14；`a_{t+1} ~ π_θ(· | h_t)`；`a_{t+1} = argmax(γ p_agent + (1−γ) p_know)`；无占位符 | 达标 |
-| 10 | 质感层次 | 结构描边 3 级（1.2/1.4/1.6）+ 流程箭头 2.2–2.4 + 强调线 3.0；圆角 5 级（16/12/8/4/2）；阴影 7 处（面板/插图）；虚线 4 处；手绘多色插图 | 达标 |
-| 11 | 信息密度 | micro=11、types=4、ratio=0.92；主锚点 320px 树（27.6%W，墨迹 21.6%W×33.1%H）；次锚点 robot 11.4%W、book/network 9.3%W；非白 0.525 | 达标 |
-| 12 | 禁止仪表盘味 | `headerBars=0`、`cardGrid=1`、`whiteCards=1`、`flowArrows=7`、`dashedZones=4`、`stepBadges=2`；无「每面板标题条 + 白卡网格 + 每卡一图标」组合 | 达标 |
+| 1 | 禁止图内标题/副标题/venue 徽章 | 无图内大标题/副标题/会议年份；只有面板标题与区块标题 | `figureTitle=0 subtitle=0 venueBadge=0` |
+| 2 | 面板平涂，不要卡片 UI | 两面板 `panel style=paper`：平涂、无描边、rx=0、无阴影 | `panelShadow=0 panelRxUniform=0`；目检 |
+| 3 | 禁止图标贴片 | 0 个 `icon`；全部 `illustration` / `box3d` | `iconTiles=0 genericIcons=0` |
+| 4 | 每图 ≥2 类真实产物 | `bars`（真实增益）+ `table`（真实主结果）+ `chip_row`（真实轨迹）+ `box3d` + `illustration` | `mediaArtifacts=3`；detail `concrete=illustration/threeD/data/tokens/math` |
+| 5 | 字号放大 | `text` 中位 18px = 1.5%W；5 级字号（22/20/18/16/14） | `textScale=1.5`；SVG 级 `medianTextPctW=1.33`（旧阈值 1.0） |
+| 6 | 真实数据 | ALFWorld / WebShop / ScienceWorld / Mistral-7B / WKM / 真实数值 70.44/73.57/… | `genericLabels=0`；bars/table 数值来自 Table 1 |
+| 7 | 流程式版式 | 2 个不等宽面板（520 vs 608，核心 50.7%W）+ 320px 主锚点 ×2 + 6 条跨面板/跨阶段箭头 | `equalPanels=0 flowArrows=6`；主锚点 26.7%W × 37.2%H |
+| 8 | 虚线分隔分区 | y=564 横向虚线 + 右侧外轨虚线反馈路径 | `dashedZones=2` |
+| 9 | 编号步骤圆形徽章 | ① / ② 两个 `step_badge`（28px，深色底白字） | `stepBadges=2` |
+| 10 | 质感层次 | 7 个手绘插图 + 1 个 3D 块（`box3d` B）+ 2 处阴影（robot/book）+ 4 级圆角 + 4 级线宽 + 2 处虚线 | `shadowDensity=2 radii=4 strokeWidths=4`；detail `texture=7` |
+| 11 | 信息密度 | 12 个机制微图（7 illustration + 2 bars + 2 chip_row + 1 box3d），2 个主锚点（320px 树），多个次锚点（book/network/table/bars） | detail `micro=12 types=4 ratio=1.00`；probe 非白 50.2% |
+| 12 | 禁止仪表盘味 | 无标题条、无白卡网格、无图标贴片、无等宽等高面板 | `headerBars=0 cardGrid=1 whiteCards=1` |
+| 13 | 零渲染硬伤 | 无脚本泄漏；公式全部 `math` | `nativeCode=0 pseudoMath=0` |
+| 14 | 图内不放免责批注 | 无「示意/非真实/illustrative」等说明句 | `disclaimers=0` |
+| 15 | 克制配色与视觉重心 | 黄/蓝粉彩底 + 红/青绿/蓝/琥珀语义色；边框统一墨色/浅灰；图例覆盖 4 个语义色 | `saturatedHues=4 hueFamilies=4 textColors=5`；目检 |
+| 16 | One-Example-Through-All | “put a clean egg in microwave” 贯穿任务条、task/state knowledge、expert/sampled 轨迹、动作公式 | 目检 + 源码 |
+| 17 | 不放「假数据图表」 | 左面板概率条无刻度/无数字（`value_labels=0`）；底部 bars/table 为真实 Table 1 数据 | 目检 + 源码 |
+| 18 | 反馈回路走外轨 | 右侧外轨正交虚线 `path`，不穿子框/文字；面板不等宽、核心 ≥40%W；宽高比 1.40 | `obstacles=0`；`equalPanels=0 aspectRatio=1.4` |
+| 19 | 统一英文排版 | 全英文 + Arial + Cambria Math；线宽/圆角/插图风格统一 | `fonts=Arial/Cambria Math`；目检 |
 
 ## 8. 生成轮次与每轮改动
 
-### 轮 0：Retriever + 首稿（v1）
+- **Round 1（初稿）**：按 Planner 重写 `.sema`：1200×860、两平涂面板（520/608）、320px 搜索树 ×2、机器人跨顶边、book/network、真实 bars + table + 轨迹 chips、外轨虚线反馈、5 个 `math` 公式。首轮 `style-audit` 拦截 1 项：`textColors=6`（`step_badge` 内部白色数字计入文字色）；`compile` lint 拦截 1 项：`top-k votes` 与 `synthesize` 文字可能重叠。修复：dot_row 标签与 `synthesize` 改用 `#334155`（文字色降到 5）；`synthesize` 下移到 y=508。
+- **Round 2（目检精修）**：左面板 “Action probs” 三个标签 `heat clean take` 偏挤 → `bars` 宽 152→156、`label_size` 16→14；`synthesize` 改为名词短语 `knowledge synthesis`（x=1000, y=508），贴近外轨虚线；重新渲染目检。
+- **Round 3（数据与规则补强）**：底部 bars 标题补单位 `(Mistral-7B, pts)`；重新跑 `verify --design --strict --geometry` 与 `style-audit`，均通过；提交 `f6804c69a`。
+- **Round 4（提交后 F01 对比 + 3D 质感补强）**：打开 F01 对比后，为满足规则 10「3D 块或真实图像 ≥1」并强化 state knowledge base B 的语义，把 `dot_row` 替换为 `box3d` “B”（64×40，depth=8，浅蓝 3D 块）+ “kNN over B / top-k votes”；重跑全部门禁仍 PASS；`git commit --amend` 为 `a58c85dc9`。
 
-- 读 `GENERATION_GAP_ANALYSIS.md`、`STYLE_GUIDE.md` §0、`TOP_CONFERENCE_ANATOMY.md`、`DSL_SPEC.md`、`ATOM_CATALOG.md`、`SKILL.md`；看 `docs/gallery/` 的 F03、HD06、S01、HD08（均非 F01）。
-- 首稿 1160×860：双粉彩面板（500×400）+ 深色标题 + 手绘强调线 + 编号徽章 + 两棵 320px 搜索树 + 132px 机器人跨顶边 + 108px 书本/网络 + 任务卡 + 轨迹 chips + 步骤点阵 + 推理公式 + 最终动作 chips + 红绿图例 + 虚线分隔。
-- 首轮 `style-audit`：`hues=5`（引擎固定 marker 的橙/绿/青 + 内容色）、`radii=7`（面板标题下划线 rx=1、bars rx=2、图例 rx=4、chip rx=8、任务卡 rx=10、zone/卡片 rx=12、面板 rx=16）。
-- 首轮 `verify`：PASS（overlap=0、geometry clean）。
+## 9. F01 对比（提交后）
 
-### 轮 1：消除色系/圆角告警（v2）
+- 参考：`docs/gallery/F01.webp`（520×214，宽高比约 2.43；`benchmark/originals/F01.jpg` 在本 worktree 未落盘，使用 gallery 版本）。
+- `review.mjs --ref docs/gallery/F01.webp --cand .tmp_gen/paper_wkm/paper_wkm.png --map docs/validation/generation/paper_wkm.sema`：
+  - `meanAbs=39.55`，`ssim=0.334`，`inkIoU=0.081`，`inkIoU_soft=0.084`，`diffInk=27526`，`FAIL`（`--design` 下为咨询项，不阻断）。
+  - 热点集中在顶部图例/机器人区域与面板内树的位置（布局重排导致，非渲染缺陷）。
+- `probe.mjs`：本图 `1200x860 ink=49.8% text=40`；F01 `520x214 ink=79.9% text=19`。
+- 目检对比：
+  - **相同**：左黄右蓝平涂面板；机器人跨面板顶边；红失败路径 / 绿正确路径的大搜索树；book（task knowledge）+ network（state knowledge）；红/绿图例；无图内大标题/副标题/venue 徽章；真实 ALFWorld 示例。
+  - **不同（有意为之）**：F01 是 2 面板宽 teaser（约 2.4:1），本图按 round 13 要求增加底部真实数据带（bars + table + 轨迹 chips），宽高比 1.40；F01 的知识插图在右面板左侧、树在右侧，本图树在左、知识列在右；F01 有 `know probs` / `agent probs` 小柱状图与叶子 ✗/✓ 标记，本图用融合公式 + kNN 知识库块 B + 红框 “hallucinatory action” 表达；F01 面板有细黑描边，本图用 `panel style=paper` 无描边平涂（round 13 默认写法）。
+  - **像素指标低的原因**：布局按 round 13 重排（底部真实数据带、知识列镜像、无描边面板），与 F01 的像素位置不对应；`review` 在 `--design` 下为咨询项，不作为本轮门禁。
 
-- 把面板 `accent=` 下划线改为手绘 `line sw=3`（去掉 rx=1），任务卡 rx 10→12；圆角种类降为 5（16/12/8/4/2）。
-- 把绿色 chip 填充 `#a7f3d0`（绿系）改为 `#99f6e4`（青系），避免绿系家族计数达到 3；`hueFamilies` 5→4，`style-audit` 0 告警。
-- 目检发现右侧 “Task knowledge”/“State knowledge” 与 κ / s_t 间距过小，记录待修。
+## 10. 审美自评
 
-### 轮 2：布局精修（v3）
+- **优点**：已去掉幻灯片味（无图内大标题/副标题/venue 徽章、无标题条、无图标贴片、无阴影卡片）；两面板平涂 + 深色标题；真实 Table 1 数据（bars + table）与真实 ALFWorld 轨迹；同一示例贯穿全图；反馈回路走外轨虚线；配色克制（黄/蓝底 + 红/青绿/蓝/琥珀语义色）；字号比 round 12 明显放大（中位 18px vs 13.5px）；3D 知识库块 + 手绘插图 + 真实数据形成质感层次。
+- **不足**：搜索树是引擎的示意二叉树（圆节点 + 连线），不如 F01 手绘树有“分支探索”的细节；没有叶子 ✗/✓ 标记与 “first step” 标注；SVG 级中位字号 1.33%W，仍低于顶会均值 1.87%W（`textScale` 1.5%W 已过 1.4 门禁）；底部 table/chip 文字 14–16px 偏小；宽高比 1.40 比 F01 的宽 teaser 更“高”，底部数据带占约 1/3 高度；`knowledge synthesis` 标签略悬浮，与外轨虚线的关联靠位置暗示。
 
-- 面板高度 400→408（y=112..520），右侧知识列下移留出底部呼吸；右树 x=640→632，左右侧栏 x=336/940→344/948，书本/网络 x=952→960；κ/s_t 右移。
-- 底部整体下移：分隔线 y=532、轨迹 zone y=572..712、步骤点阵 y=780、推理区 y=564..832；轨迹 zone 与面板左缘对齐（x=28）。
-- 目检发现 “Inference” 标题未生效（脚本替换未命中）、公式位置未同步，记录待修。
+## 11. 引擎与流程 gap 清单
 
-### 轮 3：公式区与符号间距（v4）
-
-- 补 “Inference” 标题（16px 粗体），策略公式 y=624、融合公式 y=696，标签与 “Example output” 同步下移；κ x=1080、s_t x=1088，消除与标签的贴边。
-- 目检发现左面板右下（hallucinatory chip 下方）留白偏大，记录待修。
-
-### 轮 4：左面板补策略公式（v5）
-
-- 左面板侧栏补 `a_{t+1} ~ π_θ(· | h_t)`（y=452）+ 红字 “blind trial-and-error”（y=476），填满左面板右下并强化「blind policy」语义。
-- `verify` PASS、`style-audit` 0 告警。
-
-### 轮 5：色盲安全与对比度（v6）
-
-- `geometry` 报 colorblind advisory：`#fecaca` vs `#99f6e4`（protanopia ΔE 9.6）、`#cbd5e1` vs `#99f6e4`（deuteranopia ΔE 6.5）。
-- 把树非高亮节点色 `#cbd5e1`→`#94a3b8`、失败 chip 填充 `#fecaca`→`#fda4af`；`geometry` colorblind=0。
-- 副作用：`first step` 文字（`#334155`）在 `#94a3b8` 上对比度 4.04 <4.5；改为 `#111827` 后 contrast min=5.47、violations=0。
-- 左面板 hallucinatory chip 填充统一为 `#fda4af`，与底部失败 chip 语义一致。
-
-### 轮 6：提交后打开 F01 对比，右下白卡改虚线推导区（v8，最终）
-
-- 先提交 `178fbb02c`（sema + svg），随后打开 `docs/gallery/F01.webp`（520×214）做并排目检与 `review.mjs` 对比。
-- 对比后把右下 “Inference” 白卡改为虚线分组框（`zone fill=none dash="3,3"`），白卡从 2 张降为 1 张（仅任务卡），更接近 F01 的「无白卡」观感；`dashedZones=4`、`whiteCards=1`、`style-audit` 仍 0 告警、`verify` PASS。
-- 最终 SVG 重新编译，报告更新。
-
-## 9. 与 F01 原图的对比（提交后）
-
-### 9.1 原图获取说明
-
-生成阶段未打开任何 F01 文件。提交 `178fbb02c` 后才打开 `docs/gallery/F01.webp`（520×214 缩略图）做目检与 `review.mjs` 对比。工作区 `benchmark/originals/` 只有 `manifest.json`，没有 `F01.jpg`，因此本次对比使用随包的 `docs/gallery/F01.webp`；这是本次对比的一个诚实限制（缩略图分辨率较低，像素指标仅作咨询）。
-
-### 9.2 review 指标
-
-```bash
-node skills/semagram-figure/scripts/review.mjs \
-  --ref docs/gallery/F01.webp \
-  --cand .tmp_gen/paper_wkm/final.png \
-  --out .tmp_gen/paper_wkm/diff.png --json
-```
-
-| 指标 | 本图 round 12 | round 11 | 说明 |
-| --- | --- | --- | --- |
-| meanAbs | **40.77** | 42.94 | 优于 round 11（design 对比仅咨询，复刻阈值 14） |
-| ssim | **0.3174** | 0.3694 | 低于 round 11（版式更高、内容更多） |
-| inkIoU | **0.076** | 0.113 | 低于 round 11（画布 1.35 vs F01 2.43，墨迹配准被拒） |
-| inkIoU_soft | **0.080** | 0.121 | 同上 |
-| aspectDelta | **0.4449** | 0.335 | 本图 1160×860（1.35）比 round 11（1.61）更高，离 F01 的 2.43 更远 |
-| ink-fit | skipped | skipped | 墨迹包围盒宽高比差 80%，拒绝强行拉伸 |
-| residual | missingInk 49.7%、extraInk 13.1%、toneInInk 13.2%、backgroundTone 21.3%、shade 2.7% | missingInk 38.9%、extraInk 17.1%、toneInInk 23.3%、backgroundTone 17.4%、shade 3.3% | 差异主要来自版式不同（F01 两棵满版树、无公式/任务卡/轨迹 chips） |
-| pass | false | false | 设计对比不要求过复刻阈值 |
-
-并排对比图：`.tmp_gen/paper_wkm/side_by_side.png`（F01 在上、本图在下，同宽 1160）；差异图：`.tmp_gen/paper_wkm/diff.png`。
-
-### 9.3 目检对比
-
-| 维度 | F01 原图 | 本图 round 12 | 评价 |
-| --- | --- | --- | --- |
-| **版式** | 2 个粉彩面板（左黄右蓝），两棵搜索树占满面板；每面板顶部一个机器人跨顶边；图例在面板内；无公式、无白卡、无编号徽章 | 2 个粉彩面板（左黄右蓝），两棵 320px 搜索树 + 侧栏知识/概率/公式；1 个共享机器人跨两面板顶边；顶部图例；编号徽章；任务卡 + 轨迹 chips + 推理公式 + 虚线分组 | 本图更「方法图」：信息完整、可读数值与公式；F01 更「teaser」：树更大、更紧凑、一眼讲完对比 |
-| **锚点** | 树约 35–39%W，占满面板；机器人约 8.6%W ×2；book/network 小图标约 4–6%W | 树 320px（27.6%W，墨迹 21.6%W×33.1%H）×2；机器人 132px（11.4%W）；book/network 108px（9.3%W） | F01 树更大；本图锚点数量更多、尺寸更均衡，符合任务指定的 320px 树 |
-| **配色** | 黄/蓝粉彩 + 红/绿路径 + 紫/黑概率条；彩色像素饱和度 0.236 | 黄/蓝粉彩 + 红/青绿路径 + 蓝/青绿知识 + 粉/青绿 chips；彩色像素饱和度 0.471 | F01 更克制；本图红/青绿路径节点为大面积实心圆，饱和度偏高（见 §10） |
-| **质感** | 粗墨边手绘卡通、白节点 + 红/绿箭头、虚线箭头 | 细墨边（1.6）+ 多色矢量插图（robot/book/network/search_tree）+ 软阴影 + 虚线分组 + 手绘强调线 | F01 手绘感更强；本图更接近「干净矢量论文图」，符合 STYLE_GUIDE 的墨边/圆角/阴影规范 |
-| **信息量** | 少而精：树拓扑、红/绿路径、first step、hallucinatory action、task/state knowledge、know./agent probs、trajectories、legend | 多而细：任务卡、4 个轨迹 chip、步骤点阵、Action probs 数值、κ/s_t 具体文本、2 条公式、最终动作 chips、编号徽章、虚线分组 | 本图信息量更大（方法细节、示例输入/输出）；F01 信息密度更高（用树和图标在更小画布里讲完对比） |
-| **可读性** | 关键标签大而清楚；树节点无标签，靠颜色/位置读 | 所有标签 13.5–26px，对比度 ≥5.47；公式、概率数值、知识文本具体；13.5px 注释在 1160px 下相对偏小 | 本图细节更易读；F01 关键概念更易读 |
-
-## 10. 审美自评与引擎/流程 gap
-
-### 10.1 审美自评
-
-- **优点**：双粉彩面板 + 深色标题文字 + 手绘强调线，彻底去掉 round 11 的高饱和标题条；两棵 320px 搜索树（红/青绿路径）成为主锚点；机器人跨面板顶边、书本/网络插图、红绿图例、轨迹 chips、公式、编号徽章、虚线分组齐全；`style-audit` 0 告警、`geometry` clean、`verify` PASS；整体读起来像「论文方法主图」而不是 SaaS 仪表盘。
-- **不足**：
-  1. 彩色像素平均饱和度 0.471，高于 gap 分析 0.42 的指导线；主要来自 `search_tree` 高亮路径的大面积实心节点（引擎只支持整节点填 accent 色，不能白节点 + 彩色边）。高饱和面积仅 4.4%，平均饱和度 0.119 仍在 0.10–0.22。
-  2. 粉彩像素占比 0.363，略高于 0.35 目标（双面板 teaser 的固有面积；`style-audit pastelArea=0.42` 仍在 0.45 阈值内）。
-  3. 画布 1160×860（1.35）比 F01 的 2.43 更方，`aspectDelta=0.445`；这是为了容纳 320px 树 + 公式 + 轨迹 chips 的取舍。
-  4. 与 F01 相比，树没有占满面板（侧栏放了 Action probs / 知识插图 / 公式），teaser 冲击力略弱；但任务明确要求 320px 树 + 书本/网络 + 轨迹 chips + 公式，本图在这些约束下做了平衡。
-  5. 左面板的 `a_{t+1} ~ π_θ(· | h_t)` 与右下推理区公式重复；这是为了填满左面板右下并强化「blind policy」语义，可接受但略冗余。
-
-### 10.2 引擎与流程 gap 清单
-
-| # | gap | 影响 | 建议 |
-| --- | --- | --- | --- |
-| 1 | `search_tree` 高亮路径把整颗节点填成 accent 色（不能白节点 + 彩色边/箭头） | 大面积高饱和节点拉高 `sat_colored`（0.471 vs 0.42），也不如 F01 的「白节点 + 红/绿箭头」手绘感 | 给 `search_tree` 增加 `node_fill=` / `edge_only=1` 或 `style=outline`，让高亮只作用于边/描边 |
-| 2 | `style-audit` 的 `hueFamilies` 把 `<defs>` 里引擎固定生成的 arrow marker 颜色（`#b45309`/`#d97706`/`#f59e0b` 等）计入色系 | 即使作者只用 3 个色系，`hueFamilies` 也会被 marker 的橙/绿/青抬高；本轮通过把绿色 chip 改成青色才压到 4 | `style-audit` 统计 fills 时跳过 `<defs>`/`<marker>`，或引擎只生成实际用到的 marker |
-| 3 | `style-audit` 的 `radii` 统计包含 `bars` 内部 rx=2、`panel` 标题下划线 rx=1 等原子内部圆角 | 作者圆角只有 3 级时也可能报 `radii>5`；本轮靠去掉 `panel accent=` 下划线、任务卡 rx 10→12 才降到 5 | `radii` 跳过 `data-prim="bars"` 等原子内部 rect，或把 panel 下划线改为无 rx 的 line |
-| 4 | `typeSizes` 统计包含 `illustration kind=step_badge` 内部编号文字（10.58px） | 作者 4 级字号（26/20/16/13.5）会被报成 5 种 | `typeSizes` 跳过 `data-prim="illustration"` 内部 text，或 step_badge 编号按画布字号渲染 |
-| 5 | `geometry` 把整棵 `search_tree` 的 bounding box 当作 `#94a3b8` 背景检查文字对比度 | `first step` 放在树框内会被判对比度不足（4.04），必须改成 `#111827` | geometry 对 illustration 内部按实际节点/背景判断，或允许 `contrast_skip` |
-| 6 | `benchmark/originals/F01.jpg` 不在工作区（只有 `manifest.json`） | 只能用 520px 的 `docs/gallery/F01.webp` 做 review 与目检，像素指标受缩略图限制 | 在 worktree 提供 originals 或让 `review.mjs` 支持 gallery webp 作为参考 |
-| 7 | `panel title_style=text` 的 `accent=` 下划线固定 rx=1，增加圆角种类 | 与 `radii≤5` 冲突，本轮改用手绘 `line` | 把 panel 下划线改为 `<line>` 或允许 `accent_rx=0` |
-| 8 | `chip_row` 不支持逐 chip 图标/前缀符号 | 轨迹 chip 只能靠颜色区分失败/成功，不能像 F01 那样加绿勾/红叉 | `chip_row` 增加 `icons=` 或 `prefix=`（如 `✓,✗`） |
-| 9 | `search_tree` 只支持单条高亮路径（left/right） | 不能像 F01 那样在同一棵树里画多条红失败分支 + 一条绿正确路径 | `search_tree` 支持 `highlight=left+right` 或自定义路径列表 |
-
-## 11. 结论
-
-- 门禁：`verify --design --strict --geometry` **PASS**；`style-audit` **0 告警**（`headerBars=0`、`cardGrid=1`、`flowArrows=7`、`hues=4`）；`geometry` **clean**（overlap=0、contrast=5.47、colorblind=0）；`detail-audit` **PASS**（micro=11、types=4、ratio=0.92）。
-- 风格：双粉彩面板 + 深色标题文字 + 手绘强调线 + 编号徽章 + 320px 大搜索树（红/青绿路径）+ 跨顶边机器人 + 书本/网络插图 + 红绿图例 + 轨迹 chips + 公式 + 虚线分组；白卡仅 1 张（示例输入任务卡），无高饱和标题条、无卡片网格。
-- 诚实缺口：彩色像素平均饱和度 0.471（指导线 0.42）、粉彩像素 0.363（目标 0.35）、画布 1.35 比 F01 的 2.43 更方；`F01.jpg` 不在工作区，对比使用 `docs/gallery/F01.webp`。
+1. **geometry `obstacles` 只检查 `edge` 原子**：`line`/`path` 箭头不进入 `#layer_edges`，因此本图外轨反馈 `path` 的 `obstacles=0` 是“无 edge”而非“已检查 path”。建议 geometry 把带 `arrow=` 的 `line`/`path` 也纳入障碍检查（本轮已目检确认不穿框/字）。
+2. **`style-audit` `textColors` 计入插图内部文字**：`step_badge` 的白字被计入第 6 种文字色，迫使把其他注释改成 `#334155`；建议跳过 `illustration` 内部文字，或把白字/深底徽章文字豁免。
+3. **`textScale` 与 SVG 级 `medianTextPctW` 口径分叉**：`textScale` 只统计 `text` 原子（1.5%W），SVG 级中位把 table/chip/bars 标签也算进去（1.33%W）；两个指标同时展示时容易误读，建议在报告/审计里注明口径。
+4. **`bars dir=h` 数值格式**：`2.80` 显示为 `2.8`，没有固定小数位选项；真实表格数据需要统一小数位时只能接受。
+5. **`table` 等宽列 + 单一对齐**：不支持按列宽/按列对齐；长数据集名（ScienceWorld Unseen）限制了字号，只能拆成 3 列（Dataset / Best baseline / WKM）。
+6. **`search_tree` 插图缺叶子 ✗/✓ 与 “first step” 标注**：F01 用它们强化“失败/正确”语义；本轮用红框 callout + 红/绿路径 + 图例替代。
+7. **`box3d` 默认标签色 `#0f172a`**：会新增文字色，需显式 `label_color=#111827`；建议默认与正文墨色一致。
+8. **`review.mjs` 对 F01 的像素指标**：本轮按 round 13 重排布局（底部真实数据带、知识列镜像），像素指标天然偏低；`--design` 已将其标为咨询项，建议在报告模板中明确“设计重排不追求像素对齐”。
+9. **`verify --design` 的 delivery-ready 提示**：未跑 `--open` 时提示 `NOT delivery-ready: PowerPoint open test required`；本轮只交付 `.sema`/`.svg`，未跑 PowerPoint 实测，如实记录。

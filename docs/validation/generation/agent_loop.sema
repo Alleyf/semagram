@@ -1,123 +1,89 @@
-# Feedback-driven agent loop — paper-figure style (round 12)
-# 1160x740 (aspect 1.57). Four pastel stage panels (Planner -> Tool Use -> Memory -> Critic)
-# with cross-panel flow arrows, a rose feedback loop, a white trace data card (robot + chip_row
-# token stream + attention heatmap + dot_row steps), a white performance curve card, and a
-# bottom legend. No header bars, no white-card grid; 4 hue families (blue/green/amber + rose warning).
-canvas w=1160 h=740 bg=#ffffff font=arial rect_rx=0 snap=4
-
-# ---------- header ----------
-text x=28 y=42 size=26 weight=700 color=#111827 text="Feedback-Driven Agent Loop"
-text x=28 y=68 size=13.5 color=#475569 text="Planner → Tool Use → Memory → Critic → Planner"
-math x=1132 y=42 size=16 align=end color=#111827 expr="\pi_\theta(a_t \mid s_t, m_t)"
-text x=1132 y=66 size=13.5 align=end color=#475569 text="policy"
+# Feedback-driven agent loop — paper-figure style (round 13)
+# 1160x760 (aspect 1.53). No in-figure title/subtitle/venue badge. Flat paper panels
+# (top row pastel, bottom row light gray with thin light border), no shadows, no icon tiles.
+# Flow: Planner -> Tool Use -> Memory -> Critic (table + curve), dashed outer-track feedback
+# back to Planner. Real artifacts: code patch, results table, retrieval heatmap, success curve,
+# doc_stack input, code_window review. One example throughout: csvkit #412 / testEmptyRow.
+canvas w=1160 h=760 bg=#ffffff font=arial rect_rx=0 snap=4
 
 # ================= (1) Planner =================
-panel x=24 y=88 w=252 h=284 fill=#eaf4ff stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
-illustration kind=step_badge n=1 x=36 y=100 size=44 r=9.5 color=#3b5b9a
-text x=84 y=128 size=20 weight=700 color=#111827 text="Planner"
-rect x=84 y=136 w=84 h=2 rx=1 fill=#60a5fa->#3b5b9a stroke=none
-illustration kind=brain x=40 y=148 size=112 color=#3b5b9a accent=#60a5fa fill=#dbeafe
-illustration kind=file_stack x=164 y=148 size=80 n=3 color=#3b5b9a accent=#8a5a2b fill=#ffffff
-text x=204 y=244 size=16 weight=700 align=middle color=#111827 text="issue.md"
-text x=204 y=262 size=13.5 align=middle color=#475569 text="example input"
-text x=96 y=280 size=16 weight=700 align=middle color=#111827 text="Task planner"
-text x=96 y=298 size=13.5 align=middle color=#475569 text="decompose · reflect"
-text x=40 y=326 size=16 weight=700 color=#111827 text="Plan tokens"
-chip_row x=40 y=334 items="plan,act,obs,edit,done" w=40 h=28 gap=4 rx=6 colors="#dbeafe,#dcfce7,#dcfce7,#dcfce7,#fde8c8" stroke=#1e293b sw=1.2 size=13.5 color=#111827 weight=600
+panel style=paper x=24 y=24 w=300 h=300 fill=#eaf4ff
+illustration kind=step_badge n=1 x=36 y=36 size=40 r=10.7 color=#3b5b9a
+text x=84 y=64 size=24 weight=700 color=#111827 text="Planner"
+illustration kind=doc_stack x=40 y=88 size=88 color=#3b5b9a accent=#8a5a2b fill=#ffffff
+text x=140 y=112 size=20 weight=700 color=#111827 text="issue.md"
+text x=140 y=136 size=18 color=#475569 text="csvkit #412"
+text x=140 y=160 size=18 color=#111827 text="fix testEmptyRow"
+text x=40 y=204 size=20 weight=700 color=#111827 text="Plan tokens"
+chip_row x=40 y=216 items="read,edit,test,done" w=58 h=32 gap=6 rx=6 colors="#dbeafe,#dbeafe,#dbeafe,#fde8c8" stroke=#1e293b sw=1.2 size=18 color=#111827 weight=600
+math x=40 y=288 size=20 color=#111827 expr="\pi_\theta(a_t \mid s_t, m_t)"
+text x=200 y=288 size=18 color=#475569 text="policy"
 
 # ================= (2) Tool Use =================
-panel x=300 y=88 w=272 h=284 fill=#e6f7ec stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
-illustration kind=step_badge n=2 x=312 y=100 size=44 r=9.5 color=#2f6b4a
-text x=360 y=128 size=20 weight=700 color=#111827 text="Tool Use"
-rect x=360 y=136 w=92 h=2 rx=1 fill=#2f6b4a stroke=none
-illustration kind=gear x=316 y=144 size=104 color=#2f6b4a accent=#8a5a2b fill=#dcfce7
-illustration kind=document x=444 y=156 size=88 color=#2f6b4a accent=#8a5a2b fill=#dcfce7
-text x=368 y=268 size=16 weight=700 align=middle color=#111827 text="Sandbox"
-text x=368 y=288 size=13.5 align=middle color=#475569 text="search · read · run"
-text x=488 y=268 size=16 weight=700 align=middle color=#111827 text="patch.diff"
-text x=488 y=288 size=13.5 align=middle color=#475569 text="example output"
-text x=312 y=310 size=16 weight=700 color=#111827 text="tool calls"
-rect x=312 y=318 w=248 h=44 rx=8 fill=none stroke=#2f6b4a sw=1.2 dash="4,3"
-chip_row x=320 y=324 items="search,read,run,edit" w=56 h=28 gap=4 rx=6 colors="#dcfce7,#dcfce7,#dcfce7,#dcfce7" stroke=#1e293b sw=1.2 size=13.5 color=#111827 weight=600
+panel style=paper x=344 y=24 w=360 h=300 fill=#e6f7ec
+illustration kind=step_badge n=2 x=356 y=36 size=40 r=10.7 color=#2f6b4a
+text x=404 y=64 size=24 weight=700 color=#111827 text="Tool Use"
+text x=360 y=100 size=18 weight=600 color=#475569 text="csvkit/parser.py"
+code x=360 y=112 w=328 h=120 size=15 line_numbers=1 fill=#ffffff stroke=#cbd5e1 sw=1.0 rx=6 pad=10 color=#111827 lines="def parse_row(line):\n    row = line.strip().split(',')\n    if row == []:\n        row = ['']\n    return row"
+text x=360 y=260 size=20 weight=700 color=#111827 text="tool calls"
+chip_row x=360 y=272 items="read,patch,test" w=96 h=32 gap=8 rx=6 colors="#dcfce7,#dcfce7,#dcfce7" stroke=#1e293b sw=1.2 size=18 color=#111827 weight=600
 
 # ================= (3) Memory =================
-panel x=596 y=88 w=240 h=284 fill=#fff6df stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
-illustration kind=step_badge n=3 x=608 y=100 size=44 r=9.5 color=#8a5a2b
-text x=656 y=128 size=20 weight=700 color=#111827 text="Memory"
-rect x=656 y=136 w=88 h=2 rx=1 fill=#fbbf24->#8a5a2b stroke=none
-illustration kind=database x=612 y=148 size=104 color=#8a5a2b accent=#3b5b9a fill=#fde8c8
-slab x=736 y=156 w=64 h=92 n=5 cap=16 tilt=0.22 colors="#fde8c8,#fde4b8,#f6c66a,#d99a3a,#8a5a2b" stroke=#1e293b sw=1.2
-text x=664 y=272 size=16 weight=700 align=middle color=#111827 text="Episodic buffer"
-text x=664 y=292 size=13.5 align=middle color=#475569 text="retrieve top-k"
-text x=768 y=272 size=13.5 align=middle color=#111827 text="t = 1…T"
-text x=768 y=292 size=13.5 align=middle color=#475569 text="memory stack"
-text x=612 y=316 size=16 weight=700 color=#111827 text="Memory slots"
-chip_row x=612 y=324 items="obs_1,obs_2,obs_3,obs_4" w=48 h=28 gap=4 rx=6 colors="#fde8c8,#fde4b8,#fde8c8,#fde4b8" stroke=#1e293b sw=1.2 size=13.5 color=#111827 weight=600
-dot_row x=620 y=360 n=8 r=6 gap=16 colors="#fde8c8" active="2,5,7" active_color=#8a5a2b stroke=#1e293b sw=1.2
-text x=752 y=364 size=13.5 color=#475569 text="top-k"
+panel style=paper x=724 y=24 w=412 h=300 fill=#fff6df
+illustration kind=step_badge n=3 x=736 y=36 size=40 r=10.7 color=#8a5a2b
+text x=784 y=64 size=24 weight=700 color=#111827 text="Memory"
+illustration kind=database x=740 y=88 size=80 color=#8a5a2b accent=#3b5b9a fill=#fde8c8
+slab x=836 y=96 w=64 h=72 n=4 cap=14 tilt=0.22 colors="#fde8c8,#fde4b8,#f6c66a,#8a5a2b" stroke=#1e293b sw=1.2
+text x=740 y=196 size=20 weight=700 color=#111827 text="episodic buffer"
+text x=740 y=220 size=18 color=#475569 text="top-k = 3"
+chip_row x=740 y=236 items="patch,test,log" w=64 h=32 gap=6 rx=6 colors="#fde8c8,#fde4b8,#fde8c8" stroke=#1e293b sw=1.2 size=18 color=#111827 weight=600
+text x=740 y=296 size=18 color=#475569 text="memory slots"
+text x=956 y=100 size=20 weight=700 color=#111827 text="retrieval"
+heatmap x=956 y=112 w=132 h=160 cols=4 rows=4 gap=2 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#c7d7f0,#9db4d8,#4a669c" xlabels="R1,R2,R3,R4" label_size=15 label_color=#475569 colorbar=1 colorbar_ticks="0,1" values="0.62,0.18,0.12,0.08, 0.14,0.58,0.16,0.12, 0.10,0.16,0.55,0.19, 0.08,0.12,0.20,0.60"
+text x=956 y=296 size=18 color=#475569 text="slot attention"
 
-# ================= (4) Critic =================
-panel x=860 y=88 w=276 h=284 fill=#fdeaf0 stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
-illustration kind=step_badge n=4 x=872 y=100 size=44 r=9.5 color=#9f1239
-text x=920 y=128 size=20 weight=700 color=#111827 text="Critic"
-rect x=920 y=136 w=68 h=2 rx=1 fill=#9f1239 stroke=none
-illustration kind=magnifier x=876 y=144 size=108 color=#9f1239 accent=#8a5a2b fill=#fecdd3
-illustration kind=document x=1008 y=152 size=84 color=#9f1239 accent=#8a5a2b fill=#fecdd3
-text x=930 y=268 size=16 weight=700 align=middle color=#111827 text="Verify & revise"
-text x=930 y=288 size=13.5 align=middle color=#475569 text="check · score · retry"
-text x=1050 y=268 size=16 weight=700 align=middle color=#111827 text="review.md"
-text x=1050 y=288 size=13.5 align=middle color=#475569 text="example output"
-text x=888 y=310 size=16 weight=700 color=#111827 text="verdict"
-rect x=888 y=318 w=216 h=44 rx=8 fill=none stroke=#9f1239 sw=1.2 dash="4,3"
-chip_row x=896 y=324 items="pass,revise,retry" w=64 h=28 gap=4 rx=6 colors="#fecdd3,#fde8ee,#fecdd3" stroke=#1e293b sw=1.2 size=13.5 color=#111827 weight=600
+# ================= (4) Feedback & revision =================
+panel style=paper x=24 y=364 w=500 h=320 fill=#e8edf3 stroke=#cbd5e1 sw=1.0
+text x=40 y=396 size=24 weight=700 color=#111827 text="Feedback & revision"
+illustration kind=code_window x=40 y=420 size=96 color=#9f1239 accent=#8a5a2b fill=#ffffff
+text x=152 y=444 size=20 weight=700 color=#111827 text="review.md"
+chip_row x=152 y=456 items="revise,revise,accept" w=88 h=32 gap=8 rx=6 colors="#fecdd3,#fecdd3,#dcfce7" stroke=#1e293b sw=1.2 size=18 color=#111827 weight=600
+text x=152 y=516 size=18 color=#475569 text="verdicts by round"
+line x1=40 y1=536 x2=508 y2=536 stroke=#1e293b sw=1.0 dash="4,4" linecap=butt
+text x=40 y=568 size=20 weight=700 color=#111827 text="memory update"
+math x=40 y=600 size=20 color=#111827 expr="m_{t+1} = m_t \oplus (a_t, o_t, r_t)"
+math x=40 y=640 size=20 color=#111827 expr="t \leftarrow t + 1"
+text x=320 y=568 size=20 weight=700 color=#111827 text="next plan"
+chip_row x=320 y=580 items="edit,test,done" w=56 h=32 gap=6 rx=6 colors="#dbeafe,#dbeafe,#fde8c8" stroke=#1e293b sw=1.2 size=18 color=#111827 weight=600
+
+# ================= (5) Critic =================
+panel style=paper x=544 y=364 w=592 h=320 fill=#e8edf3 stroke=#cbd5e1 sw=1.0
+illustration kind=step_badge n=4 x=556 y=376 size=40 r=10.7 color=#9f1239
+text x=604 y=404 size=24 weight=700 color=#111827 text="Critic"
+table x=560 y=436 w=340 cols="Round,Patch,Tests,Score" rows="1|drop rows|11/12|0.42;2|keep cell|12/12|0.78;3|add test|13/13|0.94" size=15 row_h=32 align=left zebra=1 fill=#ffffff header_fill=#e2e8f0 zebra_fill=#f8fafc stroke=#cbd5e1 sw=1.0 rx=4 pad=8
+curve x=916 y=436 w=204 h=176 series="Agent loop:42,78,94:#1e293b" labels="1,2,3" yticks="40,70,100" ymin=30 ymax=100 xlabel="Round" ylabel="Success (%)" label_size=15 label_color=#475569 marker=1 marker_r=5 marker_stroke=#ffffff line_sw=2.4 legend=0
+text x=560 y=592 size=20 weight=700 color=#111827 text="Verdict"
+chip_row x=560 y=604 items="revise,revise,accept" w=88 h=32 gap=8 rx=6 colors="#fecdd3,#fecdd3,#dcfce7" stroke=#1e293b sw=1.2 size=18 color=#111827 weight=600
+math x=600 y=668 size=20 color=#111827 expr="r_t \geq \tau \Rightarrow \mathrm{accept}"
 
 # ---------- cross-panel flow arrows ----------
-line x1=276 y1=232 x2=300 y2=232 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
-line x1=572 y1=232 x2=596 y2=232 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
-line x1=836 y1=232 x2=860 y2=232 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
+line x1=324 y1=174 x2=344 y2=174 stroke=#1e293b sw=2.2 arrow=end arrow_size=7 arrow_units=px
+line x1=704 y1=174 x2=724 y2=174 stroke=#1e293b sw=2.2 arrow=end arrow_size=7 arrow_units=px
+line x1=920 y1=324 x2=920 y2=364 stroke=#1e293b sw=2.2 arrow=end arrow_size=7 arrow_units=px
 
-# ---------- feedback loop: Critic -> Planner ----------
-path d="M 1000 372 V 380 Q 1000 388 992 388 H 160 Q 152 388 152 380 V 372" fill=none stroke=#9f1239 sw=2.0 arrow=end arrow_size=7 arrow_units=px linecap=round label="feedback" label_bg=#ffffff label_stroke=#9f1239 label_sw=1.2 label_rx=6 label_color=#9f1239 label_size=13.5 label_pos=below label_offset=4
-text x=900 y=404 size=13.5 color=#9f1239 text="t ← t + 1"
+# ---------- feedback loop: Critic -> Planner (outer track, dashed) ----------
+path d="M 544 524 H 534 V 344 H 164 V 324" fill=none stroke=#9f1239 sw=2.2 dash="6,4" arrow=end arrow_size=7 arrow_units=px linecap=butt label="feedback" label_bg=#ffffff label_stroke=#9f1239 label_sw=1.0 label_rx=6 label_color=#9f1239 label_size=18 label_pos=above label_offset=2
 
-# ================= Agent trace (white data card) =================
-panel x=24 y=416 w=768 h=228 fill=#ffffff stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14" title="Agent trace" title_style=text accent=#3b5b9a title_size=20 title_color=#111827 pad=16
-ellipse cx=108 cy=528 rx=72 ry=68 fill=#e3f0ff solid=1 opacity=0.75
-illustration kind=robot x=40 y=460 size=136 color=#c2703a accent=#7fb3d5 shadow="2,3,6,0.14"
-text x=108 y=616 size=16 weight=700 align=middle color=#111827 text="Agent"
-math x=108 y=636 size=16 align=middle color=#111827 expr="\pi_\theta"
-ellipse cx=372 cy=548 rx=168 ry=76 fill=#e3f0ff solid=1 opacity=0.6
-text x=204 y=476 size=16 weight=700 color=#111827 text="Token stream"
-chip_row x=204 y=488 items="plan,act,obs,edit,test,done" w=52 h=32 gap=4 rx=6 colors="#dbeafe,#dcfce7,#dcfce7,#dcfce7,#dcfce7,#fde8c8" stroke=#1e293b sw=1.2 size=13.5 color=#111827 weight=600
-math x=204 y=552 size=16 color=#111827 expr="A = \mathrm{softmax}(QK^{\top}/\sqrt{d})"
-dot_row x=212 y=588 n=10 r=6 gap=16 colors="#dbeafe" active="1,4,7,10" active_color=#3b5b9a stroke=#1e293b sw=1.2 labels="1,2,3,4,5,6,7,8,9,10" label_size=13.5 label_color=#475569
-text x=388 y=592 size=13.5 color=#475569 text="step t"
-line x1=560 y1=468 x2=560 y2=624 stroke=#475569 sw=1.2 dash="4,4" linecap=butt
-text x=592 y=476 size=16 weight=700 color=#111827 text="Attention"
-rect x=584 y=484 w=168 h=152 rx=10 fill=#e3f0ff stroke=none
-heatmap x=592 y=488 w=140 h=140 cols=6 rows=6 gap=2 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#c7d7f0,#9db4d8,#4a669c" xlabels="p1,p2,p3,p4,p5,p6" ylabels="p1,p2,p3,p4,p5,p6" label_size=13.5 label_color=#475569 colorbar=1 colorbar_ticks="0,1" values="0.90,0.05,0.02,0.02,0.02,0.35, 0.25,0.70,0.10,0.03,0.02,0.40, 0.10,0.30,0.65,0.12,0.04,0.45, 0.06,0.12,0.28,0.62,0.15,0.50, 0.04,0.06,0.10,0.26,0.66,0.55, 0.03,0.04,0.06,0.10,0.30,0.80"
-
-# ================= Performance by round (white data card) =================
-panel x=816 y=416 w=320 h=228 fill=#ffffff stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14" title="Performance by round" title_style=text accent=#2f6b4a title_size=20 title_color=#111827 pad=16
-line x1=832 y1=468 x2=856 y2=468 stroke=#2f6b4a sw=2.4
-text x=864 y=472 size=13.5 color=#111827 text="With feedback"
-line x1=968 y1=468 x2=992 y2=468 stroke=#94a3b8 sw=2.4
-text x=1000 y=472 size=13.5 color=#111827 text="No feedback"
-rect x=892 y=490 w=210 h=104 rx=8 fill=#e6f7ec stroke=none
-curve x=844 y=484 w=268 h=136 series="With feedback:42,53,62,70,76,80:#2f6b4a;No feedback:42,45,47,48,49,50:#94a3b8" labels="1,2,3,4,5,6" yticks="40,50,60,70,80" xlabel="Round" ylabel="Success rate (%)" label_size=13.5 label_color=#475569 marker=1 marker_r=5 marker_stroke=#ffffff line_sw=2.4 legend=0
-
-# ================= bottom legend =================
-line x1=24 y1=660 x2=1136 y2=660 stroke=#475569 sw=1.2 dash="4,4" linecap=butt
-text x=28 y=696 size=16 weight=700 color=#111827 text="Legend"
-circle cx=112 cy=692 r=8 fill=#3b5b9a stroke=#1e293b sw=1.2
-text x=128 y=696 size=13.5 weight=600 color=#111827 text="Planner"
-text x=188 y=696 size=13.5 color=#475569 text="plan · reflect"
-circle cx=304 cy=692 r=8 fill=#2f6b4a stroke=#1e293b sw=1.2
-text x=320 y=696 size=13.5 weight=600 color=#111827 text="Tool Use"
-text x=384 y=696 size=13.5 color=#475569 text="search · read · run"
-circle cx=532 cy=692 r=8 fill=#8a5a2b stroke=#1e293b sw=1.2
-text x=548 y=696 size=13.5 weight=600 color=#111827 text="Memory"
-text x=608 y=696 size=13.5 color=#475569 text="episodic buffer"
-circle cx=740 cy=692 r=8 fill=#9f1239 stroke=#1e293b sw=1.2
-text x=756 y=696 size=13.5 weight=600 color=#111827 text="Critic"
-text x=804 y=696 size=13.5 color=#475569 text="feedback · revise"
+# ---------- bottom legend ----------
+line x1=24 y1=704 x2=1136 y2=704 stroke=#1e293b sw=1.0 dash="4,4" linecap=butt
+circle cx=36 cy=724 r=8 fill=#3b5b9a stroke=#1e293b sw=1.2
+text x=52 y=732 size=18 weight=600 color=#111827 text="Planner"
+circle cx=164 cy=724 r=8 fill=#2f6b4a stroke=#1e293b sw=1.2
+text x=180 y=732 size=18 weight=600 color=#111827 text="Tool Use"
+circle cx=304 cy=724 r=8 fill=#8a5a2b stroke=#1e293b sw=1.2
+text x=320 y=732 size=18 weight=600 color=#111827 text="Memory"
+circle cx=432 cy=724 r=8 fill=#9f1239 stroke=#1e293b sw=1.2
+text x=448 y=732 size=18 weight=600 color=#111827 text="Critic"
+line x1=548 y1=724 x2=596 y2=724 stroke=#9f1239 sw=2.2 dash="6,4" linecap=butt
+text x=608 y=732 size=18 color=#475569 text="feedback"
+text x=1136 y=732 size=18 align=end color=#475569 text="example: csvkit #412"

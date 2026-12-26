@@ -550,6 +550,118 @@ rect x=420 y=20 w=60 h=20 rx=10 fill=#1d4ed8 stroke=#1e293b shadow=1`);
   assert.ok(dashSmellRes.shadowDensity > 12 && dashSmellRes.warnings.some((w) => w.startsWith("shadowDensity=")), "too many shadows must warn");
   assert.ok(dashSmellRes.rxUniformity > 0.8 && dashSmellRes.warnings.some((w) => w.startsWith("rxUniformity=")), "uniform radii must warn");
   assert.ok(dashSmellRes.satArea > 0.1 && dashSmellRes.warnings.some((w) => w.startsWith("satArea=")), "large high-saturation area must warn");
+  // round 13 paper-figure checks: no in-figure title/subtitle/venue badge, flat panels, no icon tiles,
+  // larger text, real artifacts and real data labels
+  const slideSmell = path.join(tmp, "slide_smell.sema");
+  fs.writeFileSync(slideSmell, `canvas w=900 h=420 bg=#ffffff
+text x=20 y=30 size=26 weight=bold text="A Slide Title"
+text x=20 y=52 size=12 text="A subtitle sentence that explains the figure"
+text x=800 y=30 size=11 text="NeurIPS 2024"
+panel x=20 y=70 w=300 h=180 fill=#eaf4ff stroke=#1e293b sw=1.5 rx=16 title="A" title_style=text shadow=1
+panel x=340 y=70 w=300 h=180 fill=#e9f8ee stroke=#1e293b sw=1.5 rx=16 title="B" title_style=text shadow=1
+icon kind=graph x=40 y=120 size=32 style=duotone
+icon kind=target x=90 y=120 size=32 style=filled
+text x=40 y=200 size=10 text="Dataset 1"
+text x=120 y=200 size=10 text="Baseline A"
+text x=200 y=200 size=10 text="d1"
+text x=40 y=230 size=10 text="small label"
+text x=120 y=230 size=10 text="another small label"
+text x=200 y=230 size=10 text="third small label"`);
+  const slideRes = auditStyle(slideSmell);
+  assert.ok(slideRes.figureTitle >= 1 && slideRes.warnings.some((w) => w.startsWith("figureTitle=")), "in-figure title must warn");
+  assert.ok(slideRes.subtitle >= 1 && slideRes.warnings.some((w) => w.startsWith("subtitle=")), "in-figure subtitle must warn");
+  assert.ok(slideRes.venueBadge >= 1 && slideRes.warnings.some((w) => w.startsWith("venueBadge=")), "venue badge must warn");
+  assert.ok(slideRes.panelShadow >= 2 && slideRes.warnings.some((w) => w.startsWith("panelShadow=")), "panel shadows must warn");
+  assert.equal(slideRes.panelRxUniform, 1);
+  assert.ok(slideRes.warnings.some((w) => w.startsWith("panelRxUniform=")), "uniform panel rx must warn");
+  assert.equal(slideRes.iconTiles, 2);
+  assert.ok(slideRes.warnings.some((w) => w.startsWith("iconTiles=")), "icon tiles must warn");
+  assert.ok(slideRes.genericLabels >= 3 && slideRes.warnings.some((w) => w.startsWith("genericLabels=")), "generic labels must warn");
+  assert.ok(slideRes.textScale < 1.4 && slideRes.warnings.some((w) => w.startsWith("textScale=")), "small median text must warn");
+  assert.ok(slideRes.mediaArtifacts < 2 && slideRes.warnings.some((w) => w.startsWith("mediaArtifacts=")), "missing real artifacts must warn");
+  const paper13 = path.join(tmp, "paper13.sema");
+  fs.writeFileSync(paper13, `canvas w=900 h=420 bg=#ffffff
+panel style=paper x=20 y=20 w=420 h=200 fill=#eaf4ff title="Training" title_style=text accent=#1d4ed8
+code x=36 y=60 w=388 h=140 title="train.py" size=12 lines="def train(model, x):\\n    logits = model(x)\\n    return logits"
+table x=460 y=20 w=400 cols="Method,CIC-IDS,UNSW-NB15" rows="Ours|78.4|75.2;KitNET|72.6|69.8" size=13
+illustration kind=molecule x=40 y=260 size=96
+illustration kind=pcap_stack x=160 y=260 size=96
+bars x=300 y=250 w=200 h=120 values="3,5,2" labels="A,B,C" label_size=13
+text x=540 y=280 size=18 weight=bold text="Ours"
+text x=540 y=320 size=18 text="KitNET"`);
+  const p13 = auditStyle(paper13);
+  assert.ok(!p13.warnings.some((w) => /^(figureTitle|subtitle|venueBadge|panelShadow|panelRxUniform|iconTiles|genericLabels|textScale|mediaArtifacts)=/.test(w)), `paper-style figure must not trip round 13 checks: ${p13.warnings.join(" | ")}`);
+  // round 13b: script leaks, pseudo-LaTeX in text, disclaimer annotations, flat aspect ratio, equal panels
+  const leak = path.join(tmp, "leak.sema");
+  fs.writeFileSync(leak, `canvas w=1600 h=400 bg=#ffffff
+panel x=20 y=20 w=300 h=200 fill=#eaf4ff stroke=none title="A" title_style=text
+panel x=340 y=20 w=300 h=200 fill=#e9f8ee stroke=none title="B" title_style=text
+text x=40 y=80 size=14 text="function sub() { [native code] }"
+text x=40 y=110 size=14 text="R_{seen} and a_{i,k}"
+text x=40 y=140 size=14 text="数值为示意分数"
+text x=40 y=170 size=14 text="Ours"
+text x=40 y=200 size=14 text="KitNET"`);
+  const leakRes = auditStyle(leak);
+  assert.equal(leakRes.nativeCode, 1, "native code leak must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("nativeCode=")), "native code leak must warn");
+  assert.equal(leakRes.pseudoMath, 1, "pseudo-LaTeX text must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("pseudoMath=")), "pseudo-LaTeX text must warn");
+  assert.equal(leakRes.disclaimers, 1, "disclaimer annotation must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("disclaimers=")), "disclaimer annotation must warn");
+  assert.ok(leakRes.aspectRatio > 2.4 && leakRes.warnings.some((w) => w.startsWith("aspectRatio=")), "flat canvas must warn");
+  assert.equal(leakRes.equalPanels, 1, "equal-width panels must be counted");
+  assert.ok(leakRes.warnings.some((w) => w.startsWith("equalPanels=")), "equal-width panels must warn");
+  // round 13c: math commands that the engine cannot render leak a literal backslash into the SVG
+  const mathLeak = path.join(tmp, "mathleak.sema");
+  fs.writeFileSync(mathLeak, `canvas w=600 h=200 bg=#ffffff
+math x=20 y=60 size=18 expr="a_{t+1} = \\\\argmax_{\\\\alpha}[\\\\gamma p_{\\\\mathrm{agent}}] \\\\, x"
+math x=20 y=120 size=18 expr="\\\\unknowncmd{x}"`);
+  const mathLeakRes = auditStyle(mathLeak);
+  assert.equal(mathLeakRes.mathLeak, 1, "unsupported math command must leak one literal backslash");
+  assert.ok(mathLeakRes.warnings.some((w) => w.startsWith("mathLeak=")), "math leak must warn");
+  const mathClean = path.join(tmp, "mathclean.sema");
+  fs.writeFileSync(mathClean, `canvas w=600 h=200 bg=#ffffff
+math x=20 y=60 size=18 expr="a_{t+1} = \\\\argmax_{\\\\alpha}[\\\\gamma p_{\\\\mathrm{agent}}] \\\\, x"
+math x=20 y=120 size=18 expr="\\\\sum_{t} \\\\| z_0 - f_\\\\theta(z_t, t) \\\\|^2"`);
+  const mathCleanRes = auditStyle(mathClean);
+  assert.equal(mathCleanRes.mathLeak, 0, `supported math commands must not leak: ${mathCleanRes.warnings.join(" | ")}`);
+  // round 14: Method Figure, not a technical poster — no code/tables/loss curves in method figures,
+  // no cartoon illustrations, no wall-to-wall coloured panels, no overflow, no duplicate chips.
+  const poster = path.join(tmp, "poster.sema");
+  fs.writeFileSync(poster, `canvas w=1000 h=600 bg=#ffffff
+panel style=paper x=20 y=20 w=960 h=560 fill=#eaf4ff title="Pipeline" title_style=text
+code x=40 y=80 w=300 h=120 title="train.py" size=12 lines="def train(x):\\n    return x"
+table x=40 y=220 w=300 cols="Method,Acc" rows="Ours|78.4;Base|72.6" size=13
+curve x=40 y=340 w=300 h=120 values="1,2,3"
+illustration kind=robot x=400 y=80 size=96
+chip_row x=400 y=220 items="revise,revise,accept" w=88 h=32 gap=8
+chip_row x=400 y=280 items="revise,revise,accept" w=88 h=32 gap=8
+text x=860 y=80 size=18 text="A title past the edge"
+math x=400 y=360 size=18 expr="r_t\\\\geq\\\\tau\\\\Rightarrow accept"`);
+  const posterRes = auditStyle(poster);
+  assert.equal(posterRes.figureKind, "method");
+  assert.equal(posterRes.codeBlocks, 1, "code block must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("codeBlocks=")), "code block in a method figure must warn");
+  assert.equal(posterRes.resultTables, 1, "result table must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("resultTables=")), "result table in a method figure must warn");
+  assert.equal(posterRes.lossCurves, 1, "loss curve must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("lossCurves=")), "loss curve in a method figure must warn");
+  assert.equal(posterRes.cartoonIcons, 1, "cartoon illustration must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("cartoonIcons=")), "cartoon illustration must warn");
+  assert.ok(posterRes.panelArea > 0.35 && posterRes.warnings.some((w) => w.startsWith("panelArea=")), "wall-to-wall panel fill must warn");
+  assert.ok(posterRes.overflow >= 1 && posterRes.warnings.some((w) => w.startsWith("overflow=")), "text past the panel edge must warn");
+  assert.equal(posterRes.dupContent, 1, "duplicate chip_row must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("dupContent=")), "duplicate chip_row must warn");
+  assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
+  assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
+  const dataFig = path.join(tmp, "datafig.sema");
+  fs.writeFileSync(dataFig, `canvas w=1000 h=600 bg=#ffffff figure=data
+panel style=paper x=20 y=20 w=460 h=260 fill=#eaf4ff title="Ablation" title_style=text
+table x=40 y=80 w=400 cols="Method,Acc" rows="Ours|78.4;Base|72.6" size=13
+curve x=520 y=40 w=400 h=200 values="1,2,3"`);
+  const dataRes = auditStyle(dataFig);
+  assert.equal(dataRes.figureKind, "data");
+  assert.ok(!dataRes.warnings.some((w) => /^(codeBlocks|resultTables|lossCurves)=/.test(w)), `data figure must be exempt from method-figure content checks: ${dataRes.warnings.join(" | ")}`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 // 8b) detail-audit: data atoms count as micro-visuals; pure data figures use lower thresholds
