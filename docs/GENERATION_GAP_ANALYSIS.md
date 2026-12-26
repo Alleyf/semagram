@@ -245,3 +245,20 @@
 - 像素统计：PIL/numpy 脚本（640px 归一化；HSV 阈值：彩色 `S>0.15,V>0.2`，粉彩 `0.08<S≤0.45,V>0.72`，高饱和 `S>0.55,V>0.35`，白 `S<0.06,V>0.92`；色相家族按 36 个 10° bin、>0.4% 占比、间隔 >20° 合并）。
 - 结构统计：SVG 解析（rect/rx/fill/line/path/marker/dash/text/image）+ sema 原子计数；原图结构计数为目检（45 张全部看过），误差 ±1。
 - 局限：原图为 520px webp 缩略图，像素指标受压缩影响；「仪表盘味」是组合特征，单一像素指标无法完全捕捉，因此结论以目检为主、数字为辅；原图结构计数为目检估计，用于量级对比而非精确统计。
+
+---
+
+## 6. round 12 落地情况
+
+| 项 | 状态 | 落点 |
+| --- | --- | --- |
+| 12 条硬规则写入 `STYLE_GUIDE.md` §0 | 完成 | `docs/STYLE_GUIDE.md` |
+| 论文图风格原子：`panel title_style=text|line|bar` + `accent=`、`dot_row`、`chip_row`、`illustration kind=file_stack|step_badge`、`line/path label=` | 完成 | `src/core/engine.js`、`docs/DSL_SPEC.md`、`docs/ATOM_CATALOG.md`、`tests/run_tests.mjs` §46 |
+| 仪表盘味审计：`headerBars`、`cardGrid`、`flowArrows`、`hues` | 完成 | `skills/semagram-figure/scripts/style-audit.mjs`、`tests/tooling_tests.mjs` §8 |
+| 论文图风格审计：`whiteCards`、`dashedZones`、`stepBadges`、`artifacts`、`genericIcons`、`placeholderTokens`、`shadowDensity`、`rxUniformity`、`pastelArea`、`satArea` | 完成 | 同上 |
+| detail-audit 漏洞：`panel`/`icon`/`math` 不再算微图；新增 `concrete` 检查（≥2 类具体产物 + 至少 1 个 asset/illustration/3D；机制 spec 数据微图 ≥3） | 完成 | `skills/semagram-figure/scripts/figure-audit.mjs`、`tests/tooling_tests.mjs` §8b |
+| `icon kind=chart` 静默回退 `cpu`；未知 icon kind 编译期 lint | 完成 | `src/core/engine.js`、`tests/run_tests.mjs` §47 |
+| `mechanism.mjs`：面板 ≥2 且未给 `links` 时自动连接相邻面板 | 完成 | `src/core/mechanism.mjs`、`tests/tooling_tests.mjs` §4 |
+| `ref_guide` 输出 `anchors`/`examples`/`headerBars`/`flow`/`dashed`（分隔线估计） | 完成 | `skills/semagram-figure/scripts/ref_guide.mjs` |
+| 10 张生成图按论文图风格重做 | 进行中（round 12 subagents） | `docs/validation/generation/*.sema` |
+| `refpick` 版式特征权重、`illustration` 论文定制 kind（`pcap_stack`/`bert_layers`/`packet_dots` 等）、`layers`/`code`/`table`/`doc`/`texture`/`sketch` 原子 | 未做（后续轮次） | — |
