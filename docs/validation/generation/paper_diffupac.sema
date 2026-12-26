@@ -12,8 +12,8 @@ text x=28 y=68 size=13 color=#475569 text="BERT-guided diffusion for classifier-
 badge x=1000 y=24 w=132 h=28 text="NeurIPS 2024" fill=#eaf4ff color=#111827 stroke=#1e293b sw=1.2 size=13 rx=6 weight=700
 
 # ---------- stage panels (2 pastel panels; BERT box + bottom data strip are the 2 white cards) ----------
-panel x=24 y=148 w=204 h=392 fill=#eaf4ff stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
-panel x=796 y=148 w=340 h=392 fill=#fff6df stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"
+panel x=24 y=148 w=204 h=392 fill=#eaf4ff stroke=#1e293b sw=1.6 rx=16
+panel x=796 y=148 w=340 h=392 fill=#fff6df stroke=#1e293b sw=1.6 rx=16
 rect x=272 y=148 w=480 h=392 rx=14 fill=#f4f9ff stroke=#1e293b sw=1.6 shadow="2,3,6,0.14"
 rect x=24 y=564 w=1112 h=180 rx=16 fill=#ffffff stroke=#1e293b sw=1.6 shadow="2,3,6,0.14"
 
@@ -22,7 +22,7 @@ line x1=250 y1=100 x2=250 y2=528 stroke=#94a3b8 sw=1.2 dash="3,3"
 line x1=774 y1=100 x2=774 y2=528 stroke=#94a3b8 sw=1.2 dash="3,3"
 
 # ---------- column 1: Pcap Preprocessing ----------
-illustration kind=file_stack x=76 y=156 size=96 n=4 color=#1d4ed8 accent=#b45309 fill=#ffffff shadow="2,3,6,0.14"
+illustration kind=file_stack x=72 y=154 size=104 n=4 color=#1d4ed8 accent=#b45309 fill=#ffffff
 text x=36 y=272 size=13 weight=700 color=#111827 text="capture.pcap"
 text x=36 y=288 size=13 color=#475569 text="first 3 packets / flow"
 line x1=126 y1=294 x2=126 y2=310 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
@@ -65,12 +65,12 @@ text x=288 y=416 size=13 weight=600 color=#111827 text="Hidden"
 chip_row x=346 y=400 items="h_[CLS],h_5056,h_C05A,h_7508,h_A814,h_[SEP]" w=54 h=26 gap=6 rx=6 colors="#ffffff" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
 line x1=398 y1=428 x2=398 y2=446 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
 line x1=622 y1=428 x2=622 y2=446 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
-rect x=288 y=448 w=214 h=68 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 shadow="1,2,4,0.10"
+rect x=288 y=448 w=214 h=68 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2
 text x=300 y=468 size=15 weight=700 color=#111827 text="MUM"
 text x=490 y=468 size=13 align=end color=#475569 text="15% mask"
 text x=300 y=484 size=13 color=#475569 text="Masked flow model"
 chip_row x=300 y=490 items="[CLS],[MASK],C05A" w=52 h=22 gap=6 rx=6 colors="#ffffff,#fde0a0,#ffffff" stroke=#1e293b sw=1.2 size=13 color=#111827 weight=600
-rect x=518 y=448 w=218 h=68 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2 shadow="1,2,4,0.10"
+rect x=518 y=448 w=218 h=68 rx=6 fill=#fde0a0 stroke=#1e293b sw=1.2
 text x=530 y=468 size=15 weight=700 color=#111827 text="SSP"
 text x=724 y=468 size=13 align=end color=#475569 text="pair BCE"
 text x=530 y=484 size=13 color=#475569 text="Same-origin pair"
@@ -79,22 +79,23 @@ chip_row x=530 y=490 items="src→dst,dst→src" w=76 h=22 gap=6 rx=6 colors="#f
 # ---------- column 3: Fine-tuning with Diffusion Model ----------
 math x=966 y=170 size=15 align=middle color=#111827 expr="\min L_{VLB} = \sum_t \| z_0 - f_\theta(z_t, t) \|^2"
 text x=808 y=194 size=13 weight=600 color=#111827 text="normal S_ben"
-dot_row x=856 y=210 n=4 r=5 gap=14 colors="#059669" stroke=#1e293b sw=1.2
+dot_row x=856 y=210 n=4 r=6 gap=14 colors="#059669" stroke=#1e293b sw=1.2
 badge x=926 y=198 w=120 h=24 text="cos ≥ 0.9" fill=#ffffff color=#b45309 stroke=#1e293b sw=1.2 size=13 rx=6 weight=700
 text x=808 y=232 size=13 weight=600 color=#111827 text="malicious S_mal"
-dot_row x=856 y=248 n=4 r=5 gap=14 colors="#be123c" stroke=#1e293b sw=1.2
+dot_row x=856 y=248 n=4 r=6 gap=14 colors="#be123c" stroke=#1e293b sw=1.2
 text x=926 y=244 size=13 color=#475569 text="FAISS"
 line x1=876 y1=258 x2=876 y2=274 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
 text x=884 y=270 size=13 color=#475569 text="concat"
 text x=808 y=290 size=13 weight=600 color=#111827 text="S_benmal"
-dot_row x=856 y=306 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#be123c,#be123c,#be123c" stroke=#1e293b sw=1.2
+dot_row x=856 y=306 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#be123c,#be123c,#be123c" stroke=#1e293b sw=1.2
 math x=976 y=310 size=15 align=start color=#111827 expr="z_0"
 math x=808 y=352 size=15 align=start color=#111827 expr="z_{t-1}"
-dot_row x=856 y=348 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#3b82f6,#be123c,#3b82f6" stroke=#1e293b sw=1.2
+dot_row x=856 y=348 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#3b82f6,#be123c,#3b82f6" stroke=#1e293b sw=1.2
 math x=808 y=398 size=15 align=start color=#111827 expr="z_t"
-dot_row x=856 y=394 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#be123c,#3b82f6,#3b82f6" stroke=#1e293b sw=1.2
+rect x=902 y=384 w=62 h=20 rx=4 fill=none stroke=#b45309 sw=1.2 dash="3,3"
+dot_row x=856 y=394 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#be123c,#3b82f6,#3b82f6" stroke=#1e293b sw=1.2
 math x=808 y=444 size=15 align=start color=#111827 expr="z_T"
-dot_row x=856 y=440 n=8 r=5 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#3b82f6,#3b82f6,#3b82f6" stroke=#1e293b sw=1.2
+dot_row x=856 y=440 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#3b82f6,#3b82f6,#3b82f6" stroke=#1e293b sw=1.2
 line x1=972 y1=318 x2=972 y2=440 stroke=#b45309 sw=2.4 arrow=end arrow_size=7 arrow_units=px
 line x1=986 y1=440 x2=986 y2=318 stroke=#1d4ed8 sw=2.2 arrow=end arrow_size=7 arrow_units=px
 text x=1000 y=340 size=13 weight=700 color=#b45309 text="forward"
@@ -102,7 +103,7 @@ math x=1000 y=362 size=15 align=start color=#111827 expr="q(z_t \mid z_{t-1})"
 text x=1000 y=408 size=13 weight=700 color=#111827 text="reverse"
 math x=1000 y=430 size=15 align=start color=#111827 expr="p_\theta(z_{t-1} \mid z_t)"
 text x=808 y=484 size=13 weight=600 color=#111827 text="adversarial packet"
-dot_row x=856 y=500 n=8 r=5 gap=14 colors="#059669" stroke=#1e293b sw=1.2
+dot_row x=856 y=500 n=8 r=6 gap=14 colors="#059669" stroke=#1e293b sw=1.2
 text x=976 y=492 size=13 weight=700 color=#be123c text="evades NIDS"
 badge x=976 y=500 w=140 h=22 text="classifier-free" fill=#ffffff color=#111827 stroke=#1e293b sw=1.2 size=13 rx=6 weight=600
 

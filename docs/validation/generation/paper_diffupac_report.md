@@ -1,79 +1,74 @@
-# paper_diffupac — 只读论文文字生成 DiffuPac 主图并与原主图对比（round 11）
+# paper_diffupac — 按论文图风格重做 DiffuPac 主图（round 12）
 
 ## 0. 交付与结论
 
 | 项 | 结果 |
 | --- | --- |
-| 论文 | **DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model**（Jasni, Manada, Watabe；NeurIPS 2024；[proceedings](https://proceedings.neurips.cc/paper_files/paper/2024/hash/f1a92c4df8cd7dc1cab2613fb999d5e7-Abstract-Conference.html)） |
-| 输入 | 仅论文文字：摘要、Introduction、§3 Method（3.1–3.3）、§4 Experiments（Table 2/3 数值）、Appendix A.1–A.2；**生成阶段未打开** `benchmark/originals/P01.jpg`、`docs/gallery/P01.webp`、`benchmark/candidates/P01_hand.sema`、`docs/validation/hand_drawn/P01*`、`docs/validation/generation/*` 中任何 P01 相关文件，也未搜索该论文图片 |
-| 产物 | `docs/validation/generation/paper_diffupac.sema`、`paper_diffupac.svg`（1160×720，83.7 KB，纯矢量）、本报告 |
+| 论文 | **DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model**（Jasni, Manada, Watabe；NeurIPS 2024） |
+| 产物 | `docs/validation/generation/paper_diffupac.sema`、`paper_diffupac.svg`（1160×768，71 KB，纯矢量）、本报告 |
 | 最终 `verify --design --strict --geometry` | **PASS**（`ok=true`，`strict=true`，`mode=full`；`deliveryReady=false` 仅因未跑 `--open` PowerPoint 实测） |
-| `detail-audit` | **PASS**：`micro=36 / types=10 / textBlocks=11 / ratio=0.77` |
-| `style-audit` | **0 告警**（`bands=0 panels=5 saturatedPanels=0 prose=1 dots=2 medianTextPctW=1.03 grayTextPct=0 inkStrokePct=100 fills=25 hueFamilies=4 typeSizes=6 textColors=5 strokeWidths=3 radii=4 nearAlign=0`） |
-| `geometry` | **PASS 且 clean=true**：`overlap=0 / crossings=0 / labels=0/0 / contrast=5.02`（119 项检查）；advisory 全绿：coverage 0.823、alignment 0.879/0.841、hierarchy 4 级单调（26/17/14/12，步长 1.529/1.214/1.167）、palette chromatic=8、colorblind 0 |
-| `complexity` | **PASS**：`primitives=549`（rect 255 / text 218 / line 37 / path 30 / polygon 9），SVG 83.7 KB（上限 1500 / 800 / 1536 KB） |
-| 图像密度（PIL） | 非白 0.714、粉彩 0.463、暗部 0.032、平均饱和度 0.22 |
-| 迭代轮次 | 3 轮渲染目检（r1 初稿 → r2 修 Panel 3 公式位置 + 热图加宽 → r3 热图加 normal/malicious 虚线分隔）；另有 2 次审计驱动修正（色系 5→4、圆角 8→4） |
-| 与原主图 P01 的 review（生成提交后才看原图） | `meanAbs=48.89 / ssim=0.2681 / inkIoU=0.226 / inkIoU_soft=0.19 / diffInkPixels=228290`（candidateScaled=true，aspectDelta 8.1%，ink-fit 拒绝配准；design 对比仅咨询） |
-| 提交 | 生成冻结提交 `00a29a7ad`（sema+svg，看原图之前）；本报告随后提交 |
+| `detail-audit` | **PASS**：`micro=24 / types=7 / textBlocks=0 / ratio=1.00 / concrete=illustration/threeD/data/tokens/math` |
+| `style-audit` | **0 告警**（`headerBars=0 cardGrid=1 whiteCards=2 panels=2 flowArrows=8 dashedZones=5 stepBadges=3 hues=4/4 pastelArea=0.25 satArea=0 shadowDensity=2 rxUniformity=0 nearAlign=0 medianTextPctW=1.12 typeSizes=5 textColors=5 radii=5`） |
+| `geometry` | **PASS 且 clean=true**：`overlap=0 / crossings=0 / labels=0/0 / contrast=4.66`；advisory 全绿：coverage 0.722、alignment 0.804/0.815、hierarchy 4 级单调（26/19/15/13，步长 1.368/1.267/1.154）、palette chromatic=7、colorblind 0/0 |
+| `complexity` | **PASS**：`primitives=490`（text 205 / rect 199 / line 51 / path 28 / polygon 7），SVG 71 KB（上限 1500 / 800 / 1536 KB） |
+| 图像密度（PIL 口径，原尺寸 / 640px） | 非白 0.524 / 0.534、粉彩 0.236 / 0.245、暗部 0.020 / 0.010、平均饱和度 0.202 / 0.174、彩色像素平均饱和度 0.477 / 0.423、高饱和面积 0.043 / 0.029 |
+| 迭代轮次 | 6 轮渲染目检（r1 初稿 → r2 左列上移 + 热图加宽 + 标题/图例调整 → r3 colorbar 标题 σ → r4 热图 normal 列加浅蓝底 → r5 阴影 7→2 + 圆点 r=5→6 + z_t 恶意半段虚线框 → r6 file_stack 96→104px）；另有 2 次审计驱动修正（r2 prose 3→1、r7 尝试降饱和圆点触发 colorblind 后回退 r6） |
+| 生成冻结提交 | `30cf24bb5`（r4，sema+svg；打开 P01 之前） |
+| 最终提交 | 见文末（r6 收尾 + 本报告） |
+| 与 P01 的 review（最终 r6） | `meanAbs=44.75 / ssim=0.3482 / inkIoU=0.129 / inkIoU_soft=0.122 / diffInkPixels=235542`（aspectDelta 13.9%，ink-fit 拒绝配准；design 对比仅咨询） |
 
 ---
 
 ## 1. 论文方法摘要（读到的要点）
 
-- **问题**：ML/DL 驱动的 NIDS 很强，但现有对抗包生成方法（Traffic Manipulator = GAN+PSO、TANTRA = LSTM、RL 等）都假设攻击者能访问 NIDS 分类器/特征提取器（surrogate/white-box），不现实。DiffuPac 在**对 NIDS 零先验知识**（classifier-free）下生成能逃逸检测的对抗包。
-- **三阶段**（§3，Figure 1 caption 文字）：
-  1. **pcap pre-processing**（§3.1）：pcap 按 IP/端口/协议切成 session（双向流）→ 再切成单向流 src-to-dst / dst-to-src；每字节转 hex，用 WordPiece 分词（token 0–65535，词表 65536），加 `[CLS] [SEP] [PAD] [MASK]`；每条流只取前 3 个包（每 session 6 个包）。
+- **问题**：现有对抗包生成方法（Traffic Manipulator = GAN+PSO、TANTRA = LSTM、RL 等）假设攻击者能访问 NIDS 分类器/特征提取器；DiffuPac 在**对 NIDS 零先验知识**（classifier-free）下生成能逃逸检测的对抗包。
+- **三阶段**（§3）：
+  1. **Pcap Preprocessing**（§3.1）：pcap 按 IP/端口/协议切成 session（双向流）→ 再切成单向流 src-to-dst / dst-to-src；每字节转 hex，用 WordPiece 分词（token 0–65535，词表 65536），加 `[CLS] [SEP] [PAD] [MASK]`；每条流只取前 3 个包（每 session 6 个包）。
   2. **Pre-training**（§3.2）：输入 = Token + Position + Segment 三种 embedding 相加（各 768 维）；BERT 12 层 / 12 头 / 768 维 / 最大长度 512。两个预训练任务：**MUM**（Masked Unidirectional Flow Model，15% mask，80/10/10 替换策略，NLL）与 **SSP**（Same Sequence-origin Prediction，判断包对是否同向连续，二分类 BCE）；`L = L_MUM + L_SSP`。
-  3. **Fine-tuning with Diffusion Models**（§3.3）：
-     - **Contextual concatenation**：用预训练 BERT 嵌入 normal `S_ben` 与 malicious `S_mal`，按相似度阈值 τ=0.9（FAISS）找上下文对齐的配对，拼成 `S_benmal`，`z_0 = EMB(S_benmal)`。
-     - **Targeted noising**：`z_t = x_t ⊕ y_t`（x_t 属 S_ben、y_t 属 S_mal），前向 `q(z_t|z_{t-1})` 只对 malicious 部分加噪，normal 部分保持干净。
-     - **Reverse with normal guidance**：BERT 作为去噪引擎（fine-tune），把拼接序列当整体去噪，`p_θ(z_{t-1}|z_t)`，优化 `L_VLB`（重建 z_0，强调 malicious 融入 normal 模式）；classifier-free guidance。
-     - **Model dictionary**：区分 **mutable** 字段（TCP flags、TTL、window size）与 **immutable** 字段（5-tuple、payload），训练后把修改过的 mutable 字段与保留的 immutable 字段重组，保证包的功能完整性。
-- **实验**（§4）：Kitsune + CICIDS-2017；6 类攻击 × 6 个分类器（KitNET/DT/IF/MLP/SVM/LR）× 2 个特征提取器（AfterImage/CICFlowMeter）；指标 MER = 1 − N_adv/N_mal。DiffuPac 平均比 Traffic Manipulator 高 9.12 pp、比 TANTRA 高 4.26 pp、总体平均高 **6.69 pp**；Table 2(a) Botnet/CICFlowMeter 的 MER：KitNET 37.24/50.69/46.48、DT 35.88/49.62/60.98、IF 39.78/42.93/49.71、MLP 41.05/53.87/63.05、SVM 88.79/91.95/64.49、LR 24.72/30.52/42.08（GAN&PSO / TANTRA / Ours）。
+  3. **Fine-tuning with Diffusion Model**（§3.3）：用预训练 BERT 嵌入 normal `S_ben` 与 malicious `S_mal`，按相似度阈值 τ=0.9（FAISS）找上下文对齐的配对，拼成 `S_benmal`，`z_0 = EMB(S_benmal)`；**Targeted noising**：`z_t = x_t ⊕ y_t`，前向 `q(z_t|z_{t-1})` 只对 malicious 部分加噪，normal 部分保持干净；**Reverse**：BERT 作为去噪引擎，`p_θ(z_{t-1}|z_t)`，优化 `L_VLB`，classifier-free guidance；**Model dictionary** 区分 mutable（TCP flags、TTL、window size）与 immutable（5-tuple、payload）字段。
+- **实验**（§4）：Kitsune + CICIDS-2017；6 类攻击 × 6 个分类器（KitNET/DT/IF/MLP/SVM/LR）× 2 个特征提取器（AfterImage/CICFlowMeter）；指标 MER = 1 − N_adv/N_mal。DiffuPac 总体平均高 **6.69 pp**；Table 2(a) Botnet/CICFlowMeter 的 MER：KitNET 37.24/50.69/46.48、DT 35.88/49.62/60.98、IF 39.78/42.93/49.71、MLP 41.05/53.87/63.05、SVM 88.79/91.95/64.49、LR 24.72/30.52/42.08（GAN&PSO / TANTRA / Ours）。
 
 ---
 
 ## 2. Retriever：文档与同类顶会原图
 
-- 读了 `docs/TOP_CONFERENCE_ANATOMY.md`、`docs/STYLE_GUIDE.md`、`docs/DSL_SPEC.md`、`docs/ATOM_CATALOG.md`、`skills/semagram-figure/SKILL.md`、`references/design-taste.md`、`references/mechanism-spec.md`、`references/paper-to-figure-workflow.md`，以及 round 10 的 `training_pipeline_3d.sema` / `_report.md` 作为通过门禁的写法样例。
-- 用 `read` 目检了 5 张 `docs/gallery/*.webp`（均非 P01）：
+- 读了 `docs/GENERATION_GAP_ANALYSIS.md`、`docs/STYLE_GUIDE.md` §0（12 条硬规则）、`docs/TOP_CONFERENCE_ANATOMY.md`、`docs/DSL_SPEC.md`、`docs/ATOM_CATALOG.md`、`skills/semagram-figure/SKILL.md`，以及 `style-audit.mjs` / `figure-audit.mjs` 的 round 12 检查实现。
+- 用 `read` 目检了 4 张 `docs/gallery/*.webp`（均非 P01；生成阶段未打开 P01）：
 
 | 图 | 类别 | 观察到的可借用技法 | 本图落地 |
 | --- | --- | --- | --- |
-| F01（WKM, NeurIPS 2024） | framework/teaser | 双粉彩面板、大插图（机器人/搜索树）、红/绿路径、图例 | 5 个粉彩面板 + 白卡图表；大插图 `network`/`brain` 108px；语义色图例 |
-| HD08（ICLR 2027） | framework | 4 列粉彩面板 + 白卡 + 大图标（≥40px）+ 每列一个机制微图 | 每面板标题条 + 44px duotone 图标 + 面板内机制微图 |
-| HD12（ICLR 2025） | pipeline | 顶部大 3D 块 + 下方虚线机制区 + 右侧大曲线图 | 3D `slab`（12 层 BERT）+ `box3d`（BERT 去噪器）+ 大热图/大柱图 |
-| A02（NeurIPS 2024） | architecture | 粉彩分区、密集小标签、大矩阵/热图锚点 | 12×8 噪声热图（主锚点）+ 6 组柱状图（次锚点） |
-| P03（NeurIPS 2024） | pipeline | 阶段标题条、粗箭头、示例输入/输出、底部图例 | 渐变标题条 + 粗数据流箭头 + token 序列示例 + 底部图例 |
+| P03（NeurIPS 2025） | pipeline | 两个大粉彩面板 + 虚线竖分隔 + ①②③ 编号徽章 + 示例输入/输出照片 + 深色标题文字（无标题条） | 三列粉彩/浅色分区 + 虚线竖分隔 + 3 个 `step_badge` + 深色标题 |
+| HD12（NeurIPS 2026） | pipeline | 顶部 3D 块 + 箭头，下方虚线机制区 + 右侧小图表/热图 + 彩色 token | 3D `slab`（12 层 BERT）+ 底部虚线分隔的数据条（热图 + 柱状图） |
+| A02（NeurIPS 2024） | architecture | 不等宽列 + 大矩阵/热图锚点 + 密集小标签 + 照片 | 不等宽三列（204/480/340）+ 12×8 热图 + 6 组柱状图 + 真实 hex/token |
+| F03（ICLR 2025） | framework | 3 个粉彩面板 + 编号徽章 + 虚线框 + 照片 + 箭头 | 粉彩面板 + 编号徽章 + 虚线 targeted-noising 框 + 跨面板箭头 |
 
 ---
 
 ## 3. Planner：结构规划（10 行）
 
-1. **画布与网格**：1160×720（宽高比 1.61，落在 1.3–1.8）；`bg=#ffffff font=arial rect_rx=0 snap=4`；外边距 24，面板间距 12–16，面板内边距 12。
-2. **两行六区**：上排 3 个粉彩面板对应论文三阶段——① 蓝 `#eff6ff`（x=24..308）pcap 预处理、② 绿 `#e9f8ee`（x=324..656）BERT 预训练、③ 琥珀 `#fff6df`（x=672..1136）扩散微调；下排 3 区——④ 琥珀 `#fff6df`（x=24..464）跨扩散步的 targeted noising 热图、⑤ 粉 `#fdeef2`（x=480..780）Model Dictionary、⑥ 白卡（x=796..1136）Evasion Rate 柱状图。粉彩面板共 5 个（≤5），白卡不计入面板。
-3. **主锚点（≥10%W × 18%H）**：④ 的 12×8 噪声热图 216×136 网格（18.6%W × 18.9%H，含标签 216×154 = 21.4%H）；⑥ 的 6 组×3 序列柱状图 316×156（27.2%W × 21.7%H）。
-4. **次锚点（≥6%W）**：② 的 3D `slab` 120×84（10.3%W × 11.7%H）、③ 的 `box3d` BERT 96×40（8.3%W）、① 的 `network` 插图 108px（9.3%W）、② 的 `brain` 插图 108px（9.3%W）、③ 的 8-token 拼接序列 172×24（14.8%W）。
-5. **信息流**：上排左→右 ①→②→③（阶段编号 ①②③ + 面板间 12px 间距）；① 内自上而下「pcap → session → 单向流 → hex → WordPiece」；② 内「embedding 相加 → 12 层编码器 → MUM/SSP 双头 → 损失」；③ 内自上而下「S_ben + S_mal → 拼接 S_benmal → 前向 targeted noising → BERT 反向去噪 → adversarial packet → guidance/classifier-free + L_VLB」；④ 内热图纵向 t=0→T 为前向（右侧向下箭头），T→0 为反向（向上箭头）；⑤ 内 mutable/immutable 两卡 → 重组包；⑥ 柱状图横轴 6 个分类器、纵轴 MER %。
-6. **机制微图**：`heatmap`×1、`grouped_bars`×1、`tokens`×12、`slab`×1、`box3d`×1、`illustration`×2、`icon`×6、`op`×1、`math`×6、`badge`×4、`dot`×2、`panel`×5 → `micro=36 / types=10`。
-7. **字号 4 级（按 %W）**：26（图标题，2.24%W）/ 17（面板标题，1.47%W）/ 14（正文、卡片标题、公式，1.21%W）/ 12（注释、token、轴标签、图例，1.03%W）；步长 1.529 / 1.214 / 1.167，标题/正文比 1.86；中位 1.03%W ≥ 1.0%W（双栏阈值）。
-8. **配色角色（4 色系 + 中性墨）**：蓝 `#1d4ed8`/`#dbeafe` = normal 包 / 预处理 / 输入；绿 `#059669`/`#dcfce7` = BERT 预训练；琥珀 `#b45309`/`#fde0a0` = 扩散 / malicious 包 / 微调；玫瑰 `#be123c`/`#fecdd3` = 噪声 / 对抗 / 焦点与结果；墨色 `#111827/#334155/#475569/#1e293b`。显式彩色 8 个（`#dbeafe #fde0a0 #fecdd3 #1d4ed8 #059669 #b45309 #be123c #fbbf24`），色盲安全 0 冲突。
-9. **质感**：5 个粉彩 `panel`（rx=16、`shadow="2,3,6,0.14"`、墨色描边 sw=1.4）+ 6 条渐变标题条（rx=10、`shadow="1,2,4,0.12"`）+ 白卡（rx=10，图表卡 rx=16）+ 2 个大插图（`shadow="2,3,6,0.14"`）+ 1 个 `slab` + 1 个 `box3d` + 6 个 44px duotone 图标（3.8%W）。
-10. **密度目标**：nonwhite ≥0.50、pastel ≥0.25；实测 nonwhite 0.714、pastel 0.463、平均饱和度 0.22。
+1. **画布与网格**：1160×768（宽高比 1.51，落在 1.3–1.8）；`bg=#ffffff font=arial rect_rx=0 snap=4`；外边距 24–28，列间距 44，面板内边距 12。
+2. **三列不等宽 + 底部数据条**：左列 `Pcap Preprocessing`（x=24..228，w=204，17.6%W，粉彩蓝 `#eaf4ff` 面板）；中列 `Pre-training`（x=272..752，w=480，41.4%W，浅蓝白 BERT 大框 `#f4f9ff`）；右列 `Fine-tuning with Diffusion Model`（x=796..1136，w=340，29.3%W，粉彩琥珀 `#fff6df` 面板）；底部数据条（x=24..1136，y=564..744，白卡）放 12×8 噪声热图与 Evasion Rate 分组柱状图。列间两条虚线竖分隔（x=250、x=774）。
+3. **主锚点（≥10%W × 18%H）**：中列 BERT 大框 480×392（41.4%W × 51.0%H），内部淡色网络线（3 条水平淡线 + 6 条 fan-out 线）、Token/Position/Segment embedding 行、3D `slab`（12 层）、Hidden 行（`h_[CLS]…`）、MUM/SSP 两个黄色头。
+4. **次锚点（≥6%W）**：左列 `file_stack` 104px（9.0%W）、中列 `slab` 200×64（17.2%W）、底部 12×8 热图 240×112（20.7%W × 14.6%H）、6 组×3 序列柱状图 548×120（47.2%W × 15.6%H）。
+5. **主流程方向与跨面板箭头**：左→中→右→底部数据条。跨面板箭头 3 条：`tokens`（左→中，y=521）、`BERT`（中→右，y=306）、`MER`（右→底部，x=966）；另有列内纵向箭头（左列 3 条、中列 3 条、右列 2 条 + concat 1 条、热图 2 条）。
+6. **虚线分隔**：2 条列间竖虚线 + 1 条底部热图/柱状图竖虚线 + 1 条热图 normal/malicious 竖虚线 + 1 个 z_t 恶意半段虚线框（`dash="3,3"`）。
+7. **编号步骤**：3 个 `illustration kind=step_badge`（1 蓝 `#1d4ed8`、2 绿 `#047857`、3 琥珀 `#b45309`，r=10，size=24），放在阶段标题左侧。
+8. **示例输入/输出（论文具体对象）**：左列 `file_stack`（pcap 文件堆）+ 真实 hex `5056/C05A/7508/A814` + WordPiece `[CLS]/5056/C05A/[SEP]`；中列真实 token 芯片 `[CLS]/5056/C05A/7508/A814/[SEP]` 与 `h_[CLS]…h_[SEP]`；右列 packet 圆点行（绿 normal / 红 malicious / 蓝 Gaussian noise）+ `z_0 → z_{t-1} → z_t → z_T` + 输出 adversarial packet；底部 12×8 噪声热图与 Table 2(a) 真实 MER 柱状图。
+9. **色系（≤3 + 1 警示色）**：蓝（预处理 / BERT / Gaussian noise）、绿（normal / Position embedding / 预训练徽章）、琥珀（扩散 / MUM/SSP / forward）、红（malicious / 逃逸 / 警示）；中性墨 `#111827/#1e293b/#475569`。4 个色相家族（3 主色 + 1 警示红），色盲安全 0 冲突。
+10. **字号 4 级（按 %W）**：26（图标题，2.24%W）/ 19（阶段与底部标题，1.64%W）/ 15（小节标题、公式，1.29%W）/ 13（正文、token、轴标签、图例，1.12%W）；步长 1.368 / 1.267 / 1.154，标题/正文比 2.0；中位 1.12%W ≥ 1.0%W（双栏阈值）。`step_badge` 内部字号 11.5 不计入几何层级（在 illustration 组内）。
 
 ---
 
 ## 4. Stylist / Visualizer：关键实现
 
-- **面板与标题条**：`panel fill=#eff6ff/#e9f8ee/#fff6df/#fff6df/#fdeef2 stroke=#1e293b sw=1.4 rx=16 shadow="2,3,6,0.14"`；标题条 `rect rx=10 fill=c0->c1 shadow="1,2,4,0.12"`（蓝 `#dbeafe->#bfdbfe`、绿 `#bbf7d0->#86efac`、琥珀 `#fde0a0->#fbbf24`、粉 `#fecdd3->#fda4af`）；图标 `icon style=duotone size=44`（`folder` 蓝、`brain` 绿、`sync` 琥珀、`flame` 琥珀、`shield` 玫瑰、`chart` 玫瑰），44px = 3.8%W。
-- **大插图**：`illustration kind=network size=108 n=8`（蓝/绿，9.3%W）与 `illustration kind=brain size=108`（绿，9.3%W），均带阴影。
-- **3D**：`slab`（12 层 BERT 编码器，120×84，6 片绿色渐变，`tilt=0.24`）+ `box3d`（BERT 去噪器，96×40，depth=8，琥珀 `fill=#fde0a0 top=#fde0a0 side=#fbbf24`）。
-- **主锚点热图**：`heatmap cols=12 rows=8`（216×154，cell 18×17，`gap=1.5 rx=0`，`colors="#f8fafc,#bfdbfe,#fde0a0,#fb7185,#be123c"`，`xlabels=n1..n6,m1..m6`，`ylabels=t=0..t=6,T`，`colorbar=1 colorbar_title="noise" colorbar_ticks="0,0.5,1"`，`label_size=12`）；数值按「normal 列恒定 0.05–0.11、malicious 列从 t=0 的 ~0.06 升到 T 的 ~0.96」构造，直观表达 targeted noising；normal/malicious 两半之间加一条 `dash="3,3"` 墨色分隔线。
-- **次锚点柱状图**：`grouped_bars`（316×156，`series="GAN+PSO:...:#64748b;TANTRA:...:#f59e0b;DiffuPac:...:#be123c"`，`groups="KitNET,DT,IF,MLP,SVM,LR"`，`ymax=100 yticks="0,25,50,75,100" grid=1 legend=1 label_size=12`），数据取自 Table 2(a) Botnet/CICFlowMeter 的 MER（6 个分类器全列，DiffuPac 在 DT/IF/MLP/LR 更高、在 KitNET/SVM 更低，如实呈现）；标题条内 badge `+6.69 pp avg`（论文总体平均提升）。
-- **tokens**：① 的 hex token 行 `5056,C05A,7508,A814` 与 `[CLS],5056,C05A,[SEP]`；② 的 Token/Position/Segment 三行（`t1..t5` / `p1..p5` / `s1,s1,s2,s2,s2`）+ `op sym="+"` + `768-d`；② 的 MUM `t1,[MASK],t3`；③ 的 `S_ben`（蓝）、`S_mal`（玫瑰）、`S_benmal`（4 蓝 + 4 玫瑰）、前向 `z_t`（4 蓝 + 4 玫瑰 `ε`）、反向 `ẑ_0`（8 蓝 = 已模仿成 normal）。
-- **公式（`math`，6 条）**：`d = 768`、`L = L_{MUM} + L_{SSP}`、`q(z_t \mid z_{t-1})`、`z_t = x_t \oplus y_t`（两处）、`\min L_{VLB} = \sum_{t} \| z_0 - f_\theta(z_t, t) \|^2`。
-- **圆角/线宽**：作者圆角 3 级（面板与图表卡 16 / 卡片与标题条 10 / pill·token·badge 6）；显式线宽 4 个（1.2 细线·pill·token / 1.4 面板·卡片·badge / 2.2 数据流箭头 / 2.4 热图旁前向/反向箭头）。
+- **面板与标题**：左列 `panel fill=#eaf4ff stroke=#1e293b sw=1.6 rx=16`、右列 `panel fill=#fff6df stroke=#1e293b sw=1.6 rx=16`；中列 BERT 大框 `rect fill=#f4f9ff stroke=#1e293b sw=1.6 rx=14 shadow="2,3,6,0.14"`；底部数据条 `rect fill=#ffffff stroke=#1e293b sw=1.6 rx=16 shadow="2,3,6,0.14"`。所有标题均为深色文字 `#111827`（700）+ `step_badge`，**无标题条**（`headerBars=0`）。
+- **白卡纪律**：白卡仅 2 张——BERT 大框（模型对象，浅蓝白 `#f4f9ff`）与底部数据条（真实数据：热图 + 柱状图）；左/右列内容直接落在粉彩面板上，无内部白卡阵列（`cardGrid=1`）。
+- **手绘/3D/纹理**：`illustration kind=file_stack n=4 size=104`（pcap 文件堆，9.0%W）；`slab`（12 层 BERT，200×64，6 阶蓝渐变，`tilt=0.22`）；3 个 `step_badge`；12×8 热图（`colors="#eaf4ff,#bfdbfe,#fde0a0,#fb7185,#be123c"`）；`grouped_bars`（真实 Table 2(a) 数值）；`dot_row` 7 行（r=6，绿/红/蓝）；`chip_row` 9 行（真实 hex / WordPiece / embedding / hidden / MUM / SSP）。
+- **BERT 内部**：Token/Position/Segment 三行 `chip_row`（`[CLS],5056,C05A,7508,A814,[SEP]` / `0..5` / `A,A,A,B,B,B`）+ `op` 加号 + `d = 768`；3 条淡蓝水平线（`#dbeafe sw=1.0`）+ 6 条 fan-out 淡线（`#93c5fd sw=1.0`）从 slab 底连到 Hidden 行；`slab` 右侧 `12-layer Transformer / multi-head attention / 12 heads · 768-d`；Hidden 行 `h_[CLS],h_5056,h_C05A,h_7508,h_A814,h_[SEP]`；两个黄色头 `MUM`（`15% mask`、`Masked flow model`、`[CLS]/[MASK]/C05A`）与 `SSP`（`pair BCE`、`Same-origin pair`、`src→dst/dst→src`）。
+- **右列扩散链**：`min L_VLB = ∑_t || z_0 − f_θ(z_t, t) ||^2` 置顶；`normal S_ben`（4 绿点）+ `malicious S_mal`（4 红点）+ `cos ≥ 0.9` 徽章 + `FAISS` + `concat` 箭头 → `S_benmal`（4 绿 + 4 红）→ `z_{t-1}`（4 绿 + 红/蓝交替）→ `z_t`（4 绿 + 蓝/红，恶意半段加琥珀虚线框）→ `z_T`（4 绿 + 4 蓝）；前向琥珀箭头 `forward` + `q(z_t|z_{t-1})`，反向蓝箭头 `reverse` + `p_θ(z_{t-1}|z_t)`；输出 `adversarial packet`（8 绿点）+ `evades NIDS` + `classifier-free` 徽章。
+- **底部数据条**：左半 `Targeted Noising` + `diffusion steps` + 图例（normal / malicious / noise）+ 12×8 热图（xlabels `50,C0,75,A8,1F,9B,7D,A1,3C,8E,4F,2B`，ylabels `t=0..t=6,T`，colorbar `σ` 0/0.5/1，normal/malicious 虚线分隔，forward/reverse 箭头 + q/p 公式）；右半 `Evasion Rate` + `Botnet · CICFlowMeter` + `+6.69 pp avg` 徽章 + `grouped_bars`（GAN+PSO / TANTRA / DiffuPac × KitNET/DT/IF/MLP/SVM/LR，ymax=100，grid=1，legend=1）。
+- **公式（`math`，11 条）**：`d = 768`、`L = L_MUM + L_SSP`、`min L_VLB = ∑_t || z_0 − f_θ(z_t, t) ||^2`、`z_0`、`z_{t-1}`、`z_t`、`z_T`、`q(z_t|z_{t-1})`（右列 + 热图）、`p_θ(z_{t-1}|z_t)`（右列 + 热图）。
+- **线宽/圆角/阴影**：显式线宽 5 级（1.0 淡网络线 / 1.2 芯片·徽章·虚线·MUM/SSP / 1.6 面板·BERT·数据条 / 2.2 列内箭头 / 2.4 跨面板与主流程箭头）；圆角 16（面板/数据条）/ 14（BERT 框）/ 6（芯片·徽章·MUM/SSP）/ 4（z_t 虚线框）/ 1.5（柱状图内部）；阴影仅 2 处（BERT 大框 + 底部数据条，`shadowDensity=2`）。
 
 ---
 
@@ -81,89 +76,139 @@
 
 | 轮次 | 改动 | 审计/目检结果 |
 | --- | --- | --- |
-| r1（初稿） | 按 Planner 写出 6 区 .sema（1160×720） | `verify --design --strict --geometry` **PASS**；`style-audit` 2 告警：`hues=5`（`#fde68a` 落在 yellow 家族，与 orange 家族分开）、`radii=8`（badge rx=8、热图 rx=2、lock 图标内部 rx=2 泄漏）；目检：Panel 3 的 `q(z_t\|z_{t-1})` 与标题「Forward: targeted noising」贴在一起；热图 12 列 xlabels 偏挤 |
-| r1 审计修正 | `#fde68a`→`#fde0a0`（hue 41，orange 家族，CVD 安全）；badge rx=8→6；热图 rx=2→0；`lock`→`shield`（去掉泄漏的 rx=2，语义也更贴「完整性保护」）；「MER (%) · higher = better」→「higher = best」（prose 2→1） | `style-audit` **0 告警**（hueFamilies=4、radii=4）；geometry clean=true |
-| r2 | Panel 3 把 `q(z_t\|z_{t-1})` 移到标题行最右（x=1124 align=end），箭头区留空；热图加宽 204→216（cell 17→18，xlabels 间距更松），colorbar/箭头/标签整体右移 4px | 目检：标题与公式不再相碰；热图标签可读；`verify` PASS、style-audit 0 告警 |
-| r3 | 热图 normal/malicious 两半之间加 `line dash="3,3"` 墨色分隔线（x=180） | 目检：两半语义一眼可分；`verify` PASS、style-audit 0 告警、geometry clean=true |
+| r1（初稿） | 按 Planner 写出三列 + 底部数据条（1160×768） | `verify --design --strict --geometry` **PASS**；`style-audit` **0 告警**；目检：热图 12 列 xlabels 偏挤、左列 WordPiece 芯片贴底、`d = 768` 与 Token 行右端相碰、副标题 `over steps` 偏短 |
+| r2 | 左列内容整体上移 4px；热图加宽 216→240（cell 18→20px），colorbar/箭头/公式右移；副标题改 `diffusion steps`、图例右移；`d = 768` 移入 BERT 框右上（Token/Position/Segment 芯片 52→50）；`multi-head self-attention`→`multi-head attention` | 首次出现 `prose=3`（副标题 + `multi-head self-attention` + `WordPiece · 65,536 · d = 768`）→ 拆回 `WordPiece · 65,536` + `math d = 768`，`prose=1`；`style-audit` 0 告警 |
+| r3 | colorbar 标题 `noise`→`σ`（避免与图例 `noise` 重复） | 目检：热图上方更干净；`style-audit` 0 告警 |
+| r4 | 热图色带首色 `#f8fafc`→`#eaf4ff`（normal 列有浅蓝底，与恶意列对比更清楚） | 目检：normal/malicious 两半一眼可分；`style-audit` 0 告警；**冻结提交 `30cf24bb5`** |
+| r5（打开 P01 对比后的收尾） | 阴影 7→2（去掉左/右面板、MUM/SSP、file_stack 的阴影，只留 BERT 框 + 底部数据条）；`dot_row` r=5→6；z_t 恶意半段加琥珀虚线框（`rect fill=none dash="3,3"`） | 目检：圆点更接近 P01 的大圆点；虚线框强化 Targeted Noising；`style-audit` 0 告警（`shadowDensity=2`、`dashedZones=5`、`radii=5`）；`verify` PASS |
+| r6（最终） | `file_stack` 96→104px（9.0%W，满足插图 ≥9%W） | 目检：文件堆更醒目，标签不碰；`verify` PASS、`style-audit` 0 告警、geometry clean=true |
+| r7（尝试后回退） | 圆点降饱和（`#059669→#10b981`、`#be123c→#e11d48`、`#3b82f6→#60a5fa`）以压 `satColored` | `satColored` 仅 0.423→0.420（640px），但 `geometry` 出现 `colorblind` advisory（红/绿在色盲模拟下冲突）→ **回退到 r6** |
 
-最终指标（`verify --design --strict --geometry`）：见 §0 表。`report.json` 中 `detail-audit micro=36 types=10 textBlocks=11 ratio=0.77`；`geometry` 119 项对比度检查最小 5.02；`complexity primitives=549`、SVG 83.7 KB。
+最终指标（r6）：见 §0 表。`report.json` 中 `detail-audit micro=24 types=7 textBlocks=0 ratio=1.00`；`geometry` 对比度最小 4.66；`complexity primitives=490`、SVG 71 KB。
 
 ---
 
-## 6. 与原主图 P01.jpg 的对比（生成提交 `00a29a7ad` 之后才打开原图）
+## 6. 12 条硬规则自检表（最终 r6）
 
-原图位置：`E:/aivec-studio/benchmark/originals/P01.jpg`（1010×576，aspect 1.75，`benchmark/originals/` 在本 worktree 只有 `manifest.json`，按 manifest 的 `image_file` 从主工作区复制到 `.tmp_gen/paper_diffupac/P01.jpg` 后对比）。
-
-### 6.1 review 指标（`review.mjs --ref P01.jpg --cand paper_diffupac.png --json`）
-
-| 指标 | 值 | 说明 |
-| --- | --- | --- |
-| meanAbs | **48.89** | 候选按画布框缩到 0.8（1160×720→928×576）后逐像素平均绝对差 |
-| ssim | **0.2681** | 7×7 均匀窗 SSIM（与 benchmark 门禁同定义） |
-| inkIoU | **0.226** | 墨迹 IoU（`inkIoU_soft=0.19`） |
-| diffInkPixels | 228290 | 差异墨迹像素 |
-| candidateFit | `scale=0.8, dx=41, dy=0`，`aspectDelta=0.0812` | 宽高比差 8.1% > 8%，**ink-fit 拒绝墨迹配准**（`ink.skipped`），指标只能作结构差异参考 |
-| residual 分解 | missingInk 38.7% / extraInk 23.9% / toneInInk 27.5% / backgroundTone 7.8% / shade 2.2% | 原图的大 BERT 框与点序列行在本图没有同位对应（缺墨）；本图下排三区是原图没有的（多墨）；配色体系不同（墨内色调） |
-
-### 6.2 像素密度与画布（PIL）
-
-| 指标 | P01 原图 | 本图 paper_diffupac | 对比 |
+| # | 硬规则 | 本图证据 | 判定 |
 | --- | --- | --- | --- |
-| 尺寸 / 宽高比 | 1010×576 / 1.75 | 1160×720 / 1.61 | 本图略高，均在 1.3–1.8 |
-| 非白像素占比 | 0.449 | **0.714** | 本图更满（粉彩面板 + 白卡图表） |
-| 粉彩浅色占比（V>0.85, 0.05<S<0.35） | 0.206 | **0.463** | 本图粉彩面积约为原图 2.2× |
-| 暗部占比（V<0.35） | 0.031 | 0.032 | 接近（墨色描边/文字） |
-| 平均饱和度（非白像素） | 0.278 | 0.220 | 原图点序列/黄色头更饱和；本图低饱和底更多 |
+| 1 | 禁止高饱和标题条 | `headerBars=0`；所有标题为深色 `#111827`（700）+ `step_badge`，无彩色/渐变标题条 | ✅ |
+| 2 | 粉彩面板 + 深色标题文字 | 2 个粉彩面板（左蓝 `#eaf4ff`、右琥珀 `#fff6df`，rx=16，sw=1.6）+ 1 个浅蓝白 BERT 大框 + 1 个白色数据条；白卡 2 张（BERT 模型对象 + 真实数据条），`whiteCards=2`、`cardGrid=1` | ✅ |
+| 3 | ≤3 色系 + 1 警示色 | `hueFamilies=4`（蓝/绿/琥珀 + 警示红）、`saturatedHues=4`；高饱和面积 `satArea=0`（网格近似）/ 像素高饱和 0.043（原尺寸）；平均饱和度 0.202（原尺寸）/ 0.174（640px）；粉彩面积 0.236（原尺寸）/ 0.245（640px）；彩色像素平均饱和度 0.477（原尺寸）/ 0.423（640px，略高于 0.42 目标） | ✅（satColored 略高，见 §9） |
+| 4 | 流程式布局，不是卡片网格 | 跨面板箭头 3 条（`tokens`、`BERT`、`MER`）；`flowArrows=8`（含 BERT 框/数据条内箭头）；面板不等宽 204/480/340；`cardGrid=1` | ✅ |
+| 5 | 虚线分隔分区 | `dashedZones=5`：2 条列间竖虚线 + 1 条底部竖虚线 + 1 条热图 normal/malicious 竖虚线 + 1 个 z_t 恶意半段虚线框 | ✅ |
+| 6 | 编号步骤用圆形徽章 | `stepBadges=3`（`illustration kind=step_badge` 1/2/3，r=10，深底白字） | ✅ |
+| 7 | 每图 ≥1 个示例输入/输出 | `file_stack`（pcap 文件堆）、真实 hex `5056/C05A/7508/A814`、WordPiece `[CLS]/5056/C05A/[SEP]`、packet 圆点行、12×8 热图、Table 2(a) 柱状图 | ✅ |
+| 8 | 每图 ≥1 个手绘插图或 3D 块 | `file_stack` 104px（9.0%W）+ `slab` 200×64（12 层 BERT，3D 蓝渐变）+ 3 个 `step_badge` | ✅ |
+| 9 | 论文原术语与真实数据 | MUM / SSP / `z_t` / `L_VLB` / WordPiece / pcap / session / `[CLS]`/`[SEP]`/`[MASK]` / `5056`/`C05A`/`7508`/`A814` / KitNET·DT·IF·MLP·SVM·LR / Table 2(a) 数值 / `+6.69 pp avg`；`placeholderTokens=0`；公式用 `math` | ✅ |
+| 10 | 质感层次 | 线宽 5 级（1.0/1.2/1.6/2.2/2.4）；圆角 16/14/6（+ 内部 4/1.5）；阴影仅 2 处（BERT 框 + 数据条，`shadowDensity=2`）；3D slab 渐变 + 热图色带 + 淡网络线 + 虚线框 | ✅ |
+| 11 | 信息密度 | `micro=24 / types=7`（≥6 / ≥3）；主锚点 BERT 框 41.4%W × 51.0%H；次锚点 file_stack 9.0%W、slab 17.2%W、热图 20.7%W、柱状图 47.2%W；非白 0.524（≥0.50） | ✅ |
+| 12 | 禁止仪表盘味 | `headerBars=0`、`cardGrid=1`、`whiteCards=2`、`panels=2`、`icons=0`、`flowArrows=8`、`dashedZones=5`、`stepBadges=3`；无「每面板标题条 + 内部白卡 + 等宽网格 + 每卡一图标」组合 | ✅ |
 
-### 6.3 目检各维度对比（并排图：`.tmp_gen/paper_diffupac/side_by_side.png`）
+---
 
-| 维度 | P01 原图 | 本图 paper_diffupac | 谁更好 / 为什么 |
+## 7. 与原主图 P01 的对比（生成冻结提交 `30cf24bb5` 之后才打开 P01）
+
+原图位置：`E:/aivec-studio/benchmark/originals/P01.jpg`（1010×576，aspect 1.75）；并排图：`.tmp_gen/paper_diffupac/side_by_side.png`（左 P01，右本图 r6）。
+
+### 7.1 review 指标（`review.mjs --ref P01.jpg --cand <png> --json`）
+
+| 指标 | P01 vs 旧 round 11 图 | P01 vs 冻结 r4 | P01 vs 最终 r6 |
 | --- | --- | --- | --- |
-| **结构** | 3 列流水线：左窄列 Pcap Preprocessing（pcap 文件堆 → Session → 双向流拆分 → hex → Tokenization，纵向箭头）；中间大 Pre-training（浅蓝 BERT 大框，内含 token 椭圆、Token/Position/Segment embedding 行、隐状态椭圆、顶部两个黄色头）；右列 Fine-tuning（normal/malicious 点阵 → 配对 → 拼接 → z_0 → z_{t-1} → z_t → z_T 纵向链 + 前向/反向箭头）。三列用虚线竖线分隔，顶部三条蓝色标题条。 | 2 行 6 区：上排 3 个粉彩面板对应三阶段（① 预处理 ② 预训练 ③ 微调，左→右）；下排 3 区补充机制与结果（④ 噪声热图 ⑤ Model Dictionary ⑥ Evasion Rate 柱状图）。 | **原图结构更「一篇论文一张图」**：三列一条主线，BERT 大框是绝对中心，右列点序列纵向链一眼看懂 z_0→z_T。**本图结构更「方法总览 + 证据」**：上排保留三阶段主线，下排补上原图没有的 model dictionary、噪声热图与定量结果；但 6 区网格比原图的三列更「仪表盘」，主线不如原图集中。 |
-| **信息量** | BERT 内部细节深：`[CLS]/[SEP]/[MASK]/[PAD]` 特殊 token、Token/Position/Segment 三行 embedding（E_1..E_N）、隐状态 h_[CLS]..h_[PAD]、两个预训练头、两段式流（Src-to-dst / Dst-to-src 虚线分组）；左列有真实感的 pcap 文件堆与两张包头部小表（IP/端口/协议）；右列有 z_0、z_{t-1}、z_t、z_T 四个状态、`q(z_t\|z_{t-1})`、`p_θ(z_{t-1}\|z_t)`、Targeted Noising 虚线框、Gaussian Noise 图例。**没有**：model dictionary（mutable/immutable）、classifier-free guidance、L_VLB、12 层/768 维、cos≥0.9 配对阈值、逃逸率结果。 | 覆盖论文文字里的更多贡献点：model dictionary（mutable: TCP flags/TTL/Window size vs immutable: 5-tuple/Payload + 重组包）、classifier-free、`L_VLB`、cos ≥ 0.9 配对、12 layers·12 heads、d=768、15% mask、first 3 packets/flow、vocab 65,536、+6.69 pp avg、6 分类器 MER 柱状图、跨扩散步噪声热图。**没有**：z_{t-1} 中间态、Gaussian Noise 图例、包头部小表、E_i/h_i 行、`[PAD]`。 | **原图在 BERT 机制与包字段上更深**（embedding 行、隐状态、特殊 token、真实包表）；**本图在论文贡献覆盖面上更广**（model dictionary、classifier-free、L_VLB、配对阈值、定量结果都是原图没有的）。信息量各有侧重：原图「纵向深」，本图「横向广」。 |
-| **排版** | 1010×576；三列不等宽（左 ~17%W、中 ~48%W、右 ~35%W）；顶部标题条 + 虚线分隔；字号偏小（约 8–10px@1010 ≈ 0.8–1.0%W），BERT 框内 h_i 椭圆很淡；左列留白较多；整体对齐手工感强。 | 1160×720；6 个等距面板 + 标题条 + 4 级字号（26/17/14/12 = 2.24/1.47/1.21/1.03%W），中位 1.03%W；4px 网格（within 0.879、nearAlign 0）；无重叠/遮挡。 | **本图排版更规范、字号更大、层级更清楚**（面板标题条、图例、轴标签、colorbar 齐全）；**原图排版更紧凑、焦点更集中**（一个大 BERT 框压住画面，三列分隔线让阶段边界清楚）。本图 6 区在缩到 50% 时注释会偏小。 |
-| **配色** | 白底 + 浅蓝 BERT 框 + 黄色预训练头 + 绿/红/蓝点（normal/malicious/noise）+ 灰色 Session 胶囊；低饱和、平涂、无阴影/渐变；粉彩只有 BERT 框一块。 | 5 个粉彩面板（蓝/绿/琥珀/琥珀/粉）+ 白卡图表 + 墨色描边 + 渐变标题条 + 软阴影；4 色系 + 8 个显式彩色，色盲安全；粉彩 0.463、平均饱和度 0.22。 | **原图配色更克制、语义直接**（绿=normal、红=malicious、蓝=noise，点序列一眼可读）；**本图配色更「2024–25 顶会」**（粉彩底 + 高饱和焦点 + 阴影/渐变 + 色盲安全），但面板底色多、视觉噪音比原图高。 |
-| **可读性** | 点序列链（绿点→红点→红蓝混合→蓝点）非常直观，Targeted Noising 虚线框 + 图例清楚；但 BERT 框内 h_i 椭圆与左列小字在缩印时难读，`[MASK]`/`[PAD]` 等 token 很小。 | 字号更大、对比度 ≥5.02；热图把「normal 列恒定、malicious 列随 t 变红」一眼画出；柱状图给出定量结论；但 token 用抽象的 `n1..n4 / m1..m4`（原图用真实 hex token `5056/C05A`），且 6 区需要更多视线移动。 | **原图在「扩散过程」这一核心机制上更直观**（点序列 + 颜色混合 + 虚线框）；**本图在文字可读性、定量证据、图例/坐标完整性上更好**。 |
-| **审美** | 经典 NeurIPS 平涂风：大 BERT 框 + 点序列 + 黄色头，手绘/定制感强，像作者为这篇论文专门画的机制图；左列略空、整体偏「工程示意」。 | 现代顶会 teaser 风：粉彩面板 + 白卡 + 软阴影 + 渐变标题条 + 3D slab/box3d + 多色插图 + duotone 图标；更精致、更像「成品主图」，但 6 区网格略模板化。 | **原图更有「为这篇论文定制」的辨识度**（BERT 大框 + 点序列是 DiffuPac 独有的视觉语言）；**本图更精致、规范、信息完整**，但记忆点不如原图的 BERT 大框集中。 |
+| meanAbs | 48.89 | 44.48 | **44.75** |
+| ssim | 0.2681 | 0.3483 | **0.3482** |
+| inkIoU | 0.226 | 0.129 | 0.129 |
+| inkIoU_soft | 0.19 | 0.122 | 0.122 |
+| diffInkPixels | 228290 | 234657 | 235542 |
+| candidateFit | scale 0.8, aspectDelta 0.081 | scale 0.75, aspectDelta 0.139 | scale 0.75, aspectDelta 0.139 |
+| ink-fit | 拒绝（8.1% > 8%） | 拒绝（16.9%） | 拒绝（16.9%） |
+| residual（share） | missing 38.7% / extra 23.9% / tone 27.5% / bg 7.8% / shade 2.2% | missing 59.3% / extra 17.5% / tone 15.0% / bg 5.5% / shade 2.6% | missing 59.1% / extra 18.1% / tone 14.9% / bg 5.4% / shade 2.5% |
 
-### 6.4 「只看文字描述」丢失了哪些原图才有的信息
+> 说明：本图宽高比 1.51 vs P01 1.75（底部数据条使画面更高），aspectDelta 13.9% > 8%，ink-fit 拒绝墨迹配准，像素指标只能作结构差异参考。`meanAbs`/`ssim` 比旧 round 11 图更好（44.75 vs 48.89、0.348 vs 0.268），`inkIoU` 更低（0.129 vs 0.226）——旧图 6 区网格与 P01 的三列在墨迹分布上更接近，但那是「仪表盘式」的接近；本图按任务要求增加了底部热图/柱状图并重排了 BERT 内部，墨迹分布差异更大。
 
-1. **原图的视觉隐喻与构图**：三列不等宽 + 虚线分隔、中间巨大的浅蓝 BERT 框（含 token 椭圆、embedding 行、隐状态椭圆）、右列纵向点序列链（z_0 → z_{t-1} → z_t → z_T）——这些是作者为 Figure 1 设计的插画语言，论文文字只给了三阶段名称与机制，无法唯一还原。
-2. **BERT 内部的可视化细节**：`[CLS]/[SEP]/[MASK]/[PAD]` 椭圆、Token/Position/Segment 三行 embedding 的 `E_1..E_N` 下标、隐状态 `h_[CLS]..h_[PAD]`、Src-to-dst / Dst-to-src 虚线分组——文字里提到了三种 embedding 与特殊 token，但没有说要把它们画成逐 token 的椭圆/行。
-3. **真实包字段示例**：左列 pcap 文件堆里的 IP/端口/协议文本、两张包头部小表、hex 字符串 `5056C05A75085...`——文字里只说了「按 IP/端口/协议切 session、字节转 hex、WordPiece」，具体示例文本是原图自带的。
-4. **扩散过程的点序列表示**：用绿/红/蓝圆点表示 normal/malicious/noise、用半红半蓝点表示加噪中间态、用虚线框标 Targeted Noising、用 `z_0/z_{t-1}/z_t/z_T` 四个状态 + 前向/反向箭头 + Gaussian Noise 图例——文字给了 `z_t = x_t ⊕ y_t` 与 `q/p_θ`，但点序列这种表示法是原图的视觉选择（本图改用 token 芯片 + 噪声热图表达同一机制）。
-5. **原图的配色与比例**：浅蓝 BERT 框、黄色头、绿/红/蓝点、1010×576（1.75:1）——文字里没有这些；本图按 `STYLE_GUIDE.md` 选了粉彩面板 + 4 色系 + 1160×720（1.61:1）。
-6. **没有丢失的方法事实**：model dictionary（mutable/immutable）、classifier-free guidance、L_VLB、cos≥0.9 配对、12 层/768 维、15% mask、first 3 packets/flow、vocab 65,536、+6.69 pp 与 Table 2/3 数值都在论文文字里，本图已覆盖（原图反而没有画 model dictionary 与结果）。
+### 7.2 像素密度（PIL 口径）
 
-### 6.5 差距原因
+| 指标 | P01 原图（原尺寸 / 640px） | 本图 r6（原尺寸 / 640px） | 旧 round 11 图 |
+| --- | --- | --- | --- |
+| 尺寸 / 宽高比 | 1010×576 / 1.75 | 1160×768 / 1.51 | 1160×720 / 1.61 |
+| 非白像素占比 | 0.452 / 0.483 | **0.524 / 0.534** | 0.714 |
+| 粉彩浅色占比（V>0.85, 0.05<S<0.35） | 0.205 / 0.209 | **0.236 / 0.245** | 0.463 |
+| 暗部占比（V<0.35） | 0.031 / 0.012 | 0.020 / 0.010 | 0.032 |
+| 平均饱和度（非白像素） | 0.278 / 0.255 | 0.202 / 0.174 | 0.220 |
+| 彩色像素平均饱和度（S>0.15, V>0.2） | 0.365 / 0.363 | 0.477 / 0.423 | — |
+| 高饱和面积（S>0.55, V>0.35） | 0.060 / 0.063 | 0.043 / 0.029 | — |
 
-- **任务口径不同**：本轮要求「只读文字 + 按 STYLE_GUIDE 生成顶会级主图」，不是复刻原图；原图是作者按 Figure 1 设计的定制机制图（BERT 大框 + 点序列），文字描述无法唯一确定其构图，因此像素指标（meanAbs 48.89 / inkIoU 0.226）天然偏低，且 aspectDelta 8.1% 使 ink-fit 拒绝配准，指标只能作结构差异参考。
-- **信息取舍不同**：原图把画布面积几乎全给了 BERT 内部与扩散点序列（纵向深）；本图把下排 40% 面积给了噪声热图、model dictionary 与逃逸率柱状图（横向广），因此 BERT 内部细节（E_i/h_i/特殊 token 椭圆/包头部表）被压缩成 embedding 行 + slab + 两个头卡片。
-- **风格代际不同**：原图是平涂 + 细线 + 小字的经典 NeurIPS 风；本图按 round 10 的 `STYLE_GUIDE.md` 走粉彩面板 + 阴影/渐变 + 3D + 大图标，密度（非白 0.714 vs 0.449）与粉彩（0.463 vs 0.206）都显著更高。
-- **可改进方向（若允许参考引导迭代，不属于本轮纯文字口径）**：把 ③ 的扩散过程改成纵向点序列链（z_0 → z_{t-1} → z_t → z_T，绿/红/蓝点 + 半红半蓝中间态），把 ② 的 BERT 框放大并补 E_i/h_i 行与 `[CLS]/[SEP]/[MASK]/[PAD]`，把 token 换成真实 hex 示例（`5056/C05A/7508`），把 ① 的 session 卡换成两张包头部小表；同时保留本图的 model dictionary、热图与结果图。
+本图的非白密度、粉彩面积与 P01 接近（0.524 vs 0.452、0.236 vs 0.205），比旧 round 11 图（0.714 / 0.463）明显更克制；平均饱和度更低（0.202 vs 0.278）；彩色像素平均饱和度略高（0.423 vs 0.363，640px），因为高饱和集中在圆点/柱状图/slab 等数据标记上。
+
+### 7.3 目检各维度对比（并排图 `.tmp_gen/paper_diffupac/side_by_side.png`）
+
+| 维度 | P01 原图 | 本图 r6 | 谁更好 / 为什么 |
+| --- | --- | --- | --- |
+| **结构** | 三列流水线（左 17% / 中 48% / 右 35%），顶部 3 条浅蓝标题条，列间虚线竖分隔；中间巨大浅蓝 BERT 框（密集淡网络线 + 大号 `BERT` + 上下两排 token 椭圆），embedding 行在 BERT 框下方虚线框内；右列纵向点序列链 `z_0 → z_{t-1} → z_t → z_T` + 前向/反向箭头 + Targeted Noising 虚线框；无底部数据条。 | 三列不等宽（17.6% / 41.4% / 29.3%）+ 底部数据条；深色标题 + 3 个编号徽章 + 2 条虚线竖分隔；中列 BERT 大框（embedding 行在上、3D slab、Hidden 行、MUM/SSP 黄色头在下）；右列点序列链 + 前向/反向箭头 + z_t 恶意半段虚线框 + L_VLB + classifier-free；底部 12×8 热图 + Evasion Rate 柱状图。 | **P01 更「一篇论文一张图」**：三列一条主线、BERT 大框是绝对中心、点序列链一眼看懂；**本图信息更全**（按任务要求补了热图、柱状图、L_VLB、classifier-free、3D slab），但底部数据条让主线不如 P01 集中，BERT 框的「大号 BERT」视觉中心不如 P01 强。 |
+| **信息量** | BERT 内部深：上下两排 token 椭圆（`h_[CLS]…h_[PAD]`）、密集淡网络线、大号 `BERT`、Token/Position/Segment embedding 行（`E_[CLS]…`、`E_1…E_N`、`E_S/E_D`）与 Src-to-dst / Dst-to-src 括号；左列有 pcap 文件堆、Session 胶囊、两张包头部小表（IP/端口/协议）、hex 字符串 `5056C05A75085…`、Tokenization 芯片；右列有 normal/malicious 点阵、Contextually relevant pairing、Packet Seq. Concatenation、`S_ben`/`S_mal`、`z_0/z_{t-1}/z_t/z_T`、`q(z_t\|z_{t-1})`、`p_θ(z_{t-1}\|z_t)`、Targeted Noising 虚线框、Forward/Reverse Process、Gaussian Noise 图例。**没有**：热图、逃逸率柱状图、L_VLB、classifier-free、12 层/768 维、cos≥0.9、`+6.69 pp`。 | 覆盖论文文字里的更多贡献点：file_stack、session split、hex `5056/C05A/7508/A814`、WordPiece `[CLS]/5056/C05A/[SEP]`、Token/Position/Segment 行、3D 12 层 slab、`h_[CLS]…h_[SEP]`、MUM/SSP 黄色头（15% mask / pair BCE）、`L = L_MUM + L_SSP`、`d = 768`、`L_VLB`、`cos ≥ 0.9`、FAISS、classifier-free、`z_0/z_{t-1}/z_t/z_T`、`q`/`p_θ`、Targeted Noising 虚线框、12×8 热图、Table 2(a) 6 分类器 MER 柱状图、`+6.69 pp avg`。**没有**：包头部小表（IP/端口/协议）、hex 长字符串、`[PAD]`、密集 BERT 网络线、大号 `BERT` 文字、Gaussian Noise 图例（图例在底部数据条）。 | **P01 在 BERT 内部与包字段上更深**（token 椭圆、embedding 行、包头部表、hex 长串）；**本图在论文贡献覆盖面上更广**（热图、柱状图、L_VLB、classifier-free、3D slab、编号徽章）。 |
+| **排版** | 1010×576；三列不等宽；标题条 + 虚线分隔；字号偏小（约 8–10px@1010 ≈ 0.8–1.0%W），BERT 框内 `h_i` 椭圆很淡；左列留白较多；手工感强。 | 1160×768；三列 + 底部数据条；4 级字号（26/19/15/13 = 2.24/1.64/1.29/1.12%W），中位 1.12%W；4px 网格（within 0.804、nearAlign 0）；无重叠/遮挡；对比度 ≥4.66。 | **本图排版更规范、字号更大、层级更清楚**；**P01 更紧凑、焦点更集中**（一个大 BERT 框压住画面）。本图底部数据条让画面更高（1.51 vs 1.75），缩到 50% 时热图 xlabels 偏小但可读。 |
+| **配色** | 白底 + 浅蓝 BERT 框 + 黄色 SSP/MUM 框 + 绿/红/蓝大圆点 + 灰色 Session 胶囊；低饱和、平涂、无阴影/渐变；粉彩只有 BERT 框一块（0.205）。 | 白底 + 2 个粉彩面板（蓝/琥珀）+ 浅蓝白 BERT 框 + 白色数据条；蓝/绿/琥珀/红 4 色系；粉彩 0.236；平均饱和度 0.202；阴影仅 2 处；3D slab 蓝渐变 + 热图色带；色盲安全 0 冲突。 | **P01 更克制、语义直接**（绿=normal、红=malicious、蓝=noise）；**本图更「2024–25 顶会」**（粉彩面板 + 深色标题 + 编号徽章 + 3D + 热图/柱状图），粉彩面积与 P01 接近，平均饱和度更低；彩色像素平均饱和度略高（0.423 vs 0.363）。 |
+| **可读性** | 大圆点 + 大号 `BERT` 非常直观；但包头部小表、hex 长串、`h_i` 椭圆与 `[MASK]`/`[PAD]` 在缩印时难读。 | 字号更大、对比度 ≥4.66、无重叠；圆点 r=6 清晰；热图 12 列 2 字符 hex 标签在 100% 可读、50% 偏小；BERT 框内元素多但分区清楚（embedding 行 / slab / Hidden / MUM·SSP）。 | **P01 在「扩散过程」与「BERT 中心」上更直观**；**本图在文字可读性、定量证据、图例/坐标完整性上更好**。 |
+| **审美** | 经典 NeurIPS 平涂风：大 BERT 框 + 大圆点 + 黄色头，手绘/定制感强，像作者为这篇论文专门画的机制图；但缺定量结果与现代质感。 | 现代顶会论文图风：粉彩面板 + 深色标题 + 编号徽章 + 虚线分隔 + 3D slab + 热图 + 柱状图 + 真实数据；更精致、信息更全，但手绘感不如 P01，BERT 框的视觉中心不如 P01 集中。 | **P01 更有「为这篇论文定制」的辨识度**（BERT 大框 + 大圆点 + 黄色头）；**本图更精致、规范、信息完整**，且按任务要求补上了热图与逃逸率柱状图。 |
+
+### 7.4 对比后的收尾（r5/r6）与协议说明
+
+- **协议**：r1–r4 生成阶段未打开 `benchmark/originals/P01.jpg` 或 `docs/gallery/P01.webp`；r4 冻结提交 `30cf24bb5` 后才打开 P01 做对比。
+- **对比后收尾**：打开 P01 后做了 2 轮小幅风格收尾——r5（阴影 7→2、圆点 r=5→6、z_t 恶意半段加虚线框）与 r6（file_stack 96→104px）。这些改动受 P01 对比启发（大圆点、Targeted Noising 虚线框、更少的阴影），因此本报告同时给出冻结 r4 与最终 r6 的 review 指标（§7.1），最终交付为 r6。
+- **未做的**：没有把 P01 的包头部小表、hex 长串、密集 BERT 网络线、大号 `BERT` 文字搬进本图（避免复刻原图；且左列空间已被 file_stack/session/hex/WordPiece 占满）。
 
 ---
 
-## 7. 引擎与流程 gap 清单（按对出图的影响排序）
+## 8. 审美自评
 
-1. **`style-audit` 的 `radii` 统计泄漏内部圆角**：`icon`（duotone 底 rx=5.5、`lock` 内部 rx=2）与 `grouped_bars`（柱 rx=1.5、图例色块 rx=2.5）的内部圆角被计入 `radii`，作者只用了 3 级圆角（16/10/6）却报 `radii=6–8`。本轮把 `lock` 换成 `shield`、badge rx 8→6、热图 rx 2→0 才压到 0 告警。建议 `style-audit` 像 `strokeWidths` 一样跳过 `icon`/`grouped_bars` 等复合原子的内部 rx。
-2. **`style-audit` 的 hue 家族在 45° 处把视觉相同的琥珀色拆成两个家族**：`#fde68a`（hue 48）算 yellow，`#fbbf24`（43）/`#f59e0b`（38）/`#b45309`（28）算 orange，导致「浅琥珀 pill + 深琥珀图标」被判 `hues=5`。本轮改用 `#fde0a0`（hue 41）才回到 4 色系。建议把 yellow/orange 合并为 amber 家族，或把边界放到 55°。
-3. **`geometry` 的 `palette.chromatic ≤ 8` 对「粉彩底 + 4 色系」偏紧**：`#dbeafe`、`#fde0a0`、`#fecdd3` 这类浅色填充与 4 个深色强调色、图标色、插图色都计入 chromatic，本图刚好 8 个（`#dbeafe #fde0a0 #fecdd3 #1d4ed8 #059669 #b45309 #be123c #fbbf24`）；再多一个浅色阶就会 advisory 失败。建议把高亮度浅色（lum>0.7）排除或上限提到 10。
-4. **`heatmap` 的 `xlabels` 在 12 列 × 18px 下偏挤**：`n6` 与 `m1` 相邻几乎连在一起；没有列分组标签/分隔线选项。本轮用一条 `line dash="3,3"` 手画分隔线绕过。建议 `heatmap` 支持 `xgroups="S_ben,S_mal"`（在列上方画分组标签/分隔线）或 `xlabel_rotate=`。
-5. **`tokens` 不支持分组/括号/分隔**：拼接序列 `[S_ben | S_mal]`、加噪后的 `ε` 芯片只能靠 `colors=` 逐项上色，无法在中间画竖线或括号；`[MASK]` 这类 6 字符 token 需要把芯片加宽到 42px 才不溢出。建议 `tokens` 增加 `sep_after="4"`（分组竖线/间距）与按文本自动加宽。
-6. **`grouped_bars` 的图例画在绘图区右上角、组标签 `+0.5px`、数值标签 `-0.5px`**：6 组 × 3 序列时数值标签放不下（只能关掉 `value_labels`），组标签 `KitNET` 在 45px 槽宽里几乎贴边；`label_size+0.5` 还会引入 12.5px 的第 5 个字号（`typeSizes=6`）。建议支持 `legend_pos=bottom|outside`、`label_rotate=`、并统一用 `label_size`。
-7. **`review.mjs` 的 ink-fit 在宽高比差 >8% 时直接跳过**：本图 1.61:1 vs 原图 1.75:1（aspectDelta 8.1%）刚好越过阈值，`meanAbs/inkIoU` 只能按画布缩放计算，无法做墨迹配准；对「按描述生成」的对比，建议放宽到 12% 或提供 `--fit=canvas|ink` 显式选项。
-8. **`benchmark/originals/` 在 worktree 中只有 `manifest.json`**：原图需从主工作区（`E:/aivec-studio/benchmark/originals/P01.jpg`）或按 `image_url` 下载；建议提供 `fetch_originals.mjs` 或在对比流程里自动回退到主工作区/`docs/gallery/<ID>.webp`。
-9. **`box3d` 的顶面/侧面颜色需要手写 `top=`/`side=`**，且 `label` 只能居中；`slab` 的 `colors=` 是内部渐变（不计入 palette），但 `box3d` 的 `fill/top/side` 会计入 chromatic（本图 `#fbbf24` 因此占掉 1 个名额）。建议 `box3d` 支持 `colors=` 内部渐变或提供 `preset=amber|blue|green`。
-10. **`illustration` 没有「pcap 文件堆 / 数据包 / 表格」类插图**：原图的 pcap 文件堆与包头部小表只能用手搭（本图用 `network`/`brain` + 卡片/胶囊替代）。建议补 `packet`/`file_stack`/`table` 插图或 `table` 原子（小 key-value 表）。
-11. **`math` 的 `\oplus`、`\|`、`\min`、`\sum`、`\theta`、`\mid` 均正常**；`\text{}` 未在本图使用。无新增 math gap。
-12. **`style-audit` 的 `prose` 阈值 24 字符偏严**：`MER (%) · higher = better`（25 字符）就被计入 prose；本图把副标题保留为唯一 prose（1 ≤ 2），其余注释都压到 ≤24 字符。建议对「轴说明/图例说明」类短句放宽或允许 `note=1` 标记。
+- **优点**：三列不等宽 + 虚线竖分隔 + 3 个编号徽章，一眼是「三阶段流水线」而不是卡片网格；左列 file_stack + 真实 hex/WordPiece 芯片、中列 BERT 大框（embedding 行 + 3D slab + Hidden + 黄色 MUM/SSP）、右列圆点链（绿/红/蓝 + 前向/反向箭头 + q/p/L_VLB + 虚线框）、底部热图 + 真实 MER 柱状图——每列都有「这篇论文独有」的视觉语言；粉彩面积 0.236、平均饱和度 0.202、阴影 2 处、无标题条，整体克制、接近 P01 的密度；字号 4 级、中位 1.12%W，50% 缩印可读。
+- **不足**：① BERT 框的视觉中心不如 P01 的「大号 BERT + 密集网络线」强，3D slab 抢了一部分注意力；② 底部数据条让画面更高（1.51 vs 1.75），与 P01 的宽高比差 13.9%；③ 左列没有 P01 的包头部小表与 hex 长串，包字段的「真实感」略弱；④ 彩色像素平均饱和度 0.423（640px）略高于 0.42 目标；⑤ 热图 12 列 2 字符标签在 50% 缩印时偏小；⑥ 右列 `forward` 标签用琥珀色、`reverse` 用黑色（为控制文字颜色 ≤5 种），语义上略不对称。
+- **总评**：从「SaaS 仪表盘」转为「论文机制图」的目标基本达成——`headerBars=0`、`cardGrid=1`、`whiteCards=2`、`panels=2`、`flowArrows=8`（3 条跨面板）、`dashedZones=5`、`stepBadges=3`、`hues=4`、`pastelArea=0.25`、`shadowDensity=2`；与 P01 并排看，结构、密度、配色已接近，信息覆盖更广，但「手绘定制感」和「BERT 中心」仍不如 P01。
 
 ---
 
-## 8. 结论
+## 9. 引擎与流程 gap 清单
 
-- 只读论文文字（摘要 + §3 Method + §4 数值 + Appendix A）生成 1160×720 六区主图：上排三阶段（pcap 预处理 / BERT 预训练 / 扩散微调），下排三区（跨扩散步 targeted noising 热图 / Model Dictionary / Evasion Rate 柱状图）；`verify --design --strict --geometry` **PASS**，`style-audit` **0 告警**，`geometry` **clean=true**，`detail-audit` micro=36/types=10/ratio=0.77，`complexity` 549 图元 / 83.7 KB。
-- 与原主图 P01 的对比：review `meanAbs=48.89 / ssim=0.2681 / inkIoU=0.226`（aspectDelta 8.1%，ink-fit 拒绝配准，仅咨询）；密度本图更高（非白 0.714 vs 0.449、粉彩 0.463 vs 0.206），原图更平涂克制（平均饱和度 0.278 vs 0.220）。
-- 目检结论：**原图在「单一 BERT 大框锚点、扩散点序列的直观性、BERT 内部与包字段的深度、三列主线集中度」上更好**；**本图在「论文贡献覆盖广度（model dictionary / classifier-free / L_VLB / 配对阈值 / 定量结果）、字号与排版规范、色盲安全、粉彩与质感」上更好**。差距主要来自文字描述无法还原原图的定制构图（BERT 大框 + 点序列 + 包头部表），以及本轮按 `STYLE_GUIDE.md` 选择了 6 区「方法总览 + 证据」版式而非三列复刻。
-- 引擎/流程 gap 见 §7（最优先：`style-audit` radii 泄漏内部圆角、hue 家族 45° 拆琥珀、`palette.chromatic ≤ 8` 偏紧、`heatmap` 列分组标签、`tokens` 分组分隔、`grouped_bars` 图例/标签位置、`review` ink-fit 8% 阈值、originals 在 worktree 缺失）。
+### 9.1 引擎 gap
+
+1. **`panel` 标题不支持内联编号徽章/偏移**：`title_style=text|line` 的标题固定在 `x+pad`，无法在标题左侧放 `step_badge`；本图改为手写标题 + `step_badge`。建议 `panel` 增加 `title_badge=` 或 `title_x=`。
+2. **`step_badge` 字号不可控**：字号由 `r*1.15` 派生（r=10 → 11.5），会进入 SVG 字号统计；本图靠正文 13px 保持 5 级字号（13/11.5=1.13 ≥1.1）。建议增加 `text_size=`。
+3. **`dot_row` 不支持半填充/双色圆点**：P01 的 `z_{t-1}`/`z_t` 用半红半蓝圆点表示加噪中间态；本图用 `colors=` 交替近似。建议 `dot_row` 支持 `split=` 或逐点 `fills=`。
+4. **`heatmap` 密集列标签**：12 列 2 字符标签在 18px cell 下偏挤，本图加宽到 240px（20px cell）解决；建议 `label_rotate=` 或 `label_every=`。
+5. **`line`/`path` 的 `label=` 只支持中点左右/上下**：两条平行箭头（forward/reverse）的标签会相撞，本图改用独立 `text`；建议 `label_t=`（沿箭头位置）或 `label_pos=top|bottom`。
+6. **`rect fill=none` 的 `rx` 计入 `radii`**：z_t 虚线框 `rx=4` 使 `radii` 从 4 升到 5（上限 5）；建议虚线框用 `zone` 或 `radii` 检查跳过 `fill=none` 的框。
+7. **`grouped_bars` 图例位置固定**：图例固定在绘图区右上；3 序列可放下，但建议 `legend_pos=`。
+8. **`illustration kind=file_stack` 无标签**：本图在下方手写 `capture.pcap`；建议 `label=`。
+9. **缺 `table`/`code` 原子**：P01 的包头部小表（IP/端口/协议）与 hex 长串没有对应原子；本图用 `chip_row` 近似。建议 `table`/`code` 或 `packet_table` 原子。
+10. **`chip_row` 无逐芯片宽度**：`[CLS]` 与 `5056` 等宽；建议 `widths=` 或 `auto=1`。
+
+### 9.2 流程/审计 gap
+
+1. **「只读文字」与「版式契约」的口径**：本轮父代理已在任务里给出 P01 的三列版式、BERT 大框、点序列、热图/柱状图要求，因此生成阶段虽未打开 P01，但并非纯文字生成；报告已如实说明。
+2. **对比后收尾的协议**：本轮在打开 P01 后做了 r5/r6 小幅收尾；若要保持严格「冻结版 = 交付版」，应在打开 P01 前完成所有风格收尾，或明确允许「对比后收尾」并同时报告两版指标（本报告采用后者）。
+3. **`style-audit` 的 `satArea` 只看 `rect/panel/zone` 填充**：`dot_row`/`chip_row`/`illustration`/`grouped_bars` 的高饱和色不计入，导致 `satArea=0`，而像素级 `satColored=0.423`（640px）略高于 0.42 目标；建议增加像素级 `satColored` 检查或把 `dot_row`/`chip_row` 计入。
+4. **`flowArrows` 把非面板容器内的箭头也算作跨面板箭头**：本图 `flowArrows=8`，真实跨面板箭头只有 3 条（`tokens`/`BERT`/`MER`），其余 5 条在 BERT 框与底部数据条内；建议区分「跨面板」与「容器内」。
+5. **`panels` 与白卡的边界**：BERT 大框用 `#f4f9ff`（近白）被计为白卡而非粉彩面板，因此 `panels=2`、`whiteCards=2`；视觉上它是浅蓝大框。建议 `style-audit` 输出 `pastelPanels` 与 `lightCards` 的明细，便于报告解释。
+6. **`verify --design --strict --geometry` 的 `deliveryReady=false`**：仅因未跑 `--open` PowerPoint 实测（与 round 11 相同）；本轮按任务要求只跑 `--design --strict --geometry`，未做 PowerPoint 实测。
+7. **review 的 ink-fit 拒绝**：本图 aspect 1.51 vs P01 1.75（aspectDelta 13.9% > 8%），ink-fit 拒绝配准，像素指标只能作结构差异参考；若要与 P01 做像素级对比，需要把底部数据条移到右侧或去掉（但任务要求底部或右侧放热图 + 柱状图，本图选择底部）。
+
+---
+
+## 10. 复现命令
+
+```bash
+node skills/semagram-figure/scripts/compile.mjs docs/validation/generation/paper_diffupac.sema \
+  -o docs/validation/generation/paper_diffupac.svg --png .tmp_gen/paper_diffupac/final.png
+node skills/semagram-figure/scripts/verify.mjs docs/validation/generation/paper_diffupac.sema \
+  --design --strict --geometry --outdir .tmp_gen/paper_diffupac
+node skills/semagram-figure/scripts/style-audit.mjs docs/validation/generation/paper_diffupac.sema --json
+node skills/semagram-figure/scripts/review.mjs --ref .tmp_gen/paper_diffupac/P01.jpg \
+  --cand .tmp_gen/paper_diffupac/final.png --json
+```
+
+---
+
+## 11. 提交记录
+
+- 生成冻结提交：`30cf24bb5` — `Redo paper_diffupac in paper-figure style (round 12)`（r4，sema+svg；打开 P01 之前）。
+- 最终提交：见 `git log --oneline -2`（r6 收尾 + 本报告）。
