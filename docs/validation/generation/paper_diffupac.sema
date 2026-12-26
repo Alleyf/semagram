@@ -45,7 +45,7 @@ chip_row x=36 y=460 items="[CLS],5056,C05A,[SEP]" w=42 h=28 gap=6 rx=6 colors="#
 
 # ---------- column 2: Pre-training (BERT anchor box) ----------
 rect x=280 y=96 w=476 h=328 rx=8 fill=#ffffff stroke=#1e293b sw=1.6
-text x=296 y=128 size=21 weight=700 color=#111827 text="BERT"
+text x=296 y=128 size=25 weight=700 color=#111827 text="BERT"
 text x=740 y=128 size=17 align=end color=#475569 text="12 layers · 12 heads"
 math x=740 y=152 size=19 align=end color=#475569 expr="d = 768"
 text x=296 y=184 size=19 weight=600 color=#111827 text="Token"
@@ -55,12 +55,14 @@ chip_row x=380 y=204 items="0,1,2,3,4,5" w=50 h=28 gap=6 rx=6 colors="#dcfce7" s
 text x=296 y=256 size=19 weight=600 color=#111827 text="Segment"
 chip_row x=380 y=240 items="A,A,A,B,B,B" w=50 h=28 gap=6 rx=6 colors="#fde9b8" stroke=#1e293b sw=1.2 size=17 color=#111827 weight=600
 op cx=736 cy=220 r=13 sym="+" fill=#ffffff stroke=#1e293b sw=1.2 size=19 color=#111827
-line x1=518 y1=276 x2=518 y2=292 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
+line x1=296 y1=284 x2=740 y2=284 stroke=#dbeafe sw=1.0
+line x1=296 y1=292 x2=740 y2=292 stroke=#dbeafe sw=1.0
 line x1=296 y1=300 x2=740 y2=300 stroke=#dbeafe sw=1.0
 line x1=296 y1=316 x2=740 y2=316 stroke=#dbeafe sw=1.0
 line x1=296 y1=332 x2=740 y2=332 stroke=#dbeafe sw=1.0
 line x1=340 y1=356 x2=398 y2=376 stroke=#93c5fd sw=1.0
 line x1=372 y1=356 x2=462 y2=376 stroke=#93c5fd sw=1.0
+line x1=518 y1=276 x2=518 y2=292 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px
 slab x=320 y=296 w=200 h=60 n=6 cap=12 tilt=0.22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8" stroke=#1e293b sw=1.2
 text x=540 y=320 size=21 weight=700 color=#111827 text="12-layer Transformer"
 text x=540 y=344 size=17 color=#475569 text="multi-head attention"
