@@ -1,7 +1,7 @@
 # Semagram DSL 语法速查（LLM 友好版）
 
 ## 画布、图层与主题
-- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体；`rect_rx=0` 设定 `rect` 省略 `rx` 时的默认圆角（默认 8），`zone_rx=` 设定 `zone` 默认圆角（默认 12）；元素显式 `rx=` 始终优先；`blur=<px>` 整张画布统一柔化（包住四个图层，用于参考本身是低分辨率导出、整体偏软的图；局部柔化仍用元素级 `blur=`；`blur=0` 不输出滤镜，正 σ 保留两位小数）；`snap=<n>` 把所有几何坐标/尺寸吸附到 n 的网格（生成时用 `snap=4` 让同组盒子共边共距；`text`/`math` 的 `x`/`y` 锚点也吸附，包括由相对锚点解析出的位置；数据原子 `bars`/`grouped_bars`/`curve`/`heatmap`/`scatter`/`boxplot`/`radar`/`donut`/`pie`/`bubble`/`hop_graph` 豁免吸附以保留精确绘图区，任意元素可用 `snap=0` 退出或 `snap=1` 强制吸附））
+- `canvas w=1160 h=620 bg=#ffffff font=arial`（`font=arial|times` 选择英文正文/标签字体：Arial 用于 Nature/Science 与多数 CS 视觉会议，Times New Roman 用于 IEEE 与部分 CS 会议；中文统一回退/声明为宋体；`rect_rx=0` 设定 `rect` 省略 `rx` 时的默认圆角（默认 8），`zone_rx=` 设定 `zone` 默认圆角（默认 12）；元素显式 `rx=` 始终优先；`blur=<px>` 整张画布统一柔化（包住四个图层，用于参考本身是低分辨率导出、整体偏软的图；局部柔化仍用元素级 `blur=`；`blur=0` 不输出滤镜，正 σ 保留两位小数）；`snap=<n>` 把所有几何坐标/尺寸吸附到 n 的网格（生成时用 `snap=4` 让同组盒子共边共距；`text`/`math` 的 `x`/`y` 锚点也吸附，包括由相对锚点解析出的位置；数据原子 `bars`/`grouped_bars`/`curve`/`heatmap`/`scatter`/`boxplot`/`radar`/`donut`/`pie`/`bubble`/`hop_graph` 豁免吸附以保留精确绘图区，任意元素可用 `snap=0` 退出或 `snap=1` 强制吸附）；`figure=method|data` 声明图类（默认 `method`：`style-audit` 的 round 14 规则禁止 `table` 结果表/超参表与 `curve` 损失曲线；`figure=data` 用于 ablation/taxonomy 等以数据为内容的图，豁免 `resultTables`/`lossCurves`，但 `codeBlocks` 任何图都必须为 0））
 - `layer=back|mid|front`（默认 `mid`）
 - 相对锚点：`x=nodeA.r+16`、`cy=nodeA.cy`、`y=nodeA.b+12`
 - 内置主题：`original`、`neurips`、`cvpr`、`nature`、`science`、`dark`
