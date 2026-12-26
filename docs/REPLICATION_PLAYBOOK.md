@@ -91,13 +91,13 @@ C01（0.850 / 0.805 / 0.033，建筑照片 + Python logo 嵌入位图）。
 19 张全部通过结构门（`mosaic_cells` ≤ 400，照片/插图均为 `<image>` 嵌入位图，无位图网格）与 `complexity` 门（图元 122–756、SVG 21–364KB）。
 
 未过门 4 张（括号内为诊断字段 `ssim_soft`，双图 σ=1px 模糊后的 SSIM，不参与门禁）：
-- T02 0.871 / 0.990 / 0.029（0.937，只差 SSIM 0.029）、F03 0.830 / 0.842 / 0.041（0.897，MAE 已过，IoU 差 0.008）；
+- T02 0.871 / 0.990 / 0.029（0.937，只差 SSIM 0.029）、F03 0.843 / 0.851 / 0.039（0.905，IoU 与 MAE 已过，只差 SSIM 0.057）；
 - A02 0.757 / 0.876 / 0.055（0.864，IoU 已过，MAE 差 0.005）、F02 0.630 / 0.771 / 0.057（0.800）。
 
 `verify --fast --strict`（`--renderer inkscape`，与 benchmark 门禁同栅格器）：18 张通过（meanAbs 3.39–13.75），1 张未过（F02 15.05）。
 
 第十二轮（`feat/round-12`）要点：10 个「按描述生成」subagent + 4 个复刻 subagent（F02/T02/F03/A02）并行。
-T01 过 pixel_gate（SSIM 0.898→0.9004，verify 8.21→8.14，4 个 logo 贴图按参考 WebP 逐像素重裁 + 13 处文字亚像素精修）；A02 verify 13.95→13.75（SSIM 0.753→0.757）；T02 0.843→0.871（verify 8.56→7.83，径向扇区边界线 + 箭头网络修正 + 药丸文字拟合）；F03 0.773→0.830（verify 11.83→9.92，面板几何 + 逐边虚线相位 + 粉箭头 + 文字微调）；F02 0.627→0.630（verify 15.22→15.05，文字 blur 拟合）。
+T01 过 pixel_gate（SSIM 0.898→0.9004，verify 8.21→8.14，4 个 logo 贴图按参考 WebP 逐像素重裁 + 13 处文字亚像素精修）；A02 verify 13.95→13.75（SSIM 0.753→0.757）；T02 0.843→0.871（verify 8.56→7.83，径向扇区边界线 + 箭头网络修正 + 药丸文字拟合）；F03 0.773→0.843（verify 11.83→9.50，IoU 0.785→0.851 过门；面板几何 + 逐边虚线相位 + 角点延伸 + 粉箭头 + 文字微调）；F02 0.627→0.630（verify 15.22→15.05，文字 blur 拟合）。
 引擎/质检：`panel title_style=text|line|bar` + `accent=`、`dot_row`、`chip_row`、`illustration kind=file_stack|step_badge`（共 26 个 kind）、`line/path label=`（白 halo / `label_bg=` 药丸）；`style-audit` 新增仪表盘味与论文图风格检查（`headerBars`/`cardGrid`/`flowArrows`/`hues`/`whiteCards`/`dashedZones`/`stepBadges`/`artifacts`/`genericIcons`/`placeholderTokens`/`shadowDensity`/`rxUniformity`/`pastelArea`/`satArea`）；`figure-audit` 不再把 `panel`/`icon`/`math` 算微图并新增 `concrete` 检查；`icon kind=chart` 补齐（此前静默回退 `cpu`）+ 未知 icon kind 编译期 lint；`mechanism` 面板 ≥2 且未给 `links` 时自动连接相邻面板；`ref_guide` 输出 `anchors`/`examples`/`headerBars`/`flow`/`dashed`；`geometry` 报告按当前引擎重新生成。
 第十一轮（`feat/round-11`）要点：5 个复刻 subagent + 2 个引擎 subagent + 3 个「按描述生成」subagent 并行。
 A02 过 verify 门（verify 14.57→13.95，SSIM 0.738→0.753）；T01 0.895→0.898（verify 8.39→8.21，差 0.002 过 pixel_gate）、T02 0.834→0.843（verify 8.64→8.56，白色箭头 8→35 条）、F03 0.767→0.773（verify 12.06→11.83）、F02 0.614→0.627（verify 15.64→15.22）。

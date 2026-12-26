@@ -1,6 +1,6 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-26T01:45:40.561Z",
+ "createdAt": "2026-12-26T04:51:00.766Z",
  "input": "../../../benchmark/candidates/T03_hand.sema",
  "reference": "../../../benchmark/originals/T03.jpg",
  "font": "arial",

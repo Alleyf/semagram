@@ -251,7 +251,7 @@
         "format": "semagram",
         "svg_counts": {
           "text": 73,
-          "path": 41,
+          "path": 39,
           "rect": 36,
           "ellipse": 0,
           "polygon": 0,
@@ -265,10 +265,10 @@
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8303144574165344,
-        "mae": 0.04071894288063049,
-        "foreground_iou": 0.8420364550597109,
-        "ssim_soft": 0.8965420126914978
+        "ssim": 0.842879593372345,
+        "mae": 0.039105478674173355,
+        "foreground_iou": 0.8505071403340566,
+        "ssim_soft": 0.9053983092308044
       },
       "reference_size": [
         956,
