@@ -85,7 +85,7 @@ text x=240 y=824 size=13.5 color=#0f766e text="correct step"
 
 # ---------- inference formulas + final action ----------
 line x1=882 y1=520 x2=882 y2=560 stroke=#1e293b sw=2.2 arrow=end arrow_size=6 arrow_units=px label="inference" label_size=13.5 label_bg=#ffffff label_color=#111827
-rect x=600 y=564 w=532 h=268 rx=12 fill=#ffffff stroke=#1e293b sw=1.6
+zone x=600 y=564 w=532 h=268 rx=12 fill=none stroke=#94a3b8 sw=1.2 dash="3,3"
 text x=620 y=592 size=16 weight=700 color=#111827 text="Inference"
 math x=620 y=624 size=16 color=#111827 expr="a_{t+1} \sim \pi_{\theta}(\cdot \mid h_t)"
 text x=620 y=650 size=13.5 color=#be123c text="blind trial-and-error"
