@@ -1,113 +1,111 @@
-# Transformer block architecture — paper-figure style (round 12)
-# Flow: input document + tokens -> embedding -> multi-head attention -> add & norm
-# -> feed-forward network -> add & norm -> output tokens; residual bypass on the left,
-# training loss + attention map on the right.
-canvas w=1160 h=700 bg=#ffffff font=arial rect_rx=0 snap=4
+# Transformer block architecture — paper-figure style (round 13)
+# Flow: input tokens -> embedding -> multi-head attention -> add & norm -> FFN -> add & norm -> output;
+# residual bypass on the left, training loss + attention code/config on the right.
+# No in-figure title/subtitle/venue badge; flat paper panels; real artifacts: code, table, heatmap, curve, tokens.
+canvas w=1160 h=740 bg=#ffffff font=arial rect_rx=0 snap=4
 
-# ---------- figure title ----------
-text x=24 y=44 size=26 weight=700 color=#111827 text="Transformer Block Architecture"
-text x=1136 y=44 size=13.5 align=end color=#475569 text="Post-norm · 6 layers"
-
-# ================= pastel panels (dark titles, no header bars) =================
-panel x=24 y=84 w=276 h=496 rx=16 fill=#f2eefc stroke=#1e293b sw=1.8 shadow="2,3,6,0.14" title="Input & Embedding" title_style=text title_color=#111827 title_size=20 accent=#1d4ed8 pad=44
-panel x=328 y=84 w=388 h=496 rx=16 fill=#fff6df stroke=#1e293b sw=1.8 shadow="2,3,6,0.14" title="Transformer Block" title_style=text title_color=#111827 title_size=20 accent=#b45309 pad=44
-panel x=756 y=84 w=380 h=496 rx=16 fill=#e9f8ee stroke=#1e293b sw=1.8 shadow="2,3,6,0.14" title="Training & Attention" title_style=text title_color=#111827 title_size=20 accent=#15803d pad=44
+# ================= flat paper panels (no stroke, no shadow, square corners) =================
+panel x=24 y=24 w=248 h=676 fill=#f3f7fc style=paper title="Input & Embedding" title_style=text title_color=#111827 title_size=22 pad=40 accent=#94a3b8
+panel x=292 y=24 w=480 h=676 fill=#fdf5e9 style=paper title="Transformer Block" title_style=text title_color=#111827 title_size=22 pad=40 accent=#94a3b8
+panel x=792 y=24 w=344 h=676 fill=#f4f2fa style=paper title="Training & Attention" title_style=text title_color=#111827 title_size=22 pad=40 accent=#94a3b8
 
 # ---------- step badges ----------
-illustration kind=step_badge n=1 x=36 y=124 size=28 color=#1d4ed8
-illustration kind=step_badge n=2 x=340 y=124 size=28 color=#b45309
-illustration kind=step_badge n=3 x=768 y=124 size=28 color=#15803d
+illustration kind=step_badge n=1 x=32 y=64 size=28 r=10.43 color=#334155
+illustration kind=step_badge n=2 x=300 y=64 size=28 r=10.43 color=#334155
+illustration kind=step_badge n=3 x=800 y=64 size=28 r=10.43 color=#334155
 
-# ================= left panel: input & embedding =================
-illustration kind=document x=44 y=164 size=88 color=#1d4ed8 accent=#b45309 fill=#ffffff shadow=1
-text x=144 y=188 size=13.5 color=#475569 text="Example input"
-text x=144 y=212 size=16 weight=600 color=#111827 text="The cat sat"
-text x=144 y=232 size=16 weight=600 color=#111827 text="on the mat."
-text x=88 y=268 size=13.5 align=middle color=#475569 text="Input document"
-line x1=88 y1=276 x2=88 y2=300 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
-chip_row x=44 y=304 items="[CLS],the,cat,sat,on" w=44 h=28 gap=4 rx=8 colors="#dbeafe,#bfdbfe,#dbeafe,#bfdbfe,#dbeafe" stroke=#1e293b sw=1.5 size=13.5 color=#111827
-text x=44 y=352 size=13.5 color=#475569 text="Input tokens"
-line x1=36 y1=368 x2=288 y2=368 stroke=#94a3b8 sw=1.0 dash="3,3" linecap=butt
-line x1=162 y1=360 x2=162 y2=384 stroke=#1e293b sw=2.4 arrow=end arrow_size=7 arrow_units=px
-slab x=44 y=392 w=96 h=72 n=6 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" cap=14 tilt=0.24
-heatmap x=164 y=392 w=96 h=72 cols=8 rows=6 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="0.90,0.12,0.08,0.05,0.10,0.06,0.04,0.08, 0.10,0.82,0.15,0.08,0.06,0.12,0.05,0.09, 0.08,0.14,0.78,0.10,0.12,0.06,0.08,0.05, 0.06,0.10,0.12,0.85,0.08,0.10,0.06,0.07, 0.09,0.07,0.10,0.12,0.80,0.08,0.10,0.06, 0.05,0.11,0.06,0.09,0.10,0.84,0.12,0.08"
-math x=44 y=492 size=16 color=#111827 expr="E \in \mathbb{R}^{n \times d}"
-text x=212 y=492 size=13.5 align=middle color=#475569 text="Embedding matrix"
-dot_row x=48 y=528 n=8 r=6 gap=14 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" stroke=#1e293b sw=1.5
-text x=44 y=560 size=13.5 color=#475569 text="Positional encoding"
+# ================= panel 1: input & embedding =================
+text x=44 y=112 size=19 weight=700 color=#111827 text="Input tokens"
+text x=44 y=136 size=17 weight=600 color=#111827 text="The cat sat on the mat."
+chip_row x=44 y=152 items="The,cat,sat,on,the,mat" w=32 h=28 gap=3 rx=4 colors="#e2e8f0,#dbeafe,#e2e8f0,#dbeafe,#e2e8f0,#dbeafe" stroke=#334155 sw=1.0 size=15 color=#111827
+line x1=148 y1=188 x2=148 y2=208 stroke=#334155 sw=2.4 arrow=end arrow_size=7 arrow_units=px
 
-# ================= middle panel: transformer block =================
-box3d x=600 y=120 w=96 h=28 depth=8 fill=#ffedd5 top=#fff6df side=#fed7aa stroke=#1e293b sw=1.5 label="× 6 layers" label_size=13.5 label_color=#111827
-chip_row x=420 y=160 items="the,cat,sat,on,the" w=44 h=28 gap=4 rx=8 colors="#dcfce7,#bbf7d0,#dcfce7,#bbf7d0,#dcfce7" stroke=#1e293b sw=1.5 size=13.5 color=#111827
-text x=372 y=180 size=13.5 color=#475569 text="Output"
-line x1=538 y1=204 x2=538 y2=192 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+text x=44 y=232 size=19 weight=700 color=#111827 text="Embedding"
+slab x=44 y=244 w=100 h=72 n=6 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" cap=14 tilt=0.24
+math x=44 y=340 size=17 color=#111827 expr="d_{\mathrm{model}} = 512"
+text x=44 y=364 size=15 color=#475569 text="6 tokens × 512"
+
+text x=44 y=396 size=17 weight=600 color=#111827 text="Positional encoding"
+wave x=44 y=408 w=200 h=44 rx=4 fill=#ffffff stroke=#cbd5e1 sw=1.0 color=#64748b wave_sw=1.6 cycles=3 amp=0.8
+math x=44 y=480 size=17 color=#111827 expr="\mathrm{PE} \in \mathbb{R}^{6 \times 512}"
+
+line x1=44 y1=500 x2=252 y2=500 stroke=#94a3b8 sw=1.0 dash="3,3" linecap=butt
+
+text x=44 y=528 size=19 weight=700 color=#111827 text="Embedded input X"
+math x=44 y=556 size=17 color=#111827 expr="X \in \mathbb{R}^{6 \times 512}"
+dot_row x=52 y=600 n=8 r=6 gap=16 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" stroke=#334155 sw=1.0
+text x=44 y=640 size=15 color=#475569 text="token vectors"
+
+# ================= panel 2: transformer block =================
+text x=380 y=112 size=19 weight=700 color=#111827 text="Output tokens"
+chip_row x=380 y=124 items="The,cat,sat,on,the,mat" w=40 h=30 gap=4 rx=4 colors="#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0,#fde68a" stroke=#334155 sw=1.0 size=15 color=#111827
+box3d x=640 y=164 w=96 h=30 depth=8 fill=#fef3c7 top=#fffbeb side=#fde68a stroke=#334155 sw=1.0 label="× 6 layers" label_size=15 label_color=#111827 shadow=0
+
+line x1=510 y1=204 x2=510 y2=160 stroke=#334155 sw=2.4 arrow=end arrow_size=8 arrow_units=px
 
 # add & norm 2
-rect x=372 y=204 w=332 h=44 rx=10 fill=#ffedd5 stroke=#1e293b sw=1.5
-circle cx=396 cy=226 r=12 fill=#ffffff stroke=#1e293b sw=1.5
-text x=396 y=232 size=16 weight=700 align=middle color=#111827 text="+"
-text x=420 y=232 size=16 weight=700 color=#111827 text="Add & Norm"
-math x=700 y=232 size=13.5 align=end color=#475569 expr="\mathrm{LayerNorm}(x + \mathrm{FFN}(x))"
-line x1=538 y1=268 x2=538 y2=252 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+rect x=340 y=208 w=412 h=52 rx=4 fill=#f1f5f9 stroke=#334155 sw=1.2
+circle cx=364 cy=234 r=12 fill=#ffffff stroke=#334155 sw=1.2
+text x=364 y=240 size=17 weight=700 align=middle color=#111827 text="+"
+text x=388 y=240 size=19 weight=700 color=#111827 text="Add & Norm"
+math x=736 y=240 size=17 align=end color=#111827 expr="\mathrm{LayerNorm}(x + \mathrm{FFN}(x))"
+line x1=546 y1=300 x2=546 y2=264 stroke=#334155 sw=2.4 arrow=end arrow_size=8 arrow_units=px
 
 # feed-forward network
-rect x=372 y=268 w=332 h=96 rx=10 fill=#ffedd5 stroke=#1e293b sw=1.5
-illustration kind=network x=384 y=276 size=80 color=#b45309 accent=#1d4ed8 fill=#ffedd5
-text x=480 y=300 size=16 weight=700 color=#111827 text="Feed-Forward Network"
-math x=480 y=328 size=16 color=#111827 expr="W_2 \sigma(W_1 x)"
-text x=480 y=352 size=13.5 color=#475569 text="GELU · d_ff = 2048"
-line x1=538 y1=384 x2=538 y2=372 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+rect x=340 y=304 w=412 h=112 rx=4 fill=#f5f2ec stroke=#334155 sw=1.2
+text x=356 y=332 size=19 weight=700 color=#111827 text="Feed-Forward Network"
+math x=356 y=362 size=17 color=#111827 expr="\mathrm{FFN}(x) = W_2 \cdot \sigma(W_1 x)"
+math x=356 y=392 size=15 color=#475569 expr="d_{\mathrm{ff}} = 2048, \mathrm{ReLU}"
+illustration kind=network x=624 y=316 size=84 color=#b45309 accent=#1d4ed8 fill=#f5f2ec
+line x1=546 y1=448 x2=546 y2=420 stroke=#334155 sw=2.4 arrow=end arrow_size=8 arrow_units=px
 
 # add & norm 1
-rect x=372 y=384 w=332 h=44 rx=10 fill=#ffedd5 stroke=#1e293b sw=1.5
-circle cx=396 cy=406 r=12 fill=#ffffff stroke=#1e293b sw=1.5
-text x=396 y=412 size=16 weight=700 align=middle color=#111827 text="+"
-text x=420 y=412 size=16 weight=700 color=#111827 text="Add & Norm"
-math x=700 y=412 size=13.5 align=end color=#475569 expr="\mathrm{LayerNorm}(x + \mathrm{Attn}(x))"
-line x1=538 y1=448 x2=538 y2=432 stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px
+rect x=340 y=452 w=412 h=52 rx=4 fill=#f1f5f9 stroke=#334155 sw=1.2
+circle cx=364 cy=478 r=12 fill=#ffffff stroke=#334155 sw=1.2
+text x=364 y=484 size=17 weight=700 align=middle color=#111827 text="+"
+text x=388 y=484 size=19 weight=700 color=#111827 text="Add & Norm"
+math x=736 y=484 size=17 align=end color=#111827 expr="\mathrm{LayerNorm}(x + \mathrm{Attn}(x))"
+line x1=546 y1=544 x2=546 y2=508 stroke=#334155 sw=2.4 arrow=end arrow_size=8 arrow_units=px
 
 # multi-head attention
-rect x=372 y=448 w=332 h=104 rx=10 fill=#dbeafe stroke=#1e293b sw=1.5
-text x=388 y=472 size=16 weight=700 color=#111827 text="Multi-Head Attention"
-math x=388 y=500 size=16 color=#111827 expr="\mathrm{softmax}(QK^{\top}/\sqrt{d_k})V"
-heatmap x=592 y=460 w=96 h=80 cols=6 rows=6 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="0.95,0.02,0.01,0.01,0.005,0.005, 0.55,0.35,0.04,0.02,0.02,0.02, 0.35,0.30,0.25,0.04,0.03,0.03, 0.20,0.18,0.25,0.28,0.05,0.04, 0.12,0.10,0.15,0.25,0.30,0.08, 0.08,0.06,0.08,0.12,0.22,0.44"
+rect x=340 y=548 w=412 h=132 rx=4 fill=#eef4fb stroke=#334155 sw=1.2
+text x=356 y=576 size=19 weight=700 color=#111827 text="Multi-Head Attention"
+math x=356 y=604 size=17 color=#111827 expr="\mathrm{softmax}(QK^\top/\sqrt{d_k})\,V"
+math x=356 y=632 size=15 color=#475569 expr="h = 8, d_k = 64"
+chip_row x=356 y=644 items="Q,K,V" w=44 h=28 gap=8 rx=4 colors="#dbeafe,#bfdbfe,#93c5fd" stroke=#334155 sw=1.0 size=15 color=#111827
+heatmap x=560 y=552 w=176 h=124 cols=6 rows=6 gap=1 rx=0 pad=0 vmin=0 vmax=0.7 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="0.62,0.10,0.08,0.06,0.08,0.06, 0.42,0.34,0.10,0.05,0.05,0.04, 0.18,0.36,0.28,0.08,0.06,0.04, 0.08,0.10,0.38,0.26,0.12,0.06, 0.06,0.08,0.10,0.30,0.28,0.18, 0.04,0.06,0.08,0.14,0.32,0.36" xlabels="The,cat,sat,on,the,mat" label_size=15 label_color=#475569
 
 # residual bypass (left channel)
-path d="M 356 500 L 356 406 L 368 406" fill=none stroke=#b45309 sw=2.0 arrow=end arrow_size=7 arrow_units=px linecap=round
-path d="M 538 376 L 356 376 L 356 226 L 368 226" fill=none stroke=#b45309 sw=2.0 arrow=end arrow_size=7 arrow_units=px linecap=round
-circle cx=356 cy=500 r=4 fill=#b45309 stroke=#1e293b sw=1.0
-circle cx=538 cy=376 r=4 fill=#b45309 stroke=#1e293b sw=1.0
+circle cx=320 cy=600 r=4 fill=#334155 stroke=none
+line x1=320 y1=600 x2=336 y2=600 stroke=#334155 sw=2.4 arrow=end arrow_size=8 arrow_units=px
+path d="M 320 600 L 320 234 L 348 234" fill=none stroke=#b45309 sw=2.0 arrow=end arrow_size=7 arrow_units=px linecap=round
+line x1=320 y1=478 x2=348 y2=478 stroke=#b45309 sw=2.0 arrow=end arrow_size=7 arrow_units=px
+circle cx=320 cy=478 r=4 fill=#b45309 stroke=none
+text x=304 y=520 size=15 rot=-90 color=#475569 text="Residual stream"
 
-# ================= right panel: training & attention =================
-illustration kind=chart x=780 y=160 size=96 color=#15803d accent=#e11d48 fill=#ffffff shadow=1
-text x=828 y=272 size=13.5 align=middle color=#475569 text="Loss curve"
-math x=892 y=196 size=16 color=#111827 expr="L = -\sum_{t} \log p(y_t \mid x)"
-text x=892 y=224 size=13.5 color=#475569 text="Next-token loss"
-text x=780 y=292 size=13.5 color=#475569 text="Loss"
-curve x=780 y=296 w=336 h=128 values="2.4,1.75,1.35,1.08,0.90,0.78" labels="0,2k,4k,6k,8k,10k" yticks="0,1,2" color=#e11d48 label_size=13.5 label_color=#475569 line_sw=2.4 marker_r=4
-text x=1106 y=444 size=13.5 align=end color=#475569 text="Steps"
-text x=780 y=468 size=13.5 color=#475569 text="Attention map"
-heatmap x=780 y=476 w=96 h=96 cols=6 rows=6 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="0.90,0.04,0.02,0.02,0.01,0.01, 0.40,0.38,0.10,0.05,0.04,0.03, 0.22,0.24,0.32,0.12,0.06,0.04, 0.12,0.14,0.20,0.34,0.12,0.08, 0.08,0.08,0.12,0.18,0.38,0.16, 0.05,0.05,0.07,0.10,0.20,0.53"
-math x=892 y=500 size=16 color=#111827 expr="\mathrm{softmax}(QK^{\top}/\sqrt{d_k})"
-dot_row x=900 y=532 n=6 r=5 gap=18 colors="#bbf7d0" active="1,2,3,4,5,6" active_color=#15803d stroke=#1e293b sw=1.5 labels="L1,L2,L3,L4,L5,L6" label_size=13.5 label_color=#475569
-text x=1012 y=536 size=13.5 color=#475569 text="6 layers"
+# ================= panel 3: training & attention =================
+text x=812 y=112 size=19 weight=700 color=#111827 text="Training loss"
+curve x=812 y=124 w=304 h=140 values="10.2,8.8,7.6,6.7,6.0,5.4,4.9,4.5,4.2" labels="0,,25k,,50k,,75k,,100k" yticks="4,6,8,10" color=#be123c label_size=15 label_color=#475569 line_sw=2.2 marker_r=3.5
+
+line x1=812 y1=280 x2=1116 y2=280 stroke=#94a3b8 sw=1.0 dash="3,3" linecap=butt
+
+code x=812 y=296 w=304 color=#111827 lines="Q, K, V = split(X, heads)\nS = Q @ K.T / sqrt(d)\nA = softmax(S)\nO = A @ V" title="attention.py" size=15 line_numbers=0 fill=#ffffff stroke=#cbd5e1 sw=1.0 rx=4 pad=10
+
+text x=812 y=468 size=19 weight=700 color=#111827 text="Transformer-base config"
+table x=812 y=480 w=304 cols="Parameter,Value" rows="Layers|6;Model dim|512;FFN dim|2048;Heads|8;Params|65M;Warmup|4k;Steps|100k" size=15 row_h=26 align=left zebra=1 fill=#ffffff header_fill=#e2e8f0 zebra_fill=#f8fafc stroke=#cbd5e1 sw=1.0 rx=4
 
 # ================= cross-panel flow arrows =================
-path d="M 260 428 L 314 428 L 314 500 L 368 500" fill=none stroke=#1d4ed8 sw=2.4 arrow=end arrow_size=8 arrow_units=px linecap=round
-path d="M 656 178 L 768 178" fill=none stroke=#1e293b sw=2.4 arrow=end arrow_size=8 arrow_units=px linecap=round
-text x=736 y=168 size=13.5 align=middle color=#111827 halo=#ffffff halo_width=4 text="logits"
-path d="M 768 320 L 708 320" fill=none stroke=#e11d48 sw=2.0 arrow=end arrow_size=7 arrow_units=px linecap=round label="∇L" label_bg=#ffffff label_rx=8 label_size=13.5 label_color=#e11d48 label_pos=above
-
-# dashed stage separator between block and training panels
-line x1=736 y1=96 x2=736 y2=572 stroke=#94a3b8 sw=1.0 dash="3,3" linecap=butt
+line x1=180 y1=600 x2=316 y2=600 stroke=#334155 sw=2.4 arrow=end arrow_size=8 arrow_units=px label="X" label_bg=#ffffff label_rx=4 label_size=15 label_color=#111827 label_pos=above
+line x1=640 y1=139 x2=808 y2=139 stroke=#334155 sw=2.4 arrow=end arrow_size=8 arrow_units=px label="logits" label_bg=#ffffff label_rx=4 label_size=15 label_color=#111827 label_pos=above
+line x1=812 y1=160 x2=756 y2=160 stroke=#be123c sw=2.0 dash="4,3" arrow=end arrow_size=7 arrow_units=px label="∇L" label_bg=#ffffff label_rx=4 label_size=15 label_color=#be123c label_pos=below
 
 # ================= legend =================
-line x1=24 y1=640 x2=64 y2=640 stroke=#b45309 sw=2.0 arrow=end arrow_size=6 arrow_units=px
-text x=72 y=644 size=13.5 color=#475569 text="Residual stream"
-heatmap x=232 y=632 w=20 h=16 cols=2 rows=2 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="0.9,0.2,0.4,0.7"
-text x=260 y=644 size=13.5 color=#475569 text="Attention weights"
-line x1=448 y1=640 x2=488 y2=640 stroke=#e11d48 sw=2.4
-circle cx=468 cy=640 r=4 fill=#e11d48 stroke=none
-text x=496 y=644 size=13.5 color=#475569 text="Training loss"
-text x=880 y=644 size=13.5 color=#475569 text="Post-norm"
-math x=1136 y=644 size=13.5 align=end color=#475569 expr="\mathrm{LayerNorm}(x + \mathrm{Sublayer}(x))"
+line x1=24 y1=716 x2=64 y2=716 stroke=#b45309 sw=2.0 arrow=end arrow_size=6 arrow_units=px
+text x=72 y=721 size=17 color=#475569 text="Residual stream"
+heatmap x=232 y=708 w=20 h=16 cols=2 rows=2 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#60a5fa,#1d4ed8" values="0.9,0.2,0.4,0.7"
+text x=260 y=721 size=17 color=#475569 text="Attention weights"
+line x1=448 y1=716 x2=488 y2=716 stroke=#be123c sw=2.2
+circle cx=468 cy=716 r=4 fill=#be123c stroke=none
+text x=496 y=721 size=17 color=#475569 text="Training loss"
+line x1=648 y1=716 x2=688 y2=716 stroke=#94a3b8 sw=1.0 dash="3,3" linecap=butt
+text x=696 y=721 size=17 color=#475569 text="Stage boundary"
