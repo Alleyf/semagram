@@ -297,8 +297,8 @@ text x=894 y=76 size=19.4 align=middle text="Generative Modeling" color=#1f1f1f
 # top z0 -> zT
 rect x=764 y=81 w=12 h=64 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
 rect x=1007 y=81 w=11 h=63 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
-math x=768 y=80 size=21 weight=bold align=middle expr="z_0" color=#1f1f1f
-math x=1010 y=80 size=20 weight=bold align=middle expr="z_T" color=#1f1f1f
+math x=768 y=74 size=21 weight=bold align=middle expr="z_0" color=#1f1f1f
+math x=1010 y=75 size=20 weight=bold align=middle expr="z_T" color=#1f1f1f
 math x=895 y=103 size=21 weight=bold align=middle expr="q( z_t | z_{t-1} )" color=#1f1f1f
 path d="M 786 112 L 983 112" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
 

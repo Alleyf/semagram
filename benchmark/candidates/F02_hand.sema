@@ -311,7 +311,7 @@ poly blur=1.3 pts="164.5 39.5 176.5 47.5 164.5 55.5 167.5 47.5" fill=#ffffff str
 use topo id=g_pert ox=184.5 oy=34.5 s=1.05
 path blur=0.527 d="M 193.5 31.5 L 198.5 36.5 M 198.5 31.5 L 193.5 36.5" stroke=#c85060 sw=0.819 fill=none
 path blur=0.527 d="M 217.5 43 L 222.5 43 M 220 40.5 L 220 45.5" stroke=#c85060 sw=1.17 fill=none
-text stroke=#702c2c sw=0.27 blur=0.45 x=217.5 y=29 size=7.603 scale_x=0.909 font="Comic Sans MS" weight=bold italic=1 color=#702c2c text="Learnable"
+text stroke=#702c2c sw=0.27 blur=0.45 x=221 y=29 size=7.603 scale_x=0.909 font="Comic Sans MS" weight=bold italic=1 color=#702c2c text="Learnable"
 path blur=0.789 d="M 175.5 63.5 L 180.5 68.5 M 180.5 63.5 L 175.5 68.5" stroke=#c85060 sw=0.756 fill=none
 text stroke=#50b080 sw=0.09 blur=0.528 x=182 y=68 size=5.616 scale_x=0.846 font="Comic Sans MS" weight=bold color=#44956c text="Drop edges"
 circle blur=0.528 cx=212 cy=66 r=2.8 fill=#d8e6f8 stroke=#8aa8d8 sw=0.693

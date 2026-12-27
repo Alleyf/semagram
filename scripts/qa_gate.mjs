@@ -161,7 +161,12 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   // A label made only of baseline punctuation ("...", "·", "-", "_", "~", "=") has no ascender:
   // its visible glyphs sit in a thin band just above the baseline, not the full em box.
   const baselineOnly = (t) => /^[.\-–—_·~=+*:;,]+$/.test(String(t.text || "").trim());
-  const glyphBox = (t) => (baselineOnly(t) ? [t.box[0], t.box[3] - t.fontSize * 0.35, t.box[2], t.box[3]] : t.box);
+  const glyphBox = (t) => {
+    if (baselineOnly(t)) return [t.box[0], t.box[3] - t.fontSize * 0.35, t.box[2], t.box[3]];
+    // Math boxes span a full em above the baseline; the visible glyphs stop at cap height.
+    if (t.type === "math") return [t.box[0], t.box[1] + t.fontSize * 0.22, t.box[2], t.box[3]];
+    return t.box;
+  };
   // 1) overflow: text box centre inside a container (or canvas) but box runs past its edge
   const overflow = [];
   for (const t of texts) {
@@ -261,8 +266,9 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
 
   // 5) code / math rendering residue: text atoms only; math atoms are checked on the compiled SVG
   const residue = [];
+  const verbatim = new Set(texts.filter((t) => t.verbatim).map((t) => String(t.text)));
   for (const t of texts) {
-    if (t.type !== "text") continue;
+    if (t.type !== "text" || t.verbatim) continue;
     const v = String(t.text).replace(/\\n/g, " ");
     if (/\[native code\]|function\s+\w*\s*\(/.test(v)) residue.push({ kind: "nativeCode", text: v.slice(0, 30) });
     if (v.includes("\\")) residue.push({ kind: "backslash", text: v.slice(0, 30) });
@@ -271,7 +277,7 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   }
   const svgText = compiled.svg || "";
   for (const m of svgText.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) {
-    if (m[2].includes("\\")) residue.push({ kind: "mathLeak", text: m[2].slice(0, 30) });
+    if (m[2].includes("\\") && !verbatim.has(m[2])) residue.push({ kind: "mathLeak", text: m[2].slice(0, 30) });
   }
 
   // 6) element count

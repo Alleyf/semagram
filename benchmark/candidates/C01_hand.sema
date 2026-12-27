@@ -233,7 +233,7 @@ text font="Segoe UI" x=1077 y=353 size=14 color=#5a5a5a text="$." blur=0.4
 text font="Segoe UI" x=1094 y=353 size=14 color=#5a5a5a text="Find" blur=0.4
 text font="Segoe UI" x=802 y=373 size=14 color=#5a5a5a letter_spacing=0.35 text="the measure of " blur=0.4
 text font="Segoe UI" x=904 y=373 size=14 color=#5a5a5a text="$" blur=0.4
-text font="Segoe UI" x=912 y=373 size=14 color=#5a5a5a text="∠" blur=0.4
+text font="Segoe UI" x=912 y=373 size=14 color=#5a5a5a text="\angle" verbatim=1 blur=0.4
 text font="Segoe UI" x=957 y=373 size=14 color=#5a5a5a text="2" blur=0.4
 text font="Segoe UI" x=966 y=373 size=14 color=#5a5a5a text="$." blur=0.4
 line x1=814 y1=430.5 x2=955 y2=430.5 stroke=#3a6f8a sw=1.4 arrow=both arrow_size=4.5 arrow_width=1.1

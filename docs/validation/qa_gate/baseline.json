@@ -1,10 +1,10 @@
 {
   "dev": {
-    "frozenAt": "2026-12-27T08:33:24.298Z",
+    "frozenAt": "2026-12-27T10:30:48.760Z",
     "pass": 2,
     "measured": 11,
     "totals": {
-      "overflow": 6,
+      "overflow": 4,
       "textOverlap": 5,
       "textLineCross": 25,
       "arrowThroughNode": 50,
@@ -42,7 +42,7 @@
         "svgKB": 155
       },
       "A03": {
-        "overflow": 2,
+        "overflow": 0,
         "textOverlap": 0,
         "textLineCross": 2,
         "arrowThroughNode": 2,
@@ -124,7 +124,7 @@
     }
   },
   "holdout": {
-    "frozenAt": "2026-12-27T08:33:24.611Z",
+    "frozenAt": "2026-12-27T10:30:49.068Z",
     "pass": 1,
     "measured": 8,
     "totals": {

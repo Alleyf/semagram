@@ -414,7 +414,7 @@ export function dslAtoms(engine, source, theme) {
     atoms.push({
       id: it.id || null, type, kind, box, anchor: anchor && anchor.every(Number.isFinite) ? anchor : null, poly: poly && poly.length >= 3 ? poly : null, fill, stroke, strokeWidth: num(a, "sw", 1), alpha: num(a, "opacity", 1), rot,
       text, fontSize, fontWeight, fontFamily, align, runs, clip: /^(1|true|yes)$/i.test(String(a.clip ?? "")),
-      halo: Boolean(a.halo || a.bg),
+      halo: Boolean(a.halo || a.bg), verbatim: Boolean(a.verbatim),
     });
   }
   const edges = dslEdges(res.svg);
