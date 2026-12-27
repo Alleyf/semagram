@@ -844,4 +844,49 @@ text x=40 y=100 size=12 color=#111111 text="[native code]"
   assert.ok(residue.counts.codeResidue >= 2, "literal backslash and [native code] must be reported as residue");
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+// 11) connector routing: route=ortho detours around obstacles; overlay/backdrop/occlusion rules
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const { qaOf } = await import(pathToFileURL(path.join(root, "scripts", "qa_gate.mjs")).href);
+  const engine = loadEngine();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-route-"));
+  const write = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
+  const routed = engine.compile(`canvas w=400 h=200 bg=#ffffff
+rect x=180 y=80 w=40 h=40 fill=#f59e0b stroke=#334155 sw=1
+line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5 route=ortho
+`, { theme: "original" }).svg;
+  const d = [...routed.matchAll(/<path d="(M 40[^"]+)"/g)].map((m) => m[1])[0];
+  assert.ok(d, "line route=ortho must compile to a routed path");
+  const pts = d.match(/-?\d+(?:\.\d+)?/g).map(Number).reduce((acc, v, i, arr) => (i % 2 ? acc : [...acc, [v, arr[i + 1]]]), []);
+  assert.ok(pts.length >= 3, `route=ortho must detour around the obstacle (got ${pts.length} points)`);
+  for (let i = 1; i < pts.length; i++) {
+    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+    assert.ok(Math.abs(x1 - x2) < 0.2 || Math.abs(y1 - y2) < 0.2, "routed segments must be orthogonal");
+    const crosses = Math.abs(y1 - y2) < 0.2
+      ? y1 > 80 && y1 < 120 && Math.max(x1, x2) > 180 && Math.min(x1, x2) < 220
+      : x1 > 180 && x1 < 220 && Math.max(y1, y2) > 80 && Math.min(y1, y2) < 120;
+    assert.ok(!crosses, "routed path must not cross the obstacle interior");
+  }
+  const overlay = qaOf(write("overlay.sema", `canvas w=400 h=200 bg=#ffffff
+rect x=180 y=80 w=40 h=40 fill=#f59e0b stroke=#334155 sw=1
+line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5 overlay=1
+`), { engine });
+  assert.equal(overlay.counts.arrowThroughNode, 0, "overlay=1 strokes are intentional overlays, not connectors through a node");
+  const plain = qaOf(write("plain.sema", `canvas w=400 h=200 bg=#ffffff
+rect x=180 y=80 w=40 h=40 fill=#f59e0b stroke=#334155 sw=1
+line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
+`), { engine });
+  assert.ok(plain.counts.arrowThroughNode >= 1, "a connector drawn over a node must be reported");
+  const occluded = qaOf(write("occluded.sema", `canvas w=400 h=200 bg=#ffffff
+line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
+rect x=180 y=80 w=40 h=40 fill=#f59e0b stroke=#334155 sw=1
+`), { engine });
+  assert.equal(occluded.counts.arrowThroughNode, 0, "a stroke hidden behind a later opaque shape is not a visible crossing");
+  const backdrop = qaOf(write("backdrop.sema", `canvas w=400 h=200 bg=#ffffff
+circle cx=200 cy=100 r=40 fill=#e0f2fe stroke=none backdrop=1
+line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
+`), { engine });
+  assert.equal(backdrop.counts.arrowThroughNode, 0, "backdrop=1 shapes are background fills, not nodes");
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 console.log("tooling tests OK");

@@ -1,25 +1,25 @@
 {
   "dev": {
-    "frozenAt": "2026-12-27T10:30:48.760Z",
-    "pass": 2,
+    "frozenAt": "2026-12-27T11:19:04.612Z",
+    "pass": 8,
     "measured": 11,
     "totals": {
-      "overflow": 4,
-      "textOverlap": 5,
-      "textLineCross": 25,
-      "arrowThroughNode": 50,
-      "codeResidue": 3
+      "overflow": 0,
+      "textOverlap": 0,
+      "textLineCross": 0,
+      "arrowThroughNode": 7,
+      "codeResidue": 0
     },
     "perCase": {
       "C01": {
         "overflow": 0,
         "textOverlap": 0,
-        "textLineCross": 4,
-        "arrowThroughNode": 18,
-        "codeResidue": 3,
+        "textLineCross": 0,
+        "arrowThroughNode": 1,
+        "codeResidue": 0,
         "primitives": 225,
         "maxType": 108,
-        "svgKB": 44
+        "svgKB": 48
       },
       "C02": {
         "overflow": 0,
@@ -29,63 +29,63 @@
         "codeResidue": 0,
         "primitives": 447,
         "maxType": 159,
-        "svgKB": 66
+        "svgKB": 75
       },
       "A02": {
-        "overflow": 3,
-        "textOverlap": 1,
-        "textLineCross": 4,
-        "arrowThroughNode": 10,
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
         "codeResidue": 0,
         "primitives": 433,
         "maxType": 195,
-        "svgKB": 155
+        "svgKB": 163
       },
       "A03": {
         "overflow": 0,
         "textOverlap": 0,
-        "textLineCross": 2,
+        "textLineCross": 0,
         "arrowThroughNode": 2,
         "codeResidue": 0,
         "primitives": 301,
         "maxType": 171,
-        "svgKB": 45
+        "svgKB": 48
       },
       "F01": {
         "overflow": 0,
         "textOverlap": 0,
-        "textLineCross": 1,
-        "arrowThroughNode": 4,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
         "codeResidue": 0,
         "primitives": 272,
         "maxType": 100,
-        "svgKB": 39
+        "svgKB": 42
       },
       "F02": {
-        "overflow": 1,
-        "textOverlap": 2,
-        "textLineCross": 1,
-        "arrowThroughNode": 1,
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
         "codeResidue": 0,
-        "primitives": 351,
+        "primitives": 350,
         "maxType": 122,
-        "svgKB": 126
+        "svgKB": 133
       },
       "P01": {
         "overflow": 0,
         "textOverlap": 0,
-        "textLineCross": 11,
+        "textLineCross": 0,
         "arrowThroughNode": 0,
         "codeResidue": 0,
         "primitives": 409,
         "maxType": 183,
-        "svgKB": 87
+        "svgKB": 91
       },
       "S01": {
         "overflow": 0,
         "textOverlap": 0,
         "textLineCross": 0,
-        "arrowThroughNode": 2,
+        "arrowThroughNode": 0,
         "codeResidue": 0,
         "primitives": 112,
         "maxType": 43,
@@ -93,8 +93,8 @@
       },
       "S02": {
         "overflow": 0,
-        "textOverlap": 2,
-        "textLineCross": 2,
+        "textOverlap": 0,
+        "textLineCross": 0,
         "arrowThroughNode": 0,
         "codeResidue": 0,
         "primitives": 149,
@@ -115,7 +115,7 @@
         "overflow": 0,
         "textOverlap": 0,
         "textLineCross": 0,
-        "arrowThroughNode": 13,
+        "arrowThroughNode": 4,
         "codeResidue": 0,
         "primitives": 562,
         "maxType": 303,
@@ -124,14 +124,14 @@
     }
   },
   "holdout": {
-    "frozenAt": "2026-12-27T10:30:49.068Z",
-    "pass": 1,
+    "frozenAt": "2026-12-27T11:19:04.937Z",
+    "pass": 3,
     "measured": 8,
     "totals": {
       "overflow": 1,
       "textOverlap": 1,
       "textLineCross": 6,
-      "arrowThroughNode": 14,
+      "arrowThroughNode": 4,
       "codeResidue": 0
     },
     "perCase": {
@@ -143,7 +143,7 @@
         "codeResidue": 0,
         "primitives": 197,
         "maxType": 92,
-        "svgKB": 43
+        "svgKB": 46
       },
       "C03": {
         "overflow": 0,
@@ -153,17 +153,17 @@
         "codeResidue": 0,
         "primitives": 253,
         "maxType": 141,
-        "svgKB": 138
+        "svgKB": 141
       },
       "HD01": {
         "overflow": 0,
         "textOverlap": 0,
         "textLineCross": 0,
-        "arrowThroughNode": 9,
+        "arrowThroughNode": 0,
         "codeResidue": 0,
         "primitives": 224,
         "maxType": 78,
-        "svgKB": 50
+        "svgKB": 55
       },
       "F03": {
         "overflow": 0,
@@ -173,17 +173,17 @@
         "codeResidue": 0,
         "primitives": 189,
         "maxType": 73,
-        "svgKB": 63
+        "svgKB": 64
       },
       "P03": {
         "overflow": 0,
         "textOverlap": 0,
         "textLineCross": 0,
-        "arrowThroughNode": 1,
+        "arrowThroughNode": 0,
         "codeResidue": 0,
         "primitives": 145,
         "maxType": 34,
-        "svgKB": 34
+        "svgKB": 35
       },
       "P02": {
         "overflow": 0,
@@ -213,7 +213,7 @@
         "codeResidue": 0,
         "primitives": 321,
         "maxType": 172,
-        "svgKB": 46
+        "svgKB": 47
       }
     }
   }

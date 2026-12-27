@@ -2811,6 +2811,77 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
 
     const layers = { back: [], mid: [], front: [] };
     let gradIdx = 0;
+    // Obstacles for `line ... route=ortho`: opaque solid shapes (not panels/zones, not huge
+    // containers). The router inflates them by the clearance and searches a sparse grid built
+    // from the endpoints and the inflated obstacle edges.
+    const routeObstacles = [];
+    items.forEach((it) => {
+      const a = it.attrs || {};
+      if (!/^(rect|circle|ellipse|poly)$/.test(it.type)) return;
+      if (/^(1|true|yes)$/i.test(String(a.hidden ?? ""))) return;
+      const fill = a.fill === undefined ? null : String(a.fill);
+      if (fill === null || fill === "none" || fill === "transparent") return;
+      if (a.opacity !== undefined && num(a.opacity, 1) < 0.85) return;
+      let b = null;
+      if (it.type === "rect") { const x = num(a.x), y = num(a.y), w = num(a.w), h = num(a.h); b = [x, y, x + w, y + h]; }
+      else if (it.type === "circle") { const cx = num(a.cx), cy = num(a.cy), r = num(a.r, 4); b = [cx - r, cy - r, cx + r, cy + r]; }
+      else if (it.type === "ellipse") { const cx = num(a.cx), cy = num(a.cy), rx = num(a.rx, 6), ry = num(a.ry, 4); b = [cx - rx, cy - ry, cx + rx, cy + ry]; }
+      else if (it.type === "poly") {
+        const pts = String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite));
+        if (pts.length >= 3) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+      }
+      if (b && b.every(Number.isFinite) && (b[2] - b[0]) * (b[3] - b[1]) < canvas.w * canvas.h * 0.25) routeObstacles.push(b);
+    });
+    const routeOrtho = (x1, y1, x2, y2, clearance) => {
+      const pad = clearance;
+      const near = (b, x, y) => x >= b[0] - 2 && x <= b[2] + 2 && y >= b[1] - 2 && y <= b[3] + 2;
+      const obs = routeObstacles.filter(b => !near(b, x1, y1) && !near(b, x2, y2)).map(b => [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]);
+      const xs = [...new Set([x1, x2, ...obs.flatMap(b => [b[0], b[2]])])].sort((p, q) => p - q);
+      const ys = [...new Set([y1, y2, ...obs.flatMap(b => [b[1], b[3]])])].sort((p, q) => p - q);
+      const nx = xs.length, ny = ys.length;
+      const blocked = (xa, ya, xb, yb) => obs.some(b => {
+        if (Math.abs(ya - yb) < 1e-6) return ya > b[1] + 0.01 && ya < b[3] - 0.01 && Math.max(xa, xb) > b[0] + 0.01 && Math.min(xa, xb) < b[2] - 0.01;
+        return xa > b[0] + 0.01 && xa < b[2] - 0.01 && Math.max(ya, yb) > b[1] + 0.01 && Math.min(ya, yb) < b[3] - 0.01;
+      });
+      const ix = xs.indexOf(x1), iy = ys.indexOf(y1), jx = xs.indexOf(x2), jy = ys.indexOf(y2);
+      if (ix < 0 || iy < 0 || jx < 0 || jy < 0) return null;
+      const key = (i, j, d) => `${i},${j},${d}`;
+      const dist = new Map(), prev = new Map();
+      const pq = [[0, ix, iy, 2]];
+      dist.set(key(ix, iy, 2), 0);
+      let goal = null;
+      while (pq.length) {
+        pq.sort((p, q) => p[0] - q[0]);
+        const [cost, i, j, d] = pq.shift();
+        if (cost > (dist.get(key(i, j, d)) ?? Infinity)) continue;
+        if (i === jx && j === jy) { goal = [i, j, d]; break; }
+        for (const [di, dj, nd] of [[1, 0, 0], [-1, 0, 0], [0, 1, 1], [0, -1, 1]]) {
+          const ni = i + di, nj = j + dj;
+          if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
+          if (blocked(xs[i], ys[j], xs[ni], ys[nj])) continue;
+          const nc = cost + Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j]) + (d !== 2 && d !== nd ? 12 : 0);
+          const k = key(ni, nj, nd);
+          if (nc < (dist.get(k) ?? Infinity)) { dist.set(k, nc); prev.set(k, [i, j, d]); pq.push([nc, ni, nj, nd]); }
+        }
+      }
+      if (!goal) return null;
+      const pts = [];
+      let cur = goal;
+      while (cur) {
+        pts.push([xs[cur[0]], ys[cur[1]]]);
+        const p = prev.get(key(cur[0], cur[1], cur[2]));
+        cur = p ? [p[0], p[1], p[2]] : null;
+      }
+      pts.reverse();
+      const out = [pts[0]];
+      for (let k = 1; k < pts.length - 1; k++) {
+        const a = out[out.length - 1], b = pts[k], c = pts[k + 1];
+        if ((Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(b[0] - c[0]) < 1e-6) || (Math.abs(a[1] - b[1]) < 1e-6 && Math.abs(b[1] - c[1]) < 1e-6)) continue;
+        out.push(b);
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
 
     items.forEach((it) => {
       const a = it.attrs;
@@ -3863,7 +3934,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const dXs = dNums.filter((_, i) => i % 2 === 0).map(Number), dYs = dNums.filter((_, i) => i % 2 === 1).map(Number);
           const blur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, dXs.length ? Math.min(...dXs) : 0, dYs.length ? Math.min(...dYs) : 0, dXs.length ? Math.max(...dXs) : 0, dYs.length ? Math.max(...dYs) : 0)})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
-          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
+          const ovl = /^(1|true|yes)$/i.test(String(a.overlay ?? "")) ? ` data-overlay="1"` : "";
+          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}${ovl}/>`;
           if (a.label) {
             const pm = pathMidpoint(a.d);
             if (pm) s += arrowLabelSvg(a, pm.x, pm.y, pm.dx, pm.dy);
@@ -3877,7 +3949,22 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const cap = a.linecap ? esc(a.linecap) : "round";
           const blur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, num(a.x1), num(a.y1), num(a.x2), num(a.y2))})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
-          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}/>`;
+          const ovl = /^(1|true|yes)$/i.test(String(a.overlay ?? "")) ? ` data-overlay="1"` : "";
+          if (String(a.route || "").toLowerCase() === "ortho") {
+            const pts = routeOrtho(num(a.x1), num(a.y1), num(a.x2), num(a.y2), a.clearance !== undefined ? num(a.clearance, 4) : 4);
+            if (pts && pts.length >= 2) {
+              const d = "M " + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
+              const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+              const rblur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys))})"` : "";
+              s = `<path d="${d}" fill="none" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}" stroke-linejoin="round"${rblur}${op}${ovl}/>`;
+              if (a.label) {
+                const pm = pathMidpoint(d);
+                if (pm) s += arrowLabelSvg(a, pm.x, pm.y, pm.dx, pm.dy);
+              }
+              break;
+            }
+          }
+          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}${ovl}/>`;
           if (a.label) {
             const x1 = num(a.x1), y1 = num(a.y1), x2 = num(a.x2), y2 = num(a.y2);
             s += arrowLabelSvg(a, (x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1);
@@ -4471,6 +4558,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         default: errors.push(`L${it.line}: unknown primitive ${it.type}`);
       }
       if (opts.fragments) opts.fragments.set(it, s);
+      if (s && it.macro) s = `<g data-prim="macro">${s}</g>`;
       if (s) layers[ly].push(opts.sourceLinks ? `<g data-source-line="${it.line}"${wrapId}>${s}</g>` : it.id ? `<g${wrapId}>${s}</g>` : s);
     });
 

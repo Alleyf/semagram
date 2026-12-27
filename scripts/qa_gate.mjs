@@ -125,22 +125,54 @@ function svgStrokes(svg) {
       continue;
     }
     if (closing || stack.some(Boolean)) continue;
+    const overlay = /data-overlay="1"/.test(attrs);
     if (tag === "line") {
       const x1 = Number((/\bx1="([-\d.]+)"/.exec(attrs) || [])[1]), y1 = Number((/\by1="([-\d.]+)"/.exec(attrs) || [])[1]);
       const x2 = Number((/\bx2="([-\d.]+)"/.exec(attrs) || [])[1]), y2 = Number((/\by2="([-\d.]+)"/.exec(attrs) || [])[1]);
-      if ([x1, y1, x2, y2].every(Number.isFinite)) out.push({ tag: "line", segs: [[[x1, y1], [x2, y2]]] });
+      if ([x1, y1, x2, y2].every(Number.isFinite)) out.push({ tag: "line", segs: [[[x1, y1], [x2, y2]]], at: m.index, overlay });
     } else if (tag === "path") {
       if (/fill="(?!none)/.test(attrs) && !/fill="none"/.test(attrs)) continue;
       const d = (/ d="([^"]+)"/.exec(attrs) || [])[1];
       if (!d) continue;
       const segs = samplePath(d);
-      if (segs.length) out.push({ tag: "path", segs });
+      if (segs.length) out.push({ tag: "path", segs, at: m.index, overlay });
     } else if (tag === "polyline") {
       const pts = String((/points="([^"]+)"/.exec(attrs) || [])[1] || "").trim().split(/\s+/).map((p) => p.split(",").map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite));
       const segs = [];
       for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]);
-      if (segs.length) out.push({ tag: "polyline", segs });
+      if (segs.length) out.push({ tag: "polyline", segs, at: m.index, overlay });
     }
+  }
+  return out;
+}
+
+// Solid shapes in the compiled SVG with their document position and fill opacity, so a stroke
+// that is covered by a later opaque shape (z-order) is not reported as crossing it.
+function svgShapes(svg) {
+  const out = [];
+  const re = /<(rect|circle|ellipse|polygon)\b([^>]*?)\/?>/g;
+  let m;
+  while ((m = re.exec(svg))) {
+    const tag = m[1], attrs = m[2];
+    const fill = (/ fill="([^"]*)"/.exec(attrs) || [])[1] || "";
+    const op = Number((/ fill-opacity="([^"]*)"/.exec(attrs) || [])[1] ?? 1);
+    let box = null;
+    if (tag === "rect") {
+      const x = Number((/ x="([-\d.]+)"/.exec(attrs) || [])[1]), y = Number((/ y="([-\d.]+)"/.exec(attrs) || [])[1]);
+      const w = Number((/ width="([-\d.]+)"/.exec(attrs) || [])[1]), h = Number((/ height="([-\d.]+)"/.exec(attrs) || [])[1]);
+      if ([x, y, w, h].every(Number.isFinite)) box = [x, y, x + w, y + h];
+    } else if (tag === "circle") {
+      const cx = Number((/ cx="([-\d.]+)"/.exec(attrs) || [])[1]), cy = Number((/ cy="([-\d.]+)"/.exec(attrs) || [])[1]), r = Number((/ r="([-\d.]+)"/.exec(attrs) || [])[1]);
+      if ([cx, cy, r].every(Number.isFinite)) box = [cx - r, cy - r, cx + r, cy + r];
+    } else if (tag === "ellipse") {
+      const cx = Number((/ cx="([-\d.]+)"/.exec(attrs) || [])[1]), cy = Number((/ cy="([-\d.]+)"/.exec(attrs) || [])[1]);
+      const rx = Number((/ rx="([-\d.]+)"/.exec(attrs) || [])[1]), ry = Number((/ ry="([-\d.]+)"/.exec(attrs) || [])[1]);
+      if ([cx, cy, rx, ry].every(Number.isFinite)) box = [cx - rx, cy - ry, cx + rx, cy + ry];
+    } else if (tag === "polygon") {
+      const pts = String((/ points="([^"]+)"/.exec(attrs) || [])[1] || "").trim().split(/\s+/).map((p) => p.split(",").map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite));
+      if (pts.length >= 3) { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+    }
+    if (box) out.push({ tag, box, opaque: Boolean(fill) && fill !== "none" && fill !== "transparent" && op >= 0.85, at: m.index });
   }
   return out;
 }
@@ -221,7 +253,9 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   //    the baseline — both are intentional and stay exempt.
   const textLineCross = [];
   const arrowThroughNode = [];
-  const smallSolids = solids.filter((sh) => !/^(panel|zone)$/.test(sh.type) && area(sh.box) < cw * ch * 0.08 && !(sh.fill && /^#(f|e)[0-9a-f]{5}$/i.test(sh.fill) && area(sh.box) > cw * ch * 0.03));
+  // A node is a filled shape: an unfilled outline (ring, frame, guide circle) is not something a
+  // connector can pass "through".
+  const smallSolids = solids.filter((sh) => !/^(panel|zone)$/.test(sh.type) && !sh.backdrop && sh.fill && !/^(none|transparent)$/i.test(String(sh.fill)) && area(sh.box) < cw * ch * 0.08 && !(sh.fill && /^#(f|e)[0-9a-f]{5}$/i.test(sh.fill) && area(sh.box) > cw * ch * 0.03));
   // A label sitting inside an opaque chip/circle is masked by that fill: a stroke behind it is not
   // crossing the text the reader sees.
   const chipTexts = new Set();
@@ -235,6 +269,10 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     const nearH = Math.abs(p[1] - b[1]) <= tol || Math.abs(p[1] - b[3]) <= tol;
     return (nearV && inY) || (nearH && inX);
   };
+  // A shape drawn after the stroke with an opaque fill hides the stroke behind it: the reader
+  // sees the node, not a line through it.
+  const svgShapeList = svgShapes(compiled.svg || "");
+  const occludes = (sh, strokeAt) => svgShapeList.some((s) => s.opaque && s.at > strokeAt && Math.abs(s.box[0] - sh.box[0]) < 1.5 && Math.abs(s.box[1] - sh.box[1]) < 1.5 && Math.abs(s.box[2] - sh.box[2]) < 1.5 && Math.abs(s.box[3] - sh.box[3]) < 1.5);
   for (const s of strokes) {
     const segs = s.segs || [];
     if (!segs.length) continue;
@@ -252,10 +290,12 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
       }
     }
     const ends = [segs[0][0], segs[segs.length - 1][1]];
+    if (s.overlay) continue;
     for (const sh of smallSolids) {
       if (ends.some((p) => inside(p, [sh.box[0] - 8, sh.box[1] - 8, sh.box[2] + 8, sh.box[3] + 8]))) continue;
       // a stroke that runs along the shape's own border is a box edge, not an arrow through it
       if (segs.every(([p, q]) => onBorder(p, sh.box) && onBorder(q, sh.box))) continue;
+      if (occludes(sh, s.at)) continue;
       if (segs.some(([p, q]) => segHitsBox(p, q, sh.box, 2))) {
         const hit = segs.find(([p, q]) => segHitsBox(p, q, sh.box, 2));
         arrowThroughNode.push({ stroke: s.tag, shape: sh.id || sh.type, at: [Math.round((hit[0][0] + hit[1][0]) / 2), Math.round((hit[0][1] + hit[1][1]) / 2)], seg: [hit[0].map(Math.round), hit[1].map(Math.round)] });

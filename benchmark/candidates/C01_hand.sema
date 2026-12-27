@@ -136,7 +136,7 @@ line x1=578 y1=285.5 x2=737 y2=285.5 stroke=#666666 sw=1.2
 rect x=592 y=224 w=27.5 h=61.5 rx=0 fill=#93b776 stroke=none
 rect x=645 y=224 w=27.5 h=62 rx=0 fill=#93b776 stroke=none
 rect x=698 y=224 w=28 h=61.5 rx=0 fill=#93b776 stroke=none
-path d="M 607 224.5 L 660.8 240.5 L 710.8 268.5" stroke=#05a3fc sw=4.2 fill=none linecap=round
+path d="M 607 224.5 L 660.8 240.5 L 710.8 268.5" stroke=#05a3fc sw=4.2 fill=none linecap=round overlay=1
 text x=604 y=306 size=12.5 color=#000000 align=middle text="Easy" blur=0.4
 text x=657.5 y=306 size=13.3 color=#000000 align=middle text="Medium" blur=0.4
 text x=712.5 y=306 size=12.5 color=#000000 align=middle text="Hard" blur=0.4

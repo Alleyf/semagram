@@ -38,7 +38,7 @@
           "polyline": 0,
           "line": 0,
           "image": 1,
-          "g": 94
+          "g": 201
         },
         "mosaic_cells": 0,
         "flat_assets": 0
@@ -93,7 +93,7 @@
           "polyline": 0,
           "line": 195,
           "image": 10,
-          "g": 436
+          "g": 652
         },
         "mosaic_cells": 72,
         "flat_assets": 0
@@ -148,17 +148,17 @@
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 37
+          "g": 41
         },
         "mosaic_cells": 18,
         "flat_assets": 0
       },
       "compile_ok": true,
       "metrics": {
-        "ssim": 0.8544831871986389,
-        "mae": 0.038921598345041275,
-        "foreground_iou": 0.9482634452317342,
-        "ssim_soft": 0.9067919850349426
+        "ssim": 0.8543157577514648,
+        "mae": 0.03894367069005966,
+        "foreground_iou": 0.9481756200939726,
+        "ssim_soft": 0.9065610766410828
       },
       "reference_size": [
         1070,
@@ -203,7 +203,7 @@
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 4
+          "g": 91
         },
         "mosaic_cells": 1,
         "flat_assets": 0
@@ -258,7 +258,7 @@
           "polyline": 0,
           "line": 69,
           "image": 58,
-          "g": 97
+          "g": 112
         },
         "mosaic_cells": 0,
         "flat_assets": 0
@@ -313,7 +313,7 @@
           "polyline": 0,
           "line": 105,
           "image": 0,
-          "g": 152
+          "g": 421
         },
         "mosaic_cells": 88,
         "flat_assets": 0
@@ -368,7 +368,7 @@
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 175
+          "g": 335
         },
         "mosaic_cells": 0,
         "flat_assets": 0
@@ -478,7 +478,7 @@
           "polyline": 0,
           "line": 3,
           "image": 17,
-          "g": 112
+          "g": 141
         },
         "mosaic_cells": 4,
         "flat_assets": 0
@@ -533,7 +533,7 @@
           "polyline": 0,
           "line": 34,
           "image": 2,
-          "g": 24
+          "g": 70
         },
         "mosaic_cells": 0,
         "flat_assets": 0
@@ -588,7 +588,7 @@
           "polyline": 0,
           "line": 21,
           "image": 18,
-          "g": 36
+          "g": 396
         },
         "mosaic_cells": 0,
         "flat_assets": 0
@@ -643,7 +643,7 @@
           "polyline": 0,
           "line": 194,
           "image": 16,
-          "g": 189
+          "g": 309
         },
         "mosaic_cells": 117,
         "flat_assets": 0
@@ -753,7 +753,7 @@
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 4
+          "g": 46
         },
         "mosaic_cells": 9,
         "flat_assets": 0
@@ -863,7 +863,7 @@
           "polyline": 0,
           "line": 0,
           "image": 0,
-          "g": 51
+          "g": 77
         },
         "mosaic_cells": 0,
         "flat_assets": 0
@@ -1028,7 +1028,7 @@
           "polyline": 0,
           "line": 95,
           "image": 11,
-          "g": 33
+          "g": 246
         },
         "mosaic_cells": 0,
         "flat_assets": 0

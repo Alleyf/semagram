@@ -12,10 +12,10 @@ circle cx=480.8 cy=480.25 r=267.85 fill=#43a0d9 stroke=none
 circle cx=480.8 cy=480.25 r=234.40 fill=#56a8da stroke=none
 circle cx=480.8 cy=480.25 r=200.90 fill=#67b1de stroke=none
 circle cx=480.8 cy=480.25 r=167.05 fill=#77bbe2 stroke=none
-circle cx=480.8 cy=480.25 r=133.60 fill=#87c3e7 stroke=none
-circle cx=480.8 cy=480.25 r=99.90 fill=#99caeb stroke=none
-circle cx=480.8 cy=480.25 r=65.75 fill=#aad4ed stroke=none
-circle cx=480.8 cy=480.25 r=34.25 fill=#bbdbf0 stroke=none
+circle cx=480.8 cy=480.25 r=133.60 fill=#87c3e7 stroke=none backdrop=1
+circle cx=480.8 cy=480.25 r=99.90 fill=#99caeb stroke=none backdrop=1
+circle cx=480.8 cy=480.25 r=65.75 fill=#aad4ed stroke=none backdrop=1
+circle cx=480.8 cy=480.25 r=34.25 fill=#bbdbf0 stroke=none backdrop=1
 
 # --- ring lines -------------------------------------------------------------
 circle cx=480.8 cy=480.25 r=436.1 fill=none stroke=#083a5c sw=1.4 blur=0.3
