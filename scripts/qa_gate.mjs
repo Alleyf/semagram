@@ -189,8 +189,9 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     if (!segs.length) continue;
     for (const t of texts) {
       if (haloTexts.has(t.text) || chipTexts.has(t.text)) continue;
-      // glyph body only: a line sitting on the baseline or under it is not crossing the text
-      const body = [t.box[0], t.box[1] + t.fontSize * 0.22, t.box[2], t.box[3] - t.fontSize * 0.19];
+      // glyph body only: a line sitting on the baseline or under it is not crossing the text;
+      // rotated text uses its rotated bounding box directly
+      const body = t.rot ? [t.box[0] + 1, t.box[1] + 1, t.box[2] - 1, t.box[3] - 1] : [t.box[0], t.box[1] + t.fontSize * 0.22, t.box[2], t.box[3] - t.fontSize * 0.19];
       if (body[3] - body[1] < 3) continue;
       const underline = segs.length === 1 && Math.abs(segs[0][0][1] - segs[0][1][1]) < 1 && segs[0][0][1] >= t.box[3] - 2 && segs[0][0][1] <= t.box[3] + 6 && Math.min(segs[0][0][0], segs[0][1][0]) >= t.box[0] - 4 && Math.max(segs[0][0][0], segs[0][1][0]) <= t.box[2] + 4;
       if (underline) continue;

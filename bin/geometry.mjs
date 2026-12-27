@@ -241,9 +241,20 @@ export function dslAtoms(engine, source, theme) {
       const family = /sans/i.test(a.font || "") ? "Arial" : "Times New Roman";
       const w = Math.max(1, ...lines.map(l => estimateTextWidth(l, `${a.weight || "normal"} ${size}px ${family}`)));
       const x = num(a, "x", 0), y = num(a, "y", 0);
-      const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
-      box = [left, y - size, left + w, y + (lines.length - 1) * size * 1.25 + size * 0.25];
-      anchor = [x, y]; rot = num(a, "rot", 0);
+      const leftRel = a.align === "middle" ? -w / 2 : a.align === "end" ? -w : 0;
+      const topRel = -size, botRel = (lines.length - 1) * size * 1.25 + size * 0.25;
+      rot = num(a, "rot", 0);
+      if (rot) {
+        // Rotated text: rotate the four corners around the anchor (x, y) and take the bounding box.
+        const rad = rot * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+        const corners = [[leftRel, topRel], [leftRel + w, topRel], [leftRel + w, botRel], [leftRel, botRel]]
+          .map(([px, py]) => [x + px * cos - py * sin, y + px * sin + py * cos]);
+        const xs = corners.map(p => p[0]), ys = corners.map(p => p[1]);
+        box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      } else {
+        box = [x + leftRel, y + topRel, x + leftRel + w, y + botRel];
+      }
+      anchor = [x, y];
       fill = resolve(a.color, THEME.ink); text = strip(a.text); fontSize = size; fontWeight = a.weight || "normal"; fontFamily = family; align = a.align || "start";
       runs = runsOf(a.text, fill);
     } else if (type === "math") {
