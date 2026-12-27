@@ -17,11 +17,11 @@ rect x=812 y=20 w=12 h=12 rx=2 fill=#be123c stroke=none
 text x=832 y=28 size=14 weight=600 color=#334155 text="IF"
 
 # ================= compact white panels (unequal widths, 34% area) =================
-panel style=paper x=180 y=108 w=192 h=168 fill=#ffffff stroke=#cbd5e1 sw=0.8
-panel style=paper x=428 y=64 w=360 h=260 fill=#ffffff stroke=#cbd5e1 sw=0.8
-panel style=paper x=844 y=88 w=380 h=208 fill=#ffffff stroke=#cbd5e1 sw=0.8
-panel style=paper x=224 y=460 w=420 h=204 fill=#ffffff stroke=#cbd5e1 sw=0.8
-panel style=paper x=716 y=460 w=460 h=204 fill=#ffffff stroke=#cbd5e1 sw=0.8
+panel style=paper x=180 y=108 w=192 h=168 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+panel style=paper x=428 y=64 w=360 h=260 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+panel style=paper x=844 y=88 w=380 h=208 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+panel style=paper x=224 y=460 w=420 h=204 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+panel style=paper x=716 y=460 w=460 h=204 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
 
 # ================= (1) datasets =================
 illustration kind=step_badge x=192 y=120 size=24 r=11 n=1 color=#1e293b

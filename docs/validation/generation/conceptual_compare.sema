@@ -23,7 +23,7 @@ line x1=506 y1=126 x2=506 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 ar
 line x1=920 y1=126 x2=920 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
 
 # ================= (a) Sliding window — white column, thin light frame =================
-rect x=24 y=144 w=304 h=496 rx=0 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=24 y=144 w=304 h=496 rx=0 fill=#f1f5f9 stroke=#b45309 sw=1.0
 illustration kind=step_badge x=40 y=160 size=28 n=1 color=#b45309
 text x=76 y=180 size=24 weight=700 color=#111827 text="Sliding window"
 text x=40 y=212 size=18 color=#334155 text="window w = 3"
@@ -37,7 +37,7 @@ text x=40 y=576 size=20 weight=700 color=#be123c text="Misses 'cat'"
 text x=40 y=608 size=18 color=#334155 text="long-range missed"
 
 # ================= (b) Dense global — white column, thin light frame =================
-rect x=348 y=144 w=316 h=496 rx=0 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=348 y=144 w=316 h=496 rx=0 fill=#f1f5f9 stroke=#1d4ed8 sw=1.0
 illustration kind=step_badge x=364 y=160 size=28 n=2 color=#1d4ed8
 text x=400 y=180 size=24 weight=700 color=#111827 text="Dense global"
 text x=364 y=212 size=18 color=#334155 text="all pairs · 8 tokens"
@@ -50,7 +50,7 @@ text x=364 y=584 size=20 weight=700 color=#334155 text="Sees 'cat'"
 text x=364 y=616 size=18 color=#334155 text="noisy"
 
 # ================= (c) Learned sparse — core column (40%W), white + thin light frame =================
-rect x=684 y=144 w=472 h=496 rx=0 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=684 y=144 w=472 h=496 rx=0 fill=#f1f5f9 stroke=#0f766e sw=1.0
 illustration kind=step_badge x=700 y=160 size=28 n=3 color=#0f766e
 text x=736 y=180 size=24 weight=700 color=#111827 text="Learned sparse"
 text x=700 y=212 size=18 color=#334155 text="learned top-k · k = 3"
