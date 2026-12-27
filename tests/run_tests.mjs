@@ -1070,3 +1070,38 @@ const r18Api = Semagram.compile(`canvas w=300 h=200 bg=#ffffff
 rect id=r x=20 y=20 w=80 h=40`, { ...Semagram.themes.original, tokens: { "rect.stroke": "#0f766e", "rect.sw": 2 } });
 assert.ok(/stroke="#0f766e" stroke-width="2"/.test(r18Api.svg), "compile opts.tokens overrides tokens");
 assert.ok(Semagram.profiles && Semagram.profiles.topconf && Semagram.tokens && Semagram.tokens["rect.stroke"], "engine exposes tokens and profiles");
+
+// 50. round 20 internal primitive style tokens: bars/curve/vec/slab/box3d/chip_row/table/heatmap/wave/code
+const r20Dsl = `bars x=20 y=20 w=160 h=100 values="40,65,80"
+slab x=20 y=140 w=60 h=80 n=3
+vec x=100 y=140 n=3 w=90 h=20
+box3d x=220 y=140 w=80 h=30 depth=8 label="b"
+chip_row x=20 y=240 items="a,b" w=40 h=22
+table x=120 y=240 w=160 h=40 headers="M,V" rows="a,1"
+curve x=220 y=20 w=160 h=100 values="1,3,2"`;
+const r20Top = Semagram.compile(`canvas w=400 h=300 bg=#ffffff figure=method\n${r20Dsl}`, Semagram.themes.original);
+assert.equal(r20Top.errors.length, 0, `round 20 topconf compile errors: ${r20Top.errors.join("; ")}`);
+assert.ok(/<rect [^>]*rx="2" fill="#2563eb" data-prim="bars"\/>/.test(r20Top.svg), "topconf bars are flat fills without a dark outline");
+assert.ok(/<line x1="48" y1="26" x2="48" y2="98" stroke="#94a3b8" stroke-width="1" data-prim="bars"\/>/.test(r20Top.svg), "topconf bars axis is light gray");
+assert.ok(/stroke="#94a3b8" stroke-width="0.8" stroke-linejoin="round" data-prim="slab"\/>/.test(r20Top.svg), "topconf slab outline is light gray");
+assert.ok(/fill="#dbeafe" stroke="#94a3b8" stroke-width="0.8" data-prim="vec"\/>/.test(r20Top.svg), "topconf vec outline is light gray");
+assert.ok(/fill="#dbeafe" stroke="#94a3b8" stroke-width="0.9" data-prim="box3d"\/>/.test(r20Top.svg), "topconf box3d outline is light gray");
+assert.ok(/rx="6" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="0.8"\/>/.test(r20Top.svg), "topconf chip_row outline is light gray");
+assert.ok(/rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"\/>/.test(r20Top.svg), "topconf table grid is light gray");
+assert.ok(/stroke="#94a3b8" stroke-width="1" data-prim="curve"\/>/.test(r20Top.svg), "topconf curve axis is light gray");
+
+const r20Legacy = Semagram.compile(`canvas w=400 h=300 bg=#ffffff\n${r20Dsl}`, Semagram.themes.original);
+assert.equal(r20Legacy.errors.length, 0, `round 20 legacy compile errors: ${r20Legacy.errors.join("; ")}`);
+assert.ok(/rx="2" fill="#4a86c5" stroke="#111827" stroke-width="0.6" data-prim="bars"\/>/.test(r20Legacy.svg), "legacy bars keep the dark ink outline");
+assert.ok(/stroke="#111827" stroke-width="1.2" data-prim="bars"\/>/.test(r20Legacy.svg), "legacy bars axis keeps the dark ink");
+assert.ok(/stroke="#111827" stroke-width="0.75" stroke-linejoin="round" data-prim="slab"\/>/.test(r20Legacy.svg), "legacy slab keeps the dark ink outline");
+assert.ok(/stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round" data-prim="box3d"\/>/.test(r20Legacy.svg), "legacy box3d keeps the dark ink outline");
+assert.ok(/fill="#dbeafe" stroke="#111827" stroke-width="0.95" data-prim="vec"\/>/.test(r20Legacy.svg), "legacy vec keeps the dark ink outline");
+
+const r20Override = Semagram.compile(`canvas w=400 h=300 bg=#ffffff figure=method
+style bars.stroke=#111827 bars.sw=0.6 slab.stroke=#0f766e slab.sw=1.2
+${r20Dsl}`, Semagram.themes.original);
+assert.equal(r20Override.errors.length, 0, `round 20 style override compile errors: ${r20Override.errors.join("; ")}`);
+assert.ok(/rx="2" fill="#2563eb" stroke="#111827" stroke-width="0.6" data-prim="bars"\/>/.test(r20Override.svg), "style directive overrides bars.stroke/bars.sw");
+assert.ok(/stroke="#0f766e" stroke-width="1.2" stroke-linejoin="round" data-prim="slab"\/>/.test(r20Override.svg), "style directive overrides slab.stroke/slab.sw");
+assert.ok(Semagram.tokens["bars.stroke"] && Semagram.profiles.topconf["bars.stroke"] === "none", "engine exposes internal primitive tokens and their topconf values");

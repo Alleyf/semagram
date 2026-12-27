@@ -75,3 +75,32 @@
 - `qa_gate`：复刻 Dev 11/11、复刻 Holdout 3/8（不变）、生成 Dev 7/7、生成 Holdout 3/3。
 - `style-audit`：9/10 ok（`pipeline_rag` textScale 1.45 为已知 Holdout 差距）。
 - 10 张生成图渲染前后 **0.00% 像素变化**（它们已显式覆盖默认值，profile 只影响新图/漏写属性的图）。
+
+## 8. Round 20：内部图元（数据/张量类）的渲染特征审计
+
+Round 18 只覆盖了 27 个核心图元默认值；Round 20 把探针推进到**内部图元**（`bars`/`grouped_bars`/`curve`/`heatmap`/`table`/`code`/`vec`/`slab`/`box3d`/`chip_row`/`dot_row`/`tokens`/`wave`/`badge`）——它们内部直接写死 `theme.ink`/`#111827`/`#1e293b`/`#1f2937` 与固定线宽，**不受 `style` 指令与 `topconf` 档影响**。
+
+**探针（`canvas figure=method`，最小 DSL 编译后读 SVG 属性）**：
+
+| 内部图元 | Round 19 渲染（硬编码） | 顶会原图典型 | 判定 |
+| --- | --- | --- | --- |
+| `bars` / `grouped_bars` 柱 | `stroke=#111827` 0.5–0.6（深墨描边） | 平涂无描边（C01 绿色柱无边框） | 深墨描边 |
+| `bars` / `grouped_bars` 坐标轴 | `#111827` 1.2 | 细灰 `#94a3b8` 1.0（C01 / HD27） | 黑轴偏重 |
+| `curve` 坐标轴 | `#111827` 1.2 | 细灰 `#94a3b8` 1.0（HD27） | 黑轴偏重 |
+| `slab`（2.5D 张量条） | `#111827` 0.75–0.8 | 细灰 `#94a3b8` 0.8（HD10 立方体灰边） | 深墨描边 |
+| `vec`（向量条） | `#111827` 0.95 | 细灰 `#94a3b8` 0.8 | 深墨描边 |
+| `box3d`（3D 立方体） | `#1f2937` 1.3 | 细灰 `#94a3b8` 0.9（HD10） | 深墨描边 |
+| `chip_row` / `dot_row` / `tokens` | `#1e293b` / `ink` 1.2 | 细浅灰 `#cbd5e1` 0.8 或白边 | 深墨描边 |
+| `table` / `code` | `#cbd5e1` 1.0 / `#e2e8f0` 表头 | `#e2e8f0` 网格 / `#f1f5f9` 表头 | 偏重 |
+
+**量化**（7 张生成 Dev 图编译后 SVG 中，内部图元上的深墨描边数）：`paper_diffupac` slab 13、`training_pipeline_3d` slab 44 + vec 8 + box3d 3、`architecture_transformer` slab 13 + vec 24 + bars 6、`ablation_bars` bars 16 + curve 7、`radial_taxonomy` bars 7 —— 共 **~150 处**作者无法通过 `style` 覆盖的深墨描边。
+
+**结论**：这是「上层再怎么优化也逼近不了顶会」的第二层原因——即使作者把 `rect.stroke`/`line.stroke` 全改成浅灰，图表/张量类内部图元仍会画出深墨线框（盲评称 "looks like default matplotlib"、"wireframe-heavy"）。
+
+## 9. Round 20 修复内容
+
+- **新增 38 个内部图元 token**（`STYLE_TOKENS` 27 → 65）：`bars.stroke/sw/axis/axis_sw/rx`、`grouped_bars.stroke/sw/axis/axis_sw/grid/rx`、`curve.axis/axis_sw/marker_stroke/marker_sw`、`vec.stroke/sw`、`slab.stroke/sw`、`box3d.stroke/sw`、`chip_row.stroke/sw/rx`、`dot_row.stroke/sw`、`tokens.stroke/sw`、`table.fill/stroke/sw/header_fill/zebra/rx`、`code.fill/stroke/sw/title_fill/rx`、`wave.fill/stroke/sw`、`heatmap.cell_rx/gap`、`badge.fill`。
+- **`topconf` 档内部图元默认值**：`bars`/`grouped_bars` 柱 `stroke=none`（平涂）、坐标轴 `#94a3b8` 1.0；`curve` 轴 `#94a3b8` 1.0；`slab`/`vec` `#94a3b8` 0.8；`box3d` `#94a3b8` 0.9；`chip_row`/`tokens` `#cbd5e1` 0.8；`dot_row` 白边 1.0；`table` 网格 `#e2e8f0` + 表头 `#f1f5f9`；`code` 描边 `#e2e8f0` + 标题条 `#f1f5f9`；`wave` `#cbd5e1` 1.0；`badge` `#f1f5f9`。legacy 保持原深墨值（复刻回归 0 变化）。
+- **`style-audit` `inkOutline` 口径修正**：原规则只把 `lum<0.38 && chroma<0.18` 的深墨描边算作「墨线」，浅灰中性描边（`#94a3b8`/`#cbd5e1`/`#e2e8f0`）被误判为「彩色描边」→ 改为 `lum<0.92 && chroma<0.18`（中性描边，深墨或浅灰都算），告警只在**饱和色描边占多数**时触发。复刻 19 张候选中 12 张 `inkOutline` 上升（C01 28→47%、F01 41→73%、P01 27→60%、C03 20→63%、F03 44→93%），无一变差。
+- **盲评（5 张受影响生成 Dev 图，随机盲序）**：`ablation_bars` 17.0→**18.5**、`architecture_transformer` 17.0→**18.5**、`training_pipeline_3d` 17.0→**18.5**、`radial_taxonomy` 17.5→**18.5**、`paper_diffupac` 17.5→**18.5**（合计 86.0→92.5，+6.5）；评语："flat bars without dark outlines, lighter curves, light axes; clean modern data-figure look"、"light gray 3D slab outlines ... crisp and restrained"、"dark ink edges make the slabs look like heavy wireframes"。
+- **回归**：`npm test` 绿（新增 §50 内部图元 token 测试）；`regression_gate` 19/19（meanAbs 169.21→169.58 / inkIoU 15.794→15.783 不变）；`qa_gate` 生成 Dev 7/7、生成 Holdout 3/3、复刻 Dev 11/11、复刻 Holdout 3/8 均不变；`style-audit` 生成 Dev 7/7 ok、生成 Holdout 2/3 ok（`pipeline_rag` textScale 1.45 已知差距）；`verify --design --strict --geometry` 生成 Dev 7/7 PASS。

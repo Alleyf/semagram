@@ -37,6 +37,7 @@
 29. **字号下限（生成图）**：声明 `canvas figure=method|data` 的生成图，中位字号必须 ≥ 1.5%W（`style-audit` `textScale`，顶会原图均值 1.87%W）；小于 1.5%W 时优先放大正文/标签字号、删掉可有可无的小字注释，而不是继续缩字塞内容。生成图同样跑 `node scripts/qa_gate.mjs --set gen-dev|gen-holdout`（溢出/压盖/穿线/穿节点/残留/图元数）。
 30. **基础图元默认风格走 `topconf` 档，且可编辑**：`canvas figure=method|data` 的生成图默认应用 `topconf` style tokens（`rect` 浅灰细边 `#cbd5e1` 0.9 / rx 6、`circle` `#94a3b8` 1.0、`dot` `#2563eb` 白边、`line/path/edge` `#334155`、`text` 无衬线、`panel` 平涂无边框 rx 10 + 文字标题、`zone` `#cbd5e1` 1.0 rx 8、强调色 `#2563eb/#f59e0b/#7c3aed/#0f766e/#d97706/#1d4ed8`）；需要改基础风格时用 `style rect.stroke=... rect.sw=... text.font=...` 覆盖 token，而不是逐元素硬改；`style profile=legacy` 可退回旧默认。图元输出带 `data-prim="<type>"` 便于在矢量编辑器里按类型选中与批量改样式。基础层与构图层的差距量化见 `docs/PRIMITIVE_STYLE_AUDIT.md`（默认值只占一部分；密度/色相家族/饱和度/边密度是下一层瓶颈）。
 31. **容器底色与强调层级**：白底画布上的白底容器（`panel`/`rect`，内部有子模块或图表）改为浅灰 `#f1f5f9` 填充 + 细边（`#cbd5e1` 0.8 或语义色 1.0），让内部白模块/图表浮起来（盲评 +1.0–2.0）；**语义粉彩面板**（`#eaf2fd`/`#eefaf8`/`#fff6df`/`#fff8e7` 等编码阶段/主题的底色）保留其色相，不要改成中性灰（盲评 4 张各 −0.5，丢失阶段语义与暖冷平衡）；强调色用「左侧 accent bar（5px 宽、rx=2、`stroke=none`）」或「容器语义色描边」，不要替换面板底色；不要为凑色相家族数引入图例之外的色相（盲评判为与图例语义冲突）。
+32. **内部图元描边走 token（图表/张量/芯片/表格/代码）**：`bars`/`grouped_bars`/`curve`/`vec`/`slab`/`box3d`/`chip_row`/`dot_row`/`tokens`/`table`/`code`/`wave`/`heatmap`/`badge` 的内部描边不再硬编码深墨，统一走 `图元.属性` token；`topconf` 档下柱状图平涂无描边、坐标轴 `#94a3b8` 1.0、3D 张量块/向量条 `#94a3b8` 0.8–0.9、芯片 `#cbd5e1` 0.8、表格/代码 `#e2e8f0`（盲评 5 张各 +1.0–1.5）；需要深墨描边时用 `style bars.stroke=#111827 bars.sw=0.6` 显式覆盖，而不是改引擎。
 
 ## 1. 画布与网格
 

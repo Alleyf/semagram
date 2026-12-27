@@ -228,7 +228,7 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 13. **无 OpenFlights/DBpedia/DBLP/PubChem 等 logo 原子**（T01）：按粒度原则，出现 ≥2 张图再沉淀。
 14. ~~**`math` 的 `\hat` 帽子偏移**（A02 #3）~~ → 重音改为居中笔画（`\hat`/`\bar`/`\tilde`/`\vec`），宽度随基字符自适应。
 
-## 可编辑图元样式（style tokens，Round 18）
+## 可编辑图元样式（style tokens，Round 18 / Round 20）
 
 基础图元的默认风格不再硬编码在渲染分支里，而是统一走 `STYLE_TOKENS` 表；文档可用 `style key=value ...` 覆盖，或用 `style profile=topconf|legacy` 切换档位（`canvas figure=method|data` 的生成图默认 `topconf`，复刻画布保持 legacy）。审计与量化见 `docs/PRIMITIVE_STYLE_AUDIT.md`。
 
@@ -248,5 +248,19 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 | `zone.fill` / `zone.stroke` / `zone.sw` / `zone.rx` | `bg` / `muted` / 1.4 / 12 | `bg` / `#cbd5e1` / 1.0 / 8 | 分区框默认 |
 | `poly.fill` / `poly.stroke` / `poly.sw` | `bg` / `ink` / 1.3 | `bg` / `#334155` / 1.2 | 多边形默认 |
 | 主题色 `ink` / `muted` / `known` / `emerging` / `query` / `clsGreen` / `repBrown` / `genBlue` / `accent` | `THEMES.original` | `#111827` / `#475569` / `#2563eb` / `#f59e0b` / `#7c3aed` / `#0f766e` / `#d97706` / `#1d4ed8` / `#2563eb` | 覆盖主题色 token |
+| `bars.stroke` / `bars.sw` / `bars.axis` / `bars.axis_sw` / `bars.rx` | `ink` / 0.6 / `ink` / 1.2 / 2 | `none` / 0 / `#94a3b8` / 1.0 / 2 | 柱状图柱描边（`none` = 平涂无描边）、坐标轴色/线宽、柱圆角 |
+| `grouped_bars.stroke` / `grouped_bars.sw` / `grouped_bars.axis` / `grouped_bars.axis_sw` / `grouped_bars.grid` / `grouped_bars.rx` | `ink` / 0.5 / `ink` / 1.2 / `#e2e8f0` / 1.5 | `none` / 0 / `#94a3b8` / 1.0 / `#e2e8f0` / 1.5 | 分组柱状图柱描边、坐标轴、网格线、柱圆角 |
+| `curve.axis` / `curve.axis_sw` / `curve.marker_stroke` / `curve.marker_sw` | `ink` / 1.2 / `#ffffff` / 0.9 | `#94a3b8` / 1.0 / `#ffffff` / 0.9 | 折线图坐标轴色/线宽、数据点描边色/线宽 |
+| `vec.stroke` / `vec.sw` | `ink` / 0.95 | `#94a3b8` / 0.8 | 向量条单元描边 |
+| `slab.stroke` / `slab.sw` | `ink` / 0.75 | `#94a3b8` / 0.8 | 2.5D 张量条描边 |
+| `box3d.stroke` / `box3d.sw` | `#1f2937` / 1.3 | `#94a3b8` / 0.9 | 3D 立方体描边 |
+| `chip_row.stroke` / `chip_row.sw` / `chip_row.rx` | `#1e293b` / 1.2 / 6 | `#cbd5e1` / 0.8 / 6 | 芯片行描边/圆角 |
+| `dot_row.stroke` / `dot_row.sw` | `#1e293b` / 1.2 | `#ffffff` / 1.0 | 圆点行描边 |
+| `tokens.stroke` / `tokens.sw` | `ink` / 1.2 | `#cbd5e1` / 0.8 | token 芯片行描边 |
+| `table.fill` / `table.stroke` / `table.sw` / `table.header_fill` / `table.zebra` / `table.rx` | `#ffffff` / `#cbd5e1` / 1 / `#e2e8f0` / `#f8fafc` / 4 | `#ffffff` / `#e2e8f0` / 1 / `#f1f5f9` / `#f8fafc` / 4 | 表格底色/网格/表头/斑马行/圆角 |
+| `code.fill` / `code.stroke` / `code.sw` / `code.title_fill` / `code.rx` | `#f8fafc` / `#cbd5e1` / 1 / `#e2e8f0` / 6 | `#f8fafc` / `#e2e8f0` / 1 / `#f1f5f9` / 6 | 代码块底色/描边/标题条/圆角 |
+| `wave.fill` / `wave.stroke` / `wave.sw` | `#f8fafc` / `#64748b` / 1.3 | `#f8fafc` / `#cbd5e1` / 1.0 | 波形框底色/描边 |
+| `heatmap.cell_rx` / `heatmap.gap` | 2 / 1 | 2 / 1 | 热图格圆角/格间隙 |
+| `badge.fill` | `#e2e8f0` | `#f1f5f9` | 徽章底色 |
 
 **可编辑 SVG**：`rect`/`circle`/`dot`/`ellipse`/`line`/`path`/`text`/`panel`/`zone`/`edge`/`poly`/`box3d` 输出 `data-prim="<type>"`（与 `math`/`icon`/`illustration`/`bars`/`curve`/`heatmap` 一致），带 `id=` 的图元外层仍是 `<g id="node_<id>" data-id="<id>">`，可在 Inkscape/Illustrator/脚本里按类型或 id 选中、改样式。

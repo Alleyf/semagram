@@ -612,7 +612,7 @@ export function auditStyle(file, svgPath) {
         if (sf && sf.toLowerCase() !== "#ffffff") {
           tot++;
           const c = hex2rgb(sf);
-          if (lumOf(c) < 0.38 && chromaOf(c) < 0.18) ink++;
+          if (lumOf(c) < 0.92 && chromaOf(c) < 0.18) ink++;
         }
         const fl = (/fill="(#[0-9a-fA-F]{6})"/.exec(a) || [])[1];
         if (fl && fl.toLowerCase() !== "#ffffff") {
