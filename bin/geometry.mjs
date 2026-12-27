@@ -34,8 +34,9 @@ const resolve = (v, fallback) => {
 // commands, braces and script markers down to the visible symbols before measuring.
 const MATH_SYMBOLS = { cdot: "·", times: "×", div: "÷", pm: "±", mp: "∓", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", sim: "∼", to: "→", rightarrow: "→", leftarrow: "←", Rightarrow: "⇒", Leftarrow: "⇐", leftrightarrow: "↔", infty: "∞", partial: "∂", nabla: "∇", sum: "∑", prod: "∏", int: "∫", sqrt: "√", alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", psi: "ψ", omega: "ω", kappa: "κ", vartheta: "ϑ", chi: "χ", zeta: "ζ", eta: "η", iota: "ι", nu: "ν", xi: "ξ", upsilon: "υ", varrho: "ϱ", varsigma: "ς", varpi: "ϖ", Re: "ℜ", Im: "ℑ", aleph: "ℵ", triangle: "△", square: "□", diamond: "◇", blacksquare: "■", Delta: "Δ", Gamma: "Γ", Lambda: "Λ", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω", ldots: "…", cdots: "⋯", dots: "…", quad: " ", qquad: " ", left: "", right: "", mathit: "", mathbf: "", mathrm: "", text: "", operatorname: "", mathcal: "", mathbb: "" };
 export function mathRenderedWidth(expr, size) {
-  let s = String(expr ?? "");
-  s = s.replace(/\\([A-Za-z]+)/g, (_, name) => {
+  // Recursive width estimate that matches how the engine lays out math: scripts at 0.64,
+  // \frac at 0.78, \sqrt at 0.92, \sum at 1.48, accents/styled groups at 1.0.
+  const sym = (name) => {
     if (Object.hasOwn(MATH_SYMBOLS, name)) return MATH_SYMBOLS[name];
     let out = "", rest = name;
     while (rest) {
@@ -45,9 +46,69 @@ export function mathRenderedWidth(expr, size) {
       else { out += rest[0]; rest = rest.slice(1); }
     }
     return out;
-  });
-  s = s.replace(/\\[,;:! ]/g, " ").replace(/[{}_^]/g, "");
-  return Math.max(1, estimateTextWidth(s, `${size}px Times New Roman`));
+  };
+  const readBraced = (s, i) => {
+    if (s[i] !== "{") return { val: s[i] || "", end: i + 1 };
+    let depth = 0, st = i + 1;
+    for (let j = i; j < s.length; j++) {
+      if (s[j] === "{") depth++;
+      else if (s[j] === "}") { depth--; if (depth === 0) return { val: s.slice(st, j), end: j + 1 }; }
+    }
+    return { val: s.slice(st), end: s.length };
+  };
+  const width = (s, sz) => {
+    let w = 0, i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\s/.test(ch)) { w += sz * 0.28; i++; continue; }
+      if (ch === "\\") {
+        const m = /^\\([A-Za-z]+)/.exec(s.slice(i));
+        if (m) {
+          const cmd = m[1];
+          i += m[0].length;
+          if (cmd === "frac") {
+            const a = readBraced(s, i); i = a.end;
+            const b = readBraced(s, i); i = b.end;
+            w += Math.max(width(a.val, sz * 0.78), width(b.val, sz * 0.78)) + 9;
+          } else if (cmd === "sqrt") {
+            const a = readBraced(s, i); i = a.end;
+            w += width(a.val, sz * 0.92) + 12;
+          } else if (cmd === "hat" || cmd === "bar" || cmd === "tilde" || cmd === "vec") {
+            const a = readBraced(s, i); i = a.end;
+            w += width(a.val, sz);
+          } else if (cmd === "text" || cmd === "mathrm" || cmd === "mathbf" || cmd === "mathit" || cmd === "mathcal" || cmd === "mathbb" || cmd === "operatorname") {
+            const a = readBraced(s, i); i = a.end;
+            w += width(a.val, sz);
+          } else if (cmd === "sum" || cmd === "prod") {
+            w += estimateTextWidth(cmd === "sum" ? "∑" : "∏", `${sz * 1.48}px Times New Roman`);
+            if (s[i] === "_" || s[i] === "^") { i++; const a = readBraced(s, i); i = a.end; w = Math.max(w, width(a.val, sz * 0.62)); }
+            if (s[i] === "_" || s[i] === "^") { i++; const a = readBraced(s, i); i = a.end; }
+          } else {
+            w += estimateTextWidth(sym(cmd), `${sz}px Times New Roman`);
+          }
+          continue;
+        }
+        i++;
+        if (i < s.length && /[,;:! ]/.test(s[i])) { w += sz * 0.28; i++; }
+        else if (i < s.length) { w += estimateTextWidth(s[i], `${sz}px Times New Roman`); i++; }
+        continue;
+      }
+      if (ch === "_" || ch === "^") {
+        i++;
+        const a = readBraced(s, i); i = a.end;
+        w += width(a.val, sz * 0.64);
+        continue;
+      }
+      if (ch === "{" || ch === "}") { i++; continue; }
+      let j = i;
+      while (j < s.length && !/[\s\\{}^_]/.test(s[j])) j++;
+      if (j === i) j++;
+      w += estimateTextWidth(s.slice(i, j), `${sz}px Times New Roman`);
+      i = j;
+    }
+    return w;
+  };
+  return Math.max(1, width(String(expr ?? ""), size));
 };
 
 // ---------- path extent (control points included: an upper bound on the curve) ----------
