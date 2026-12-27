@@ -5,6 +5,7 @@
 - `layer=back|mid|front`（默认 `mid`）
 - 相对锚点：`x=nodeA.r+16`、`cy=nodeA.cy`、`y=nodeA.b+12`
 - 内置主题：`original`、`neurips`、`cvpr`、`nature`、`science`、`dark`
+- **可编辑图元样式（style tokens）**：`style rect.stroke=#cbd5e1 rect.sw=0.9 rect.rx=6 text.font=arial panel.title_style=text ink=#1e293b` 覆盖整张图的图元默认值（键为 `图元.属性`，也接受主题色 token `ink/muted/known/emerging/query/clsGreen/repBrown/genBlue/accent`）；`style profile=topconf|legacy` 切换内置档位。`canvas figure=method|data` 的生成图默认应用 `topconf`（浅灰细边、无衬线标签、平涂无边框面板、现代强调色），复刻画布保持 legacy 默认；`style profile=legacy` 可显式退回。可用 token：`rect.fill/stroke/sw/rx`、`circle.fill/stroke/sw`、`dot.fill/stroke/sw`、`ellipse.fill/sw`、`line.stroke/sw`、`path.stroke/sw`、`edge.color/sw`、`arrow.size`、`text.font/size/color`、`math.color`、`panel.fill/stroke/sw/rx/title_style`、`zone.fill/stroke/sw/rx`、`poly.fill/stroke/sw`。API：`compile(code, { tokens })`、`Semagram.registerTokens({...})`、`Semagram.tokens`、`Semagram.profiles`；CLI：`--tokens tokens.json|topconf|legacy`。SVG 输出给每个图元加 `data-prim="<type>"`（`rect`/`circle`/`dot`/`ellipse`/`line`/`path`/`text`/`panel`/`zone`/`edge`/`poly`/`box3d`/`math`/`icon`/`illustration`/`bars`/`curve`/`heatmap`），配合 `id=` 的 `id="node_<id>" data-id="<id>"` 可在矢量编辑器/脚本里按类型选中与批量改样式
 
 ## 声明式自动排版容器
 ```dsl

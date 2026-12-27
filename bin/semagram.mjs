@@ -96,6 +96,7 @@ function parseArgs(argv) {
     else if (a === "--font" && argv[i + 1]) opts.font = argv[++i];
     else if (a === "--detail" && argv[i + 1]) opts.detail = argv[++i];
     else if (a === "--data" && argv[i + 1]) opts.data = argv[++i];
+    else if (a === "--tokens" && argv[i + 1]) opts.tokens = argv[++i];
     else if (!opts.input && !a.startsWith("-")) opts.input = a;
   }
   return opts;
@@ -119,7 +120,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const Semagram = loadEngine();
   if (opts.version) { console.log(Semagram.version); process.exit(0); }
   if (opts.help || !opts.input) {
-    console.log("Usage: semagram <input.sema> [-o out.svg|out.pptx] [--theme original|neurips|cvpr|nature|science|dark] [--font arial|times] [--detail low|medium|high|ultra] [--data pts.csv] [--lint] [--check] [--json-ir]");
+    console.log("Usage: semagram <input.sema> [-o out.svg|out.pptx] [--theme original|neurips|cvpr|nature|science|dark] [--font arial|times] [--detail low|medium|high|ultra] [--data pts.csv] [--tokens tokens.json|topconf|legacy] [--lint] [--check] [--json-ir]");
     process.exit(opts.help ? 0 : 1);
   }
   if (opts.data) {
@@ -140,7 +141,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     return `src="data:${mime};base64,${b64}"`;
   });
   const theme = Semagram.themes[opts.theme] || Semagram.themes.original;
-  const res = Semagram.compile(inlinedDsl, { theme: opts.theme, detail: opts.detail });
+  // --tokens accepts a JSON file of token overrides or a profile name (e.g. topconf, legacy).
+  let tokens;
+  if (opts.tokens) {
+    if (fs.existsSync(opts.tokens)) tokens = JSON.parse(fs.readFileSync(opts.tokens, "utf8"));
+    else tokens = { profile: opts.tokens };
+  }
+  const res = Semagram.compile(inlinedDsl, { theme: opts.theme, detail: opts.detail, tokens });
   const warns = res.lintWarnings || Semagram.lint(dsl);
   if (res.errors?.length) {
     console.error("Compile errors:", res.errors);
@@ -155,7 +162,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (opts.output.toLowerCase().endsWith(".pptx")) {
       if (!Semagram.exportNativePptx) throw new Error("Native PPTX exporter unavailable");
       console.warn("PPTX is an approximate legacy export; use SVG for visual fidelity. Complex components may be simplified or omitted.");
-      const out = Semagram.exportNativePptx(inlinedDsl, { theme: opts.theme, font: opts.font, detail: opts.detail });
+      const out = Semagram.exportNativePptx(inlinedDsl, { theme: opts.theme, font: opts.font, detail: opts.detail, tokens });
       if (out.issues?.length) {
         for (const row of out.issues) console.warn(`L${row.line} ${row.type}: ${row.reason}`);
         if (opts.check) throw Error('Incomplete PPTX export');

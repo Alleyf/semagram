@@ -35,6 +35,7 @@
 27. **符号间距**：公式/文本里的关系符号（`≥ ≤ ⇒ → = +`）两侧留空格；写 `r_t \geq \tau \Rightarrow accept` 而不是 `r_t\geq\tau\Rightarrow accept`（`style-audit` `tightSymbols` 必须为 0）。
 28. **真实数据缩略图**：医学/CV 图用真实灰度切片（`asset`）或 3D 体素网格（`box3d`/`slab`/`render_grid`），不用风景照图标；重建结果用真实灰度图或体素网格，不用几何形状占位；注意力矩阵不要画成完美对角（用合理的非对角权重）。
 29. **字号下限（生成图）**：声明 `canvas figure=method|data` 的生成图，中位字号必须 ≥ 1.5%W（`style-audit` `textScale`，顶会原图均值 1.87%W）；小于 1.5%W 时优先放大正文/标签字号、删掉可有可无的小字注释，而不是继续缩字塞内容。生成图同样跑 `node scripts/qa_gate.mjs --set gen-dev|gen-holdout`（溢出/压盖/穿线/穿节点/残留/图元数）。
+30. **基础图元默认风格走 `topconf` 档，且可编辑**：`canvas figure=method|data` 的生成图默认应用 `topconf` style tokens（`rect` 浅灰细边 `#cbd5e1` 0.9 / rx 6、`circle` `#94a3b8` 1.0、`dot` `#2563eb` 白边、`line/path/edge` `#334155`、`text` 无衬线、`panel` 平涂无边框 rx 10 + 文字标题、`zone` `#cbd5e1` 1.0 rx 8、强调色 `#2563eb/#f59e0b/#7c3aed/#0f766e/#d97706/#1d4ed8`）；需要改基础风格时用 `style rect.stroke=... rect.sw=... text.font=...` 覆盖 token，而不是逐元素硬改；`style profile=legacy` 可退回旧默认。图元输出带 `data-prim="<type>"` 便于在矢量编辑器里按类型选中与批量改样式。基础层与构图层的差距量化见 `docs/PRIMITIVE_STYLE_AUDIT.md`（默认值只占一部分；密度/色相家族/饱和度/边密度是下一层瓶颈）。
 
 ## 1. 画布与网格
 

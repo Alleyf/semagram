@@ -275,7 +275,7 @@ math id=m1 x=10 y=175 size=16 expr="\\mathcal{L}_{g} + \\mathbb{R}^{d} + \\mathr
 const extraRes = Semagram.compile(extraDsl, Semagram.themes.original);
 assert.equal(extraRes.errors.length, 0, `extra compile errors: ${extraRes.errors.join("; ")}`);
 const esvg = extraRes.svg;
-assert.ok(/<ellipse cx="60" cy="50" rx="30" ry="12" fill="#fecaca" transform="rotate\(-25 60 50\)"\/>/.test(esvg), "ellipse rot must rotate the ellipse around its centre");
+assert.ok(/<ellipse cx="60" cy="50" rx="30" ry="12" fill="#fecaca" transform="rotate\(-25 60 50\)" data-prim="ellipse"\/>/.test(esvg), "ellipse rot must rotate the ellipse around its centre");
 assert.ok(/stroke-dasharray="4,3"[^>]*transform="rotate\(-25 60 50\)"/.test(esvg), "rotated ellipse stroke must share the rotation");
 assert.ok(esvg.includes('markerWidth="8"') && esvg.includes('M 0 -0.40 L 9 5 L 0 10.40 z'), "arrow_width must widen the arrowhead");
 assert.ok(/stroke-linecap="butt"/.test(esvg), "linecap must reach the SVG");
@@ -453,7 +453,7 @@ const weightRes = Semagram.compile(weightDsl, Semagram.themes.original);
 assert.equal(weightRes.errors.length, 0, `weight compile errors: ${weightRes.errors.join("; ")}`);
 assert.ok(/<text[^>]*stroke="#111827" stroke-width="0.50" stroke-linejoin="round" paint-order="stroke"/.test(weightRes.svg), "text stroke= must thicken glyphs behind the fill");
 assert.ok(!/<ellipse[^>]*filter="url\(#f_blur/.test(weightRes.svg), "ellipse blur must not use the quantised glow filter");
-assert.ok(/<g filter="url\(#fbb_\d+\)"><ellipse cx="60" cy="70" rx="20" ry="10" fill="#fbe9a8"\/><ellipse cx="60" cy="70" rx="20" ry="10" fill="none" stroke="#b45309"/.test(weightRes.svg), "ellipse blur must wrap fill and stroke in one pixel-sigma filter");
+assert.ok(/<g filter="url\(#fbb_\d+\)"><ellipse cx="60" cy="70" rx="20" ry="10" fill="#fbe9a8" data-prim="ellipse"\/><ellipse cx="60" cy="70" rx="20" ry="10" fill="none" stroke="#b45309"/.test(weightRes.svg), "ellipse blur must wrap fill and stroke in one pixel-sigma filter");
 assert.ok(/<filter id="fbb_\d+" filterUnits="userSpaceOnUse"[^>]*><feGaussianBlur stdDeviation="0.3"\/>/.test(weightRes.svg), "ellipse blur=0.3 must be sigma 0.3, not a quantised glow");
 assert.ok(/<marker id="arr_111827_9_px"[^>]*markerUnits="userSpaceOnUse"/.test(weightRes.svg), "arrow_units=px must pin the marker to user units");
 assert.ok(/<marker id="arr_111827" viewBox="0 0 10 10"[^>]*markerWidth="6"/.test(weightRes.svg), "default markers must stay stroke-width scaled");
@@ -560,7 +560,7 @@ assert.ok(/<g filter="url\(#sh_\d+\)"><g data-prim="math" data-size="[^"]+"><g><
 assert.ok(/<radialGradient id="rg_\d+" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"\/><stop offset="100%" stop-color="#1d4ed8"\/><\/radialGradient>/.test(r8Svg), "circle fill=radial:c0->c1 must emit a radialGradient");
 assert.ok(/<circle cx="200" cy="50" r="24" fill="url\(#rg_\d+\)"/.test(r8Svg), "circle radial gradient must reference its gradient");
 assert.ok(/<radialGradient id="rg_\d+" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde68a"\/><stop offset="100%" stop-color="#f97316"\/><\/radialGradient>/.test(r8Svg), "ellipse fill=radial:c0->c1 must emit a radialGradient");
-assert.ok(/<ellipse cx="290" cy="50" rx="40" ry="24" fill="url\(#rg_\d+\)"\/>/.test(r8Svg), "ellipse radial gradient must reference its gradient");
+assert.ok(/<ellipse cx="290" cy="50" rx="40" ry="24" fill="url\(#rg_\d+\)" data-prim="ellipse"\/>/.test(r8Svg), "ellipse radial gradient must reference its gradient");
 assert.ok(/<text[^>]*fill="#ffffff" stroke="#ffffff" stroke-width="2\.88" stroke-linejoin="round">Halo text<\/text><text[^>]*fill="#111827">Halo text<\/text>/.test(r8Svg), "text halo= must draw a stroked halo layer under the fill");
 assert.ok(/fill="#ffffff" stroke="#ffffff" stroke-width="3\.24" stroke-linejoin="round">E<\/text>/.test(r8Svg) && /fill="#111827">E<\/text>/.test(r8Svg), "math halo= must draw a stroked halo layer under the formula");
 assert.ok(/<rect x="20" y="280" width="90" height="22" rx="11" fill="#1d4ed8"\/>/.test(r8Svg), "badge must draw a rounded label");
@@ -1028,3 +1028,45 @@ for (const id of ["mo", "cw", "ds", "ps", "pd"]) {
 }
 const r13Pptx = Semagram.exportNativePptx(r13Dsl, Semagram.themes.original);
 assert.equal((r13Pptx.issues || []).length, 0, `round 13 PPTX export must have no issues: ${JSON.stringify((r13Pptx.issues || []).slice(0, 2))}`);
+
+// 49. round 18 editable primitive style tokens: `style` directive, profiles, data-prim
+const r18Legacy = Semagram.compile(`canvas w=300 h=200 bg=#ffffff
+rect id=r x=20 y=20 w=80 h=40
+text id=t x=20 y=100 text="Label"
+panel id=p x=20 y=120 w=120 h=50 title="Panel"
+line id=l x1=20 y1=180 x2=120 y2=180 arrow=end`, Semagram.themes.original);
+assert.equal(r18Legacy.errors.length, 0, `round 18 legacy compile errors: ${r18Legacy.errors.join("; ")}`);
+assert.ok(/<rect x="20" y="20" width="80" height="40" rx="8" fill="#ffffff" stroke="#111827" stroke-width="1.3" data-prim="rect"\/>/.test(r18Legacy.svg), "legacy canvas keeps the old rect defaults and marks data-prim");
+assert.ok(/<text data-prim="text"[^>]*font-family="'Times New Roman'/.test(r18Legacy.svg), "legacy text defaults to the math serif face");
+assert.ok(r18Legacy.svg.includes('data-prim="panel"') && r18Legacy.svg.includes('data-prim="line"'), "panel/line primitives carry data-prim");
+
+const r18Top = Semagram.compile(`canvas w=300 h=200 bg=#ffffff figure=method
+rect id=r x=20 y=20 w=80 h=40
+circle id=c cx=60 cy=100 r=16
+text id=t x=20 y=140 text="Label"
+panel id=p x=20 y=150 w=120 h=40 title="Panel"
+line id=l x1=20 y1=190 x2=120 y2=190 arrow=end`, Semagram.themes.original);
+assert.equal(r18Top.errors.length, 0, `round 18 topconf compile errors: ${r18Top.errors.join("; ")}`);
+assert.ok(/<rect x="20" y="20" width="80" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" data-prim="rect"\/>/.test(r18Top.svg), "figure=method applies the topconf profile to rect defaults");
+assert.ok(/<circle cx="60" cy="100" r="16" fill="#ffffff" stroke="#94a3b8" stroke-width="1" data-prim="circle"\/>/.test(r18Top.svg), "topconf circle defaults");
+assert.ok(/<text data-prim="text"[^>]*font-family="Arial/.test(r18Top.svg), "topconf text defaults to sans");
+assert.ok(/<rect x="20" y="150" width="120" height="40" rx="10" fill="#f8fafc" data-prim="panel"\/>/.test(r18Top.svg), "topconf panel is flat and borderless with a text title");
+assert.ok(r18Top.svg.includes('stroke="#334155"') && r18Top.svg.includes('marker-end="url(#arr_334155)"'), "topconf line defaults to slate");
+
+const r18Override = Semagram.compile(`canvas w=300 h=200 bg=#ffffff figure=method
+style rect.stroke=#be123c rect.sw=1.6 rect.rx=2 text.font=times text.size=15 ink=#0f172a
+rect id=r x=20 y=20 w=80 h=40
+text id=t x=20 y=100 text="Label"`, Semagram.themes.original);
+assert.equal(r18Override.errors.length, 0, `round 18 style directive compile errors: ${r18Override.errors.join("; ")}`);
+assert.ok(/<rect x="20" y="20" width="80" height="40" rx="2" fill="#ffffff" stroke="#be123c" stroke-width="1.6" data-prim="rect"\/>/.test(r18Override.svg), "style directive overrides primitive tokens");
+assert.ok(/<text data-prim="text"[^>]*font-family="'Times New Roman'[^>]*font-size="15"[^>]*fill="#0f172a"/.test(r18Override.svg), "style directive overrides text font/size and theme ink");
+
+const r18LegacyProfile = Semagram.compile(`canvas w=300 h=200 bg=#ffffff figure=method
+style profile=legacy
+rect id=r x=20 y=20 w=80 h=40`, Semagram.themes.original);
+assert.ok(/<rect x="20" y="20" width="80" height="40" rx="8" fill="#ffffff" stroke="#111827" stroke-width="1.3" data-prim="rect"\/>/.test(r18LegacyProfile.svg), "style profile=legacy opts out of the topconf default");
+
+const r18Api = Semagram.compile(`canvas w=300 h=200 bg=#ffffff
+rect id=r x=20 y=20 w=80 h=40`, { ...Semagram.themes.original, tokens: { "rect.stroke": "#0f766e", "rect.sw": 2 } });
+assert.ok(/stroke="#0f766e" stroke-width="2"/.test(r18Api.svg), "compile opts.tokens overrides tokens");
+assert.ok(Semagram.profiles && Semagram.profiles.topconf && Semagram.tokens && Semagram.tokens["rect.stroke"], "engine exposes tokens and profiles");

@@ -8,6 +8,50 @@
     science:  { bg: "#ffffff", ink: "#111827", muted: "#4b5563", known: "#3b4992", emerging: "#ee0000", query: "#631879", clsGreen: "#008b45", repBrown: "#a20056", genBlue: "#008280", accent: "#3b4992" },
     dark:     { bg: "#0f172a", ink: "#f1f5f9", muted: "#94a3b8", known: "#38bdf8", emerging: "#facc15", query: "#c084fc", clsGreen: "#34d399", repBrown: "#fb923c", genBlue: "#60a5fa", accent: "#34d399" }
   };
+  // Editable primitive style tokens: every primitive default resolves through this table, so the
+  // base style of a figure can be changed without touching each element. Override per document
+  // with `tokens key=value ...` (or `tokens profile=topconf`), via compile(code, { tokens }),
+  // Semagram.registerTokens({...}) or the CLI `--tokens <file.json|profile>`.
+  const THEME_KEYS = ["bg", "ink", "muted", "known", "emerging", "query", "clsGreen", "repBrown", "genBlue", "accent"];
+  const STYLE_TOKENS = {
+    "rect.fill": "bg", "rect.stroke": "ink", "rect.sw": 1.3, "rect.rx": 8,
+    "circle.fill": "bg", "circle.stroke": "ink", "circle.sw": 1.5,
+    "dot.fill": "known", "dot.stroke": "ink", "dot.sw": 1.35,
+    "ellipse.fill": "query", "ellipse.sw": 0.8,
+    "line.stroke": "ink", "line.sw": 1.4,
+    "path.stroke": "ink", "path.sw": 1.4,
+    "edge.color": "ink", "edge.sw": 1.35,
+    "arrow.size": 6,
+    "text.font": "math", "text.size": 12.5, "text.color": "ink",
+    "math.color": "ink",
+    "panel.fill": "#f8fafc", "panel.stroke": "#cbd5e1", "panel.sw": 1.2, "panel.rx": 12, "panel.title_style": "bar",
+    "zone.fill": "bg", "zone.stroke": "muted", "zone.sw": 1.4, "zone.rx": 12,
+    "poly.fill": "bg", "poly.stroke": "ink", "poly.sw": 1.3,
+  };
+  // Style profiles: named token bundles. `topconf` is the top-conference default for generated
+  // figures (canvas figure=method|data): light neutral strokes, sans labels, flat borderless
+  // panels with text titles, modern accent palette. Legacy replication canvases keep the old
+  // defaults so frozen regression baselines stay byte-stable.
+  const STYLE_PROFILES = {
+    legacy: {},
+    topconf: {
+      "rect.fill": "bg", "rect.stroke": "#cbd5e1", "rect.sw": 0.9, "rect.rx": 6,
+      "circle.fill": "bg", "circle.stroke": "#94a3b8", "circle.sw": 1.0,
+      "dot.fill": "#2563eb", "dot.stroke": "#ffffff", "dot.sw": 1.0,
+      "ellipse.fill": "#7c3aed", "ellipse.sw": 0.8,
+      "line.stroke": "#334155", "line.sw": 1.4,
+      "path.stroke": "#334155", "path.sw": 1.4,
+      "edge.color": "#334155", "edge.sw": 1.4,
+      "arrow.size": 6,
+      "text.font": "sans", "text.size": 12.5, "text.color": "ink",
+      "math.color": "ink",
+      "panel.fill": "#f8fafc", "panel.stroke": "none", "panel.sw": 0, "panel.rx": 10, "panel.title_style": "text",
+      "zone.fill": "bg", "zone.stroke": "#cbd5e1", "zone.sw": 1.0, "zone.rx": 8,
+      "poly.fill": "bg", "poly.stroke": "#334155", "poly.sw": 1.2,
+      "ink": "#111827", "muted": "#475569", "known": "#2563eb", "emerging": "#f59e0b", "query": "#7c3aed",
+      "clsGreen": "#0f766e", "repBrown": "#d97706", "genBlue": "#1d4ed8", "accent": "#2563eb",
+    },
+  };
 
   // Colour maths (WCAG contrast, CVD simulation, contrast-aware ink resolution), inlined from
   // src/core/contrast.mjs at build time so the engine stays a single dependency-free script.
@@ -1870,6 +1914,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         if (a.snap !== undefined) canvas.snap = Math.max(1, num(a.snap, 4));
         return;
       }
+      if (line.startsWith("style ")) {
+        // Editable style tokens: `style rect.stroke=#cbd5e1 rect.sw=0.9 text.font=arial` or
+        // `style profile=topconf`. Keys may contain dots, so parse them directly.
+        canvas.tokens = canvas.tokens || {};
+        for (const m of line.slice(6).matchAll(/([a-zA-Z_][a-zA-Z0-9_.]*)\s*=\s*("([^"]*)"|'([^']*)'|(\S+))/g)) {
+          canvas.tokens[m[1]] = m[3] !== undefined ? m[3] : (m[4] !== undefined ? m[4] : m[5]);
+        }
+        return;
+      }
       if (line.startsWith("edge ")) {
         const m = line.match(/^edge\s+(\S+)\s*->\s*(\S+)(.*)$/);
         if (!m) { errors.push(`L${srcLine}: 无法解析 edge`); return; }
@@ -2658,9 +2711,20 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
   function canvasValid(c) { return Number.isFinite(c.w) && Number.isFinite(c.h) && c.w > 0 && c.h > 0 && c.w <= 20000 && c.h <= 20000; }
   function compile(code, opts = {}) {
     const themeName = (typeof opts.theme === "string" ? opts.theme : null) || "original";
-    const theme = opts.ink && opts.bg ? opts : (THEMES[themeName] || THEMES.original);
+    const themeBase = opts.ink && opts.bg ? opts : (THEMES[themeName] || THEMES.original);
     const showGrid = Boolean(opts.grid);
     const doc = parseDSL(code);
+    // Style tokens: STYLE_TOKENS defaults < profile < document `tokens` < compile opts.tokens.
+    // Generated figures (canvas figure=method|data) default to the topconf profile; replication
+    // canvases keep the legacy defaults. `tokens profile=legacy` opts out.
+    const docTokens = doc.canvas.tokens || {};
+    const profileName = String(docTokens.profile || (opts.tokens && opts.tokens.profile) || opts.profile || (doc.canvas.figure ? "topconf" : "")).toLowerCase();
+    const tokens = { ...STYLE_TOKENS, ...(STYLE_PROFILES[profileName] || {}), ...docTokens, ...(opts.tokens || {}) };
+    delete tokens.profile;
+    const tok = (k, d) => (tokens[k] !== undefined && tokens[k] !== "" ? tokens[k] : d);
+    const theme = { ...themeBase };
+    for (const k of THEME_KEYS) if (tokens[k] !== undefined && tokens[k] !== "") theme[k] = tokens[k];
+    const tokColor = (k, d) => resolveColor(tok(k, d), theme, theme.ink);
     const detailName = String(opts.detail || doc.canvas.detail || "medium").toLowerCase();
     const activeDetailRank = DETAIL_RANK[detailName] || 2;
     solveConstraints(doc);
@@ -2698,7 +2762,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const ckw = fontKeyword(canvasFont);
       if (ckw) return ckw;
       if (canvasFontRaw) return canvasFontRaw;
-      return MATH_FONT;
+      return fontKeyword(String(tok("text.font", "math")).toLowerCase()) || MATH_FONT;
     };
     // line/path label=: small label at the arrow midpoint (white halo or label_bg= pill).
     const arrowLabelSvg = (a, mx, my, dx, dy) => {
@@ -2743,7 +2807,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     items.forEach(i => { if (i.attrs && i.attrs.arrow_color) arrowColors.add(resolveColor(i.attrs.arrow_color, theme, theme.ink)); });
     const arrowMarkers = new Set();
     const arrowMarker = (c, size, width, units) => {
-      const sz = Math.max(1, Number(size) || 6);
+      const sz = Math.max(1, Number(size) || num(tok("arrow.size", 6), 6));
       const wd = Math.max(0.2, Number(width) || 1);
       const px = String(units || "").toLowerCase() === "px";
       const base = `arr_${c.replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -2757,7 +2821,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       }
       return id;
     };
-    for (const c of arrowColors) arrowMarker(c, 6);
+    for (const c of arrowColors) arrowMarker(c, num(tok("arrow.size", 6), 6));
     // Soft-edge filter for `blur=<px>`: the reference is a raster export, so a replica may need a
     // small blur to match its edge softness instead of a crisp vector edge.
     const blurFilters = new Set();
@@ -2895,7 +2959,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "zone": {
           const zx = num(a.x), zy = num(a.y), zw = num(a.w), zh = num(a.h);
           const dash = (a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "") + (a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "");
-          const zbox = `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" rx="${num(a.rx, 12)}" fill="${resolveColor(a.fill, theme, theme.bg)}" stroke="${resolveColor(a.stroke, theme, theme.muted)}" stroke-width="${num(a.sw, 1.4)}"${dash}/>`;
+          const zbox = `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" rx="${num(a.rx, tok("zone.rx", 12))}" fill="${resolveColor(a.fill, theme, tokColor("zone.fill", "bg"))}" stroke="${resolveColor(a.stroke, theme, tokColor("zone.stroke", "muted"))}" stroke-width="${num(a.sw, tok("zone.sw", 1.4))}"${dash} data-prim="zone"/>`;
           s = withShadow(zbox, a, zx, zy, zx + zw, zy + zh);
           break;
         }
@@ -2916,19 +2980,19 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const gid = `rg_${gradIdx++}`, c0 = resolveColor(rg.c0, theme, theme.bg), c1 = resolveColor(rg.c1, theme, theme.bg);
             defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></radialGradient>`;
             fillAttr = `url(#${gid})`;
-          } else fillAttr = resolveColor(a.fill, theme, theme.bg);
-          const cbox = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillAttr}"${op} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.5)}"${dash}${blur}${eop}/>`;
+          } else fillAttr = resolveColor(a.fill, theme, tokColor("circle.fill", "bg"));
+          const cbox = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillAttr}"${op} stroke="${resolveColor(a.stroke, theme, tokColor("circle.stroke", "ink"))}" stroke-width="${num(a.sw, tok("circle.sw", 1.5))}"${dash}${blur}${eop} data-prim="circle"/>`;
           s = withShadow(cbox, a, cx - r, cy - r, cx + r, cy + r);
           break;
         }
         case "dot": {
           const cx = num(a.cx), cy = num(a.cy), r = num(a.r, 7);
-          s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${resolveColor(a.fill, theme, theme.known)}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.35)}"/>`;
+          s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${resolveColor(a.fill, theme, tokColor("dot.fill", "known"))}" stroke="${resolveColor(a.stroke, theme, tokColor("dot.stroke", "ink"))}" stroke-width="${num(a.sw, tok("dot.sw", 1.35))}" data-prim="dot"/>`;
           if (a.label) s += `<text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-family="${MATH_FONT}" font-size="10" font-weight="700" fill="#111827">${esc(a.label)}</text>`;
           break;
         }
         case "ellipse": {
-          const fc = resolveColor(a.fill, theme, theme.query), al = num(a.alpha, 0.45);
+          const fc = resolveColor(a.fill, theme, tokColor("ellipse.fill", "query")), al = num(a.alpha, 0.45);
           const rot = num(a.rot, 0);
           const ecx = num(a.cx), ecy = num(a.cy), erx = num(a.rx, 40), ery = num(a.ry, 30);
           const tf = rot ? ` transform="rotate(${rot} ${ecx} ${ecy})"` : "";
@@ -2940,16 +3004,16 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const gid = `rg_${gradIdx++}`, c0 = resolveColor(rg.c0, theme, theme.bg), c1 = resolveColor(rg.c1, theme, theme.bg);
             defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></radialGradient>`;
             const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
-            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="url(#${gid})"${op}${tf}/>`;
+            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="url(#${gid})"${op}${tf} data-prim="ellipse"/>`;
           } else if (a.solid === "1") {
             const op = a.opacity !== undefined ? ` fill-opacity="${num(a.opacity)}"` : "";
-            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="${fc}"${op}${tf}/>`;
+            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="${fc}"${op}${tf} data-prim="ellipse"/>`;
           } else {
             const gid = `rg_${gradIdx++}`;
             defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${fc}" stop-opacity="${al}"/><stop offset="100%" stop-color="${fc}" stop-opacity="0.03"/></radialGradient>`;
-            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="url(#${gid})"${tf}/>`;
+            inner = `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="url(#${gid})"${tf} data-prim="ellipse"/>`;
           }
-          if (a.stroke) inner += `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, 0.8)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${tf}/>`;
+          if (a.stroke) inner += `<ellipse cx="${ecx}" cy="${ecy}" rx="${erx}" ry="${ery}" fill="none" stroke="${resolveColor(a.stroke, theme)}" stroke-width="${num(a.sw, tok("ellipse.sw", 0.8))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${tf} data-prim="ellipse"/>`;
           // blur= is a pixel sigma on the whole ellipse (fill and stroke), like every other atom;
           // the old quantised glow filter turned blur=0.3 into sigma 5.5.
           if (hasBlur(a) && inner) inner = `<g filter="url(#${blurFilterBox(a.blur, ecx - erx, ecy - ery, ecx + erx, ecy + ery)})">${inner}</g>`;
@@ -2968,8 +3032,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const gy1 = gdir === "up" ? "100%" : "0%", gy2 = gdir === "up" ? "0%" : gdir === "down" ? "100%" : "0%";
             defs += `<linearGradient id="${gid}" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient>`;
             fillAttr = `url(#${gid})`;
-          } else fillAttr = resolveColor(a.fill, theme, theme.bg);
-          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, 8))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
+          } else fillAttr = resolveColor(a.fill, theme, tokColor("rect.fill", "bg"));
+          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, tok("rect.rx", 8)))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, tokColor("rect.stroke", "ink"))}" stroke-width="${num(a.sw, tok("rect.sw", 1.3))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""} data-prim="rect"/>`;
           s = hasBlur(a) ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
           s = withShadow(s, a, x, y, x + w, y + h);
           if (a.label) {
@@ -3003,15 +3067,15 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const x = num(a.x), y = num(a.y), w = num(a.w, 220), h = num(a.h, 120);
           // style=paper: flat fill, no border, square corners, no shadow (top-conference figure default).
           const paper = String(a.style || "").toLowerCase() === "paper";
-          const fl = resolveColor(a.fill, theme, paper ? "#f1f5f9" : "#f8fafc");
-          const st = paper && !a.stroke ? "none" : resolveColor(a.stroke, theme, "#cbd5e1");
-          const sw = num(a.sw, paper ? 0 : 1.2), rx = num(a.rx, paper ? 0 : 12);
+          const fl = resolveColor(a.fill, theme, paper ? "#f1f5f9" : tokColor("panel.fill", "#f8fafc"));
+          const st = paper && !a.stroke ? "none" : resolveColor(a.stroke, theme, tokColor("panel.stroke", "#cbd5e1"));
+          const sw = num(a.sw, paper ? 0 : tok("panel.sw", 1.2)), rx = num(a.rx, paper ? 0 : tok("panel.rx", 12));
           const dash = a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "";
-          const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}"${st !== "none" ? ` stroke="${st}" stroke-width="${sw}"` : ""}${dash}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
+          const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}"${st !== "none" ? ` stroke="${st}" stroke-width="${sw}"` : ""}${dash}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""} data-prim="panel"/>`;
           let ps = paper && !a.shadow ? box : withShadow(box, a, x, y, x + w, y + h);
           if (a.title) {
             const tsz = num(a.title_size, num(a.size, 13.5)), pad = num(a.pad, 12), center = a.title_align === "center";
-            const tstyle = String(a.title_style || "bar").toLowerCase();
+            const tstyle = String(a.title_style || tok("panel.title_style", "bar")).toLowerCase();
             const tcol = resolveColor(a.title_color, theme, "#1e293b");
             const titleX = center ? x + w / 2 : x + pad, anchor = center ? "middle" : "start";
             const titleW = measureW(String(a.title), tsz, FONT_SANS, parseWeight(a.weight, "700"));
@@ -3052,7 +3116,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "poly": {
-          const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, theme.bg)}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, 1.3)}" stroke-linejoin="round"${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}/>`;
+          const pbox = `<polygon points="${esc(a.pts)}" fill="${resolveColor(a.fill, theme, tokColor("poly.fill", "bg"))}"${a.alpha ? ` fill-opacity="${num(a.alpha)}"` : ""} stroke="${resolveColor(a.stroke, theme, tokColor("poly.stroke", "ink"))}" stroke-width="${num(a.sw, tok("poly.sw", 1.3))}" stroke-linejoin="round"${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""} data-prim="poly"/>`;
           let ps = hasBlur(a) ? `<g filter="url(#${blurFilter(a.blur)})">${pbox}</g>` : pbox;
           const pn = String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite));
           if (pn.length) {
@@ -3213,9 +3277,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const topPoly = `${x},${y} ${x+depth},${y-depth} ${x+w+depth},${y-depth} ${x+w},${y}`;
           const sidePoly = `${x+w},${y} ${x+w+depth},${y-depth} ${x+w+depth},${y+h-depth} ${x+w},${y+h}`;
           s = `<g${filt}>` +
-              `<polygon points="${topPoly}" fill="${topC}" fill-opacity="0.72" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>` +
-              `<polygon points="${sidePoly}" fill="${sideC}" fill-opacity="0.88" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>` +
-              `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fl}" stroke="${st}" stroke-width="${sw}"/>`;
+              `<polygon points="${topPoly}" fill="${topC}" fill-opacity="0.72" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" data-prim="box3d"/>` +
+              `<polygon points="${sidePoly}" fill="${sideC}" fill-opacity="0.88" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" data-prim="box3d"/>` +
+              `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fl}" stroke="${st}" stroke-width="${sw}" data-prim="box3d"/>`;
           if (a.label) {
             const sz = num(a.label_size, 11.5), lc = resolveColor(a.label_color, theme, "#0f172a");
             const ff = textFont(a);
@@ -3926,7 +3990,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "path": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(a.arrow_color ? resolveColor(a.arrow_color, theme, theme.ink) : st, a.arrow_size, a.arrow_width, a.arrow_units);
+          const st = resolveColor(a.stroke, theme, tokColor("path.stroke", "ink")), mid = arrowMarker(a.arrow_color ? resolveColor(a.arrow_color, theme, theme.ink) : st, a.arrow_size, a.arrow_width, a.arrow_units);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
@@ -3935,7 +3999,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const blur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, dXs.length ? Math.min(...dXs) : 0, dYs.length ? Math.min(...dYs) : 0, dXs.length ? Math.max(...dXs) : 0, dYs.length ? Math.max(...dYs) : 0)})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           const ovl = /^(1|true|yes)$/i.test(String(a.overlay ?? "")) ? ` data-overlay="1"` : "";
-          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}${ovl}/>`;
+          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, tok("path.sw", 1.4))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}${ovl} data-prim="path"/>`;
           if (a.label) {
             const pm = pathMidpoint(a.d);
             if (pm) s += arrowLabelSvg(a, pm.x, pm.y, pm.dx, pm.dy);
@@ -3943,7 +4007,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "line": {
-          const st = resolveColor(a.stroke, theme, theme.ink), mid = arrowMarker(a.arrow_color ? resolveColor(a.arrow_color, theme, theme.ink) : st, a.arrow_size, a.arrow_width, a.arrow_units);
+          const st = resolveColor(a.stroke, theme, tokColor("line.stroke", "ink")), mid = arrowMarker(a.arrow_color ? resolveColor(a.arrow_color, theme, theme.ink) : st, a.arrow_size, a.arrow_width, a.arrow_units);
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
@@ -3956,7 +4020,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const d = "M " + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
               const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
               const rblur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys))})"` : "";
-              s = `<path d="${d}" fill="none" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}" stroke-linejoin="round"${rblur}${op}${ovl}/>`;
+              s = `<path d="${d}" fill="none" stroke="${st}" stroke-width="${num(a.sw, tok("line.sw", 1.4))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}" stroke-linejoin="round"${rblur}${op}${ovl} data-prim="line"/>`;
               if (a.label) {
                 const pm = pathMidpoint(d);
                 if (pm) s += arrowLabelSvg(a, pm.x, pm.y, pm.dx, pm.dy);
@@ -3964,7 +4028,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               break;
             }
           }
-          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, 1.4)}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}${ovl}/>`;
+          s = `<line x1="${num(a.x1)}" y1="${num(a.y1)}" x2="${num(a.x2)}" y2="${num(a.y2)}" stroke="${st}" stroke-width="${num(a.sw, tok("line.sw", 1.4))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}${ovl} data-prim="line"/>`;
           if (a.label) {
             const x1 = num(a.x1), y1 = num(a.y1), x2 = num(a.x2), y2 = num(a.y2);
             s += arrowLabelSvg(a, (x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1);
@@ -4084,7 +4148,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "text": {
           const x = num(a.x), y = num(a.y), rot = num(a.rot, 0);
-          let sz = num(a.size, 12.5);
+          let sz = num(a.size, tok("text.size", 12.5));
           const anchor = a.align === "middle" ? "middle" : a.align === "end" ? "end" : "start";
           const ff = textFont(a);
           const sx = a.scale_x !== undefined ? num(a.scale_x, 1) : 1;
@@ -4137,7 +4201,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             pos = ` x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}"`;
             body = renderRichSpans(parts[0]);
           }
-          const main = `<text${common}${pos} fill="${resolveColor(a.color, theme, theme.ink)}"${tStroke}>${body}</text>`;
+          const main = `<text data-prim="text"${common}${pos} fill="${resolveColor(a.color, theme, tokColor("text.color", "ink"))}"${tStroke}>${body}</text>`;
           let out = main;
           // Halo: a same-colour stroked copy underneath the fill. Double-layer text is portable
           // across Inkscape, browsers and PDF, unlike relying on paint-order support.
@@ -4512,7 +4576,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "math": {
           let sz = num(a.size, 13);
           const wt = parseWeight(a.weight, "400");
-          const mCol = resolveColor(a.color, theme, theme.ink);
+          const mCol = resolveColor(a.color, theme, tokColor("math.color", "ink"));
           const mf = a.font ? (fontKeyword(String(a.font).toLowerCase()) || String(a.font)) : MATH_FONT;
           // Script metrics: LaTeX sets scripts at 0.7 of the base; a reference rendered by Word or
           // PowerPoint often sits closer to that than to the 0.64 default, so both the scale and
@@ -4568,8 +4632,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const f = byId.get(e.from), t = byId.get(e.to);
       if (!f || !t) return;
       const p1 = clipToBoundary(f, getCenter(t)), p2 = clipToBoundary(t, getCenter(f));
-      const st = resolveColor(e.attrs.color, theme, theme.ink), mid = `arr_${st.replace(/[^a-zA-Z0-9]/g, "")}`;
-      const sw = num(e.attrs.sw, 1.35), dash = e.attrs.dash ? ` stroke-dasharray="${esc(e.attrs.dash)}"` : "";
+      const st = resolveColor(e.attrs.color, theme, tokColor("edge.color", "ink")), mid = `arr_${st.replace(/[^a-zA-Z0-9]/g, "")}`;
+      const sw = num(e.attrs.sw, tok("edge.sw", 1.35)), dash = e.attrs.dash ? ` stroke-dasharray="${esc(e.attrs.dash)}"` : "";
       const mk = e.attrs.arrow === "none" ? "" : ` marker-end="url(#${mid})"`;
       const curve = num(e.attrs.curve, 0);
       let d = "", lx = (p1.x + p2.x) / 2, ly = (p1.y + p2.y) / 2;
@@ -4610,7 +4674,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       }
       const edgeStart=edgeSvgs.length;
       if (e.attrs.halo) edgeSvgs.push(`<path d="${d}" fill="none" stroke="${bg}" stroke-width="${sw + 3.6}" stroke-linecap="round"/>`);
-      edgeSvgs.push(`<path d="${d}" fill="none" stroke="${st}" stroke-width="${sw}"${dash}${mk} stroke-linecap="round"/>`);
+      edgeSvgs.push(`<path d="${d}" fill="none" stroke="${st}" stroke-width="${sw}"${dash}${mk} stroke-linecap="round" data-prim="edge"/>`);
       if (e.attrs.label) {
         const lw = measureW(e.attrs.label, 10.5, MATH_FONT) + 10;
         edgeSvgs.push(`<rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - 9).toFixed(1)}" width="${lw.toFixed(1)}" height="16" rx="4" fill="${bg}" fill-opacity="0.92" stroke="${st}" stroke-width="0.6"/><text x="${lx.toFixed(1)}" y="${(ly + 2.5).toFixed(1)}" text-anchor="middle" font-family="${MATH_FONT}" font-size="10.5" fill="${st}">${esc(e.attrs.label)}</text>`);
@@ -5460,6 +5524,9 @@ end`,
     lint: (code, themeName) => { const d = parseDSL(code); solveConstraints(d); return [...d.errors, ...runLint(d, THEMES[themeName] || THEMES.original)]; },
     registerPrimitive: (name, fn) => { _customPrimitives[name] = fn; },
     registerTheme: (name, palette) => { THEMES[name] = { ...THEMES.original, ...palette }; },
+    registerTokens: (tokens) => { Object.assign(STYLE_TOKENS, tokens || {}); },
+    tokens: STYLE_TOKENS,
+    profiles: STYLE_PROFILES,
     registerData: (name, rows) => { _datasets[name] = rows; },
     datasets: _datasets,
     detailLevels: ['low', 'medium', 'high', 'ultra'],

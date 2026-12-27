@@ -227,3 +227,26 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 12. **无逐边 dash 相位自动拟合**（T01）：`dashoffset` 只能手调。
 13. **无 OpenFlights/DBpedia/DBLP/PubChem 等 logo 原子**（T01）：按粒度原则，出现 ≥2 张图再沉淀。
 14. ~~**`math` 的 `\hat` 帽子偏移**（A02 #3）~~ → 重音改为居中笔画（`\hat`/`\bar`/`\tilde`/`\vec`），宽度随基字符自适应。
+
+## 可编辑图元样式（style tokens，Round 18）
+
+基础图元的默认风格不再硬编码在渲染分支里，而是统一走 `STYLE_TOKENS` 表；文档可用 `style key=value ...` 覆盖，或用 `style profile=topconf|legacy` 切换档位（`canvas figure=method|data` 的生成图默认 `topconf`，复刻画布保持 legacy）。审计与量化见 `docs/PRIMITIVE_STYLE_AUDIT.md`。
+
+| token | legacy 默认 | topconf | 说明 |
+| --- | --- | --- | --- |
+| `rect.fill` / `rect.stroke` / `rect.sw` / `rect.rx` | `bg` / `ink` / 1.3 / 8 | `bg` / `#cbd5e1` / 0.9 / 6 | 矩形默认填充/描边/线宽/圆角（canvas `rect_rx=` 仍优先） |
+| `circle.fill` / `circle.stroke` / `circle.sw` | `bg` / `ink` / 1.5 | `bg` / `#94a3b8` / 1.0 | 圆默认 |
+| `dot.fill` / `dot.stroke` / `dot.sw` | `known` / `ink` / 1.35 | `#2563eb` / `#ffffff` / 1.0 | 圆点默认 |
+| `ellipse.fill` / `ellipse.sw` | `query` / 0.8 | `#7c3aed` / 0.8 | 椭圆默认 |
+| `line.stroke` / `line.sw` | `ink` / 1.4 | `#334155` / 1.4 | 直线默认 |
+| `path.stroke` / `path.sw` | `ink` / 1.4 | `#334155` / 1.4 | 路径默认 |
+| `edge.color` / `edge.sw` | `ink` / 1.35 | `#334155` / 1.4 | `edge a -> b` 默认 |
+| `arrow.size` | 6 | 6 | 箭头 marker 默认尺寸 |
+| `text.font` / `text.size` / `text.color` | `math`（Times）/ 12.5 / `ink` | `sans`（Arial）/ 12.5 / `ink` | 文本默认字体/字号/颜色（canvas `font=` 仍优先） |
+| `math.color` | `ink` | `ink` | 公式默认颜色 |
+| `panel.fill` / `panel.stroke` / `panel.sw` / `panel.rx` / `panel.title_style` | `#f8fafc` / `#cbd5e1` / 1.2 / 12 / `bar` | `#f8fafc` / `none` / 0 / 10 / `text` | 面板默认（`style=paper` 仍优先） |
+| `zone.fill` / `zone.stroke` / `zone.sw` / `zone.rx` | `bg` / `muted` / 1.4 / 12 | `bg` / `#cbd5e1` / 1.0 / 8 | 分区框默认 |
+| `poly.fill` / `poly.stroke` / `poly.sw` | `bg` / `ink` / 1.3 | `bg` / `#334155` / 1.2 | 多边形默认 |
+| 主题色 `ink` / `muted` / `known` / `emerging` / `query` / `clsGreen` / `repBrown` / `genBlue` / `accent` | `THEMES.original` | `#111827` / `#475569` / `#2563eb` / `#f59e0b` / `#7c3aed` / `#0f766e` / `#d97706` / `#1d4ed8` / `#2563eb` | 覆盖主题色 token |
+
+**可编辑 SVG**：`rect`/`circle`/`dot`/`ellipse`/`line`/`path`/`text`/`panel`/`zone`/`edge`/`poly`/`box3d` 输出 `data-prim="<type>"`（与 `math`/`icon`/`illustration`/`bars`/`curve`/`heatmap` 一致），带 `id=` 的图元外层仍是 `<g id="node_<id>" data-id="<id>">`，可在 Inkscape/Illustrator/脚本里按类型或 id 选中、改样式。

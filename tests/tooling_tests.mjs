@@ -900,4 +900,21 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
   assert.equal(backdrop.counts.arrowThroughNode, 0, "backdrop=1 shapes are background fills, not nodes");
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+// round 18: --tokens <json|profile> overrides primitive defaults from the CLI
+{
+  const tokDir = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-tokens-"));
+  const tokSema = path.join(tokDir, "t.sema");
+  fs.writeFileSync(tokSema, "canvas w=300 h=200 bg=#ffffff\nrect x=20 y=20 w=80 h=40\n");
+  const tokJson = path.join(tokDir, "tokens.json");
+  fs.writeFileSync(tokJson, JSON.stringify({ "rect.stroke": "#be123c", "rect.sw": 2 }));
+  const tokOut = path.join(tokDir, "t.svg");
+  const tokRun = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), tokSema, "-o", tokOut, "--tokens", tokJson], { cwd: root, encoding: "utf8" });
+  assert.equal(tokRun.status, 0, tokRun.stderr);
+  assert.ok(fs.readFileSync(tokOut, "utf8").includes('stroke="#be123c" stroke-width="2"'), "--tokens json must override primitive defaults");
+  const profOut = path.join(tokDir, "p.svg");
+  const profRun = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), tokSema, "-o", profOut, "--tokens", "topconf"], { cwd: root, encoding: "utf8" });
+  assert.equal(profRun.status, 0, profRun.stderr);
+  assert.ok(fs.readFileSync(profOut, "utf8").includes('stroke="#cbd5e1" stroke-width="0.9"'), "--tokens topconf must apply the topconf profile");
+  fs.rmSync(tokDir, { recursive: true, force: true });
+}
 console.log("tooling tests OK");
