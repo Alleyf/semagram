@@ -368,9 +368,10 @@ function main() {
   const engine = loadEngine();
   if (opts.set) {
     const split = readSplit();
-    const set = opts.set === "all" ? [...split.dev, ...split.holdout] : split[opts.set] || [];
+    const gen = opts.set === "gen-dev" ? split.generation.dev : opts.set === "gen-holdout" ? split.generation.holdout : null;
+    const set = gen || (opts.set === "all" ? [...split.dev, ...split.holdout] : split[opts.set] || []);
     const cases = set.map((id) => {
-      const f = path.join(root, "benchmark/candidates", `${id}_hand.sema`);
+      const f = gen ? path.join(root, "docs/validation/generation", `${id}.sema`) : path.join(root, "benchmark/candidates", `${id}_hand.sema`);
       if (!fs.existsSync(f)) return { id, missing: true };
       try { return { id, ...qaOf(f, { engine }) }; } catch (e) { return { id, error: e.message }; }
     });

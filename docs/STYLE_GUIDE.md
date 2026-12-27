@@ -34,6 +34,7 @@
 26. **不重复内容**：同一组标签/结论不在两个面板重复出现（`style-audit` `dupContent` 必须为 0）。
 27. **符号间距**：公式/文本里的关系符号（`≥ ≤ ⇒ → = +`）两侧留空格；写 `r_t \geq \tau \Rightarrow accept` 而不是 `r_t\geq\tau\Rightarrow accept`（`style-audit` `tightSymbols` 必须为 0）。
 28. **真实数据缩略图**：医学/CV 图用真实灰度切片（`asset`）或 3D 体素网格（`box3d`/`slab`/`render_grid`），不用风景照图标；重建结果用真实灰度图或体素网格，不用几何形状占位；注意力矩阵不要画成完美对角（用合理的非对角权重）。
+29. **字号下限（生成图）**：声明 `canvas figure=method|data` 的生成图，中位字号必须 ≥ 1.5%W（`style-audit` `textScale`，顶会原图均值 1.87%W）；小于 1.5%W 时优先放大正文/标签字号、删掉可有可无的小字注释，而不是继续缩字塞内容。生成图同样跑 `node scripts/qa_gate.mjs --set gen-dev|gen-holdout`（溢出/压盖/穿线/穿节点/残留/图元数）。
 
 ## 1. 画布与网格
 

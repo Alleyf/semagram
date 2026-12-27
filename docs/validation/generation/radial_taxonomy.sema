@@ -49,9 +49,9 @@ line x1=268 y1=237 x2=106 y2=276 stroke=#94a3b8 sw=0.9
 
 # center badge
 circle cx=408 cy=312 r=56 fill=#1e293b stroke=#1e293b sw=0.8
-text x=408 y=300 size=18 weight=700 align=middle color=#ffffff text="Multimodal"
+text x=408 y=300 size=20 weight=700 align=middle color=#ffffff text="Multimodal"
 text x=408 y=322 size=20 weight=700 align=middle color=#ffffff text="LLM"
-text x=408 y=344 size=18 align=middle color=#ffffff text="138 papers"
+text x=408 y=344 size=20 align=middle color=#ffffff text="138 papers"
 
 # 6 family nodes
 rect x=334 y=135 w=148 h=54 rx=8 fill=#eaf4ff stroke=#475569 sw=0.8
@@ -86,47 +86,47 @@ text x=218 y=256 size=16 color=#475569 text="15 papers"
 
 # 14 leaf nodes
 rect x=154 y=56 w=164 h=52 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=1.0
-text x=236 y=78 size=18 weight=600 align=middle color=#111827 text="Vision Encoders"
+text x=236 y=78 size=20 weight=600 align=middle color=#111827 text="Vision Encoders"
 text x=236 y=98 size=16 weight=700 align=middle color=#1d4ed8 text="LLaVA-1.5"
 
 rect x=326 y=64 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=408 y=90 size=18 weight=600 align=middle color=#111827 text="Video & Audio"
+text x=408 y=90 size=20 weight=600 align=middle color=#111827 text="Video & Audio"
 
 rect x=498 y=64 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=580 y=90 size=18 weight=600 align=middle color=#111827 text="OCR & Parsing"
+text x=580 y=90 size=20 weight=600 align=middle color=#111827 text="OCR & Parsing"
 
 rect x=644 y=200 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=726 y=226 size=18 weight=600 align=middle color=#111827 text="Chain-of-Thought"
+text x=726 y=226 size=20 weight=600 align=middle color=#111827 maxw=148 text="Chain-of-Thought"
 
 rect x=644 y=256 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=726 y=282 size=18 weight=600 align=middle color=#111827 text="Visual Math"
+text x=726 y=282 size=20 weight=600 align=middle color=#111827 text="Visual Math"
 
 rect x=644 y=348 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=726 y=374 size=18 weight=600 align=middle color=#111827 text="Text-to-Image"
+text x=726 y=374 size=20 weight=600 align=middle color=#111827 text="Text-to-Image"
 
 rect x=644 y=404 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=726 y=430 size=18 weight=600 align=middle color=#111827 text="Video Synthesis"
+text x=726 y=430 size=20 weight=600 align=middle color=#111827 text="Video Synthesis"
 
 rect x=154 y=524 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=236 y=550 size=18 weight=600 align=middle color=#111827 text="Cross-Modal"
+text x=236 y=550 size=20 weight=600 align=middle color=#111827 text="Cross-Modal"
 
 rect x=326 y=524 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=408 y=550 size=18 weight=600 align=middle color=#111827 text="Vector Search"
+text x=408 y=550 size=20 weight=600 align=middle color=#111827 text="Vector Search"
 
 rect x=498 y=524 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=580 y=550 size=18 weight=600 align=middle color=#111827 text="Web Retrieval"
+text x=580 y=550 size=20 weight=600 align=middle color=#111827 text="Web Retrieval"
 
 rect x=24 y=348 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=106 y=374 size=18 weight=600 align=middle color=#111827 text="Embodied Agents"
+text x=106 y=374 size=20 weight=600 align=middle color=#111827 text="Embodied Agents"
 
 rect x=24 y=404 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=106 y=430 size=18 weight=600 align=middle color=#111827 text="GUI Navigation"
+text x=106 y=430 size=20 weight=600 align=middle color=#111827 text="GUI Navigation"
 
 rect x=24 y=200 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=106 y=226 size=18 weight=600 align=middle color=#111827 text="Jailbreak Guard"
+text x=106 y=226 size=20 weight=600 align=middle color=#111827 text="Jailbreak Guard"
 
 rect x=24 y=256 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-text x=106 y=282 size=18 weight=600 align=middle color=#111827 text="Hallucination"
+text x=106 y=282 size=20 weight=600 align=middle color=#111827 text="Hallucination"
 
 # ================= survey corpus table =================
 table x=824 y=68 w=432 cols="Family,Papers,Models" rows="Perception|32|LLaVA-1.5, Qwen-VL;Reasoning|28|GPT-4V, Gemini 1.5;Generation|24|SDXL, Sora;Retrieval|21|CLIP, ColPali;Planning|18|ReAct, SayCan;Safety|15|Llama Guard" size=14 row_h=32 align=left header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#cbd5e1 sw=0.8 rx=4
@@ -157,8 +157,8 @@ text x=892 y=424 size=16 color=#475569 text="Deep · small"
 text x=1240 y=424 size=16 align=end color=#475569 text="Deep · large"
 text x=892 y=732 size=16 color=#475569 text="Shallow · small"
 text x=1240 y=732 size=16 align=end color=#475569 text="Shallow · large"
-text x=1066 y=780 size=18 align=middle color=#475569 text="Data scale"
-text x=852 y=574 size=18 align=middle rot=-90 color=#475569 text="Reasoning depth"
+text x=1066 y=780 size=20 align=middle color=#475569 text="Data scale"
+text x=852 y=574 size=20 align=middle rot=-90 color=#475569 text="Reasoning depth"
 
 circle cx=1140 cy=450 r=6 fill=#b45309 stroke=#ffffff sw=1.0
 text x=1152 y=456 size=16 color=#111827 text="GPT-4V"
@@ -166,7 +166,7 @@ circle cx=1210 cy=474 r=6 fill=#b45309 stroke=#ffffff sw=1.0
 text x=1198 y=480 size=16 align=end color=#111827 text="Gemini 1.5"
 circle cx=1100 cy=520 r=6 fill=#1d4ed8 stroke=#ffffff sw=1.0
 circle cx=1100 cy=520 r=12 fill=none stroke=#1d4ed8 sw=1.2
-text x=1084 y=526 size=18 weight=700 align=end color=#1d4ed8 text="LLaVA-1.5"
+text x=1060 y=526 size=20 weight=700 align=end color=#1d4ed8 text="LLaVA-1.5"
 circle cx=1210 cy=534 r=6 fill=#1d4ed8 stroke=#ffffff sw=1.0
 text x=1198 y=540 size=16 align=end color=#111827 text="Qwen-VL"
 circle cx=930 cy=444 r=6 fill=#be123c stroke=#ffffff sw=1.0

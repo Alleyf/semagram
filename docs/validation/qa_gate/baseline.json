@@ -216,5 +216,133 @@
         "svgKB": 47
       }
     }
+  },
+  "gen-dev": {
+    "frozenAt": "2026-12-27T12:02:40.722Z",
+    "pass": 6,
+    "measured": 7,
+    "totals": {
+      "overflow": 1,
+      "textOverlap": 0,
+      "textLineCross": 0,
+      "arrowThroughNode": 0,
+      "codeResidue": 0
+    },
+    "perCase": {
+      "paper_diffupac": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 214,
+        "maxType": 79,
+        "svgKB": 61
+      },
+      "training_pipeline_3d": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 84,
+        "maxType": 41,
+        "svgKB": 49
+      },
+      "architecture_transformer": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 92,
+        "maxType": 36,
+        "svgKB": 51
+      },
+      "conceptual_compare": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 127,
+        "maxType": 65,
+        "svgKB": 45
+      },
+      "radial_taxonomy": {
+        "overflow": 1,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 114,
+        "maxType": 58,
+        "svgKB": 31
+      },
+      "taxonomy_tree": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 62,
+        "maxType": 28,
+        "svgKB": 25
+      },
+      "ablation_bars": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 30,
+        "maxType": 10,
+        "svgKB": 33
+      }
+    }
+  },
+  "gen-holdout": {
+    "frozenAt": "2026-12-27T12:02:40.749Z",
+    "pass": 3,
+    "measured": 3,
+    "totals": {
+      "overflow": 0,
+      "textOverlap": 0,
+      "textLineCross": 0,
+      "arrowThroughNode": 0,
+      "codeResidue": 0
+    },
+    "perCase": {
+      "paper_wkm": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 87,
+        "maxType": 33,
+        "svgKB": 27
+      },
+      "agent_loop": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 97,
+        "maxType": 47,
+        "svgKB": 33
+      },
+      "pipeline_rag": {
+        "overflow": 0,
+        "textOverlap": 0,
+        "textLineCross": 0,
+        "arrowThroughNode": 0,
+        "codeResidue": 0,
+        "primitives": 86,
+        "maxType": 48,
+        "svgKB": 34
+      }
+    }
   }
 }

@@ -419,6 +419,17 @@ text x=20 y=170 size=12 color=#94a3b8 text="gray"`);
   const narrowRes = auditStyle(narrowSema, narrowSvg);
   assert.equal(narrowRes.medianTextThreshold, 1.15, "single-column canvas must use the 1.15% threshold");
   assert.ok(narrowRes.warnings.some((w) => w.startsWith("type=1:")), "9px on an 800px canvas is below 1.15%W");
+  // generated Method Figures (canvas figure=method|data) hold to the 1.5%W median text floor
+  const genSema = path.join(tmp, "gen_scale.sema");
+  fs.writeFileSync(genSema, `canvas w=1000 h=300 bg=#ffffff figure=method\ntext x=20 y=40 size=14.5 text="a"\ntext x=20 y=80 size=14.5 text="b"\ntext x=20 y=120 size=14.5 text="c"\n`);
+  const genRes = auditStyle(genSema);
+  assert.equal(genRes.minTextScale, 1.5, "canvas figure=method must use the 1.5%W text floor");
+  assert.ok(genRes.warnings.some((w) => w.startsWith("textScale=")), "1.45%W median text must warn on a generated Method Figure");
+  const plainSema = path.join(tmp, "plain_scale.sema");
+  fs.writeFileSync(plainSema, `canvas w=1000 h=300 bg=#ffffff\ntext x=20 y=40 size=14.5 text="a"\ntext x=20 y=80 size=14.5 text="b"\ntext x=20 y=120 size=14.5 text="c"\n`);
+  const plainRes = auditStyle(plainSema);
+  assert.equal(plainRes.minTextScale, 1.4, "plain canvases keep the 1.4%W text floor");
+  assert.ok(!plainRes.warnings.some((w) => w.startsWith("textScale=")), "1.45%W median text passes the 1.4%W floor");
   // dots legend: new legend words or a text within 24px of a dot count as a legend
   const dotRows = Array.from({ length: 6 }, (_, i) => `circle cx=${40 + i * 30} cy=40 r=5 fill=#1d4ed8 stroke=#1e293b`);
   const dotsSema = path.join(tmp, "dots.sema");

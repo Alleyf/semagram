@@ -28,23 +28,23 @@ text x=828 y=60 size=22 weight=700 color=#111827 text="Output & Feedback"
 line x1=828 y1=70 x2=1016 y2=70 stroke=#94a3b8 sw=0.8 snap=0
 
 # ================= 1. input & embedding =================
-text x=44 y=104 size=17 weight=700 color=#111827 text="Input tokens"
-text x=44 y=132 size=17 color=#111827 text="The cat sat on the mat."
+text x=44 y=104 size=18 weight=700 color=#111827 text="Input tokens"
+text x=44 y=132 size=18 color=#111827 text="The cat sat on the mat."
 chip_row x=44 y=144 items="The,cat,sat,on,the,mat" w=32 h=28 gap=4 rx=4 colors="#e2e8f0,#dbeafe,#e2e8f0,#dbeafe,#e2e8f0,#dbeafe" stroke=#94a3b8 sw=0.8 size=17 color=#111827
 
 line x1=152 y1=180 x2=152 y2=200 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 
-text x=44 y=220 size=17 weight=700 color=#111827 text="Embedding"
+text x=44 y=220 size=18 weight=700 color=#111827 text="Embedding"
 slab x=44 y=232 w=120 h=76 n=6 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" cap=14 tilt=0.24
 math x=44 y=336 size=17 color=#111827 expr="E \in \mathbb{R}^{6 \times 512}"
 
-text x=44 y=372 size=17 weight=700 color=#111827 text="Positional encoding"
+text x=44 y=372 size=18 weight=700 color=#111827 text="Positional encoding"
 wave x=44 y=384 w=212 h=48 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8 color=#64748b wave_sw=1.2 cycles=3 amp=0.8
 math x=44 y=464 size=17 color=#111827 expr="\mathrm{PE} \in \mathbb{R}^{6 \times 512}"
 
 line x1=44 y1=484 x2=260 y2=484 stroke=#94a3b8 sw=0.8 dash="3,3" linecap=butt
 
-text x=44 y=512 size=17 weight=700 color=#111827 text="Embedded input"
+text x=44 y=512 size=18 weight=700 color=#111827 text="Embedded input"
 math x=44 y=540 size=17 color=#111827 expr="X = E + \mathrm{PE}"
 math x=44 y=568 size=17 color=#111827 expr="X \in \mathbb{R}^{6 \times 512}"
 dot_row x=52 y=600 n=6 r=6 gap=16 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" stroke=#475569 sw=0.8
@@ -59,8 +59,8 @@ box3d x=648 y=96 w=84 h=32 depth=8 fill=#dbeafe top=#eff6ff side=#bfdbfe stroke=
 # add & norm 2
 rect x=356 y=220 w=376 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
 circle cx=376 cy=240 r=11 fill=#ffffff stroke=#475569 sw=0.8
-text x=376 y=248 size=17 weight=700 align=middle color=#111827 text="+"
-text x=400 y=248 size=17 weight=700 color=#111827 text="Add & Norm"
+text x=376 y=248 size=18 weight=700 align=middle color=#111827 text="+"
+text x=400 y=248 size=18 weight=700 color=#111827 text="Add & Norm"
 math x=720 y=248 size=15 align=end color=#111827 expr="\mathrm{LayerNorm}(x + \mathrm{FFN}(x))"
 
 # feed-forward network
@@ -73,8 +73,8 @@ illustration kind=network x=636 y=292 size=72 n=8 color=#475569 accent=#93c5fd f
 # add & norm 1
 rect x=356 y=392 w=376 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
 circle cx=376 cy=412 r=11 fill=#ffffff stroke=#475569 sw=0.8
-text x=376 y=420 size=17 weight=700 align=middle color=#111827 text="+"
-text x=400 y=420 size=17 weight=700 color=#111827 text="Add & Norm"
+text x=376 y=420 size=18 weight=700 align=middle color=#111827 text="+"
+text x=400 y=420 size=18 weight=700 color=#111827 text="Add & Norm"
 math x=720 y=420 size=15 align=end color=#111827 expr="\mathrm{LayerNorm}(x + \mathrm{Attn}(x))"
 
 # multi-head attention
@@ -108,14 +108,14 @@ math x=804 y=188 size=17 color=#111827 expr="\mathbf{z} \in \mathbb{R}^{|V|}"
 
 line x1=900 y1=156 x2=900 y2=232 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 
-text x=804 y=256 size=17 weight=700 color=#111827 text="Next-token distribution"
+text x=804 y=256 size=18 weight=700 color=#111827 text="Next-token distribution"
 bars x=804 y=268 w=300 h=148 dir=h values="0.62,0.14,0.10,0.08,0.06" labels="mat,on,the,sat,cat" label_w=48 label_size=15 value_labels=1 colors="#1d4ed8,#93c5fd,#bfdbfe,#dbeafe,#dbeafe"
 math x=804 y=444 size=17 color=#111827 expr="\hat{y} = \mathrm{mat}"
 text x=892 y=444 size=15 color=#475569 text="predicted next token"
 
 line x1=804 y1=468 x2=1116 y2=468 stroke=#94a3b8 sw=0.8 dash="3,3" linecap=butt
 
-text x=804 y=496 size=17 weight=700 color=#111827 text="Training objective"
+text x=804 y=496 size=18 weight=700 color=#111827 text="Training objective"
 math x=804 y=524 size=17 color=#111827 expr="\mathcal{L} = -\sum_{t} \log p(y_t \mid y_{<t})"
 math x=804 y=556 size=17 color=#be123c expr="\nabla_\theta \mathcal{L}"
 text x=852 y=556 size=15 color=#be123c text="gradient feedback"

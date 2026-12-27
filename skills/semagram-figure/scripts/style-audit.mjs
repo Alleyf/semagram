@@ -354,7 +354,10 @@ export function auditStyle(file, svgPath) {
 
   const medPctW = Number((100 * medSize / cw).toFixed(2));
   m.textScale = medPctW;
-  if (medPctW < 1.4) warnings.push(`textScale=${medPctW}%W: 中位字号小于 1.4%W（顶会原图均值 1.87%W）；放大字号、减少小字，用图形而不是小字表达机制`);
+  // Generated Method Figures declare `canvas figure=method|data`; they hold to the higher 1.5%W floor.
+  const minTextScale = /figure=(method|data)/.test(first) ? 1.5 : 1.4;
+  m.minTextScale = minTextScale;
+  if (medPctW < minTextScale) warnings.push(`textScale=${medPctW}%W: 中位字号小于 ${minTextScale}%W（顶会原图均值 1.87%W）；放大字号、减少小字，用图形而不是小字表达机制`);
 
   const mediaKinds = new Set(["photo_frame", "render_grid", "chart", "matrix", "point_cloud", "waveform", "quadrant", "radial", "stack_cards", "pcap_stack", "packet_dots", "code_window", "doc_stack", "molecule"]);
   let mediaArtifacts = 0;
