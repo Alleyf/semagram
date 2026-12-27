@@ -775,4 +775,73 @@ chip_row x=420 y=130 items="x,y" w=30 h=18 gap=4`);
   const flat = Buffer.alloc(W * H * 4, 255);
   assert.ok(ssimOf(a, flat, W, H).ssim < 0.5, "a blank frame must score low against content");
 }
+// 10) fitting atoms (text maxw/wrap, math maxw) and the QA gate defect classes
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const { qaOf } = await import(pathToFileURL(path.join(root, "scripts", "qa_gate.mjs")).href);
+  const engine = loadEngine();
+  const fitSvg = engine.compile(`canvas w=400 h=200 bg=#ffffff
+text x=20 y=40 size=20 text="A very long label here" maxw=60
+text x=20 y=90 size=12 text="one two three four five six" wrap=50
+math x=20 y=140 size=20 expr="a+b+c+d+e+f+g+h+i+j" maxw=40
+`, { theme: "original" }).svg;
+  const fitText = /<text[^>]*font-size="([\d.]+)"[^>]*>A very long label here<\/text>/.exec(fitSvg);
+  assert.ok(fitText && Number(fitText[1]) < 20 && Number(fitText[1]) > 1, "text maxw= must shrink the font to fit the given width");
+  const wrapBlock = /<text[^>]*>((?:<tspan[^>]*>[^<]*<\/tspan>)+)<\/text>/.exec(fitSvg);
+  assert.ok(wrapBlock, "text wrap= must emit one tspan per wrapped line");
+  const lines = [...wrapBlock[1].matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((m) => m[1]);
+  assert.equal(lines.join(" "), "one two three four five six", "wrapping must keep every word");
+  assert.ok(lines.length >= 3, `wrap=50 must break the label into several lines (got ${lines.length})`);
+  const mathSize = /data-prim="math" data-size="([\d.]+)"/.exec(fitSvg);
+  assert.ok(mathSize && Number(mathSize[1]) < 20, "math maxw= must shrink the formula to fit the given width");
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-qa-"));
+  const write = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
+  const clean = qaOf(write("clean.sema", `canvas w=400 h=200 bg=#ffffff
+rect x=20 y=20 w=160 h=80 fill=#eef2f7 stroke=#334155 sw=1
+text x=40 y=50 size=12 color=#111111 text="Encoder"
+rect x=220 y=20 w=160 h=80 fill=#eef2f7 stroke=#334155 sw=1
+text x=240 y=50 size=12 color=#111111 text="Decoder"
+line x1=180 y1=60 x2=220 y2=60 stroke=#334155 sw=1.5 arrow=end
+`), { engine });
+  assert.equal(clean.pass, true, `a clean figure must pass the QA gate: ${JSON.stringify(clean.counts)}`);
+  assert.equal(clean.counts.primitives, 4, "QA gate must count editable atoms (shapes + text)");
+
+  const overflow = qaOf(write("overflow.sema", `canvas w=400 h=200 bg=#ffffff
+rect x=20 y=20 w=120 h=60 fill=#eef2f7 stroke=#334155 sw=1
+text x=30 y=50 size=12 color=#111111 text="Label that runs past the edge"
+`), { engine });
+  assert.ok(overflow.counts.overflow >= 1, "text running past its container must be reported as overflow");
+  assert.equal(overflow.pass, false);
+
+  const overlap = qaOf(write("overlap.sema", `canvas w=400 h=200 bg=#ffffff
+text x=100 y=100 size=14 color=#111111 text="First label"
+text x=104 y=101 size=14 color=#111111 text="Second label"
+`), { engine });
+  assert.ok(overlap.counts.textOverlap >= 1, "two overlapping labels must be reported");
+
+  const cross = qaOf(write("cross.sema", `canvas w=400 h=200 bg=#ffffff
+text x=100 y=100 size=12 color=#111111 text="Label"
+line x1=80 y1=96 x2=160 y2=96 stroke=#334155 sw=1.5
+`), { engine });
+  assert.ok(cross.counts.textLineCross >= 1, "a stroke through a label must be reported");
+  const halo = qaOf(write("halo.sema", `canvas w=400 h=200 bg=#ffffff
+text x=100 y=100 size=12 color=#111111 halo=#ffffff halo_width=2 text="Label"
+line x1=80 y1=96 x2=160 y2=96 stroke=#334155 sw=1.5
+`), { engine });
+  assert.equal(halo.counts.textLineCross, 0, "a halo masks the stroke behind the label");
+
+  const through = qaOf(write("through.sema", `canvas w=400 h=200 bg=#ffffff
+circle cx=200 cy=100 r=8 fill=#f59e0b stroke=#334155 sw=1
+line x1=150 y1=100 x2=250 y2=100 stroke=#334155 sw=1.5 arrow=end
+`), { engine });
+  assert.ok(through.counts.arrowThroughNode >= 1, "a stroke crossing a non-endpoint shape must be reported");
+
+  const residue = qaOf(write("residue.sema", `canvas w=400 h=200 bg=#ffffff
+text x=40 y=60 size=12 color=#111111 text="\\angle"
+text x=40 y=100 size=12 color=#111111 text="[native code]"
+`), { engine });
+  assert.ok(residue.counts.codeResidue >= 2, "literal backslash and [native code] must be reported as residue");
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 console.log("tooling tests OK");

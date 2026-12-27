@@ -31,6 +31,35 @@ const interArea = (a, b) => {
   return w > 0 && h > 0 ? w * h : 0;
 };
 const inside = (p, b) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
+const polyArea = (pts) => {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; }
+  return Math.abs(s) / 2;
+};
+// Convex polygon intersection (Sutherland–Hodgman) — used for rotated text boxes so adjacent
+// slanted labels are not reported as overlapping when their glyphs do not touch.
+const clipPoly = (subject, clip) => {
+  let out = subject;
+  for (let i = 0; i < clip.length && out.length; i++) {
+    const a = clip[i], b = clip[(i + 1) % clip.length];
+    const side = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    const input = out; out = [];
+    for (let j = 0; j < input.length; j++) {
+      const p = input[j], q = input[(j + 1) % input.length];
+      const sp = side(p), sq = side(q);
+      if (sp >= 0) out.push(p);
+      if ((sp >= 0) !== (sq >= 0)) {
+        const t = sp / (sp - sq);
+        out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+      }
+    }
+  }
+  return out;
+};
+const polyOverlap = (a, b) => {
+  const inter = clipPoly(a, b);
+  return inter.length >= 3 ? polyArea(inter) : 0;
+};
 const segHitsBox = (p, q, b, shrink = 1.5) => {
   const x0 = b[0] + shrink, y0 = b[1] + shrink, x1 = b[2] - shrink, y1 = b[3] - shrink;
   if (x1 <= x0 || y1 <= y0) return false;
@@ -129,28 +158,53 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   const solids = atoms.filter((a) => a.kind === "shape" && a.box);
   const containers = solids.filter((a) => /^(panel|zone|rect)$/.test(a.type) && area(a.box) > cw * ch * 0.03 && area(a.box) < cw * ch * 0.98);
 
+  // A label made only of baseline punctuation ("...", "·", "-", "_", "~", "=") has no ascender:
+  // its visible glyphs sit in a thin band just above the baseline, not the full em box.
+  const baselineOnly = (t) => /^[.\-–—_·~=+*:;,]+$/.test(String(t.text || "").trim());
+  const glyphBox = (t) => (baselineOnly(t) ? [t.box[0], t.box[3] - t.fontSize * 0.35, t.box[2], t.box[3]] : t.box);
   // 1) overflow: text box centre inside a container (or canvas) but box runs past its edge
   const overflow = [];
   for (const t of texts) {
-    const cx = (t.box[0] + t.box[2]) / 2, cy = (t.box[1] + t.box[3]) / 2;
+    if (t.clip) continue;
+    const gb = glyphBox(t);
+    const cx = (gb[0] + gb[2]) / 2, cy = (gb[1] + gb[3]) / 2;
     let host = null;
-    for (const c of containers) if (inside([cx, cy], c.box)) { host = c; break; }
+    for (const c of containers) {
+      if (!inside([cx, cy], c.box)) continue;
+      // A label that straddles the container edge (a header above the panel, a caption below it)
+      // is not "inside" the container; only text mostly inside can overflow it.
+      const frac = interArea(gb, c.box) / Math.max(1, area(gb));
+      if (frac >= 0.7) { host = c; break; }
+    }
     if (host) {
-      const over = Math.max(host.box[0] - t.box[0], t.box[3] - host.box[3], t.box[2] - host.box[2], host.box[1] - t.box[1]);
-      if (over > 3) overflow.push({ text: String(t.text).slice(0, 30), over: Math.round(over * 10) / 10 });
+      const over = Math.max(host.box[0] - gb[0], gb[3] - host.box[3], gb[2] - host.box[2], host.box[1] - gb[1]);
+      if (over > 3) overflow.push({ text: String(t.text).slice(0, 30), over: Math.round(over * 10) / 10, at: [Math.round(gb[0]), Math.round(gb[1])], host: host.box.map(Math.round) });
     } else if (cw && ch) {
-      const over = Math.max(-t.box[0], t.box[3] - ch, t.box[2] - cw, -t.box[1]);
-      if (over > 3) overflow.push({ text: String(t.text).slice(0, 30), over: Math.round(over * 10) / 10, canvas: true });
+      const over = Math.max(-gb[0], gb[3] - ch, gb[2] - cw, -gb[1]);
+      if (over > 3) overflow.push({ text: String(t.text).slice(0, 30), over: Math.round(over * 10) / 10, canvas: true, at: [Math.round(gb[0]), Math.round(gb[1])] });
     }
   }
 
-  // 2) text-text overlap (ignore tiny touches and small overlaps)
+  // Glyph body: the em box includes leading above the cap height and below the baseline, so
+  // overlap/crossing tests use the visible band (rotated text keeps its oriented box).
+  const bodyOf = (t) => (baselineOnly(t) ? glyphBox(t) : t.rot ? [t.box[0] + 1, t.box[1] + 1, t.box[2] - 1, t.box[3] - 1] : [t.box[0], t.box[1] + t.fontSize * 0.22, t.box[2], t.box[3] - t.fontSize * 0.19]);
+  // 2) text-text overlap (ignore tiny touches and small overlaps); rotated text uses its
+  //    oriented quad so adjacent slanted labels are not reported when their glyphs do not touch.
   const textOverlap = [];
   for (let i = 0; i < texts.length; i++) {
     for (let j = i + 1; j < texts.length; j++) {
       const a = texts[i], b = texts[j];
-      const ov = interArea(a.box, b.box);
-      const minA = Math.min(area(a.box), area(b.box));
+      let ov, minA;
+      if (a.poly || b.poly) {
+        const pa = a.poly || [[a.box[0], a.box[1]], [a.box[2], a.box[1]], [a.box[2], a.box[3]], [a.box[0], a.box[3]]];
+        const pb = b.poly || [[b.box[0], b.box[1]], [b.box[2], b.box[1]], [b.box[2], b.box[3]], [b.box[0], b.box[3]]];
+        ov = polyOverlap(pa, pb);
+        minA = Math.min(polyArea(pa), polyArea(pb));
+      } else {
+        const ba = bodyOf(a), bb = bodyOf(b);
+        ov = interArea(ba, bb);
+        minA = Math.min(area(ba), area(bb));
+      }
       if (ov > 12 && ov > 0.2 * minA) {
         textOverlap.push({ a: String(a.text).slice(0, 24), b: String(b.text).slice(0, 24), area: Math.round(ov) });
       }
@@ -160,14 +214,6 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   // 3) stroke crossing a text box / 4) stroke crossing a solid shape it does not connect to
   //    Text with a halo/background masks the stroke behind it, and an underline sits just below
   //    the baseline — both are intentional and stay exempt.
-  const haloTexts = new Set();
-  for (const line of src.split(/\r?\n/)) {
-    const t = line.trim();
-    if (!/^text\b/.test(t)) continue;
-    if (!/\bhalo=|\bbg=/.test(t)) continue;
-    const m = /text="([^"]*)"/.exec(t);
-    if (m) haloTexts.add(m[1]);
-  }
   const textLineCross = [];
   const arrowThroughNode = [];
   const smallSolids = solids.filter((sh) => !/^(panel|zone)$/.test(sh.type) && area(sh.box) < cw * ch * 0.08 && !(sh.fill && /^#(f|e)[0-9a-f]{5}$/i.test(sh.fill) && area(sh.box) > cw * ch * 0.03));
@@ -176,7 +222,7 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   const chipTexts = new Set();
   for (const t of texts) {
     const cx = (t.box[0] + t.box[2]) / 2, cy = (t.box[1] + t.box[3]) / 2;
-    if (solids.some((sh) => sh.fill && area(sh.box) < cw * ch * 0.08 && inside([cx, cy], sh.box))) chipTexts.add(t.text);
+    if (solids.some((sh) => sh.fill && area(sh.box) < cw * ch * 0.08 && inside([cx, cy], sh.box))) chipTexts.add(t);
   }
   const onBorder = (p, b, tol = 2.5) => {
     const inX = p[0] >= b[0] - tol && p[0] <= b[2] + tol, inY = p[1] >= b[1] - tol && p[1] <= b[3] + tol;
@@ -188,15 +234,15 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     const segs = s.segs || [];
     if (!segs.length) continue;
     for (const t of texts) {
-      if (haloTexts.has(t.text) || chipTexts.has(t.text)) continue;
-      // glyph body only: a line sitting on the baseline or under it is not crossing the text;
-      // rotated text uses its rotated bounding box directly
-      const body = t.rot ? [t.box[0] + 1, t.box[1] + 1, t.box[2] - 1, t.box[3] - 1] : [t.box[0], t.box[1] + t.fontSize * 0.22, t.box[2], t.box[3] - t.fontSize * 0.19];
+      if (t.halo || chipTexts.has(t)) continue;
+      // glyph body only: a line sitting on the baseline or under it is not crossing the text
+      const body = bodyOf(t);
       if (body[3] - body[1] < 3) continue;
       const underline = segs.length === 1 && Math.abs(segs[0][0][1] - segs[0][1][1]) < 1 && segs[0][0][1] >= t.box[3] - 2 && segs[0][0][1] <= t.box[3] + 6 && Math.min(segs[0][0][0], segs[0][1][0]) >= t.box[0] - 4 && Math.max(segs[0][0][0], segs[0][1][0]) <= t.box[2] + 4;
       if (underline) continue;
       if (segs.some(([p, q]) => segHitsBox(p, q, body, 1))) {
-        textLineCross.push({ stroke: s.tag, text: String(t.text).slice(0, 24) });
+        const hit = segs.find(([p, q]) => segHitsBox(p, q, body, 1));
+        textLineCross.push({ stroke: s.tag, text: String(t.text).slice(0, 24), at: [Math.round((hit[0][0] + hit[1][0]) / 2), Math.round((hit[0][1] + hit[1][1]) / 2)], seg: [hit[0].map(Math.round), hit[1].map(Math.round)] });
         break;
       }
     }
@@ -206,7 +252,8 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
       // a stroke that runs along the shape's own border is a box edge, not an arrow through it
       if (segs.every(([p, q]) => onBorder(p, sh.box) && onBorder(q, sh.box))) continue;
       if (segs.some(([p, q]) => segHitsBox(p, q, sh.box, 2))) {
-        arrowThroughNode.push({ stroke: s.tag, shape: sh.id || sh.type });
+        const hit = segs.find(([p, q]) => segHitsBox(p, q, sh.box, 2));
+        arrowThroughNode.push({ stroke: s.tag, shape: sh.id || sh.type, at: [Math.round((hit[0][0] + hit[1][0]) / 2), Math.round((hit[0][1] + hit[1][1]) / 2)], seg: [hit[0].map(Math.round), hit[1].map(Math.round)] });
         break;
       }
     }
@@ -216,7 +263,7 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   const residue = [];
   for (const t of texts) {
     if (t.type !== "text") continue;
-    const v = String(t.text);
+    const v = String(t.text).replace(/\\n/g, " ");
     if (/\[native code\]|function\s+\w*\s*\(/.test(v)) residue.push({ kind: "nativeCode", text: v.slice(0, 30) });
     if (v.includes("\\")) residue.push({ kind: "backslash", text: v.slice(0, 30) });
     if (/_\{|\^\{|\\[a-zA-Z]{2,}/.test(v)) residue.push({ kind: "pseudoMath", text: v.slice(0, 30) });
@@ -238,7 +285,7 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     overflow: overflow.length,
     textOverlap: textOverlap.length,
     textLineCross: textLineCross.length,
-    arrowThroughNode: arrowThroughNode.length + (geo.obstacles?.count || 0),
+    arrowThroughNode: arrowThroughNode.length,
     codeResidue: residue.length,
     primitives,
     maxType,

@@ -75,7 +75,7 @@ asset id=th2 x=326 y=114 w=48 h=50 src="./assets/th2.png"
 asset id=th3 x=326 y=178 w=48 h=50 src="./assets/th3.png"
 # blue row 1
 text id=b1q1 x=380.800 y=72.300 size=10 font="Calibri" weight=bold color=#000000 blur=0.4 text="What is the object in the top"
-text id=b1q2 x=381.000 y=83.100 size=10 font="Calibri" weight=bold color=#000000 blur=0.3 text="left part of the image?"
+text id=b1q2 x=381.000 y=83.100 size=10 font="Calibri" weight=bold color=#000000 blur=0.3 text="left part of the image?" halo=#ffffff halo_width=2
 line id=b1u1 x1=458 y1=76.5 x2=499 y2=76.5 stroke=#111111 sw=1 blur=0.5
 line id=b1u2 x1=381 y1=87.5 x2=414 y2=87.5 stroke=#111111 sw=1 blur=0.5
 text id=b1a x=522.150 y=72.330 size=10.197 font="Calibri" weight=bold color=#000000 blur=0.4 text="A. broccoli"
@@ -138,7 +138,7 @@ text id=o5d x=571.800 y=350.530 size=10.199 font="Calibri" weight=bold color=#00
 # orange row 6
 text id=o6q1 x=394.550 y=396.800 size=10.150 font="Calibri" weight=bold color=#000000 blur=0.4 text="What is the shape of the"
 text id=o6q2 x=396.300 y=407.450 size=10 font="Calibri" weight=bold color=#000000 blur=0.4 text="chocolate object that is on"
-text id=o6q3 x=394.500 y=418.100 size=10 font="Calibri" weight=bold color=#000000 blur=0.3 text="the white plate?"
+text id=o6q3 x=394.500 y=418.100 size=10 font="Calibri" weight=bold color=#000000 blur=0.3 text="the white plate?" halo=#ffffff halo_width=2
 line id=o6u1 x1=444 y1=400.5 x2=469 y2=400.5 stroke=#111111 sw=1 blur=0.5
 line id=o6u2 x1=449 y1=411.5 x2=469 y2=411.5 stroke=#111111 sw=1 blur=0.5
 text id=o6a x=512.300 y=405.030 size=9.9 font="Calibri" weight=bold color=#000000 blur=0.3 text="A. triangular"
@@ -191,8 +191,8 @@ rect id=bb6 x=804.90 y=323.70 w=17 h=5 rx=0 fill=#ee8766 stroke=none blur=0.5
 rect id=bb7 x=825.90 y=306.60 w=17 h=22 rx=0 fill=#95d437 stroke=none blur=0.5
 rect id=bb8 x=845.20 y=266.00 w=19 h=63 rx=0 fill=#b3b3b3 stroke=none blur=0.5
 
-text id=bv1 x=708.100 y=369.700 size=5.464 font="Calibri" weight=bold color=#39c3a3 align=middle blur=0.2 text="0.00"
-text id=bv2 x=727.750 y=371.300 size=5.225 font="Calibri" weight=bold color=#ffd500 align=middle blur=0.5 text="0.00"
+text id=bv1 x=708.100 y=358.000 size=5.464 font="Calibri" weight=bold color=#39c3a3 align=middle blur=0.2 text="0.00"
+text id=bv2 x=727.750 y=358.500 size=5.225 font="Calibri" weight=bold color=#ffd500 align=middle blur=0.5 text="0.00"
 text id=bv3 x=753.550 y=351.250 size=5.074 font="Calibri" weight=bold color=#909cce align=middle blur=0.6 text="-3.00"
 text id=bv4 x=773.800 y=349.450 size=5.227 font="Calibri" weight=bold color=#fb81c6 align=middle blur=0.6 text="-4.57"
 text id=bv5 x=794.550 y=342.550 size=4.924 font="Calibri" weight=bold color=#efc288 align=middle blur=0.6 text="-7.00"

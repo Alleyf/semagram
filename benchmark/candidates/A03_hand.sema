@@ -297,8 +297,8 @@ text x=894 y=76 size=19.4 align=middle text="Generative Modeling" color=#1f1f1f
 # top z0 -> zT
 rect x=764 y=81 w=12 h=64 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
 rect x=1007 y=81 w=11 h=63 rx=0 fill=#ec7c32 stroke=#1f1f1f sw=1.6
-math x=768 y=74 size=21 weight=bold align=middle expr="z_0" color=#1f1f1f
-math x=1010 y=75 size=20 weight=bold align=middle expr="z_T" color=#1f1f1f
+math x=768 y=80 size=21 weight=bold align=middle expr="z_0" color=#1f1f1f
+math x=1010 y=80 size=20 weight=bold align=middle expr="z_T" color=#1f1f1f
 math x=895 y=103 size=21 weight=bold align=middle expr="q( z_t | z_{t-1} )" color=#1f1f1f
 path d="M 786 112 L 983 112" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=5
 
@@ -318,7 +318,7 @@ path d="M 852 208 L 829 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 809 208 L 779 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 1003 208 L 976 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 770 238 C 780 256 808 256 818 238" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=4
-math x=798 y=262 size=17 weight=bold align=middle expr="p_{\\theta}( z_t | z_{t-1} )" color=#1f1f1f
+math x=798 y=262 size=17 weight=bold align=middle expr="p_{\\theta}( z_t | z_{t-1} )" color=#1f1f1f halo=#ffffff halo_width=2
 
 # curved arrows from length regulator into generator
 path d="M 909 285 L 909 272" stroke=#1f1f1f sw=2.2
@@ -372,7 +372,7 @@ text x=909 y=308 size=19 align=middle text="Length Regulator" color=#1f1f1f
 rect x=828 y=340 w=161 h=36 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.4
 text x=907 y=364 size=18.5 align=middle text="Transformer Encoder" color=#1f1f1f
 path d="M 909 339 L 909 324" stroke=#1f1f1f sw=2.2 arrow=end
-text x=904 y=419 size=19 align=middle text="on" color=#1f1f1f
+text x=904 y=419 size=19 align=middle text="on" color=#1f1f1f halo=#ffffff halo_width=2
 path d="M 904 406 L 904 378" stroke=#1f1f1f sw=2.2 arrow=end
 
 text x=760 y=496 size=26 align=middle text="(b) Prosody-TTS" color=#1f1f1f

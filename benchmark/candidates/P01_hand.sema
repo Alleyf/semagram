@@ -109,7 +109,7 @@ text x=120.00 y=380.50 size=6.2 font=sans align=middle text="443 ..." blur=0.3
 path d="M 21.5 388 L 21.5 415.5 L 142.5 415.5 L 142.5 388" stroke=#555555 sw=1
 path d="M 83.5 415.5 L 83.5 448" stroke=#555555 sw=1
 text x=86.00 y=399.00 size=14.11 align=middle text="Hex number" blur=0.3
-text x=86.00 y=416.00 size=14.21 align=middle text="representation" blur=0.3
+text x=86.00 y=416.00 size=14.21 align=middle text="representation" halo=#ffffff halo_width=2 blur=0.3
 
 rect x=23.14 y=448.5 w=124 h=39.38 fill=#afabaa stroke=#555555 sw=1.0 rx=0 blur=0.4
 text x=85.50 y=465.00 size=11.0 font=sans weight=bold align=middle text="5056C05A75085...." blur=0.3
@@ -231,7 +231,7 @@ path d="M 540 295.5 A 23 13.5 0 1 0 586 295.5 A 23 13.5 0 1 0 540 295.5 Z" fill=
 path d="M 601.5 295.5 A 23 13.5 0 1 0 647.5 295.5 A 23 13.5 0 1 0 601.5 295.5 Z" fill=#bed4e9 stroke=none
 
 # BERT title
-text x=442.00 y=288.00 size=32.5 font=serif align=middle text="BERT" blur=0.3
+text x=442.00 y=288.00 size=32.5 font=serif align=middle text="BERT" halo=#ffffff halo_width=3 blur=0.3
 
 # top visible token row
 use tok id=t1a cx=267.5 cy=162.0 lbl="h_{[CLS]}" rx=22.65 ry=12.15 ty=167 tx=267.5

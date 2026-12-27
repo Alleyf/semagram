@@ -3996,7 +3996,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "text": {
-          const x = num(a.x), y = num(a.y), rot = num(a.rot, 0), sz = num(a.size, 12.5);
+          const x = num(a.x), y = num(a.y), rot = num(a.rot, 0);
+          let sz = num(a.size, 12.5);
           const anchor = a.align === "middle" ? "middle" : a.align === "end" ? "end" : "start";
           const ff = textFont(a);
           const sx = a.scale_x !== undefined ? num(a.scale_x, 1) : 1;
@@ -4007,14 +4008,37 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const lsVal = a.letter_spacing !== undefined ? a.letter_spacing : a.ls;
           const ls = lsVal !== undefined ? ` letter-spacing="${num(lsVal)}"` : "";
           const blur = hasBlur(a) ? ` filter="url(#${blurFilter(a.blur)})"` : "";
+          const wt = parseWeight(a.weight, "400");
+          const rawTxt = String(a.text || "");
+          const plainOf = (s) => s.replace(/\{#([^:}]+):([^}]*)\}/g, "$2").replace(/\$([^$]*)\$/g, "$1").replace(/\{(?:u|b):([^}]*)\}/g, "$1");
+          let parts = rawTxt.split(/\\n|\n/);
+          // wrap=<px>: break long labels at word boundaries so they stay inside their container.
+          const wrapW = a.wrap !== undefined ? num(a.wrap, 0) : 0;
+          if (wrapW > 0) {
+            const outLines = [];
+            for (const p of parts) {
+              const words = p.split(/\s+/).filter(Boolean);
+              let cur = "";
+              for (const w of words) {
+                const cand = cur ? cur + " " + w : w;
+                if (cur && measureW(plainOf(cand), sz, ff, wt) > wrapW) { outLines.push(cur); cur = w; }
+                else cur = cand;
+              }
+              if (cur) outLines.push(cur);
+            }
+            parts = outLines.length ? outLines : [""];
+          }
+          // maxw=<px>: shrink the font so the widest line fits the given width (never overflows).
+          const maxw = a.maxw !== undefined ? num(a.maxw, 0) : 0;
+          if (maxw > 0) {
+            const widest = Math.max(...parts.map((p) => measureW(plainOf(p), sz, ff, wt)));
+            if (widest > maxw) sz = sz * (maxw / widest);
+          }
           // Faux-bold: a same-colour stroke behind the fill thickens glyph cores when the
           // reference face is heavier than any installed weight (paint-order keeps counters open).
           const tStroke = a.stroke && a.stroke !== "none"
             ? ` stroke="${resolveColor(a.stroke, theme, theme.ink)}" stroke-width="${num(a.sw, Math.max(0.2, sz * 0.03)).toFixed(2)}" stroke-linejoin="round" paint-order="stroke"`
             : "";
-          const rawTxt = String(a.text || "");
-          const parts = rawTxt.split(/\\n|\n/);
-          const wt = parseWeight(a.weight, "400");
           const common = `${tr} text-anchor="${anchor}" font-family="${ff}" font-size="${sz}" font-weight="${wt}"${td}${ls}${blur}`;
           let body, pos;
           if (parts.length > 1) {
@@ -4024,7 +4048,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             body = parts.map((pt, i) => `<tspan x="${rot !== 0 ? 0 : x}" y="${(y0 + i * lh).toFixed(1)}">${renderRichSpans(pt)}</tspan>`).join("");
           } else {
             pos = ` x="${rot !== 0 ? 0 : x}" y="${rot !== 0 ? 0 : y}"`;
-            body = renderRichSpans(rawTxt);
+            body = renderRichSpans(parts[0]);
           }
           const main = `<text${common}${pos} fill="${resolveColor(a.color, theme, theme.ink)}"${tStroke}>${body}</text>`;
           let out = main;
@@ -4037,7 +4061,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           }
           const sh = shadowSpec(a.shadow);
           if (sh) {
-            const [x0, y0, x1, y1] = textBox(a, x, y, sz, ff, wt, rawTxt, rot);
+            const [x0, y0, x1, y1] = textBox(a, x, y, sz, ff, wt, parts.join("\n"), rot);
             out = `<g filter="url(#${shadowFilter(sh, x0, y0, x1, y1)})">${out}</g>`;
           }
           s = out;
@@ -4399,7 +4423,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "math": {
-          const sz = num(a.size, 13), wt = parseWeight(a.weight, "400");
+          let sz = num(a.size, 13);
+          const wt = parseWeight(a.weight, "400");
           const mCol = resolveColor(a.color, theme, theme.ink);
           const mf = a.font ? (fontKeyword(String(a.font).toLowerCase()) || String(a.font)) : MATH_FONT;
           // Script metrics: LaTeX sets scripts at 0.7 of the base; a reference rendered by Word or
@@ -4410,7 +4435,13 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             drop: a.script_drop !== undefined ? num(a.script_drop, 0.24) : 0.24,
             raise: a.script_raise !== undefined ? num(a.script_raise, 0.42) : 0.42,
           };
-          const res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt, false, mf, scr);
+          let res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt, false, mf, scr);
+          // maxw=<px>: shrink the formula so it fits the given width (never overflows its container).
+          const maxw = a.maxw !== undefined ? num(a.maxw, 0) : 0;
+          if (maxw > 0 && res.w > maxw) {
+            sz = sz * (maxw / res.w);
+            res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt, false, mf, scr);
+          }
           const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);
           const mOp = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           const mBlur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, ox, num(a.y) - sz * 1.1, ox + res.w, num(a.y) + sz * 0.5)})"` : "";

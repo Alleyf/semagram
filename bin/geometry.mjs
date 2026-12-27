@@ -234,23 +234,48 @@ export function dslAtoms(engine, source, theme) {
   for (const it of ordered) {
     const a = it.attrs || {};
     const type = it.type;
-    let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null, anchor = null, rot = 0;
+    let box = null, kind = "shape", fill = null, stroke = null, text = null, fontSize = 12, fontWeight = "normal", fontFamily = "Arial", align = "start", runs = null, anchor = null, rot = 0, rotPoly = null;
     if (type === "text") {
       kind = "text";
-      const size = num(a, "size", 12), lines = strip(a.text).split("\n");
-      const family = /sans/i.test(a.font || "") ? "Arial" : "Times New Roman";
-      const w = Math.max(1, ...lines.map(l => estimateTextWidth(l, `${a.weight || "normal"} ${size}px ${family}`)));
+      let size = num(a, "size", 12);
+      let lines = strip(a.text).split(/\\n|\n/);
+      const rawFont = String(a.font || "").trim();
+      const family = /sans|arial|calibri|comic/i.test(rawFont) ? "Arial" : "Times New Roman";
+      // Narrow / humanist faces are narrower than Arial; scale the estimate so the QA gate does
+      // not report phantom overlaps on condensed labels.
+      const fontFactor = /narrow/i.test(rawFont) ? 0.82 : /calibri/i.test(rawFont) ? 0.90 : 1;
+      const wt = a.weight || "normal";
+      const wrapW = num(a, "wrap", 0);
+      if (wrapW > 0) {
+        const out = [];
+        for (const p of lines) {
+          const words = p.split(/\s+/).filter(Boolean);
+          let cur = "";
+          for (const wd of words) {
+            const cand = cur ? cur + " " + wd : wd;
+            if (cur && estimateTextWidth(cand, `${wt} ${size}px ${family}`) > wrapW) { out.push(cur); cur = wd; }
+            else cur = cand;
+          }
+          if (cur) out.push(cur);
+        }
+        lines = out.length ? out : [""];
+      }
+      let w = Math.max(1, ...lines.map(l => estimateTextWidth(l, `${wt} ${size}px ${family}`))) * fontFactor * num(a, "scale_x", 1);
+      const maxw = num(a, "maxw", 0);
+      if (maxw > 0 && w > maxw) { size = size * (maxw / w); w = maxw; }
       const x = num(a, "x", 0), y = num(a, "y", 0);
       const leftRel = a.align === "middle" ? -w / 2 : a.align === "end" ? -w : 0;
       const topRel = -size, botRel = (lines.length - 1) * size * 1.25 + size * 0.25;
       rot = num(a, "rot", 0);
       if (rot) {
-        // Rotated text: rotate the four corners around the anchor (x, y) and take the bounding box.
+        // Rotated text: rotate the four corners around the anchor (x, y) and take the bounding box;
+        // the oriented quad is kept so overlap tests can use the real glyph footprint.
         const rad = rot * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
         const corners = [[leftRel, topRel], [leftRel + w, topRel], [leftRel + w, botRel], [leftRel, botRel]]
           .map(([px, py]) => [x + px * cos - py * sin, y + px * sin + py * cos]);
         const xs = corners.map(p => p[0]), ys = corners.map(p => p[1]);
         box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        rotPoly = corners;
       } else {
         box = [x + leftRel, y + topRel, x + leftRel + w, y + botRel];
       }
@@ -259,8 +284,12 @@ export function dslAtoms(engine, source, theme) {
       runs = runsOf(a.text, fill);
     } else if (type === "math") {
       kind = "text";
-      const size = num(a, "size", 12), expr = String(a.expr ?? "");
-      const w = mathRenderedWidth(expr, size), x = num(a, "x", 0), y = num(a, "y", 0);
+      let size = num(a, "size", 12);
+      const expr = String(a.expr ?? "");
+      let w = mathRenderedWidth(expr, size);
+      const maxw = num(a, "maxw", 0);
+      if (maxw > 0 && w > maxw) { size = size * (maxw / w); w = maxw; }
+      const x = num(a, "x", 0), y = num(a, "y", 0);
       const left = a.align === "middle" ? x - w / 2 : a.align === "end" ? x - w : x;
       box = [left, y - size, left + w, y + size * 0.25];
       anchor = [x, y];
@@ -381,10 +410,11 @@ export function dslAtoms(engine, source, theme) {
       fill = resolve(a.fill, type === "rsi_atom" ? a.color : null); stroke = resolve(a.stroke, null);
     }
     if (!box || !box.every(Number.isFinite)) continue;
-    const poly = type === "poly" ? String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite)) : null;
+    const poly = type === "poly" ? String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite)) : (rotPoly || null);
     atoms.push({
       id: it.id || null, type, kind, box, anchor: anchor && anchor.every(Number.isFinite) ? anchor : null, poly: poly && poly.length >= 3 ? poly : null, fill, stroke, strokeWidth: num(a, "sw", 1), alpha: num(a, "opacity", 1), rot,
-      text, fontSize, fontWeight, fontFamily, align, runs,
+      text, fontSize, fontWeight, fontFamily, align, runs, clip: /^(1|true|yes)$/i.test(String(a.clip ?? "")),
+      halo: Boolean(a.halo || a.bg),
     });
   }
   const edges = dslEdges(res.svg);
