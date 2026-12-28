@@ -448,7 +448,8 @@ assert.ok(!accentRes.svg.includes(">. <") && !accentRes.svg.includes(">.<"), "\\
 const weightDsl = `canvas w=240 h=120 bg=#ffffff
 text x=10 y=24 size=14 text="heavy" stroke=#111827 sw=0.5
 ellipse cx=60 cy=70 rx=20 ry=10 fill=#fbe9a8 solid=1 blur=0.3 stroke=#b45309 sw=1
-line x1=120 y1=30 x2=200 y2=30 stroke=#111827 sw=3 arrow=end arrow_size=9 arrow_units=px`;
+line x1=120 y1=30 x2=200 y2=30 stroke=#111827 sw=3 arrow=end arrow_size=9 arrow_units=px
+line x1=120 y1=60 x2=200 y2=60 stroke=#111827 sw=1.5 arrow=end`;
 const weightRes = Semagram.compile(weightDsl, Semagram.themes.original);
 assert.equal(weightRes.errors.length, 0, `weight compile errors: ${weightRes.errors.join("; ")}`);
 assert.ok(/<text[^>]*stroke="#111827" stroke-width="0.50" stroke-linejoin="round" paint-order="stroke"/.test(weightRes.svg), "text stroke= must thicken glyphs behind the fill");

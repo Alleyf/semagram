@@ -1,0 +1,140 @@
+# NAMI: Progressive Rectified Flow Transformers — Method Figure
+# 1240x760 (aspect 1.63). Three progressive resolution stages (256 -> 512 -> 1024)
+# with increasing MM-DiT depth (N_1 < N_2 < N_3), piecewise flow windows, and
+# joint multi-resolution training. No in-figure title, no result tables/curves.
+canvas w=1240 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== stage panels (flat pastel, core stage stroked) =====
+panel style=paper x=24 y=88 w=276 h=284 fill=#eaf4ff
+panel style=paper x=324 y=88 w=356 h=284 fill=#eefaf8
+panel style=paper x=704 y=88 w=512 h=284 fill=#fff6df stroke=#94a3b8 sw=1.2
+
+# ===== stage headers =====
+illustration kind=step_badge n=1 x=24 y=28 size=28 r=10.43 color=#1d4ed8
+text x=60 y=52 size=20 weight=700 color=#111827 text="Stage 1 · 256²"
+illustration kind=step_badge n=2 x=324 y=28 size=28 r=10.43 color=#0f766e
+text x=360 y=52 size=20 weight=700 color=#111827 text="Stage 2 · 512²"
+illustration kind=step_badge n=3 x=704 y=28 size=28 r=10.43 color=#b45309
+text x=740 y=52 size=24 weight=700 color=#b45309 text="Stage 3 · 1024²"
+
+# ===== stage 1: noise -> coarse layout (256x256, N_1 blocks) =====
+heatmap x=40 y=148 w=56 h=56 cols=6 rows=6 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#cbd5e1,#94a3b8,#475569,#1e293b" values="0.21,0.30,0.27,0.66,0.27,0.62,0.25,0.80,0.66,0.50,0.28,0.82,0.22,0.72,0.24,0.85,0.77,0.82,0.78,0.26,0.70,0.52,0.69,0.81,0.16,0.46,0.70,0.25,0.69,0.39,0.81,0.81,0.44,0.64,0.35,0.21"
+slab x=112 y=162 w=48 h=28 n=2 cap=10 tilt=0.22 colors="#bfdbfe,#60a5fa" stroke=#1e293b sw=0.8
+heatmap x=184 y=140 w=72 h=72 cols=8 rows=8 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#0f172a,#1e3a8a,#2563eb,#60a5fa,#bfdbfe,#fde68a,#fb923c,#ea580c" values="0.47,0.46,0.50,0.50,0.46,0.47,0.50,0.49,0.55,0.54,0.57,0.58,0.75,0.83,0.76,0.58,0.65,0.62,0.65,0.67,0.93,0.98,0.92,0.67,0.74,0.70,0.72,0.75,0.86,0.98,0.84,0.75,0.86,0.82,0.83,0.86,0.85,0.10,0.06,0.08,0.07,0.07,0.12,0.16,0.10,0.03,0.07,0.16,0.27,0.22,0.19,0.25,0.46,0.66,0.44,0.34,0.35,0.32,0.27,0.29,0.47,0.63,0.36,0.24"
+line x1=96 y1=176 x2=112 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=160 y1=176 x2=184 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+math x=68 y=232 size=16 align=middle color=#111827 expr="x_0"
+math x=136 y=232 size=16 align=middle color=#111827 expr="M_1"
+math x=220 y=232 size=16 align=middle color=#111827 expr="x_{t_1}"
+math x=70 y=254 size=16 color=#475569 expr="N_1"
+text x=96 y=254 size=16 color=#475569 text="MM-DiT blocks"
+line x1=40 y1=276 x2=284 y2=276 stroke=#94a3b8 sw=0.8 dash="3,3" linecap=butt
+math x=162 y=304 size=20 align=middle color=#111827 expr="[t_0, t_1]"
+text x=162 y=332 size=20 align=middle color=#475569 text="Coarse layout"
+
+# ===== stage 2: upsampled start -> concept contours (512x512, N_2 blocks) =====
+heatmap x=340 y=136 w=80 h=80 cols=8 rows=8 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#0f172a,#1e3a8a,#2563eb,#60a5fa,#bfdbfe,#fde68a,#fb923c,#ea580c" values="0.47,0.46,0.50,0.50,0.46,0.47,0.50,0.49,0.55,0.54,0.57,0.58,0.75,0.83,0.76,0.58,0.65,0.62,0.65,0.67,0.93,0.98,0.92,0.67,0.74,0.70,0.72,0.75,0.86,0.98,0.84,0.75,0.86,0.82,0.83,0.86,0.85,0.10,0.06,0.08,0.07,0.07,0.12,0.16,0.10,0.03,0.07,0.16,0.27,0.22,0.19,0.25,0.46,0.66,0.44,0.34,0.35,0.32,0.27,0.29,0.47,0.63,0.36,0.24"
+slab x=440 y=146 w=48 h=60 n=4 cap=10 tilt=0.22 colors="#99f6e4,#5eead4,#2dd4bf,#0f766e" stroke=#1e293b sw=0.8
+heatmap x=512 y=122 w=108 h=108 cols=10 rows=10 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#0f172a,#1e3a8a,#2563eb,#60a5fa,#bfdbfe,#fde68a,#fb923c,#ea580c" values="0.45,0.50,0.46,0.48,0.48,0.45,0.50,0.45,0.48,0.48,0.53,0.56,0.51,0.56,0.53,0.54,0.77,0.71,0.56,0.52,0.62,0.60,0.59,0.63,0.58,0.87,0.99,0.94,0.79,0.58,0.69,0.65,0.68,0.67,0.65,0.94,0.98,1.00,0.82,0.66,0.75,0.71,0.76,0.71,0.74,0.82,0.92,0.93,0.73,0.75,0.83,0.84,0.86,0.82,0.86,0.82,0.15,0.11,0.04,0.86,0.82,0.86,0.08,0.12,0.17,0.10,0.10,0.04,0.07,0.13,0.05,0.13,0.12,0.16,0.09,0.05,0.08,0.07,0.16,0.14,0.22,0.23,0.21,0.28,0.28,0.49,0.72,0.64,0.45,0.31,0.35,0.29,0.29,0.28,0.25,0.43,0.59,0.55,0.32,0.23"
+line x1=420 y1=176 x2=440 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=488 y1=176 x2=512 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+math x=380 y=250 size=16 align=middle color=#111827 expr="U_2(x_{t_1})"
+math x=464 y=250 size=16 align=middle color=#111827 expr="M_2"
+math x=566 y=250 size=16 align=middle color=#111827 expr="x_{t_2}"
+math x=398 y=272 size=16 color=#475569 expr="N_2"
+text x=424 y=272 size=16 color=#475569 text="MM-DiT blocks"
+line x1=340 y1=288 x2=664 y2=288 stroke=#94a3b8 sw=0.8 dash="3,3" linecap=butt
+math x=502 y=316 size=20 align=middle color=#111827 expr="[t_1, t_2]"
+text x=502 y=344 size=20 align=middle color=#475569 text="Concept contours"
+
+# ===== stage 3: upsampled start -> rich details (1024x1024, N_3 blocks) =====
+heatmap x=720 y=122 w=108 h=108 cols=10 rows=10 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#0f172a,#1e3a8a,#2563eb,#60a5fa,#bfdbfe,#fde68a,#fb923c,#ea580c" values="0.45,0.50,0.46,0.48,0.48,0.45,0.50,0.45,0.48,0.48,0.53,0.56,0.51,0.56,0.53,0.54,0.77,0.71,0.56,0.52,0.62,0.60,0.59,0.63,0.58,0.87,0.99,0.94,0.79,0.58,0.69,0.65,0.68,0.67,0.65,0.94,0.98,1.00,0.82,0.66,0.75,0.71,0.76,0.71,0.74,0.82,0.92,0.93,0.73,0.75,0.83,0.84,0.86,0.82,0.86,0.82,0.15,0.11,0.04,0.86,0.82,0.86,0.08,0.12,0.17,0.10,0.10,0.04,0.07,0.13,0.05,0.13,0.12,0.16,0.09,0.05,0.08,0.07,0.16,0.14,0.22,0.23,0.21,0.28,0.28,0.49,0.72,0.64,0.45,0.31,0.35,0.29,0.29,0.28,0.25,0.43,0.59,0.55,0.32,0.23"
+slab x=844 y=130 w=48 h=92 n=6 cap=10 tilt=0.22 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b,#d97706,#b45309" stroke=#1e293b sw=0.8
+heatmap x=920 y=106 w=140 h=140 cols=20 rows=20 gap=0 rx=0 pad=0 vmin=0 vmax=1 colors="#0f172a,#1e3a8a,#2563eb,#60a5fa,#bfdbfe,#fde68a,#fb923c,#ea580c" values="0.48,0.44,0.45,0.48,0.45,0.43,0.47,0.47,0.43,0.46,0.48,0.44,0.44,0.48,0.46,0.43,0.47,0.48,0.44,0.45,0.46,0.50,0.51,0.47,0.48,0.51,0.48,0.47,0.51,0.50,0.46,0.49,0.51,0.47,0.47,0.51,0.49,0.46,0.50,0.51,0.55,0.52,0.50,0.53,0.54,0.50,0.52,0.55,0.51,0.50,0.54,0.53,0.50,0.53,0.54,0.50,0.51,0.55,0.52,0.50,0.54,0.54,0.58,0.55,0.53,0.57,0.57,0.53,0.55,0.58,0.54,0.74,0.82,0.83,0.78,0.77,0.58,0.54,0.54,0.58,0.59,0.61,0.57,0.58,0.61,0.58,0.56,0.60,0.60,0.56,0.77,0.87,0.90,0.92,0.94,0.87,0.76,0.60,0.61,0.57,0.63,0.60,0.63,0.64,0.60,0.61,0.64,0.62,0.60,0.74,0.84,0.90,1.00,1.00,0.99,0.93,0.87,0.75,0.60,0.63,0.64,0.68,0.66,0.63,0.66,0.67,0.63,0.64,0.68,0.74,0.84,1.00,1.00,0.98,1.00,1.00,0.87,0.76,0.68,0.66,0.71,0.67,0.67,0.71,0.69,0.66,0.70,0.70,0.66,0.74,0.88,0.95,0.98,1.00,1.00,0.98,0.88,0.79,0.67,0.67,0.69,0.72,0.74,0.70,0.70,0.74,0.72,0.69,0.73,0.74,0.79,0.89,1.00,0.99,0.98,0.94,0.84,0.71,0.72,0.74,0.77,0.76,0.73,0.76,0.77,0.73,0.74,0.78,0.75,0.73,0.77,0.83,0.84,0.89,0.90,0.82,0.74,0.77,0.76,0.73,0.77,0.77,0.81,0.79,0.76,0.79,0.80,0.76,0.77,0.81,0.78,0.76,0.80,0.80,0.76,0.78,0.81,0.77,0.77,0.81,0.84,0.86,0.83,0.82,0.86,0.84,0.82,0.85,0.86,0.82,0.83,0.17,0.13,0.09,0.11,0.08,0.03,0.05,0.08,0.06,0.85,0.82,0.84,0.86,0.83,0.06,0.13,0.13,0.12,0.16,0.16,0.11,0.10,0.10,0.05,0.03,0.07,0.08,0.06,0.12,0.04,0.07,0.06,0.04,0.09,0.14,0.12,0.13,0.17,0.14,0.09,0.10,0.09,0.03,0.04,0.08,0.07,0.08,0.14,0.15,0.08,0.05,0.06,0.12,0.14,0.12,0.15,0.17,0.11,0.09,0.10,0.06,0.03,0.07,0.08,0.07,0.11,0.16,0.14,0.13,0.05,0.09,0.14,0.13,0.13,0.17,0.14,0.09,0.10,0.09,0.04,0.04,0.08,0.08,0.08,0.14,0.16,0.13,0.14,0.15,0.25,0.24,0.19,0.21,0.23,0.20,0.20,0.24,0.25,0.26,0.38,0.52,0.61,0.69,0.69,0.56,0.43,0.40,0.36,0.31,0.23,0.22,0.27,0.28,0.25,0.29,0.32,0.30,0.32,0.40,0.46,0.54,0.70,0.77,0.68,0.57,0.47,0.35,0.28,0.29,0.31,0.35,0.32,0.31,0.35,0.33,0.29,0.31,0.34,0.32,0.38,0.53,0.61,0.64,0.62,0.51,0.34,0.27,0.25,0.21,0.31,0.26,0.26,0.28,0.24,0.21,0.24,0.23,0.20,0.26,0.36,0.44,0.56,0.67,0.61,0.48,0.41,0.34,0.28,0.29"
+line x1=828 y1=176 x2=844 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=892 y1=176 x2=920 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+math x=774 y=264 size=16 align=middle color=#111827 expr="U_3(x_{t_2})"
+math x=868 y=264 size=16 align=middle color=#111827 expr="M_3"
+math x=990 y=264 size=16 align=middle color=#111827 expr="x_1"
+math x=802 y=286 size=16 color=#475569 expr="N_3"
+text x=828 y=286 size=16 color=#475569 text="MM-DiT blocks"
+line x1=1072 y1=116 x2=1072 y2=244 stroke=#94a3b8 sw=0.8
+text x=1088 y=144 size=24 weight=700 color=#b45309 text="NAMI-2B"
+text x=1088 y=176 size=20 color=#111827 text="1024×1024"
+text x=1088 y=216 size=20 weight=700 color=#b45309 text="40% faster"
+text x=1088 y=242 size=20 color=#475569 text="inference"
+line x1=720 y1=300 x2=1200 y2=300 stroke=#94a3b8 sw=0.8 dash="3,3" linecap=butt
+math x=960 y=326 size=20 align=middle color=#111827 expr="[t_2, t_3]"
+text x=960 y=350 size=20 align=middle color=#475569 text="Rich details"
+
+# ===== cross-stage upsampling arrows =====
+line x1=256 y1=176 x2=340 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px label="U₂" label_size=16 label_color=#111827 label_bg=#ffffff label_rx=4
+line x1=620 y1=176 x2=720 y2=176 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px label="U₃" label_size=16 label_color=#111827 label_bg=#ffffff label_rx=4
+
+# ===== bottom-left: piecewise flow windows =====
+zone x=24 y=396 w=680 h=340 rx=4 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"
+illustration kind=step_badge text="A" x=40 y=408 size=28 r=10.43 color=#1d4ed8
+text x=76 y=428 size=20 weight=700 color=#111827 text="Piecewise Flow Windows"
+math x=684 y=428 size=16 align=end color=#475569 expr="M_k = \mathrm{concat}(1 \ldots N_k)"
+text x=142 y=454 size=20 align=middle color=#475569 text="256×256"
+text x=334 y=454 size=20 align=middle color=#475569 text="512×512"
+text x=556 y=454 size=20 align=middle color=#475569 text="1024×1024"
+rect x=56 y=464 w=172 h=28 rx=6 fill=#bfdbfe stroke=#1e293b sw=0.8
+rect x=232 y=464 w=204 h=28 rx=6 fill=#99f6e4 stroke=#1e293b sw=0.8
+rect x=440 y=464 w=232 h=28 rx=6 fill=#fde68a stroke=#1e293b sw=0.8
+text x=142 y=484 size=20 align=middle color=#111827 text="Stage 1"
+text x=334 y=484 size=20 align=middle color=#111827 text="Stage 2"
+text x=556 y=484 size=20 align=middle color=#111827 text="Stage 3"
+math x=56 y=516 size=16 align=middle color=#111827 expr="t_0"
+math x=230 y=516 size=16 align=middle color=#111827 expr="t_1"
+math x=438 y=516 size=16 align=middle color=#111827 expr="t_2"
+math x=672 y=516 size=16 align=middle color=#111827 expr="t_3"
+rect x=44 y=532 w=640 h=80 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+math x=364 y=562 size=20 align=middle color=#111827 expr="x_t = (1 - s) U_k(x_{t_{k-1}}) + s (D_k(x_1) + \mathrm{noise})"
+math x=364 y=592 size=16 align=middle color=#475569 expr="s \in [0, 1], k = 1, \ldots, K"
+rect x=44 y=624 w=292 h=96 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=360 y=624 w=324 h=96 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=60 y=652 size=20 weight=700 color=#111827 text="Start point"
+math x=60 y=686 size=20 color=#111827 expr="U_k(x_{t_{k-1}})"
+text x=60 y=708 size=16 color=#475569 text="upsampled endpoint"
+text x=376 y=652 size=20 weight=700 color=#111827 text="End point"
+math x=376 y=686 size=20 color=#111827 expr="D_k(x_1) + \mathrm{noise}"
+text x=376 y=708 size=16 color=#475569 text="downsampled data + noise"
+line x1=336 y1=672 x2=360 y2=672 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px label="s" label_size=16 label_color=#111827 label_bg=#ffffff label_rx=4
+
+# ===== bottom-right: multi-resolution training (Algorithm 1) =====
+zone x=728 y=396 w=488 h=340 rx=4 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"
+illustration kind=step_badge text="B" x=744 y=408 size=28 r=10.43 color=#0f766e
+text x=780 y=428 size=20 weight=700 color=#111827 text="Multi-Resolution Training"
+illustration kind=step_badge n=1 x=748 y=448 size=24 r=9.2 color=#0f766e
+text x=776 y=468 size=16 color=#111827 text="Sample window k"
+math x=924 y=468 size=16 color=#111827 expr="R_k"
+illustration kind=step_badge n=2 x=748 y=488 size=24 r=9.2 color=#0f766e
+text x=776 y=508 size=16 color=#111827 text="Start"
+math x=900 y=508 size=16 color=#111827 expr="U_k"
+illustration kind=step_badge n=3 x=748 y=528 size=24 r=9.2 color=#0f766e
+text x=776 y=548 size=16 color=#111827 text="End"
+math x=900 y=548 size=16 color=#111827 expr="D_k(x_1)"
+illustration kind=step_badge n=4 x=748 y=568 size=24 r=9.2 color=#0f766e
+text x=776 y=588 size=16 color=#111827 text="Sample s"
+math x=900 y=588 size=16 color=#111827 expr="v = x_1 - x_0"
+illustration kind=step_badge n=5 x=748 y=608 size=24 r=9.2 color=#0f766e
+text x=776 y=628 size=16 color=#111827 text="Weighted loss, backprop"
+rect x=1032 y=460 w=72 h=28 rx=6 fill=#eefaf8 stroke=#94a3b8 sw=0.8
+rect x=1032 y=500 w=72 h=28 rx=6 fill=#eefaf8 stroke=#94a3b8 sw=0.8
+rect x=1032 y=540 w=72 h=28 rx=6 fill=#eefaf8 stroke=#94a3b8 sw=0.8
+math x=1068 y=480 size=16 align=middle color=#111827 expr="w_1 L_1"
+math x=1068 y=520 size=16 align=middle color=#111827 expr="w_2 L_2"
+math x=1068 y=560 size=16 align=middle color=#111827 expr="w_3 L_3"
+line x1=1104 y1=474 x2=1120 y2=474 stroke=#1e293b sw=1.2
+line x1=1104 y1=514 x2=1120 y2=514 stroke=#1e293b sw=1.2
+line x1=1104 y1=554 x2=1120 y2=554 stroke=#1e293b sw=1.2
+line x1=1120 y1=474 x2=1120 y2=554 stroke=#1e293b sw=1.2
+line x1=1120 y1=514 x2=1136 y2=514 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+circle cx=1152 cy=514 r=16 fill=#ffffff stroke=#1e293b sw=0.8
+math x=1152 y=521 size=20 weight=700 align=middle color=#111827 expr="\Sigma"
+line x1=1152 y1=530 x2=1152 y2=572 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=1112 y=572 w=80 h=32 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=1152 y=593 size=16 align=middle color=#111827 text="backprop"
+math x=972 y=676 size=20 align=middle color=#111827 expr="L = \sum_{k=1}^{K} w_k L_k"
+text x=972 y=708 size=16 weight=700 align=middle color=#111827 text="Joint training across resolutions"

@@ -1181,6 +1181,75 @@ export function auditStyle(file, svgPath) {
       const badFonts = [...fontFams].filter((ff) => ff.split(",").map((s) => s.trim().replace(/^['"]|['"]$/g, "")).some((f) => f && !ACADEMIC_FONT.test(f)));
       m.fontStack = badFonts.length;
       if (badFonts.length) warnings.push(`fontStack=${badFonts.length}: 非学术字体栈 ${badFonts[0].slice(0, 48)}；正文用 Arial/Helvetica + 中文回退，公式用 Times New Roman + 中文回退`);
+
+      // 8d) export hygiene (round 27): unused <defs> entries and float tails must not ship.
+      const defsBlock = /<defs>([\s\S]*?)<\/defs>/.exec(svg);
+      let defsUnused = 0;
+      const defsUnusedSamples = [];
+      if (defsBlock) {
+        const rest = svg.slice(0, defsBlock.index) + svg.slice(defsBlock.index + defsBlock[0].length);
+        const refs = new Set([...rest.matchAll(/(?:url\(#|(?:xlink:)?href="#)([^)"]+)/g)].map((x) => x[1]));
+        for (const id of [...defsBlock[1].matchAll(/\bid="([^"]+)"/g)].map((x) => x[1])) {
+          if (!refs.has(id)) { defsUnused++; defsUnusedSamples.push(id); }
+        }
+      }
+      m.defsUnused = defsUnused;
+      if (defsUnused > 0) warnings.push(`defsUnused=${defsUnused}: <defs> 里有 ${defsUnused} 个未被引用的定义（如 ${defsUnusedSamples.slice(0, 3).join(", ")}）；导出前清理未引用的 filter/marker/gradient/clipPath（used == defined）`);
+      const floatHits = [...svg.matchAll(/\b(?:x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|dx|dy|font-size|stroke-width|opacity|stroke-opacity|fill-opacity|stop-opacity|stdDeviation|offset|refX|refY|markerWidth|markerHeight)="(-?\d+\.\d{3,})"/g)].map((x) => x[1]);
+      m.floatNoise = floatHits.length;
+      if (floatHits.length > 0) warnings.push(`floatNoise=${floatHits.length}: 序列化数字带浮点尾巴（如 ${floatHits.slice(0, 3).join(", ")}）；导出前统一舍入（字号 1 位、几何 2 位小数）`);
+
+      // 8e) bitmap whitelist (round 27): only real data evidence may be a bitmap, and it must be
+      //     marked data-semantic="asset_thumbnail", framed, not upscaled and not a background.
+      const H = Number((/height="([\d.]+)"/.exec(svg) || [])[1] || 1);
+      const images = [...svg.matchAll(/<image\b([^>]*)\/?>/g)].map((x) => x[1]);
+      let bitmapUnmarked = 0, bitmapLowRes = 0, bitmapUnframed = 0, bitmapTooLarge = 0, bitmapDistorted = 0;
+      const bitmapSamples = [];
+      const rectsSvg = [...svg.matchAll(/<rect\b([^>]*)\/?>/g)].map((x) => x[1]).map((a) => ({
+        x: Number((/\bx="(-?[\d.]+)"/.exec(a) || [])[1]), y: Number((/\by="(-?[\d.]+)"/.exec(a) || [])[1]),
+        w: Number((/\bwidth="([\d.]+)"/.exec(a) || [])[1]), h: Number((/\bheight="([\d.]+)"/.exec(a) || [])[1]),
+        stroked: /stroke="(?!none)[^"]+"/.test(a),
+      })).filter((r) => Number.isFinite(r.x) && Number.isFinite(r.y) && r.w > 0 && r.h > 0);
+      const naturalSize = (href) => {
+        const b64 = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(href || "");
+        if (!b64) return null;
+        let buf;
+        try { buf = Buffer.from(b64[2], "base64"); } catch { return null; }
+        if (/png/i.test(b64[1])) {
+          if (buf.length < 24) return null;
+          return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+        }
+        let i = 2;
+        while (i + 9 < buf.length) {
+          if (buf[i] !== 0xff) { i++; continue; }
+          const mk = buf[i + 1];
+          if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+          i += 2 + buf.readUInt16BE(i + 2);
+        }
+        return null;
+      };
+      for (const a of images) {
+        if (/data-prim="heatmap"/.test(a)) continue;
+        const x = Number((/\bx="(-?[\d.]+)"/.exec(a) || [])[1]), y = Number((/\by="(-?[\d.]+)"/.exec(a) || [])[1]);
+        const w = Number((/\bwidth="([\d.]+)"/.exec(a) || [])[1]), h = Number((/\bheight="([\d.]+)"/.exec(a) || [])[1]);
+        if (!/data-semantic="asset_thumbnail"/.test(a)) { bitmapUnmarked++; bitmapSamples.push("未标记 asset_thumbnail 的 <image>"); continue; }
+        const href = (/href="([^"]+)"/.exec(a) || [])[1] || "";
+        const nat = naturalSize(href);
+        if (nat && Number.isFinite(w) && nat.w < w * 0.9) { bitmapLowRes++; bitmapSamples.push(`缩略图自然宽 ${nat.w}px < 显示宽 ${Math.round(w)}px（放大发虚）`); }
+        if (nat && Number.isFinite(w) && Number.isFinite(h) && /preserveAspectRatio="none"/.test(a)) {
+          const na = nat.w / nat.h, da = w / h;
+          if (Math.abs(na - da) / na > 0.05) { bitmapDistorted++; bitmapSamples.push(`缩略图被拉伸（自然 ${nat.w}×${nat.h} → 显示 ${Math.round(w)}×${Math.round(h)}）`); }
+        }
+        if (Number.isFinite(w) && Number.isFinite(h) && w * h > W * H * 0.25) { bitmapTooLarge++; bitmapSamples.push(`缩略图占画布 ${Math.round(100 * w * h / (W * H))}%（>25%，像背景图）`); }
+        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(w) && Number.isFinite(h)) {
+          const framed = rectsSvg.some((r) => r.stroked && Math.abs(r.x - x) <= 2 && Math.abs(r.y - y) <= 2 && Math.abs(r.w - w) <= 4 && Math.abs(r.h - h) <= 4);
+          if (!framed) { bitmapUnframed++; bitmapSamples.push("缩略图没有描边框（真实数据缩略图需配细边框）"); }
+        }
+      }
+      m.bitmapUnmarked = bitmapUnmarked; m.bitmapLowRes = bitmapLowRes; m.bitmapUnframed = bitmapUnframed;
+      m.bitmapTooLarge = bitmapTooLarge; m.bitmapDistorted = bitmapDistorted;
+      m.bitmapWhitelist = bitmapUnmarked + bitmapLowRes + bitmapUnframed + bitmapTooLarge + bitmapDistorted;
+      if (m.bitmapWhitelist > 0 && /figure=/.test(first)) warnings.push(`bitmapWhitelist=${m.bitmapWhitelist}: 位图使用不合规（如 ${bitmapSamples[0]}）；只有真实数据证据可嵌入位图，须标 data-semantic="asset_thumbnail"、配细边框、不放大、不超画布 25%；UI 框/图标/坐标轴/热力图/箭头/文字必须纯矢量`);
     } finally {
       if (cleanupSvg) cleanupSvg();
     }

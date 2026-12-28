@@ -3375,7 +3375,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const cp = cid ? ` clip-path="url(#${cid})"` : "";
             const aOp = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
             const aBlur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, x, y, x + w, y + h)})"` : "";
-            const img = `<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${cp}${aOp}${aBlur}/>`;
+            const img = `<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${a.semantic ? ` data-semantic="${esc(String(a.semantic))}"` : ""}${cp}${aOp}${aBlur}/>`;
             s = `${clipDef}${ash ? `<g filter="url(#${shadowFilter(ash, x, y, x + w, y + h)})">${img}</g>` : img}`;
           } else {
             missingAtoms.add(`asset:${a.name || src || "missing"}`);
@@ -4779,8 +4779,31 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       <g id="layer_front">${layers.front.join("")}</g>${cBlurClose}
     </svg>`;
     for (const atom of missingAtoms) lintWarnings.push(`Missing asset/atom: ${atom}`);
-    return { svg, canvas, doc, count: items.length + edges.length, errors, lintWarnings, missingAtoms: [...missingAtoms] };
+    return { svg: tidySvg(svg), canvas, doc, count: items.length + edges.length, errors, lintWarnings, missingAtoms: [...missingAtoms] };
   }
+
+  // Export hygiene (round 27): the serializer emits every filter/marker/gradient/clipPath it might
+  // need, so a finished figure carries unused <defs> entries. Drop the ones nothing references
+  // (used == defined) and round serialized numbers so float tails (15.600000000000001) never ship.
+  const tidySvg = (svg) => {
+    let out = svg;
+    const dm = /<defs>([\s\S]*?)<\/defs>/.exec(out);
+    if (dm) {
+      const rest = out.slice(0, dm.index) + out.slice(dm.index + dm[0].length);
+      const refs = new Set([...rest.matchAll(/(?:url\(#|(?:xlink:)?href="#)([^)"]+)/g)].map((x) => x[1]));
+      const kept = [];
+      const re = /<(filter|marker|linearGradient|radialGradient|clipPath)\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g;
+      let mm;
+      while ((mm = re.exec(dm[1]))) if (refs.has(mm[2])) kept.push(mm[0]);
+      out = out.replace(dm[0], kept.length ? `<defs>${kept.join("")}</defs>` : "");
+    }
+    const rnd = (v, d) => { const n = Number(v); return Number.isFinite(n) ? String(Number(n.toFixed(d))) : v; };
+    out = out
+      .replace(/(\b(?:x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|dx|dy|font-size|stroke-width|opacity|stroke-opacity|fill-opacity|stop-opacity|stdDeviation|refX|refY|markerWidth|markerHeight|offset)=")(-?\d+\.\d{3,})(")/g, (m, a, v, b) => a + rnd(v, 2) + b)
+      .replace(/(\bd=")([^"]*)(")/g, (m, a, d, b) => a + d.replace(/-?\d+\.\d{3,}/g, (v) => rnd(v, 2)) + b)
+      .replace(/(scale\()(-?\d+\.\d{4,})([, ]+)(-?\d+\.\d{4,})(\))/g, (m, a, v1, sep, v2, b) => a + rnd(v1, 3) + sep + rnd(v2, 3) + b);
+    return out;
+  };
 
   // ===== Studio UI, Undo/Redo & Direct Node Dragging =====
   const dslEl = document.getElementById("dslInput");
