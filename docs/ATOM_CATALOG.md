@@ -32,6 +32,8 @@
 ` 分行），可选文件名条、行号、关键字/字符串/注释/数字着色；SVG 与 PPTX 共用 |
 | `table` | `x y w= cols= rows= header= size= row_h= align= zebra= fill= header_fill= zebra_fill= stroke= sw= rx= pad=` | 实验数据表/对比表 | **round 13 新增**：表头 + 斑马行 + 行分隔线 + 对齐（`rows=` 用 `;` 分行、`|` 分列）；SVG 与 PPTX 共用 |
 | `badge` | `x y w h text fill color size rx icon stroke sw pad icon_size icon_color` | OSS 徽章、状态标签、版本/许可标签 | 圆角小标签 + 居中文本 + 可选 `icon=`；`w` 省略时按文本+图标自动宽度；SVG 与 PPTX 均导出原生形状 |
+| `zoom_callout` | `x y w h tx ty tw th label label_size label_color weight stroke sw rx fill src_fill dash cone` | 局部放大呼出（细节 inset）、机制细节展开 | **round 28 新增**：源框 + 目标面板 + 两条发散连线（自动配对最近的两个角）+ 可选楔形底（`cone=0` 关闭）+ 可选 `label=`（目标面板左上角带底标签）；目标底色默认取描边色 92% 浅 tint；目标面板须 ≥1.5× 源框面积、≥80×60、不与源框重叠；SVG `<g data-prim="zoom_callout">`，PPTX 走 `shared` 片段导出原生形状 |
+| `status_badge` | `x y text status size h pad rx w icon icon_size gap fill color stroke sw weight` | 状态/属性微徽章（冻结/可训练/Ours/通过/失败/警告/信息） | **round 28 新增**：粉彩药丸 + 前置状态图标 + 短标签；`status=ok\|fail\|warn\|info\|frozen\|train\|ours\|new\|neutral` 决定底色/墨色/图标；`size` 吸附到 12/16/20/24/28；`h` 默认 `size+8`；文字 ≤18 字符；SVG `<g data-prim="status_badge">`，PPTX 走 `shared` 片段导出原生形状 |
 | `zone` / `banner` | `x y w h rx fill stroke dash dashoffset shadow` / `x y w h fill` | 分区底、侧边标题条 | 分区底 `rx=12`；`banner` 竖排标题 |
 | `block_arrow` | `x y w h dir c0 c1 alpha stroke` | 流程箭头、渐变条 | 唯一原生渐变图元（`c0→c1`） |
 | `box3d` / `slab` / `bubble` / `op` / `vec` / `vec_col` | 见 `docs/DSL_SPEC.md` | teaser、pipeline、taxonomy | 3D 里程碑块、算子徽章、向量条 |

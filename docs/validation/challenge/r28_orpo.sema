@@ -1,0 +1,85 @@
+# ORPO: Monolithic Preference Optimization without Reference Model (EMNLP 2024, arXiv 2403.07691)
+# Round 28 dynamic challenge set — blind generation from Abstract + Method only.
+# 1240x720 (aspect 1.72). Three unequal flat pastel panels: preference triple -> monolithic
+# objective (SFT + odds-ratio loss) -> odds-ratio penalty; a zoom_callout opens the L_OR box
+# into the gradient decomposition (delta(d) * h(d)), plus a 5x5 L_OR surface heatmap.
+canvas w=1240 h=720 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== stage headers =====
+illustration kind=step_badge n=1 x=24 y=32 size=28 r=10 color=#1d4ed8
+text x=60 y=54 size=24 weight=700 color=#1d4ed8 text="Preference triple"
+illustration kind=step_badge n=2 x=348 y=32 size=28 r=10 color=#b45309
+text x=384 y=54 size=24 weight=700 color=#111827 text="Monolithic loss"
+illustration kind=step_badge n=3 x=792 y=32 size=28 r=10 color=#0f766e
+text x=828 y=54 size=24 weight=700 color=#111827 text="Odds-ratio penalty"
+
+# ===== three unequal pastel panels (core stage stroked) =====
+panel style=paper x=24 y=88 w=300 h=260 fill=#eaf2fd
+panel style=paper x=348 y=88 w=420 h=260 fill=#fff6df stroke=#b45309 sw=1.2
+panel style=paper x=792 y=88 w=424 h=260 fill=#eefaf8
+
+# ===== panel 1: preference triple =====
+text x=44 y=124 size=20 weight=600 color=#111827 text="Prompt"
+math x=124 y=124 size=20 color=#111827 expr="x"
+chip_row x=46 y=136 items="Why,is,the,sky,blue" w=48 h=24 gap=4 rx=4 colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe" stroke=#94a3b8 sw=0.8 size=16 color=#111827 weight=600
+text x=44 y=196 size=20 weight=600 color=#111827 text="Chosen"
+math x=132 y=196 size=20 color=#111827 expr="y_w"
+rect x=44 y=208 w=236 h=36 rx=6 fill=#e9f8ee stroke=#166534 sw=0.8
+text x=56 y=232 size=16 color=#111827 text="Rayleigh scattering"
+text x=44 y=276 size=20 weight=600 color=#111827 text="Rejected"
+math x=148 y=276 size=20 color=#111827 expr="y_l"
+rect x=44 y=288 w=236 h=36 rx=6 fill=#fdecec stroke=#b91c1c sw=0.8
+text x=56 y=312 size=16 color=#111827 text="Because it is blue"
+
+# ===== zoom callout: L_OR box -> gradient decomposition (drawn behind panel content) =====
+zoom_callout x=572 y=200 w=176 h=48 tx=24 ty=396 tw=616 th=280 label="Zoom: gradient of the loss" label_size=16 label_color=#475569 stroke=#b45309 sw=1.2 fill=#fffdf7
+
+# ===== cross-panel flow arrows + dashed separator =====
+line x1=324 y1=230 x2=348 y2=230 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=768 y1=230 x2=792 y2=230 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=24 y1=372 x2=1216 y2=372 stroke=#94a3b8 sw=0.8 dash="3,3" linecap=butt
+
+# ===== panel 2: monolithic objective =====
+rect x=372 y=112 w=148 h=64 rx=8 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=446 y=142 size=20 weight=600 align=middle color=#111827 text="Policy"
+math x=446 y=164 size=16 align=middle color=#111827 expr="\pi_\theta"
+status_badge x=540 y=116 text="No ref model" status=ok size=16
+rect x=372 y=200 w=176 h=48 rx=4 fill=#ffffff stroke=#1e293b sw=1.2
+math x=460 y=222 size=16 align=middle color=#111827 expr="\mathcal{L}_{SFT}"
+text x=460 y=240 size=16 align=middle color=#475569 text="NLL on chosen"
+rect x=572 y=200 w=176 h=48 rx=4 fill=#ffffff stroke=#b45309 sw=1.2
+math x=660 y=222 size=16 align=middle color=#111827 expr="\mathcal{L}_{OR}"
+text x=660 y=240 size=16 align=middle color=#475569 text="odds-ratio penalty"
+rect x=372 y=268 w=376 h=52 rx=8 fill=#fff6df stroke=#b45309 sw=1.2
+math x=560 y=300 size=16 align=middle color=#111827 expr="\mathcal{L}_{ORPO} = \mathbb{E}[\mathcal{L}_{SFT} + \lambda \mathcal{L}_{OR}]"
+line x1=446 y1=176 x2=446 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=520 y1=144 x2=660 y2=144 stroke=#334155 sw=1.2
+line x1=660 y1=144 x2=660 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=460 y1=248 x2=460 y2=268 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=660 y1=248 x2=660 y2=268 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+# ===== panel 3: odds-ratio penalty =====
+math x=812 y=124 size=16 color=#111827 expr="\mathrm{odds}(y|x) = \frac{P(y|x)}{1 - P(y|x)}"
+math x=812 y=168 size=16 color=#111827 expr="\mathrm{OR} = \frac{\mathrm{odds}(y_w|x)}{\mathrm{odds}(y_l|x)}"
+math x=812 y=212 size=16 color=#111827 expr="\mathcal{L}_{OR} = -\log \sigma(\log \mathrm{OR})"
+text x=812 y=252 size=20 weight=600 color=#111827 text="Penalty weight"
+math x=812 y=280 size=16 color=#475569 expr="\delta(d) = (1 + \mathrm{OR})^{-1}"
+text x=812 y=312 size=16 color=#475569 text="→ 0 as OR grows"
+bars x=1030 y=220 w=170 h=110 dir=v values="0.95,0.62,0.33,0.16,0.07" labels="1,2,4,8,16" label_size=16 value_labels=0 colors="#0f766e,#0f766e,#0f766e,#0f766e,#0f766e"
+
+# ===== zoom callout: L_OR box -> gradient decomposition =====
+math x=48 y=468 size=16 color=#111827 expr="\nabla_\theta \mathcal{L}_{OR} = \delta(d) \cdot h(d)"
+math x=48 y=512 size=16 color=#111827 expr="\delta(d) = [1 + \mathrm{OR}]^{-1}"
+math x=48 y=560 size=16 color=#111827 expr="h(d) = \frac{\nabla \log P(y_w|x)}{1 - P(y_w|x)} - \frac{\nabla \log P(y_l|x)}{1 - P(y_l|x)}"
+text x=48 y=612 size=16 color=#475569 text="Penalty shrinks with OR"
+text x=48 y=644 size=16 color=#475569 text="Gradient contrast"
+status_badge x=232 y=624 text="Gradient-weighted" status=info size=16
+
+# ===== bottom right: L_OR surface over (P(y_w), P(y_l)) =====
+text x=700 y=420 size=20 weight=600 color=#111827 text="Odds-ratio loss surface"
+heatmap x=760 y=440 w=200 h=200 cols=5 rows=5 gap=1 rx=0 pad=0 vmin=0 vmax=2.83 colors="#f1f5f9,#cbd5e1,#94a3b8,#475569,#1e293b" xlabels="0.05,0.2,0.4,0.6,0.8" ylabels="0.2,0.4,0.6,0.8,0.95" label_size=16 label_color=#475569 label_pad=6 values="0.19,0.69,1.30,1.95,2.83, 0.08,0.32,0.69,1.18,1.95, 0.03,0.15,0.37,0.69,1.30, 0.01,0.06,0.15,0.32,0.69, 0.00,0.01,0.03,0.08,0.19"
+math x=1004 y=460 size=16 color=#475569 expr="\mathrm{rows} P(y_w)"
+math x=1004 y=492 size=16 color=#475569 expr="\mathrm{cols} P(y_l)"
+text x=1004 y=532 size=16 color=#475569 text="low loss when"
+text x=1004 y=560 size=16 color=#475569 text="chosen wins"
+status_badge x=1000 y=588 text="Monolithic" status=info size=16

@@ -136,6 +136,16 @@
   }
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const num = (v, d = 0) => (v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
+  // Five-step type scale (12/16/20/24/28). Micro-labels owned by composite primitives
+  // (status badges, zoom callout tags) snap to the nearest step so they never invent an
+  // off-scale size like 11.4.
+  const TYPE_SCALE = [12, 16, 20, 24, 28];
+  const snapType = (v, d = 12) => {
+    const n = v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d;
+    let best = TYPE_SCALE[0], bd = Infinity;
+    for (const s of TYPE_SCALE) { const dd = Math.abs(s - n); if (dd < bd) { bd = dd; best = s; } }
+    return best;
+  };
   // Pixel sigma for blur=: 0/negative disables the filter entirely; positive values keep two
   // decimals so small sigmas (0.1 vs 0.2) stay distinguishable instead of collapsing to a floor.
   const blurSigma = (px) => {
@@ -3937,6 +3947,104 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           if (btxt) s += `<text x="${btx.toFixed(1)}" y="${(by + bh / 2 + bsz * 0.35).toFixed(1)}" text-anchor="middle" font-family="${bff}" font-size="${bsz}" font-weight="${bwt}" fill="${bcol}">${esc(btxt)}</text>`;
           break;
         }
+        case "zoom_callout": {
+          // Magnified inset callout: a source region on the main figure opens into a larger
+          // detail panel through two diverging connector lines (a zoom cone). The target panel
+          // is drawn as an empty framed inset so the author places the magnified detail inside.
+          const sx = num(a.x), sy = num(a.y), sw0 = num(a.w, 60), sh0 = num(a.h, 40);
+          const tx = num(a.tx, sx + sw0 + 80), ty = num(a.ty, sy), tw = num(a.tw, 200), th = num(a.th, 140);
+          const col = resolveColor(a.stroke, theme, tokColor("zoom_callout.stroke", "#1d4ed8"));
+          const lw = num(a.sw, tok("zoom_callout.sw", 1.2));
+          const rx = Math.max(0, num(a.rx, 8));
+          const dash = a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "";
+          const srcFill = a.src_fill ? resolveColor(a.src_fill, theme) : "none";
+          const tgtFill = resolveColor(a.fill, theme, lighten(col, 0.92));
+          const cone = !/^(0|false|no|none)$/i.test(String(a.cone ?? "1"));
+          // Connector corners follow the dominant separation axis so the two lines never cross:
+          // a target to the right/left joins the facing vertical edges, above/below the facing
+          // horizontal edges.
+          const sCx = sx + sw0 / 2, sCy = sy + sh0 / 2, tCx = tx + tw / 2, tCy = ty + th / 2;
+          const ddx = tCx - sCx, ddy = tCy - sCy;
+          let chosen;
+          if (Math.abs(ddx) * (th + sh0) >= Math.abs(ddy) * (tw + sw0)) {
+            chosen = ddx >= 0
+              ? [[[sx + sw0, sy], [tx, ty]], [[sx + sw0, sy + sh0], [tx, ty + th]]]
+              : [[[sx, sy], [tx + tw, ty]], [[sx, sy + sh0], [tx + tw, ty + th]]];
+          } else {
+            chosen = ddy >= 0
+              ? [[[sx, sy + sh0], [tx, ty]], [[sx + sw0, sy + sh0], [tx + tw, ty]]]
+              : [[[sx, sy], [tx, ty + th]], [[sx + sw0, sy], [tx + tw, ty + th]]];
+          }
+          let z = `<g data-prim="zoom_callout">`;
+          if (cone) {
+            const [a0, b0] = chosen[0], [a1, b1] = chosen[1];
+            z += `<polygon points="${f2(a0[0])},${f2(a0[1])} ${f2(b0[0])},${f2(b0[1])} ${f2(b1[0])},${f2(b1[1])} ${f2(a1[0])},${f2(a1[1])}" fill="${col}" fill-opacity="0.07" stroke="none"/>`;
+          }
+          z += `<rect x="${f2(sx)}" y="${f2(sy)}" width="${f2(sw0)}" height="${f2(sh0)}" rx="${f2(Math.min(rx, 4))}" fill="${srcFill}" stroke="${col}" stroke-width="${lw}"${dash}/>`;
+          z += `<rect x="${f2(tx)}" y="${f2(ty)}" width="${f2(tw)}" height="${f2(th)}" rx="${f2(rx)}" fill="${tgtFill}" stroke="${col}" stroke-width="${lw}"/>`;
+          for (const [a0, b0] of chosen) {
+            z += `<line x1="${f2(a0[0])}" y1="${f2(a0[1])}" x2="${f2(b0[0])}" y2="${f2(b0[1])}" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"/>`;
+          }
+          const zlbl = String(a.label || a.title || "");
+          if (zlbl) {
+            const lsz = snapType(a.label_size, 12);
+            const lcol = resolveColor(a.label_color, theme, col);
+            const lwt = parseWeight(a.weight, "700");
+            const lff = textFont(a);
+            const lw2 = measureW(zlbl, lsz, lff, lwt);
+            const lx = tx + 8, ly = ty + lsz + 6;
+            z += `<rect x="${f2(lx - 4)}" y="${f2(ty + 4)}" width="${f2(lw2 + 8)}" height="${f2(lsz + 8)}" rx="4" fill="${tgtFill}" fill-opacity="0.92" stroke="none"/>`;
+            z += `<text x="${f2(lx)}" y="${f2(ly)}" font-family="${lff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(zlbl)}</text>`;
+          }
+          z += `</g>`;
+          s = z;
+          break;
+        }
+        case "status_badge": {
+          // Compact status pill: leading status glyph + short label, pastel fill + status ink.
+          // Statuses: ok / fail / warn / info / frozen / train / ours / new / neutral.
+          const STATUS = {
+            ok:      { fill: "#e9f8ee", ink: "#166534", icon: "check" },
+            fail:    { fill: "#fdecec", ink: "#b91c1c", icon: "cross" },
+            warn:    { fill: "#fff6df", ink: "#b45309", icon: "warn" },
+            info:    { fill: "#eaf2fd", ink: "#1d4ed8", icon: "bulb" },
+            frozen:  { fill: "#eef2f7", ink: "#475569", icon: "lock" },
+            train:   { fill: "#eaf2fd", ink: "#1d4ed8", icon: "flame" },
+            ours:    { fill: "#fff6df", ink: "#b45309", icon: "star" },
+            new:     { fill: "#f3ecfd", ink: "#6d28d9", icon: "lightning" },
+            neutral: { fill: "#f1f5f9", ink: "#334155", icon: "tick" },
+          };
+          const stKey = String(a.status || "neutral").toLowerCase();
+          const def = STATUS[stKey] || STATUS.neutral;
+          const bx = num(a.x), by = num(a.y);
+          const ssz = snapType(a.size, 12);
+          const bh = Math.max(ssz + 8, num(a.h, ssz + 8));
+          const sff = textFont(a), swt = parseWeight(a.weight, "600");
+          const stxt = String(a.text || a.label || "");
+          const iconName = a.icon || def.icon;
+          const hasIcon = Boolean(iconName && ICONS[iconName]);
+          const isz = hasIcon ? num(a.icon_size, Math.min(bh - 8, ssz * 1.05)) : 0;
+          const spad = num(a.pad, 8), sgap = hasIcon ? num(a.gap, 4) : 0;
+          const tw = measureW(stxt, ssz, sff, swt);
+          const bw = a.w !== undefined ? num(a.w) : Math.max(bh, tw + spad * 2 + (hasIcon ? isz + sgap : 0));
+          const srx = Math.min(num(a.rx, bh / 2), bh / 2);
+          const sfill = resolveColor(a.fill, theme, def.fill);
+          const sink = resolveColor(a.color, theme, def.ink);
+          const sstroke = a.stroke && a.stroke !== "none" ? resolveColor(a.stroke, theme, def.ink) : "none";
+          const ssw = num(a.sw, 0.8);
+          let z = `<g data-prim="status_badge">`;
+          z += `<rect x="${f2(bx)}" y="${f2(by)}" width="${f2(bw)}" height="${f2(bh)}" rx="${f2(srx)}" fill="${sfill}"${sstroke !== "none" ? ` stroke="${sstroke}" stroke-width="${ssw}"` : ""}/>`;
+          let stx = bx + bw / 2;
+          if (hasIcon) {
+            const ix = bx + spad, iy = by + (bh - isz) / 2;
+            z += `<g data-prim="icon" transform="translate(${f2(ix)}, ${f2(iy)}) scale(${(isz / 24).toFixed(3)})">${ICONS[iconName](sink)}</g>`;
+            stx = bx + spad + isz + sgap + (bw - spad * 2 - isz - sgap) / 2;
+          }
+          if (stxt) z += `<text x="${f2(stx)}" y="${f2(by + bh / 2 + ssz * 0.35)}" text-anchor="middle" font-family="${sff}" font-size="${ssz}" font-weight="${swt}" fill="${sink}">${esc(stxt)}</text>`;
+          z += `</g>`;
+          s = z;
+          break;
+        }
         case "heatmap": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 200), h = num(a.h, 160);
           const cols = Math.max(1, Math.round(num(a.cols, 6))), rows = Math.max(1, Math.round(num(a.rows, 5)));
@@ -5205,7 +5313,7 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','illustration','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge','dot_row','chip_row','code','table']);
+    const shared=new Set(['icon','illustration','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge','dot_row','chip_row','code','table','zoom_callout','status_badge']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;

@@ -1250,6 +1250,69 @@ export function auditStyle(file, svgPath) {
       m.bitmapTooLarge = bitmapTooLarge; m.bitmapDistorted = bitmapDistorted;
       m.bitmapWhitelist = bitmapUnmarked + bitmapLowRes + bitmapUnframed + bitmapTooLarge + bitmapDistorted;
       if (m.bitmapWhitelist > 0 && /figure=/.test(first)) warnings.push(`bitmapWhitelist=${m.bitmapWhitelist}: 位图使用不合规（如 ${bitmapSamples[0]}）；只有真实数据证据可嵌入位图，须标 data-semantic="asset_thumbnail"、配细边框、不放大、不超画布 25%；UI 框/图标/坐标轴/热力图/箭头/文字必须纯矢量`);
+
+      // 8f) high-order primitives (round 28): a zoom callout must actually magnify (>=1.5x the
+      //     source area, >=80x60 target, no overlap with its own source) and a status badge is a
+      //     micro-label (<=18 chars, on the type scale, pill tall enough, text inside the pill).
+      const primGroups = (name) => {
+        const out = [];
+        const open = `<g data-prim="${name}">`;
+        let i = 0;
+        while ((i = svg.indexOf(open, i)) >= 0) {
+          let j = i + open.length, depth = 1;
+          while (j < svg.length && depth > 0) {
+            const no = svg.indexOf("<g", j), nc = svg.indexOf("</g>", j);
+            if (nc < 0) break;
+            if (no >= 0 && no < nc) { depth++; j = no + 2; }
+            else { depth--; j = nc + 4; }
+          }
+          out.push(svg.slice(i + open.length, Math.max(i + open.length, j - 4)));
+          i = j;
+        }
+        return out;
+      };
+      const rectsOf = (body) => [...body.matchAll(/<rect\b([^>]*)\/?>/g)].map((x) => ({
+        x: Number((/\bx="(-?[\d.]+)"/.exec(x[1]) || [])[1]), y: Number((/\by="(-?[\d.]+)"/.exec(x[1]) || [])[1]),
+        w: Number((/\bwidth="([\d.]+)"/.exec(x[1]) || [])[1]), h: Number((/\bheight="([\d.]+)"/.exec(x[1]) || [])[1]),
+      })).filter((r) => [r.x, r.y, r.w, r.h].every(Number.isFinite) && r.w > 0 && r.h > 0);
+      const zoomGroups = primGroups("zoom_callout");
+      let zoomViolations = 0;
+      const zoomSamples = [];
+      for (const body of zoomGroups) {
+        const rs = rectsOf(body);
+        const lines = [...body.matchAll(/<line\b([^>]*)\/?>/g)].length;
+        if (rs.length < 2 || lines < 2) { zoomViolations++; zoomSamples.push("zoom_callout 缺少源框/目标框/两条连线"); continue; }
+        const [src, tgt] = rs;
+        const srcArea = src.w * src.h, tgtArea = tgt.w * tgt.h;
+        if (tgtArea < srcArea * 1.5) { zoomViolations++; zoomSamples.push(`放大倍率不足（目标 ${Math.round(tgt.w)}×${Math.round(tgt.h)} 仅 ${(tgtArea / srcArea).toFixed(2)}× 源框）`); }
+        if (tgt.w < 80 || tgt.h < 60) { zoomViolations++; zoomSamples.push(`目标面板过小（${Math.round(tgt.w)}×${Math.round(tgt.h)}，需 ≥80×60 才放得下细节）`); }
+        const ox = Math.min(src.x + src.w, tgt.x + tgt.w) - Math.max(src.x, tgt.x);
+        const oy = Math.min(src.y + src.h, tgt.y + tgt.h) - Math.max(src.y, tgt.y);
+        if (ox > 2 && oy > 2) { zoomViolations++; zoomSamples.push("目标面板与源框重叠"); }
+      }
+      m.zoomCallouts = zoomGroups.length;
+      m.zoomCalloutViolations = zoomViolations;
+      if (zoomViolations > 0) warnings.push(`zoomCallout=${zoomViolations}: 放大呼出不合规（如 ${zoomSamples[0]}）；zoom_callout 的目标面板须 ≥1.5× 源框面积、≥80×60、且不与源框重叠`);
+      const badgeGroups = primGroups("status_badge");
+      let badgeViolations = 0;
+      const badgeSamples = [];
+      for (const body of badgeGroups) {
+        const rs = rectsOf(body);
+        const tm = /<text\b([^>]*)>([^<]*)<\/text>/.exec(body);
+        if (!rs.length || !tm) { badgeViolations++; badgeSamples.push("status_badge 缺少药丸底或文字"); continue; }
+        const pill = rs[0];
+        const txt = tm[2].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+        const fsz = Number((/font-size="([\d.]+)"/.exec(tm[1]) || [])[1] || 12);
+        if (txt.length > 18) { badgeViolations++; badgeSamples.push(`徽章文字过长（"${txt.slice(0, 20)}…" ${txt.length} 字符，>18）`); }
+        if (!TYPE_SCALE.some((s) => Math.abs(s - fsz) <= 0.2)) { badgeViolations++; badgeSamples.push(`徽章字号 ${fsz}px 不在 12/16/20/24/28 上`); }
+        if (pill.h < fsz + 6) { badgeViolations++; badgeSamples.push(`药丸高 ${Math.round(pill.h)}px 放不下 ${fsz}px 文字`); }
+        const tw = textWidth(txt, fsz);
+        if (tw > pill.w - 6) { badgeViolations++; badgeSamples.push(`徽章文字溢出药丸（文字 ${Math.round(tw)}px > 药丸 ${Math.round(pill.w)}px）`); }
+      }
+      m.statusBadges = badgeGroups.length;
+      m.statusBadgeViolations = badgeViolations;
+      if (badgeViolations > 0) warnings.push(`statusBadge=${badgeViolations}: 状态徽章不合规（如 ${badgeSamples[0]}）；徽章是微标签：文字 ≤18 字符、字号走 12/16/20/24/28、药丸高 ≥ 字号+6、文字不溢出`);
+      if (badgeGroups.length > 6) warnings.push(`statusBadges=${badgeGroups.length}: 状态徽章超过 6 个易显仪表盘味；只给关键状态（冻结/可训练/Ours/通过/失败）加徽章`);
     } finally {
       if (cleanupSvg) cleanupSvg();
     }

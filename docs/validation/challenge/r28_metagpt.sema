@@ -1,0 +1,95 @@
+# MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework (ICLR 2024 Oral, arXiv 2308.00352)
+# Round 28 dynamic challenge set — blind generation from Abstract + Method only.
+# 1240x780 (aspect 1.59). SOP assembly line (5 role cards) -> publish-subscribe message pool ->
+# executable feedback loop (zoom_callout from the Engineer card) + role subscription matrix.
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== stage headers =====
+illustration kind=step_badge n=1 x=24 y=32 size=28 r=10 color=#1d4ed8
+text x=60 y=54 size=24 weight=700 color=#1d4ed8 text="SOP assembly line"
+illustration kind=step_badge n=2 x=800 y=32 size=28 r=10 color=#b45309
+text x=836 y=54 size=24 weight=700 color=#111827 text="Publish-subscribe"
+illustration kind=step_badge n=3 x=24 y=328 size=28 r=10 color=#0f766e
+text x=60 y=350 size=24 weight=700 color=#111827 text="Executable feedback"
+
+# ===== two unequal pastel panels (core stage stroked) =====
+panel style=paper x=24 y=88 w=760 h=220 fill=#eaf2fd
+panel style=paper x=800 y=88 w=416 h=220 fill=#fff6df stroke=#b45309 sw=1.2
+
+# ===== panel 1: SOP assembly line (5 roles, unequal work, equal cards) =====
+status_badge x=44 y=92 text="React-style" status=info size=16
+rect x=44 y=124 w=128 h=148 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+illustration kind=step_badge n=1 x=52 y=132 size=24 r=8 color=#1d4ed8
+text x=108 y=184 size=20 weight=700 align=middle color=#111827 text="Product Mgr"
+text x=108 y=220 size=16 align=middle color=#475569 text="PRD"
+text x=108 y=248 size=16 align=middle color=#475569 text="User stories"
+rect x=192 y=124 w=128 h=148 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
+illustration kind=step_badge n=2 x=200 y=132 size=24 r=8 color=#0ea5e9
+text x=256 y=184 size=20 weight=700 align=middle color=#111827 text="Architect"
+text x=256 y=220 size=16 align=middle color=#475569 text="Design"
+text x=256 y=248 size=16 align=middle color=#475569 text="Interfaces"
+rect x=340 y=124 w=128 h=148 rx=6 fill=#e0e7ff stroke=#1e293b sw=1.2
+illustration kind=step_badge n=3 x=348 y=132 size=24 r=8 color=#4f46e5
+text x=404 y=184 size=20 weight=700 align=middle color=#111827 text="Project Mgr"
+text x=404 y=220 size=16 align=middle color=#475569 text="Tasks"
+text x=404 y=248 size=16 align=middle color=#475569 text="Assignment"
+rect x=488 y=124 w=128 h=148 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
+illustration kind=step_badge n=4 x=496 y=132 size=24 r=8 color=#16a34a
+text x=552 y=184 size=20 weight=700 align=middle color=#111827 text="Engineer"
+text x=552 y=220 size=16 align=middle color=#475569 text="Code"
+text x=552 y=248 size=16 align=middle color=#475569 text="Unit tests"
+rect x=636 y=124 w=128 h=148 rx=6 fill=#fef3c7 stroke=#1e293b sw=1.2
+illustration kind=step_badge n=5 x=644 y=132 size=24 r=8 color=#b45309
+text x=700 y=184 size=20 weight=700 align=middle color=#111827 text="QA Engineer"
+text x=700 y=220 size=16 align=middle color=#475569 text="Tests"
+text x=700 y=248 size=16 align=middle color=#475569 text="Review"
+line x1=172 y1=198 x2=192 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=320 y1=198 x2=340 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=468 y1=198 x2=488 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=616 y1=198 x2=636 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+# ===== panel 2: publish-subscribe message pool =====
+text x=820 y=124 size=20 weight=600 color=#111827 text="Message pool"
+rect x=820 y=136 w=376 h=40 rx=4 fill=#fff6df stroke=#b45309 sw=1.2
+chip_row x=828 y=144 items="PRD,Design,Tasks,Code,Tests" w=68 h=24 gap=4 rx=4 colors="#fff6df,#fff6df,#fff6df,#fff6df,#fff6df" stroke=#b45309 sw=0.8 size=16 color=#111827 weight=600
+line x1=860 y1=196 x2=860 y2=180 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=820 y=220 size=20 color=#475569 text="publish docs"
+line x1=1100 y1=180 x2=1100 y2=196 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=1000 y=220 size=20 color=#475569 text="subscribe by role"
+status_badge x=820 y=236 text="Prerequisites" status=warn size=16
+status_badge x=1000 y=236 text="No dialogue" status=info size=16
+rect x=820 y=268 w=376 h=28 rx=4 fill=#fff6df stroke=#b45309 sw=0.8
+text x=832 y=288 size=16 color=#111827 text="role, goal, constraints"
+
+# ===== cross-panel flow arrows =====
+line x1=784 y1=198 x2=800 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=1008 y1=308 x2=1008 y2=372 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+# ===== zoom callout: Engineer card -> executable feedback loop =====
+zoom_callout x=488 y=124 w=128 h=148 tx=600 ty=416 tw=592 th=316 label="Zoom: executable feedback" label_size=16 label_color=#475569 stroke=#b45309 sw=1.2 fill=#fffdf7
+zone x=24 y=372 w=1192 h=384 rx=4 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"
+
+# ===== zone left: role subscription matrix + structured docs =====
+text x=48 y=420 size=20 weight=600 color=#111827 text="Role subscriptions"
+heatmap x=140 y=440 w=340 h=200 cols=5 rows=5 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#bfdbfe,#1d4ed8" xlabels="Req,PRD,Design,Tasks,Code" ylabels="PM,Arch,PMgr,Eng,QA" label_size=16 label_color=#475569 label_pad=6 values="1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,1,1,0, 0,0,0,1,1"
+text x=48 y=690 size=20 color=#475569 text="Prerequisite docs"
+status_badge x=48 y=708 text="role-scoped" status=info size=16
+illustration kind=stack_cards x=496 y=520 size=88
+
+# ===== zone right: executable feedback loop (inside the zoom target) =====
+rect x=632 y=456 w=160 h=52 rx=8 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=712 y=490 size=20 weight=600 align=middle color=#111827 text="Write code"
+line x1=792 y1=482 x2=840 y2=482 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=840 y=456 w=160 h=52 rx=8 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=920 y=490 size=20 weight=600 align=middle color=#111827 text="Run tests"
+line x1=920 y1=508 x2=920 y2=556 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=840 y=556 w=160 h=52 rx=8 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=920 y=590 size=20 weight=600 align=middle color=#111827 text="Test results"
+line x1=1000 y1=582 x2=1048 y2=582 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=1056 y=590 size=20 color=#475569 text="next task"
+line x1=840 y1=582 x2=792 y2=582 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=632 y=556 w=160 h=52 rx=8 fill=#fdecec stroke=#b91c1c sw=0.8
+text x=712 y=590 size=20 weight=600 align=middle color=#111827 text="Debug"
+line x1=712 y1=556 x2=712 y2=512 stroke=#b91c1c sw=1.2 dash="4,3" arrow=end arrow_size=6 arrow_units=px
+status_badge x=632 y=632 text="retry ≤ 3" status=warn size=16
+text x=632 y=692 size=20 color=#475569 text="execution memory"

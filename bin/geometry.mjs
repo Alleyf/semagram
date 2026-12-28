@@ -29,6 +29,13 @@ const resolve = (v, fallback) => {
   if (Object.hasOwn(EXTRA, s)) return EXTRA[s];
   return s;
 };
+// Composite primitives snap their micro-labels to the five-step type scale (12/16/20/24/28).
+const snapType = (v, d = 12) => {
+  const n = Number.isFinite(Number(v)) && v !== "" && v !== undefined ? Number(v) : d;
+  let best = 12, bd = Infinity;
+  for (const s of [12, 16, 20, 24, 28]) { const dd = Math.abs(s - n); if (dd < bd) { bd = dd; best = s; } }
+  return best;
+};
 
 // Rendered width of a formula: the LaTeX source is far wider than the glyphs it draws, so strip
 // commands, braces and script markers down to the visible symbols before measuring.
@@ -305,6 +312,62 @@ export function dslAtoms(engine, source, theme) {
       kind = "stroke"; box = pathExtent(a.d); stroke = resolve(a.stroke, null);
     } else if (type === "brace") {
       kind = "stroke"; const x = num(a, "x", 0), y = num(a, "y", 0), h = num(a, "h", 0); box = [x - 4, y, x + 4, y + h]; stroke = resolve(a.stroke, null);
+    } else if (type === "zoom_callout") {
+      // Source frame + magnified target panel are two rects; the label sits inside the target.
+      const sx = num(a, "x", 0), sy = num(a, "y", 0), sw0 = num(a, "w", 60), sh0 = num(a, "h", 40);
+      const tx = num(a, "tx", sx + sw0 + 80), ty = num(a, "ty", sy), tw = num(a, "tw", 200), th = num(a, "th", 140);
+      const col = resolve(a.stroke, "#1d4ed8"), lw = num(a, "sw", 1.2);
+      const tgtFill = resolve(a.fill, "#edf1fc");
+      atoms.push({
+        id: it.id ? `${it.id}:src` : null, type: "rect", kind: "shape", box: [sx, sy, sx + sw0, sy + sh0], anchor: null, poly: null,
+        fill: a.src_fill ? resolve(a.src_fill, null) : null, stroke: col, strokeWidth: lw, alpha: 1, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+      });
+      atoms.push({
+        id: it.id ? `${it.id}:tgt` : null, type: "rect", kind: "shape", box: [tx, ty, tx + tw, ty + th], anchor: null, poly: null,
+        fill: tgtFill, stroke: col, strokeWidth: lw, alpha: 1, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+      });
+      const zlbl = String(a.label || a.title || "");
+      if (zlbl) {
+        const lsz = snapType(num(a, "label_size", 12));
+        const lw2 = estimateTextWidth(zlbl, `700 ${lsz}px Arial`);
+        const lx = tx + 8, ly = ty + lsz + 6, lcol = resolve(a.label_color, col);
+        atoms.push({
+          id: it.id ? `${it.id}:label` : null, type: "text", kind: "text", box: [lx, ly - lsz, lx + lw2, ly + lsz * 0.25], anchor: [lx, ly], poly: null,
+          fill: lcol, stroke: null, strokeWidth: 1, alpha: 1, text: zlbl, fontSize: lsz, fontWeight: "700", fontFamily: "Arial", align: "start", runs: [{ text: zlbl, fill: lcol }],
+        });
+      }
+      continue;
+    } else if (type === "status_badge") {
+      const STATUS = {
+        ok: ["#e9f8ee", "#166534", "check"], fail: ["#fdecec", "#b91c1c", "cross"], warn: ["#fff6df", "#b45309", "warn"],
+        info: ["#eaf2fd", "#1d4ed8", "bulb"], frozen: ["#eef2f7", "#475569", "lock"], train: ["#eaf2fd", "#1d4ed8", "flame"],
+        ours: ["#fff6df", "#b45309", "star"], new: ["#f3ecfd", "#6d28d9", "lightning"], neutral: ["#f1f5f9", "#334155", "tick"],
+      };
+      const stKey = String(a.status || "neutral").toLowerCase();
+      const def = STATUS[stKey] || STATUS.neutral;
+      const bx = num(a, "x", 0), by = num(a, "y", 0);
+      const ssz = snapType(num(a, "size", 12));
+      const bh = Math.max(ssz + 8, num(a, "h", ssz + 8));
+      const txt = String(a.text || a.label || "");
+      const hasIcon = Boolean(a.icon || def[2]);
+      const isz = hasIcon ? num(a, "icon_size", Math.min(bh - 8, ssz * 1.05)) : 0;
+      const spad = num(a, "pad", 8), sgap = hasIcon ? num(a, "gap", 4) : 0;
+      const tw = estimateTextWidth(txt, `600 ${ssz}px Arial`);
+      const bw = a.w !== undefined ? num(a, "w", 0) : Math.max(bh, tw + spad * 2 + (hasIcon ? isz + sgap : 0));
+      const sfill = resolve(a.fill, def[0]), sink = resolve(a.color, def[1]);
+      atoms.push({
+        id: it.id || null, type: "rect", kind: "shape", box: [bx, by, bx + bw, by + bh], anchor: null, poly: null,
+        fill: sfill, stroke: a.stroke && a.stroke !== "none" ? resolve(a.stroke, def[1]) : null, strokeWidth: num(a, "sw", 0.8), alpha: 1, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+      });
+      if (txt) {
+        const stx = hasIcon ? bx + spad + isz + sgap + (bw - spad * 2 - isz - sgap) / 2 : bx + bw / 2;
+        const by2 = by + bh / 2 + ssz * 0.35;
+        atoms.push({
+          id: it.id ? `${it.id}:text` : null, type: "text", kind: "text", box: [stx - tw / 2, by2 - ssz, stx + tw / 2, by2 + ssz * 0.25], anchor: [stx, by2], poly: null,
+          fill: sink, stroke: null, strokeWidth: 1, alpha: 1, text: txt, fontSize: ssz, fontWeight: "600", fontFamily: "Arial", align: "middle", runs: [{ text: txt, fill: sink }],
+        });
+      }
+      continue;
     } else if (type === "poly") {
       const pts = String(a.pts || "").trim().split(/\s+/).map(p => p.split(",").map(Number)).filter(p => p.length === 2 && p.every(Number.isFinite));
       if (pts.length) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }

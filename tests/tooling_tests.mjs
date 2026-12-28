@@ -917,6 +917,36 @@ icon kind=cpu x=20 y=280 size=24`);
   fs.writeFileSync(bmpUp, `canvas w=600 h=400 bg=#ffffff figure=method\nrect x=40 y=40 w=320 h=240 rx=4 fill=#ffffff stroke=#475569 sw=0.8\nasset x=40 y=40 w=320 h=240 src="${png160}" semantic=asset_thumbnail`);
   const bmpUpRes = auditStyle(bmpUp);
   assert.ok(bmpUpRes.bitmapLowRes >= 1, `an upscaled thumbnail must be counted (got ${bmpUpRes.bitmapLowRes})`);
+  // round 28: zoom_callout (magnified inset) + status_badge (status pill) primitives
+  const zoomOk = path.join(tmp, "zoom_ok.sema");
+  fs.writeFileSync(zoomOk, `canvas w=900 h=480 bg=#ffffff figure=method
+rect x=60 y=90 w=120 h=60 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+zoom_callout x=60 y=90 w=120 h=60 tx=440 ty=60 tw=300 th=220 label="Zoom x4" stroke=#1d4ed8 sw=1.2
+status_badge x=44 y=200 text="Frozen" status=frozen size=16
+status_badge x=180 y=200 text="Ours" status=ours size=16`);
+  const zoomOkRes = auditStyle(zoomOk);
+  assert.equal(zoomOkRes.zoomCallouts, 1, `zoom_callout must be counted (got ${zoomOkRes.zoomCallouts})`);
+  assert.equal(zoomOkRes.zoomCalloutViolations, 0, `a magnified, non-overlapping callout must pass (got ${zoomOkRes.zoomCalloutViolations})`);
+  assert.equal(zoomOkRes.statusBadges, 2, `status badges must be counted (got ${zoomOkRes.statusBadges})`);
+  assert.equal(zoomOkRes.statusBadgeViolations, 0, `short on-scale badges must pass (got ${zoomOkRes.statusBadgeViolations})`);
+  const zoomBad = path.join(tmp, "zoom_bad.sema");
+  fs.writeFileSync(zoomBad, `canvas w=900 h=480 bg=#ffffff figure=method
+zoom_callout x=60 y=90 w=120 h=60 tx=240 ty=90 tw=120 th=60 label="Zoom"
+status_badge x=44 y=300 text="This badge label is far too long to be a micro label" status=ok size=16`);
+  const zoomBadRes = auditStyle(zoomBad);
+  assert.ok(zoomBadRes.zoomCalloutViolations >= 1, `a 1.0x callout must be flagged (got ${zoomBadRes.zoomCalloutViolations})`);
+  assert.ok(zoomBadRes.warnings.some((w) => w.startsWith("zoomCallout=")), "a non-magnifying callout must warn");
+  assert.ok(zoomBadRes.statusBadgeViolations >= 1, `a 52-char badge must be flagged (got ${zoomBadRes.statusBadgeViolations})`);
+  assert.ok(zoomBadRes.warnings.some((w) => w.startsWith("statusBadge=")), "an overlong badge must warn");
+  const { loadEngine: loadEngine28 } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const engine28 = loadEngine28();
+  const zoomSnapSvg = engine28.compile(`canvas w=900 h=480 bg=#ffffff figure=method
+zoom_callout x=60 y=90 w=120 h=60 tx=440 ty=60 tw=300 th=220 label="Zoom" label_size=11
+status_badge x=44 y=200 text="Frozen" status=frozen size=13`, { theme: "original" }).svg;
+  assert.ok(/<g data-prim="zoom_callout">/.test(zoomSnapSvg), "zoom_callout must emit a data-prim group");
+  assert.ok(/<g data-prim="status_badge">/.test(zoomSnapSvg), "status_badge must emit a data-prim group");
+  assert.ok(/font-size="12"/.test(zoomSnapSvg), "off-scale micro-label sizes must snap to the type scale");
+  assert.ok(!/font-size="11"/.test(zoomSnapSvg) && !/font-size="13"/.test(zoomSnapSvg), "snapped sizes must not keep 11/13");
   assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
   const dataFig = path.join(tmp, "datafig.sema");
