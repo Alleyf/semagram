@@ -13,7 +13,7 @@ import { loadElements } from "./_elements.mjs";
 const RICH_DSL = new Set(["heatmap", "curve", "bars", "grouped_bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "illustration", "wave", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack", "tokens", "dot_row", "chip_row"]);
 const CONTAINER_DSL = new Set(["panel"]);
 const LABEL_DSL = new Set(["icon", "math"]);
-const DATA_ATOMS = new Set(["bars", "heatmap", "curve", "scatter", "boxplot", "radar"]);
+const DATA_ATOMS = new Set(["bars", "grouped_bars", "heatmap", "curve", "scatter", "boxplot", "radar"]);
 // Concrete artifacts: paper-specific examples, illustrations, 3D blocks, real data and formulas.
 const CONCRETE_GROUPS = {
   asset: ["asset"],

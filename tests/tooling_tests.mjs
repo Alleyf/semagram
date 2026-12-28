@@ -719,6 +719,78 @@ table x=40 y=260 w=200 cols="Method,Acc" rows="A|94.2;B|87.7" size=11
 chip_row x=400 y=260 items="a,b,c" w=40 h=22 size=11`);
   const fitOkRes = auditStyle(fitOkSema);
   assert.equal(fitOkRes.labelFit, 0, `labels that fit their slots must not warn (got ${fitOkRes.labelFit})`);
+  // round 23: data-figure genre (subplot grid, no chart-chaining arrows), panel slack / internal
+  // holes, and core-module visual weighting for staged architecture figures.
+  const chainSema = path.join(tmp, "data_chain.sema");
+  fs.writeFileSync(chainSema, `canvas w=1000 h=500 bg=#ffffff figure=data
+panel style=paper x=20 y=20 w=300 h=300 fill=#f1f5f9
+panel style=paper x=350 y=20 w=300 h=300 fill=#f1f5f9
+panel style=paper x=680 y=20 w=300 h=300 fill=#f1f5f9
+bars x=40 y=60 w=260 h=220 values="10,20,30" labels="A,B,C" label_size=14
+heatmap x=370 y=60 w=260 h=220 cols=3 rows=3 values="0.1,0.5,0.9,0.2,0.3,0.7,0.2,0.4,0.5" label_size=14
+curve x=700 y=60 w=260 h=220 values="1,2,3,4" label_size=14
+line x1=320 y1=170 x2=348 y2=170 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=650 y1=170 x2=678 y2=170 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px`);
+  const chainRes = auditStyle(chainSema);
+  assert.equal(chainRes.dataFigureArrows, 2, `chart-to-chart arrows in a data figure must be counted (got ${chainRes.dataFigureArrows})`);
+  assert.ok(chainRes.warnings.some((w) => w.startsWith("dataFigureArrows=")), "chart-chaining arrows in a data figure must warn");
+  assert.equal(chainRes.equalPanels, 1, "equal subplot panels are still measured");
+  assert.ok(!chainRes.warnings.some((w) => w.startsWith("equalPanels=")), "equal-width subplots are correct in a data figure");
+  assert.ok(!chainRes.warnings.some((w) => w.startsWith("flowArrows=")), "data figures are exempt from the flow-arrow floor");
+  const methodPanelsSema = path.join(tmp, "method_panels.sema");
+  fs.writeFileSync(methodPanelsSema, `canvas w=1000 h=500 bg=#ffffff figure=method
+panel style=paper x=20 y=20 w=300 h=300 fill=#f1f5f9
+panel style=paper x=350 y=20 w=300 h=300 fill=#f1f5f9`);
+  const methodPanelsRes = auditStyle(methodPanelsSema);
+  assert.ok(methodPanelsRes.warnings.some((w) => w.startsWith("equalPanels=")), "equal-width stage panels in a method figure must still warn");
+  const subplotSema = path.join(tmp, "subplot_labels.sema");
+  fs.writeFileSync(subplotSema, `canvas w=1000 h=500 bg=#ffffff figure=data
+panel style=paper x=20 y=20 w=300 h=300 fill=#f1f5f9
+panel style=paper x=350 y=20 w=300 h=300 fill=#f1f5f9
+text x=40 y=50 size=20 weight=700 color=#111827 text="(a) Accuracy"
+text x=370 y=50 size=20 weight=700 color=#111827 text="(b) Gain"`);
+  const subplotRes = auditStyle(subplotSema);
+  assert.equal(subplotRes.subplotLabels, 2, `(a)/(b) subplot labels must be counted (got ${subplotRes.subplotLabels})`);
+  assert.equal(subplotRes.stepBadges, 2, "subplot labels count as panel badges");
+  assert.ok(!subplotRes.warnings.some((w) => w.startsWith("stepBadges=")), "subplot labels satisfy the badge floor");
+  const slackSema = path.join(tmp, "panel_slack.sema");
+  fs.writeFileSync(slackSema, `canvas w=1000 h=500 bg=#ffffff figure=method
+panel style=paper x=20 y=20 w=600 h=300 fill=#f1f5f9
+text x=40 y=60 size=18 color=#111827 text="Title"
+bars x=40 y=80 w=200 h=180 values="10,20,30" labels="A,B,C" label_size=14`);
+  const slackRes = auditStyle(slackSema);
+  assert.ok(slackRes.panelSlack >= 1, `a panel whose content stops at 40% width must be flagged (got ${slackRes.panelSlack})`);
+  assert.ok(slackRes.warnings.some((w) => w.startsWith("panelSlack=")), "dead whitespace inside a panel must warn");
+  const holeSema = path.join(tmp, "zone_hole.sema");
+  fs.writeFileSync(holeSema, `canvas w=1000 h=500 bg=#ffffff figure=method
+zone x=20 y=20 w=900 h=200 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"
+bars x=40 y=60 w=200 h=120 values="10,20,30" labels="A,B,C" label_size=14
+text x=700 y=120 size=18 color=#111827 text="far right"`);
+  const holeRes = auditStyle(holeSema);
+  assert.ok(holeRes.emptyGap >= 1, `a wide hole between two clusters in one container must be flagged (got ${holeRes.emptyGap})`);
+  assert.ok(holeRes.warnings.some((w) => w.startsWith("emptyGap=")), "internal container holes must warn");
+  const flatSema = path.join(tmp, "core_flat.sema");
+  fs.writeFileSync(flatSema, `canvas w=1000 h=500 bg=#ffffff figure=method
+panel style=paper x=20 y=60 w=300 h=300 fill=#eaf4ff
+panel style=paper x=350 y=60 w=300 h=300 fill=#fff6df
+text x=36 y=44 size=20 weight=700 color=#111827 text="Stage one"
+text x=366 y=44 size=20 weight=700 color=#111827 text="Stage two"
+bars x=40 y=100 w=240 h=200 values="10,20,30" labels="A,B,C" label_size=14
+curve x=370 y=100 w=240 h=200 values="1,2,3" label_size=14`);
+  const flatRes = auditStyle(flatSema);
+  assert.equal(flatRes.coreWeight, 0, "uniform stage headers must read as flat");
+  assert.ok(flatRes.warnings.some((w) => w.startsWith("coreWeight=")), "flat stage hierarchy must warn");
+  const weightedSema = path.join(tmp, "core_weighted.sema");
+  fs.writeFileSync(weightedSema, `canvas w=1000 h=500 bg=#ffffff figure=method
+panel style=paper x=20 y=60 w=300 h=300 fill=#eaf4ff
+panel style=paper x=350 y=60 w=300 h=300 fill=#fff6df
+text x=36 y=44 size=20 weight=700 color=#111827 text="Stage one"
+text x=366 y=44 size=26 weight=700 color=#111827 text="Stage two"
+bars x=40 y=100 w=240 h=200 values="10,20,30" labels="A,B,C" label_size=14
+curve x=370 y=100 w=240 h=200 values="1,2,3" label_size=14`);
+  const weightedRes = auditStyle(weightedSema);
+  assert.equal(weightedRes.coreWeight, 1, "a larger core stage header must count as weighting");
+  assert.ok(!weightedRes.warnings.some((w) => w.startsWith("coreWeight=")), "weighted stage hierarchy must not warn");
   assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
   const dataFig = path.join(tmp, "datafig.sema");

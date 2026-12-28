@@ -49,8 +49,9 @@ text x=904 y=272 size=18 weight=600 color=#111827 text="retrieval attention"
 
 # ================= (4) Critic =================
 panel x=416 y=368 w=704 h=192 rx=8 fill=#eaf4ff stroke=#475569 sw=0.8
+rect x=416 y=376 w=5 h=176 rx=2 fill=#9f1239 stroke=none
 illustration kind=step_badge n=4 x=432 y=380 size=40 r=10.7 color=#9f1239
-text x=480 y=408 size=24 weight=700 color=#111827 text="Critic"
+text x=480 y=408 size=28 weight=700 color=#9f1239 text="Critic"
 # revision timeline
 text x=472 y=436 size=18 align=middle color=#475569 text="Round 1"
 text x=584 y=436 size=18 align=middle color=#475569 text="Round 2"

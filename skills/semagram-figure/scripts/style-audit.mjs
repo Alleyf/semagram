@@ -190,7 +190,12 @@ export function auditStyle(file, svgPath) {
     warnings.push(`cardGrid=${cnt}: 同尺寸圆角白卡阵列（${key} × ${cnt}）像仪表盘卡片网格；改为不等宽/不等高分区、粉彩面板分组或留白`);
   }
 
-  // 7d) flow arrows connecting panels/stages
+  // 7d) flow arrows connecting panels/stages.
+  //     Data figures (`canvas figure=data`) are subplot grids, not pipelines: chaining charts with
+  //     flow arrows turns an ablation study into a BI dashboard. They opt out of the arrow floor and
+  //     are flagged when arrows chain panels instead.
+  const figureKind = (/figure=(method|data)/.exec(first) || [])[1] || "method";
+  m.figureKind = figureKind;
   const panelsBox = panelLines.map((l) => {
     const t = l.trim();
     return {
@@ -223,7 +228,67 @@ export function auditStyle(file, svgPath) {
     if (!(a !== -1 && a === b)) flowArrows++;
   }
   m.flowArrows = flowArrows;
-  if (flowArrows < 2) warnings.push(`flowArrows=${flowArrows}: 跨面板/跨阶段流程箭头少于 2 个；用 line/path arrow=end 或 edge 连接阶段，避免各面板各自为政`);
+  if (figureKind === "data") {
+    // Chart-chaining arrows: an arrow whose two ends each sit on a data atom (chart/table) or on a
+    // panel that holds one. Tree edges and annotation arrows (tree -> table) touch at most one data
+    // atom, so taxonomy figures stay clean; a chart -> chart -> chart pipeline is what we flag.
+    const DATA_ATOM = /^(bars|grouped_bars|curve|heatmap|table|boxplot|radar|dot_row)\b/;
+    const dataAtoms = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!DATA_ATOM.test(t)) continue;
+      const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+      const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
+      let h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
+      if (/^table\b/.test(t) && !h) {
+        const rows = ((/rows="([^"]*)"/.exec(t) || [])[1] || "").split(";").filter((r) => r.trim()).length;
+        h = (rows + (/header=1\b/.test(t) ? 1 : 0)) * Number((/\brow_h=([\d.]+)/.exec(t) || [])[1] || 24) + 2 * Number((/\bpad=([\d.]+)/.exec(t) || [])[1] || 6);
+      }
+      if (Number.isFinite(x) && Number.isFinite(y) && w > 0 && h > 0) dataAtoms.push({ x, y, w, h });
+    }
+    const atomDist = (px, py) => {
+      let best = Infinity, idx = -1;
+      dataAtoms.forEach((a, i) => {
+        const dx = Math.max(a.x - px, 0, px - (a.x + a.w));
+        const dy = Math.max(a.y - py, 0, py - (a.y + a.h));
+        const d = Math.hypot(dx, dy);
+        if (d < best) { best = d; idx = i; }
+      });
+      return { d: best, idx };
+    };
+    const panelHasData = panelsBox.map((p) => dataAtoms.some((a) => a.x + a.w / 2 >= p.x && a.x + a.w / 2 <= p.x + p.w && a.y + a.h / 2 >= p.y && a.y + a.h / 2 <= p.y + p.h));
+    const endAtom = (px, py) => {
+      const pi = insidePanel(px, py);
+      if (pi !== -1) return panelHasData[pi] ? `panel${pi}` : null;
+      const { d, idx } = atomDist(px, py);
+      return d <= 80 ? `atom${idx}` : null;
+    };
+    let dataFigureArrows = 0;
+    for (const l of lines) {
+      const t = l.trim();
+      if (/^(edge|block_arrow)\b/.test(t)) { dataFigureArrows++; continue; }
+      if (!/^(line|path)\b/.test(t) || !/\barrow=(end|both)\b/.test(t)) continue;
+      let x1, y1, x2, y2;
+      if (/^line\b/.test(t)) {
+        x1 = Number((/\bx1=(-?[\d.]+)/.exec(t) || [])[1]);
+        y1 = Number((/\by1=(-?[\d.]+)/.exec(t) || [])[1]);
+        x2 = Number((/\bx2=(-?[\d.]+)/.exec(t) || [])[1]);
+        y2 = Number((/\by2=(-?[\d.]+)/.exec(t) || [])[1]);
+      } else {
+        const d = (/d="([^"]*)"/.exec(t) || [])[1] || "";
+        const nums = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        if (nums.length >= 4) { x1 = nums[0]; y1 = nums[1]; x2 = nums[nums.length - 2]; y2 = nums[nums.length - 1]; }
+      }
+      if (![x1, y1, x2, y2].every(Number.isFinite)) continue;
+      const a = endAtom(x1, y1), b = endAtom(x2, y2);
+      if (a && b && a !== b) dataFigureArrows++;
+    }
+    m.dataFigureArrows = dataFigureArrows;
+    if (dataFigureArrows >= 2) warnings.push(`dataFigureArrows=${dataFigureArrows}: 数据图用 ${dataFigureArrows} 条流程箭头把统计图表串成流水线（BI 看板味）；改成等高对齐的 (a)(b)(c) 子图网格，表格还给 LaTeX`);
+  } else if (flowArrows < 2) {
+    warnings.push(`flowArrows=${flowArrows}: 跨面板/跨阶段流程箭头少于 2 个；用 line/path arrow=end 或 edge 连接阶段，避免各面板各自为政`);
+  }
 
   // 7e) paper-figure style (round 12 hard rules): white cards, dashed zones, step badges,
   //     examples/illustrations, generic icons, placeholder tokens, shadow/radius discipline and
@@ -247,9 +312,11 @@ export function auditStyle(file, svgPath) {
 
   const badgeTexts = textLines.filter((l) => /text="[①②③④⑤⑥⑦⑧⑨⑩]/.test(l)).length;
   const badgeIllus = lines.filter((l) => /^illustration\b/.test(l.trim()) && /kind=step_badge/.test(l)).length;
-  const stepBadges = badgeTexts + badgeIllus;
+  const subplotLabels = textLines.filter((l) => /text="\([a-h]\)\s/.test(l)).length;
+  const stepBadges = badgeTexts + badgeIllus + subplotLabels;
   m.stepBadges = stepBadges;
-  if (panels >= 2 && stepBadges < 2) warnings.push(`stepBadges=${stepBadges}: 多面板流程/框架图少于 2 个编号徽章；用 ① 或 illustration kind=step_badge 标出阶段顺序`);
+  m.subplotLabels = subplotLabels;
+  if (panels >= 2 && stepBadges < 2) warnings.push(`stepBadges=${stepBadges}: 多面板流程/框架图少于 2 个编号徽章；用 ① / illustration kind=step_badge 标出阶段顺序，数据子图用 (a)(b)(c) 子图标签`);
 
   const assets = lines.filter((l) => /^asset\b/.test(l.trim())).length;
   const customIllustrations = lines.filter((l) => /^illustration\b/.test(l.trim())).length;
@@ -259,7 +326,9 @@ export function auditStyle(file, svgPath) {
   m.customIllustrations = customIllustrations;
   m.icons = icons;
   m.threeD = threeD;
-  if (assets + customIllustrations + threeD < 1) warnings.push(`artifacts=0: 缺少示例输入/输出或手绘插图/3D 块；每图至少 1 个论文具体对象（asset / illustration / box3d / slab）`);
+  // Data figures are charts by nature (ablation / benchmark plots): their concrete objects are the
+  // measured data itself, so a decorative illustration would be wrong there.
+  if (figureKind !== "data" && assets + customIllustrations + threeD < 1) warnings.push(`artifacts=0: 缺少示例输入/输出或手绘插图/3D 块；每图至少 1 个论文具体对象（asset / illustration / box3d / slab）`);
   const genericIcons = icons + customIllustrations + assets > 0 ? icons / (icons + customIllustrations + assets) : 0;
   m.genericIcons = Number(genericIcons.toFixed(2));
   if (icons >= 4 && genericIcons > 0.7) warnings.push(`genericIcons=${m.genericIcons}: 通用图标占比过高（${icons} 图标 vs ${customIllustrations} 插图 / ${assets} 贴图）；用论文定制插图或真实示例替代通用图标`);
@@ -401,14 +470,12 @@ export function auditStyle(file, svgPath) {
   const panelWs = panelLines.map((l) => Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0)).filter((v) => v > 0);
   const equalPanels = panelWs.length >= 2 && panelWs.every((v) => Math.abs(v - panelWs[0]) <= 1);
   m.equalPanels = equalPanels ? 1 : 0;
-  if (equalPanels) warnings.push(`equalPanels=1: ${panelWs.length} 个面板等宽；按内容分配宽度（核心模块 ≥40%W，其余收窄），避免等宽卡片阵列`);
+  if (equalPanels && figureKind !== "data") warnings.push(`equalPanels=1: ${panelWs.length} 个面板等宽；按内容分配宽度（核心模块 ≥40%W，其余收窄），避免等宽卡片阵列`);
 
   // 7h) round 14: Method Figure, not a technical poster.
   //     (1) method figures carry data flow + core innovation only: no code blocks, result tables,
   //         hyper-parameter tables or loss curves (those live in Table 1 / Experimental Setup / Appendix).
-  //         Data figures opt out with `canvas figure=data`.
-  const figureKind = (/figure=(method|data)/.exec(first) || [])[1] || "method";
-  m.figureKind = figureKind;
+  //         Data figures opt out with `canvas figure=data` (equal-width subplot grids are correct there).
   let codeBlocks = 0, resultTables = 0, lossCurves = 0;
   for (const l of lines) {
     const t = l.trim();
@@ -456,8 +523,9 @@ export function auditStyle(file, svgPath) {
   for (const l of lines) {
     const t = l.trim();
     const type = t.split(" ")[0];
-    const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
-    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+    const dotLike = type === "dot" || type === "circle";
+    const x = Number((dotLike ? /\bcx=(-?[\d.]+)/ : /\bx=(-?[\d.]+)/).exec(t)?.[1]);
+    const y = Number((dotLike ? /\bcy=(-?[\d.]+)/ : /\by=(-?[\d.]+)/).exec(t)?.[1]);
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     let w = Number((/\bw=([\d.]+)/.exec(t) || [])[1]);
     let h = Number((/\bh=([\d.]+)/.exec(t) || [])[1]);
@@ -477,6 +545,23 @@ export function auditStyle(file, svgPath) {
     } else if (type === "circle" || type === "dot") {
       const r = Number((/\br=([\d.]+)/.exec(t) || [])[1] || 6);
       w = w || r * 2; h = h || r * 2;
+      boxes.push({ type, x: x - w / 2, y: y - h / 2, w, h, line: t });
+      continue;
+    } else if (type === "heatmap") {
+      // The colorbar ramp and its tick labels are drawn inside the atom, to the right of the grid.
+      if (/colorbar=(1|true|yes)/.test(t)) w += 8 + Number((/\bcolorbar_w=([\d.]+)/.exec(t) || [])[1] || 8) + 34;
+    } else if (type === "chip_row" || type === "tokens") {
+      // w is the width of one chip; the row spans n chips plus n-1 gaps.
+      const items = ((/items="([^"]*)"/.exec(t) || /labels="([^"]*)"/.exec(t) || [])[1] || "").split(",").filter((v) => v.trim()).length;
+      const gap = Number((/\bgap=([\d.]+)/.exec(t) || [])[1] || 6);
+      if (items > 1 && w > 0) w = items * w + (items - 1) * gap;
+    } else if (type === "dot_row") {
+      const n = Number((/\bn=([\d.]+)/.exec(t) || [])[1] || 5);
+      const gap = Number((/\bgap=([\d.]+)/.exec(t) || [])[1] || 14);
+      const r = Number((/\br=([\d.]+)/.exec(t) || [])[1] || 5);
+      if (n > 1) { w = (n - 1) * gap + 2 * r; h = h || 2 * r; }
+      boxes.push({ type, x: x - r, y: y - r, w, h, line: t });
+      continue;
     }
     if (!(w > 0 && h > 0)) continue;
     boxes.push({ type, x, y, w, h, line: t });
@@ -501,6 +586,134 @@ export function auditStyle(file, svgPath) {
   }
   m.overflow = overflow;
   if (overflow > 0) warnings.push(`overflow=${overflow}: ${overflow} 个元素冲出所在面板边界（如 "${overflowSamples[0]}…"）；面板内边距 ≥12px，标题/胶囊/表格不得压边或溢出`);
+
+  //     (4b) panel slack: a panel whose content stops well short of its right/bottom edge reads as an
+  //          unfinished layout (a big dead whitespace block). The content bbox is measured from the
+  //          elements whose centre sits inside the panel; connectors and full-panel backdrops are
+  //          ignored. Fix by filling the panel (wider chart / second column) or narrowing the panel.
+  let panelSlack = 0;
+  const panelSlackSamples = [];
+  for (const p of panelBoxes) {
+    if (p.w < 200 || p.h < 120) continue;
+    let maxR = -Infinity, maxB = -Infinity, n = 0;
+    for (const b of boxes) {
+      if (b.type === "panel" || b.type === "zone") continue;
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      if (cx < p.x || cx > p.x + p.w || cy < p.y || cy > p.y + p.h) continue;
+      if (b.w >= p.w * 0.9 && b.h >= p.h * 0.9) continue;
+      n++;
+      maxR = Math.max(maxR, b.x + b.w);
+      maxB = Math.max(maxB, b.y + b.h);
+    }
+    if (n < 2) continue;
+    const slackR = (p.x + p.w - maxR) / p.w;
+    const slackB = (p.y + p.h - maxB) / p.h;
+    if (slackR > 0.18 || slackB > 0.18) {
+      panelSlack++;
+      panelSlackSamples.push(`panel@${p.x},${p.y} 右侧空 ${Math.round(Math.max(0, slackR) * 100)}% / 底部空 ${Math.round(Math.max(0, slackB) * 100)}%`);
+    }
+  }
+  m.panelSlack = panelSlack;
+  if (panelSlack > 0) warnings.push(`panelSlack=${panelSlack}: ${panelSlack} 个面板内留白失衡（如 ${panelSlackSamples[0]}）；把内容铺满面板或收窄面板，避免大块无效留白`);
+
+  //     (4c) internal hole: a wide empty band *between* two content clusters inside one container
+  //          (panel or zone) reads as a layout accident — e.g. a mechanism strip whose legend ends
+  //          at 60% and whose formula floats at 85%. Leading/trailing slack is panelSlack's job.
+  const zoneBoxes = lines.filter((l) => /^zone\b/.test(l.trim())).map((l) => ({
+    x: Number((/\bx=(-?[\d.]+)/.exec(l) || [])[1] || 0),
+    y: Number((/\by=(-?[\d.]+)/.exec(l) || [])[1] || 0),
+    w: Number((/\bw=([\d.]+)/.exec(l) || [])[1] || 0),
+    h: Number((/\bh=([\d.]+)/.exec(l) || [])[1] || 0),
+  })).filter((b) => b.w > 0 && b.h > 0);
+  let emptyGap = 0;
+  const emptyGapSamples = [];
+  for (const c of panelBoxes.concat(zoneBoxes)) {
+    if (c.w < 240) continue;
+    const iv = [];
+    for (const b of boxes) {
+      if (b.type === "panel" || b.type === "zone") continue;
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      if (cx < c.x || cx > c.x + c.w || cy < c.y || cy > c.y + c.h) continue;
+      if (b.w >= c.w * 0.9 && b.h >= c.h * 0.9) continue;
+      iv.push([b.x, b.x + b.w]);
+    }
+    if (iv.length < 2) continue;
+    iv.sort((a, b) => a[0] - b[0]);
+    let cur = iv[0][1], worst = 0, at = 0;
+    for (let i = 1; i < iv.length; i++) {
+      if (iv[i][0] > cur) { const g = iv[i][0] - cur; if (g > worst) { worst = g; at = cur; } }
+      cur = Math.max(cur, iv[i][1]);
+    }
+    if (worst > c.w * 0.12) {
+      emptyGap++;
+      emptyGapSamples.push(`容器@${c.x},${c.y} 在 x≈${Math.round(at)} 处有 ${Math.round(worst)}px 空洞（${Math.round((100 * worst) / c.w)}% 宽）`);
+    }
+  }
+  m.emptyGap = emptyGap;
+  if (emptyGap > 0) warnings.push(`emptyGap=${emptyGap}: ${emptyGap} 个容器内部出现大块空洞（如 ${emptyGapSamples[0]}）；把内容重新分布铺满容器，别让图例与公式各据一端`);
+
+  //     (4d) core-module visual weighting (round 23): a staged architecture figure has one core
+  //          innovation stage. When every stage header has the same size and ink colour and every
+  //          stage panel the same treatment, the figure reads flat — no visual anchor, and the
+  //          supporting stages compete with the contribution. Emphasis = a larger header
+  //          (>= 1.15x), an accent-coloured header, an accent bar on the core panel, or a stroked
+  //          core panel among unstroked ones.
+  if (figureKind !== "data" && panelLines.length >= 2) {
+    const boldTexts = textLines.map((l) => {
+      const t = l.trim();
+      return {
+        x: Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1] || 0),
+        y: Number((/\by=(-?[\d.]+)/.exec(t) || [])[1] || 0),
+        size: Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || 0),
+        weight: (/weight=(700|800|900|bold)/.test(t) ? 700 : Number((/\bweight=([\d.]+)/.exec(t) || [])[1] || 400)),
+        color: (/color=(#[0-9a-fA-F]{6})/.exec(t) || [])[1] || "",
+        text: (/text="([^"]*)"/.exec(t) || [])[1] || "",
+      };
+    }).filter((r) => r.weight >= 700 && r.size >= 16 && r.text.length >= 3);
+    // Stage containers: panels plus tinted/stroked rects that hold a stage (>= 3% of the canvas).
+    const stageBoxes = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(panel|rect)\b/.test(t)) continue;
+      const x = numOf(t, "x", NaN), y = numOf(t, "y", NaN), w = numOf(t, "w", 0), h = numOf(t, "h", 0);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || w * h < cw * ch * 0.03) continue;
+      const fill = (/\bfill=(#[0-9a-fA-F]{3,6})/.exec(t) || [])[1] || "";
+      if (/^rect\b/.test(t) && NEAR_WHITE(fill) && !/stroke=(#[0-9a-fA-F]{3,6})/.test(t)) continue;
+      stageBoxes.push({ x, y, w, h });
+    }
+    // One header per stage: the topmost bold text at the stage's top-left corner (inside the box or
+    // just above it, as in stage headers that sit outside the panel).
+    const headers = [];
+    for (const c of stageBoxes) {
+      const cand = boldTexts.filter((r) => r.x >= c.x - 8 && r.x <= c.x + Math.min(150, c.w * 0.55) && r.y >= c.y - 44 && r.y <= c.y + 68);
+      if (cand.length) headers.push(cand.sort((a, b) => a.y - b.y || a.x - b.x)[0]);
+    }
+    if (headers.length >= 2) {
+      const sizes = new Set(headers.map((r) => r.size));
+      const colors = new Set(headers.map((r) => r.color));
+      const accentBar = lines.some((l) => {
+        const t = l.trim();
+        if (!/^rect\b/.test(t)) return false;
+        const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1] || 0);
+        const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1] || 0);
+        const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
+        const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
+        if (!(w > 0 && h > 0)) return false;
+        const topBar = h <= 10 && w >= 40 && stageBoxes.some((p) => Math.abs(y - p.y) <= 12 && w >= p.w * 0.6);
+        const leftBar = w <= 10 && h >= 40 && stageBoxes.some((p) => Math.abs(x - p.x) <= 12 && h >= p.h * 0.6);
+        return topBar || leftBar;
+      });
+      const strokedPanel = panelLines.some((l) => {
+        const t = l.trim();
+        const sw = Number((/\bsw=([\d.]+)/.exec(t) || [])[1] || 0);
+        return /stroke=(#[0-9a-fA-F]{3,6})/.test(t) && sw >= 1.0;
+      });
+      const weighted = sizes.size > 1 || colors.size > 1 || accentBar || strokedPanel;
+      m.coreWeight = weighted ? 1 : 0;
+      m.stageHeaders = headers.length;
+      if (!weighted) warnings.push(`coreWeight=0: ${headers.length} 个阶段标题同字号（${[...sizes][0]}px）同墨色、面板同一处理，缺主次层次；把核心创新阶段标题放大 ≥1.15× 或改强调色，并在其面板顶部加 accent bar（h≤8 的色条），其余阶段降级`);
+    }
+  }
 
   //     (5) duplicate content: the same short chip_row (verdict/status chips) repeated in two places,
   //         the same formula (math expr) shown twice, or a table whose numeric cells repeat a chart's values.
@@ -743,7 +956,7 @@ export function auditStyle(file, svgPath) {
       m.fills = fills.size;
       m.hueFamilies = Object.values(famCount).filter((v) => v >= 3).length;
       m.saturatedHues = Object.values(satFamCount).filter((v) => v >= 2).length;
-      if (inkPct < 40) warnings.push(`inkOutline=${inkPct}%: 结构件描边以彩色为主（顶会图多为墨色描边 + 彩色填充）；把圆角模块/容器描边改为 #1e293b sw≥1.4`);
+      if (tot > 0 && inkPct < 40) warnings.push(`inkOutline=${inkPct}%: 结构件描边以彩色为主（顶会图多为墨色描边 + 彩色填充）；把圆角模块/容器描边改为 #1e293b sw≥1.4`);
       if (m.fills > 60) warnings.push(`fills=${m.fills}: 填充色过多（>60 种）；矩阵/条可共用同一渐变阶，其余合并到 ≤4 色系`);
       if (m.saturatedHues > 4) warnings.push(`hues=${m.saturatedHues}: 高饱和色相家族超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
       else if (m.hueFamilies > 4) warnings.push(`hues=${m.hueFamilies}: 色系超过 4 个；顶会图通常 3–4 色系 + 中性灰`);
