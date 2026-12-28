@@ -1,3 +1,4 @@
+# topology: dual-line-dataflow — 三阶段纵向流水线（预处理→预训练→扩散微调）+ 底部 Targeted Noising 加噪/去噪双轨
 # DiffuPac main figure — Method Figure (round 14)
 # 1160x760 (aspect 1.53). White canvas + three stage columns (Pcap Preprocessing ->
 # Pre-training -> Fine-tuning with Diffusion Model) + a bottom Targeted Noising

@@ -1341,4 +1341,63 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
   if (prevM2 === undefined) delete process.env.SEMAGRAM_ASSET_MANIFEST; else process.env.SEMAGRAM_ASSET_MANIFEST = prevM2;
   fs.rmSync(abDir, { recursive: true, force: true });
 }
+// round 30: topology planner + anti-template gates
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const tp = await import(pathToFileURL(path.join(root, "bin", "topology-plan.mjs")).href);
+  assert.equal(tp.TOPOLOGIES.length, 6, "topology planner must expose 5 method archetypes + subplot-grid");
+  for (const id of ["dual-line-dataflow", "branch-converge", "running-example", "closed-loop", "zoom-multiscale", "subplot-grid"]) {
+    assert.ok(tp.TOPOLOGIES.some((t) => t.id === id), `missing topology archetype ${id}`);
+  }
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-topo-"));
+  const write = (name, body) => { const p = path.join(td, name); fs.writeFileSync(p, body); return p; };
+  const base = `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\n`;
+  const noDecl = write("nodecl.sema", base + `rect x=40 y=40 w=120 h=60 rx=6 fill=#eaf2fd stroke=#1e293b sw=1.2\ntext x=56 y=76 size=20 text="A"\n`);
+  assert.ok(auditStyle(noDecl).warnings.some((w) => /^topologyPlan=missing/.test(w)), "a generated figure without a topology header must be flagged");
+  const badDecl = write("baddecl.sema", "# topology: three-col — 随便写一个理由凑够字数\n" + base + `rect x=40 y=40 w=120 h=60 rx=6 fill=#eaf2fd stroke=#1e293b sw=1.2\ntext x=56 y=76 size=20 text="A"\n`);
+  assert.ok(auditStyle(badDecl).warnings.some((w) => /^topologyPlan=three-col/.test(w)), "an unknown topology archetype must be flagged");
+  const shortReason = write("short.sema", "# topology: closed-loop — 闭环\n" + base + `rect x=40 y=40 w=120 h=60 rx=6 fill=#eaf2fd stroke=#1e293b sw=1.2\ntext x=56 y=76 size=20 text="A"\n`);
+  assert.ok(auditStyle(shortReason).warnings.some((w) => /^topologyPlan=reason/.test(w)), "a topology declaration without a real reason must be flagged");
+  const unfit = write("unfit.sema", "# topology: closed-loop — 声明闭环但布局里没有回边\n" + base + `rect x=40 y=40 w=120 h=60 rx=6 fill=#eaf2fd stroke=#1e293b sw=1.2\ntext x=56 y=76 size=20 text="A"\nline x1=160 y1=70 x2=240 y2=70 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\n`);
+  const unfitRes = auditStyle(unfit);
+  assert.equal(unfitRes.topologyFit, 0, "closed-loop without a backward arrow must fail the fit check");
+  assert.ok(unfitRes.warnings.some((w) => /^topologyFit=0/.test(w)));
+  const fit = write("fit.sema", "# topology: closed-loop — 观察结果沿外轨回到 agent 起点\n" + base + `rect x=40 y=40 w=120 h=60 rx=6 fill=#eaf2fd stroke=#1e293b sw=1.2\ntext x=56 y=76 size=20 text="A"\nline x1=160 y1=70 x2=240 y2=70 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\npath d="M 240 110 L 240 150 L 40 150 L 40 110" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\n`);
+  const fitRes = auditStyle(fit);
+  assert.equal(fitRes.topologyFit, 1, "closed-loop with a backward path must pass the fit check");
+  assert.ok(!fitRes.warnings.some((w) => /^topology/.test(w)));
+  assert.equal((await tp.checkTopology(fit)).ok, true, "topology-plan check must accept a declared + realised topology");
+  assert.equal((await tp.checkTopology(unfit)).ok, false, "topology-plan check must reject an unrealised topology");
+  const threeCol = write("threecol.sema", "# topology: dual-line-dataflow — 声明双线但实际是三栏模板\n" + `canvas w=1200 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\n` +
+    `illustration kind=step_badge n=1 x=24 y=24 size=28 r=10 color=#1d4ed8\nillustration kind=step_badge n=2 x=420 y=24 size=28 r=10 color=#1d4ed8\nillustration kind=step_badge n=3 x=816 y=24 size=28 r=10 color=#1d4ed8\n` +
+    `panel style=paper x=24 y=80 w=360 h=260 fill=#eaf2fd\npanel style=paper x=420 y=80 w=360 h=260 fill=#fff6df\npanel style=paper x=816 y=80 w=360 h=260 fill=#eefaf8\n` +
+    `line x1=24 y1=360 x2=1176 y2=360 stroke=#94a3b8 sw=0.8 dash="3,3"\n` +
+    `math x=24 y=420 size=16 expr="L = a + b + c + d"\nmath x=24 y=460 size=16 expr="q = x + y + z + w"\ntokens x=24 y=500 items="a,b,c" w=40 h=24 gap=4 rx=4 fill=#ffffff stroke=#1e293b sw=0.8 size=16\nstatus_badge x=24 y=560 text="single GPU" status=neutral size=16\n`);
+  const threeColRes = auditStyle(threeCol);
+  assert.equal(threeColRes.templateThreeCol, 1, "3 same-row panels + header badges + full-width dashed divider + bottom miscellany must trip templateThreeCol");
+  assert.ok(threeColRes.warnings.some((w) => /^templateThreeCol=1/.test(w)));
+  const dotNum = write("dotnum.sema", "# topology: running-example — 编号点阵测试用例\n" + base + `dot_row x=40 y=60 n=4 r=5 gap=16 colors="#cbd5e1,#1d4ed8" labels="1,2,3,4" label_size=16\n`);
+  assert.equal(auditStyle(dotNum).decorativeDotRow, 1, "a 1..n numbered dot_row is decorative");
+  const dotReal = write("dotreal.sema", "# topology: running-example — 真实标签点阵测试用例\n" + base + `dot_row x=40 y=60 n=3 r=5 gap=16 colors="#cbd5e1,#1d4ed8" labels="Adapter,Prompt,LoRA" label_size=16\n`);
+  assert.equal(auditStyle(dotReal).decorativeDotRow, 0, "a dot_row with real labels is not decorative");
+  const dotPanel = write("dotpanel.sema", "# topology: running-example — 面板内无标签点阵测试用例\n" + base + `panel style=paper x=20 y=20 w=400 h=200 fill=#eaf2fd\ndot_row x=60 y=80 n=6 r=5 gap=14 colors="#cbd5e1,#1d4ed8"\n`);
+  assert.equal(auditStyle(dotPanel).decorativeDotRow, 0, "an unlabelled dot_row inside a panel is a token row, not decoration");
+  const slabYellow = write("slabyellow.sema", "# topology: running-example — 黄色 3D 块测试用例\n" + base + `slab x=40 y=60 w=56 h=60 n=4 cap=10 tilt=0.24 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b" stroke=#1e293b sw=0.8\n`);
+  assert.equal(auditStyle(slabYellow).genericSlab, 1, "a yellow slab floating outside panels with no wire is generic");
+  const slabBlue = write("slabblue.sema", "# topology: running-example — 蓝色 3D 块测试用例\n" + base + `slab x=40 y=60 w=56 h=60 n=4 cap=10 tilt=0.24 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" stroke=#1e293b sw=0.8\n`);
+  assert.equal(auditStyle(slabBlue).genericSlab, 0, "a non-yellow slab is not the generic amber stack");
+  const badgeGen = write("badgegen.sema", "# topology: running-example — 通用徽章测试用例\n" + base + `status_badge x=40 y=60 text="single GPU" status=neutral size=16\nstatus_badge x=200 y=60 text="15 tasks" status=neutral size=16\nstatus_badge x=360 y=60 text="frozen" status=frozen size=16\n`);
+  assert.equal(auditStyle(badgeGen).genericBadge, 2, "single GPU / 15 tasks are generic capability badges; frozen is a module state");
+  const orphan = write("orphan.sema", "# topology: running-example — 底部孤立公式测试用例\n" + `canvas w=800 h=600 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\npanel style=paper x=24 y=24 w=360 h=200 fill=#eaf2fd\npanel style=paper x=416 y=24 w=360 h=200 fill=#fff6df\nmath x=24 y=300 size=16 expr="L = a + b + c + d"\nmath x=24 y=340 size=16 expr="q = x + y + z + w"\nmath x=24 y=380 size=16 expr="p = m + n + o + r"\n`);
+  assert.equal(auditStyle(orphan).orphanFormula, 3, "3 flat formulas stacked below the panels must be counted as orphan formulas");
+  const inPanel = write("inpanel.sema", "# topology: running-example — 面板内公式测试用例\n" + `canvas w=800 h=600 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\npanel style=paper x=24 y=24 w=360 h=400 fill=#eaf2fd\nmath x=40 y=300 size=16 expr="L = a + b + c + d"\nmath x=40 y=340 size=16 expr="q = x + y + z + w"\nmath x=40 y=380 size=16 expr="p = m + n + o + r"\n`);
+  assert.equal(auditStyle(inPanel).orphanFormula, 0, "formulas inside a panel are attached to the module, not orphaned");
+  fs.rmSync(td, { recursive: true, force: true });
+  for (const f of ["architecture_transformer", "paper_diffupac", "pipeline_rag", "training_pipeline_3d", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars", "agent_loop", "paper_wkm"]) {
+    const res = auditStyle(path.join(root, "docs", "validation", "generation", `${f}.sema`));
+    assert.equal(res.warnings.length, 0, `${f}.sema must stay clean under round 30 gates: ${res.warnings.join(" | ")}`);
+    assert.ok(res.topology && res.topology !== "none", `${f}.sema must declare a topology archetype`);
+    assert.equal(res.topologyFit, 1, `${f}.sema must realise its declared topology`);
+  }
+}
 console.log("tooling tests OK");

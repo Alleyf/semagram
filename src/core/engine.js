@@ -4462,14 +4462,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const parts = seg.split("|");
             const date = (parts[0] || "").trim(), desc = (parts[1] || "").trim(), col = (parts[2] || "#93c5fd").trim();
             const sx = x + i * segW, mx = sx + segW / 2;
-            s += `<rect x="${sx.toFixed(1)}" y="${barY}" width="${segW.toFixed(1)}" height="${barH}" fill="${col}"/>`;
-            s += `<line x1="${mx.toFixed(1)}" y1="${barY - 3}" x2="${mx.toFixed(1)}" y2="${barY + barH + 4}" stroke="${axCol}" stroke-width="1" stroke-dasharray="2.5,2.5"/>`;
-            if (i > 0) s += `<line x1="${sx.toFixed(1)}" y1="${axY - 4}" x2="${sx.toFixed(1)}" y2="${axY + 14}" stroke="${axCol}" stroke-width="1" stroke-dasharray="3,2.5"/>`;
-            if (date) s += `<text x="${mx.toFixed(1)}" y="${(axY - 5).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="${num(a.size, 10.5)}" font-weight="600" fill="${axCol}">${esc(date)}</text>`;
-            if (desc) s += `<text x="${mx.toFixed(1)}" y="${(axY + 14).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="${num(a.desc_size, 9.5)}" fill="${theme.muted}">${esc(desc)}</text>`;
+            s += `<rect x="${sx.toFixed(1)}" y="${barY}" width="${segW.toFixed(1)}" height="${barH}" fill="${col}" data-prim="timeline"/>`;
+            s += `<line x1="${mx.toFixed(1)}" y1="${barY - 3}" x2="${mx.toFixed(1)}" y2="${barY + barH + 4}" stroke="${axCol}" stroke-width="1" stroke-dasharray="2.5,2.5" data-prim="timeline"/>`;
+            if (i > 0) s += `<line x1="${sx.toFixed(1)}" y1="${axY - 4}" x2="${sx.toFixed(1)}" y2="${axY + 14}" stroke="${axCol}" stroke-width="1" stroke-dasharray="3,2.5" data-prim="timeline"/>`;
+            if (date) s += `<text x="${mx.toFixed(1)}" y="${(axY - 5).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="${num(a.size, 10.5)}" font-weight="600" fill="${axCol}" data-prim="timeline">${esc(date)}</text>`;
+            if (desc) s += `<text x="${mx.toFixed(1)}" y="${(axY + 14).toFixed(1)}" text-anchor="middle" font-family="${ff}" font-size="${num(a.desc_size, 9.5)}" fill="${theme.muted}" data-prim="timeline">${esc(desc)}</text>`;
           });
-          s += `<line x1="${x}" y1="${axY}" x2="${(x + w + 8).toFixed(1)}" y2="${axY}" stroke="${axCol}" stroke-width="1.5"/>`;
-          s += `<polygon points="${(x + w + 12).toFixed(1)},${axY} ${(x + w + 4).toFixed(1)},${axY - 4.2} ${(x + w + 4).toFixed(1)},${axY + 4.2}" fill="${axCol}"/>`;
+          s += `<line x1="${x}" y1="${axY}" x2="${(x + w + 8).toFixed(1)}" y2="${axY}" stroke="${axCol}" stroke-width="1.5" data-prim="timeline"/>`;
+          s += `<polygon points="${(x + w + 12).toFixed(1)},${axY} ${(x + w + 4).toFixed(1)},${axY - 4.2} ${(x + w + 4).toFixed(1)},${axY + 4.2}" fill="${axCol}" data-prim="timeline"/>`;
           break;
         }
         case "op": {

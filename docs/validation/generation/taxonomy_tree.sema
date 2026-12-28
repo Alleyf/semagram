@@ -1,3 +1,4 @@
+# topology: branch-converge — 三层分类树分支到 Adapter/Prompt/LoRA 家族，右侧汇聚到 LoRA 细节面板
 # Parameter-Efficient Fine-Tuning taxonomy — Method Figure (round 14)
 # Data figure (canvas figure=data): the trainable-budget table is the data content.
 # Layout: white canvas + orthogonal taxonomy tree (top) + real data table (bottom-left)

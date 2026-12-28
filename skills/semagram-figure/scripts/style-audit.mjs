@@ -16,7 +16,7 @@ import { findRoot } from "./_lib.mjs";
 // #475569 is the STYLE_GUIDE weak-text token (dark slate ink), not a gray annotation.
 const GRAY_EXEMPT = new Set(["#475569"]);
 // Internal stroke widths of composite atoms are not author-chosen line weights.
-const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module", "illustration", "icon"]);
+const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module", "illustration", "icon", "timeline"]);
 
 const hex2rgb = (h) => {
   const n = parseInt(String(h).replace("#", ""), 16);
@@ -52,7 +52,8 @@ function compileTempSvg(file) {
 }
 
 export function auditStyle(file, svgPath) {
-  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith("#"));
+  const raw = fs.readFileSync(file, "utf8");
+  const lines = raw.split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith("#"));
   const first = lines.find((l) => l.trim().startsWith("canvas")) || "";
   const cw = Number((/w=([\d.]+)/.exec(first) || [])[1] || 1000);
   const ch = Number((/h=([\d.]+)/.exec(first) || [])[1] || 600);
@@ -354,6 +355,264 @@ export function auditStyle(file, svgPath) {
   const rxUniformity = rxRects >= 8 ? Math.max(...Object.values(rxCounts)) / rxRects : 0;
   m.rxUniformity = Number(rxUniformity.toFixed(2));
   if (rxUniformity > 0.8) warnings.push(`rxUniformity=${m.rxUniformity}: ${Math.round(rxUniformity * 100)}% 的圆角矩形用同一 rx；圆角保持 2–3 级（面板 14–18 / 小元素 6–8）`);
+
+  // 7f) round 30: topology plan + anti-template gates.
+  //     Every generated figure declares its topology archetype in the header before layout
+  //     (`# topology: <archetype> — <reason>`). Method archetypes: dual-line-dataflow /
+  //     branch-converge / running-example / closed-loop / zoom-multiscale (data: subplot-grid).
+  //     The gates reject the cross-paper "universal three-column" template and decorative
+  //     filler (numbered dot rows, generic yellow slabs, capability badges, orphan formulas).
+  const TOPOLOGY_ARCHETYPES = ["dual-line-dataflow", "branch-converge", "running-example", "closed-loop", "zoom-multiscale", "subplot-grid"];
+  const topoM = /^#\s*topology:\s*([a-z-]+)\s*(?:[—–\-|:]\s*(.+))?$/im.exec(raw);
+  const topoKind = topoM ? topoM[1].toLowerCase() : "";
+  const topoReason = topoM && topoM[2] ? topoM[2].trim() : "";
+  m.topology = topoKind || "none";
+  const isGenerated = /figure=/.test(first);
+  if (isGenerated) {
+    if (!topoM) warnings.push(`topologyPlan=missing: 生成图缺少拓扑原型声明；写 .sema 前先在头部注释写 "# topology: <原型> — <理由>"（原型：dual-line-dataflow / branch-converge / running-example / closed-loop / zoom-multiscale；数据图用 subplot-grid）`);
+    else if (!TOPOLOGY_ARCHETYPES.includes(topoKind)) warnings.push(`topologyPlan=${topoKind}: 未知拓扑原型；可选 dual-line-dataflow / branch-converge / running-example / closed-loop / zoom-multiscale（数据图 subplot-grid）`);
+    else if (topoReason.length < 12) warnings.push(`topologyPlan=reason: 拓扑原型 "${topoKind}" 缺少选择理由（≥12 字，说明为什么该原型最贴合论文机制）`);
+  }
+
+  const dslBox = (t) => {
+    const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+    const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
+    const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
+    return [x, y, w, h].every(Number.isFinite) && w > 0 && h > 0 ? { x, y, w, h } : null;
+  };
+  const dotRowBox = (t) => {
+    const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+    const n = Number((/\bn=(\d+)/.exec(t) || [])[1] || 0);
+    const r = Number((/\br=([\d.]+)/.exec(t) || [])[1] || 5);
+    const gap = Number((/\bgap=([\d.]+)/.exec(t) || [])[1] || 12);
+    if (![x, y].every(Number.isFinite) || n < 1) return null;
+    return { x: x - r, y: y - r, w: n * 2 * r + (n - 1) * gap, h: 2 * r };
+  };
+  const segs = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^line\b/.test(t)) {
+      const x1 = Number((/\bx1=(-?[\d.]+)/.exec(t) || [])[1]), y1 = Number((/\by1=(-?[\d.]+)/.exec(t) || [])[1]);
+      const x2 = Number((/\bx2=(-?[\d.]+)/.exec(t) || [])[1]), y2 = Number((/\by2=(-?[\d.]+)/.exec(t) || [])[1]);
+      if ([x1, y1, x2, y2].every(Number.isFinite)) segs.push({ x1, y1, x2, y2, arrow: /\barrow=(end|both)\b/.test(t), dash: /dash=/.test(t) });
+    } else if (/^path\b/.test(t)) {
+      const d = (/d="([^"]*)"/.exec(t) || [])[1] || "";
+      const nums = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      if (nums.length >= 4) segs.push({ x1: nums[0], y1: nums[1], x2: nums[nums.length - 2], y2: nums[nums.length - 1], arrow: /\barrow=(end|both)\b/.test(t), dash: /dash=/.test(t) });
+    }
+  }
+  const nearSeg = (box, pad) => segs.some((s) => {
+    const bx = box.x - pad, by = box.y - pad, bw = box.w + 2 * pad, bh = box.h + 2 * pad;
+    const inside = (px, py) => px >= bx && px <= bx + bw && py >= by && py <= by + bh;
+    if (inside(s.x1, s.y1) || inside(s.x2, s.y2)) return true;
+    const steps = 24;
+    for (let i = 1; i < steps; i++) {
+      const px = s.x1 + ((s.x2 - s.x1) * i) / steps, py = s.y1 + ((s.y2 - s.y1) * i) / steps;
+      if (inside(px, py)) return true;
+    }
+    return false;
+  });
+  const boxInsidePanel = (box, pad = 8) => panelsBox.some((p) => box.x >= p.x - pad && box.x + box.w <= p.x + p.w + pad && box.y >= p.y - pad && box.y + box.h <= p.y + p.h + pad);
+  const containers = lines.filter((l) => /^(panel|rect|zone)\b/.test(l.trim())).map((l) => dslBox(l.trim())).filter(Boolean).filter((b) => b.w * b.h >= cw * ch * 0.02);
+  const inContainer = (x, y) => containers.some((b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4);
+  const panelBottom = panelsBox.length ? Math.max(...panelsBox.map((p) => p.y + p.h)) : 0;
+
+  // 7f-1) topology fit: the declared archetype must be visible in the layout, not just a comment.
+  if (isGenerated && TOPOLOGY_ARCHETYPES.includes(topoKind)) {
+    const arrowSegs = segs.filter((s) => s.arrow);
+    let fit = true, fitWhy = "";
+    if (topoKind === "dual-line-dataflow") {
+      const hTracks = new Set(), vTracks = new Set();
+      for (const s of arrowSegs) {
+        if (Math.abs(s.y2 - s.y1) <= 6 && Math.abs(s.x2 - s.x1) >= 12) hTracks.add(Math.round(s.y1 / 40));
+        if (Math.abs(s.x2 - s.x1) <= 6 && Math.abs(s.y2 - s.y1) >= 12) vTracks.add(Math.round(s.x1 / 40));
+      }
+      fit = hTracks.size >= 2 || vTracks.size >= 2;
+      fitWhy = "需要 ≥2 条并行数据流轨道（不同高度的水平箭头，或不同列的纵向箭头）";
+    } else if (topoKind === "branch-converge") {
+      const cluster = (pts) => {
+        const groups = [];
+        for (const p of pts) {
+          const g = groups.find((q) => Math.hypot(q.x - p.x, q.y - p.y) <= 48);
+          if (g) { g.n++; g.x = (g.x * (g.n - 1) + p.x) / g.n; g.y = (g.y * (g.n - 1) + p.y) / g.n; } else groups.push({ x: p.x, y: p.y, n: 1 });
+        }
+        return groups;
+      };
+      const out = cluster(arrowSegs.map((s) => ({ x: s.x1, y: s.y1 })));
+      const inc = cluster(arrowSegs.map((s) => ({ x: s.x2, y: s.y2 })));
+      const vCols = new Set(arrowSegs.filter((s) => Math.abs(s.x2 - s.x1) <= 6 && Math.abs(s.y2 - s.y1) >= 8).map((s) => Math.round(s.x1 / 40)));
+      fit = (out.some((g) => g.n >= 2) && inc.some((g) => g.n >= 2)) || vCols.size >= 2;
+      fitWhy = "需要可见的分支/并行机制：同一源点发出 ≥2 条箭头且 ≥2 条箭头汇入同一目标，或 ≥2 条并行分支列";
+    } else if (topoKind === "running-example") {
+      const vals = [];
+      for (const l of lines) {
+        const t = l.trim();
+        const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+        if (!Number.isFinite(y)) continue;
+        for (const mm of t.matchAll(/(?:text|items|expr|labels|xlabels|ylabels|values)="([^"]*)"/g)) {
+          for (const v of mm[1].split(/[,;|]/).map((s) => s.trim().replace(/^["']|["']$/g, ""))) {
+            if (v.length >= 3 && !/^[\d.\s-]+$/.test(v)) vals.push({ v: v.toLowerCase(), y });
+          }
+        }
+      }
+      const byVal = {};
+      for (const { v, y } of vals) (byVal[v] = byVal[v] || []).push(y);
+      fit = Object.values(byVal).some((ys) => Math.max(...ys) - Math.min(...ys) >= ch * 0.18);
+      fitWhy = "需要贯穿 ≥2 个阶段的具体运行示例（同一示例值在相距 ≥18%H 的位置重复出现）";
+    } else if (topoKind === "closed-loop") {
+      fit = arrowSegs.some((s) => s.x2 < s.x1 - cw * 0.12 || s.y2 < s.y1 - ch * 0.12);
+      fitWhy = "需要可见的反馈回路：一条箭头从后段回到前段（终点在起点左侧 ≥12%W 或上方 ≥12%H）";
+    } else if (topoKind === "zoom-multiscale") {
+      fit = lines.some((l) => /^zoom_callout\b/.test(l.trim()));
+      fitWhy = "需要 ≥1 个 zoom_callout 局部放大呼出（源框 + 放大目标面板 + 两条发散连线）";
+    } else if (topoKind === "subplot-grid") {
+      const dataAtoms = lines.filter((l) => /^(bars|grouped_bars|curve|heatmap|table|boxplot|radar)\b/.test(l.trim())).length;
+      const subLabels = textLines.filter((l) => /text="\([a-h]\)\s/.test(l)).length;
+      fit = dataAtoms >= 2 || subLabels >= 2;
+      fitWhy = "数据图需要 ≥2 个对齐的数据子图（bars/grouped_bars/curve/heatmap/table/boxplot/radar）或 (a)(b) 子图标签";
+    }
+    m.topologyFit = fit ? 1 : 0;
+    if (!fit) warnings.push(`topologyFit=0: 声明拓扑原型 "${topoKind}" 但布局里看不到该原型的结构特征（${fitWhy}）；要么按原型重排布局，要么改选真正贴合机制的原型`);
+  }
+
+  // 7f-2) universal three-column template: 3 equal-row panels + numbered header badges above them
+  //       + a full-width horizontal dashed divider below + a bottom band of >=3 unwired element types.
+  let templateThreeCol = 0;
+  const templateSamples = [];
+  if (isGenerated && figureKind !== "data") {
+    const rowPanels = panelsBox.filter((p) => p.w >= cw * 0.18 && p.h >= ch * 0.2);
+    if (rowPanels.length === 3) {
+      const [pa, pb, pc] = [...rowPanels].sort((p, q) => p.x - q.x);
+      const sameRow = Math.abs(pa.y - pb.y) <= 8 && Math.abs(pb.y - pc.y) <= 8;
+      const sameH = Math.max(pa.h, pb.h, pc.h) / Math.min(pa.h, pb.h, pc.h) <= 1.15;
+      const span = pc.x + pc.w - pa.x;
+      const rowOk = sameRow && sameH && span >= cw * 0.75;
+      const topY = Math.min(pa.y, pb.y, pc.y);
+      const badgeLines = lines.filter((l) => /^illustration\b/.test(l.trim()) && /kind=step_badge/.test(l) && /\bn=[123]\b/.test(l));
+      const headerBadges = [1, 2, 3].every((n) => badgeLines.some((l) => {
+        const t = l.trim();
+        if (!new RegExp(`\\bn=${n}\\b`).test(t)) return false;
+        const bx = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+        const by = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+        const size = Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || 24);
+        if (!Number.isFinite(bx) || !Number.isFinite(by)) return false;
+        if (by + size > topY + 2) return false;
+        return rowPanels.some((p) => bx >= p.x - 16 && bx <= p.x + p.w * 0.5);
+      }));
+      const bottom = Math.max(pa.y + pa.h, pb.y + pb.h, pc.y + pc.h);
+      let divY = null;
+      for (const s of segs) {
+        if (!s.dash || Math.abs(s.y2 - s.y1) > 2) continue;
+        if (s.y1 <= bottom + 4) continue;
+        if (Math.abs(s.x2 - s.x1) < cw * 0.7) continue;
+        divY = divY === null ? s.y1 : Math.min(divY, s.y1);
+      }
+      if (rowOk && headerBadges && divY !== null) {
+        const bandTypes = new Set();
+        const BAND_KINDS = new Set(["math", "tokens", "dot_row", "slab", "status_badge", "text", "chip_row", "box3d", "icon", "illustration", "heatmap", "asset", "bars", "curve", "table", "vec", "wave", "grouped_bars", "scatter"]);
+        for (const l of lines) {
+          const t = l.trim();
+          const kind = (t.match(/^([a-z_0-9]+)\b/) || [])[1];
+          if (!kind || !BAND_KINDS.has(kind)) continue;
+          const bx = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+          const by = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+          if (!Number.isFinite(bx) || !Number.isFinite(by) || by <= divY + 2) continue;
+          if (rowPanels.some((p) => bx >= p.x && bx <= p.x + p.w && by >= p.y && by <= p.y + p.h)) continue;
+          const wired = segs.some((s) => {
+            const inBand = (px, py) => py > divY;
+            const inPanel = (px, py) => rowPanels.some((p) => px >= p.x - 4 && px <= p.x + p.w + 4 && py >= p.y - 4 && py <= p.y + p.h + 4);
+            return (inBand(s.x1, s.y1) && inPanel(s.x2, s.y2)) || (inBand(s.x2, s.y2) && inPanel(s.x1, s.y1));
+          });
+          if (!wired) bandTypes.add(kind);
+        }
+        if (bandTypes.size >= 3) {
+          templateThreeCol = 1;
+          templateSamples.push(`3 个同排面板 + 顶栏 1/2/3 徽章 + y=${Math.round(divY)} 全宽虚线 + 底部 ${bandTypes.size} 类无连线杂项（${[...bandTypes].slice(0, 5).join("/")}）`);
+        }
+      }
+    }
+  }
+  m.templateThreeCol = templateThreeCol;
+  if (templateThreeCol > 0) warnings.push(`templateThreeCol=1: 命中「万能三栏」模板（${templateSamples[0]}）；禁止跨论文复用「1/2/3 顶栏三栏 + 水平虚线分割 + 底部杂项堆砌」；按论文机制改选拓扑原型（dual-line-dataflow / branch-converge / running-example / closed-loop / zoom-multiscale），把公式/图例挂到对应模块上，删掉底部小抄带`);
+
+  // 7f-3) decorative dot rows: numbered 1..n sequences, or unlabelled rows floating outside any panel
+  //       with no wire touching them (token/sequence rows inside a panel stay legal).
+  let decorativeDotRow = 0;
+  const dotRowSamples = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^dot_row\b/.test(t)) continue;
+    const box = dotRowBox(t);
+    if (!box) continue;
+    const labels = (/labels="([^"]*)"/.exec(t) || [])[1] || "";
+    const labs = labels.split(",").map((s) => s.trim()).filter(Boolean);
+    const numericSeq = labs.length >= 3 && labs.every((s, i) => s === String(i + 1));
+    const wired = nearSeg(box, 24);
+    if (numericSeq || (!labs.length && !boxInsidePanel(box) && !wired)) {
+      decorativeDotRow++;
+      dotRowSamples.push(numericSeq ? `labels=1..${labs.length} 编号点阵` : "无标签且无连线的悬浮点阵");
+    }
+  }
+  m.decorativeDotRow = decorativeDotRow;
+  if (decorativeDotRow > 0) warnings.push(`decorativeDotRow=${decorativeDotRow}: 装饰性点阵（${dotRowSamples[0]}）；1..n 编号点阵与无标签悬浮点阵不承载论文信息，删掉或改成有语义的 token/序列行（带真实标签、放在对应模块内、被连线引用）`);
+
+  // 7f-4) generic yellow 3D slab: default amber stack floating outside panels with no wire.
+  const YELLOW_SLAB = /#fde68a|#fcd34d|#fbbf24|#f59e0b|#fde047|#facc15|#eab308/i;
+  let genericSlab = 0;
+  const slabSamples = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^slab\b/.test(t)) continue;
+    const box = dslBox(t);
+    if (!box) continue;
+    const colors = (/colors="([^"]*)"/.exec(t) || [])[1] || "";
+    if (!YELLOW_SLAB.test(colors)) continue;
+    if (boxInsidePanel(box) || nearSeg(box, 24)) continue;
+    genericSlab++;
+    slabSamples.push(`slab @${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.w)}×${Math.round(box.h)}`);
+  }
+  m.genericSlab = genericSlab;
+  if (genericSlab > 0) warnings.push(`genericSlab=${genericSlab}: 通用黄色 3D stack 悬浮在面板外且无连线（${slabSamples[0]}）；3D 块只用于论文里真实存在的张量/层堆叠，并放进对应模块、用连线接入数据流`);
+
+  // 7f-5) capability badges: marketing/resource pills (single GPU / trainable / 15 tasks / end-to-end ...)
+  const GENERIC_BADGE = /^(?:✓|💡|★|⚡|•)?\s*(?:(?:single|multi|one|two|three|\d+)\s*(?:gpu|cpu|gpus|cpus|task|tasks|dataset|datasets|hour|hours|min|minutes|sec|seconds|step|steps|layer|layers|block|blocks)|trainable|end[- ]to[- ]end|zero[- ]shot|extensible(?:\s+\w+)?|sandboxed(?:\s+\w+)?|hardware[- ]aligned|scalable|efficient|lightweight|plug[- ]and[- ]play|out[- ]of[- ]the[- ]box|real[- ]time|open[- ]source|sota|state[- ]of[- ]the[- ]art|training[- ]free|no training|parameter[- ]efficient)$/i;
+  let genericBadge = 0;
+  const badgeTextSamples = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^status_badge\b/.test(t)) continue;
+    const txt = ((/text="([^"]*)"/.exec(t) || [])[1] || "").trim();
+    if (GENERIC_BADGE.test(txt)) { genericBadge++; badgeTextSamples.push(txt); }
+  }
+  m.genericBadge = genericBadge;
+  if (genericBadge > 0) warnings.push(`genericBadge=${genericBadge}: 通用能力/资源徽章（如 "${badgeTextSamples[0]}"）；status_badge 只标论文里的模块状态（frozen / trainable 参数、Ours、通过/失败），不要放 single GPU / 15 tasks / end-to-end 这类宣传胶囊`);
+
+  // 7f-6) orphan formula strip: >=3 flat formulas stacked in the bottom band below the panels,
+  //       outside any container and not wired to anything (a "method cheat sheet").
+  let orphanFormula = 0;
+  const orphanSamples = [];
+  if (isGenerated && panelsBox.length) {
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^math\b/.test(t)) continue;
+      const expr = (/expr="([^"]*)"/.exec(t) || [])[1] || "";
+      if (expr.length < 12 && !/=/.test(expr)) continue;
+      const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+      const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      const size = Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || 16);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      if (y <= panelBottom + 4) continue;
+      if (inContainer(x, y)) continue;
+      const box = { x, y: y - size, w: Math.max(48, expr.length * size * 0.5), h: size * 1.3 };
+      if (nearSeg(box, 40)) continue;
+      orphanFormula++;
+      orphanSamples.push(expr.slice(0, 24));
+    }
+  }
+  m.orphanFormula = orphanFormula;
+  if (orphanFormula >= 3) warnings.push(`orphanFormula=${orphanFormula}: 底部平铺 ${orphanFormula} 条孤立公式（如 "${orphanSamples[0]}…"）像方法小抄；把每条公式挂到它描述的模块/连线上（放进对应面板、用箭头或括号指向），删掉与主流程无关的次要公式`);
 
   // Pixel-share approximation: painter's algorithm over fills on a coarse grid.
   const G = 120;
@@ -1154,6 +1413,7 @@ export function auditStyle(file, svgPath) {
           const sz = Number((/font-size="([\d.]+)"/.exec(attrs) || [])[1]);
           if (Number.isFinite(sz) && sz > 0) typeAuthored.add(Math.round(sz * 10) / 10);
         } else {
+          if (primStack.some((p) => INTERNAL_PRIMS.has(p)) || INTERNAL_PRIMS.has(prim)) continue;
           if (/stroke="none"/.test(attrs)) continue;
           const sw = Number((/stroke-width="([\d.]+)"/.exec(attrs) || [])[1]);
           if (Number.isFinite(sw) && sw > 0) strokeAuthored.add(Math.round(sw * 100) / 100);

@@ -1,3 +1,4 @@
+# topology: dual-line-dataflow — 前向数据流（左→中→右）与梯度反馈外轨双线并行，三阶段纵向分区
 # Transformer architecture — Method Figure (round 14)
 # Method-only data flow: tokens -> embedding + positional encoding -> residual stream ->
 # multi-head attention (6x6 weights) -> add & norm -> FFN -> add & norm -> hidden states ->

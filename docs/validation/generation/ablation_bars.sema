@@ -1,3 +1,4 @@
+# topology: subplot-grid — 数据图：三个数据集子图 + 汇总表按等高网格对齐
 # Ablation study across three datasets — data Method Figure (round 23)
 # Data content: grouped_bars (4 methods x 3 datasets + error bars), heatmap (3 datasets x 4 methods
 # relative gain + cell values + colorbar), curve (4 convergence series + CI band). No code blocks,

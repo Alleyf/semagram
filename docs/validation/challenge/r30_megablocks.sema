@@ -1,0 +1,90 @@
+# topology: zoom-multiscale — 全局 MoE 层流水线 + 局部放大：从 Expert compute 呼出块稀疏 SDD 细节，对照容量丢弃/填充与 128×128 块对角稀疏
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ---- global MoE layer pipeline (top) ----
+panel x=40 y=80 w=140 h=150 fill=#e2e8f0 stroke=#cbd5e1 sw=1.2 rx=8
+text x=56 y=112 size=24 weight=700 color=#111827 text="Tokens"
+vec x=56 y=132 n=6 cw=16 ch=22 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+text x=56 y=180 size=20 color=#334155 text="512 tokens"
+text x=56 y=206 size=20 color=#475569 text="hidden H"
+
+panel x=200 y=80 w=180 h=150 fill=#eaf4ff stroke=#cbd5e1 sw=1.2 rx=8
+illustration kind=step_badge n=1 x=212 y=92 size=24 r=10 color=#1d4ed8
+text x=244 y=112 size=24 weight=700 color=#111827 text="Router"
+text x=216 y=136 size=20 color=#475569 text="top-1 softmax"
+bars x=216 y=152 w=156 h=68 values="256,128,0,128" labels="E1,E2,E3,E4" colors="#3b82f6,#5eead4,#f59e0b,#1d4ed8" label_size=16
+
+panel x=400 y=80 w=160 h=150 fill=#e6f7f7 stroke=#cbd5e1 sw=1.2 rx=8
+illustration kind=step_badge n=2 x=412 y=92 size=24 r=10 color=#1d4ed8
+text x=444 y=112 size=24 weight=700 color=#111827 text="Permute"
+text x=416 y=140 size=20 color=#475569 text="by expert"
+chip_row x=412 y=152 items="E1,E1,E2,E4" w=32 h=28 gap=2 rx=6 colors="#dbeafe,#dbeafe,#ccfbf1,#ffedd5" size=16 sw=0.8 stroke=#94a3b8
+text x=416 y=204 size=20 color=#475569 text="pad to 128"
+
+panel x=580 y=80 w=220 h=150 fill=#fff6df stroke=#f59e0b sw=1.2 rx=8
+illustration kind=step_badge n=3 x=592 y=92 size=24 r=10 color=#1d4ed8
+text x=624 y=112 size=24 weight=700 color=#92400e text="Expert MLPs"
+text x=596 y=140 size=20 color=#475569 text="block-sparse"
+heatmap x=596 y=148 w=64 h=64 cols=4 rows=4 values="1,0,0,0, 1,0,0,0, 0,1,0,0, 0,0,0,1" colors="#e2e8f0,#93c5fd,#1d4ed8" gap=2 rx=2 vmin=0 vmax=1
+
+panel x=820 y=80 w=180 h=150 fill=#eaf4ff stroke=#cbd5e1 sw=1.2 rx=8
+illustration kind=step_badge n=4 x=832 y=92 size=24 r=10 color=#1d4ed8
+text x=864 y=112 size=24 weight=700 color=#111827 text="Unpermute"
+text x=836 y=140 size=20 color=#475569 text="weighted sum"
+vec x=836 y=152 n=6 cw=16 ch=22 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+text x=836 y=204 size=20 color=#475569 text="router score"
+
+panel x=1020 y=80 w=180 h=150 fill=#e2e8f0 stroke=#cbd5e1 sw=1.2 rx=8
+text x=1036 y=112 size=24 weight=700 color=#111827 text="Output"
+vec x=1036 y=132 n=6 cw=16 ch=22 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+text x=1036 y=178 size=20 color=#334155 text="512 tokens"
+text x=1036 y=204 size=20 color=#475569 text="same order"
+
+line x1=180 y1=155 x2=200 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=380 y1=155 x2=400 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=560 y1=155 x2=580 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=800 y1=155 x2=820 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1000 y1=155 x2=1020 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# ---- zoom callout: expert compute -> block-sparse detail ----
+zoom_callout x=580 y=80 w=220 h=150 tx=40 ty=280 tw=1160 th=460 stroke=#1d4ed8 sw=1.2 rx=8 fill=#f8fafc
+rect x=40 y=280 w=1160 h=460 rx=8 fill=none stroke=none
+
+text x=60 y=316 size=28 weight=700 color=#92400e text="Block-sparse SDD"
+
+# prior: batched matmul with capacity
+text x=60 y=356 size=20 weight=700 color=#111827 text="Prior: batched matmul"
+heatmap x=120 y=376 w=180 h=120 cols=3 rows=4 values="1,2,0, 1,0,0, 3,0,0, 1,0,0" xlabels="cap,over,pad" ylabels="E1,E2,E3,E4" label_size=16 colors="#f1f5f9,#93c5fd,#fda4af,#cbd5e1" gap=2 rx=2 vmin=0 vmax=3
+chip_row x=60 y=508 items="real,dropped,padded" w=88 h=28 gap=6 rx=6 colors="#93c5fd,#fda4af,#cbd5e1" size=16 sw=0.8 stroke=#94a3b8
+text x=60 y=564 size=20 color=#475569 text="capacity = 128"
+text x=60 y=592 size=20 color=#475569 text="dropped → residual"
+math x=60 y=620 size=16 expr="4 \times 128 \times H"
+
+# divider between prior and MegaBlocks
+line x1=400 y1=340 x2=400 y2=640 stroke=#cbd5e1 sw=0.8 dash="4,3"
+
+# MegaBlocks: block-sparse SDD
+text x=480 y=356 size=20 weight=700 color=#111827 text="MegaBlocks: block-sparse"
+heatmap x=480 y=376 w=160 h=160 cols=4 rows=4 values="1,0,0,0, 1,0,0,0, 0,1,0,0, 0,0,0,1" xlabels="E1,E2,E3,E4" ylabels="E1a,E1b,E2,E4" label_size=16 colors="#e2e8f0,#93c5fd,#1d4ed8" gap=2 rx=2 vmin=0 vmax=1
+text x=660 y=396 size=20 color=#334155 text="128×128 blocks"
+text x=660 y=424 size=20 color=#334155 text="no token drop"
+text x=660 y=452 size=20 color=#475569 text="E1: 2 blocks"
+text x=660 y=478 size=20 color=#475569 text="E3: 0 blocks"
+text x=660 y=504 size=20 color=#475569 text="BCSR + BCOO"
+text x=660 y=532 size=20 color=#334155 text="fwd: SDD → DSD"
+text x=660 y=560 size=20 color=#334155 text="bwd: SDDT/DSTD/DSDT/DDTS"
+math x=660 y=596 size=16 expr="S = A W, \quad Y = S W_2"
+
+# metadata strip (hybrid format + transpose indices)
+text x=980 y=396 size=20 color=#475569 text="metadata"
+chip_row x=980 y=404 items="col,row,tr" w=48 h=28 gap=4 rx=6 colors="#dbeafe,#ccfbf1,#ffedd5" size=16 sw=0.8 stroke=#94a3b8
+text x=980 y=460 size=20 color=#475569 text="transpose idx"
+vec x=980 y=468 n=6 cw=16 ch=22 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+text x=980 y=520 size=20 color=#475569 text="no value copy"
+
+# bottom ops strip
+text x=60 y=668 size=20 color=#475569 text="block-sparse ops"
+chip_row x=60 y=676 items="SDD,DSD,SDDT,DSTD,DSDT,DDTS" w=64 h=28 gap=6 rx=6 colors="#dbeafe,#ccfbf1,#ffedd5,#dbeafe,#ccfbf1,#ffedd5" size=16 sw=0.8 stroke=#94a3b8
+text x=520 y=668 size=20 color=#475569 text="pad to 128"
+text x=520 y=694 size=20 color=#475569 text="fused permute"
+text x=680 y=676 size=20 weight=700 color=#92400e text="no token left behind"

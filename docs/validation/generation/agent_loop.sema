@@ -1,3 +1,4 @@
+# topology: closed-loop — agent→环境→观察→记忆→agent 的反馈闭环，外轨虚线回到起点
 # Feedback-driven agent loop — Method Figure (round 14)
 # 1160x760 (aspect 1.53). White canvas, thin 0.8px slate borders, 3 tinted panels
 # (Tool Use green, Memory amber, Critic blue) = 34% of canvas. No in-figure title,

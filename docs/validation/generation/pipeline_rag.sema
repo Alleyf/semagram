@@ -1,3 +1,4 @@
+# topology: running-example — 一个真实查询（fever / dengue）贯穿 Query→Retrieve→Rerank→Generate 四个阶段
 # Retrieval-Augmented Generation pipeline — Method Figure (round 14)
 # Data flow + core mechanisms only: Query -> Retrieve -> Rerank -> Generate.
 # No code blocks, no result tables, no loss curves, no cartoon illustrations, no bottom summary strip.

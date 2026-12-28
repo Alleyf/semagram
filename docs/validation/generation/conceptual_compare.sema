@@ -1,3 +1,4 @@
+# topology: branch-converge — 三种稀疏注意力机制并行分支逐行对齐（token 行 / 注意力矩阵行 / 复杂度行）
 # Sparse attention mechanisms — Method Figure (round 24)
 # (a) Sliding window  ->  (b) Dense global  ->  (c) Learned sparse
 # One example through all panels: "The cat sat on the mat it saw" (query = saw, target = cat).

@@ -1,111 +1,103 @@
+# topology: dual-line-dataflow — 训练线（上）与文本条件采样线（下）双轨并行，CLAP 联合空间垂直桥接两条轨道
 # AudioLDM: Text-to-Audio Generation with Latent Diffusion Models (ICML 2023, arXiv 2301.12503)
 # Round 29 dynamic challenge set — blind generation from Abstract + Method only.
-# 1240x780. Three stages: CLAP-joint-space training / text-conditioned sampling /
-# zero-shot manipulation. Mel-spectrogram and waveform evidence anchors come from the
-# python provider (data_bitmap), cached under assets/cache and traced in manifest.json.
-canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+# Round 30 remediation: rebuilt as a dual-line dataflow (training track / sampling track)
+# bridged by the shared CLAP joint space; zero-shot editing hangs off the reverse-diffusion
+# step instead of a third column; no bottom formula strip, no numbered dot row, no amber slab.
+# Mel-spectrogram and waveform evidence anchors come from the python provider (data_bitmap),
+# cached under assets/cache and traced in manifest.json.
+canvas w=1240 h=740 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
-# ===== stage headers =====
-illustration kind=step_badge n=1 x=24 y=32 size=28 r=10 color=#1d4ed8
-text x=60 y=54 size=24 weight=700 color=#1d4ed8 text="Training: CLAP"
-illustration kind=step_badge n=2 x=420 y=32 size=28 r=10 color=#1d4ed8
-text x=456 y=54 size=24 weight=700 color=#1d4ed8 text="Sampling: TTA"
-illustration kind=step_badge n=3 x=836 y=32 size=28 r=10 color=#1d4ed8
-text x=872 y=54 size=24 weight=700 color=#1d4ed8 text="Zero-shot edits"
+# ===== training track (white container, top) =====
+rect x=24 y=56 w=1192 h=244 rx=8 fill=#ffffff stroke=#cbd5e1 sw=0.8
+illustration kind=step_badge n=1 x=40 y=68 size=28 r=10 color=#1d4ed8
+text x=76 y=92 size=24 weight=700 color=#1d4ed8 text="Training: CLAP"
 
-# ===== three pastel panels (core sampling stage stroked) =====
-panel style=paper x=24 y=88 w=380 h=288 fill=#eaf2fd
-panel style=paper x=420 y=88 w=400 h=288 fill=#fff6df stroke=#b45309 sw=1.2
-panel style=paper x=836 y=88 w=380 h=288 fill=#eefaf8
+rect x=48 y=122 w=120 h=48 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_wave_x x=48 y=122 w=120 h=48 semantic=data_bitmap kind=waveform seed=3 genw=450 genh=180 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/9f2971e7b30ed41a1607751506792c78fb96f399675d13872c22fe2019df676a.png"
+text x=48 y=194 size=16 color=#475569 text="audio x"
+line x1=168 y1=146 x2=188 y2=146 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 
-# ===== panel 1: training in the CLAP joint space =====
-text x=44 y=120 size=20 weight=600 color=#111827 text="Audio x to mel X"
-rect x=44 y=132 w=150 h=60 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_wave_x x=44 y=132 w=150 h=60 semantic=data_bitmap kind=waveform seed=3 genw=450 genh=180 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/9f2971e7b30ed41a1607751506792c78fb96f399675d13872c22fe2019df676a.png"
-text x=44 y=212 size=16 color=#475569 text="waveform x (synthetic)"
-rect x=44 y=224 w=150 h=88 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_spec_x x=44 y=224 w=150 h=88 semantic=data_bitmap kind=spectrogram seed=21 genw=450 genh=264 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/21b06b447fafff10efc86da6745bcdc8b88c5afae2c5583f5e2003180b240758.png"
-text x=44 y=332 size=16 color=#475569 text="mel X (synthetic)"
-text x=44 y=360 size=16 color=#475569 text="T×F, compressed by r"
-rect x=220 y=132 w=164 h=44 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
-text x=302 y=160 size=20 weight=600 align=middle color=#111827 text="CLAP audio enc"
-rect x=220 y=188 w=164 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
-text x=302 y=216 size=20 weight=600 align=middle color=#111827 text="CLAP text enc"
-rect x=220 y=244 w=164 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
-text x=302 y=272 size=20 weight=600 align=middle color=#111827 text="LDM denoiser"
-text x=220 y=312 size=16 color=#475569 text="E^x trains"
-status_badge x=220 y=324 text="frozen CLAP" status=frozen size=16
-text x=220 y=364 size=16 color=#475569 text="no text labels"
+rect x=188 y=110 w=120 h=72 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_spec_x x=188 y=110 w=120 h=72 semantic=data_bitmap kind=spectrogram seed=21 genw=450 genh=264 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/21b06b447fafff10efc86da6745bcdc8b88c5afae2c5583f5e2003180b240758.png"
+text x=188 y=204 size=16 color=#475569 text="mel X"
+line x1=308 y1=146 x2=320 y2=146 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 
-# ===== panel 2: text-conditioned sampling =====
-text x=440 y=120 size=20 weight=600 color=#111827 text="Text prompt y"
-rect x=440 y=132 w=360 h=40 rx=6 fill=#ffffff stroke=#1e293b sw=1.2
-text x=620 y=158 size=20 align=middle color=#111827 text="rain on a tin roof"
-line x1=620 y1=172 x2=620 y2=188 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-rect x=440 y=192 w=170 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
-text x=525 y=220 size=20 weight=600 align=middle color=#111827 text="CLAP text enc"
-text x=630 y=220 size=20 color=#475569 text="E^y"
-line x1=525 y1=236 x2=525 y2=252 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-rect x=440 y=256 w=170 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
-text x=525 y=284 size=20 weight=600 align=middle color=#111827 text="Reverse diffusion"
-rect x=630 y=256 w=170 h=44 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
-text x=715 y=284 size=20 weight=600 align=middle color=#111827 text="CFG guidance"
-text x=630 y=240 size=16 color=#475569 text="w: guidance scale"
-line x1=525 y1=300 x2=525 y2=316 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-rect x=440 y=320 w=170 h=40 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
-text x=525 y=346 size=20 weight=600 align=middle color=#111827 text="VAE decoder"
-line x1=610 y1=340 x2=630 y2=340 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-rect x=630 y=320 w=170 h=40 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
-text x=715 y=346 size=20 weight=600 align=middle color=#111827 text="HiFi-GAN vocoder"
+rect x=320 y=124 w=132 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=386 y=152 size=20 weight=600 align=middle color=#111827 text="VAE encoder"
+line x1=452 y1=146 x2=468 y2=146 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 
-# ===== panel 3: zero-shot manipulation =====
-text x=856 y=120 size=20 weight=600 color=#111827 text="Style transfer"
-status_badge x=1080 y=112 text="zero-shot" status=info size=16
-rect x=856 y=140 w=120 h=72 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_spec_src x=856 y=140 w=120 h=72 semantic=data_bitmap kind=spectrogram seed=34 genw=360 genh=216 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/07f023e24d44af9b1ec1350934038bffd6d061bd9eef764f30bdba7b74ee473b.png"
-text x=988 y=164 size=20 color=#475569 text="source x^src"
-math x=988 y=192 size=16 color=#475569 expr="z_{n0}, n0 ≤ N"
-text x=856 y=236 size=20 color=#475569 text="shallow reverse"
-rect x=856 y=248 w=340 h=40 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
-text x=1026 y=274 size=20 weight=600 align=middle color=#111827 text="n0 sets edit strength"
-text x=856 y=316 size=20 weight=600 color=#111827 text="Inpainting / SR"
-rect x=856 y=328 w=340 h=40 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
-math x=1026 y=354 size=16 align=middle color=#111827 expr="z'_{n-1} = (1−m) ⊙ z_{n-1} + m ⊙ z^{ob}_{n-1}"
+box3d x=468 y=124 w=120 h=40 depth=8 fill=#e0f2fe top=#eff6ff side=#bfdbfe stroke=#1e293b sw=0.8 label="z0 latent" label_size=16 label_color=#111827 shadow=0
+line x1=596 y1=146 x2=628 y2=146 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 
-# ===== cross-panel flow + dashed stage separator =====
-line x1=404 y1=200 x2=420 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=820 y1=200 x2=836 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=24 y1=388 x2=1216 y2=388 stroke=#94a3b8 sw=0.8 dash="3,3"
+rect x=628 y=124 w=180 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=718 y=152 size=20 weight=600 align=middle color=#111827 text="LDM denoiser ε_θ"
+line x1=808 y1=146 x2=828 y2=146 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 
-# ===== bottom left: objective + schedules =====
-text x=24 y=420 size=20 weight=600 color=#111827 text="Training objective"
-math x=24 y=456 size=16 color=#111827 expr="L_n(θ) = E_{z_0, ε, n} ‖ε − ε_θ(z_n, n, E^x)‖_2^2"
-math x=24 y=492 size=16 color=#111827 expr="q(z_n | z_{n-1}) = N(z_n; √(1−β_n) z_{n-1}, β_n I)"
-math x=24 y=528 size=16 color=#111827 expr="ε̂_θ(z_n, n, E^y) = w ε_θ(z_n, n) + (1−w) ε_θ(z_n, n, E^y)"
-math x=24 y=564 size=16 color=#111827 expr="p_θ(z_{0:N} | E^y) = p(z_N) ∏ p_θ(z_{n-1} | z_n, E^y)"
-math x=24 y=600 size=16 color=#111827 expr="x_{1,2} = λ x_1 + (1−λ) x_2, λ ~ Beta(5, 5)"
-text x=24 y=636 size=20 color=#475569 text="mixup augmentation"
-status_badge x=24 y=652 text="single GPU" status=neutral size=16
-status_badge x=170 y=652 text="AudioCaps" status=neutral size=16
-text x=24 y=712 size=20 color=#475569 text="CLAP joint space"
-text x=420 y=432 size=20 color=#475569 text="noise schedule"
-heatmap x=420 y=440 w=170 h=48 cols=8 rows=1 gap=2 rx=2 pad=0 vmin=0 vmax=1 colors="#eaf2fd,#1d4ed8" values="0.02,0.05,0.1,0.2,0.35,0.55,0.8,0.98"
-text x=420 y=560 size=20 color=#475569 text="diffusion steps"
-dot_row x=420 y=580 n=8 r=5 gap=16 colors="#cbd5e1,#1d4ed8" active="7,8" labels="1,2,3,4,5,6,7,8" label_size=16 label_color=#475569
+heatmap x=828 y=122 w=160 h=48 cols=8 rows=1 gap=2 rx=2 pad=0 vmin=0 vmax=1 colors="#eaf2fd,#1d4ed8" values="0.02,0.05,0.1,0.2,0.35,0.55,0.8,0.98"
+text x=828 y=194 size=16 color=#475569 text="noise schedule β_n"
 
-# ===== bottom right: generated audio evidence anchors =====
-text x=620 y=420 size=20 weight=600 color=#111827 text="Generated audio"
-rect x=620 y=436 w=220 h=132 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_spec_gen x=620 y=436 w=220 h=132 semantic=data_bitmap kind=spectrogram seed=47 genw=660 genh=396 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/76dd3bace016a5d85d0348f324e0f6b353310f15d5e4fe181fec479527cee3fe.png"
-text x=620 y=592 size=16 color=#475569 text="mel X̂ (synthetic)"
-rect x=860 y=436 w=220 h=96 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_wave_gen x=860 y=436 w=220 h=96 semantic=data_bitmap kind=waveform seed=5 genw=660 genh=288 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/edba3d37b7829fe90ec49bcb26e757d30b2940c0a738b99b57630141fa6fd972.png"
-text x=860 y=556 size=16 color=#475569 text="audio x̂ (synthetic)"
-line x1=840 y1=502 x2=860 y2=484 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-text x=860 y=592 size=16 color=#475569 text="HiFi-GAN vocoder"
-text x=620 y=636 size=20 weight=600 color=#111827 text="Latent shape"
-math x=620 y=668 size=16 color=#111827 expr="z_0 ∈ R^{C × T/r × F/r}"
-text x=930 y=668 size=20 color=#475569 text="r = compression level"
-text x=620 y=712 size=20 color=#475569 text="VAE conv enc / dec"
-slab x=840 y=628 w=56 h=60 n=4 cap=10 tilt=0.24 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b" stroke=#1e293b sw=0.8
-tokens x=620 y=728 items="rain,on,a,tin,roof" w=48 h=24 gap=6 rx=6 fill=#ffffff stroke=#1e293b sw=0.8 size=16 color=#111827
+# CLAP audio encoder (frozen) conditions the denoiser; its output is the shared joint space
+path d="M 248 182 L 248 242 L 328 242" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=328 y=220 w=160 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=408 y=248 size=20 weight=600 align=middle color=#111827 text="CLAP audio enc"
+status_badge x=500 y=228 text="frozen" status=frozen size=16
+vec x=448 y=272 n=8 cw=14 ch=20 colors="#e0ecff,#c7ddff,#a9c9ff,#8bb5ff,#6da1ff,#4f8dff,#3179ff,#1d4ed8"
+text x=568 y=288 size=16 color=#475569 text="E^x"
+path d="M 408 220 L 408 200 L 718 200 L 718 168" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+math x=628 y=248 size=16 maxw=380 color=#111827 expr="L_{DM} = E_{z_0, ε, n} ‖ε − ε_θ(z_n, n, E^x)‖_2^2"
+
+# ===== shared CLAP joint space bridge between the two tracks =====
+line x1=408 y1=264 x2=408 y2=480 stroke=#1d4ed8 sw=1.2 arrow=both arrow_size=6 arrow_units=px
+text x=424 y=356 size=20 weight=600 color=#111827 text="CLAP joint space"
+text x=424 y=384 size=16 color=#475569 text="E^x · E^y aligned"
+
+# ===== sampling track (pastel panel, bottom) =====
+panel style=paper x=24 y=420 w=1192 h=260 fill=#fff6df stroke=#b45309 sw=1.2
+illustration kind=step_badge n=2 x=40 y=436 size=28 r=10 color=#b45309
+text x=76 y=460 size=24 weight=700 color=#b45309 text="Sampling: TTA"
+
+tokens x=48 y=488 items="rain,on,a,tin,roof" w=44 h=28 gap=4 rx=6 fill=#fef3c7 stroke=#b45309 sw=0.8 size=16 color=#111827
+line x1=284 y1=502 x2=328 y2=502 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+rect x=328 y=480 w=160 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=408 y=508 size=20 weight=600 align=middle color=#111827 text="CLAP text enc"
+line x1=488 y1=502 x2=508 y2=502 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+rect x=508 y=480 w=180 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=598 y=508 size=20 weight=600 align=middle color=#111827 text="Reverse diffusion"
+line x1=688 y1=502 x2=700 y2=502 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+rect x=700 y=480 w=132 h=44 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=766 y=508 size=20 weight=600 align=middle color=#111827 text="VAE decoder"
+line x1=832 y1=502 x2=848 y2=502 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+rect x=848 y=472 w=100 h=60 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_spec_gen x=848 y=472 w=100 h=60 semantic=data_bitmap kind=spectrogram seed=47 genw=660 genh=396 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/76dd3bace016a5d85d0348f324e0f6b353310f15d5e4fe181fec479527cee3fe.png"
+text x=848 y=552 size=16 color=#475569 text="mel X̂ (synthetic)"
+line x1=948 y1=502 x2=968 y2=502 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+rect x=968 y=480 w=120 h=44 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=1028 y=508 size=20 weight=600 align=middle color=#111827 text="HiFi-GAN"
+line x1=1088 y1=502 x2=1104 y2=502 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+rect x=1104 y=478 w=96 h=48 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_wave_gen x=1104 y=478 w=96 h=48 semantic=data_bitmap kind=waveform seed=5 genw=660 genh=288 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/edba3d37b7829fe90ec49bcb26e757d30b2940c0a738b99b57630141fa6fd972.png"
+text x=1104 y=544 size=16 color=#475569 text="audio x̂"
+
+# CFG guidance hangs off the reverse-diffusion step
+line x1=598 y1=524 x2=598 y2=580 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=508 y=580 w=180 h=40 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
+text x=598 y=606 size=20 weight=600 align=middle color=#111827 text="CFG guidance w"
+math x=560 y=648 size=16 color=#111827 expr="ε̂_θ = w ε_θ(z_n, n) + (1−w) ε_θ(z_n, n, E^y)"
+
+# zero-shot editing: shallow reverse from the source spectrogram rejoins reverse diffusion
+text x=48 y=564 size=20 weight=600 color=#111827 text="Zero-shot edits"
+rect x=48 y=580 w=120 h=72 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_spec_src x=48 y=580 w=120 h=72 semantic=data_bitmap kind=spectrogram seed=34 genw=360 genh=216 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/07f023e24d44af9b1ec1350934038bffd6d061bd9eef764f30bdba7b74ee473b.png"
+text x=48 y=668 size=16 color=#475569 text="source x^src (synthetic)"
+line x1=168 y1=616 x2=188 y2=616 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=188 y=580 w=220 h=44 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
+text x=298 y=608 size=20 weight=600 align=middle color=#111827 text="shallow reverse n0"
+path d="M 298 580 L 298 548 L 540 548 L 540 524" fill=none stroke=#334155 sw=1.2 dash="4,3" arrow=end arrow_size=6 arrow_units=px
+math x=188 y=648 size=16 color=#111827 expr="z'_{n−1} = (1−m) ⊙ z_{n−1} + m ⊙ z^{ob}_{n−1}"

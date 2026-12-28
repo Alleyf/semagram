@@ -1,13 +1,22 @@
-# 四维盲评标准（Round PR 评审）
+# 四维盲评标准（Round PR 评审，Round 30 修订版）
 
-每轮 PR 必须附上 **Dev set 前/后** 与 **Holdout set 回归** 的四维盲评。评审者对「前/后」版本盲（只看图，不知道哪张是改后），对照原图（Track A）或论文方法描述（Track B）按 1–5 分打分。
+每轮 PR 必须附上 **动态挑战集**（每轮新抽 3 篇顶会论文）的盲评：评审者只看图，不知道哪张是生成图、哪张是论文原图（随机盲序 A/B），对照论文原图（Track A）或论文 Abstract+Method（Track B）按 **10 分制**打分，满分 **40**。
 
-| 维度 | 1 分 | 3 分 | 5 分 |
-| --- | --- | --- | --- |
-| **Faithfulness（忠实度）** | 结构/内容与原图或方法明显不符，缺关键模块 | 主要模块齐全，细节有偏差 | 模块、数据流、关键符号与原图/方法一致，细节准确 |
-| **Conciseness（克制）** | 把代码块、结果表、超参表、Loss 曲线塞进主图，像实验看板 | 有少量非方法内容（如一张小表） | 只讲数据流与核心创新，信息做减法，留白充分 |
-| **Readability（可读性）** | 文字/公式溢出容器、压线压盖、字号过小、对齐混乱 | 少量贴边或拥挤，整体可读 | 零溢出、零压盖、字号层级清晰、对齐基准线整齐 |
-| **Aesthetics（审美）** | 高饱和撞色、粗黑描边、卡通图标、模板味 | 配色克制但描边/图标不够统一 | 低饱和学术配色、极细描边、无卡通违和图标、计算图几何有质感 |
+| 维度 | 1–3 分 | 4–6 分 | 7–8 分 | 9–10 分 |
+| --- | --- | --- | --- | --- |
+| **Faithfulness（忠实度）** | 核心机制/关键模块缺失或画错，数据流与因果颠倒 | 主要模块齐全但关键连接/因果有偏差，或把次要内容画成主体 | 核心机制、关键模块、数据流与因果正确，次要细节有合理省略 | 核心机制与因果完全准确，符号/模块/数据流与原论文一致，省略的次要内容不影响理解 |
+| **Visual Storytelling & Topology（视觉叙事与拓扑）** | 套用通用模板（如万能三栏），看不出论文的机制结构 | 有基本流程但拓扑平庸，缺少定制化的叙事主线 | 拓扑贴合论文机制（分支汇聚 / 闭环 / 运行示例 / 双线 / 放大），有具体运行示例或视觉隐喻 | 拓扑本身就是论文机制的视觉化，读者不看正文也能顺着图讲出方法，示例/隐喻贯穿全图 |
+| **Conciseness & Signal（克制与信号）** | 堆砌装饰（多余 status_badge、通用点阵、无关 3D 块、底部公式小抄），噪声盖过信号 | 有冗余装饰或把正文当公式小抄，焦点不够清晰 | 克制，焦点清晰，次要信息让位于主流程 | 每个元素都承载论文信息，零装饰噪声，信息做减法且不丢关键机制 |
+| **Readability & Aesthetics（可读性与审美）** | 溢出/压盖/字号过小/对齐混乱/高饱和撞色 | 少量贴边或拥挤，配色或图标风格不统一 | 字号层级清晰、对齐整齐、配色学术、图标与位图风格统一 | 出版级质感：留白、对齐、图例一致性、描边与配色都达到顶会 camera-ready 水准 |
+
+## 评分规则（Critic 必读）
+
+1. **Faithfulness 只考核核心机制/关键模块/数据流与因果是否正确**，不惩罚合理省略次要损失、超参或衍生公式；但把次要公式与主流程断开、平铺在底部当「方法小抄」的，在 **Conciseness & Signal** 与 **Visual Storytelling & Topology** 扣分。
+2. **忽略矢量/栅格清晰度差异**：原图可能是 300 DPI 位图、生成图是矢量，清晰度差异不计入分数；只评结构、信息与设计。
+3. **Critic 必须明确指出两张图（生成图与原图）各自最致命的 2 处视觉/结构缺陷**（具体到元素/位置/原因），不能只写「整体不错」。
+4. **避免机械打平**：同一维度两张图分数相同必须给出理由；禁止所有维度都给 8.50 这类偷懒打分；分数用 0.25 步长。
+5. **反模板**：若生成图命中「1/2/3 顶栏三栏 + 水平虚线分割 + 底部杂项堆砌」模板，或出现装饰性 1..n 点阵、通用黄色 3D stack、`✓ single GPU` / `💡 trainable` / `✓ 15 tasks` 这类宣传胶囊、底部孤立公式小抄，**Visual Storytelling & Topology 与 Conciseness & Signal 均不得高于 6.0**。
+6. 盲评输出必须包含：每张图的四维分数、总分（满分 40）、每张图 2 处最致命缺陷、以及「生成图相对原图的净胜/净负维度」一句话总结。
 
 ## 自动化门禁（`scripts/qa_gate.mjs`）
 
@@ -22,6 +31,19 @@
 
 基线冻结在 `docs/validation/qa_gate/baseline.json`（`node scripts/qa_gate.mjs --set dev --freeze` / `--set holdout --freeze`）。每轮 PR 必须对比基线：Dev 改善、Holdout 不退化。
 
+## 风格与反模板门禁（`skills/semagram-figure/scripts/style-audit.mjs`，Round 30）
+
+| 检查 | 含义 | 门禁 |
+| --- | --- | --- |
+| `topologyPlan` | 生成图头部必须有 `# topology: <原型> — <理由 ≥12 字>`（原型：`dual-line-dataflow` / `branch-converge` / `running-example` / `closed-loop` / `zoom-multiscale`；数据图 `subplot-grid`） | 0 |
+| `topologyFit` | 声明的拓扑原型必须在布局里可见（双线轨道 / 分支汇聚 / 贯穿示例 / 回边 / zoom_callout / 数据子图网格） | 0 |
+| `templateThreeCol` | 「万能三栏」模板：3 个同排面板 + 顶栏 1/2/3 徽章 + 面板下方全宽水平虚线 + 底部 ≥3 类无连线杂项 | 0 |
+| `decorativeDotRow` | 装饰性点阵：`labels=1..n` 编号点阵，或无标签且悬浮在面板外、无连线引用的 `dot_row` | 0 |
+| `genericSlab` | 通用黄色 3D stack：默认琥珀色 `slab` 悬浮在面板外且无连线 | 0 |
+| `genericBadge` | 宣传/资源胶囊：`single GPU`、`15 tasks`、`trainable`、`end-to-end`、`zero-shot`、`extensible …`、`sandboxed …`、`hardware-aligned` 等 | 0 |
+| `orphanFormula` | 底部平铺 ≥3 条孤立公式（面板下方、不在任何容器内、无连线/箭头关联） | 0 |
+| `bitmapWhitelist` / `bitmapUnprovenanced` / `bitmapSemanticMismatch` / `bitmapSyntheticUnlabeled` | 位图白名单与溯源（Round 29） | 0 |
+
 ## 基准集划分（`docs/validation/benchmark_split.json`）
 
 - **Dev set（复刻 11 张）**：C01、C02、A02、A03、F01、F02、P01、S01、S02、T01、T02 —— 用于诊断、迭代与修复。
@@ -30,3 +52,9 @@
 - **生成 Holdout（3 张）**：paper_wkm、agent_loop、pipeline_rag。
 
 两组按图型分层（conceptual / architecture / framework / pipeline / teaser / taxonomy）。
+
+## 动态挑战集（每轮新抽 3 篇）
+
+- 领域轮换：NLP/LLM 核心机制、LLM 对齐与推理、扩散与生成、Agent 与工具/多智能体、CV/音频/具身、RL/系统/理论。
+- 独立筛题角色 4 条硬门槛：≥200 DPI 清晰度、排版质量、≥2 阶段且含 ≥1 高阶元素、方法主图属性；原图封存，生成角色只看 Abstract+Method。
+- 盲生成角色写 `.sema` 前必须用 `node bin/topology-plan.mjs list` 选定拓扑原型，并在头部写 `# topology: <原型> — <理由>`；`node bin/topology-plan.mjs check <file.sema>` 必须通过。

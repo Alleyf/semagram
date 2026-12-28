@@ -83,6 +83,12 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 5. **人工收尾**：工作台点图层高亮核对，必要时拖拽微调后重新导出。
 6. **记录**：关键坐标、阈值与结论写入 `.workbuddy/memory/YYYY-MM-DD.md`。
 
+## 生成图拓扑决策（Round 30，写 `.sema` 前必做）
+
+1. `node bin/topology-plan.mjs list` 看 5 种方法拓扑原型（`dual-line-dataflow` 双线/多面板数据流、`branch-converge` 并行分支汇聚 + 机制对齐、`running-example` 中心运行示例、`closed-loop` 闭环反馈、`zoom-multiscale` 局部放大；数据图用 `subplot-grid`）。
+2. 按论文机制选定 1 个原型，把 `# topology: <原型> — <理由 ≥12 字>` 写在 `.sema` 头部；**禁止默认三栏模板**（3 个同排面板 + 顶栏 1/2/3 徽章 + 全宽水平虚线 + 底部杂项堆砌）。
+3. 写完跑 `node bin/topology-plan.mjs check <file.sema>` 与 `style-audit`：`topologyPlan` / `topologyFit` / `templateThreeCol` / `decorativeDotRow` / `genericSlab` / `genericBadge` / `orphanFormula` 必须全为 0；公式挂到它描述的模块上，不要做底部「方法小抄」。
+
 ## PDF / Idea → 机制级参考设计新图
 
 **不要直接手写文本框堆砌图**；按下面四步走机制级生成层（规范见 `references/mechanism-spec.md`）：

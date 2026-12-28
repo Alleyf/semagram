@@ -1,3 +1,4 @@
+# topology: running-example — KiTS19 case 00012 的 64×64×32 体数据贯穿 patch→transformer→decoder→重建目标
 # 3D Medical Volume Reconstruction Pipeline — Method Figure (round 14)
 # 1200x824 (aspect 1.46). Three unequal flat panels (blue / teal / amber) cover 34% of
 # the canvas; the bottom white band shows the reconstruction objective with real
