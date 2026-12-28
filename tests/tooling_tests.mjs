@@ -1400,4 +1400,67 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
     assert.equal(res.topologyFit, 1, `${f}.sema must realise its declared topology`);
   }
 }
+// round 31: planner evidence checklist + provenance gates
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const tp = await import(pathToFileURL(path.join(root, "bin", "topology-plan.mjs")).href);
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-evidence-"));
+  const write = (name, body) => { const p = path.join(td, name); fs.writeFileSync(p, body); return p; };
+  const topo = `# topology: running-example — 证据清单测试用例的拓扑声明\n`;
+  const base = `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\n`;
+  const body = `text x=40 y=60 size=20 text="Planner"\ntext x=40 y=100 size=20 text="Memory"\ntext x=40 y=140 size=20 text="Critic"\ntext x=40 y=180 size=20 text="csvkit #412"\ntext x=40 y=220 size=20 text="0.42"\n`;
+  const noEv = write("noev.sema", topo + base + body);
+  assert.ok(auditStyle(noEv).warnings.some((w) => /^evidencePlan=missing/.test(w)), "a generated figure without an evidence header must be flagged");
+  const okEv = write("okev.sema", `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412; illustrative=0.42\n` + topo + base + body);
+  const okRes = auditStyle(okEv);
+  assert.ok(!okRes.warnings.some((w) => /^(evidencePlan|evidenceCoverage|numberProvenance|illustrativeUnlabeled|abbrUnexplained)=/.test(w)), `a grounded evidence header must pass: ${okRes.warnings.join(" | ")}`);
+  assert.equal(okRes.evidenceCoverage, 0);
+  assert.equal(okRes.illustrativeUnlabeled, 0);
+  assert.equal((await tp.checkEvidence(okEv)).ok, true, "topology-plan evidence must accept a grounded declaration");
+  assert.equal((await tp.checkEvidence(noEv)).ok, false, "topology-plan evidence must reject a missing declaration");
+  const parsed = tp.parseEvidence(fs.readFileSync(okEv, "utf8"));
+  assert.deepEqual(parsed.modules, ["Planner", "Memory", "Critic"]);
+  assert.deepEqual(parsed.examples, ["csvkit #412"]);
+  assert.deepEqual(parsed.illustrative, ["0.42"]);
+  const fewMod = write("fewmod.sema", `# evidence: modules=Planner|Memory; examples=csvkit #412\n` + topo + base + body);
+  assert.ok(auditStyle(fewMod).warnings.some((w) => /^evidencePlan=modules/.test(w)), "fewer than 3 declared modules must be flagged");
+  const noEx = write("noex.sema", `# evidence: modules=Planner|Memory|Critic\n` + topo + base + body);
+  assert.ok(auditStyle(noEx).warnings.some((w) => /^evidencePlan=examples/.test(w)), "a declaration without examples/numbers/illustrative must be flagged");
+  const missCov = write("misscov.sema", `# evidence: modules=Planner|Memory|Critic|Router; examples=csvkit #412\n` + topo + base + body);
+  const missRes = auditStyle(missCov);
+  assert.equal(missRes.evidenceCoverage, 1, "a declared module missing from the figure must be counted");
+  assert.ok(missRes.warnings.some((w) => /^evidenceCoverage=1/.test(w)));
+  const omitted = write("omitted.sema", `# evidence: modules=Planner|Memory|Critic|~Router; examples=csvkit #412\n` + topo + base + body);
+  assert.equal(auditStyle(omitted).evidenceCoverage, 0, "a ~-prefixed module is declared as deliberately omitted");
+  const barsBody = body + `bars x=40 y=260 w=200 h=100 values="0.5,0.3,0.2" labels="a,b,c"\n`;
+  const noProv = write("noprov.sema", `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412\n` + topo + base + barsBody);
+  const noProvRes = auditStyle(noProv);
+  assert.equal(noProvRes.numberProvenance, 0, "numeric data atoms without numbers=/illustrative= must fail numberProvenance");
+  assert.ok(noProvRes.warnings.some((w) => /^numberProvenance=0/.test(w)));
+  const prov = write("prov.sema", `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412; illustrative=0.42\n` + topo + base + barsBody);
+  assert.equal(auditStyle(prov).numberProvenance, 1, "illustrative= satisfies numberProvenance");
+  const illMiss = write("illmiss.sema", `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412; illustrative=0.99\n` + topo + base + barsBody);
+  const illRes = auditStyle(illMiss);
+  assert.equal(illRes.illustrativeUnlabeled, 1, "a declared illustrative item missing from the figure must be flagged");
+  assert.ok(illRes.warnings.some((w) => /^illustrativeUnlabeled=1/.test(w)));
+  const abbrPanel = `panel style=paper x=20 y=20 w=420 h=220 fill=#eaf2fd\n`;
+  const abbrBad = write("abbrbad.sema", `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412\n` + topo + base + abbrPanel + `text x=40 y=60 size=20 text="XQZ + QWE"\ntext x=40 y=100 size=20 text="ASDF/ZXCV"\n`);
+  const abbrBadRes = auditStyle(abbrBad);
+  assert.equal(abbrBadRes.abbrUnexplained, 4, "4 unexplained all-caps abbreviations in one panel must trip abbrUnexplained");
+  assert.ok(abbrBadRes.warnings.some((w) => /^abbrUnexplained=4/.test(w)));
+  const abbrGood = write("abbrgood.sema", `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412\n` + topo + base + abbrPanel + `text x=40 y=60 size=20 text="XQZ (Xylophone Query Zone)"\ntext x=40 y=100 size=20 text="QWE (Query Weight Engine)"\ntext x=40 y=140 size=20 text="ASDF (Adaptive Sparse Data Flow)"\ntext x=40 y=180 size=20 text="ZXCV (Zero-Copy Vector)"\n`);
+  assert.equal(auditStyle(abbrGood).abbrUnexplained, 0, "in-figure expansions must clear abbrUnexplained");
+  const abbrDecl = write("abbrdecl.sema", `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412; abbr=XQZ=Xylophone Query Zone|QWE=Query Weight Engine|ASDF=Adaptive Sparse Data Flow|ZXCV=Zero-Copy Vector\n` + topo + base + abbrPanel + `text x=40 y=60 size=20 text="XQZ + QWE"\ntext x=40 y=100 size=20 text="ASDF/ZXCV"\ntext x=40 y=140 size=16 text="Xylophone Query Zone · Query Weight Engine · Adaptive Sparse Data Flow · Zero-Copy Vector"\n`);
+  assert.equal(auditStyle(abbrDecl).abbrUnexplained, 0, "abbr= declarations whose expansions appear in the figure must clear abbrUnexplained");
+  fs.rmSync(td, { recursive: true, force: true });
+  for (const f of ["architecture_transformer", "paper_diffupac", "pipeline_rag", "training_pipeline_3d", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars", "agent_loop", "paper_wkm"]) {
+    const file = path.join(root, "docs", "validation", "generation", `${f}.sema`);
+    const res = auditStyle(file);
+    assert.equal(res.warnings.length, 0, `${f}.sema must stay clean under round 31 evidence gates: ${res.warnings.join(" | ")}`);
+    assert.ok(res.evidence && res.evidence.modules >= 3, `${f}.sema must declare >=3 evidence modules`);
+    assert.equal(res.evidenceCoverage, 0, `${f}.sema evidence items must all appear in the figure`);
+    assert.equal(res.abbrUnexplained, 0, `${f}.sema must not cluster unexplained abbreviations`);
+    assert.equal((await tp.checkEvidence(file)).ok, true, `${f}.sema must pass topology-plan evidence`);
+  }
+}
 console.log("tooling tests OK");

@@ -614,6 +614,115 @@ export function auditStyle(file, svgPath) {
   m.orphanFormula = orphanFormula;
   if (orphanFormula >= 3) warnings.push(`orphanFormula=${orphanFormula}: 底部平铺 ${orphanFormula} 条孤立公式（如 "${orphanSamples[0]}…"）像方法小抄；把每条公式挂到它描述的模块/连线上（放进对应面板、用箭头或括号指向），删掉与主流程无关的次要公式`);
 
+  // 7g) round 31: Planner evidence checklist + provenance gates.
+  //     Before writing a generated figure the Planner extracts the paper's key modules, concrete
+  //     examples, paper numbers and illustrative values into the header:
+  //       # evidence: modules=a|b|c; examples=x|y; numbers=1|2; illustrative=z; abbr=ABBR=expansion
+  //     Items prefixed with ~ are declared as deliberately omitted. The gates require the
+  //     declaration, verify every declared item is actually rendered, require numeric data atoms
+  //     to state provenance (paper numbers vs illustrative), and flag panels drowning in
+  //     unexplained all-caps abbreviations.
+  const EVIDENCE_KEYS = ["modules", "examples", "numbers", "illustrative", "abbr"];
+  const evM = /^#\s*evidence:\s*(.+)$/im.exec(raw);
+  const ev = { modules: [], examples: [], numbers: [], illustrative: [], abbr: {} };
+  if (evM) {
+    for (const part of evM[1].split(";")) {
+      const eq = part.indexOf("=");
+      if (eq < 0) continue;
+      const k = part.slice(0, eq).trim().toLowerCase();
+      const v = part.slice(eq + 1).trim();
+      if (!EVIDENCE_KEYS.includes(k) || !v) continue;
+      if (k === "abbr") {
+        for (const item of v.split("|")) {
+          const i = item.indexOf("=");
+          if (i > 0) ev.abbr[item.slice(0, i).trim()] = item.slice(i + 1).trim();
+        }
+      } else {
+        ev[k] = v.split("|").map((s) => s.trim()).filter(Boolean);
+      }
+    }
+  }
+  const evDeclared = evM !== null;
+  m.evidence = evDeclared ? { modules: ev.modules.length, examples: ev.examples.length, numbers: ev.numbers.length, illustrative: ev.illustrative.length, abbr: Object.keys(ev.abbr).length } : null;
+  const evNorm = (s) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[\s\-_·]/g, "");
+  const figCorpus = [];
+  for (const l of lines) for (const mm of l.matchAll(/"([^"]*)"/g)) figCorpus.push(mm[1]);
+  const figText = figCorpus.join(" | ");
+  const corpusNorm = evNorm(figText);
+  const evMissing = (arr) => arr.filter((s) => !s.startsWith("~") && !corpusNorm.includes(evNorm(s)));
+  if (isGenerated) {
+    if (!evDeclared) warnings.push(`evidencePlan=missing: 生成图缺少证据清单声明；写 .sema 前先从 Abstract+Method 提取关键模块/具体示例/论文数值，在头部写 "# evidence: modules=a|b|c; examples=x|y; numbers=...; illustrative=...; abbr=ABBR=全称"`);
+    else {
+      if (ev.modules.length < 3) warnings.push(`evidencePlan=modules: 证据清单只声明了 ${ev.modules.length} 个关键模块（需 ≥3 个，来自论文 Method 的核心模块/子图；有意省略的模块用 ~ 前缀标注）`);
+      if (ev.examples.length + ev.numbers.length + ev.illustrative.length < 1) warnings.push(`evidencePlan=examples: 证据清单缺少具体示例或数值（examples= / numbers= / illustrative= 至少 1 项；用论文里的真实示例、数据集、数值）`);
+    }
+    const missAll = [...evMissing(ev.modules), ...evMissing(ev.examples), ...evMissing(ev.numbers)];
+    m.evidenceCoverage = evDeclared ? missAll.length : null;
+    if (missAll.length) warnings.push(`evidenceCoverage=${missAll.length}: 证据清单声明的 ${missAll.length} 项没有出现在图中（${missAll.slice(0, 4).map((s) => `"${s.slice(0, 20)}"`).join("、")}）；要么把它画进图里，要么在声明前加 ~ 表示有意省略`);
+    const missIll = evMissing(ev.illustrative);
+    m.illustrativeUnlabeled = evDeclared ? missIll.length : null;
+    if (ev.illustrative.length && missIll.length) warnings.push(`illustrativeUnlabeled=${missIll.length}: 声明的示意内容没有出现在图中（${missIll.slice(0, 3).map((s) => `"${s.slice(0, 20)}"`).join("、")}）；示意数值/示意矩阵必须在元数据层点名并与图中内容对应`);
+    const numAtoms = lines.filter((l) => /^(bars|grouped_bars|table|heatmap|curve)\b/.test(l.trim()) && /(?:values|data|rows|items|series)=/.test(l)).length;
+    m.numberProvenance = evDeclared ? (ev.numbers.length + ev.illustrative.length > 0 ? 1 : 0) : null;
+    if (numAtoms > 0 && evDeclared && ev.numbers.length + ev.illustrative.length === 0) warnings.push(`numberProvenance=0: 图中有 ${numAtoms} 个数值数据图元（bars/heatmap/table/curve）但证据清单未声明 numbers= 或 illustrative=；数值必须来自论文正文（numbers=），示意值必须显式声明（illustrative=）`);
+  }
+
+  // 7g-1) unexplained abbreviation clusters: >=4 distinct all-caps abbreviations inside one
+  //       container (panel/rect/zone/zoom target) or >=8 across the figure, none expanded in-figure
+  //       and none declared with an in-figure expansion via `abbr=ABBR=full name`.
+  const STD_ABBR = new Set(["AI","ML","LLM","VLM","VLA","GPU","CPU","API","MLP","VAE","GAN","CNN","RNN","RL","NLP","CV","HTML","DOM","CSS","URL","JSON","PDF","SVG","PNG","ID","KV","MoE","ViT","DoF","DPO","SFT","RLHF","FFN","LN","OCR","TTS","ASR","VQA","RGB","IoU","PSNR","SSIM","MSE","KL","SGD","LoRA","QLoRA","PPO","GRPO","MDP","TD","OK","OOD","IID","RAG","CoT","EMA","BN","ReLU","GELU","FP16","BF16","TPU","HBM","CUDA","GEMM","TopK","SOTA","2D","3D","CT","MRI","QA","KG","IR","PP","DP","SAC","DQN","A2C","GAE","Adam","AdamW","NCCL","PCIe","NVLink","SRAM","DRAM","SIMD","SpMM","SDDMM","SDD","DSD","BCSR","BCOO","CSR","CSC","COO","BSR","DIA","ELL","JIT","AOT","MLIR","TVM","XLA","PTX","SASS","SM","CTA","WMMA","TMA","DSM","IB","RDMA","TCP","UDP","HTTP","RPC","gRPC","SDK","CLI","UI","UX","IDE","OS","VM","DB","SQL","CSV","TSV","XML","YAML","TOML","AST","SSA","CFG","DFG","PDG","LLVM","GCC","JVM","WASM","AVX","NEON","ARM","X86","RISC","VLIW","FPGA","ASIC","NPU","IPU","SoC","PCB","NIC","SSD","HDD","RAM","ROM","L1","L2","L3","DDR","GDDR","PCI","USB","HDMI","VGA","LCD","OLED","LED","FPS","Hz","GHz","MHz","kHz","KB","MB","GB","TB","BERT","CLS","SEP","MASK","FAISS","BCE","VLB","GPT","CLIP","CLAP","SDXL","DINO","DPT","VL","GUI","PE","QK","SOP","PRD","PM","NLL","OR","ORPO","NAMI","LDM","DM","TTA","OXE","ELO","ODE","SDE","DDPM","DDIM","CFG","FSDP","DDP","TP","SP","EP","ZeRO","Muon","Lion","Adafactor","RMSNorm","LayerNorm","BatchNorm","GroupNorm","RoPE","ALiBi","GQA","MQA","MHA","FlashAttention","Triton","ROCm","HIP","OpenCL","Vulkan","Metal","cuBLAS","cuDNN","MPI","OpenMP","SIMT","MIMD","SISD","MISD","AMX","GPC","HBM2","HBM3","GDDR6","LPDDR5","NVMe","CXL","NoC","TLB","MMU","IOMMU","DMA","RoCE","InfiniBand","WiFi","5G","LTE","BLE","NFC","RFID","GPS","IMU","LiDAR","RGBD","RGB-D","SLAM","SfM","NeRF","3DGS","GS","SDF","TSDF","BEV","HD","SD","AD","ADAS","V2X","V2V","V2I","RTK","CAN","LIN","ROS","ROS2","DDS","MQTT","IoT","IIoT","Edge","Cloud","Fog","MEC","CDN","P2P","DHT","Paxos","Raft","PBFT","PoW","PoS","BFT","CRDT","OT","MVCC","ACID","BASE","CAP","SLA","SLO","SLI","QoS","QoE","RTT","RTO","MTU","MSS","ACK","NACK","SYN","FIN","RST","TTL","NAT","DHCP","DNS","ARP","ICMP","IGMP","BGP","OSPF","RIP","MPLS","VLAN","VPN","TLS","SSL","SSH","SFTP","HTTPS","QUIC","WebRTC","WebSocket","WS","WSS","CORS","CSRF","XSS","SQLi","RCE","DoS","DDoS","MITM","PKI","CA","JWT","OAuth","OIDC","SAML","SSO","MFA","2FA","TOTP","HOTP","FIDO","WebAuthn","RBAC","ABAC","ACL","MAC","DAC","LSM","SELinux","AppArmor","Seccomp","eBPF","BPF","XDP","DPDK","SR-IOV","VFIO","KVM","QEMU","Xen","Hyper-V","VMware","ESXi","Docker","OCI","CRI","CNI","CSI","K8s","Kubernetes","Helm","Istio","Envoy","Protobuf","Thrift","Avro","Parquet","ORC","Arrow","HDF5","Zarr","TFRecord","WebDataset","LMDB","LevelDB","RocksDB","Redis","Memcached","Kafka","Pulsar","RabbitMQ","ZeroMQ","NATS","etcd","ZooKeeper","Consul","Vault","Nomad","Terraform","Ansible","Puppet","Chef","SaltStack","Jenkins","GitLab","GitHub","CI","CD","DevOps","MLOps","LLMOps","DataOps","AIOps","SRE","MTTR","MTBF","RCA","Canary","A/B","AB","SEO","SEM","CRM","ERP","CMS","CDP","DMP","DSP","RTB","CPM","CPC","CPA","CTR","CVR","ROI","ROAS","LTV","ARPU","DAU","MAU","WAU","KPI","OKR","NPS","CSAT","CES","SUS","HEART","AARRR","RFM","CLV","CAC","ARPPU","GMV","SKU","SPU","UGC","PGC","OGC","AIGC","PUGC","MCN","KOL","KOC","DTC","B2B","B2C","B2B2C","C2C","C2B","O2O","OMO","S2B","S2C","G2B","G2C","B2G","C2G","P2B","PEFT","WKM","NSA","VGGT","LLaMA","LLaVA","Qwen","ReAct","SayCan","ColPali","Sora","Gemini","DiffuPac","KitNET","MegaBlocks","OpenHands","AudioLDM","MetaGPT"]);
+  const abbrExpanded = (abbr) => {
+    if (new RegExp(abbr + "\\s*[（(=:—–-]\\s*[A-Za-z]").test(figText)) return true;
+    if (new RegExp("[A-Za-z]+\\s+[A-Za-z]+\\s*\\(\\s*" + abbr + "\\s*\\)").test(figText)) return true;
+    if (ev.abbr[abbr] && corpusNorm.includes(evNorm(ev.abbr[abbr]))) return true;
+    return false;
+  };
+  const abbrContainers = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^(panel|rect|zone)\b/.test(t)) {
+      const b = dslBox(t);
+      if (b && b.w * b.h >= cw * ch * 0.02) abbrContainers.push(b);
+    } else if (/^zoom_callout\b/.test(t)) {
+      const x = Number((/\btx=(-?[\d.]+)/.exec(t) || [])[1]), y = Number((/\bty=(-?[\d.]+)/.exec(t) || [])[1]);
+      const w = Number((/\btw=([\d.]+)/.exec(t) || [])[1]), h = Number((/\bth=([\d.]+)/.exec(t) || [])[1]);
+      if ([x, y, w, h].every(Number.isFinite)) abbrContainers.push({ x, y, w, h });
+    }
+  }
+  const abbrTextLines = [];
+  for (const l of lines) {
+    const t = l.trim();
+    const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+    const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const vals = [];
+    for (const mm of t.matchAll(/(?:text|label|title|labels|categories|series|items|cols|rows|xlabels|ylabels|expr)="([^"]*)"/g)) vals.push(mm[1]);
+    if (vals.length) abbrTextLines.push({ x, y, vals });
+  }
+  const unexplainedIn = (box) => {
+    const set = new Set();
+    for (const { x, y, vals } of abbrTextLines) {
+      if (box && (x < box.x - 4 || x > box.x + box.w + 4 || y < box.y - 4 || y > box.y + box.h + 4)) continue;
+      for (const v of vals) for (const mm of v.matchAll(/\b[A-Z]{2,6}\b/g)) {
+        const a = mm[0];
+        if (!STD_ABBR.has(a) && !abbrExpanded(a)) set.add(a);
+      }
+    }
+    return set;
+  };
+  let abbrUnexplained = 0;
+  const abbrSamples = [];
+  if (isGenerated) {
+    for (const box of abbrContainers) {
+      const set = unexplainedIn(box);
+      if (set.size >= 4) { abbrUnexplained = Math.max(abbrUnexplained, set.size); abbrSamples.push([...set].slice(0, 6).join("/")); }
+    }
+    const allAbbr = unexplainedIn(null);
+    if (allAbbr.size >= 8) { abbrUnexplained = Math.max(abbrUnexplained, allAbbr.size); abbrSamples.push([...allAbbr].slice(0, 6).join("/")); }
+  }
+  m.abbrUnexplained = abbrUnexplained;
+  if (abbrUnexplained > 0) warnings.push(`abbrUnexplained=${abbrUnexplained}: 同一面板内出现 ${abbrUnexplained} 个未展开的全大写缩写（${abbrSamples[0]}）；在图中给出全称（如 "BCSR (Block Compressed Sparse Row)"）或在 # evidence 头部用 abbr=ABBR=全称 声明且全称出现在图中`);
+
   // Pixel-share approximation: painter's algorithm over fills on a coarse grid.
   const G = 120;
   const bgHex = (/bg=(#[0-9a-fA-F]{6})/.exec(first) || [])[1] || "#ffffff";

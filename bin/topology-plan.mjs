@@ -6,9 +6,18 @@
 // `check` validates the declaration and verifies the layout actually realises the archetype
 // (same structural signature that style-audit enforces as `topologyPlan` / `topologyFit`).
 //
+// Round 31 Planner evidence checklist layer: before writing a generated figure the Planner also
+// extracts the paper's key modules, concrete examples, paper numbers and illustrative values into
+// the header comment:
+//   # evidence: modules=a|b|c; examples=x|y; numbers=1|2; illustrative=z; abbr=ABBR=full name
+// Items prefixed with ~ are declared as deliberately omitted. `evidence` validates the declaration
+// and the coverage / provenance / abbreviation gates (style-audit `evidencePlan` / `evidenceCoverage`
+// / `numberProvenance` / `illustrativeUnlabeled` / `abbrUnexplained`).
+//
 // Usage:
 //   node bin/topology-plan.mjs list [--json]
 //   node bin/topology-plan.mjs check <file.sema> [--json]
+//   node bin/topology-plan.mjs evidence <file.sema> [--json]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -86,6 +95,51 @@ export async function checkTopology(file) {
   };
 }
 
+export function parseEvidence(raw) {
+  const m = /^#\s*evidence:\s*(.+)$/im.exec(raw);
+  const ev = { declared: false, modules: [], examples: [], numbers: [], illustrative: [], abbr: {} };
+  if (!m) return ev;
+  ev.declared = true;
+  for (const part of m[1].split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    const k = part.slice(0, eq).trim().toLowerCase();
+    const v = part.slice(eq + 1).trim();
+    if (!v) continue;
+    if (k === "abbr") {
+      for (const item of v.split("|")) {
+        const i = item.indexOf("=");
+        if (i > 0) ev.abbr[item.slice(0, i).trim()] = item.slice(i + 1).trim();
+      }
+    } else if (["modules", "examples", "numbers", "illustrative"].includes(k)) {
+      ev[k] = v.split("|").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  return ev;
+}
+
+export async function checkEvidence(file) {
+  const raw = fs.readFileSync(file, "utf8");
+  const parsed = parseEvidence(raw);
+  const { auditStyle } = await import(pathToFileURL(auditPath).href);
+  const res = auditStyle(file);
+  const evWarnings = res.warnings.filter((w) => /^(evidencePlan|evidenceCoverage|numberProvenance|illustrativeUnlabeled|abbrUnexplained)=/.test(w));
+  return {
+    file,
+    declared: parsed.declared,
+    modules: parsed.modules,
+    examples: parsed.examples,
+    numbers: parsed.numbers,
+    illustrative: parsed.illustrative,
+    abbr: parsed.abbr,
+    coverage: res.evidenceCoverage === undefined ? null : res.evidenceCoverage === 0,
+    numberProvenance: res.numberProvenance === undefined ? null : res.numberProvenance === 1,
+    abbrUnexplained: res.abbrUnexplained ?? null,
+    ok: parsed.declared && evWarnings.length === 0,
+    warnings: evWarnings,
+  };
+}
+
 if (process.argv[1] && process.argv[1].endsWith("topology-plan.mjs")) {
   const args = process.argv.slice(2);
   const cmd = args[0];
@@ -110,8 +164,18 @@ if (process.argv[1] && process.argv[1].endsWith("topology-plan.mjs")) {
       for (const w of out.warnings) console.log("  - " + w);
     }
     if (!out.ok) process.exit(1);
+  } else if (cmd === "evidence") {
+    const file = args[1];
+    if (!file) { console.error("usage: node bin/topology-plan.mjs evidence <file.sema> [--json]"); process.exit(1); }
+    const out = await checkEvidence(file);
+    if (args.includes("--json")) console.log(JSON.stringify(out, null, 2));
+    else {
+      console.log(`${out.ok ? "EVIDENCE ok" : "EVIDENCE FAIL"}: modules=${out.modules.length} examples=${out.examples.length} numbers=${out.numbers.length} illustrative=${out.illustrative.length} abbr=${Object.keys(out.abbr).length}`);
+      for (const w of out.warnings) console.log("  - " + w);
+    }
+    if (!out.ok) process.exit(1);
   } else {
-    console.error("usage: node bin/topology-plan.mjs list [--json] | check <file.sema> [--json]");
+    console.error("usage: node bin/topology-plan.mjs list [--json] | check <file.sema> [--json] | evidence <file.sema> [--json]");
     process.exit(1);
   }
 }

@@ -89,6 +89,14 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 2. 按论文机制选定 1 个原型，把 `# topology: <原型> — <理由 ≥12 字>` 写在 `.sema` 头部；**禁止默认三栏模板**（3 个同排面板 + 顶栏 1/2/3 徽章 + 全宽水平虚线 + 底部杂项堆砌）。
 3. 写完跑 `node bin/topology-plan.mjs check <file.sema>` 与 `style-audit`：`topologyPlan` / `topologyFit` / `templateThreeCol` / `decorativeDotRow` / `genericSlab` / `genericBadge` / `orphanFormula` 必须全为 0；公式挂到它描述的模块上，不要做底部「方法小抄」。
 
+## 生成图证据清单（Round 31，写 `.sema` 前必做）
+
+1. 从论文 Abstract+Method 提取证据清单：≥3 个核心模块/子图（`modules=`）、≥1 个论文真实示例/数据集/数值（`examples=`）、论文数值（`numbers=`）与示意值（`illustrative=`，必须点名并出现在图中）。
+2. 在 `.sema` 头部写 `# evidence: modules=a|b|c; examples=x|y; numbers=…; illustrative=…; abbr=ABBR=全称`（`~` 前缀表示有意省略）。
+3. 数值必须来自论文正文；禁止自造无来源数值（Elo 1042/1088、length 42/88、数据混合 9.1/10.6/79.7 这类）冒充论文结果；示意值放元数据层声明，图内不加「示意/illustrative」免责文字。
+4. 同一面板/放大目标内 ≥4 个未展开的全大写缩写（如 SDDT/DSTD/DSDT/DDTS）必须在图中给出全称（`BCSR (Block Compressed Sparse Row)`）或用 `abbr=ABBR=全称` 声明且全称出现在图中。
+5. 写完跑 `node bin/topology-plan.mjs evidence <file.sema>` 与 `style-audit`：`evidencePlan` / `evidenceCoverage` / `numberProvenance` / `illustrativeUnlabeled` / `abbrUnexplained` 必须全为 0。
+
 ## PDF / Idea → 机制级参考设计新图
 
 **不要直接手写文本框堆砌图**；按下面四步走机制级生成层（规范见 `references/mechanism-spec.md`）：

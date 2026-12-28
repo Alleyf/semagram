@@ -1,3 +1,4 @@
+# evidence: modules=Taxonomy|Survey corpus|Papers per family|Positioning map; examples=LLaVA-1.5|GPT-4V|SDXL|CLIP; numbers=138|32|28|24|21|18|15
 # topology: branch-converge — 中心分类轴向外分支到 4 个家族，再汇聚到右侧对比矩阵与柱状图
 # Multimodal LLM taxonomy — survey method figure (round 14, Method Figure style)
 # Data figure: radial taxonomy tree (center badge -> 6 families -> 14 leaves),

@@ -1,3 +1,4 @@
+# evidence: modules=Accuracy by method|Relative gain vs. KitNET|Training convergence; examples=CIC-IDS2017|UNSW-NB15|CIC-DDoS2019; numbers=94.6|91.8|96.2|88.4|84.6|90.1|85.2|81.3|87.4|82.7|78.9|84.6; illustrative=5-seed mean
 # topology: subplot-grid — 数据图：三个数据集子图 + 汇总表按等高网格对齐
 # Ablation study across three datasets — data Method Figure (round 23)
 # Data content: grouped_bars (4 methods x 3 datasets + error bars), heatmap (3 datasets x 4 methods

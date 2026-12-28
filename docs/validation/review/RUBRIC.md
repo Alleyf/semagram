@@ -1,4 +1,4 @@
-# 四维盲评标准（Round PR 评审，Round 30 修订版）
+# 四维盲评标准（Round PR 评审，Round 31 修订版）
 
 每轮 PR 必须附上 **动态挑战集**（每轮新抽 3 篇顶会论文）的盲评：评审者只看图，不知道哪张是生成图、哪张是论文原图（随机盲序 A/B），对照论文原图（Track A）或论文 Abstract+Method（Track B）按 **10 分制**打分，满分 **40**。
 
@@ -17,6 +17,7 @@
 4. **避免机械打平**：同一维度两张图分数相同必须给出理由；禁止所有维度都给 8.50 这类偷懒打分；分数用 0.25 步长。
 5. **反模板**：若生成图命中「1/2/3 顶栏三栏 + 水平虚线分割 + 底部杂项堆砌」模板，或出现装饰性 1..n 点阵、通用黄色 3D stack、`✓ single GPU` / `💡 trainable` / `✓ 15 tasks` 这类宣传胶囊、底部孤立公式小抄，**Visual Storytelling & Topology 与 Conciseness & Signal 均不得高于 6.0**。
 6. 盲评输出必须包含：每张图的四维分数、总分（满分 40）、每张图 2 处最致命缺陷、以及「生成图相对原图的净胜/净负维度」一句话总结。
+7. **证据忠实度（Round 31）**：图里的数值、示例与模块必须来自论文正文（或显式声明为示意）。自造无来源数值、用示意矩阵替代论文的关键机制（如用 Elo 矩阵替代 pairwise rankings）、漏画论文 Method 的核心模块/具体示例，按缺失程度在 **Faithfulness** 扣分；同一面板堆 ≥4 个未解释的全大写缩写，在 **Conciseness & Signal** 与 **Readability & Aesthetics** 扣分。
 
 ## 自动化门禁（`scripts/qa_gate.mjs`）
 
@@ -42,6 +43,11 @@
 | `genericSlab` | 通用黄色 3D stack：默认琥珀色 `slab` 悬浮在面板外且无连线 | 0 |
 | `genericBadge` | 宣传/资源胶囊：`single GPU`、`15 tasks`、`trainable`、`end-to-end`、`zero-shot`、`extensible …`、`sandboxed …`、`hardware-aligned` 等 | 0 |
 | `orphanFormula` | 底部平铺 ≥3 条孤立公式（面板下方、不在任何容器内、无连线/箭头关联） | 0 |
+| `evidencePlan` | 生成图头部必须有 `# evidence: modules=a\|b\|c; examples=x\|y; numbers=…; illustrative=…; abbr=ABBR=全称`（≥3 个关键模块 + ≥1 项示例/数值；`~` 前缀表示有意省略） | 0 |
+| `evidenceCoverage` | 声明的模块/示例/数值必须真的出现在图中（归一化子串匹配） | 0 |
+| `numberProvenance` | 图中有数值数据图元（bars/grouped_bars/table/heatmap/curve）时必须声明 `numbers=`（论文数值）或 `illustrative=`（示意值） | 0 |
+| `illustrativeUnlabeled` | 声明的示意内容必须点名并出现在图中（元数据层标注，图内不加免责文字） | 0 |
+| `abbrUnexplained` | 同一容器（面板/放大目标）内 ≥4 个、或全图 ≥8 个未展开的全大写缩写（标准缩写表与 `abbr=` 声明+全称在图中除外） | 0 |
 | `bitmapWhitelist` / `bitmapUnprovenanced` / `bitmapSemanticMismatch` / `bitmapSyntheticUnlabeled` | 位图白名单与溯源（Round 29） | 0 |
 
 ## 基准集划分（`docs/validation/benchmark_split.json`）
@@ -58,3 +64,4 @@
 - 领域轮换：NLP/LLM 核心机制、LLM 对齐与推理、扩散与生成、Agent 与工具/多智能体、CV/音频/具身、RL/系统/理论。
 - 独立筛题角色 4 条硬门槛：≥200 DPI 清晰度、排版质量、≥2 阶段且含 ≥1 高阶元素、方法主图属性；原图封存，生成角色只看 Abstract+Method。
 - 盲生成角色写 `.sema` 前必须用 `node bin/topology-plan.mjs list` 选定拓扑原型，并在头部写 `# topology: <原型> — <理由>`；`node bin/topology-plan.mjs check <file.sema>` 必须通过。
+- 盲生成角色写 `.sema` 前必须先从 Abstract+Method 提取证据清单并在头部写 `# evidence: modules=…; examples=…; numbers=…; illustrative=…; abbr=…`；`node bin/topology-plan.mjs evidence <file.sema>` 必须通过。

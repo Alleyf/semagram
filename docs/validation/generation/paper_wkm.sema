@@ -1,3 +1,4 @@
+# evidence: modules=Task knowledge|State knowledge|WKM-guided planning|Trajectory comparison|knowledge synthesis; examples=put a clean egg in microwave|egg in fridge; illustrative=Action probs
 # topology: closed-loop — (a)/(b) 对照 + 外轨虚线知识合成回路（经验→知识库→规划）
 # Agent Planning with World Knowledge Model (Qiao et al., NeurIPS 2024) — teaser Method Figure
 # Round 14: method figure, not a technical poster. No in-figure title/subtitle/venue badge;
