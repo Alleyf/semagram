@@ -687,6 +687,38 @@ bars x=40 y=40 w=240 h=160 values="10,20,30" labels="A,B,C"
 table x=340 y=40 w=300 cols="Method,Mean,Rank" rows="A|20|1;B|15|2;C|12|3" size=13`);
   const summaryTableRes = auditStyle(summaryTableSema);
   assert.equal(summaryTableRes.dupTable, 0, "a derived summary table (mean/rank) must not count as duplicate content");
+  // round 22: internal primitive text scale + label fit (labels inside composite atoms)
+  const smallInternalSema = path.join(tmp, "small_internal.sema");
+  fs.writeFileSync(smallInternalSema, `canvas w=1200 h=400 bg=#ffffff figure=method
+bars x=40 y=40 w=240 h=160 values="10,20,30" labels="A,B,C" label_size=9
+heatmap x=340 y=40 w=200 h=120 cols=4 rows=3 values="0.1,0.5,0.9,0.2;0.3,0.7,0.2,0.4;0.5,0.1,0.6,0.8" label_size=9 xlabels="a,b,c,d"`);
+  const smallInternalRes = auditStyle(smallInternalSema);
+  assert.ok(smallInternalRes.internalTextScale < 1.0, `9px internal labels on a 1200px canvas are below 1.0%W (got ${smallInternalRes.internalTextScale})`);
+  assert.ok(smallInternalRes.warnings.some((w) => w.startsWith("internalTextScale=")), "tiny internal labels must warn");
+  const bigInternalSema = path.join(tmp, "big_internal.sema");
+  fs.writeFileSync(bigInternalSema, `canvas w=1200 h=400 bg=#ffffff figure=method
+bars x=40 y=40 w=240 h=160 values="10,20,30" labels="A,B,C" label_size=14
+heatmap x=340 y=40 w=200 h=120 cols=4 rows=3 values="0.1,0.5,0.9,0.2;0.3,0.7,0.2,0.4;0.5,0.1,0.6,0.8" label_size=14 xlabels="a,b,c,d"`);
+  const bigInternalRes = auditStyle(bigInternalSema);
+  assert.ok(bigInternalRes.internalTextScale >= 1.0, `14px internal labels on a 1200px canvas pass 1.0%W (got ${bigInternalRes.internalTextScale})`);
+  assert.ok(!bigInternalRes.warnings.some((w) => w.startsWith("internalTextScale=")), "readable internal labels must not warn");
+  const fitSema = path.join(tmp, "label_fit.sema");
+  fs.writeFileSync(fitSema, `canvas w=900 h=400 bg=#ffffff figure=data
+grouped_bars x=40 y=40 w=300 h=200 groups="CIC-IDS2017,UNSW-NB15,CIC-DDoS2019" series="S1:70,80,90;S2:60,75,85" label_size=15
+heatmap x=400 y=40 w=160 h=120 cols=4 rows=3 values="0.1,0.5,0.9,0.2;0.3,0.7,0.2,0.4;0.5,0.1,0.6,0.8" label_size=15 xlabels="DiffuPac,KitNET,DT,IF"
+table x=40 y=260 w=200 cols="Method,Acc" rows="DiffuPac|94.2;KitNET|87.7" size=15
+chip_row x=400 y=260 items="[CLS],[MASK],C05A" w=40 h=22 size=15`);
+  const fitRes = auditStyle(fitSema);
+  assert.ok(fitRes.labelFit >= 3, `oversized internal labels must be counted (got ${fitRes.labelFit})`);
+  assert.ok(fitRes.warnings.some((w) => w.startsWith("labelFit=")), "oversized internal labels must warn");
+  const fitOkSema = path.join(tmp, "label_fit_ok.sema");
+  fs.writeFileSync(fitOkSema, `canvas w=900 h=400 bg=#ffffff figure=data
+grouped_bars x=40 y=40 w=300 h=200 groups="A,B,C" series="S1:70,80,90;S2:60,75,85" label_size=11
+heatmap x=400 y=40 w=160 h=120 cols=4 rows=3 values="0.1,0.5,0.9,0.2;0.3,0.7,0.2,0.4;0.5,0.1,0.6,0.8" label_size=11 xlabels="a,b,c,d"
+table x=40 y=260 w=200 cols="Method,Acc" rows="A|94.2;B|87.7" size=11
+chip_row x=400 y=260 items="a,b,c" w=40 h=22 size=11`);
+  const fitOkRes = auditStyle(fitOkSema);
+  assert.equal(fitOkRes.labelFit, 0, `labels that fit their slots must not warn (got ${fitOkRes.labelFit})`);
   assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
   const dataFig = path.join(tmp, "datafig.sema");

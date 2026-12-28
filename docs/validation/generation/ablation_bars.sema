@@ -37,19 +37,19 @@ grouped_bars x=440 y=108 w=336 h=204 series="DiffuPac:94.6,91.8,96.2;KitNET:88.4
 # ================= (3) relative gain =================
 illustration kind=step_badge x=856 y=100 size=24 r=11 n=3 color=#1e293b
 text x=888 y=116 size=21 weight=700 color=#111827 text="Relative gain vs. KitNET"
-heatmap x=948 y=144 w=200 h=120 cols=4 rows=3 gap=2 rx=2 pad=20 vmin=-7 vmax=9 colors="#f0fdfa,#ccfbf1,#99f6e4,#5eead4,#14b8a6,#0f766e" xlabels="DiffuPac,KitNET,DT,IF" ylabels="CIC-IDS2017,UNSW-NB15,CIC-DDoS2019" colorbar=1 colorbar_ticks="-7,0,9" colorbar_w=10 cell_labels=1 cell_label_size=14 cell_label_color=auto label_size=13 label_color=#334155 label_pad=4 values="7.0,0.0,-3.6,-6.5, 8.5,0.0,-3.9,-6.7, 6.8,0.0,-3.0,-6.1"
-math x=856 y=280 size=14 align=left color=#334155 expr="\Delta = \frac{\mathrm{Acc} - \mathrm{Acc}_{\mathrm{KitNET}}}{\mathrm{Acc}_{\mathrm{KitNET}}} \times 100"
+heatmap x=948 y=144 w=200 h=120 cols=4 rows=3 gap=2 rx=2 pad=20 vmin=-7 vmax=9 colors="#f0fdfa,#ccfbf1,#99f6e4,#5eead4,#14b8a6,#0f766e" xlabels="DiffuPac,KitNET,DT,IF" ylabels="CIC-IDS2017,UNSW-NB15,CIC-DDoS2019" colorbar=1 colorbar_ticks="-7,0,9" colorbar_w=10 cell_labels=1 cell_label_size=15 cell_label_color=auto label_size=13 label_color=#334155 label_pad=4 values="7.0,0.0,-3.6,-6.5, 8.5,0.0,-3.9,-6.7, 6.8,0.0,-3.0,-6.1"
+math x=856 y=280 size=15 align=left color=#334155 expr="\Delta = \frac{\mathrm{Acc} - \mathrm{Acc}_{\mathrm{KitNET}}}{\mathrm{Acc}_{\mathrm{KitNET}}} \times 100"
 
 # ================= (4) training convergence =================
 illustration kind=step_badge x=236 y=472 size=24 r=11 n=4 color=#1e293b
 text x=268 y=488 size=21 weight=700 color=#111827 text="Training convergence"
-curve x=236 y=500 w=396 h=144 series="DiffuPac:1.00,0.72,0.55,0.44,0.38,0.34:#0f766e;KitNET:1.00,0.80,0.66,0.56,0.50,0.46:#1d4ed8;DT:1.00,0.85,0.73,0.64,0.58,0.54:#b45309;IF:1.00,0.90,0.80,0.72,0.67,0.63:#be123c" labels="0,20,40,60,80,100" ci="0.04,0.04,0.03,0.03,0.02,0.02" ymin=0.2 ymax=1.0 yticks="0.2,0.4,0.6,0.8,1.0" xlabel="Epoch" ylabel="Loss" legend=0 line_sw=2.0 marker_r=3.5 marker_stroke=#ffffff label_size=15 label_color=#334155
-math x=632 y=488 size=14 align=end color=#475569 expr="\text{5-seed mean}"
+curve x=236 y=500 w=396 h=144 series="DiffuPac:1.00,0.72,0.55,0.44,0.38,0.34:#0f766e;KitNET:1.00,0.80,0.66,0.56,0.50,0.46:#1d4ed8;DT:1.00,0.85,0.73,0.64,0.58,0.54:#b45309;IF:1.00,0.90,0.80,0.72,0.67,0.63:#be123c" labels="0,20,40,60,80,100" ci="0.04,0.04,0.03,0.03,0.02,0.02" ymin=0.2 ymax=1.0 yticks="0.2,0.4,0.6,0.8,1.0" xlabel="Epoch" ylabel="Loss" legend=0 line_sw=2.0 marker_r=3.5 marker_stroke=#ffffff label_size=16 label_color=#334155
+math x=632 y=488 size=16 align=end color=#475569 expr="\text{5-seed mean}"
 
 # ================= (5) accuracy summary =================
 illustration kind=step_badge x=728 y=472 size=24 r=11 n=5 color=#1e293b
 text x=760 y=488 size=21 weight=700 color=#111827 text="Accuracy summary"
-table x=728 y=500 w=436 cols="Method,Mean Acc,Rank" rows="DiffuPac|94.2|1;KitNET|87.7|2;DT|84.6|3;IF|82.1|4" size=15 row_h=30 header=1 zebra=1 align=center fill=#ffffff header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#e2e8f0 sw=0.8 rx=4 pad=6
+table x=728 y=500 w=436 cols="Method,Mean Acc,Rank" rows="DiffuPac|94.2|1;KitNET|87.7|2;DT|84.6|3;IF|82.1|4" size=16 row_h=30 header=1 zebra=1 align=center fill=#ffffff header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#e2e8f0 sw=0.8 rx=4 pad=6
 
 # ================= dashed separator =================
 line x1=680 y1=460 x2=680 y2=664 stroke=#cbd5e1 sw=0.8 dash="3,3" linecap=butt

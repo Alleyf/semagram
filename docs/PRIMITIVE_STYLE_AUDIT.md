@@ -104,3 +104,42 @@ Round 18 只覆盖了 27 个核心图元默认值；Round 20 把探针推进到*
 - **`style-audit` `inkOutline` 口径修正**：原规则只把 `lum<0.38 && chroma<0.18` 的深墨描边算作「墨线」，浅灰中性描边（`#94a3b8`/`#cbd5e1`/`#e2e8f0`）被误判为「彩色描边」→ 改为 `lum<0.92 && chroma<0.18`（中性描边，深墨或浅灰都算），告警只在**饱和色描边占多数**时触发。复刻 19 张候选中 12 张 `inkOutline` 上升（C01 28→47%、F01 41→73%、P01 27→60%、C03 20→63%、F03 44→93%），无一变差。
 - **盲评（5 张受影响生成 Dev 图，随机盲序）**：`ablation_bars` 17.0→**18.5**、`architecture_transformer` 17.0→**18.5**、`training_pipeline_3d` 17.0→**18.5**、`radial_taxonomy` 17.5→**18.5**、`paper_diffupac` 17.5→**18.5**（合计 86.0→92.5，+6.5）；评语："flat bars without dark outlines, lighter curves, light axes; clean modern data-figure look"、"light gray 3D slab outlines ... crisp and restrained"、"dark ink edges make the slabs look like heavy wireframes"。
 - **回归**：`npm test` 绿（新增 §50 内部图元 token 测试）；`regression_gate` 19/19（meanAbs 169.21→169.58 / inkIoU 15.794→15.783 不变）；`qa_gate` 生成 Dev 7/7、生成 Holdout 3/3、复刻 Dev 11/11、复刻 Holdout 3/8 均不变；`style-audit` 生成 Dev 7/7 ok、生成 Holdout 2/3 ok（`pipeline_rag` textScale 1.45 已知差距）；`verify --design --strict --geometry` 生成 Dev 7/7 PASS。
+
+## 10. Round 22：内部图元文字（颜色/字号）审计
+
+Round 20 把内部图元的**描边** token 化；Round 22 继续把**文字**（颜色 + 字号）token 化，并补上两个此前漏检的质检指标。
+
+**探针（`canvas figure=method`，最小 DSL 编译后读 SVG 属性）**：
+
+| 内部图元文字 | Round 21 渲染（硬编码） | 顶会典型 | 判定 |
+| --- | --- | --- | --- |
+| `bars` / `grouped_bars` 数值标签 | `theme.ink`（不随 `style ink=` 以外的 token 走） | 深墨 `#111827` | 可编辑性缺口 |
+| `bars` / `grouped_bars` / `curve` 刻度与类别标签 | `theme.muted`，字号 9.5 | 弱灰 `#475569`，字号 ≈1.0–1.2%W | 字号偏小 |
+| `heatmap` 格内数值 | `#111827` / `#ffffff` 硬编码 | 深墨/白 | 可编辑性缺口 |
+| `heatmap` 轴标签 | `theme.muted`，字号 9.5 | 弱灰，字号 ≈1.0–1.2%W | 字号偏小 |
+| `table` 正文/表头 | `#111827` 硬编码，字号 11 | 深墨，字号 ≈1.0–1.2%W | 可编辑性缺口 |
+| `code` 正文/标题/行号/语法色 | `#1e293b`/`#334155`/`#94a3b8`/`#64748b`/`#0f766e`/`#b45309`/`#1d4ed8` 硬编码 | 深墨正文 + 弱灰注释 | 可编辑性缺口 |
+| `vec` / `slab` / `box3d` 标签 | `#111827` / `#111827` / `#0f172a` 硬编码，字号 11.5 / 8.5 / 11.5 | 深墨，字号 ≈1.0–1.2%W | 可编辑性缺口 + 偏小 |
+| `dot_row` 标签 | `#475569` 硬编码，字号 10.5 | 弱灰 | 可编辑性缺口 |
+| `badge` / `chip_row` / `tokens` 文字 | `theme.ink` / `#111827` / `theme.ink`，字号 10.5 / 11 / 10.5 | 深墨 | 可编辑性缺口 + 偏小 |
+
+**量化（10 张生成图编译后 SVG 的内部图元文字中位字号，占画布宽）**：
+
+| 图 | internalTextScale | 图 | internalTextScale |
+| --- | --- | --- | --- |
+| taxonomy_tree | 1.50%W | paper_wkm | 1.33%W |
+| paper_diffupac | 1.47%W | architecture_transformer | 1.29%W |
+| agent_loop | 1.38%W | radial_taxonomy | 1.25%W |
+| training_pipeline_3d | 1.33%W | conceptual_compare | 1.19%W（修复后 1.27%W） |
+| pipeline_rag（Holdout） | 1.13%W | ablation_bars | 1.07%W |
+
+**结论**：内部图元文字此前全部硬编码（`style` 指令与 `topconf` 档覆盖不到），且内部文字中位字号 1.07–1.50%W 普遍低于正文下限 1.5%W；`style-audit` 的 `textScale` 只统计 DSL `text` 行，内部标签再小也不告警；`geometry`/`qa_gate` 只看到 DSL `text`/`math`，内部标签相互压盖（如 `grouped_bars` 组标签、`chip_row` 文字超出芯片）此前完全漏检。
+
+## 11. Round 22 修复内容
+
+- **新增 42 个内部图元文字 token**（`STYLE_TOKENS` 65 → 107）：`bars.label_color/value_color/label_size`、`grouped_bars.*`、`curve.label_color/label_size`、`heatmap.label_color/cell_ink/cell_ink_light/label_size`、`table.color/header_color/size`、`code.color/title_color/lineno_color/comment_color/string_color/number_color/keyword_color/size`、`vec.label_color/top_color/label_size/top_size`、`slab.label_color/label_size/side_label_size`、`box3d.label_color/label_size`、`wave.label_color/label_size`、`dot_row.label_color/label_size`、`badge.color/size`、`chip_row.size/color`、`tokens.size/color`。
+- **`topconf` 档内部文字默认值**：文字色走 `ink`/`muted` token（`style ink=#0f172a` 会一并传播到内部标签）；字号比 legacy 大 1–1.5px（`bars`/`grouped_bars`/`curve`/`heatmap` 9.5→10.5、`vec` 11.5→12、`vec.top` 10.5→11、`slab` 8.5/9.5→9.5/10.5、`box3d` 11.5→12、`wave` 10→10.5、`badge` 10.5→11、`chip_row` 11→11.5、`tokens` 10.5→11）；legacy 保持原值（复刻回归 0 变化）。
+- **`style-audit` 新增 `internalTextScale`**：编译后 SVG 中内部图元文字（无 `data-prim="text"` 且不在 `math`/`illustration`/`icon` 组内）的中位字号占画布宽；`canvas figure=` 画布低于 1.0%W 告警（与双栏正文下限同口径）。
+- **`style-audit` 新增 `labelFit`**：内部标签宽度 vs 槽宽——`grouped_bars` 组标签槽（`(w - left - 12)/nGroups`）、`heatmap` 列宽（`w/cols`）、`table` 列宽（`w/ncol - 2*pad`）、`chip_row`/`tokens` 芯片宽（`w`）、`bars dir=h` 的 `label_w`；超出即告警（Arial advance 宽度表估算）。
+- **Dev 修复 3 张**：`paper_diffupac` 的 MUM `chip_row` 宽 56→64、gap 6→4（`[MASK]` 17px 宽 58px 超出 56px 芯片 2px，`labelFit` 首次检出；盲评复评 16.5→17.5，评语指出修复前 `[` `]` 压在芯片边框上）；`conceptual_compare` 的 7 处 `chip_row` 字号 14→15（`internalTextScale` 1.19→1.27%W，盲评 17.0→17.5）；`ablation_bars` 的 `table` 15→16、`curve` 15→16、热图格内数值 14→15、`5-seed mean` 14→16、Δ 公式 14→15（`grouped_bars` 13 与 `bars` 15 已到槽宽上限，保持不动；盲评 15.0→15.5）。
+- **测试**：`tests/run_tests.mjs` §51（内部文字 token 的 legacy / topconf / `style` 覆盖）；`tests/tooling_tests.mjs` 新增 `internalTextScale` 与 `labelFit` 断言（含「标签放得下不告警」反例）。

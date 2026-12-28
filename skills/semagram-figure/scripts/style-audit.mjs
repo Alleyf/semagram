@@ -29,6 +29,14 @@ const NEAR_WHITE = (hex) => {
   return lumOf(hex2rgb(m[1])) > 0.955 && chromaOf(hex2rgb(m[1])) < 0.06;
 };
 const HUE_FAMILY = (h) => (h < 20 || h >= 330 ? "red" : h < 45 ? "orange" : h < 70 ? "yellow" : h < 165 ? "green" : h < 200 ? "cyan" : h < 260 ? "blue" : "purple");
+// Arial advance widths (1/1000 em) for estimating internal label widths (chart ticks, heatmap
+// axis labels, table cells) so collisions inside composite atoms are caught before rendering.
+const ARIAL_ADV = { " ": 278, "!": 278, '"': 355, "#": 556, $: 556, "%": 889, "&": 667, "'": 191, "(": 333, ")": 333, "*": 389, "+": 584, ",": 278, "-": 333, ".": 278, "/": 278, ":": 278, ";": 278, "<": 584, "=": 584, ">": 584, "?": 556, "@": 1015, "[": 278, "\\": 278, "]": 278, "^": 469, _: 556, "`": 333, "{": 334, "|": 260, "}": 334, "~": 584 };
+const ARIAL_UPPER = { A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 500, K: 667, L: 556, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611 };
+const ARIAL_LOWER = { a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833, n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500 };
+const textWidth = (s, size) => [...String(s)].reduce((a, ch) => a + (ARIAL_ADV[ch] ?? ARIAL_UPPER[ch] ?? ARIAL_LOWER[ch] ?? (/[0-9]/.test(ch) ? 556 : 556)), 0) * size / 1000;
+const attrOf = (line, key) => { const m = new RegExp(`(?:^|\\s)${key}=(?:"([^"]*)"|([^\\s]+))`).exec(line); return m ? (m[1] !== undefined ? m[1] : m[2]) : undefined; };
+const numOf = (line, key, dflt) => { const v = attrOf(line, key); return v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : dflt; };
 
 function compileTempSvg(file) {
   const root = findRoot();
@@ -541,6 +549,45 @@ export function auditStyle(file, svgPath) {
     warnings.push(`dupContent=${dupContent}: ${parts.join("、")}；每块信息只出现一次——图例只放一处、同一公式不写两遍、表格改为聚合/排名/差值而不是逐格复制图表数值`);
   }
 
+  //     (5b) internal label fit: labels drawn inside composite atoms (grouped_bars group labels,
+  //          heatmap axis labels, table cells, horizontal bars category labels) must fit their slot.
+  //          geometry/qa_gate only see DSL text/math, so collisions inside atoms used to go unseen.
+  let labelFit = 0;
+  const labelFitSamples = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^grouped_bars\b/.test(t)) {
+      const w = numOf(t, "w", 320), ls = numOf(t, "label_size", 9.5);
+      const groups = (attrOf(t, "groups") || "").split(",").map((g) => g.trim()).filter(Boolean);
+      const left = Math.max(30, numOf(t, "left", 34)) + (attrOf(t, "ylabel") ? ls + 8 : 0);
+      const slot = (w - left - 12) / Math.max(1, groups.length);
+      for (const g of groups) if (textWidth(g, ls) > slot * 1.02) { labelFit++; labelFitSamples.push(`grouped_bars 组标签 "${g}" ${Math.round(textWidth(g, ls))}px > 槽宽 ${Math.round(slot)}px`); break; }
+    } else if (/^heatmap\b/.test(t)) {
+      const w = numOf(t, "w", 200), cols = Math.max(1, Math.round(numOf(t, "cols", 6))), ls = numOf(t, "label_size", 9.5);
+      const xl = (attrOf(t, "xlabels") || attrOf(t, "labels") || "").split(",").map((g) => g.trim()).filter(Boolean);
+      const cw = w / cols;
+      for (const g of xl) if (textWidth(g, ls) > cw * 1.02) { labelFit++; labelFitSamples.push(`heatmap 列标签 "${g}" ${Math.round(textWidth(g, ls))}px > 列宽 ${Math.round(cw)}px`); break; }
+    } else if (/^table\b/.test(t)) {
+      const w = numOf(t, "w", 300), sz = numOf(t, "size", 11), pad = numOf(t, "pad", 6);
+      const cols = (attrOf(t, "cols") || attrOf(t, "columns") || "").split(",").map((g) => g.trim()).filter(Boolean);
+      const rows = (attrOf(t, "rows") || attrOf(t, "data") || "").split(";").map((r) => r.trim()).filter(Boolean).map((r) => r.split("|").map((c) => c.trim()));
+      const ncol = Math.max(cols.length, ...rows.map((r) => r.length), 1);
+      const cw = w / ncol - pad * 2;
+      const cells = cols.concat(rows.flat());
+      for (const c of cells) if (c && textWidth(c, sz) > cw + 0.5) { labelFit++; labelFitSamples.push(`table 单元格 "${c}" ${Math.round(textWidth(c, sz))}px > 列宽 ${Math.round(cw)}px`); break; }
+    } else if (/^(chip_row|tokens)\b/.test(t)) {
+      const w = numOf(t, "w", 44), sz = numOf(t, "size", 11);
+      const items = (attrOf(t, "items") || attrOf(t, "labels") || "").split(",").map((g) => g.trim()).filter(Boolean);
+      for (const g of items) if (textWidth(g, sz) > w + 0.5) { labelFit++; labelFitSamples.push(`${t.split(" ")[0]} 芯片文字 "${g}" ${Math.round(textWidth(g, sz))}px > 芯片宽 ${w}px`); break; }
+    } else if (/^bars\b/.test(t) && /dir=h\b/.test(t)) {
+      const lw = numOf(t, "label_w", 46), ls = numOf(t, "label_size", 9.5);
+      const labs = (attrOf(t, "labels") || "").split(",").map((g) => g.trim()).filter(Boolean);
+      for (const g of labs) if (textWidth(g, ls) > lw + 0.5) { labelFit++; labelFitSamples.push(`bars 类别标签 "${g}" ${Math.round(textWidth(g, ls))}px > label_w ${lw}px`); break; }
+    }
+  }
+  m.labelFit = labelFit;
+  if (labelFit > 0) warnings.push(`labelFit=${labelFit}: 内部图元标签超出槽宽（如 ${labelFitSamples[0]}）；缩小 label_size、加宽面板或缩短标签，避免标签相互压盖`);
+
   //     (6) tight symbols: relation operators in math/text without surrounding spaces.
   const BS = String.fromCharCode(92);
   const REL = ["geq", "leq", "Rightarrow", "rightarrow", "to", "approx", "neq", "times", "pm"].map((c) => BS + c).concat(["≥", "≤", "⇒", "→", "≈", "≠"]);
@@ -612,8 +659,35 @@ export function auditStyle(file, svgPath) {
         }
       }
       sizes.sort((a, b) => a - b);
-      const med = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 12;
+      const med = sizes.length ? sizes[sizes.length >> 1] : 12;
       m.medianTextPctW = Number((100 * med / W).toFixed(2));
+      // Internal primitive text (chart ticks/values, heatmap axis labels, table cells, tensor
+      // labels, chips) is emitted without data-prim="text" and outside math/illustration/icon
+      // groups. Its median size is the figure's secondary type scale; generated figures hold it
+      // to 1.0%W (same floor as double-column body text).
+      const internalSizes = [];
+      const stack = [];
+      for (const mm of svg.matchAll(/<(\/?)(g|text)\b([^>]*)>/g)) {
+        const closing = mm[1] === "/", tag = mm[2], attrs = mm[3];
+        if (tag === "g") {
+          if (closing) stack.pop();
+          else stack.push((/data-prim="([^"]+)"/.exec(attrs) || [])[1] || "");
+        } else if (!closing) {
+          if (stack.some((p) => p === "math" || p === "illustration" || p === "icon")) continue;
+          if (/data-prim="text"/.test(attrs)) continue;
+          const sz = Number((/font-size="([\d.]+)"/.exec(attrs) || [])[1]);
+          if (Number.isFinite(sz) && sz > 0) internalSizes.push(sz);
+        }
+      }
+      internalSizes.sort((a, b) => a - b);
+      if (internalSizes.length) {
+        const imed = internalSizes[internalSizes.length >> 1];
+        m.internalTextScale = Number((100 * imed / W).toFixed(2));
+        m.internalTextCount = internalSizes.length;
+        if (figureKind && /figure=/.test(first) && m.internalTextScale < 1.0) {
+          warnings.push(`internalTextScale=${m.internalTextScale}%W: 内部图元文字（刻度/标签/表格/张量标签）中位字号 ${imed}px 小于 1.0%W；放大 label_size/size，或减少同屏小字`);
+        }
+      }
       // Single-column figures (760–900px) need 1.15%W; double-column figures (1100–1400px) 1.0%W.
       const medianThreshold = W <= 900 ? 1.15 : W >= 1100 ? 1.0 : 1.15 - 0.15 * (W - 900) / 200;
       m.medianTextThreshold = Number(medianThreshold.toFixed(2));

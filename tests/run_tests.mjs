@@ -1105,3 +1105,51 @@ assert.equal(r20Override.errors.length, 0, `round 20 style override compile erro
 assert.ok(/rx="2" fill="#2563eb" stroke="#111827" stroke-width="0.6" data-prim="bars"\/>/.test(r20Override.svg), "style directive overrides bars.stroke/bars.sw");
 assert.ok(/stroke="#0f766e" stroke-width="1.2" stroke-linejoin="round" data-prim="slab"\/>/.test(r20Override.svg), "style directive overrides slab.stroke/slab.sw");
 assert.ok(Semagram.tokens["bars.stroke"] && Semagram.profiles.topconf["bars.stroke"] === "none", "engine exposes internal primitive tokens and their topconf values");
+
+// 51. round 22 internal primitive text tokens: chart/heatmap/table/code/tensor label colors and sizes
+const r22Dsl = `bars x=20 y=20 w=160 h=100 values="40,65,80" labels="A,B,C" value_labels=1
+grouped_bars x=200 y=20 w=200 h=120 groups="G1,G2" series="S1:70,80;S2:60,75" value_labels=1
+curve x=20 y=140 w=160 h=100 values="1,3,2" labels="a,b,c"
+heatmap x=200 y=160 w=120 h=80 cols=3 rows=2 values="0.1,0.5,0.9;0.3,0.7,0.2" cell_labels=1
+table x=340 y=160 w=160 h=60 cols="M,V" rows="a,1;b,2"
+code x=20 y=260 w=200 h=60 lines="def f(x):|    return 1" title="a.py"
+vec x=240 y=260 n=3 w=90 h=20 labels="a,b,c"
+slab x=340 y=260 w=50 h=60 n=3 labels="1,2,3"
+box3d x=400 y=260 w=60 h=24 depth=6 label="b"
+dot_row x=240 y=300 n=3 labels="x,y,z"
+badge x=20 y=340 text="OSS"`;
+const r22Top = Semagram.compile(`canvas w=600 h=400 bg=#ffffff figure=method\n${r22Dsl}`, Semagram.themes.original);
+assert.equal(r22Top.errors.length, 0, `round 22 topconf compile errors: ${r22Top.errors.join("; ")}`);
+assert.ok(/font-size="10.5" font-weight="600" fill="#111827">40<\/text>/.test(r22Top.svg), "topconf bars value labels use the ink token at 10.5px");
+assert.ok(/font-size="10.5" fill="#475569">A<\/text>/.test(r22Top.svg), "topconf bars category labels use the muted token at 10.5px");
+assert.ok(/font-size="10.5" font-weight="600" fill="#111827">70<\/text>/.test(r22Top.svg), "topconf grouped_bars value labels use the ink token at 10.5px");
+assert.ok(/font-size="10.5" fill="#475569">a<\/text>/.test(r22Top.svg), "topconf curve labels use the muted token at 10.5px");
+assert.ok(/font-size="12" font-weight="600" font-style="italic" fill="#111827">a<\/text>/.test(r22Top.svg), "topconf vec labels use the ink token at 12px");
+assert.ok(/font-size="9.5" font-weight="700" fill="#111827">1<\/text>/.test(r22Top.svg), "topconf slab labels use the ink token at 9.5px");
+assert.ok(/font-size="12" font-weight="700" fill="#111827"><tspan x="430.0" y="27[56]\.\d">b<\/tspan>/.test(r22Top.svg), "topconf box3d label uses the ink token at 12px");
+assert.ok(/font-size="10.5" fill="#475569">x<\/text>/.test(r22Top.svg), "topconf dot_row labels use the muted token at 10.5px");
+assert.ok(/font-size="11" font-weight="600" fill="#111827">OSS<\/text>/.test(r22Top.svg), "topconf badge text uses the ink token at 11px");
+assert.ok(/font-size="11" font-weight="700" fill="#111827">M<\/text>/.test(r22Top.svg), "topconf table header uses the ink token");
+assert.ok(/font-size="11" font-weight="400" fill="#111827">a,1<\/text>/.test(r22Top.svg), "topconf table cells use the ink token");
+assert.ok(/font-size="11" fill="#111827" xml:space="preserve">/.test(r22Top.svg), "topconf code body uses the ink token");
+assert.ok(/fill="#1d4ed8" font-weight="700">def<\/tspan>/.test(r22Top.svg), "topconf code keywords keep the keyword token color");
+assert.ok(/fill="#475569">a\.py<\/text>/.test(r22Top.svg), "topconf code title uses the muted token");
+assert.ok(/fill="#94a3b8">1<\/text>/.test(r22Top.svg), "topconf code line numbers keep the light gray token");
+
+const r22Legacy = Semagram.compile(`canvas w=600 h=400 bg=#ffffff\n${r22Dsl}`, Semagram.themes.original);
+assert.equal(r22Legacy.errors.length, 0, `round 22 legacy compile errors: ${r22Legacy.errors.join("; ")}`);
+assert.ok(/font-size="9.5" font-weight="600" fill="#111827">40<\/text>/.test(r22Legacy.svg), "legacy bars value labels keep 9.5px");
+assert.ok(/font-size="11.5" font-weight="600" font-style="italic" fill="#111827">a<\/text>/.test(r22Legacy.svg), "legacy vec labels keep 11.5px");
+assert.ok(/font-size="8.5" font-weight="700" fill="#111827">1<\/text>/.test(r22Legacy.svg), "legacy slab labels keep 8.5px");
+assert.ok(/font-size="11.5" font-weight="700" fill="#0f172a"><tspan x="430.0" y="27[56]\.\d">b<\/tspan>/.test(r22Legacy.svg), "legacy box3d label keeps #0f172a at 11.5px");
+assert.ok(/font-size="10.5" fill="#475569">x<\/text>/.test(r22Legacy.svg), "legacy dot_row labels keep 10.5px");
+
+const r22Override = Semagram.compile(`canvas w=600 h=400 bg=#ffffff figure=method
+style bars.value_color=#be123c bars.label_size=12 heatmap.cell_ink=#0f172a code.keyword_color=#7c3aed vec.label_color=#0f766e ink=#0f172a
+${r22Dsl}`, Semagram.themes.original);
+assert.equal(r22Override.errors.length, 0, `round 22 style override compile errors: ${r22Override.errors.join("; ")}`);
+assert.ok(/font-size="12" font-weight="600" fill="#be123c">40<\/text>/.test(r22Override.svg), "style directive overrides bars.value_color and bars.label_size");
+assert.ok(/fill="#7c3aed" font-weight="700">def<\/tspan>/.test(r22Override.svg), "style directive overrides code.keyword_color");
+assert.ok(/font-size="12" font-weight="600" font-style="italic" fill="#0f766e">a<\/text>/.test(r22Override.svg), "style directive overrides vec.label_color");
+assert.ok(/fill="#0f172a"/.test(r22Override.svg), "style ink= propagates into internal primitive text");
+assert.ok(Semagram.tokens["bars.value_color"] && Semagram.profiles.topconf["heatmap.cell_ink"] === "ink", "engine exposes internal text tokens and their topconf values");

@@ -228,7 +228,7 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 13. **无 OpenFlights/DBpedia/DBLP/PubChem 等 logo 原子**（T01）：按粒度原则，出现 ≥2 张图再沉淀。
 14. ~~**`math` 的 `\hat` 帽子偏移**（A02 #3）~~ → 重音改为居中笔画（`\hat`/`\bar`/`\tilde`/`\vec`），宽度随基字符自适应。
 
-## 可编辑图元样式（style tokens，Round 18 / Round 20）
+## 可编辑图元样式（style tokens，Round 18 / Round 20 / Round 22）
 
 基础图元的默认风格不再硬编码在渲染分支里，而是统一走 `STYLE_TOKENS` 表；文档可用 `style key=value ...` 覆盖，或用 `style profile=topconf|legacy` 切换档位（`canvas figure=method|data` 的生成图默认 `topconf`，复刻画布保持 legacy）。审计与量化见 `docs/PRIMITIVE_STYLE_AUDIT.md`。
 
@@ -262,5 +262,19 @@ SVG 输出 `<g transform="translate(...) scale(...)" data-prim="illustration" da
 | `wave.fill` / `wave.stroke` / `wave.sw` | `#f8fafc` / `#64748b` / 1.3 | `#f8fafc` / `#cbd5e1` / 1.0 | 波形框底色/描边 |
 | `heatmap.cell_rx` / `heatmap.gap` | 2 / 1 | 2 / 1 | 热图格圆角/格间隙 |
 | `badge.fill` | `#e2e8f0` | `#f1f5f9` | 徽章底色 |
+| `bars.label_color` / `bars.value_color` / `bars.label_size` | `muted` / `ink` / 9.5 | `muted` / `ink` / 10.5 | 柱状图类别标签色、数值标签色、标签字号 |
+| `grouped_bars.label_color` / `grouped_bars.value_color` / `grouped_bars.label_size` | `muted` / `ink` / 9.5 | `muted` / `ink` / 10.5 | 分组柱状图刻度/组标签色、数值色、字号 |
+| `curve.label_color` / `curve.label_size` | `muted` / 9.5 | `muted` / 10.5 | 折线图刻度/轴标签色与字号 |
+| `heatmap.label_color` / `heatmap.cell_ink` / `heatmap.cell_ink_light` / `heatmap.label_size` | `muted` / `#111827` / `#ffffff` / 9.5 | `muted` / `ink` / `#ffffff` / 10.5 | 热图轴标签色、格内数值深/浅墨色、字号 |
+| `table.color` / `table.header_color` / `table.size` | `#111827` / `#111827` / 11 | `ink` / `ink` / 11 | 表格正文/表头色与字号 |
+| `code.color` / `code.title_color` / `code.lineno_color` / `code.comment_color` / `code.string_color` / `code.number_color` / `code.keyword_color` / `code.size` | `#1e293b` / `#334155` / `#94a3b8` / `#64748b` / `#0f766e` / `#b45309` / `#1d4ed8` / 11 | `ink` / `muted` / `#94a3b8` / `#64748b` / `#0f766e` / `#b45309` / `#1d4ed8` / 11 | 代码块正文/标题/行号/语法着色与字号 |
+| `vec.label_color` / `vec.top_color` / `vec.label_size` / `vec.top_size` | `#111827` / `ink` / 11.5 / 10.5 | `ink` / `ink` / 12 / 11 | 向量条标签色/上标色/字号 |
+| `slab.label_color` / `slab.label_size` / `slab.side_label_size` | `#111827` / 8.5 / 9.5 | `ink` / 9.5 / 10.5 | 2.5D 张量条标签色/端帽字号/侧面字号 |
+| `box3d.label_color` / `box3d.label_size` | `#0f172a` / 11.5 | `ink` / 12 | 3D 立方体标签色/字号 |
+| `wave.label_color` / `wave.label_size` | `ink` / 10 | `ink` / 10.5 | 波形标签色/字号 |
+| `dot_row.label_color` / `dot_row.label_size` | `#475569` / 10.5 | `muted` / 10.5 | 圆点行标签色/字号 |
+| `badge.color` / `badge.size` | `ink` / 10.5 | `ink` / 11 | 徽章文字色/字号 |
+| `chip_row.size` / `chip_row.color` | 11 / `#111827` | 11.5 / `ink` | 芯片文字字号/颜色 |
+| `tokens.size` / `tokens.color` | 10.5 / `ink` | 11 / `ink` | token 芯片文字字号/颜色 |
 
 **可编辑 SVG**：`rect`/`circle`/`dot`/`ellipse`/`line`/`path`/`text`/`panel`/`zone`/`edge`/`poly`/`box3d` 输出 `data-prim="<type>"`（与 `math`/`icon`/`illustration`/`bars`/`curve`/`heatmap` 一致），带 `id=` 的图元外层仍是 `<g id="node_<id>" data-id="<id>">`，可在 Inkscape/Illustrator/脚本里按类型或 id 选中、改样式。

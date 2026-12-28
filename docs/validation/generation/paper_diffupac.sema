@@ -97,7 +97,7 @@ rect x=316 y=440 w=216 h=92 rx=6 fill=#fde9b8 stroke=#1e293b sw=0.8
 text x=328 y=464 size=19 weight=700 color=#111827 text="MUM"
 text x=520 y=464 size=18 align=end color=#475569 text="15% mask"
 text x=328 y=484 size=18 color=#475569 text="Masked flow model"
-chip_row x=328 y=496 items="[CLS],[MASK],C05A" w=56 h=22 gap=6 rx=6 colors="#eaf4ff,#fde9b8,#eaf4ff" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=328 y=496 items="[CLS],[MASK],C05A" w=64 h=22 gap=4 rx=6 colors="#eaf4ff,#fde9b8,#eaf4ff" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
 rect x=548 y=440 w=224 h=92 rx=6 fill=#fde9b8 stroke=#1e293b sw=0.8
 text x=560 y=464 size=19 weight=700 color=#111827 text="SSP"
 text x=760 y=464 size=18 align=end color=#475569 text="pair BCE"
