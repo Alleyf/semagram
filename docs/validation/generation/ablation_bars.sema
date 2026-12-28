@@ -49,7 +49,7 @@ math x=632 y=488 size=14 align=end color=#475569 expr="\text{5-seed mean}"
 # ================= (5) accuracy summary =================
 illustration kind=step_badge x=728 y=472 size=24 r=11 n=5 color=#1e293b
 text x=760 y=488 size=21 weight=700 color=#111827 text="Accuracy summary"
-table x=728 y=500 w=436 cols="Method,CIC-IDS2017,UNSW-NB15,CIC-DDoS2019" rows="DiffuPac|94.6|91.8|96.2;KitNET|88.4|84.6|90.1;DT|85.2|81.3|87.4;IF|82.7|78.9|84.6" size=15 row_h=30 header=1 zebra=1 align=center fill=#ffffff header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#e2e8f0 sw=0.8 rx=4 pad=6
+table x=728 y=500 w=436 cols="Method,Mean Acc,Rank" rows="DiffuPac|94.2|1;KitNET|87.7|2;DT|84.6|3;IF|82.1|4" size=15 row_h=30 header=1 zebra=1 align=center fill=#ffffff header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#e2e8f0 sw=0.8 rx=4 pad=6
 
 # ================= dashed separator =================
 line x1=680 y1=460 x2=680 y2=664 stroke=#cbd5e1 sw=0.8 dash="3,3" linecap=butt

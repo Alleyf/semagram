@@ -663,6 +663,30 @@ math x=400 y=360 size=18 expr="r_t\\\\geq\\\\tau\\\\Rightarrow accept"`);
   assert.ok(posterRes.overflow >= 1 && posterRes.warnings.some((w) => w.startsWith("overflow=")), "text past the panel edge must warn");
   assert.equal(posterRes.dupContent, 1, "duplicate chip_row must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("dupContent=")), "duplicate chip_row must warn");
+  // round 21: duplicate formulas and tables that repeat chart values also count as duplicate content
+  const dupMathSema = path.join(tmp, "dup_math.sema");
+  fs.writeFileSync(dupMathSema, `canvas w=600 h=300 bg=#ffffff figure=method
+math x=40 y=60 size=18 expr="q(z_t \\mid z_{t-1})"
+math x=40 y=120 size=18 expr="q(z_t \\mid z_{t-1})"
+math x=40 y=180 size=16 expr="d = 256"
+math x=300 y=180 size=16 expr="d = 256"`);
+  const dupMathRes = auditStyle(dupMathSema);
+  assert.equal(dupMathRes.dupMath, 1, `duplicate formula must be counted once (got ${dupMathRes.dupMath})`);
+  assert.equal(dupMathRes.dupContent, 1, "duplicate formula must count as duplicate content");
+  assert.ok(dupMathRes.warnings.some((w) => w.startsWith("dupContent=") && w.includes("公式重复")), "duplicate formula must warn");
+  const dupTableSema = path.join(tmp, "dup_table.sema");
+  fs.writeFileSync(dupTableSema, `canvas w=800 h=400 bg=#ffffff figure=data
+bars x=40 y=40 w=240 h=160 values="10,20,30" labels="A,B,C"
+table x=340 y=40 w=300 cols="Method,Acc" rows="A|10;B|20;C|30" size=13`);
+  const dupTableRes = auditStyle(dupTableSema);
+  assert.equal(dupTableRes.dupTable, 1, `table repeating chart values must be counted (got ${dupTableRes.dupTable})`);
+  assert.ok(dupTableRes.warnings.some((w) => w.startsWith("dupContent=") && w.includes("表格数值与图表重复")), "table repeating chart values must warn");
+  const summaryTableSema = path.join(tmp, "summary_table.sema");
+  fs.writeFileSync(summaryTableSema, `canvas w=800 h=400 bg=#ffffff figure=data
+bars x=40 y=40 w=240 h=160 values="10,20,30" labels="A,B,C"
+table x=340 y=40 w=300 cols="Method,Mean,Rank" rows="A|20|1;B|15|2;C|12|3" size=13`);
+  const summaryTableRes = auditStyle(summaryTableSema);
+  assert.equal(summaryTableRes.dupTable, 0, "a derived summary table (mean/rank) must not count as duplicate content");
   assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
   const dataFig = path.join(tmp, "datafig.sema");

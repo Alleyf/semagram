@@ -129,7 +129,7 @@ rect x=24 y=256 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
 text x=106 y=282 size=20 weight=600 align=middle color=#111827 text="Hallucination"
 
 # ================= survey corpus table =================
-table x=824 y=68 w=432 cols="Family,Papers,Models" rows="Perception|32|LLaVA-1.5, Qwen-VL;Reasoning|28|GPT-4V, Gemini 1.5;Generation|24|SDXL, Sora;Retrieval|21|CLIP, ColPali;Planning|18|ReAct, SayCan;Safety|15|Llama Guard" size=14 row_h=32 align=left header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#cbd5e1 sw=0.8 rx=4
+table x=824 y=68 w=432 cols="Family,Models" rows="Perception|LLaVA-1.5, Qwen-VL;Reasoning|GPT-4V, Gemini 1.5;Generation|SDXL, Sora;Retrieval|CLIP, ColPali;Planning|ReAct, SayCan;Safety|Llama Guard" size=14 row_h=32 align=left header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#cbd5e1 sw=0.8 rx=4
 rect x=824 y=100 w=432 h=32 rx=4 fill=none stroke=#1d4ed8 sw=1.0
 rect x=824 y=100 w=3 h=32 rx=0 fill=#1d4ed8 stroke=none
 chip_row x=828 y=302 items="LLaVA-1.5,Perception,Vision Encoders" w=128 h=28 gap=8 rx=4 colors="#eaf4ff,#eaf4ff,#eaf4ff" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600

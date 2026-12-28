@@ -148,17 +148,11 @@ line x1=976 y1=540 x2=976 y2=556 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 ar
 # ---------- bottom strip: Targeted Noising mechanism ----------
 zone x=24 y=552 w=1112 h=176 rx=4 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"
 text x=44 y=580 size=19 weight=700 color=#111827 text="Targeted Noising"
-dot cx=452 cy=574 r=5 fill=#059669 stroke=#1e293b sw=0.8
-text x=464 y=580 size=18 color=#475569 text="normal"
-dot cx=544 cy=574 r=5 fill=#be123c stroke=#1e293b sw=0.8
-text x=556 y=580 size=18 color=#475569 text="malicious"
-dot cx=664 cy=574 r=5 fill=#3b82f6 stroke=#1e293b sw=0.8
-text x=676 y=580 size=18 color=#475569 text="noise"
+dot cx=452 cy=650 r=5 fill=#059669 stroke=#1e293b sw=0.8
+text x=464 y=656 size=18 color=#475569 text="normal"
+dot cx=544 cy=650 r=5 fill=#be123c stroke=#1e293b sw=0.8
+text x=556 y=656 size=18 color=#475569 text="malicious"
+dot cx=664 cy=650 r=5 fill=#3b82f6 stroke=#1e293b sw=0.8
+text x=676 y=656 size=18 color=#475569 text="noise"
 heatmap x=76 y=592 w=300 h=128 cols=12 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#eaf4ff,#bfdbfe,#fde9b8,#fb7185,#be123c" xlabels="50,C0,75,A8,1F,9B,7D,A1,3C,8E,4F,2B" ylabels="t=0,,t=2,,t=4,,,t=T" colorbar=1 colorbar_title="σ" colorbar_ticks="0,0.5,1" label_size=17 label_color=#475569 label_pad=6 values="0.06,0.05,0.07,0.06,0.08,0.07,0.09,0.08,0.06,0.07,0.08,0.07;0.06,0.07,0.05,0.06,0.22,0.24,0.20,0.23,0.21,0.25,0.22,0.20;0.07,0.06,0.06,0.07,0.36,0.34,0.38,0.35,0.33,0.37,0.36,0.34;0.06,0.07,0.08,0.06,0.50,0.48,0.52,0.49,0.51,0.47,0.50,0.53;0.07,0.06,0.07,0.08,0.63,0.66,0.61,0.64,0.62,0.65,0.60,0.67;0.08,0.07,0.06,0.07,0.76,0.78,0.74,0.77,0.75,0.79,0.73,0.76;0.07,0.08,0.07,0.06,0.86,0.88,0.84,0.87,0.85,0.89,0.83,0.86;0.07,0.06,0.08,0.07,0.96,0.98,0.95,0.97,0.96,0.99,0.94,0.97"
-math x=928 y=596 size=19 align=middle color=#111827 expr="L_{VLB} = \sum_{t} \| z_0 - f_\theta(z_t, t) \|^2"
-line x1=740 y1=634 x2=796 y2=634 stroke=#b45309 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-text x=808 y=640 size=18 weight=600 color=#b45309 text="forward"
-math x=888 y=640 size=19 color=#b45309 expr="q(z_t \mid z_{t-1})"
-line x1=740 y1=678 x2=796 y2=678 stroke=#1d4ed8 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-text x=808 y=684 size=18 weight=600 color=#1d4ed8 text="reverse"
-math x=888 y=684 size=19 color=#1d4ed8 expr="p_\theta(z_{t-1} \mid z_t)"
+math x=928 y=656 size=19 align=middle color=#111827 expr="L_{VLB} = \sum_{t} \| z_0 - f_\theta(z_t, t) \|^2"

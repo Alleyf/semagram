@@ -494,19 +494,52 @@ export function auditStyle(file, svgPath) {
   m.overflow = overflow;
   if (overflow > 0) warnings.push(`overflow=${overflow}: ${overflow} 个元素冲出所在面板边界（如 "${overflowSamples[0]}…"）；面板内边距 ≥12px，标题/胶囊/表格不得压边或溢出`);
 
-  //     (5) duplicate content: the same short chip_row (verdict/status chips) repeated in two places.
+  //     (5) duplicate content: the same short chip_row (verdict/status chips) repeated in two places,
+  //         the same formula (math expr) shown twice, or a table whose numeric cells repeat a chart's values.
   //         Long chip_rows (token sequences) are One-Example-Through-All and stay exempt.
   const chipSeen = new Map();
-  let dupContent = 0;
+  const mathSeen = new Map();
+  const chartNums = [];
+  const tableNums = [];
+  let dupChips = 0, dupMath = 0, dupTable = 0;
   for (const l of lines) {
     const t = l.trim();
     if (/^chip_row\b/.test(t)) {
       const items = (/items="([^"]*)"/.exec(t) || [])[1] || "";
-      if (items && items.split(",").length <= 4) { if (chipSeen.has(items)) dupContent++; else chipSeen.set(items, 1); }
+      if (items && items.split(",").length <= 4) { if (chipSeen.has(items)) dupChips++; else chipSeen.set(items, 1); }
+    } else if (/^math\b/.test(t)) {
+      const expr = ((/expr="([^"]*)"/.exec(t) || [])[1] || "").trim();
+      if (expr.length >= 8 && /[A-Za-z]/.test(expr) && /[\\^_=]/.test(expr)) {
+        if (mathSeen.has(expr)) dupMath++; else mathSeen.set(expr, 1);
+      }
+    } else if (/^(bars|grouped_bars|curve)\b/.test(t)) {
+      const raw = (((/values="([^"]*)"/.exec(t) || [])[1] || "") + ";" + ((/series="([^"]*)"/.exec(t) || [])[1] || "")).replace(/#[0-9a-fA-F]{3,8}/g, "");
+      const nums = raw.match(/-?\d+(?:\.\d+)?/g) || [];
+      if (nums.length) chartNums.push(nums);
+    } else if (/^table\b/.test(t)) {
+      const rows = (/rows="([^"]*)"/.exec(t) || [])[1] || "";
+      const cells = rows.split(";").flatMap((r) => r.split("|")).map((c) => c.trim())
+        .filter((c) => /^-?\d+(?:\.\d+)?%?$/.test(c)).map((c) => c.replace(/%$/, ""));
+      if (cells.length >= 3) tableNums.push(cells);
     }
   }
+  for (const cells of tableNums) {
+    for (const nums of chartNums) {
+      if (cells.filter((c) => nums.includes(c)).length / cells.length >= 0.6) { dupTable++; break; }
+    }
+  }
+  const dupContent = dupChips + dupMath + dupTable;
   m.dupContent = dupContent;
-  if (dupContent > 0) warnings.push(`dupContent=${dupContent}: 同一组 chip_row 标签在两个面板重复出现（如 revise/revise/accept 放两次）；每块信息只出现一次，重复内容删掉或合并`);
+  m.dupChips = dupChips;
+  m.dupMath = dupMath;
+  m.dupTable = dupTable;
+  if (dupContent > 0) {
+    const parts = [];
+    if (dupChips) parts.push(`chip_row 标签重复 ${dupChips} 处`);
+    if (dupMath) parts.push(`公式重复 ${dupMath} 处`);
+    if (dupTable) parts.push(`表格数值与图表重复 ${dupTable} 处`);
+    warnings.push(`dupContent=${dupContent}: ${parts.join("、")}；每块信息只出现一次——图例只放一处、同一公式不写两遍、表格改为聚合/排名/差值而不是逐格复制图表数值`);
+  }
 
   //     (6) tight symbols: relation operators in math/text without surrounding spaces.
   const BS = String.fromCharCode(92);
