@@ -21,10 +21,10 @@ panel style=paper x=836 y=88 w=380 h=288 fill=#eefaf8
 # ===== panel 1: training in the CLAP joint space =====
 text x=44 y=120 size=20 weight=600 color=#111827 text="Audio x to mel X"
 rect x=44 y=132 w=150 h=60 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_wave_x x=44 y=132 w=150 h=60 semantic=data_bitmap kind=waveform seed=3 genw=450 genh=180 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/1e9997c392983540eaef3218c3f2a62757374ccb5247047595a65802d59aef09.png"
+asset id=r29_aldm_wave_x x=44 y=132 w=150 h=60 semantic=data_bitmap kind=waveform seed=3 genw=450 genh=180 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/9f2971e7b30ed41a1607751506792c78fb96f399675d13872c22fe2019df676a.png"
 text x=44 y=212 size=16 color=#475569 text="waveform x (synthetic)"
 rect x=44 y=224 w=150 h=88 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_spec_x x=44 y=224 w=150 h=88 semantic=data_bitmap kind=spectrogram seed=21 genw=450 genh=264 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/745b2fbc07eb6540b57c715eb1362ddafe388e69da58dc01519f5f85bfd86ceb.png"
+asset id=r29_aldm_spec_x x=44 y=224 w=150 h=88 semantic=data_bitmap kind=spectrogram seed=21 genw=450 genh=264 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/21b06b447fafff10efc86da6745bcdc8b88c5afae2c5583f5e2003180b240758.png"
 text x=44 y=332 size=16 color=#475569 text="mel X (synthetic)"
 text x=44 y=360 size=16 color=#475569 text="T×F, compressed by r"
 rect x=220 y=132 w=164 h=44 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
@@ -62,7 +62,7 @@ text x=715 y=346 size=20 weight=600 align=middle color=#111827 text="HiFi-GAN vo
 text x=856 y=120 size=20 weight=600 color=#111827 text="Style transfer"
 status_badge x=1080 y=112 text="zero-shot" status=info size=16
 rect x=856 y=140 w=120 h=72 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_spec_src x=856 y=140 w=120 h=72 semantic=data_bitmap kind=spectrogram seed=34 genw=360 genh=216 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/903725dd71511f4e9799f16dc2fc66daaf38249cdb10da63464401608cf38255.png"
+asset id=r29_aldm_spec_src x=856 y=140 w=120 h=72 semantic=data_bitmap kind=spectrogram seed=34 genw=360 genh=216 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/07f023e24d44af9b1ec1350934038bffd6d061bd9eef764f30bdba7b74ee473b.png"
 text x=988 y=164 size=20 color=#475569 text="source x^src"
 math x=988 y=192 size=16 color=#475569 expr="z_{n0}, n0 ≤ N"
 text x=856 y=236 size=20 color=#475569 text="shallow reverse"
@@ -96,10 +96,10 @@ dot_row x=420 y=580 n=8 r=5 gap=16 colors="#cbd5e1,#1d4ed8" active="7,8" labels=
 # ===== bottom right: generated audio evidence anchors =====
 text x=620 y=420 size=20 weight=600 color=#111827 text="Generated audio"
 rect x=620 y=436 w=220 h=132 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_spec_gen x=620 y=436 w=220 h=132 semantic=data_bitmap kind=spectrogram seed=47 genw=660 genh=396 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/5f61a7970872d289289aa61f77dea16bcadb9e3d1ef02228b5c7ecbeb5f3071b.png"
+asset id=r29_aldm_spec_gen x=620 y=436 w=220 h=132 semantic=data_bitmap kind=spectrogram seed=47 genw=660 genh=396 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/76dd3bace016a5d85d0348f324e0f6b353310f15d5e4fe181fec479527cee3fe.png"
 text x=620 y=592 size=16 color=#475569 text="mel X̂ (synthetic)"
 rect x=860 y=436 w=220 h=96 rx=4 fill=#ffffff stroke=#475569 sw=0.8
-asset id=r29_aldm_wave_gen x=860 y=436 w=220 h=96 semantic=data_bitmap kind=waveform seed=5 genw=660 genh=288 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/064041b4ad486c2f12e652d46ddf62109a0a2ffa60b9f1a697ceb0efec33ba60.png"
+asset id=r29_aldm_wave_gen x=860 y=436 w=220 h=96 semantic=data_bitmap kind=waveform seed=5 genw=660 genh=288 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/edba3d37b7829fe90ec49bcb26e757d30b2940c0a738b99b57630141fa6fd972.png"
 text x=860 y=556 size=16 color=#475569 text="audio x̂ (synthetic)"
 line x1=840 y1=502 x2=860 y2=484 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 text x=860 y=592 size=16 color=#475569 text="HiFi-GAN vocoder"
