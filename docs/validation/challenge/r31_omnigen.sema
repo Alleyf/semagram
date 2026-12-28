@@ -1,0 +1,89 @@
+# topology: zoom-multiscale — 全局统一生成流水线（交错输入→Phi-3 主干→flow matching→VAE 解码）+ 局部放大：从主干呼出因果/图像内双向注意力掩码与 <img> 视觉 token 细节
+# evidence: modules=Interleaved input|Phi-3 transformer|flow matching|VAE decoder|causal attention|bidirectional in image|KV-cache; examples=X2I (anything to image)|Canny|Depth|Skeleton|Bounding Box|Segmentation|image editing|subject-driven generation|text-to-image; numbers=0.1B images|patch size 2|104 A800 GPUs|56M|16M|6M|4M; illustrative=attention mask; abbr=X2I=anything to image
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== top row: unified generation pipeline (3 unequal panels) =====
+panel x=16 y=36 w=372 h=272 fill=#eaf4ff stroke=#cbd5e1 sw=1.2 rx=8
+panel x=408 y=36 w=352 h=272 fill=#fff6df stroke=#b45309 sw=1.2 rx=8
+panel x=780 y=36 w=444 h=272 fill=#e6f7f7 stroke=#cbd5e1 sw=1.2 rx=8
+
+# stage 1: interleaved input
+illustration kind=step_badge n=1 x=24 y=44 size=28 r=10 color=#1d4ed8
+text x=60 y=66 size=24 weight=700 color=#111827 text="Interleaved input"
+illustration kind=render_grid x=24 y=88 size=72 n=2 color=#1d4ed8 accent=#f59e0b fill=#eaf4ff
+text x=112 y=112 size=20 color=#334155 text="input image"
+text x=112 y=140 size=20 color=#334155 text="text + image"
+text x=24 y=216 size=20 color=#334155 text="text tokens"
+chip_row x=160 y=196 items="make,the,cat,sit" w=52 h=28 gap=4 rx=6 colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe" size=16 sw=0.8 stroke=#94a3b8
+text x=24 y=264 size=20 color=#334155 text="visual tokens"
+
+# stage 2: Phi-3 transformer (core, zoom source)
+illustration kind=step_badge n=2 x=416 y=44 size=28 r=10 color=#b45309
+text x=452 y=66 size=24 weight=700 color=#92400e text="Phi-3 backbone"
+box3d x=416 y=88 w=300 h=120 depth=10 fill=#eaf4ff top=#eff6ff side=#dbeafe stroke=#1e293b sw=1.2 shadow=0 label="Phi-3 transformer" label_size=20 label_color=#111827
+text x=416 y=240 size=20 color=#334155 text="causal attention"
+text x=416 y=268 size=20 color=#334155 text="bidirectional in image"
+status_badge x=416 y=280 text="VAE frozen" status=frozen size=16
+
+# stage 3: flow matching + VAE decoder
+illustration kind=step_badge n=3 x=792 y=44 size=28 r=10 color=#0f766e
+text x=828 y=66 size=24 weight=700 color=#111827 text="Flow matching"
+rect x=800 y=88 w=176 h=72 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+math x=888 y=120 size=16 align=middle color=#111827 expr="v_\theta(x_t, t, c)"
+text x=888 y=146 size=16 align=middle color=#475569 text="predict velocity"
+line x1=976 y1=124 x2=1004 y2=124 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=1004 y=88 w=204 h=72 rx=6 fill=#e6f7f7 stroke=#0f766e sw=1.2
+text x=1106 y=120 size=20 weight=600 align=middle color=#111827 text="VAE decoder"
+text x=1106 y=146 size=16 align=middle color=#475569 text="latent → image"
+math x=800 y=196 size=16 color=#111827 expr="x_t = t x + (1 - t)\epsilon"
+math x=800 y=228 size=16 color=#111827 expr="L = \mathbb{E} \| (x - \epsilon) - v_\theta(x_t, t, c) \|^2"
+text x=800 y=256 size=16 color=#475569 text="rectified flow objective"
+text x=800 y=284 size=16 color=#475569 text="KV-cache at inference"
+illustration kind=render_grid x=1132 y=176 size=64 n=2 color=#0f766e accent=#f59e0b fill=#e6f7f7
+text x=1164 y=260 size=16 align=middle color=#475569 text="output image"
+
+# cross-panel arrows
+line x1=388 y1=148 x2=408 y2=148 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=760 y1=148 x2=780 y2=148 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# ===== zoom callout: transformer attention -> mask + token detail =====
+zoom_callout x=444 y=104 w=268 h=88 tx=24 ty=344 tw=676 th=412 stroke=#b45309 sw=1.2 rx=8 fill=#fffdf7 label="Zoom: attention mask" label_size=16 label_color=#475569
+
+# zoom target col A: attention mask
+text x=48 y=404 size=20 weight=600 color=#111827 text="attention mask"
+heatmap x=112 y=420 w=300 h=240 cols=6 rows=6 values="1,0,0,0,0,0, 1,1,1,1,1,0, 1,1,1,1,1,0, 1,1,1,1,1,0, 1,1,1,1,1,0, 1,1,1,1,1,1" xlabels="t1,<img>,v1,v2,</img>,t2" ylabels="t1,<img>,v1,v2,</img>,t2" label_size=16 colors="#f1f5f9,#1d4ed8" gap=2 rx=2 vmin=0 vmax=1
+text x=112 y=684 size=20 color=#334155 text="causal across sequence"
+text x=112 y=712 size=20 color=#334155 text="bidirectional in image"
+text x=48 y=740 size=20 color=#334155 text="row = query · col = key"
+
+# dashed divider between columns
+line x1=436 y1=392 x2=436 y2=736 stroke=#cbd5e1 sw=0.8 dash="3,3" linecap=butt
+
+# zoom target col B: visual tokens + timestep + conditions
+text x=460 y=396 size=20 weight=600 color=#111827 text="visual tokens"
+text x=460 y=424 size=20 color=#334155 text="patch size 2"
+chip_row x=460 y=436 items="<img>,v1,</img>" w=64 h=28 gap=4 rx=6 colors="#fef3c7,#fef3c7,#fef3c7" size=16 sw=0.8 stroke=#94a3b8
+text x=460 y=496 size=20 color=#334155 text="VAE + linear embed"
+text x=460 y=524 size=20 color=#334155 text="freq. pos. embed"
+text x=460 y=556 size=20 weight=600 color=#111827 text="timestep embedding"
+vec x=460 y=568 n=6 cw=20 ch=22 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+text x=460 y=620 size=20 color=#334155 text="appended at end"
+text x=460 y=652 size=20 color=#334155 text="no task tokens"
+text x=460 y=684 size=20 weight=600 color=#111827 text="visual conditions"
+chip_row x=460 y=696 items="Canny,Depth,Skeleton" w=76 h=24 gap=4 rx=6 colors="#dbeafe,#dbeafe,#dbeafe" size=16 sw=0.8 stroke=#94a3b8
+chip_row x=460 y=724 items="Bounding Box,Segmentation" w=112 h=24 gap=4 rx=6 colors="#dbeafe,#dbeafe" size=16 sw=0.8 stroke=#94a3b8
+
+# ===== right zone: X2I dataset + tasks =====
+zone x=724 y=344 w=500 h=412 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
+text x=744 y=384 size=24 weight=700 color=#92400e text="X2I dataset"
+text x=744 y=416 size=20 color=#334155 text="X2I (anything to image)"
+text x=744 y=444 size=20 color=#334155 text="X2I · 0.1B images"
+bars x=744 y=456 w=400 h=96 values="56,16,6,4" labels="Recap,Internal,GRIT,LAION" colors="#3b82f6,#0f766e,#f59e0b,#94a3b8" label_size=16
+text x=744 y=580 size=16 color=#475569 text="RecapDataComp 56M"
+text x=960 y=580 size=16 color=#475569 text="internal 16M"
+text x=744 y=604 size=16 color=#475569 text="GRIT-Entity 6M"
+text x=960 y=604 size=16 color=#475569 text="LAION-Aesthetic 4M"
+text x=744 y=640 size=16 color=#475569 text="104 A800 GPUs"
+text x=744 y=672 size=20 color=#334155 text="image editing"
+chip_row x=744 y=688 items="subject-driven generation" w=240 h=28 gap=4 rx=6 colors="#ccfbf1" size=16 sw=0.8 stroke=#94a3b8
+text x=744 y=744 size=20 color=#334155 text="text-to-image"
