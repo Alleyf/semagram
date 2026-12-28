@@ -791,6 +791,31 @@ curve x=370 y=100 w=240 h=200 values="1,2,3" label_size=14`);
   const weightedRes = auditStyle(weightedSema);
   assert.equal(weightedRes.coreWeight, 1, "a larger core stage header must count as weighting");
   assert.ok(!weightedRes.warnings.some((w) => w.startsWith("coreWeight=")), "weighted stage hierarchy must not warn");
+  // round 24: chip inner padding (paddingX >= max(0.25*size, 6px)) and container symmetry
+  const padSema = path.join(tmp, "chip_pad.sema");
+  fs.writeFileSync(padSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+chip_row x=40 y=40 items="The,cat" w=32 h=28 gap=4 size=15`);
+  const padRes = auditStyle(padSema);
+  assert.ok(padRes.chipPadding >= 1, `a chip whose text nearly touches its border must be counted (got ${padRes.chipPadding})`);
+  assert.ok(padRes.warnings.some((w) => w.startsWith("chipPadding=")), "cramped chip padding must warn");
+  const padOkSema = path.join(tmp, "chip_pad_ok.sema");
+  fs.writeFileSync(padOkSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+chip_row x=40 y=40 items="The,cat" w=40 h=28 gap=4 size=15`);
+  const padOkRes = auditStyle(padOkSema);
+  assert.equal(padOkRes.chipPadding, 0, `a chip with >= 6px padding must not warn (got ${padOkRes.chipPadding})`);
+  const symSema = path.join(tmp, "chip_sym.sema");
+  fs.writeFileSync(symSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+panel style=paper x=20 y=20 w=300 h=120 fill=#f1f5f9
+chip_row x=28 y=60 items="aa,bb" w=60 h=28 gap=4 size=15`);
+  const symRes = auditStyle(symSema);
+  assert.ok(symRes.chipSymmetry >= 1, `a chip row hugging one side of its card must be counted (got ${symRes.chipSymmetry})`);
+  assert.ok(symRes.warnings.some((w) => w.startsWith("chipSymmetry=")), "asymmetric chip row margins must warn");
+  const symOkSema = path.join(tmp, "chip_sym_ok.sema");
+  fs.writeFileSync(symOkSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+panel style=paper x=20 y=20 w=300 h=120 fill=#f1f5f9
+chip_row x=108 y=60 items="aa,bb" w=60 h=28 gap=4 size=15`);
+  const symOkRes = auditStyle(symOkSema);
+  assert.equal(symOkRes.chipSymmetry, 0, `a centred chip row must not warn (got ${symOkRes.chipSymmetry})`);
   assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
   const dataFig = path.join(tmp, "datafig.sema");

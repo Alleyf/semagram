@@ -25,7 +25,7 @@ line x1=48 y1=228 x2=328 y2=228 stroke=#94a3b8 sw=0.8 dash="3,3"
 heatmap x=48 y=240 w=76 h=76 cols=4 rows=4 gap=2 rx=2 pad=0 vmin=0 vmax=1 colors="#eef6ff,#bfdbfe,#60a5fa,#1d4ed8" values="0.00,0.27,0.24,0.00, 0.45,0.97,0.76,0.40, 0.40,1.00,0.97,0.44, 0.00,0.45,0.55,0.00"
 text x=88 y=336 size=18 align=middle color=#475569 text="4×4 grid"
 line x1=128 y1=262 x2=148 y2=262 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
-chip_row x=152 y=248 items="p00,p01,p02,p03" w=36 h=28 gap=4 rx=4 colors="#dbeafe,#bfdbfe,#93c5fd,#dbeafe" stroke=#1e293b sw=0.8 size=16 color=#111827
+chip_row x=152 y=248 items="p00,p01,p02,p03" w=39 h=28 gap=4 rx=4 colors="#dbeafe,#bfdbfe,#93c5fd,#dbeafe" stroke=#1e293b sw=0.8 size=16 color=#111827
 text x=152 y=296 size=18 weight=700 color=#111827 text="Embedding"
 vec x=152 y=304 n=8 cw=16 ch=22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#2563eb,#1d4ed8,#1e3a8a"
 math x=152 y=344 size=16 color=#111827 expr="d = 256"

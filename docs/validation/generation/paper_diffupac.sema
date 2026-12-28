@@ -7,7 +7,7 @@
 canvas w=1160 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ---------- flat tinted stage panels (no stroke, no shadow, square corners) ----------
-panel style=paper x=24 y=84 w=252 h=456 fill=#eaf4ff
+panel style=paper x=24 y=84 w=256 h=456 fill=#eaf4ff
 panel style=paper x=812 y=84 w=324 h=456 fill=#fff6df
 rect x=812 y=84 w=5 h=456 fill=#b45309 stroke=none
 
@@ -57,14 +57,14 @@ rect x=180 y=156 w=16 h=14 fill=#bfdbfe stroke=#1e293b sw=0.8
 line x1=140 y1=180 x2=140 y2=196 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
 text x=40 y=216 size=19 weight=700 color=#111827 text="Session split"
 text x=40 y=238 size=18 color=#475569 text="IP · port · protocol"
-chip_row x=40 y=248 items="src → dst,dst → src" w=96 h=28 gap=6 rx=6 colors="#eaf4ff,#fde9b8" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=40 y=248 items="src → dst,dst → src" w=96 h=28 gap=6 rx=6 colors="#eaf4ff,#fde9b8" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 line x1=140 y1=280 x2=140 y2=296 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
 text x=40 y=316 size=19 weight=700 color=#111827 text="Byte → hex"
-chip_row x=40 y=328 items="5056,C05A,7508,A814" w=50 h=28 gap=6 rx=6 colors="#eaf4ff,#bfdbfe,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=40 y=328 items="5056,C05A,7508,A814" w=52 h=28 gap=4 rx=6 colors="#eaf4ff,#bfdbfe,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 line x1=140 y1=360 x2=140 y2=376 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
 text x=40 y=396 size=19 weight=700 color=#111827 text="WordPiece"
 text x=256 y=396 size=18 align=end color=#475569 text="65,536"
-chip_row x=40 y=408 items="[CLS],5056,C05A,[SEP]" w=50 h=28 gap=6 rx=6 colors="#bfdbfe,#eaf4ff,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=40 y=408 items="[CLS],5056,C05A,[SEP]" w=52 h=28 gap=4 rx=6 colors="#bfdbfe,#eaf4ff,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 line x1=140 y1=440 x2=140 y2=456 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
 text x=40 y=476 size=18 color=#475569 text="max 512 tokens"
 text x=40 y=500 size=18 color=#475569 text="first 3 packets"
@@ -72,13 +72,13 @@ text x=40 y=500 size=18 color=#475569 text="first 3 packets"
 # ---------- column 2: Pre-training (BERT anchor) ----------
 text x=316 y=116 size=25 weight=700 color=#111827 text="BERT"
 text x=772 y=116 size=18 align=end color=#475569 text="12 layers · 12 heads"
-math x=772 y=140 size=17 align=end color=#475569 expr="d = 768"
+math x=772 y=140 size=18 align=end color=#475569 expr="d = 768"
 text x=316 y=176 size=18 weight=600 color=#111827 text="Token"
-chip_row x=404 y=160 items="[CLS],5056,C05A,7508,A814,[SEP]" w=50 h=28 gap=6 rx=6 colors="#bfdbfe,#eaf4ff,#eaf4ff,#eaf4ff,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=404 y=160 items="[CLS],5056,C05A,7508,A814,[SEP]" w=52 h=28 gap=4 rx=6 colors="#bfdbfe,#eaf4ff,#eaf4ff,#eaf4ff,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 text x=316 y=212 size=18 weight=600 color=#111827 text="Position"
-chip_row x=404 y=196 items="0,1,2,3,4,5" w=50 h=28 gap=6 rx=6 colors="#dcfce7" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=404 y=196 items="0,1,2,3,4,5" w=52 h=28 gap=4 rx=6 colors="#dcfce7" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 text x=316 y=248 size=18 weight=600 color=#111827 text="Segment"
-chip_row x=404 y=232 items="A,A,A,B,B,B" w=50 h=28 gap=6 rx=6 colors="#fde9b8" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=404 y=232 items="A,A,A,B,B,B" w=52 h=28 gap=4 rx=6 colors="#fde9b8" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 line x1=748 y1=174 x2=748 y2=246 stroke=#1e293b sw=0.8
 line x1=734 y1=174 x2=748 y2=174 stroke=#1e293b sw=0.8
 line x1=734 y1=210 x2=748 y2=210 stroke=#1e293b sw=0.8
@@ -91,19 +91,19 @@ text x=548 y=340 size=18 color=#475569 text="multi-head attention"
 text x=548 y=362 size=18 color=#475569 text="12 heads · 768-d"
 line x1=430 y1=352 x2=430 y2=384 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
 text x=316 y=404 size=18 weight=600 color=#111827 text="Hidden"
-chip_row x=396 y=388 items="h[CLS],h5056,hC05A,h7508,hA814,h[SEP]" w=58 h=28 gap=6 rx=6 colors="#dbeafe" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+chip_row x=396 y=388 items="h[CLS],h5056,hC05A,h7508,hA814,h[SEP]" w=60 h=28 gap=3 rx=6 colors="#dbeafe" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 line x1=424 y1=420 x2=424 y2=436 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
 line x1=660 y1=420 x2=660 y2=436 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-rect x=316 y=440 w=216 h=92 rx=6 fill=#fde9b8 stroke=#1e293b sw=0.8
-text x=328 y=464 size=19 weight=700 color=#111827 text="MUM"
-text x=520 y=464 size=18 align=end color=#475569 text="15% mask"
-text x=328 y=484 size=18 color=#475569 text="Masked flow model"
-chip_row x=328 y=496 items="[CLS],[MASK],C05A" w=64 h=22 gap=4 rx=6 colors="#eaf4ff,#fde9b8,#eaf4ff" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
-rect x=548 y=440 w=224 h=92 rx=6 fill=#fde9b8 stroke=#1e293b sw=0.8
-text x=560 y=464 size=19 weight=700 color=#111827 text="SSP"
-text x=760 y=464 size=18 align=end color=#475569 text="pair BCE"
-text x=560 y=484 size=18 color=#475569 text="Same-origin pair"
-chip_row x=560 y=496 items="5056,7508" w=96 h=22 gap=6 rx=6 colors="#eaf4ff,#eaf4ff" stroke=#1e293b sw=0.8 size=17 color=#111827 weight=600
+rect x=316 y=440 w=224 h=92 rx=6 fill=#fde9b8 stroke=#1e293b sw=0.8
+text x=324 y=464 size=19 weight=700 color=#111827 text="MUM"
+text x=532 y=464 size=18 align=end color=#475569 text="15% mask"
+text x=324 y=484 size=18 color=#475569 text="Masked flow model"
+chip_row x=328 y=496 items="[CLS],[MASK],C05A" w=64 h=22 gap=4 rx=6 colors="#eaf4ff,#fde9b8,#eaf4ff" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
+rect x=556 y=440 w=216 h=92 rx=6 fill=#fde9b8 stroke=#1e293b sw=0.8
+text x=565 y=464 size=19 weight=700 color=#111827 text="SSP"
+text x=763 y=464 size=18 align=end color=#475569 text="pair BCE"
+text x=565 y=484 size=18 color=#475569 text="Same-origin pair"
+chip_row x=565 y=496 items="5056,7508" w=96 h=22 gap=6 rx=6 colors="#eaf4ff,#eaf4ff" stroke=#1e293b sw=0.8 size=15 color=#111827 weight=600
 
 # ---------- column 3: Fine-tuning with Diffusion Model ----------
 illustration kind=packet_dots x=1064 y=100 size=56
@@ -118,7 +118,7 @@ text x=944 y=200 size=18 align=middle weight=600 color=#111827 text="FAISS · co
 path d="M1044 124 L1052 124 L1052 196 L1032 196" fill=none stroke=#1e293b sw=0.8 arrow=end arrow_size=5 arrow_units=px
 line x1=1044 y1=160 x2=1052 y2=160 stroke=#1e293b sw=0.8
 line x1=944 y1=208 x2=944 y2=224 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-math x=856 y=224 size=17 color=#475569 expr="S_{benmal}"
+math x=856 y=224 size=18 color=#475569 expr="S_{benmal}"
 dot_row x=900 y=240 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#be123c,#be123c,#be123c" stroke=#1e293b sw=0.8
 math x=828 y=240 size=19 color=#111827 expr="z_0"
 line x1=944 y1=252 x2=944 y2=272 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
@@ -157,5 +157,5 @@ dot cx=650 cy=644 r=5 fill=#be123c stroke=#1e293b sw=0.8
 text x=662 y=650 size=18 color=#475569 text="malicious"
 dot cx=650 cy=676 r=5 fill=#3b82f6 stroke=#1e293b sw=0.8
 text x=662 y=682 size=18 color=#475569 text="noise"
-heatmap x=64 y=592 w=440 h=128 cols=12 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#eaf4ff,#bfdbfe,#fde9b8,#fb7185,#be123c" xlabels="50,C0,75,A8,1F,9B,7D,A1,3C,8E,4F,2B" ylabels="t=0,,t=2,,t=4,,,t=T" colorbar=1 colorbar_title="σ" colorbar_ticks="0,0.5,1" label_size=17 label_color=#475569 label_pad=6 values="0.06,0.05,0.07,0.06,0.08,0.07,0.09,0.08,0.06,0.07,0.08,0.07;0.06,0.07,0.05,0.06,0.22,0.24,0.20,0.23,0.21,0.25,0.22,0.20;0.07,0.06,0.06,0.07,0.36,0.34,0.38,0.35,0.33,0.37,0.36,0.34;0.06,0.07,0.08,0.06,0.50,0.48,0.52,0.49,0.51,0.47,0.50,0.53;0.07,0.06,0.07,0.08,0.63,0.66,0.61,0.64,0.62,0.65,0.60,0.67;0.08,0.07,0.06,0.07,0.76,0.78,0.74,0.77,0.75,0.79,0.73,0.76;0.07,0.08,0.07,0.06,0.86,0.88,0.84,0.87,0.85,0.89,0.83,0.86;0.07,0.06,0.08,0.07,0.96,0.98,0.95,0.97,0.96,0.99,0.94,0.97"
+heatmap x=64 y=592 w=440 h=128 cols=12 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#eaf4ff,#bfdbfe,#fde9b8,#fb7185,#be123c" xlabels="50,C0,75,A8,1F,9B,7D,A1,3C,8E,4F,2B" ylabels="t=0,,t=2,,t=4,,,t=T" colorbar=1 colorbar_title="σ" colorbar_ticks="0,0.5,1" label_size=15 label_color=#475569 label_pad=6 values="0.06,0.05,0.07,0.06,0.08,0.07,0.09,0.08,0.06,0.07,0.08,0.07;0.06,0.07,0.05,0.06,0.22,0.24,0.20,0.23,0.21,0.25,0.22,0.20;0.07,0.06,0.06,0.07,0.36,0.34,0.38,0.35,0.33,0.37,0.36,0.34;0.06,0.07,0.08,0.06,0.50,0.48,0.52,0.49,0.51,0.47,0.50,0.53;0.07,0.06,0.07,0.08,0.63,0.66,0.61,0.64,0.62,0.65,0.60,0.67;0.08,0.07,0.06,0.07,0.76,0.78,0.74,0.77,0.75,0.79,0.73,0.76;0.07,0.08,0.07,0.06,0.86,0.88,0.84,0.87,0.85,0.89,0.83,0.86;0.07,0.06,0.08,0.07,0.96,0.98,0.95,0.97,0.96,0.99,0.94,0.97"
 math x=930 y=660 size=19 align=middle color=#111827 expr="L_{VLB} = \sum_{t} \| z_0 - f_\theta(z_t, t) \|^2"

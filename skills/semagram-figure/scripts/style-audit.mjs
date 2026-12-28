@@ -801,6 +801,89 @@ export function auditStyle(file, svgPath) {
   m.labelFit = labelFit;
   if (labelFit > 0) warnings.push(`labelFit=${labelFit}: 内部图元标签超出槽宽（如 ${labelFitSamples[0]}）；缩小 label_size、加宽面板或缩短标签，避免标签相互压盖`);
 
+  //     (5c) chip padding & container symmetry (round 24): a chip whose text nearly touches its
+  //          border reads cramped even when it does not overflow; a chip row that hugs one side of
+  //          its card reads accidental. paddingX = (w - maxTextWidth)/2 must be >= max(0.25*size,
+  //          6px); a chip row that is alone on its line inside a panel/rect/zone must sit with
+  //          |leftMargin - rightMargin| <= 4px. Rows that share their line with a label (label +
+  //          value rows) are aligned to that label column, so symmetry is not judged there.
+  let chipPadding = 0, chipSymmetry = 0;
+  const chipPadSamples = [], chipSymSamples = [];
+  const chipContainers = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(panel|rect|zone)\b/.test(t)) continue;
+    const x = numOf(t, "x", NaN), y = numOf(t, "y", NaN), w = numOf(t, "w", 0), h = numOf(t, "h", 0);
+    if (Number.isFinite(x) && Number.isFinite(y) && w > 0 && h > 0) chipContainers.push({ x, y, w, h });
+  }
+  const lineMates = [];
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(text|math|rect|illustration|icon|op|badge|chip_row|tokens|dot_row|slab|box3d|vec)\b/.test(t)) continue;
+    const x = numOf(t, "x", NaN), y = numOf(t, "y", NaN);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const sz = numOf(t, "size", 0);
+    const isText = /^(text|math)\b/.test(t);
+    const h = numOf(t, "h", 0) || (sz ? sz * 1.2 : 0);
+    let mw = numOf(t, "w", 0);
+    let x0 = x;
+    if (isText) {
+      const txt = (/text="([^"]*)"/.exec(t) || [])[1] || (/expr="([^"]*)"/.exec(t) || [])[1] || "";
+      const plain = txt.replace(/\{[^}]*\}/g, "").replace(/\\[a-zA-Z]+/g, "x");
+      mw = Math.max(8, plain.length * sz * 0.56);
+      if (/align=(middle|center)/.test(t)) x0 = x - mw / 2;
+      else if (/align=(end|right)/.test(t)) x0 = x - mw;
+    }
+    if (h > 0) lineMates.push({ x: x0, y: isText ? y - sz * 0.8 : y, w: mw, h: isText ? sz : h, line: t });
+  }
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(chip_row|tokens)\b/.test(t)) continue;
+    const w = numOf(t, "w", 44), gap = numOf(t, "gap", 6), size = numOf(t, "size", 11);
+    const items = (attrOf(t, "items") || attrOf(t, "labels") || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (!items.length) continue;
+    const maxW = Math.max(...items.map((s) => textWidth(s, size)));
+    const pad = (w - maxW) / 2;
+    const need = Math.max(0.25 * size, 6);
+    if (pad < need - 0.01) {
+      chipPadding++;
+      chipPadSamples.push(`"${items[0]}" 芯片 w=${w} 字号 ${size} 内边距 ${pad.toFixed(1)}px < ${need.toFixed(1)}px`);
+    }
+    const x = numOf(t, "x", NaN), y = numOf(t, "y", NaN), h = numOf(t, "h", 22);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const total = items.length * w + (items.length - 1) * gap;
+    let best = null;
+    for (const c of chipContainers) {
+      if (x < c.x - 0.5 || x + total > c.x + c.w + 0.5 || y < c.y - 0.5 || y + h > c.y + c.h + 0.5) continue;
+      if (!best || c.w * c.h < best.w * best.h) best = c;
+    }
+    if (!best) continue;
+    const alone = !lineMates.some((m) => m.line !== t && m.y < y + h && m.y + m.h > y && m.x >= best.x - 0.5 && m.x <= best.x + best.w + 0.5
+      && !(m.x <= x + 0.5 && m.x + m.w >= x + total - 0.5 && m.y <= y + 0.5 && m.y + m.h >= y + h - 0.5));
+    if (!alone) continue;
+    // Only rows that define their container's content span are judged: a short row in a tall panel
+    // or a row beside a sidebar column is aligned to its own column, not centred in the container.
+    let minL = Infinity, maxR = -Infinity;
+    for (const m of lineMates) {
+      if (m.line === t) continue;
+      if (m.x < best.x - 0.5 || m.x > best.x + best.w + 0.5) continue;
+      if (m.y < best.y - 0.5 || m.y > best.y + best.h + 0.5) continue;
+      if (m.x <= best.x + 0.5 && m.x + m.w >= best.x + best.w - 0.5 && m.y <= best.y + 0.5 && m.y + m.h >= best.y + best.h - 0.5) continue;
+      minL = Math.min(minL, m.x);
+      maxR = Math.max(maxR, m.x + m.w);
+    }
+    if (!(x <= minL + 4 && x + total >= maxR - 4)) continue;
+    const left = x - best.x, right = best.x + best.w - (x + total);
+    if (Math.abs(left - right) > 4) {
+      chipSymmetry++;
+      chipSymSamples.push(`"${items[0]}" 胶囊行在容器@${best.x},${best.y} 内左右边距 ${Math.round(left)}/${Math.round(right)}px`);
+    }
+  }
+  m.chipPadding = chipPadding;
+  m.chipSymmetry = chipSymmetry;
+  if (chipPadding > 0) warnings.push(`chipPadding=${chipPadding}: ${chipPadding} 组胶囊文字贴边（如 ${chipPadSamples[0]}）；芯片宽 ≥ 最长文字 + 2×max(0.25×字号, 6px)，或缩小字号/缩短标签`);
+  if (chipSymmetry > 0) warnings.push(`chipSymmetry=${chipSymmetry}: ${chipSymmetry} 组胶囊行在父容器内左右边距不对称（如 ${chipSymSamples[0]}）；把胶囊行居中或调整容器宽度，让 |左边距−右边距| ≤ 4px`);
+
   //     (6) tight symbols: relation operators in math/text without surrounding spaces.
   const BS = String.fromCharCode(92);
   const REL = ["geq", "leq", "Rightarrow", "rightarrow", "to", "approx", "neq", "times", "pm"].map((c) => BS + c).concat(["≥", "≤", "⇒", "→", "≈", "≠"]);
