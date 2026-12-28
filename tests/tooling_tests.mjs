@@ -843,6 +843,54 @@ text x=40 y=40 size=26 weight=700 color=#b45309 text="Rerank"
 circle cx=36 cy=52 r=5 fill=#b45309 stroke=none`);
   const cleanRes = auditStyle(cleanSema);
   assert.equal(cleanRes.noWebCardAccent, 0, `tinted panel + thin border + dot must not warn (got ${cleanRes.noWebCardAccent})`);
+  // round 26: five-step type scale (12/16/20/24/28), three-step stroke scale (0.8/1.2/1.6) and
+  // academic font stacks; math scripts and icon internals are derived and must not inflate either.
+  const scaleBad = path.join(tmp, "scale_bad.sema");
+  fs.writeFileSync(scaleBad, `canvas w=900 h=400 bg=#ffffff figure=method
+text x=20 y=30 size=13 text="a"
+text x=20 y=60 size=15 text="b"
+text x=20 y=90 size=17 text="c"
+text x=20 y=120 size=19 text="d"
+text x=20 y=150 size=21 text="e"
+text x=20 y=180 size=23 text="f"
+rect x=20 y=200 w=80 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=0.9
+rect x=120 y=200 w=80 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.1
+rect x=220 y=200 w=80 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.3
+rect x=320 y=200 w=80 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.5
+text x=20 y=280 size=16 font="Comic Sans MS" text="comic"`);
+  const scaleBadRes = auditStyle(scaleBad);
+  assert.ok(scaleBadRes.typeLevels > 5, `six off-scale sizes must count as >5 levels (got ${scaleBadRes.typeLevels})`);
+  assert.ok(scaleBadRes.warnings.some((w) => w.startsWith("typeLevels=")), "too many type levels must warn");
+  assert.ok(scaleBadRes.strokeLevels > 3, `four stroke widths must count as >3 levels (got ${scaleBadRes.strokeLevels})`);
+  assert.ok(scaleBadRes.warnings.some((w) => w.startsWith("strokeLevels=")), "too many stroke levels must warn");
+  assert.ok(scaleBadRes.fontStack >= 1, `a non-academic face must be counted (got ${scaleBadRes.fontStack})`);
+  assert.ok(scaleBadRes.warnings.some((w) => w.startsWith("fontStack=")), "a non-academic font stack must warn");
+  const scaleOff = path.join(tmp, "scale_off.sema");
+  fs.writeFileSync(scaleOff, `canvas w=900 h=400 bg=#ffffff figure=method
+text x=20 y=30 size=14 text="a"
+text x=20 y=60 size=18 text="b"
+rect x=20 y=100 w=80 h=30 rx=4 fill=#dbeafe stroke=#1e293b sw=1.0`);
+  const scaleOffRes = auditStyle(scaleOff);
+  assert.equal(scaleOffRes.typeOffScale, 2, `14/18 are off the 12/16/20/24/28 scale (got ${scaleOffRes.typeOffScale})`);
+  assert.ok(scaleOffRes.warnings.some((w) => w.startsWith("typeOffScale=")), "off-scale type sizes must warn");
+  assert.equal(scaleOffRes.strokeOffScale, 1, `1.0 is off the 0.8/1.2/1.6 stroke scale (got ${scaleOffRes.strokeOffScale})`);
+  assert.ok(scaleOffRes.warnings.some((w) => w.startsWith("strokeOffScale=")), "off-scale stroke widths must warn");
+  const scaleOk = path.join(tmp, "scale_ok.sema");
+  fs.writeFileSync(scaleOk, `canvas w=900 h=400 bg=#ffffff figure=method
+text x=20 y=30 size=28 weight=700 text="Title"
+text x=20 y=70 size=20 text="body"
+text x=20 y=100 size=16 text="note"
+text x=20 y=130 size=12 text="micro"
+rect x=20 y=160 w=120 h=40 rx=4 fill=#dbeafe stroke=#1e293b sw=0.8
+rect x=160 y=160 w=120 h=40 rx=4 fill=#dbeafe stroke=#1e293b sw=1.2
+math x=20 y=240 size=20 expr="\\sum_{k=1}^{3} \\frac{x_k^2}{y_k}"
+icon kind=cpu x=20 y=280 size=24`);
+  const scaleOkRes = auditStyle(scaleOk);
+  assert.equal(scaleOkRes.typeOffScale, 0, `on-scale sizes must not warn (got ${scaleOkRes.typeOffScale})`);
+  assert.equal(scaleOkRes.strokeOffScale, 0, `on-scale strokes must not warn (got ${scaleOkRes.strokeOffScale})`);
+  assert.equal(scaleOkRes.strokeLevels, 2, `math/icon internals must not add stroke levels (got ${scaleOkRes.strokeLevels})`);
+  assert.equal(scaleOkRes.fontStack, 0, `academic stacks must not warn (got ${scaleOkRes.fontStack})`);
+  assert.ok(!scaleOkRes.warnings.some((w) => /^(typeLevels|typeOffScale|strokeLevels|strokeOffScale|fontStack)=/.test(w)), `on-scale figure must not trip the scale checks: ${scaleOkRes.warnings.join(" | ")}`);
   assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
   const dataFig = path.join(tmp, "datafig.sema");
@@ -1094,7 +1142,7 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
   const profOut = path.join(tokDir, "p.svg");
   const profRun = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), tokSema, "-o", profOut, "--tokens", "topconf"], { cwd: root, encoding: "utf8" });
   assert.equal(profRun.status, 0, profRun.stderr);
-  assert.ok(fs.readFileSync(profOut, "utf8").includes('stroke="#cbd5e1" stroke-width="0.9"'), "--tokens topconf must apply the topconf profile");
+  assert.ok(fs.readFileSync(profOut, "utf8").includes('stroke="#cbd5e1" stroke-width="0.8"'), "--tokens topconf must apply the topconf profile");
   fs.rmSync(tokDir, { recursive: true, force: true });
 }
 console.log("tooling tests OK");

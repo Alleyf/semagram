@@ -6,91 +6,91 @@
 # size (340x340), identical token chips (w=39 h=32 gap=4, paddingX 6.2px) in every column, minimal
 # Key -> / Query down axis hints above each matrix, real token chips, long-range link arc,
 # complexity formulas, legend.
-canvas w=1300 h=820 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+canvas w=1336 h=820 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ================= shared example strip (one example through all panels) =================
-panel x=24 y=12 w=1252 h=112 style=paper fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=0
+panel x=24 y=12 w=1288 h=112 style=paper fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=0
 text x=44 y=60 size=20 weight=700 color=#111827 text="Example input"
-chip_row x=200 y=76 items="The,cat,sat,on,the,mat,it,saw" w=48 h=32 gap=4 rx=4 colors="#f1f5f9,#fecdd3,#f1f5f9,#f1f5f9,#f1f5f9,#f1f5f9,#f1f5f9,#fbbf24" stroke=#475569 sw=0.8 size=15 color=#111827 weight=600
+chip_row x=200 y=76 items="The,cat,sat,on,the,mat,it,saw" w=48 h=32 gap=4 rx=4 colors="#f1f5f9,#fecdd3,#f1f5f9,#f1f5f9,#f1f5f9,#f1f5f9,#f1f5f9,#fbbf24" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
 path d="M 588 76 C 588 40, 276 40, 276 76" fill=none stroke=#be123c sw=1.2 arrow=end arrow_size=5 arrow_units=px
-text x=432 y=42 size=18 weight=600 align=middle color=#be123c text="long-range link"
-text x=720 y=56 size=20 weight=600 color=#111827 text="query token: saw"
-text x=720 y=88 size=20 color=#334155 text="target: cat"
-text x=980 y=56 size=20 weight=600 color=#111827 text="gap = 6 tokens"
-text x=980 y=88 size=20 color=#334155 text="w = 3 · k = 3"
+text x=432 y=42 size=20 weight=600 align=middle color=#be123c text="long-range link"
+text x=740 y=56 size=20 weight=600 color=#111827 text="query token: saw"
+text x=740 y=88 size=20 color=#334155 text="target: cat"
+text x=1000 y=56 size=20 weight=600 color=#111827 text="gap = 6 tokens"
+text x=1000 y=88 size=20 color=#334155 text="w = 3 · k = 3"
 
 # ================= flow arrows: example -> three mechanisms =================
-line x1=210 y1=126 x2=210 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=602 y1=126 x2=602 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1042 y1=126 x2=1042 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=216 y1=126 x2=216 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=620 y1=126 x2=620 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1072 y1=126 x2=1072 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
 
 # ================= (a) Sliding window — white column, thin light frame =================
-rect x=24 y=144 w=372 h=600 rx=0 fill=#f1f5f9 stroke=#b45309 sw=1.0
+rect x=24 y=144 w=384 h=600 rx=0 fill=#f1f5f9 stroke=#b45309 sw=0.8
 illustration kind=step_badge x=40 y=160 size=28 n=1 color=#b45309
-text x=76 y=180 size=26 weight=700 color=#111827 text="Sliding window"
+text x=76 y=180 size=28 weight=700 color=#111827 text="Sliding window"
 text x=40 y=212 size=20 color=#334155 text="window w = 3"
-chip_row x=40 y=230 items="The,cat,sat,on,the,mat,it,saw" w=39 h=32 gap=4 rx=4 colors="#f1f5f9,#fecdd3,#f1f5f9,#f1f5f9,#f1f5f9,#ffedd5,#ffedd5,#fbbf24" stroke=#475569 sw=0.8 size=15 color=#111827 weight=600
+chip_row x=40 y=230 items="The,cat,sat,on,the,mat,it,saw" w=44 h=32 gap=0 rx=4 colors="#f1f5f9,#fecdd3,#f1f5f9,#f1f5f9,#f1f5f9,#ffedd5,#ffedd5,#fbbf24" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
 text x=40 y=284 size=16 color=#334155 text="Key →"
-text x=380 y=284 size=16 align=end color=#334155 text="Query ↓"
-heatmap x=40 y=290 w=340 h=340 cols=8 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.35,0.65,0,0,0,0,0,0, 0.18,0.52,0.30,0,0,0,0,0, 0,0.18,0.52,0.30,0,0,0,0, 0,0,0.18,0.52,0.30,0,0,0, 0,0,0,0.18,0.52,0.30,0,0, 0,0,0,0,0.18,0.52,0.30,0, 0,0,0,0,0,0.18,0.52,0.30"
-rect x=38.8 y=586.3 w=342.4 h=44.9 rx=2 fill=none stroke=#b45309 sw=1.0 snap=0
-rect x=81.3 y=586.3 w=44.9 h=44.9 rx=2 fill=none stroke=#be123c sw=1.0 dash="3,2" snap=0
-text x=103.75 y=615 size=20 weight=700 align=middle color=#be123c text="×"
+text x=392 y=284 size=16 align=end color=#334155 text="Query ↓"
+heatmap x=40 y=290 w=352 h=352 cols=8 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.35,0.65,0,0,0,0,0,0, 0.18,0.52,0.30,0,0,0,0,0, 0,0.18,0.52,0.30,0,0,0,0, 0,0,0.18,0.52,0.30,0,0,0, 0,0,0,0.18,0.52,0.30,0,0, 0,0,0,0,0.18,0.52,0.30,0, 0,0,0,0,0,0.18,0.52,0.30"
+rect x=38.8 y=596.8 w=354.4 h=46.4 rx=2 fill=none stroke=#b45309 sw=0.8 snap=0
+rect x=83.0 y=596.8 w=45.1 h=46.4 rx=2 fill=none stroke=#be123c sw=0.8 dash="3,2" snap=0
+text x=105.5 y=626 size=20 weight=700 align=middle color=#be123c text="×"
 math x=40 y=664 size=20 color=#111827 expr="\mathcal{O}(n \cdot w)"
-text x=40 y=696 size=22 weight=700 color=#be123c text="Misses 'cat'"
+text x=40 y=696 size=24 weight=700 color=#be123c text="Misses 'cat'"
 text x=40 y=724 size=20 color=#334155 text="long-range missed"
 
 # ================= (b) Dense global — white column, thin light frame =================
-rect x=416 y=144 w=372 h=600 rx=0 fill=#f1f5f9 stroke=#1d4ed8 sw=1.0
-illustration kind=step_badge x=432 y=160 size=28 n=2 color=#1d4ed8
-text x=468 y=180 size=26 weight=700 color=#111827 text="Dense global"
-text x=432 y=212 size=20 color=#334155 text="all pairs · 8 tokens"
-chip_row x=432 y=230 items="The,cat,sat,on,the,mat,it,saw" w=39 h=32 gap=4 rx=4 colors="#dbeafe,#fecdd3,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#fbbf24" stroke=#475569 sw=0.8 size=15 color=#111827 weight=600
-text x=432 y=284 size=16 color=#334155 text="Key →"
-text x=772 y=284 size=16 align=end color=#334155 text="Query ↓"
-heatmap x=432 y=290 w=340 h=340 cols=8 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.55,0.45,0,0,0,0,0,0, 0.30,0.45,0.25,0,0,0,0,0, 0.20,0.30,0.35,0.15,0,0,0,0, 0.15,0.20,0.25,0.30,0.10,0,0,0, 0.12,0.18,0.15,0.20,0.25,0.10,0,0, 0.10,0.15,0.12,0.10,0.15,0.28,0.10,0, 0.06,0.34,0.05,0.04,0.05,0.12,0.24,0.10"
-rect x=430.8 y=586.3 w=342.4 h=44.9 rx=2 fill=none stroke=#1d4ed8 sw=1.0 snap=0
-rect x=473.3 y=586.3 w=44.9 h=44.9 rx=2 fill=none stroke=#be123c sw=1.0 snap=0
-math x=432 y=664 size=20 color=#111827 expr="\mathcal{O}(n^{2})"
-text x=432 y=696 size=22 weight=700 color=#334155 text="Sees 'cat'"
-text x=432 y=724 size=20 color=#334155 text="noisy"
+rect x=428 y=144 w=384 h=600 rx=0 fill=#f1f5f9 stroke=#1d4ed8 sw=0.8
+illustration kind=step_badge x=444 y=160 size=28 n=2 color=#1d4ed8
+text x=480 y=180 size=28 weight=700 color=#111827 text="Dense global"
+text x=444 y=212 size=20 color=#334155 text="all pairs · 8 tokens"
+chip_row x=444 y=230 items="The,cat,sat,on,the,mat,it,saw" w=44 h=32 gap=0 rx=4 colors="#dbeafe,#fecdd3,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#fbbf24" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
+text x=444 y=284 size=16 color=#334155 text="Key →"
+text x=796 y=284 size=16 align=end color=#334155 text="Query ↓"
+heatmap x=444 y=290 w=352 h=352 cols=8 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.55,0.45,0,0,0,0,0,0, 0.30,0.45,0.25,0,0,0,0,0, 0.20,0.30,0.35,0.15,0,0,0,0, 0.15,0.20,0.25,0.30,0.10,0,0,0, 0.12,0.18,0.15,0.20,0.25,0.10,0,0, 0.10,0.15,0.12,0.10,0.15,0.28,0.10,0, 0.06,0.34,0.05,0.04,0.05,0.12,0.24,0.10"
+rect x=442.8 y=596.8 w=354.4 h=46.4 rx=2 fill=none stroke=#1d4ed8 sw=0.8 snap=0
+rect x=487.0 y=596.8 w=45.1 h=46.4 rx=2 fill=none stroke=#be123c sw=0.8 snap=0
+math x=444 y=664 size=20 color=#111827 expr="\mathcal{O}(n^{2})"
+text x=444 y=696 size=24 weight=700 color=#334155 text="Sees 'cat'"
+text x=444 y=724 size=20 color=#334155 text="noisy"
 
 # ================= (c) Learned sparse — core column (36%W), white + thin light frame =================
-rect x=808 y=144 w=468 h=600 rx=0 fill=#f1f5f9 stroke=#0f766e sw=1.0
-illustration kind=step_badge x=824 y=160 size=28 n=3 color=#0f766e
-text x=860 y=180 size=26 weight=700 color=#111827 text="Learned sparse"
-text x=824 y=212 size=20 color=#334155 text="learned top-k · k = 3"
-chip_row x=824 y=230 items="The,cat,sat,on,the,mat,it,saw" w=39 h=32 gap=4 rx=4 colors="#f1f5f9,#fecdd3,#f1f5f9,#f1f5f9,#f1f5f9,#ccfbf1,#ccfbf1,#fbbf24" stroke=#475569 sw=0.8 size=15 color=#111827 weight=600
-text x=824 y=284 size=16 color=#334155 text="Key →"
-text x=1164 y=284 size=16 align=end color=#334155 text="Query ↓"
-heatmap x=824 y=290 w=340 h=340 cols=8 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.60,0.40,0,0,0,0,0,0, 0.25,0.50,0.25,0,0,0,0,0, 0.22,0.48,0,0.30,0,0,0,0, 0,0.30,0.25,0,0.45,0,0,0, 0,0.30,0,0.20,0,0.50,0,0, 0,0.35,0,0,0,0.30,0.35,0, 0,0.46,0,0,0,0.20,0.34,0"
-rect x=822.8 y=586.3 w=342.4 h=44.9 rx=2 fill=none stroke=#0f766e sw=1.0 snap=0
-rect x=865.3 y=586.3 w=44.9 h=44.9 rx=2 fill=none stroke=#be123c sw=1.0 snap=0
-text x=1180 y=400 size=16 weight=600 color=#111827 text="top-3 keys"
-chip_row x=1180 y=416 items="cat .46" w=80 h=28 gap=6 rx=4 colors="#fecdd3" stroke=#475569 sw=0.8 size=15 color=#111827 weight=600
-chip_row x=1180 y=450 items="it .34" w=80 h=28 gap=6 rx=4 colors="#ccfbf1" stroke=#475569 sw=0.8 size=15 color=#111827 weight=600
-chip_row x=1180 y=484 items="mat .20" w=80 h=28 gap=6 rx=4 colors="#ccfbf1" stroke=#475569 sw=0.8 size=15 color=#111827 weight=600
-math x=824 y=664 size=20 color=#111827 expr="\mathcal{O}(n \cdot k)"
-text x=824 y=696 size=22 weight=700 color=#0f766e text="Finds 'cat'"
-text x=824 y=724 size=20 color=#334155 text="long-range · low cost"
+rect x=832 y=144 w=480 h=600 rx=0 fill=#f1f5f9 stroke=#0f766e sw=0.8
+illustration kind=step_badge x=848 y=160 size=28 n=3 color=#0f766e
+text x=884 y=180 size=28 weight=700 color=#111827 text="Learned sparse"
+text x=848 y=212 size=20 color=#334155 text="learned top-k · k = 3"
+chip_row x=848 y=230 items="The,cat,sat,on,the,mat,it,saw" w=44 h=32 gap=0 rx=4 colors="#f1f5f9,#fecdd3,#f1f5f9,#f1f5f9,#f1f5f9,#ccfbf1,#ccfbf1,#fbbf24" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
+text x=848 y=284 size=16 color=#334155 text="Key →"
+text x=1200 y=284 size=16 align=end color=#334155 text="Query ↓"
+heatmap x=848 y=290 w=352 h=352 cols=8 rows=8 gap=1.5 rx=0 pad=0 vmin=0 vmax=1 colors="#f8fafc,#dbeafe,#60a5fa,#1d4ed8" values="1.00,0,0,0,0,0,0,0, 0.60,0.40,0,0,0,0,0,0, 0.25,0.50,0.25,0,0,0,0,0, 0.22,0.48,0,0.30,0,0,0,0, 0,0.30,0.25,0,0.45,0,0,0, 0,0.30,0,0.20,0,0.50,0,0, 0,0.35,0,0,0,0.30,0.35,0, 0,0.46,0,0,0,0.20,0.34,0"
+rect x=846.8 y=596.8 w=354.4 h=46.4 rx=2 fill=none stroke=#0f766e sw=0.8 snap=0
+rect x=891.0 y=596.8 w=45.1 h=46.4 rx=2 fill=none stroke=#be123c sw=0.8 snap=0
+text x=1216 y=400 size=16 weight=600 color=#111827 text="top-3 keys"
+chip_row x=1216 y=416 items="cat .46" w=80 h=28 gap=6 rx=4 colors="#fecdd3" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
+chip_row x=1216 y=450 items="it .34" w=80 h=28 gap=6 rx=4 colors="#ccfbf1" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
+chip_row x=1216 y=484 items="mat .20" w=80 h=28 gap=6 rx=4 colors="#ccfbf1" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
+math x=848 y=664 size=20 color=#111827 expr="\mathcal{O}(n \cdot k)"
+text x=848 y=696 size=24 weight=700 color=#0f766e text="Finds 'cat'"
+text x=848 y=724 size=20 color=#334155 text="long-range · low cost"
 
 # ================= cross-panel flow arrows =================
-line x1=398 y1=462 x2=414 y2=462 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=790 y1=462 x2=806 y2=462 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=408 y1=462 x2=428 y2=462 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=812 y1=462 x2=832 y2=462 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
 
 # ================= dashed separator + legend =================
-line x1=24 y1=760 x2=1276 y2=760 stroke=#94a3b8 sw=0.8 dash="4,3" linecap=butt
-rect x=127 y=776 w=16 h=16 rx=4 fill=#ffedd5 stroke=#b45309 sw=0.8
-text x=149 y=788 size=20 color=#111827 text="Sliding window"
-rect x=295 y=776 w=16 h=16 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=0.8
-text x=317 y=788 size=20 color=#111827 text="Dense global"
-rect x=443 y=776 w=16 h=16 rx=4 fill=#ccfbf1 stroke=#0f766e sw=0.8
-text x=465 y=788 size=20 color=#111827 text="Learned sparse"
-rect x=615 y=776 w=16 h=16 rx=4 fill=#fbbf24 stroke=none
-text x=637 y=788 size=20 color=#111827 text="Query token"
-rect x=763 y=776 w=16 h=16 rx=4 fill=#fecdd3 stroke=none
-text x=785 y=788 size=20 color=#111827 text="Target 'cat'"
-rect x=915 y=776 w=16 h=16 rx=4 fill=#ffffff stroke=#be123c sw=0.8 dash="3,2"
-text x=937 y=788 size=20 color=#111827 text="Missed link"
-rect x=1063 y=776 w=16 h=16 rx=4 fill=#ffffff stroke=#be123c sw=0.8
-text x=1085 y=788 size=20 color=#111827 text="Found link"
+line x1=24 y1=760 x2=1312 y2=760 stroke=#94a3b8 sw=0.8 dash="4,3" linecap=butt
+rect x=145 y=776 w=16 h=16 rx=4 fill=#ffedd5 stroke=#b45309 sw=0.8
+text x=167 y=788 size=20 color=#111827 text="Sliding window"
+rect x=313 y=776 w=16 h=16 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=335 y=788 size=20 color=#111827 text="Dense global"
+rect x=461 y=776 w=16 h=16 rx=4 fill=#ccfbf1 stroke=#0f766e sw=0.8
+text x=483 y=788 size=20 color=#111827 text="Learned sparse"
+rect x=633 y=776 w=16 h=16 rx=4 fill=#fbbf24 stroke=none
+text x=655 y=788 size=20 color=#111827 text="Query token"
+rect x=781 y=776 w=16 h=16 rx=4 fill=#fecdd3 stroke=none
+text x=803 y=788 size=20 color=#111827 text="Target 'cat'"
+rect x=933 y=776 w=16 h=16 rx=4 fill=#ffffff stroke=#be123c sw=0.8 dash="3,2"
+text x=955 y=788 size=20 color=#111827 text="Missed link"
+rect x=1081 y=776 w=16 h=16 rx=4 fill=#ffffff stroke=#be123c sw=0.8
+text x=1103 y=788 size=20 color=#111827 text="Found link"

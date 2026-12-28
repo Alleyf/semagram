@@ -7,45 +7,45 @@ canvas w=1280 h=820 bg=#ffffff font=arial rect_rx=0 snap=4 figure=data
 
 # ================= section headers =================
 illustration kind=step_badge n=1 r=9 x=24 y=24 size=26 color=#1e293b
-text x=60 y=44 size=22 weight=700 color=#111827 text="Taxonomy"
+text x=60 y=44 size=24 weight=700 color=#111827 text="Taxonomy"
 line x1=60 y1=54 x2=168 y2=54 stroke=#cbd5e1 sw=0.8
 
 illustration kind=step_badge n=2 r=9 x=824 y=24 size=26 color=#1e293b
-text x=860 y=44 size=22 weight=700 color=#111827 text="Survey corpus"
+text x=860 y=44 size=24 weight=700 color=#111827 text="Survey corpus"
 line x1=860 y1=54 x2=1020 y2=54 stroke=#cbd5e1 sw=0.8
 
 illustration kind=step_badge n=3 r=9 x=24 y=600 size=26 color=#1e293b
-text x=60 y=620 size=22 weight=700 color=#111827 text="Papers per family"
+text x=60 y=620 size=24 weight=700 color=#111827 text="Papers per family"
 line x1=60 y1=630 x2=270 y2=630 stroke=#cbd5e1 sw=0.8
 
 illustration kind=step_badge n=4 r=9 x=824 y=348 size=26 color=#1e293b
-text x=860 y=368 size=22 weight=700 color=#111827 text="Positioning map"
+text x=860 y=368 size=24 weight=700 color=#111827 text="Positioning map"
 line x1=860 y1=378 x2=1040 y2=378 stroke=#cbd5e1 sw=0.8
 
 # ================= taxonomy connectors (under nodes) =================
 # center -> 6 families
-line x1=408 y1=312 x2=408 y2=162 stroke=#94a3b8 sw=0.9
-line x1=408 y1=312 x2=548 y2=237 stroke=#94a3b8 sw=0.9
-line x1=408 y1=312 x2=548 y2=387 stroke=#94a3b8 sw=0.9
-line x1=408 y1=312 x2=408 y2=462 stroke=#94a3b8 sw=0.9
-line x1=408 y1=312 x2=268 y2=387 stroke=#94a3b8 sw=0.9
-line x1=408 y1=312 x2=268 y2=237 stroke=#94a3b8 sw=0.9
+line x1=408 y1=312 x2=408 y2=162 stroke=#94a3b8 sw=0.8
+line x1=408 y1=312 x2=548 y2=237 stroke=#94a3b8 sw=0.8
+line x1=408 y1=312 x2=548 y2=387 stroke=#94a3b8 sw=0.8
+line x1=408 y1=312 x2=408 y2=462 stroke=#94a3b8 sw=0.8
+line x1=408 y1=312 x2=268 y2=387 stroke=#94a3b8 sw=0.8
+line x1=408 y1=312 x2=268 y2=237 stroke=#94a3b8 sw=0.8
 
 # family -> leaves
-line x1=408 y1=162 x2=236 y2=82 stroke=#94a3b8 sw=0.9
-line x1=408 y1=162 x2=408 y2=84 stroke=#94a3b8 sw=0.9
-line x1=408 y1=162 x2=580 y2=84 stroke=#94a3b8 sw=0.9
-line x1=548 y1=237 x2=726 y2=220 stroke=#94a3b8 sw=0.9
-line x1=548 y1=237 x2=726 y2=276 stroke=#94a3b8 sw=0.9
-line x1=548 y1=387 x2=726 y2=368 stroke=#94a3b8 sw=0.9
-line x1=548 y1=387 x2=726 y2=424 stroke=#94a3b8 sw=0.9
-line x1=408 y1=462 x2=236 y2=544 stroke=#94a3b8 sw=0.9
-line x1=408 y1=462 x2=408 y2=544 stroke=#94a3b8 sw=0.9
-line x1=408 y1=462 x2=580 y2=544 stroke=#94a3b8 sw=0.9
-line x1=268 y1=387 x2=106 y2=368 stroke=#94a3b8 sw=0.9
-line x1=268 y1=387 x2=106 y2=424 stroke=#94a3b8 sw=0.9
-line x1=268 y1=237 x2=106 y2=220 stroke=#94a3b8 sw=0.9
-line x1=268 y1=237 x2=106 y2=276 stroke=#94a3b8 sw=0.9
+line x1=408 y1=162 x2=236 y2=82 stroke=#94a3b8 sw=0.8
+line x1=408 y1=162 x2=408 y2=84 stroke=#94a3b8 sw=0.8
+line x1=408 y1=162 x2=580 y2=84 stroke=#94a3b8 sw=0.8
+line x1=548 y1=237 x2=726 y2=220 stroke=#94a3b8 sw=0.8
+line x1=548 y1=237 x2=726 y2=276 stroke=#94a3b8 sw=0.8
+line x1=548 y1=387 x2=726 y2=368 stroke=#94a3b8 sw=0.8
+line x1=548 y1=387 x2=726 y2=424 stroke=#94a3b8 sw=0.8
+line x1=408 y1=462 x2=236 y2=544 stroke=#94a3b8 sw=0.8
+line x1=408 y1=462 x2=408 y2=544 stroke=#94a3b8 sw=0.8
+line x1=408 y1=462 x2=580 y2=544 stroke=#94a3b8 sw=0.8
+line x1=268 y1=387 x2=106 y2=368 stroke=#94a3b8 sw=0.8
+line x1=268 y1=387 x2=106 y2=424 stroke=#94a3b8 sw=0.8
+line x1=268 y1=237 x2=106 y2=220 stroke=#94a3b8 sw=0.8
+line x1=268 y1=237 x2=106 y2=276 stroke=#94a3b8 sw=0.8
 
 # center badge
 circle cx=408 cy=312 r=56 fill=#1e293b stroke=#1e293b sw=0.8
@@ -85,7 +85,7 @@ text x=224 y=234 size=20 weight=700 color=#111827 text="Safety"
 text x=224 y=256 size=16 color=#475569 text="15 papers"
 
 # 14 leaf nodes
-rect x=154 y=56 w=164 h=52 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=1.0
+rect x=154 y=56 w=164 h=52 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=0.8
 text x=236 y=78 size=20 weight=600 align=middle color=#111827 text="Vision Encoders"
 text x=236 y=98 size=16 weight=700 align=middle color=#1d4ed8 text="LLaVA-1.5"
 
@@ -129,8 +129,8 @@ rect x=24 y=256 w=164 h=40 rx=4 fill=#ffffff stroke=#475569 sw=0.8
 text x=106 y=282 size=20 weight=600 align=middle color=#111827 text="Hallucination"
 
 # ================= survey corpus table =================
-table x=824 y=68 w=432 cols="Family,Models" rows="Perception|LLaVA-1.5, Qwen-VL;Reasoning|GPT-4V, Gemini 1.5;Generation|SDXL, Sora;Retrieval|CLIP, ColPali;Planning|ReAct, SayCan;Safety|Llama Guard" size=14 row_h=32 align=left header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#cbd5e1 sw=0.8 rx=4
-rect x=824 y=100 w=432 h=32 rx=4 fill=none stroke=#1d4ed8 sw=1.0
+table x=824 y=68 w=432 cols="Family,Models" rows="Perception|LLaVA-1.5, Qwen-VL;Reasoning|GPT-4V, Gemini 1.5;Generation|SDXL, Sora;Retrieval|CLIP, ColPali;Planning|ReAct, SayCan;Safety|Llama Guard" size=16 row_h=32 align=left header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#cbd5e1 sw=0.8 rx=4
+rect x=824 y=100 w=432 h=32 rx=4 fill=none stroke=#1d4ed8 sw=0.8
 chip_row x=828 y=302 items="LLaVA-1.5,Perception,Vision Encoders" w=128 h=28 gap=8 rx=4 colors="#eaf4ff,#eaf4ff,#eaf4ff" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
 
 # ================= papers per family bars =================
@@ -150,8 +150,8 @@ rect x=884 y=574 w=182 h=170 rx=0 fill=#f1f5f9 stroke=none
 rect x=1066 y=574 w=182 h=170 rx=0 fill=#f8fafc stroke=none
 line x1=1066 y1=404 x2=1066 y2=744 stroke=#94a3b8 sw=0.8 dash="4,4" linecap=butt
 line x1=884 y1=574 x2=1248 y2=574 stroke=#94a3b8 sw=0.8 dash="4,4" linecap=butt
-line x1=884 y1=744 x2=1248 y2=744 stroke=#475569 sw=1.0 arrow=end arrow_size=6 arrow_units=px
-line x1=884 y1=744 x2=884 y2=404 stroke=#475569 sw=1.0 arrow=end arrow_size=6 arrow_units=px
+line x1=884 y1=744 x2=1248 y2=744 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=884 y1=744 x2=884 y2=404 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
 text x=892 y=424 size=16 color=#475569 text="Deep · small"
 text x=1240 y=424 size=16 align=end color=#475569 text="Deep · large"
 text x=892 y=732 size=16 color=#475569 text="Shallow · small"
@@ -159,28 +159,28 @@ text x=1240 y=732 size=16 align=end color=#475569 text="Shallow · large"
 text x=1066 y=780 size=20 align=middle color=#475569 text="Data scale"
 text x=852 y=574 size=20 align=middle rot=-90 color=#475569 text="Reasoning depth"
 
-circle cx=1140 cy=450 r=6 fill=#b45309 stroke=#ffffff sw=1.0
+circle cx=1140 cy=450 r=6 fill=#b45309 stroke=#ffffff sw=0.8
 text x=1152 y=456 size=16 color=#111827 text="GPT-4V"
-circle cx=1210 cy=474 r=6 fill=#b45309 stroke=#ffffff sw=1.0
+circle cx=1210 cy=474 r=6 fill=#b45309 stroke=#ffffff sw=0.8
 text x=1198 y=480 size=16 align=end color=#111827 text="Gemini 1.5"
-circle cx=1100 cy=520 r=6 fill=#1d4ed8 stroke=#ffffff sw=1.0
+circle cx=1100 cy=520 r=6 fill=#1d4ed8 stroke=#ffffff sw=0.8
 circle cx=1100 cy=520 r=12 fill=none stroke=#1d4ed8 sw=1.2
 text x=1060 y=526 size=20 weight=700 align=end color=#1d4ed8 text="LLaVA-1.5"
-circle cx=1210 cy=534 r=6 fill=#1d4ed8 stroke=#ffffff sw=1.0
+circle cx=1210 cy=534 r=6 fill=#1d4ed8 stroke=#ffffff sw=0.8
 text x=1198 y=540 size=16 align=end color=#111827 text="Qwen-VL"
-circle cx=930 cy=444 r=6 fill=#be123c stroke=#ffffff sw=1.0
+circle cx=930 cy=444 r=6 fill=#be123c stroke=#ffffff sw=0.8
 text x=942 y=450 size=16 color=#111827 text="SDXL"
-circle cx=990 cy=484 r=6 fill=#be123c stroke=#ffffff sw=1.0
+circle cx=990 cy=484 r=6 fill=#be123c stroke=#ffffff sw=0.8
 text x=1002 y=490 size=16 color=#111827 text="Sora"
-circle cx=920 cy=624 r=6 fill=#1d4ed8 stroke=#ffffff sw=1.0
+circle cx=920 cy=624 r=6 fill=#1d4ed8 stroke=#ffffff sw=0.8
 text x=932 y=630 size=16 color=#111827 text="CLIP"
-circle cx=980 cy=664 r=6 fill=#1d4ed8 stroke=#ffffff sw=1.0
+circle cx=980 cy=664 r=6 fill=#1d4ed8 stroke=#ffffff sw=0.8
 text x=992 y=670 size=16 color=#111827 text="ColPali"
-circle cx=1140 cy=624 r=6 fill=#b45309 stroke=#ffffff sw=1.0
+circle cx=1140 cy=624 r=6 fill=#b45309 stroke=#ffffff sw=0.8
 text x=1152 y=630 size=16 color=#111827 text="ReAct"
-circle cx=1200 cy=664 r=6 fill=#b45309 stroke=#ffffff sw=1.0
+circle cx=1200 cy=664 r=6 fill=#b45309 stroke=#ffffff sw=0.8
 text x=1188 y=670 size=16 align=end color=#111827 text="SayCan"
-circle cx=930 cy=700 r=6 fill=#be123c stroke=#ffffff sw=1.0
+circle cx=930 cy=700 r=6 fill=#be123c stroke=#ffffff sw=0.8
 text x=942 y=706 size=16 color=#111827 text="Llama Guard"
 
 # ================= cross-section flow arrows =================

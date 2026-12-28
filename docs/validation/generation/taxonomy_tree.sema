@@ -20,47 +20,47 @@ text x=600 y=70 size=20 weight=700 align=middle color=#ffffff text="PEFT"
 text x=600 y=90 size=16 align=middle color=#e2e8f0 text="11 methods"
 
 # root -> family orthogonal trunk
-path d="M600 100 V140 M240 120 H960 M240 120 V140 M960 120 V140" fill=none stroke=#475569 sw=1.0 linecap=round
+path d="M600 100 V140 M240 120 H960 M240 120 V140 M960 120 V140" fill=none stroke=#475569 sw=1.2 linecap=round
 
 # family nodes
-rect x=150 y=140 w=180 h=52 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=1.0
-text x=240 y=172 size=18 weight=700 align=middle color=#111827 text="Adapter-based"
-rect x=510 y=140 w=180 h=52 rx=6 fill=#ffedd5 stroke=#b45309 sw=1.0
-text x=600 y=172 size=18 weight=700 align=middle color=#111827 text="Prompt-based"
-rect x=870 y=140 w=180 h=52 rx=6 fill=#ccfbf1 stroke=#0f766e sw=1.0
-text x=960 y=172 size=18 weight=700 align=middle color=#111827 text="Low-rank"
+rect x=150 y=140 w=180 h=52 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=240 y=172 size=20 weight=700 align=middle color=#111827 text="Adapter-based"
+rect x=510 y=140 w=180 h=52 rx=6 fill=#ffedd5 stroke=#b45309 sw=0.8
+text x=600 y=172 size=20 weight=700 align=middle color=#111827 text="Prompt-based"
+rect x=870 y=140 w=180 h=52 rx=6 fill=#ccfbf1 stroke=#0f766e sw=0.8
+text x=960 y=172 size=20 weight=700 align=middle color=#111827 text="Low-rank"
 
 # family -> leaf orthogonal trunks
-path d="M240 192 V204 M156 204 H240 M156 204 V359 M156 233 H180 M156 275 H180 M156 317 H180 M156 359 H180" fill=none stroke=#475569 sw=1.0 linecap=round
-path d="M600 192 V204 M516 204 H600 M516 204 V317 M516 233 H540 M516 275 H540 M516 317 H540" fill=none stroke=#475569 sw=1.0 linecap=round
-path d="M960 192 V204 M876 204 H960 M876 204 V359 M876 233 H900 M876 275 H900 M876 317 H900 M876 359 H900" fill=none stroke=#475569 sw=1.0 linecap=round
+path d="M240 192 V204 M156 204 H240 M156 204 V359 M156 233 H180 M156 275 H180 M156 317 H180 M156 359 H180" fill=none stroke=#475569 sw=1.2 linecap=round
+path d="M600 192 V204 M516 204 H600 M516 204 V317 M516 233 H540 M516 275 H540 M516 317 H540" fill=none stroke=#475569 sw=1.2 linecap=round
+path d="M960 192 V204 M876 204 H960 M876 204 V359 M876 233 H900 M876 275 H900 M876 317 H900 M876 359 H900" fill=none stroke=#475569 sw=1.2 linecap=round
 
 # leaves: Adapter-based (4)
-chip_row x=180 y=216 w=168 h=34 items="Bottleneck" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=180 y=258 w=168 h=34 items="Parallel" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=180 y=300 w=168 h=34 items="AdapterFusion" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=180 y=342 w=168 h=34 items="Compacter" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
+chip_row x=180 y=216 w=168 h=34 items="Bottleneck" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=180 y=258 w=168 h=34 items="Parallel" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=180 y=300 w=168 h=34 items="AdapterFusion" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=180 y=342 w=168 h=34 items="Compacter" rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
 
 # leaves: Prompt-based (3)
-chip_row x=540 y=216 w=168 h=34 items="Prompt tuning" rx=4 fill=#fff7ed stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=540 y=258 w=168 h=34 items="Prefix tuning" rx=4 fill=#fff7ed stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=540 y=300 w=168 h=34 items="P-tuning v2" rx=4 fill=#fff7ed stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
+chip_row x=540 y=216 w=168 h=34 items="Prompt tuning" rx=4 fill=#fff7ed stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=540 y=258 w=168 h=34 items="Prefix tuning" rx=4 fill=#fff7ed stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=540 y=300 w=168 h=34 items="P-tuning v2" rx=4 fill=#fff7ed stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
 
 # leaves: Low-rank (4)
-chip_row x=900 y=216 w=168 h=34 items="LoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=900 y=258 w=168 h=34 items="AdaLoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=900 y=300 w=168 h=34 items="QLoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
-chip_row x=900 y=342 w=168 h=34 items="DoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=18 color=#111827 weight=600
+chip_row x=900 y=216 w=168 h=34 items="LoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=900 y=258 w=168 h=34 items="AdaLoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=900 y=300 w=168 h=34 items="QLoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
+chip_row x=900 y=342 w=168 h=34 items="DoRA" rx=4 fill=#f0fdfa stroke=#94a3b8 sw=0.8 size=20 color=#111827 weight=600
 
 # dashed band divider
-line x1=32 y1=404 x2=1168 y2=404 stroke=#cbd5e1 sw=1.0 dash="4,4" linecap=butt
+line x1=32 y1=404 x2=1168 y2=404 stroke=#cbd5e1 sw=1.2 dash="4,4" linecap=butt
 
 # ================= bottom-left: trainable budget table (data content) =================
 text x=32 y=456 size=20 weight=700 color=#111827 text="Trainable budget"
 line x1=32 y1=464 x2=208 y2=464 stroke=#b45309 sw=1.2
-table x=32 y=476 w=608 cols="Method,Year,Trainable,Backbone" rows="Adapter|2019|3.6%|BERT-base;Prefix tuning|2021|0.1%|GPT-2;P-tuning v2|2021|0.1–0.3%|BERT;LoRA|2021|0.21%|LLaMA-7B;QLoRA|2023|0.2%|LLaMA-7B;AdaLoRA|2023|0.08%|DeBERTaV3;DoRA|2024|0.22%|LLaMA-7B" header=1 zebra=1 align=left size=18 row_h=34 fill=#ffffff header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#475569 sw=0.8 rx=4 pad=8
+table x=32 y=476 w=608 cols="Method,Year,Trainable,Backbone" rows="Adapter|2019|3.6%|BERT-base;Prefix tuning|2021|0.1%|GPT-2;P-tuning v2|2021|0.1–0.3%|BERT;LoRA|2021|0.21%|LLaMA-7B;QLoRA|2023|0.2%|LLaMA-7B;AdaLoRA|2023|0.08%|DeBERTaV3;DoRA|2024|0.22%|LLaMA-7B" header=1 zebra=1 align=left size=20 row_h=34 fill=#ffffff header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#475569 sw=0.8 rx=4 pad=8
 # highlight the LoRA row (One-Example-Through-All)
-rect x=32 y=612 w=608 h=34 rx=2 fill=none stroke=#b45309 sw=1.0
+rect x=32 y=612 w=608 h=34 rx=2 fill=none stroke=#b45309 sw=0.8
 text x=32 y=772 size=16 weight=700 color=#b45309 text="17× fewer"
 text x=116 y=772 size=16 color=#334155 text="trainable params"
 
@@ -70,27 +70,27 @@ text x=704 y=456 size=20 weight=700 color=#111827 text="LoRA instantiation"
 line x1=704 y1=464 x2=896 y2=464 stroke=#b45309 sw=1.2
 
 # frozen backbone
-box3d x=704 y=500 w=140 h=56 depth=8 fill=#eaf4ff top=#f8fbff side=#dbeafe stroke=#475569 sw=0.8 shadow=0 label="LLaMA-7B" label_size=18 label_color=#111827
+box3d x=704 y=500 w=140 h=56 depth=8 fill=#eaf4ff top=#f8fbff side=#dbeafe stroke=#475569 sw=0.8 shadow=0 label="LLaMA-7B" label_size=20 label_color=#111827
 text x=704 y=580 size=16 color=#334155 text="frozen"
 
 # low-rank matrices A (r x d) and B (d x r)
 heatmap x=944 y=484 w=96 h=32 cols=6 rows=2 values="0.2,0.8,0.4,0.9,0.3,0.6,0.7,0.1,0.5,0.8,0.2,0.4" colors="#f1f5f9,#94a3b8,#334155" gap=1 rx=0 pad=0
 rect x=944 y=484 w=96 h=32 rx=0 fill=none stroke=#94a3b8 sw=0.8
-text x=932 y=506 size=18 weight=700 align=end color=#111827 text="A"
-math x=944 y=536 size=18 expr="r \times d" color=#334155
+text x=932 y=506 size=20 weight=700 align=end color=#111827 text="A"
+math x=944 y=536 size=20 expr="r \times d" color=#334155
 heatmap x=1060 y=484 w=32 h=96 cols=2 rows=6 values="0.6,0.2,0.9,0.4,0.3,0.8,0.5,0.7,0.2,0.6,0.8,0.3" colors="#f1f5f9,#94a3b8,#334155" gap=1 rx=0 pad=0
 rect x=1060 y=484 w=32 h=96 rx=0 fill=none stroke=#94a3b8 sw=0.8
-text x=1100 y=506 size=18 weight=700 color=#111827 text="B"
-math x=1100 y=536 size=18 expr="d \times r" color=#334155
+text x=1100 y=506 size=20 weight=700 color=#111827 text="B"
+math x=1100 y=536 size=20 expr="d \times r" color=#334155
 
 # flow into the merged weight
-line x1=774 y1=556 x2=774 y2=604 stroke=#475569 sw=1.0 arrow=end arrow_size=5 arrow_units=px
-line x1=1076 y1=580 x2=1076 y2=604 stroke=#475569 sw=1.0 arrow=end arrow_size=5 arrow_units=px
+line x1=774 y1=556 x2=774 y2=604 stroke=#475569 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1076 y1=580 x2=1076 y2=604 stroke=#475569 sw=1.2 arrow=end arrow_size=5 arrow_units=px
 rect x=704 y=604 w=440 h=64 rx=6 fill=#ffffff stroke=#cbd5e1 sw=0.8
-math x=924 y=644 size=22 align=middle expr="W' = W_0 + BA" color=#111827
-text x=704 y=716 size=18 weight=700 color=#b45309 text="0.21% trainable"
-math x=1110 y=716 size=18 align=middle expr="r = 8" color=#334155
+math x=924 y=644 size=24 align=middle expr="W' = W_0 + BA" color=#111827
+text x=704 y=716 size=20 weight=700 color=#b45309 text="0.21% trainable"
+math x=1110 y=716 size=20 align=middle expr="r = 8" color=#334155
 
 # ================= cross-band flow arrows =================
-line x1=440 y1=380 x2=440 y2=468 stroke=#475569 sw=1.0 arrow=end arrow_size=5 arrow_units=px
+line x1=440 y1=380 x2=440 y2=468 stroke=#475569 sw=1.2 arrow=end arrow_size=5 arrow_units=px
 line x1=640 y1=629 x2=680 y2=629 stroke=#b45309 sw=1.2 arrow=end arrow_size=5 arrow_units=px

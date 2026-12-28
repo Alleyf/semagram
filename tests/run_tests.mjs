@@ -633,7 +633,8 @@ assert.ok(r9Svg.includes(">Accuracy (%)<"), "grouped_bars ylabel= must render a 
 assert.ok(r9Svg.includes(">D1<") && r9Svg.includes(">D2<") && r9Svg.includes(">D3<"), "grouped_bars legend=1 must name every series");
 assert.ok(r9Svg.includes('stroke="#e2e8f0"'), "grouped_bars grid=1 must draw horizontal grid lines");
 assert.ok(r9Svg.includes(">90<"), "grouped_bars ymax= must set the top of the y axis");
-assert.equal((r9Svg.match(/stroke-width="1\.1"/g) || []).length, 27, "grouped_bars err= must draw stem + two caps per bar");
+assert.equal((r9Svg.match(/stroke-width="1\.1"/g) || []).length, 0, "grouped_bars err= must not hardcode 1.1px; it follows the axis stroke token");
+assert.equal((r9Svg.match(/<line [^>]*stroke="#111827" stroke-width="1\.2"\/>/g) || []).length, 29, "grouped_bars err= must draw stem + two caps per bar (27) on the axis stroke token, plus the two grouped_bars axes");
 // multi-series curve: two polylines, custom style, explicit y range, legend, axes=0
 assert.ok(r9Svg.includes('stroke="#0f766e" stroke-width="2.5"') && r9Svg.includes('stroke="#1d4ed8" stroke-width="2.5"'), "curve series= must draw one styled polyline per series");
 assert.equal((r9Svg.match(/r="4" fill="#0f766e" stroke="#111827"/g) || []).length, 3, "curve marker_r=/marker_stroke= must style every data marker");
@@ -1047,8 +1048,8 @@ text id=t x=20 y=140 text="Label"
 panel id=p x=20 y=150 w=120 h=40 title="Panel"
 line id=l x1=20 y1=190 x2=120 y2=190 arrow=end`, Semagram.themes.original);
 assert.equal(r18Top.errors.length, 0, `round 18 topconf compile errors: ${r18Top.errors.join("; ")}`);
-assert.ok(/<rect x="20" y="20" width="80" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9" data-prim="rect"\/>/.test(r18Top.svg), "figure=method applies the topconf profile to rect defaults");
-assert.ok(/<circle cx="60" cy="100" r="16" fill="#ffffff" stroke="#94a3b8" stroke-width="1" data-prim="circle"\/>/.test(r18Top.svg), "topconf circle defaults");
+assert.ok(/<rect x="20" y="20" width="80" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" data-prim="rect"\/>/.test(r18Top.svg), "figure=method applies the topconf profile to rect defaults");
+assert.ok(/<circle cx="60" cy="100" r="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8" data-prim="circle"\/>/.test(r18Top.svg), "topconf circle defaults");
 assert.ok(/<text data-prim="text"[^>]*font-family="Arial/.test(r18Top.svg), "topconf text defaults to sans");
 assert.ok(/<rect x="20" y="150" width="120" height="40" rx="10" fill="#f8fafc" data-prim="panel"\/>/.test(r18Top.svg), "topconf panel is flat and borderless with a text title");
 assert.ok(r18Top.svg.includes('stroke="#334155"') && r18Top.svg.includes('marker-end="url(#arr_334155)"'), "topconf line defaults to slate");
@@ -1082,13 +1083,13 @@ curve x=220 y=20 w=160 h=100 values="1,3,2"`;
 const r20Top = Semagram.compile(`canvas w=400 h=300 bg=#ffffff figure=method\n${r20Dsl}`, Semagram.themes.original);
 assert.equal(r20Top.errors.length, 0, `round 20 topconf compile errors: ${r20Top.errors.join("; ")}`);
 assert.ok(/<rect [^>]*rx="2" fill="#2563eb" data-prim="bars"\/>/.test(r20Top.svg), "topconf bars are flat fills without a dark outline");
-assert.ok(/<line x1="48" y1="26" x2="48" y2="98" stroke="#94a3b8" stroke-width="1" data-prim="bars"\/>/.test(r20Top.svg), "topconf bars axis is light gray");
+assert.ok(/<line x1="48" y1="26" x2="48" y2="98" stroke="#94a3b8" stroke-width="0.8" data-prim="bars"\/>/.test(r20Top.svg), "topconf bars axis is light gray");
 assert.ok(/stroke="#94a3b8" stroke-width="0.8" stroke-linejoin="round" data-prim="slab"\/>/.test(r20Top.svg), "topconf slab outline is light gray");
 assert.ok(/fill="#dbeafe" stroke="#94a3b8" stroke-width="0.8" data-prim="vec"\/>/.test(r20Top.svg), "topconf vec outline is light gray");
-assert.ok(/fill="#dbeafe" stroke="#94a3b8" stroke-width="0.9" data-prim="box3d"\/>/.test(r20Top.svg), "topconf box3d outline is light gray");
+assert.ok(/fill="#dbeafe" stroke="#94a3b8" stroke-width="0.8" data-prim="box3d"\/>/.test(r20Top.svg), "topconf box3d outline is light gray");
 assert.ok(/rx="6" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="0.8"\/>/.test(r20Top.svg), "topconf chip_row outline is light gray");
-assert.ok(/rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"\/>/.test(r20Top.svg), "topconf table grid is light gray");
-assert.ok(/stroke="#94a3b8" stroke-width="1" data-prim="curve"\/>/.test(r20Top.svg), "topconf curve axis is light gray");
+assert.ok(/rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"\/>/.test(r20Top.svg), "topconf table grid is light gray");
+assert.ok(/stroke="#94a3b8" stroke-width="0.8" data-prim="curve"\/>/.test(r20Top.svg), "topconf curve axis is light gray");
 
 const r20Legacy = Semagram.compile(`canvas w=400 h=300 bg=#ffffff\n${r20Dsl}`, Semagram.themes.original);
 assert.equal(r20Legacy.errors.length, 0, `round 20 legacy compile errors: ${r20Legacy.errors.join("; ")}`);
@@ -1120,18 +1121,18 @@ dot_row x=240 y=300 n=3 labels="x,y,z"
 badge x=20 y=340 text="OSS"`;
 const r22Top = Semagram.compile(`canvas w=600 h=400 bg=#ffffff figure=method\n${r22Dsl}`, Semagram.themes.original);
 assert.equal(r22Top.errors.length, 0, `round 22 topconf compile errors: ${r22Top.errors.join("; ")}`);
-assert.ok(/font-size="10.5" font-weight="600" fill="#111827">40<\/text>/.test(r22Top.svg), "topconf bars value labels use the ink token at 10.5px");
-assert.ok(/font-size="10.5" fill="#475569">A<\/text>/.test(r22Top.svg), "topconf bars category labels use the muted token at 10.5px");
-assert.ok(/font-size="10.5" font-weight="600" fill="#111827">70<\/text>/.test(r22Top.svg), "topconf grouped_bars value labels use the ink token at 10.5px");
-assert.ok(/font-size="10.5" fill="#475569">a<\/text>/.test(r22Top.svg), "topconf curve labels use the muted token at 10.5px");
+assert.ok(/font-size="12" font-weight="600" fill="#111827">40<\/text>/.test(r22Top.svg), "topconf bars value labels use the ink token at 12px");
+assert.ok(/font-size="12" fill="#475569">A<\/text>/.test(r22Top.svg), "topconf bars category labels use the muted token at 12px");
+assert.ok(/font-size="12" font-weight="600" fill="#111827">70<\/text>/.test(r22Top.svg), "topconf grouped_bars value labels use the ink token at 12px");
+assert.ok(/font-size="12" fill="#475569">a<\/text>/.test(r22Top.svg), "topconf curve labels use the muted token at 12px");
 assert.ok(/font-size="12" font-weight="600" font-style="italic" fill="#111827">a<\/text>/.test(r22Top.svg), "topconf vec labels use the ink token at 12px");
-assert.ok(/font-size="9.5" font-weight="700" fill="#111827">1<\/text>/.test(r22Top.svg), "topconf slab labels use the ink token at 9.5px");
+assert.ok(/font-size="12" font-weight="700" fill="#111827">1<\/text>/.test(r22Top.svg), "topconf slab labels use the ink token at 12px");
 assert.ok(/font-size="12" font-weight="700" fill="#111827"><tspan x="430.0" y="27[56]\.\d">b<\/tspan>/.test(r22Top.svg), "topconf box3d label uses the ink token at 12px");
-assert.ok(/font-size="10.5" fill="#475569">x<\/text>/.test(r22Top.svg), "topconf dot_row labels use the muted token at 10.5px");
-assert.ok(/font-size="11" font-weight="600" fill="#111827">OSS<\/text>/.test(r22Top.svg), "topconf badge text uses the ink token at 11px");
-assert.ok(/font-size="11" font-weight="700" fill="#111827">M<\/text>/.test(r22Top.svg), "topconf table header uses the ink token");
-assert.ok(/font-size="11" font-weight="400" fill="#111827">a,1<\/text>/.test(r22Top.svg), "topconf table cells use the ink token");
-assert.ok(/font-size="11" fill="#111827" xml:space="preserve">/.test(r22Top.svg), "topconf code body uses the ink token");
+assert.ok(/font-size="12" fill="#475569">x<\/text>/.test(r22Top.svg), "topconf dot_row labels use the muted token at 12px");
+assert.ok(/font-size="12" font-weight="600" fill="#111827">OSS<\/text>/.test(r22Top.svg), "topconf badge text uses the ink token at 12px");
+assert.ok(/font-size="12" font-weight="700" fill="#111827">M<\/text>/.test(r22Top.svg), "topconf table header uses the ink token");
+assert.ok(/font-size="12" font-weight="400" fill="#111827">a,1<\/text>/.test(r22Top.svg), "topconf table cells use the ink token");
+assert.ok(/font-size="12" fill="#111827" xml:space="preserve">/.test(r22Top.svg), "topconf code body uses the ink token");
 assert.ok(/fill="#1d4ed8" font-weight="700">def<\/tspan>/.test(r22Top.svg), "topconf code keywords keep the keyword token color");
 assert.ok(/fill="#475569">a\.py<\/text>/.test(r22Top.svg), "topconf code title uses the muted token");
 assert.ok(/fill="#94a3b8">1<\/text>/.test(r22Top.svg), "topconf code line numbers keep the light gray token");

@@ -1121,6 +1121,66 @@ export function auditStyle(file, svgPath) {
       }
       m.noWebCardAccent = webCardAccent;
       if (webCardAccent > 0) warnings.push(`noWebCardAccent=${webCardAccent}: ${webCardAccent} 处网页卡片风装饰色条（如 ${webCardSamples[0]}）；去掉单侧粗竖条与标题下粗色块，改用浅底 + 均匀细边框（0.6–0.8px 同色系）、标题字号/颜色或小圆点做层级；代码 diff 行标用 rect semantic=diff_marker 显式豁免`);
+
+      // 8c) type scale, stroke scale and font stack (round 26): a top-conference figure keeps a
+      //     small, well-separated type scale (12/16/20/24/28) and a three-step stroke scale
+      //     (0.8 hairline / 1.2 structure / 1.6 emphasis). Math scripts and icon internals are
+      //     derived, not authored, so they are excluded; every other text size and structural
+      //     stroke width must sit on the scale. Fonts must stay on the academic stacks.
+      const TYPE_SCALE = [12, 16, 20, 24, 28];
+      const STROKE_SCALE = [0.8, 1.2, 1.6];
+      const typeAuthored = new Set(), strokeAuthored = new Set();
+      const primStack = [];
+      for (const m of svgBody.matchAll(/<(\/?)(g|text|rect|line|path|circle|polygon|polyline)\b([^>]*)>/g)) {
+        const closing = m[1] === "/", tag = m[2], attrs = m[3];
+        if (tag === "g") {
+          if (closing) primStack.pop();
+          else {
+            const gp = (/data-prim="([^"]+)"/.exec(attrs) || [])[1] || "";
+            primStack.push(gp);
+            if (gp === "math") {
+              const dsz = Number((/data-size="([\d.]+)"/.exec(attrs) || [])[1]);
+              if (Number.isFinite(dsz) && dsz > 0) typeAuthored.add(Math.round(dsz * 10) / 10);
+            }
+          }
+          continue;
+        }
+        if (closing) continue;
+        const prim = (/data-prim="([^"]+)"/.exec(attrs) || [])[1] || "";
+        const derived = primStack.some((p) => p === "illustration" || p === "icon" || p === "math") || prim === "illustration" || prim === "icon" || prim === "math";
+        if (derived) continue;
+        if (tag === "text") {
+          const sz = Number((/font-size="([\d.]+)"/.exec(attrs) || [])[1]);
+          if (Number.isFinite(sz) && sz > 0) typeAuthored.add(Math.round(sz * 10) / 10);
+        } else {
+          if (/stroke="none"/.test(attrs)) continue;
+          const sw = Number((/stroke-width="([\d.]+)"/.exec(attrs) || [])[1]);
+          if (Number.isFinite(sw) && sw > 0) strokeAuthored.add(Math.round(sw * 100) / 100);
+        }
+      }
+      const typeList = [...typeAuthored].sort((a, b) => a - b);
+      const strokeList = [...strokeAuthored].sort((a, b) => a - b);
+      const minRatioOf = (arr) => (arr.length < 2 ? Infinity : Math.min(...arr.slice(1).map((v, i) => v / arr[i])));
+      const offScaleOf = (arr, scale, tol) => arr.filter((v) => !scale.some((s) => Math.abs(v - s) <= tol));
+      m.typeLevels = typeList.length;
+      m.typeMinRatio = Number(minRatioOf(typeList).toFixed(2));
+      const typeOff = offScaleOf(typeList, TYPE_SCALE, 0.6);
+      m.typeOffScale = typeOff.length;
+      if (typeList.length > 5) warnings.push(`typeLevels=${typeList.length}: 字号层级 ${typeList.join("/")} 超过 5 级；收敛到 12/16/20/24/28（标题 / 小节 / 正文 / 小字 / 微标签）`);
+      else if (m.typeMinRatio < 1.12) warnings.push(`typeLevels=${typeList.length} (minRatio ${m.typeMinRatio}): 相邻字号差 <12%（${typeList.join("/")}），像随手字号；合并到 12/16/20/24/28`);
+      else if (typeOff.length) warnings.push(`typeOffScale=${typeOff.length}: 字号 ${typeOff.join("/")} 不在 12/16/20/24/28 上；统一到五级字号表`);
+      m.strokeLevels = strokeList.length;
+      m.strokeMinRatio = Number(minRatioOf(strokeList).toFixed(2));
+      const strokeOff = offScaleOf(strokeList, STROKE_SCALE, 0.05);
+      m.strokeOffScale = strokeOff.length;
+      if (strokeList.length > 3) warnings.push(`strokeLevels=${strokeList.length}: 描边宽度 ${strokeList.join("/")} 超过 3 级；收敛到 0.8（细线）/ 1.2（结构线）/ 1.6（强调线）`);
+      else if (m.strokeMinRatio < 1.15) warnings.push(`strokeLevels=${strokeList.length} (minRatio ${m.strokeMinRatio}): 相邻线宽差 <15%（${strokeList.join("/")}）；合并到 0.8/1.2/1.6`);
+      else if (strokeOff.length) warnings.push(`strokeOffScale=${strokeOff.length}: 线宽 ${strokeOff.join("/")} 不在 0.8/1.2/1.6 上`);
+      const ACADEMIC_FONT = /^(arial|helvetica neue|helvetica|times new roman|simsun|宋体|sans-serif|serif)$/i;
+      const fontFams = new Set([...svg.matchAll(/font-family="([^"]*)"/g)].map((x) => x[1]));
+      const badFonts = [...fontFams].filter((ff) => ff.split(",").map((s) => s.trim().replace(/^['"]|['"]$/g, "")).some((f) => f && !ACADEMIC_FONT.test(f)));
+      m.fontStack = badFonts.length;
+      if (badFonts.length) warnings.push(`fontStack=${badFonts.length}: 非学术字体栈 ${badFonts[0].slice(0, 48)}；正文用 Arial/Helvetica + 中文回退，公式用 Times New Roman + 中文回退`);
     } finally {
       if (cleanupSvg) cleanupSvg();
     }

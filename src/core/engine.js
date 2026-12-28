@@ -63,47 +63,47 @@
   const STYLE_PROFILES = {
     legacy: {},
     topconf: {
-      "rect.fill": "bg", "rect.stroke": "#cbd5e1", "rect.sw": 0.9, "rect.rx": 6,
-      "circle.fill": "bg", "circle.stroke": "#94a3b8", "circle.sw": 1.0,
-      "dot.fill": "#2563eb", "dot.stroke": "#ffffff", "dot.sw": 1.0,
+      "rect.fill": "bg", "rect.stroke": "#cbd5e1", "rect.sw": 0.8, "rect.rx": 6,
+      "circle.fill": "bg", "circle.stroke": "#94a3b8", "circle.sw": 0.8,
+      "dot.fill": "#2563eb", "dot.stroke": "#ffffff", "dot.sw": 0.8,
       "ellipse.fill": "#7c3aed", "ellipse.sw": 0.8,
-      "line.stroke": "#334155", "line.sw": 1.4,
-      "path.stroke": "#334155", "path.sw": 1.4,
-      "edge.color": "#334155", "edge.sw": 1.4,
+      "line.stroke": "#334155", "line.sw": 1.2,
+      "path.stroke": "#334155", "path.sw": 1.2,
+      "edge.color": "#334155", "edge.sw": 1.2,
       "arrow.size": 6,
-      "text.font": "sans", "text.size": 12.5, "text.color": "ink",
+      "text.font": "sans", "text.size": 16, "text.color": "ink",
       "math.color": "ink",
       "panel.fill": "#f8fafc", "panel.stroke": "none", "panel.sw": 0, "panel.rx": 10, "panel.title_style": "text",
-      "zone.fill": "bg", "zone.stroke": "#cbd5e1", "zone.sw": 1.0, "zone.rx": 8,
+      "zone.fill": "bg", "zone.stroke": "#cbd5e1", "zone.sw": 0.8, "zone.rx": 8,
       "poly.fill": "bg", "poly.stroke": "#334155", "poly.sw": 1.2,
-      "bars.stroke": "none", "bars.sw": 0, "bars.axis": "#94a3b8", "bars.axis_sw": 1.0, "bars.rx": 2,
-      "grouped_bars.stroke": "none", "grouped_bars.sw": 0, "grouped_bars.axis": "#94a3b8", "grouped_bars.axis_sw": 1.0, "grouped_bars.grid": "#e2e8f0", "grouped_bars.rx": 1.5,
-      "curve.axis": "#94a3b8", "curve.axis_sw": 1.0, "curve.marker_stroke": "#ffffff", "curve.marker_sw": 0.9,
+      "bars.stroke": "none", "bars.sw": 0, "bars.axis": "#94a3b8", "bars.axis_sw": 0.8, "bars.rx": 2,
+      "grouped_bars.stroke": "none", "grouped_bars.sw": 0, "grouped_bars.axis": "#94a3b8", "grouped_bars.axis_sw": 0.8, "grouped_bars.grid": "#e2e8f0", "grouped_bars.rx": 1.5,
+      "curve.axis": "#94a3b8", "curve.axis_sw": 0.8, "curve.marker_stroke": "#ffffff", "curve.marker_sw": 0.8,
       "vec.stroke": "#94a3b8", "vec.sw": 0.8,
       "slab.stroke": "#94a3b8", "slab.sw": 0.8,
-      "box3d.stroke": "#94a3b8", "box3d.sw": 0.9,
+      "box3d.stroke": "#94a3b8", "box3d.sw": 0.8,
       "chip_row.stroke": "#cbd5e1", "chip_row.sw": 0.8, "chip_row.rx": 6,
-      "dot_row.stroke": "#ffffff", "dot_row.sw": 1.0,
+      "dot_row.stroke": "#ffffff", "dot_row.sw": 0.8,
       "tokens.stroke": "#cbd5e1", "tokens.sw": 0.8,
-      "table.fill": "#ffffff", "table.stroke": "#e2e8f0", "table.sw": 1, "table.header_fill": "#f1f5f9", "table.zebra": "#f8fafc", "table.rx": 4,
-      "code.fill": "#f8fafc", "code.stroke": "#e2e8f0", "code.sw": 1, "code.title_fill": "#f1f5f9", "code.rx": 6,
-      "wave.fill": "#f8fafc", "wave.stroke": "#cbd5e1", "wave.sw": 1.0,
+      "table.fill": "#ffffff", "table.stroke": "#e2e8f0", "table.sw": 0.8, "table.header_fill": "#f1f5f9", "table.zebra": "#f8fafc", "table.rx": 4,
+      "code.fill": "#f8fafc", "code.stroke": "#e2e8f0", "code.sw": 0.8, "code.title_fill": "#f1f5f9", "code.rx": 6,
+      "wave.fill": "#f8fafc", "wave.stroke": "#cbd5e1", "wave.sw": 0.8,
       "heatmap.cell_rx": 2, "heatmap.gap": 1,
       "badge.fill": "#f1f5f9",
-      "bars.label_color": "muted", "bars.value_color": "ink", "bars.label_size": 10.5,
-      "grouped_bars.label_color": "muted", "grouped_bars.value_color": "ink", "grouped_bars.label_size": 10.5,
-      "curve.label_color": "muted", "curve.label_size": 10.5,
-      "heatmap.label_color": "muted", "heatmap.cell_ink": "ink", "heatmap.cell_ink_light": "#ffffff", "heatmap.label_size": 10.5,
-      "table.color": "ink", "table.header_color": "ink", "table.size": 11,
-      "code.color": "ink", "code.title_color": "muted", "code.lineno_color": "#94a3b8", "code.comment_color": "#64748b", "code.string_color": "#0f766e", "code.number_color": "#b45309", "code.keyword_color": "#1d4ed8", "code.size": 11,
-      "vec.label_color": "ink", "vec.top_color": "ink", "vec.label_size": 12, "vec.top_size": 11,
-      "slab.label_color": "ink", "slab.label_size": 9.5, "slab.side_label_size": 10.5,
+      "bars.label_color": "muted", "bars.value_color": "ink", "bars.label_size": 12,
+      "grouped_bars.label_color": "muted", "grouped_bars.value_color": "ink", "grouped_bars.label_size": 12,
+      "curve.label_color": "muted", "curve.label_size": 12,
+      "heatmap.label_color": "muted", "heatmap.cell_ink": "ink", "heatmap.cell_ink_light": "#ffffff", "heatmap.label_size": 12,
+      "table.color": "ink", "table.header_color": "ink", "table.size": 12,
+      "code.color": "ink", "code.title_color": "muted", "code.lineno_color": "#94a3b8", "code.comment_color": "#64748b", "code.string_color": "#0f766e", "code.number_color": "#b45309", "code.keyword_color": "#1d4ed8", "code.size": 12,
+      "vec.label_color": "ink", "vec.top_color": "ink", "vec.label_size": 12, "vec.top_size": 12,
+      "slab.label_color": "ink", "slab.label_size": 12, "slab.side_label_size": 12,
       "box3d.label_color": "ink", "box3d.label_size": 12,
-      "wave.label_color": "ink", "wave.label_size": 10.5,
-      "dot_row.label_color": "muted", "dot_row.label_size": 10.5,
-      "badge.color": "ink", "badge.size": 11,
-      "chip_row.size": 11.5, "chip_row.color": "ink",
-      "tokens.size": 11, "tokens.color": "ink",
+      "wave.label_color": "ink", "wave.label_size": 12,
+      "dot_row.label_color": "muted", "dot_row.label_size": 12,
+      "badge.color": "ink", "badge.size": 12,
+      "chip_row.size": 12, "chip_row.color": "ink",
+      "tokens.size": 12, "tokens.color": "ink",
       "ink": "#111827", "muted": "#475569", "known": "#2563eb", "emerging": "#f59e0b", "query": "#7c3aed",
       "clsGreen": "#0f766e", "repBrown": "#d97706", "genBlue": "#1d4ed8", "accent": "#2563eb",
     },
@@ -722,7 +722,7 @@
         labs.forEach((lb, i) => {
           if (!lb) return;
           const txt = lb.length > 5 ? lb.slice(0, 5) : lb;
-          s += `<text x="${centers[i][0]}" y="${centers[i][1] + 0.9}" text-anchor="middle" font-family="Arial, sans-serif" font-size="2.5" font-weight="700" fill="${ol}">${esc(txt)}</text>`;
+          s += `<text x="${centers[i][0]}" y="${centers[i][1] + 0.9}" text-anchor="middle" font-family="${FONT_SANS}" font-size="2.5" font-weight="700" fill="${ol}">${esc(txt)}</text>`;
         });
       }
       return s;
@@ -936,7 +936,7 @@
       const tc = lum < 0.62 ? "#ffffff" : ol;
       return `<circle cx="12" cy="12" r="${f2(r)}" fill="${c}" stroke="${ol}" stroke-width="${sw}"/>` +
         `<circle cx="12" cy="12" r="${f2(Math.max(1, r - 1.1))}" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="${sw * 0.6}"/>` +
-        `<text x="12" y="${f2(12 + fs * 0.35)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${f2(fs)}" font-weight="700" fill="${tc}">${esc(txt)}</text>`;
+        `<text x="12" y="${f2(12 + fs * 0.35)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${f2(fs)}" font-weight="700" fill="${tc}">${esc(txt)}</text>`;
     },
     molecule: (c, a, f, sw) => {
       const ol = "#1e293b";
@@ -3645,9 +3645,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
               const ev = errs[si][gi] || 0;
               if (ev > 0) {
                 const eTop = mapY(v + ev), eBot = mapY(Math.max(0, v - ev)), mx = bx + bw / 2;
-                s += `<line x1="${mx.toFixed(1)}" y1="${eTop.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${eBot.toFixed(1)}" stroke="${gbaxis}" stroke-width="1.1"/>`;
-                s += `<line x1="${(mx - 3.5).toFixed(1)}" y1="${eTop.toFixed(1)}" x2="${(mx + 3.5).toFixed(1)}" y2="${eTop.toFixed(1)}" stroke="${gbaxis}" stroke-width="1.1"/>`;
-                s += `<line x1="${(mx - 3.5).toFixed(1)}" y1="${eBot.toFixed(1)}" x2="${(mx + 3.5).toFixed(1)}" y2="${eBot.toFixed(1)}" stroke="${gbaxis}" stroke-width="1.1"/>`;
+                s += `<line x1="${mx.toFixed(1)}" y1="${eTop.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${eBot.toFixed(1)}" stroke="${gbaxis}" stroke-width="${gbaxisSw}"/>`;
+                s += `<line x1="${(mx - 3.5).toFixed(1)}" y1="${eTop.toFixed(1)}" x2="${(mx + 3.5).toFixed(1)}" y2="${eTop.toFixed(1)}" stroke="${gbaxis}" stroke-width="${gbaxisSw}"/>`;
+                s += `<line x1="${(mx - 3.5).toFixed(1)}" y1="${eBot.toFixed(1)}" x2="${(mx + 3.5).toFixed(1)}" y2="${eBot.toFixed(1)}" stroke="${gbaxis}" stroke-width="${gbaxisSw}"/>`;
               }
               if (showValues) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(mapY(v + ev) - 4).toFixed(1)}" text-anchor="middle" font-size="${labelSize}" font-weight="600" fill="${gbvalcol}">${fmtVal(v)}</text>`;
             }
@@ -3897,7 +3897,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const ry = y + ri * rh;
             if (isHead) ts += `<rect x="${x}" y="${ry.toFixed(1)}" width="${w}" height="${rh.toFixed(1)}" fill="${hfill}"/>`;
             else if (a.zebra !== "0" && ri % 2 === 0) ts += `<rect x="${x}" y="${ry.toFixed(1)}" width="${w}" height="${rh.toFixed(1)}" fill="${resolveColor(a.zebra_fill, theme, tokColor("table.zebra", "#f8fafc"))}"/>`;
-            if (ri > 0 && tst !== "none") ts += `<line x1="${x}" y1="${ry.toFixed(1)}" x2="${(x + w).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${tst}" stroke-width="${(tsw * 0.7).toFixed(2)}"/>`;
+            if (ri > 0 && tst !== "none") ts += `<line x1="${x}" y1="${ry.toFixed(1)}" x2="${(x + w).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${tst}" stroke-width="${tsw}"/>`;
             for (let ci = 0; ci < ncol; ci++) {
               const txt = cells[ci] !== undefined ? String(cells[ci]) : "";
               if (!txt) continue;
@@ -4250,7 +4250,13 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const maxw = a.maxw !== undefined ? num(a.maxw, 0) : 0;
           if (maxw > 0) {
             const widest = Math.max(...parts.map((p) => measureW(plainOf(p), sz, ff, wt)));
-            if (widest > maxw) sz = sz * (maxw / widest);
+            if (widest > maxw) {
+              sz = sz * (maxw / widest);
+              // Snap the auto-shrunk size down to the nearest type-scale step (12/16/20/24/28) so
+              // a fitted label never invents an off-scale size like 17.65.
+              const snapped = [12, 16, 20, 24, 28].filter((v) => v <= sz + 0.01).pop();
+              if (snapped) sz = snapped;
+            }
           }
           // Faux-bold: a same-colour stroke behind the fill thickens glyph cores when the
           // reference face is heavier than any installed weight (paint-order keeps counters open).
@@ -4658,6 +4664,8 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const maxw = a.maxw !== undefined ? num(a.maxw, 0) : 0;
           if (maxw > 0 && res.w > maxw) {
             sz = sz * (maxw / res.w);
+            const snappedM = [12, 16, 20, 24, 28].filter((v) => v <= sz + 0.01).pop();
+            if (snappedM) sz = snappedM;
             res = layoutMathToken(a.expr || "", sz, 0, 0, mCol, wt, false, mf, scr);
           }
           const ox = a.align === "middle" ? num(a.x) - res.w / 2 : a.align === "end" ? num(a.x) - res.w : num(a.x);

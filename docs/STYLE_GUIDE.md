@@ -35,10 +35,10 @@
 27. **符号间距**：公式/文本里的关系符号（`≥ ≤ ⇒ → = +`）两侧留空格；写 `r_t \geq \tau \Rightarrow accept` 而不是 `r_t\geq\tau\Rightarrow accept`（`style-audit` `tightSymbols` 必须为 0）。
 28. **真实数据缩略图**：医学/CV 图用真实灰度切片（`asset`）或 3D 体素网格（`box3d`/`slab`/`render_grid`），不用风景照图标；重建结果用真实灰度图或体素网格，不用几何形状占位；注意力矩阵不要画成完美对角（用合理的非对角权重）。
 29. **字号下限（生成图）**：声明 `canvas figure=method|data` 的生成图，中位字号必须 ≥ 1.5%W（`style-audit` `textScale`，顶会原图均值 1.87%W）；小于 1.5%W 时优先放大正文/标签字号、删掉可有可无的小字注释，而不是继续缩字塞内容。生成图同样跑 `node scripts/qa_gate.mjs --set gen-dev|gen-holdout`（溢出/压盖/穿线/穿节点/残留/图元数）。
-30. **基础图元默认风格走 `topconf` 档，且可编辑**：`canvas figure=method|data` 的生成图默认应用 `topconf` style tokens（`rect` 浅灰细边 `#cbd5e1` 0.9 / rx 6、`circle` `#94a3b8` 1.0、`dot` `#2563eb` 白边、`line/path/edge` `#334155`、`text` 无衬线、`panel` 平涂无边框 rx 10 + 文字标题、`zone` `#cbd5e1` 1.0 rx 8、强调色 `#2563eb/#f59e0b/#7c3aed/#0f766e/#d97706/#1d4ed8`）；需要改基础风格时用 `style rect.stroke=... rect.sw=... text.font=...` 覆盖 token，而不是逐元素硬改；`style profile=legacy` 可退回旧默认。图元输出带 `data-prim="<type>"` 便于在矢量编辑器里按类型选中与批量改样式。基础层与构图层的差距量化见 `docs/PRIMITIVE_STYLE_AUDIT.md`（默认值只占一部分；密度/色相家族/饱和度/边密度是下一层瓶颈）。
+30. **基础图元默认风格走 `topconf` 档，且可编辑**：`canvas figure=method|data` 的生成图默认应用 `topconf` style tokens（`rect` 浅灰细边 `#cbd5e1` 0.8 / rx 6、`circle` `#94a3b8` 0.8、`dot` `#2563eb` 白边 0.8、`line/path/edge` `#334155` 1.2、`text` 无衬线 16、`panel` 平涂无边框 rx 10 + 文字标题、`zone` `#cbd5e1` 0.8 rx 8、图表轴 `#94a3b8` 0.8、内部图元标签 12、强调色 `#2563eb/#f59e0b/#7c3aed/#0f766e/#d97706/#1d4ed8`）；需要改基础风格时用 `style rect.stroke=... rect.sw=... text.font=...` 覆盖 token，而不是逐元素硬改；`style profile=legacy` 可退回旧默认。图元输出带 `data-prim="<type>"` 便于在矢量编辑器里按类型选中与批量改样式。基础层与构图层的差距量化见 `docs/PRIMITIVE_STYLE_AUDIT.md`（默认值只占一部分；密度/色相家族/饱和度/边密度是下一层瓶颈）。
 31. **容器底色与强调层级**：白底画布上的白底容器（`panel`/`rect`，内部有子模块或图表）改为浅灰 `#f1f5f9` 填充 + 细边（`#cbd5e1` 0.8 或语义色 1.0），让内部白模块/图表浮起来（盲评 +1.0–2.0）；**语义粉彩面板**（`#eaf2fd`/`#eefaf8`/`#fff6df`/`#fff8e7` 等编码阶段/主题的底色）保留其色相，不要改成中性灰（盲评 4 张各 −0.5，丢失阶段语义与暖冷平衡）；强调色用「左侧 accent bar（5px 宽、rx=2、`stroke=none`）」或「容器语义色描边」，不要替换面板底色；不要为凑色相家族数引入图例之外的色相（盲评判为与图例语义冲突）。
 32. **内部图元描边走 token（图表/张量/芯片/表格/代码）**：`bars`/`grouped_bars`/`curve`/`vec`/`slab`/`box3d`/`chip_row`/`dot_row`/`tokens`/`table`/`code`/`wave`/`heatmap`/`badge` 的内部描边不再硬编码深墨，统一走 `图元.属性` token；`topconf` 档下柱状图平涂无描边、坐标轴 `#94a3b8` 1.0、3D 张量块/向量条 `#94a3b8` 0.8–0.9、芯片 `#cbd5e1` 0.8、表格/代码 `#e2e8f0`（盲评 5 张各 +1.0–1.5）；需要深墨描边时用 `style bars.stroke=#111827 bars.sw=0.6` 显式覆盖，而不是改引擎。
-34. **内部图元文字走 token，且字号不低于 1.0%W**：图表刻度/数值、热图轴标签、表格单元格、张量/向量/芯片标签的颜色与字号统一走 `图元.属性` token（`bars.value_color`、`heatmap.cell_ink`、`code.keyword_color`、`vec.label_size`、`slab.label_size`、`box3d.label_size` 等），`topconf` 档下文字色跟随 `ink`/`muted`（`style ink=#0f172a` 会一并传播）；生成图内部文字中位字号 ≥ 1.0%W（`style-audit` `internalTextScale`），且标签宽度不得超出所在槽位（`labelFit`：`grouped_bars` 组标签槽、`heatmap` 列宽、`table` 列宽、`chip_row`/`tokens` 芯片宽、`bars dir=h` 的 `label_w`）。
+34. **内部图元文字走 token，且字号不低于 1.0%W**：图表刻度/数值、热图轴标签、表格单元格、张量/向量/芯片标签的颜色与字号统一走 `图元.属性` token（`bars.value_color`、`heatmap.cell_ink`、`code.keyword_color`、`vec.label_size`、`slab.label_size`、`box3d.label_size` 等），`topconf` 档下文字色跟随 `ink`/`muted`（`style ink=#0f172a` 会一并传播）；生成图内部文字中位字号 ≥ 1.0%W（`style-audit` `internalTextScale`），`topconf` 档内部标签字号统一 12（五级字号表的最小一级），且标签宽度不得超出所在槽位（`labelFit`：`grouped_bars` 组标签槽、`heatmap` 列宽、`table` 列宽、`chip_row`/`tokens` 芯片宽、`bars dir=h` 的 `label_w`）。
 33. **同一信息只出现一次（去重）**：同一公式（`math`）、同一组短 `chip_row` 标签、同一图例项不得在图内出现两次；`table` 不要逐格复制 `bars`/`grouped_bars`/`curve` 的数值，改为聚合/排名/差值等新视角（如 Mean Acc + Rank）；图例只放一处（`style-audit` `dupContent` 会统计 `chip_row` 重复、公式重复、表格与图表数值重复）。
 35. **数据图是等高子图网格，不是流程图**：`canvas figure=data` 的 ablation / benchmark 图把结果表还给 LaTeX（主图不放汇总表），剩下的 2–3 个统计图排成等高对齐的 `(a)(b)(c)` 子图网格——同一 y、同一高度、同一坐标轴字号，共享图例放顶部（可配一条虚线分隔），**禁止用流程箭头把统计图表串成流水线**（那是 BI 看板味）。`style-audit`：`dataFigureArrows` 必须为 0；`equalPanels` 对 `figure=data` 豁免（等高子图是正确做法）；`(a)(b)(c)` 子图标签计入 `stepBadges`；数据图豁免 `artifacts`（真实数据就是它的具体对象）。
 36. **核心模块视觉加权 + 消除大块无效留白**：多阶段架构图必须有一个视觉锚点——核心创新阶段标题放大 ≥1.15×（或改强调色），其余阶段标题降级；**不要用单侧粗色条做加权**（见第 40 条）。面板/容器内不得出现大块无效留白（内容停在面板 60% 宽、或容器内部两个内容簇之间出现 >12% 宽的空洞）。`style-audit`：`coreWeight` 必须为 1，`panelSlack`、`emptyGap` 必须为 0。
@@ -46,6 +46,7 @@
 38. **胶囊内边距与容器对称边距**：胶囊/芯片内部水平留白 `paddingX = (w − 最长文字宽)/2 ≥ max(0.25×字号, 6px)`（文字不贴边）；一组并排胶囊在父容器内、且该行独占一行并定义容器内容跨度时，左右外边距差 `|左边距 − 右边距| ≤ 4px`（不居中就是排版事故）。`style-audit`：`chipPadding`、`chipSymmetry` 必须为 0。注意 `canvas snap=4` 会把 `w` 与 `x` 吸附到 4 的倍数，写宽度时按吸附后的值算（例如 `w=62` 实际渲染 64）。
 39. **低收益轮次熔断**：每轮结束跑 `python scripts/round_yield.py <before_png_dir> <after_png_dir>`；若 ≥70% 的图逐像素一致且其余图改动 <2%，判定 `LOW-YIELD (RSI micro-tuning)`——下一轮禁止再调 ±1px 字号/间距，必须换结构（体裁 / 主次层次 / 留白 / 容器几何）。
 40. **禁止网页卡片风装饰色条（单侧粗竖条 / 标题下粗色块下划线）**：贴着面板/卡片左边缘的 2–6px 彩色竖条（Notion Callout / Bootstrap Alert 的 `border-left` 语言）、卡片内缩的左侧竖条、文本块左侧竖条，以及标题正下方 `h≥3` 的粗色块下划线，在学术主图里一律显得廉价、像后台看板。层级改用**克制的面色分层**：阶段面板 = 极浅底色（低饱和 tint）+ 四边均匀细边框（0.6–0.8px 同色系深一档灰彩）；分类节点/小卡片 = 浅底 + 同色细边框，或用**标题颜色 / 小圆点 / 编号徽章**编码类别；输入/输出文本块 = 柔和浅底 + 均匀细实线框。`style-audit`：`noWebCardAccent` 必须为 0；代码 diff 行标（`rect ... semantic=diff_marker`）是语义标记，显式豁免。
+41. **五级字号表 + 三级线宽表 + 学术字体栈**：一张图只允许五级字号 **12 / 16 / 20 / 24 / 28**（微标签 / 小字 / 正文 / 小节 / 标题），相邻两级差 ≥12%；结构描边只允许三级 **0.8 / 1.2 / 1.6**（细线 / 结构线 / 强调线），相邻两级差 ≥15%；字体只用学术字体栈（Arial / Helvetica / Times New Roman / SimSun / sans-serif / serif，公式用 Times New Roman）。`math` 上下标与 `illustration`/`icon` 内部派生字号/线宽不计入；`text`/`math` 的 `maxw` 自动缩字会向下吸附到字号表，不再产生 17.65 这类表外字号。`style-audit`：`typeLevels` ≤5、`typeMinRatio` ≥1.12、`typeOffScale` = 0、`strokeLevels` ≤3、`strokeMinRatio` ≥1.15、`strokeOffScale` = 0、`fontStack` = 0。
 
 ## 1. 画布与网格
 
@@ -56,13 +57,15 @@
 
 ## 2. 字号层级（按画布宽 %W）
 
-| 角色 | 900px 画布 | 1160px 画布 | 字重 | 颜色 |
-| --- | --- | --- | --- | --- |
-| 面板标题 / 阶段名 | 16–19 | 20–24 | 700 | `#111827` |
-| 节点标签 / 正文 | 13–16 | 17–20 | 400–600 | `#111827` |
-| 注释 / 轴标签 / 图例 | 11.5–13 | 14–16 | 400 | `#475569` |
+| 角色 | 字号（五级表） | 字重 | 颜色 |
+| --- | --- | --- | --- |
+| 标题（面板/阶段名） | 28（或 24） | 700 | `#111827` |
+| 小节（核心阶段名） | 24 | 700 | `#111827` |
+| 正文（节点标签/说明） | 20（或 16） | 400–600 | `#111827` |
+| 小字（轴标签/图例/注释） | 16 | 400 | `#475569` |
+| 微标签（内部图元标签/刻度） | 12 | 400–600 | `#475569` |
 
-- 不设「图标题」级别（图内不写标题）；面板标题/正文比 ≥1.15；字号种类 ≤4（`style-audit` 上限 6）。
+- 不设「图标题」级别（图内不写标题）；面板标题/正文比 ≥1.15；字号只能取 **12 / 16 / 20 / 24 / 28** 五级（`style-audit` 的 `typeLevels` ≤5、`typeOffScale` = 0）。
 - 中位字号 ≥1.4%W（`style-audit` 的 `textScale`）；旧阈值 1.0–1.15%W 只挡「过小」，顶会原图均值 1.87%W。
 - 公式用 `math`，字号与同级正文一致；`math` 内部上下标字号不计入层级。
 - 标签用名词短语，不写完整句子（`style-audit` 的 `prose` 检查）。
@@ -79,7 +82,7 @@
 ## 4. 形状、线条与质感
 
 - 面板：`panel style=paper`（平涂、无描边、直角、无阴影）或 `rx≤8` + `stroke=none`/细浅边；小元素 `rx=4–8`；pill/token `rx=4–6`。不要所有面板统一 `rx=16`。
-- 线宽 3 级：`1.0–1.2`（分隔/虚线/内部细边）、`1.5–1.8`（结构描边/节点）、`2.2–2.6`（主流程箭头）。`style-audit` 只统计作者显式 `sw=`；`curve`/`vec`/`bars`/`heatmap` 等原子内部线宽不计入，`stroke="none"` 的元素跳过。
+- 线宽 3 级：**0.8**（分隔/虚线/内部细边/图表轴）、**1.2**（结构描边/节点/流程箭头）、**1.6**（强调线）。`style-audit` 的 `strokeLevels` ≤3、`strokeOffScale` = 0；`illustration`/`icon`/`math` 内部派生线宽不计入，`stroke="none"` 的元素跳过。
 - 阴影：只给 1–2 个锚点（照片/3D 块/主插图），`shadow="2,3,6,0.12–0.18"`，光源统一左上；**面板默认无阴影**（`style-audit` 的 `panelShadow` 必须为 0）。
 - 渐变：3D 块面、背景带、箭头用 `fill=c0->c1`（同色系浅→深）；每图 2–4 处，避免彩虹渐变；不要用高饱和渐变标题条。
 - 3D/等距元素：张量/记忆/模块用 `box3d`/`slab` 或梯形 + 顶面/侧面双色；架构、pipeline、framework 类每图 ≥1 处。
@@ -106,7 +109,7 @@
 ## 7. Critic 清单（出图后逐项跑）
 
 1. `node skills/semagram-figure/scripts/verify.mjs <sema> --design --strict --geometry --outdir .tmp/<name>`：detail-audit、geometry、complexity 全过。
-2. `node skills/semagram-figure/scripts/style-audit.mjs <sema>`：0 告警（只传 `.sema` 时自动编译临时 SVG 跑 SVG 级检查：字号/线宽/圆角种类、近失对齐、灰字、prose、panels、dashed、dots 图例；仪表盘味：`headerBars`、`cardGrid`、`hues`、`flowArrows`、`whiteCards`、`dashedZones`、`stepBadges`、`artifacts`、`genericIcons`、`placeholderTokens`、`shadowDensity`、`rxUniformity`、`pastelArea`、`satArea`；round 13 论文图风格：`figureTitle`、`subtitle`、`venueBadge`、`panelShadow`、`panelRxUniform`、`iconTiles`、`genericLabels`、`textScale`、`mediaArtifacts`；round 13b：`nativeCode`、`pseudoMath`、`disclaimers`、`aspectRatio`、`equalPanels`；round 13c：`mathLeak`；round 14 Method Figure：`codeBlocks`、`resultTables`、`lossCurves`、`cartoonIcons`、`panelArea`、`overflow`、`dupContent`、`tightSymbols`；round 23 结构：`dataFigureArrows`、`panelSlack`、`emptyGap`、`coreWeight`、`subplotLabels`；round 24 胶囊几何：`chipPadding`、`chipSymmetry`；round 25 去网页卡片风：`noWebCardAccent`）。
+2. `node skills/semagram-figure/scripts/style-audit.mjs <sema>`：0 告警（只传 `.sema` 时自动编译临时 SVG 跑 SVG 级检查：字号/线宽/圆角种类、近失对齐、灰字、prose、panels、dashed、dots 图例；仪表盘味：`headerBars`、`cardGrid`、`hues`、`flowArrows`、`whiteCards`、`dashedZones`、`stepBadges`、`artifacts`、`genericIcons`、`placeholderTokens`、`shadowDensity`、`rxUniformity`、`pastelArea`、`satArea`；round 13 论文图风格：`figureTitle`、`subtitle`、`venueBadge`、`panelShadow`、`panelRxUniform`、`iconTiles`、`genericLabels`、`textScale`、`mediaArtifacts`；round 13b：`nativeCode`、`pseudoMath`、`disclaimers`、`aspectRatio`、`equalPanels`；round 13c：`mathLeak`；round 14 Method Figure：`codeBlocks`、`resultTables`、`lossCurves`、`cartoonIcons`、`panelArea`、`overflow`、`dupContent`、`tightSymbols`；round 23 结构：`dataFigureArrows`、`panelSlack`、`emptyGap`、`coreWeight`、`subplotLabels`；round 24 胶囊几何：`chipPadding`、`chipSymmetry`；round 25 去网页卡片风：`noWebCardAccent`；round 26 字号/线宽/字体栈：`typeLevels`、`typeMinRatio`、`typeOffScale`、`strokeLevels`、`strokeMinRatio`、`strokeOffScale`、`fontStack`）。
 3. 渲染 PNG 用 `read` 直接看图，对照 §0 硬规则与 `TOP_CONFERENCE_ANATOMY.md` §5 检查清单：无图内标题、面板平涂、无图标贴片、真实产物、字号、锚点大小、粉彩面板、密度、阴影/渐变/3D、标签碰撞、箭头方向，至少 3 轮。
 4. 记录每轮改动与审计拦截项，写进 `_report.md` 的 gap 清单。
 5. 轮次收益：`python scripts/round_yield.py <before_png_dir> <after_png_dir>`——`LOW-YIELD` 时下一轮必须换结构，不许继续 ±1px 微调。
