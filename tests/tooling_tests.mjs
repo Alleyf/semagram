@@ -816,6 +816,33 @@ panel style=paper x=20 y=20 w=300 h=120 fill=#f1f5f9
 chip_row x=108 y=60 items="aa,bb" w=60 h=28 gap=4 size=15`);
   const symOkRes = auditStyle(symOkSema);
   assert.equal(symOkRes.chipSymmetry, 0, `a centred chip row must not warn (got ${symOkRes.chipSymmetry})`);
+  // round 25: web-card accents (left accent stripe, title underline) are banned; code diff rows stay exempt
+  const stripeSema = path.join(tmp, "webcard_stripe.sema");
+  fs.writeFileSync(stripeSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+panel style=paper x=20 y=20 w=300 h=200 fill=#eaf4ff stroke=#334155 sw=0.8
+rect x=20 y=20 w=4 h=200 rx=0 fill=#b45309 stroke=none`);
+  const stripeRes = auditStyle(stripeSema);
+  assert.ok(stripeRes.noWebCardAccent >= 1, `a left accent stripe on a panel must be counted (got ${stripeRes.noWebCardAccent})`);
+  assert.ok(stripeRes.warnings.some((w) => w.startsWith("noWebCardAccent=")), "a left accent stripe must warn");
+  const diffSema = path.join(tmp, "webcard_diff.sema");
+  fs.writeFileSync(diffSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+rect x=20 y=20 w=300 h=200 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+rect x=28 y=40 w=4 h=20 rx=0 fill=#9f1239 stroke=none semantic=diff_marker`);
+  const diffRes = auditStyle(diffSema);
+  assert.equal(diffRes.noWebCardAccent, 0, `a rect marked semantic=diff_marker must stay exempt (got ${diffRes.noWebCardAccent})`);
+  const underlineSema = path.join(tmp, "webcard_underline.sema");
+  fs.writeFileSync(underlineSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+text x=40 y=40 size=26 weight=700 color=#b45309 text="Rerank"
+rect x=40 y=48 w=80 h=4 rx=0 fill=#b45309 stroke=none`);
+  const underlineRes = auditStyle(underlineSema);
+  assert.ok(underlineRes.noWebCardAccent >= 1, `a thick bar under a bold title must be counted (got ${underlineRes.noWebCardAccent})`);
+  const cleanSema = path.join(tmp, "webcard_clean.sema");
+  fs.writeFileSync(cleanSema, `canvas w=1000 h=400 bg=#ffffff figure=method
+panel style=paper x=20 y=20 w=300 h=200 fill=#eaf4ff stroke=#334155 sw=0.8
+text x=40 y=40 size=26 weight=700 color=#b45309 text="Rerank"
+circle cx=36 cy=52 r=5 fill=#b45309 stroke=none`);
+  const cleanRes = auditStyle(cleanSema);
+  assert.equal(cleanRes.noWebCardAccent, 0, `tinted panel + thin border + dot must not warn (got ${cleanRes.noWebCardAccent})`);
   assert.equal(posterRes.tightSymbols, 1, "tight relation symbols must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("tightSymbols=")), "tight relation symbols must warn");
   const dataFig = path.join(tmp, "datafig.sema");

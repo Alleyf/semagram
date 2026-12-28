@@ -55,34 +55,34 @@ text x=408 y=344 size=20 align=middle color=#ffffff text="138 papers"
 
 # 6 family nodes
 rect x=334 y=135 w=148 h=54 rx=8 fill=#eaf4ff stroke=#475569 sw=0.8
-rect x=344 y=147 w=4 h=30 rx=2 fill=#1d4ed8 stroke=none
-text x=358 y=159 size=20 weight=700 color=#111827 text="Perception"
-text x=358 y=181 size=16 color=#475569 text="32 papers"
+circle cx=350 cy=152 r=5 fill=#1d4ed8 stroke=none
+text x=364 y=159 size=20 weight=700 color=#111827 text="Perception"
+text x=364 y=181 size=16 color=#475569 text="32 papers"
 
 rect x=474 y=210 w=148 h=54 rx=8 fill=#fff6df stroke=#475569 sw=0.8
-rect x=484 y=222 w=4 h=30 rx=2 fill=#b45309 stroke=none
-text x=498 y=234 size=20 weight=700 color=#111827 text="Reasoning"
-text x=498 y=256 size=16 color=#475569 text="28 papers"
+circle cx=490 cy=227 r=5 fill=#b45309 stroke=none
+text x=504 y=234 size=20 weight=700 color=#111827 text="Reasoning"
+text x=504 y=256 size=16 color=#475569 text="28 papers"
 
 rect x=474 y=360 w=148 h=54 rx=8 fill=#fdeef2 stroke=#475569 sw=0.8
-rect x=484 y=372 w=4 h=30 rx=2 fill=#be123c stroke=none
-text x=498 y=384 size=20 weight=700 color=#111827 text="Generation"
-text x=498 y=406 size=16 color=#475569 text="24 papers"
+circle cx=490 cy=377 r=5 fill=#be123c stroke=none
+text x=504 y=384 size=20 weight=700 color=#111827 text="Generation"
+text x=504 y=406 size=16 color=#475569 text="24 papers"
 
 rect x=334 y=435 w=148 h=54 rx=8 fill=#eaf4ff stroke=#475569 sw=0.8
-rect x=344 y=447 w=4 h=30 rx=2 fill=#1d4ed8 stroke=none
-text x=358 y=459 size=20 weight=700 color=#111827 text="Retrieval"
-text x=358 y=481 size=16 color=#475569 text="21 papers"
+circle cx=350 cy=452 r=5 fill=#1d4ed8 stroke=none
+text x=364 y=459 size=20 weight=700 color=#111827 text="Retrieval"
+text x=364 y=481 size=16 color=#475569 text="21 papers"
 
 rect x=194 y=360 w=148 h=54 rx=8 fill=#fff6df stroke=#475569 sw=0.8
-rect x=204 y=372 w=4 h=30 rx=2 fill=#b45309 stroke=none
-text x=218 y=384 size=20 weight=700 color=#111827 text="Planning"
-text x=218 y=406 size=16 color=#475569 text="18 papers"
+circle cx=210 cy=377 r=5 fill=#b45309 stroke=none
+text x=224 y=384 size=20 weight=700 color=#111827 text="Planning"
+text x=224 y=406 size=16 color=#475569 text="18 papers"
 
 rect x=194 y=210 w=148 h=54 rx=8 fill=#fdeef2 stroke=#475569 sw=0.8
-rect x=204 y=222 w=4 h=30 rx=2 fill=#be123c stroke=none
-text x=218 y=234 size=20 weight=700 color=#111827 text="Safety"
-text x=218 y=256 size=16 color=#475569 text="15 papers"
+circle cx=210 cy=227 r=5 fill=#be123c stroke=none
+text x=224 y=234 size=20 weight=700 color=#111827 text="Safety"
+text x=224 y=256 size=16 color=#475569 text="15 papers"
 
 # 14 leaf nodes
 rect x=154 y=56 w=164 h=52 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=1.0
@@ -131,7 +131,6 @@ text x=106 y=282 size=20 weight=600 align=middle color=#111827 text="Hallucinati
 # ================= survey corpus table =================
 table x=824 y=68 w=432 cols="Family,Models" rows="Perception|LLaVA-1.5, Qwen-VL;Reasoning|GPT-4V, Gemini 1.5;Generation|SDXL, Sora;Retrieval|CLIP, ColPali;Planning|ReAct, SayCan;Safety|Llama Guard" size=14 row_h=32 align=left header_fill=#f1f5f9 zebra_fill=#f8fafc stroke=#cbd5e1 sw=0.8 rx=4
 rect x=824 y=100 w=432 h=32 rx=4 fill=none stroke=#1d4ed8 sw=1.0
-rect x=824 y=100 w=3 h=32 rx=0 fill=#1d4ed8 stroke=none
 chip_row x=828 y=302 items="LLaVA-1.5,Perception,Vision Encoders" w=128 h=28 gap=8 rx=4 colors="#eaf4ff,#eaf4ff,#eaf4ff" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
 
 # ================= papers per family bars =================

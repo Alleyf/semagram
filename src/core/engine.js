@@ -3089,7 +3089,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             defs += `<linearGradient id="${gid}" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient>`;
             fillAttr = `url(#${gid})`;
           } else fillAttr = resolveColor(a.fill, theme, tokColor("rect.fill", "bg"));
-          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, tok("rect.rx", 8)))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, tokColor("rect.stroke", "ink"))}" stroke-width="${num(a.sw, tok("rect.sw", 1.3))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""} data-prim="rect"/>`;
+          const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, tok("rect.rx", 8)))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, tokColor("rect.stroke", "ink"))}" stroke-width="${num(a.sw, tok("rect.sw", 1.3))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}${a.semantic ? ` data-semantic="${esc(a.semantic)}"` : ""} data-prim="rect"/>`;
           s = hasBlur(a) ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
           s = withShadow(s, a, x, y, x + w, y + h);
           if (a.label) {

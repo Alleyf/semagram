@@ -656,8 +656,8 @@ export function auditStyle(file, svgPath) {
   //          innovation stage. When every stage header has the same size and ink colour and every
   //          stage panel the same treatment, the figure reads flat — no visual anchor, and the
   //          supporting stages compete with the contribution. Emphasis = a larger header
-  //          (>= 1.15x), an accent-coloured header, an accent bar on the core panel, or a stroked
-  //          core panel among unstroked ones.
+  //          (>= 1.15x), an accent-coloured header, or a stroked core panel among unstroked ones.
+  //          Left accent bars are no longer a valid signal (round 25: noWebCardAccent bans them).
   if (figureKind !== "data" && panelLines.length >= 2) {
     const boldTexts = textLines.map((l) => {
       const t = l.trim();
@@ -691,27 +691,15 @@ export function auditStyle(file, svgPath) {
     if (headers.length >= 2) {
       const sizes = new Set(headers.map((r) => r.size));
       const colors = new Set(headers.map((r) => r.color));
-      const accentBar = lines.some((l) => {
-        const t = l.trim();
-        if (!/^rect\b/.test(t)) return false;
-        const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1] || 0);
-        const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1] || 0);
-        const w = Number((/\bw=([\d.]+)/.exec(t) || [])[1] || 0);
-        const h = Number((/\bh=([\d.]+)/.exec(t) || [])[1] || 0);
-        if (!(w > 0 && h > 0)) return false;
-        const topBar = h <= 10 && w >= 40 && stageBoxes.some((p) => Math.abs(y - p.y) <= 12 && w >= p.w * 0.6);
-        const leftBar = w <= 10 && h >= 40 && stageBoxes.some((p) => Math.abs(x - p.x) <= 12 && h >= p.h * 0.6);
-        return topBar || leftBar;
-      });
       const strokedPanel = panelLines.some((l) => {
         const t = l.trim();
         const sw = Number((/\bsw=([\d.]+)/.exec(t) || [])[1] || 0);
         return /stroke=(#[0-9a-fA-F]{3,6})/.test(t) && sw >= 1.0;
       });
-      const weighted = sizes.size > 1 || colors.size > 1 || accentBar || strokedPanel;
+      const weighted = sizes.size > 1 || colors.size > 1 || strokedPanel;
       m.coreWeight = weighted ? 1 : 0;
       m.stageHeaders = headers.length;
-      if (!weighted) warnings.push(`coreWeight=0: ${headers.length} 个阶段标题同字号（${[...sizes][0]}px）同墨色、面板同一处理，缺主次层次；把核心创新阶段标题放大 ≥1.15× 或改强调色，并在其面板顶部加 accent bar（h≤8 的色条），其余阶段降级`);
+      if (!weighted) warnings.push(`coreWeight=0: ${headers.length} 个阶段标题同字号（${[...sizes][0]}px）同墨色、面板同一处理，缺主次层次；把核心创新阶段标题放大 ≥1.15× 或改强调色，其余阶段降级（不要用单侧粗色条，见 noWebCardAccent）`);
     }
   }
 
@@ -1074,6 +1062,65 @@ export function auditStyle(file, svgPath) {
       if (m.thickStrokes > 0.2) warnings.push(`thickStrokes=${m.thickStrokes}: ${Math.round(m.thickStrokes * 100)}% 的描边粗于 1.2px（>20%）；结构描边改 0.5–0.75pt（≈0.7–1.0px）浅灰/同色系深色，或去掉外框只靠浅色填充分层`);
       m.radii = rxs.size;
       if (rxs.size > 5) warnings.push(`radii=${rxs.size}: 圆角半径种类过多（>5）；统一到 2–3 个值`);
+
+      // 8b) web-card accents (round 25): a 2–6px filled bar hugging a container's left edge, a
+      //     narrow bar inset inside a card, or a bar beside a text block is the Notion-callout /
+      //     Bootstrap-alert stripe — web UI language that reads as a dashboard, not a paper figure.
+      //     A short thick bar directly under a bold title is the same pattern. Emphasis belongs to
+      //     tinted fills, uniform thin borders, title size/colour or a small dot. Code diff rows
+      //     (rect semantic=diff_marker) are semantic markers and stay exempt.
+      const attrOfSvg = (a, k) => (new RegExp("(?:^|\\s)" + k + "=\"([^\"]*)\"").exec(a) || [])[1];
+      const svgRects = [...svgBody.matchAll(/<rect ([^>]*?)\/?>/g)].map((x) => ({
+        x: Number(attrOfSvg(x[1], "x") || 0), y: Number(attrOfSvg(x[1], "y") || 0),
+        w: Number(attrOfSvg(x[1], "width") || 0), h: Number(attrOfSvg(x[1], "height") || 0),
+        fill: attrOfSvg(x[1], "fill") || "", sem: attrOfSvg(x[1], "data-semantic") || "",
+      })).filter((r) => r.w > 0 && r.h > 0 && r.fill && r.fill !== "none");
+      const svgTexts = [...svgBody.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((x) => ({
+        x: Number(attrOfSvg(x[1], "x") || 0), y: Number(attrOfSvg(x[1], "y") || 0),
+        size: Number(attrOfSvg(x[1], "font-size") || 12), weight: Number(attrOfSvg(x[1], "font-weight") || 400),
+        anchor: attrOfSvg(x[1], "text-anchor") || "start", t: x[2],
+      }));
+      const svgContainers = svgRects.filter((r) => r.w >= 60 && r.h >= 30);
+      let webCardAccent = 0;
+      const webCardSamples = [];
+      for (const r of svgRects) {
+        if (r.sem === "diff_marker") continue;
+        let kind = "";
+        if (r.w >= 2 && r.w <= 6 && r.h >= 18) {
+          for (const c of svgContainers) {
+            if (c === r) continue;
+            if (Math.abs(r.x - c.x) <= 2 && r.y >= c.y - 2 && r.y + r.h <= c.y + c.h + 2) { kind = "左侧竖条"; break; }
+            if (r.x - c.x >= 0 && r.x - c.x <= 12 && r.y >= c.y - 1 && r.y + r.h <= c.y + c.h + 1 && r.h >= c.h * 0.5) { kind = "卡片内左侧竖条"; break; }
+          }
+          if (!kind) {
+            const beside = svgTexts.filter((t) => t.x - (r.x + r.w) >= 0 && t.x - (r.x + r.w) <= 16 && t.y >= r.y - 4 && t.y <= r.y + r.h + 8);
+            if (beside.length >= 2) kind = "文本块左侧竖条";
+          }
+        }
+        if (!kind && r.h >= 3 && r.h <= 8 && r.w >= 24) {
+          const title = svgTexts.find((t) => {
+            if (t.weight < 600 || t.size < 16) return false;
+            if (t.y < r.y - 24 || t.y > r.y + 2) return false;
+            const tw = t.t.length * t.size * 0.55;
+            const tx0 = t.anchor === "middle" ? t.x - tw / 2 : t.anchor === "end" ? t.x - tw : t.x;
+            return Math.abs(tx0 - r.x) <= 6;
+          });
+          if (title) {
+            let cw2 = W;
+            for (const c of svgContainers) {
+              if (c === r) continue;
+              if (r.x >= c.x - 2 && r.x + r.w <= c.x + c.w + 2 && r.y >= c.y - 2 && r.y + r.h <= c.y + c.h + 2) cw2 = Math.min(cw2, c.w);
+            }
+            if (r.w <= cw2 * 0.6) kind = "标题下粗下划线";
+          }
+        }
+        if (kind) {
+          webCardAccent++;
+          webCardSamples.push(`${kind} @${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.w)}×${Math.round(r.h)}`);
+        }
+      }
+      m.noWebCardAccent = webCardAccent;
+      if (webCardAccent > 0) warnings.push(`noWebCardAccent=${webCardAccent}: ${webCardAccent} 处网页卡片风装饰色条（如 ${webCardSamples[0]}）；去掉单侧粗竖条与标题下粗色块，改用浅底 + 均匀细边框（0.6–0.8px 同色系）、标题字号/颜色或小圆点做层级；代码 diff 行标用 rect semantic=diff_marker 显式豁免`);
     } finally {
       if (cleanupSvg) cleanupSvg();
     }

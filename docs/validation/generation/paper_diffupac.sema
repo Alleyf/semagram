@@ -8,8 +8,7 @@ canvas w=1160 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ---------- flat tinted stage panels (no stroke, no shadow, square corners) ----------
 panel style=paper x=24 y=84 w=256 h=456 fill=#eaf4ff
-panel style=paper x=812 y=84 w=324 h=456 fill=#fff6df
-rect x=812 y=84 w=5 h=456 fill=#b45309 stroke=none
+panel style=paper x=812 y=84 w=324 h=456 fill=#fff6df stroke=#d9b98a sw=0.8
 
 # ---------- BERT anchor box (white, thin slate stroke, small radius) ----------
 rect x=300 y=84 w=488 h=456 rx=4 fill=#ffffff stroke=#1e293b sw=0.8

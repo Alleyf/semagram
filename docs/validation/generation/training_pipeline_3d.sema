@@ -32,8 +32,7 @@ math x=152 y=344 size=16 color=#111827 expr="d = 256"
 math x=248 y=344 size=16 color=#111827 expr="N = 512"
 
 # ---------- panel 2: transformer encoder & latent (teal) ----------
-panel x=368 y=48 w=464 h=312 fill=#eefaf8 style=paper
-rect x=368 y=48 w=5 h=312 fill=#0f766e stroke=none
+panel x=368 y=48 w=464 h=312 fill=#eefaf8 style=paper stroke=#8fc9c0 sw=0.8
 illustration kind=step_badge x=384 y=64 size=32 n=2 r=10 color=#0f766e
 text x=424 y=84 size=24 weight=700 color=#111827 text="Transformer"
 
