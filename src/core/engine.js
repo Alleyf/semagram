@@ -3385,7 +3385,9 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const cp = cid ? ` clip-path="url(#${cid})"` : "";
             const aOp = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
             const aBlur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, x, y, x + w, y + h)})"` : "";
-            const img = `<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${a.semantic ? ` data-semantic="${esc(String(a.semantic))}"` : ""}${cp}${aOp}${aBlur}/>`;
+            const slotSem = { photo_sample: "asset_thumbnail", teaser_sample: "asset_thumbnail", data_bitmap: "asset_data", logo: "asset_logo", icon: "asset_logo", illustration: "asset_logo" };
+            const sem = a.semantic ? (slotSem[String(a.semantic)] || String(a.semantic)) : "";
+            const img = `<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${sem ? ` data-semantic="${esc(sem)}"` : ""}${cp}${aOp}${aBlur}/>`;
             s = `${clipDef}${ash ? `<g filter="url(#${shadowFilter(ash, x, y, x + w, y + h)})">${img}</g>` : img}`;
           } else {
             missingAtoms.add(`asset:${a.name || src || "missing"}`);

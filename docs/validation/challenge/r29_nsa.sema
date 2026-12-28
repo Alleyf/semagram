@@ -1,0 +1,92 @@
+# Native Sparse Attention (ACL 2025 Best Paper, arXiv 2502.11089)
+# Round 29 dynamic challenge set — blind generation from Abstract + Method only.
+# 1240x760, pure vector (no bitmap/icon anchors): the non-bitmap contrast case.
+canvas w=1240 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== stage headers =====
+illustration kind=step_badge n=1 x=24 y=32 size=28 r=10 color=#1d4ed8
+text x=60 y=54 size=24 weight=700 color=#1d4ed8 text="Block compression"
+illustration kind=step_badge n=2 x=404 y=32 size=28 r=10 color=#1d4ed8
+text x=440 y=54 size=24 weight=700 color=#1d4ed8 text="Top-n selection"
+illustration kind=step_badge n=3 x=844 y=32 size=28 r=10 color=#1d4ed8
+text x=880 y=54 size=24 weight=700 color=#1d4ed8 text="Sliding + gate"
+
+# ===== three pastel panels (core selection stage stroked) =====
+panel style=paper x=24 y=88 w=360 h=280 fill=#eaf2fd
+panel style=paper x=404 y=88 w=420 h=280 fill=#fff6df stroke=#b45309 sw=1.2
+panel style=paper x=844 y=88 w=372 h=280 fill=#eefaf8
+
+# ===== panel 1: token compression =====
+text x=44 y=120 size=20 weight=600 color=#111827 text="Token compression"
+text x=44 y=152 size=20 color=#475569 text="block length ℓ, stride d"
+tokens x=44 y=164 items="k1,k2,k3,k4,k5,k6,k7,k8" w=36 h=24 gap=4 rx=4 fill=#ffffff stroke=#1e293b sw=0.8 size=16 color=#111827
+line x1=204 y1=192 x2=204 y2=208 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=44 y=212 w=320 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=204 y=240 size=20 weight=600 align=middle color=#111827 text="MLP φ + intra-block pos"
+line x1=204 y1=256 x2=204 y2=272 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+tokens x=44 y=276 items="K̃1,K̃2,K̃3,K̃4" w=64 h=24 gap=6 rx=4 fill=#e0f2fe stroke=#1e293b sw=0.8 size=16 color=#111827
+text x=44 y=328 size=20 color=#475569 text="block-level keys"
+math x=44 y=356 size=16 maxw=320 color=#111827 expr="K̃^{cmp}_t = { φ(k_{id+1:id+ℓ}) | 0 ≤ i ≤ ⌊(t−ℓ)/d⌋ }"
+
+# ===== panel 2: blockwise selection =====
+text x=424 y=120 size=20 weight=600 color=#111827 text="Blockwise selection"
+text x=424 y=152 size=20 color=#475569 text="importance from p^cmp"
+heatmap x=424 y=164 w=120 h=120 cols=6 rows=6 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#1d4ed8" values="0.9,0.2,0.1,0.3,0.1,0.1, 0.2,0.8,0.2,0.1,0.2,0.1, 0.1,0.2,0.7,0.2,0.1,0.1, 0.3,0.1,0.2,0.6,0.2,0.1, 0.1,0.2,0.1,0.2,0.5,0.1, 0.1,0.1,0.1,0.1,0.1,0.4"
+text x=560 y=184 size=20 color=#475569 text="p^cmp scores"
+text x=560 y=212 size=20 color=#475569 text="top-n blocks"
+tokens x=560 y=224 items="b1,b3,b4" w=44 h=24 gap=6 rx=4 fill=#fef3c7 stroke=#b45309 sw=0.8 size=16 color=#111827
+text x=560 y=276 size=20 color=#475569 text="Cat selected blocks"
+status_badge x=560 y=284 text="GQA shared" status=info size=16
+math x=424 y=324 size=16 maxw=380 color=#111827 expr="p^{cmp}_t = Softmax(q_t^T K̃^{cmp}_t)"
+math x=424 y=356 size=16 maxw=380 color=#111827 expr="p^{slc}_t[j] = Σ_{m=0}^{ℓ/d−1} Σ_{n=0}^{ℓ/d−1} p^{cmp}_t[ℓ'/d j − m − n]"
+
+# ===== panel 3: sliding window + gate =====
+text x=864 y=120 size=20 weight=600 color=#111827 text="Sliding window"
+status_badge x=1060 y=112 text="trainable" status=info size=16
+text x=864 y=152 size=20 color=#475569 text="recent w tokens"
+tokens x=864 y=164 items="k1,k2,k3,k4,k5,k6,k7,k8" w=36 h=24 gap=4 rx=4 fill=#ffffff stroke=#1e293b sw=0.8 size=16 color=#111827
+math x=864 y=216 size=16 color=#111827 expr="K̃^{win}_t = k_{t−w:t}"
+text x=864 y=256 size=20 weight=600 color=#111827 text="Gated aggregation"
+rect x=864 y=268 w=332 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+math x=1030 y=296 size=16 align=middle color=#111827 expr="g^c_t = σ(MLP(h_t)) ∈ [0, 1]"
+text x=864 y=344 size=20 color=#475569 text="sigmoid gate per branch"
+
+# ===== cross-panel flow + dashed stage separator =====
+line x1=384 y1=200 x2=404 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=824 y1=200 x2=844 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=24 y1=384 x2=1216 y2=384 stroke=#94a3b8 sw=0.8 dash="3,3"
+
+# ===== bottom left: three attention masks =====
+text x=24 y=416 size=20 weight=600 color=#111827 text="Attention masks"
+text x=24 y=448 size=20 color=#475569 text="compressed"
+heatmap x=24 y=460 w=120 h=120 cols=8 rows=8 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#1d4ed8" values="1,1,0,0,0,0,0,0, 1,1,0,0,0,0,0,0, 0,0,1,1,0,0,0,0, 0,0,1,1,0,0,0,0, 0,0,0,0,1,1,0,0, 0,0,0,0,1,1,0,0, 0,0,0,0,0,0,1,1, 0,0,0,0,0,0,1,1"
+text x=164 y=448 size=20 color=#475569 text="selected"
+heatmap x=164 y=460 w=120 h=120 cols=8 rows=8 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#1d4ed8" values="1,1,0,0,0,0,0,0, 1,1,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,1,1,0,0, 0,0,0,0,1,1,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0"
+text x=304 y=448 size=20 color=#475569 text="sliding"
+heatmap x=304 y=460 w=120 h=120 cols=8 rows=8 gap=1 rx=0 pad=0 vmin=0 vmax=1 colors="#f1f5f9,#1d4ed8" values="1,0,0,0,0,0,0,0, 1,1,0,0,0,0,0,0, 0,1,1,0,0,0,0,0, 0,0,1,1,0,0,0,0, 0,0,0,1,1,0,0,0, 0,0,0,0,1,1,0,0, 0,0,0,0,0,1,1,0, 0,0,0,0,0,0,1,1"
+math x=24 y=608 size=16 color=#111827 expr="N_t = Σ_{c ∈ C} size[K̃^c_t] ≪ t"
+text x=24 y=644 size=20 color=#475569 text="high sparsity ratio"
+status_badge x=24 y=660 text="end-to-end" status=info size=16
+status_badge x=170 y=660 text="hardware-aligned" status=neutral size=16
+
+# ===== bottom right: branch outputs and gated sum =====
+text x=460 y=416 size=20 weight=600 color=#111827 text="Branch outputs"
+rect x=460 y=432 w=220 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=570 y=460 size=20 weight=600 align=middle color=#111827 text="Compression"
+rect x=700 y=432 w=220 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=810 y=460 size=20 weight=600 align=middle color=#111827 text="Selection"
+rect x=940 y=432 w=220 h=44 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=1050 y=460 size=20 weight=600 align=middle color=#111827 text="Sliding window"
+line x1=570 y1=476 x2=570 y2=496 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=810 y1=476 x2=810 y2=496 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=1050 y1=476 x2=1050 y2=496 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=460 y=500 w=700 h=44 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
+math x=810 y=528 size=16 align=middle color=#111827 expr="o^*_t = Σ_{c ∈ C} g^c_t · Attn(q_t, K̃^c_t, Ṽ^c_t)"
+text x=460 y=580 size=20 color=#475569 text="separate K/V per branch"
+text x=460 y=612 size=20 color=#475569 text="no shortcut learning"
+slab x=460 y=632 w=64 h=64 n=4 cap=10 tilt=0.24 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b" stroke=#1e293b sw=0.8
+math x=544 y=664 size=16 color=#111827 expr="N_t ≪ t"
+text x=544 y=696 size=20 color=#475569 text="sparse key/value set"
+math x=760 y=664 size=16 maxw=440 color=#111827 expr="K̃^{slc}_t = Cat({ k_{iℓ'+1:(i+1)ℓ'} | i ∈ I_t })"
+math x=760 y=696 size=16 maxw=440 color=#111827 expr="I_t = { i | rank(p^{slc}_t[i]) ≤ n }"
+text x=460 y=728 size=20 color=#475569 text="three branches, one gate"

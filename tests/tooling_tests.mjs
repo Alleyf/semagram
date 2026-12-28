@@ -1,6 +1,7 @@
 // Tooling regression: inspect source map, probe geometry, review hotspot mapping.
 // Keeps AI-facing outputs compact (token budget) and deterministic.
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -910,13 +911,19 @@ icon kind=cpu x=20 y=280 size=24`);
   assert.ok(bmpBadRes.bitmapUnmarked >= 1, `an unmarked <image> must be counted (got ${bmpBadRes.bitmapUnmarked})`);
   assert.ok(bmpBadRes.warnings.some((w) => w.startsWith("bitmapWhitelist=")), "an unmarked bitmap must warn");
   const bmpOk = path.join(tmp, "bmp_ok.sema");
+  const png160Sha = crypto.createHash("sha256").update(Buffer.from(png160.split(",")[1], "base64")).digest("hex");
+  const bmpManifest = path.join(tmp, "manifest.json");
+  fs.writeFileSync(bmpManifest, JSON.stringify({ version: 1, entries: [{ id: "fixture", semantic: "asset_thumbnail", provider: "imagegen", query_or_prompt: "fixture", source_url: null, seed: 0, license: "generated", width: 160, height: 120, sha256: png160Sha, is_synthetic: false }] }));
+  const prevManifest = process.env.SEMAGRAM_ASSET_MANIFEST;
+  process.env.SEMAGRAM_ASSET_MANIFEST = bmpManifest;
   fs.writeFileSync(bmpOk, `canvas w=600 h=400 bg=#ffffff figure=method\nrect x=40 y=40 w=120 h=90 rx=4 fill=#ffffff stroke=#475569 sw=0.8\nasset x=40 y=40 w=120 h=90 src="${png160}" semantic=asset_thumbnail`);
   const bmpOkRes = auditStyle(bmpOk);
-  assert.equal(bmpOkRes.bitmapWhitelist, 0, `a framed, marked, non-upscaled thumbnail must pass (got ${bmpOkRes.bitmapWhitelist})`);
+  assert.equal(bmpOkRes.bitmapWhitelist, 0, `a framed, marked, non-upscaled, provenanced thumbnail must pass (got ${bmpOkRes.bitmapWhitelist})`);
   const bmpUp = path.join(tmp, "bmp_up.sema");
   fs.writeFileSync(bmpUp, `canvas w=600 h=400 bg=#ffffff figure=method\nrect x=40 y=40 w=320 h=240 rx=4 fill=#ffffff stroke=#475569 sw=0.8\nasset x=40 y=40 w=320 h=240 src="${png160}" semantic=asset_thumbnail`);
   const bmpUpRes = auditStyle(bmpUp);
   assert.ok(bmpUpRes.bitmapLowRes >= 1, `an upscaled thumbnail must be counted (got ${bmpUpRes.bitmapLowRes})`);
+  if (prevManifest === undefined) delete process.env.SEMAGRAM_ASSET_MANIFEST; else process.env.SEMAGRAM_ASSET_MANIFEST = prevManifest;
   // round 28: zoom_callout (magnified inset) + status_badge (status pill) primitives
   const zoomOk = path.join(tmp, "zoom_ok.sema");
   fs.writeFileSync(zoomOk, `canvas w=900 h=480 bg=#ffffff figure=method
@@ -1200,5 +1207,138 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
   assert.equal(profRun.status, 0, profRun.stderr);
   assert.ok(fs.readFileSync(profOut, "utf8").includes('stroke="#cbd5e1" stroke-width="0.8"'), "--tokens topconf must apply the topconf profile");
   fs.rmSync(tokDir, { recursive: true, force: true });
+}
+// round 29: three-route asset backfill layer + provenance gate
+{
+  const png160 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAB4CAIAAAD6wG44AAAAz0lEQVR42u3RQQ0AAAgDsflXxhsR6MDH0uQUXDN7Ki4WABZgARZgARZgAQYswAIswAIswAIMWIAFWIAFWIAFWIABC7AAC7AAC7AAAxZgARZgARZgAQYswAIswAIswAIswIAFWIAFWIAFWIABC7AAC7AAC7AAA3YBsAALsAALsAALMGABFmABFmABFmDAAizAAizAAizAAgxYgAVYgAVYgAUYsAALsAALsAALMGABFmABFmABFmABBizAAizAAizAAgxYgAVYgAVYgAUYsAvNPej4ivZ8wr4qAAAAAElFTkSuQmCC";
+  const png160Sha = crypto.createHash("sha256").update(Buffer.from(png160.split(",")[1], "base64")).digest("hex");
+  const ab = await import(pathToFileURL(path.join(root, "bin", "asset-backfill.mjs")).href);
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  // route classification
+  assert.equal(ab.classifySlot({ semantic: "photo_sample", prompt: "a clean render" }, "a").provider, "imagegen");
+  assert.equal(ab.classifySlot({ semantic: "teaser_sample", prompt: "a clean render" }, "a").outputSemantic, "asset_thumbnail");
+  assert.equal(ab.classifySlot({ semantic: "data_bitmap", kind: "spectrogram" }, "b").provider, "python");
+  assert.equal(ab.classifySlot({ semantic: "data_bitmap", kind: "spectrogram" }, "b").outputSemantic, "asset_data");
+  assert.equal(ab.classifySlot({ semantic: "logo", query: "simpleicons:pytorch" }, "c").provider, "registry");
+  assert.equal(ab.classifySlot({ semantic: "icon", query: "iconify:lucide:database" }, "c").outputSemantic, "asset_logo");
+  assert.throws(() => ab.classifySlot({ semantic: "asset_thumbnail" }, "d"), /route semantic/);
+  assert.throws(() => ab.classifySlot({ semantic: "data_bitmap", kind: "nope" }, "e"), /not supported/);
+  // external SVG sanitization: strip script / handlers / external refs, prefix ids, recolor
+  const dirty = `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><script>alert(1)</script><defs><linearGradient id="g1"><stop offset="0" stop-color="currentColor"/></linearGradient></defs><g onload="evil()" fill="currentColor"><rect id="r1" width="10" height="10" fill="url(#g1)"/><use href="#r1"/><image href="https://evil.example/x.png"/><a href="javascript:alert(1)"><text>t</text></a></g></svg>`;
+  const clean = ab.sanitizeSvg(dirty, { prefix: "p9", recolor: "#1d4ed8" });
+  assert.ok(!/<script/i.test(clean) && !/onload/i.test(clean) && !/javascript:/i.test(clean) && !/https:\/\/evil/i.test(clean), "sanitizeSvg must strip scripts, handlers and external refs");
+  assert.ok(!/<image/i.test(clean), "sanitizeSvg must drop nested <image>");
+  assert.ok(clean.includes('width="24" height="24"'), "sanitizeSvg must normalize width/height from viewBox");
+  assert.ok(clean.includes('id="p9_g1"') && clean.includes('url(#p9_g1)') && clean.includes('href="#p9_r1"'), "sanitizeSvg must prefix internal ids and references");
+  assert.ok(!/currentColor/.test(clean) && clean.includes('fill="#1d4ed8"'), "sanitizeSvg must recolor currentColor/fills");
+  // registry rasterization: a sanitized SVG icon becomes a PNG at the requested size (skipped without a rasterizer)
+  const raster = ab.rasterizeSvg(clean, { width: 96, height: 96 });
+  if (raster) {
+    assert.equal(raster.width, 96);
+    assert.equal(raster.height, 96);
+    assert.equal(ab.naturalSizeOfBuffer(raster.buffer, "image/png").w, 96);
+  }
+  // python provider: deterministic 2x PNG + manifest entry
+  const abDir = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-ab-"));
+  const abCache = path.join(abDir, "cache");
+  const abManifest = path.join(abCache, "manifest.json");
+  const pySema = path.join(abDir, "py.sema");
+  fs.writeFileSync(pySema, `canvas w=400 h=300 bg=#ffffff figure=method\nasset id=nm x=20 y=20 w=80 h=60 semantic=data_bitmap kind=noise_map seed=7 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc"\n`);
+  const pyRes = await ab.backfillSema(pySema, { online: true, cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(pyRes.ok, true, JSON.stringify(pyRes.misses));
+  const pyEntry = ab.readManifest(abManifest).entries.find((e) => e.id === "nm");
+  assert.ok(pyEntry && pyEntry.provider === "python" && pyEntry.is_synthetic === true && pyEntry.license === "generated" && pyEntry.source_url === null, "python provider manifest entry must be complete");
+  assert.equal(pyEntry.width, 160); assert.equal(pyEntry.height, 120);
+  assert.ok(fs.readFileSync(pySema, "utf8").includes(`src="${pyEntry.file}"`), "backfill must patch src into the .sema");
+  const pySema2 = path.join(abDir, "py2.sema");
+  fs.writeFileSync(pySema2, fs.readFileSync(pySema, "utf8").replace(/ src="[^"]*"/, ""));
+  const pyRes2 = await ab.backfillSema(pySema2, { online: true, cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(pyRes2.ok, true);
+  assert.equal(ab.readManifest(abManifest).entries.find((e) => e.id === "nm").sha256, pyEntry.sha256, "python provider must be deterministic for a fixed seed");
+  // offline cache hit never fetches; offline miss is an explicit error
+  const pySema3 = path.join(abDir, "py3.sema");
+  fs.writeFileSync(pySema3, fs.readFileSync(pySema, "utf8").replace(/ src="[^"]*"/, ""));
+  const pyOffline = await ab.backfillSema(pySema3, { online: false, cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(pyOffline.ok, true, "offline backfill must hit the cache");
+  const missSema = path.join(abDir, "miss.sema");
+  fs.writeFileSync(missSema, `canvas w=400 h=300 bg=#ffffff figure=method\nasset id=missing_slot x=20 y=20 w=80 h=60 semantic=data_bitmap kind=waveform seed=1\n`);
+  const missRes = await ab.backfillSema(missSema, { online: false, cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(missRes.ok, false);
+  assert.ok(/cache miss/.test(missRes.misses[0].message) && /--online/.test(missRes.misses[0].message), "offline cache miss must tell the user to run backfill --online");
+  // imagegen provider: prompt suffix, fixed seed, 2x check, cache reuse
+  const stub = path.join(abDir, "stub.mjs");
+  fs.writeFileSync(stub, `import fs from "node:fs";\nfs.writeFileSync(process.env.SEMAGRAM_IMAGEGEN_OUT, Buffer.from(process.env.STUB_PNG_B64, "base64"));\nfs.appendFileSync(process.env.STUB_LOG, JSON.stringify({ prompt: process.env.SEMAGRAM_IMAGEGEN_PROMPT, seed: process.env.SEMAGRAM_IMAGEGEN_SEED }) + "\\n");\n`);
+  const stubLog = path.join(abDir, "stub.log");
+  const igSema = path.join(abDir, "ig.sema");
+  fs.writeFileSync(igSema, `canvas w=400 h=300 bg=#ffffff figure=method\nasset id=teaser x=20 y=20 w=60 h=40 semantic=teaser_sample prompt="a clean 3D render of a robot arm" seed=11\n`);
+  const prevCmd = process.env.SEMAGRAM_IMAGEGEN_CMD, prevB64 = process.env.STUB_PNG_B64, prevLog = process.env.STUB_LOG;
+  process.env.SEMAGRAM_IMAGEGEN_CMD = `"${process.execPath}" "${stub}"`;
+  process.env.STUB_PNG_B64 = png160.split(",")[1];
+  process.env.STUB_LOG = stubLog;
+  const igRes = await ab.backfillSema(igSema, { online: true, cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(igRes.ok, true, JSON.stringify(igRes.misses));
+  const igEntry = ab.readManifest(abManifest).entries.find((e) => e.id === "teaser");
+  assert.ok(igEntry && igEntry.provider === "imagegen" && igEntry.is_synthetic === true && igEntry.seed === 11, "imagegen manifest entry must record seed and synthetic flag");
+  assert.ok(/no text/.test(igEntry.query_or_prompt) && /no labels/.test(igEntry.query_or_prompt) && /clean academic figure style/.test(igEntry.query_or_prompt), "imagegen prompt must force no text / no labels / clean academic figure style");
+  const logLines = fs.readFileSync(stubLog, "utf8").trim().split(/\r?\n/);
+  assert.equal(logLines.length, 1);
+  assert.equal(JSON.parse(logLines[0]).seed, "11");
+  const igSema2 = path.join(abDir, "ig2.sema");
+  fs.writeFileSync(igSema2, fs.readFileSync(igSema, "utf8").replace(/ src="[^"]*"/, ""));
+  const igOffline = await ab.backfillSema(igSema2, { online: false, cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(igOffline.ok, true, "imagegen cache must be reused offline");
+  assert.equal(fs.readFileSync(stubLog, "utf8").trim().split(/\r?\n/).length, 1, "offline backfill must not invoke the imagegen provider");
+  if (prevCmd === undefined) delete process.env.SEMAGRAM_IMAGEGEN_CMD; else process.env.SEMAGRAM_IMAGEGEN_CMD = prevCmd;
+  if (prevB64 === undefined) delete process.env.STUB_PNG_B64; else process.env.STUB_PNG_B64 = prevB64;
+  if (prevLog === undefined) delete process.env.STUB_LOG; else process.env.STUB_LOG = prevLog;
+  // registry provider: offline hit from a seeded sanitized SVG entry
+  const regSvg = ab.sanitizeSvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 5h18v14H3z" fill="currentColor"/></svg>`, { prefix: "a12345678", recolor: "#1d4ed8" });
+  const regBuf = Buffer.from(regSvg, "utf8");
+  const regSha = ab.sha256Hex(regBuf);
+  fs.writeFileSync(path.join(abCache, `${regSha}.svg`), regBuf);
+  const regManifest = ab.readManifest(abManifest);
+  regManifest.entries.push({ id: "db_icon", semantic: "icon", provider: "registry", query_or_prompt: "iconify:lucide:database", source_url: "https://api.iconify.design/lucide/database.svg", seed: null, license: "ISC", width: 24, height: 24, sha256: regSha, is_synthetic: false, file: path.join(abCache, `${regSha}.svg`), mime: "image/svg+xml" });
+  ab.writeManifest(regManifest, abManifest);
+  const regSema = path.join(abDir, "reg.sema");
+  fs.writeFileSync(regSema, `canvas w=400 h=300 bg=#ffffff figure=method\nasset id=db_icon x=20 y=20 w=24 h=24 semantic=icon query="iconify:lucide:database"\n`);
+  const regRes = await ab.backfillSema(regSema, { online: false, cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(regRes.ok, true, JSON.stringify(regRes.misses));
+  assert.ok(fs.readFileSync(regSema, "utf8").includes(`${regSha}.svg`), "registry slot must resolve to the cached sanitized SVG");
+  // manifest verification catches tampering
+  assert.equal(ab.verifyManifest({ cacheDir: abCache, manifestFile: abManifest }).ok, true);
+  fs.appendFileSync(path.join(abCache, `${regSha}.svg`), "<!-- tampered -->");
+  const tampered = ab.verifyManifest({ cacheDir: abCache, manifestFile: abManifest });
+  assert.equal(tampered.ok, false);
+  assert.ok(tampered.errors.some((e) => /sha256 mismatch/.test(e)), "verifyManifest must detect a tampered cache file");
+  // engine maps slot semantics to output data-semantic
+  const engOut = path.join(abDir, "eng.svg");
+  const engSema = path.join(abDir, "eng.sema");
+  fs.writeFileSync(engSema, `canvas w=400 h=300 bg=#ffffff figure=method\nasset x=20 y=20 w=60 h=40 src="${png160}" semantic=data_bitmap\n`);
+  const engRun = spawnSync(process.execPath, [path.join(root, "bin", "semagram.mjs"), engSema, "-o", engOut], { cwd: root, encoding: "utf8" });
+  assert.equal(engRun.status, 0, engRun.stderr);
+  assert.ok(fs.readFileSync(engOut, "utf8").includes('data-semantic="asset_data"'), "engine must map data_bitmap -> asset_data");
+  // style-audit provenance gate: unprovenanced / semantic mismatch / synthetic unlabeled
+  const provManifest = path.join(abDir, "prov.json");
+  const provSema = path.join(abDir, "prov.sema");
+  const provBase = `canvas w=600 h=400 bg=#ffffff figure=method\nrect x=40 y=40 w=120 h=90 rx=4 fill=#ffffff stroke=#475569 sw=0.8\nasset x=40 y=40 w=120 h=90 src="${png160}" semantic=photo_sample\n`;
+  fs.writeFileSync(provManifest, JSON.stringify({ version: 1, entries: [{ id: "p", semantic: "photo_sample", provider: "imagegen", query_or_prompt: "x", source_url: null, seed: 1, license: "generated", width: 160, height: 120, sha256: png160Sha, is_synthetic: true }] }));
+  const prevM2 = process.env.SEMAGRAM_ASSET_MANIFEST;
+  process.env.SEMAGRAM_ASSET_MANIFEST = provManifest;
+  fs.writeFileSync(provSema, provBase + `text x=40 y=160 size=12 text="synthetic sample"\n`);
+  const provOk = auditStyle(provSema);
+  assert.equal(provOk.bitmapWhitelist, 0, `a provenanced, labeled synthetic asset must pass (got ${provOk.bitmapWhitelist}: ${provOk.warnings.join(" | ")})`);
+  fs.writeFileSync(provSema, provBase);
+  const provUnlabeled = auditStyle(provSema);
+  assert.ok(provUnlabeled.bitmapSyntheticUnlabeled >= 1, "a synthetic asset without a synthetic/placeholder label must be counted");
+  fs.writeFileSync(provManifest, JSON.stringify({ version: 1, entries: [{ id: "p", semantic: "data_bitmap", provider: "python", query_or_prompt: "x", source_url: null, seed: 1, license: "generated", width: 160, height: 120, sha256: png160Sha, is_synthetic: false }] }));
+  fs.writeFileSync(provSema, provBase);
+  const provMismatch = auditStyle(provSema);
+  assert.ok(provMismatch.bitmapSemanticMismatch >= 1, "a manifest semantic that maps to a different data-semantic must be counted");
+  process.env.SEMAGRAM_ASSET_MANIFEST = path.join(abDir, "no-such-manifest.json");
+  fs.writeFileSync(provSema, provBase);
+  const provMissing = auditStyle(provSema);
+  assert.ok(provMissing.bitmapUnprovenanced >= 1, "an image without a manifest entry must be counted");
+  if (prevM2 === undefined) delete process.env.SEMAGRAM_ASSET_MANIFEST; else process.env.SEMAGRAM_ASSET_MANIFEST = prevM2;
+  fs.rmSync(abDir, { recursive: true, force: true });
 }
 console.log("tooling tests OK");

@@ -1,0 +1,111 @@
+# AudioLDM: Text-to-Audio Generation with Latent Diffusion Models (ICML 2023, arXiv 2301.12503)
+# Round 29 dynamic challenge set — blind generation from Abstract + Method only.
+# 1240x780. Three stages: CLAP-joint-space training / text-conditioned sampling /
+# zero-shot manipulation. Mel-spectrogram and waveform evidence anchors come from the
+# python provider (data_bitmap), cached under assets/cache and traced in manifest.json.
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== stage headers =====
+illustration kind=step_badge n=1 x=24 y=32 size=28 r=10 color=#1d4ed8
+text x=60 y=54 size=24 weight=700 color=#1d4ed8 text="Training: CLAP"
+illustration kind=step_badge n=2 x=420 y=32 size=28 r=10 color=#1d4ed8
+text x=456 y=54 size=24 weight=700 color=#1d4ed8 text="Sampling: TTA"
+illustration kind=step_badge n=3 x=836 y=32 size=28 r=10 color=#1d4ed8
+text x=872 y=54 size=24 weight=700 color=#1d4ed8 text="Zero-shot edits"
+
+# ===== three pastel panels (core sampling stage stroked) =====
+panel style=paper x=24 y=88 w=380 h=288 fill=#eaf2fd
+panel style=paper x=420 y=88 w=400 h=288 fill=#fff6df stroke=#b45309 sw=1.2
+panel style=paper x=836 y=88 w=380 h=288 fill=#eefaf8
+
+# ===== panel 1: training in the CLAP joint space =====
+text x=44 y=120 size=20 weight=600 color=#111827 text="Audio x to mel X"
+rect x=44 y=132 w=150 h=60 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_wave_x x=44 y=132 w=150 h=60 semantic=data_bitmap kind=waveform seed=3 genw=450 genh=180 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/1e9997c392983540eaef3218c3f2a62757374ccb5247047595a65802d59aef09.png"
+text x=44 y=212 size=16 color=#475569 text="waveform x (synthetic)"
+rect x=44 y=224 w=150 h=88 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_spec_x x=44 y=224 w=150 h=88 semantic=data_bitmap kind=spectrogram seed=21 genw=450 genh=264 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/745b2fbc07eb6540b57c715eb1362ddafe388e69da58dc01519f5f85bfd86ceb.png"
+text x=44 y=332 size=16 color=#475569 text="mel X (synthetic)"
+text x=44 y=360 size=16 color=#475569 text="T×F, compressed by r"
+rect x=220 y=132 w=164 h=44 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
+text x=302 y=160 size=20 weight=600 align=middle color=#111827 text="CLAP audio enc"
+rect x=220 y=188 w=164 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=302 y=216 size=20 weight=600 align=middle color=#111827 text="CLAP text enc"
+rect x=220 y=244 w=164 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=302 y=272 size=20 weight=600 align=middle color=#111827 text="LDM denoiser"
+text x=220 y=312 size=16 color=#475569 text="E^x trains"
+status_badge x=220 y=324 text="frozen CLAP" status=frozen size=16
+text x=220 y=364 size=16 color=#475569 text="no text labels"
+
+# ===== panel 2: text-conditioned sampling =====
+text x=440 y=120 size=20 weight=600 color=#111827 text="Text prompt y"
+rect x=440 y=132 w=360 h=40 rx=6 fill=#ffffff stroke=#1e293b sw=1.2
+text x=620 y=158 size=20 align=middle color=#111827 text="rain on a tin roof"
+line x1=620 y1=172 x2=620 y2=188 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=440 y=192 w=170 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=525 y=220 size=20 weight=600 align=middle color=#111827 text="CLAP text enc"
+text x=630 y=220 size=20 color=#475569 text="E^y"
+line x1=525 y1=236 x2=525 y2=252 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=440 y=256 w=170 h=44 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=525 y=284 size=20 weight=600 align=middle color=#111827 text="Reverse diffusion"
+rect x=630 y=256 w=170 h=44 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
+text x=715 y=284 size=20 weight=600 align=middle color=#111827 text="CFG guidance"
+text x=630 y=240 size=16 color=#475569 text="w: guidance scale"
+line x1=525 y1=300 x2=525 y2=316 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=440 y=320 w=170 h=40 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=525 y=346 size=20 weight=600 align=middle color=#111827 text="VAE decoder"
+line x1=610 y1=340 x2=630 y2=340 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=630 y=320 w=170 h=40 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=715 y=346 size=20 weight=600 align=middle color=#111827 text="HiFi-GAN vocoder"
+
+# ===== panel 3: zero-shot manipulation =====
+text x=856 y=120 size=20 weight=600 color=#111827 text="Style transfer"
+status_badge x=1080 y=112 text="zero-shot" status=info size=16
+rect x=856 y=140 w=120 h=72 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_spec_src x=856 y=140 w=120 h=72 semantic=data_bitmap kind=spectrogram seed=34 genw=360 genh=216 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/903725dd71511f4e9799f16dc2fc66daaf38249cdb10da63464401608cf38255.png"
+text x=988 y=164 size=20 color=#475569 text="source x^src"
+math x=988 y=192 size=16 color=#475569 expr="z_{n0}, n0 ≤ N"
+text x=856 y=236 size=20 color=#475569 text="shallow reverse"
+rect x=856 y=248 w=340 h=40 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=1026 y=274 size=20 weight=600 align=middle color=#111827 text="n0 sets edit strength"
+text x=856 y=316 size=20 weight=600 color=#111827 text="Inpainting / SR"
+rect x=856 y=328 w=340 h=40 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
+math x=1026 y=354 size=16 align=middle color=#111827 expr="z'_{n-1} = (1−m) ⊙ z_{n-1} + m ⊙ z^{ob}_{n-1}"
+
+# ===== cross-panel flow + dashed stage separator =====
+line x1=404 y1=200 x2=420 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=820 y1=200 x2=836 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=24 y1=388 x2=1216 y2=388 stroke=#94a3b8 sw=0.8 dash="3,3"
+
+# ===== bottom left: objective + schedules =====
+text x=24 y=420 size=20 weight=600 color=#111827 text="Training objective"
+math x=24 y=456 size=16 color=#111827 expr="L_n(θ) = E_{z_0, ε, n} ‖ε − ε_θ(z_n, n, E^x)‖_2^2"
+math x=24 y=492 size=16 color=#111827 expr="q(z_n | z_{n-1}) = N(z_n; √(1−β_n) z_{n-1}, β_n I)"
+math x=24 y=528 size=16 color=#111827 expr="ε̂_θ(z_n, n, E^y) = w ε_θ(z_n, n) + (1−w) ε_θ(z_n, n, E^y)"
+math x=24 y=564 size=16 color=#111827 expr="p_θ(z_{0:N} | E^y) = p(z_N) ∏ p_θ(z_{n-1} | z_n, E^y)"
+math x=24 y=600 size=16 color=#111827 expr="x_{1,2} = λ x_1 + (1−λ) x_2, λ ~ Beta(5, 5)"
+text x=24 y=636 size=20 color=#475569 text="mixup augmentation"
+status_badge x=24 y=652 text="single GPU" status=neutral size=16
+status_badge x=170 y=652 text="AudioCaps" status=neutral size=16
+text x=24 y=712 size=20 color=#475569 text="CLAP joint space"
+text x=420 y=432 size=20 color=#475569 text="noise schedule"
+heatmap x=420 y=440 w=170 h=48 cols=8 rows=1 gap=2 rx=2 pad=0 vmin=0 vmax=1 colors="#eaf2fd,#1d4ed8" values="0.02,0.05,0.1,0.2,0.35,0.55,0.8,0.98"
+text x=420 y=560 size=20 color=#475569 text="diffusion steps"
+dot_row x=420 y=580 n=8 r=5 gap=16 colors="#cbd5e1,#1d4ed8" active="7,8" labels="1,2,3,4,5,6,7,8" label_size=16 label_color=#475569
+
+# ===== bottom right: generated audio evidence anchors =====
+text x=620 y=420 size=20 weight=600 color=#111827 text="Generated audio"
+rect x=620 y=436 w=220 h=132 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_spec_gen x=620 y=436 w=220 h=132 semantic=data_bitmap kind=spectrogram seed=47 genw=660 genh=396 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/5f61a7970872d289289aa61f77dea16bcadb9e3d1ef02228b5c7ecbeb5f3071b.png"
+text x=620 y=592 size=16 color=#475569 text="mel X̂ (synthetic)"
+rect x=860 y=436 w=220 h=96 rx=4 fill=#ffffff stroke=#475569 sw=0.8
+asset id=r29_aldm_wave_gen x=860 y=436 w=220 h=96 semantic=data_bitmap kind=waveform seed=5 genw=660 genh=288 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/064041b4ad486c2f12e652d46ddf62109a0a2ffa60b9f1a697ceb0efec33ba60.png"
+text x=860 y=556 size=16 color=#475569 text="audio x̂ (synthetic)"
+line x1=840 y1=502 x2=860 y2=484 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=860 y=592 size=16 color=#475569 text="HiFi-GAN vocoder"
+text x=620 y=636 size=20 weight=600 color=#111827 text="Latent shape"
+math x=620 y=668 size=16 color=#111827 expr="z_0 ∈ R^{C × T/r × F/r}"
+text x=930 y=668 size=20 color=#475569 text="r = compression level"
+text x=620 y=712 size=20 color=#475569 text="VAE conv enc / dec"
+slab x=840 y=628 w=56 h=60 n=4 cap=10 tilt=0.24 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b" stroke=#1e293b sw=0.8
+tokens x=620 y=728 items="rain,on,a,tin,roof" w=48 h=24 gap=6 rx=6 fill=#ffffff stroke=#1e293b sw=0.8 size=16 color=#111827

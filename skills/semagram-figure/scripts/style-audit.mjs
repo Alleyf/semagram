@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { findRoot } from "./_lib.mjs";
 
@@ -1199,57 +1200,107 @@ export function auditStyle(file, svgPath) {
       m.floatNoise = floatHits.length;
       if (floatHits.length > 0) warnings.push(`floatNoise=${floatHits.length}: 序列化数字带浮点尾巴（如 ${floatHits.slice(0, 3).join(", ")}）；导出前统一舍入（字号 1 位、几何 2 位小数）`);
 
-      // 8e) bitmap whitelist (round 27): only real data evidence may be a bitmap, and it must be
-      //     marked data-semantic="asset_thumbnail", framed, not upscaled and not a background.
+      // 8e) bitmap whitelist + provenance (round 27/29): only real evidence may be a bitmap. It must
+      //     be marked data-semantic="asset_thumbnail|asset_data|asset_logo", framed, not upscaled,
+      //     not stretched, <=25% canvas, and traced to assets/cache/manifest.json by sha256
+      //     (synthetic/retrieved assets must carry a visible synthetic/placeholder label).
       const H = Number((/height="([\d.]+)"/.exec(svg) || [])[1] || 1);
       const images = [...svg.matchAll(/<image\b([^>]*)\/?>/g)].map((x) => x[1]);
+      const ALLOWED_BITMAP_SEMANTICS = new Set(["asset_thumbnail", "asset_data", "asset_logo"]);
+      const SLOT_TO_OUTPUT = { photo_sample: "asset_thumbnail", teaser_sample: "asset_thumbnail", data_bitmap: "asset_data", logo: "asset_logo", icon: "asset_logo", illustration: "asset_logo" };
       let bitmapUnmarked = 0, bitmapLowRes = 0, bitmapUnframed = 0, bitmapTooLarge = 0, bitmapDistorted = 0;
+      let bitmapUnprovenanced = 0, bitmapSemanticMismatch = 0, bitmapSyntheticUnlabeled = 0;
       const bitmapSamples = [];
+      const repoRoot = findRoot();
+      const manifestPath = process.env.SEMAGRAM_ASSET_MANIFEST || path.join(repoRoot, "assets", "cache", "manifest.json");
+      let manifestEntries = [];
+      try {
+        const raw = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+        manifestEntries = Array.isArray(raw) ? raw : Array.isArray(raw.entries) ? raw.entries : [];
+      } catch { manifestEntries = []; }
+      const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
       const rectsSvg = [...svg.matchAll(/<rect\b([^>]*)\/?>/g)].map((x) => x[1]).map((a) => ({
         x: Number((/\bx="(-?[\d.]+)"/.exec(a) || [])[1]), y: Number((/\by="(-?[\d.]+)"/.exec(a) || [])[1]),
         w: Number((/\bwidth="([\d.]+)"/.exec(a) || [])[1]), h: Number((/\bheight="([\d.]+)"/.exec(a) || [])[1]),
         stroked: /stroke="(?!none)[^"]+"/.test(a),
       })).filter((r) => Number.isFinite(r.x) && Number.isFinite(r.y) && r.w > 0 && r.h > 0);
+      const decodeHref = (href) => {
+        const m = /^data:image\/(png|jpe?g|svg\+xml);base64,(.+)$/i.exec(href || "");
+        if (m) {
+          try {
+            const mime = /svg/i.test(m[1]) ? "image/svg+xml" : /png/i.test(m[1]) ? "image/png" : "image/jpeg";
+            return { mime, buf: Buffer.from(m[2], "base64") };
+          } catch { return null; }
+        }
+        if (href && !/^https?:/i.test(href)) {
+          const cand = [path.resolve(path.dirname(path.resolve(file)), href), path.resolve(repoRoot, href)].find((p) => fs.existsSync(p));
+          if (cand) {
+            const ext = path.extname(cand).toLowerCase();
+            return { mime: ext === ".svg" ? "image/svg+xml" : ext === ".png" ? "image/png" : "image/jpeg", buf: fs.readFileSync(cand) };
+          }
+        }
+        return null;
+      };
       const naturalSize = (href) => {
-        const b64 = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(href || "");
-        if (!b64) return null;
-        let buf;
-        try { buf = Buffer.from(b64[2], "base64"); } catch { return null; }
-        if (/png/i.test(b64[1])) {
+        const dec = decodeHref(href);
+        if (!dec) return null;
+        const buf = dec.buf;
+        if (dec.mime === "image/png") {
           if (buf.length < 24) return null;
-          return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+          return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), vector: false, sha: sha256(buf) };
+        }
+        if (dec.mime === "image/svg+xml") {
+          const s = buf.toString("utf8");
+          let w = 0, h = 0;
+          const vb = /viewBox="([^"]+)"/i.exec(s);
+          if (vb) { const p = vb[1].trim().split(/[\s,]+/).map(Number); if (p.length === 4) { w = p[2]; h = p[3]; } }
+          if (!w || !h) { const wm = /\bwidth="([\d.]+)/i.exec(s), hm = /\bheight="([\d.]+)/i.exec(s); if (wm && hm) { w = Number(wm[1]); h = Number(hm[1]); } }
+          if (!w || !h) return null;
+          return { w, h, vector: true, sha: sha256(buf) };
         }
         let i = 2;
         while (i + 9 < buf.length) {
           if (buf[i] !== 0xff) { i++; continue; }
           const mk = buf[i + 1];
-          if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+          if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5), vector: false, sha: sha256(buf) };
           i += 2 + buf.readUInt16BE(i + 2);
         }
         return null;
       };
+      const textBlob = texts.map((x) => x.t).join(" ");
       for (const a of images) {
         if (/data-prim="heatmap"/.test(a)) continue;
         const x = Number((/\bx="(-?[\d.]+)"/.exec(a) || [])[1]), y = Number((/\by="(-?[\d.]+)"/.exec(a) || [])[1]);
         const w = Number((/\bwidth="([\d.]+)"/.exec(a) || [])[1]), h = Number((/\bheight="([\d.]+)"/.exec(a) || [])[1]);
-        if (!/data-semantic="asset_thumbnail"/.test(a)) { bitmapUnmarked++; bitmapSamples.push("未标记 asset_thumbnail 的 <image>"); continue; }
+        const sem = (/data-semantic="([^"]+)"/.exec(a) || [])[1] || "";
+        if (!ALLOWED_BITMAP_SEMANTICS.has(sem)) { bitmapUnmarked++; bitmapSamples.push("未标记合法 data-semantic（asset_thumbnail / asset_data / asset_logo）的 <image>"); continue; }
         const href = (/href="([^"]+)"/.exec(a) || [])[1] || "";
         const nat = naturalSize(href);
-        if (nat && Number.isFinite(w) && nat.w < w * 0.9) { bitmapLowRes++; bitmapSamples.push(`缩略图自然宽 ${nat.w}px < 显示宽 ${Math.round(w)}px（放大发虚）`); }
+        if (nat && !nat.vector && Number.isFinite(w) && nat.w < w * 0.9) { bitmapLowRes++; bitmapSamples.push(`位图自然宽 ${nat.w}px < 显示宽 ${Math.round(w)}px（放大发虚）`); }
         if (nat && Number.isFinite(w) && Number.isFinite(h) && /preserveAspectRatio="none"/.test(a)) {
           const na = nat.w / nat.h, da = w / h;
-          if (Math.abs(na - da) / na > 0.05) { bitmapDistorted++; bitmapSamples.push(`缩略图被拉伸（自然 ${nat.w}×${nat.h} → 显示 ${Math.round(w)}×${Math.round(h)}）`); }
+          if (Math.abs(na - da) / na > 0.05) { bitmapDistorted++; bitmapSamples.push(`位图被拉伸（自然 ${nat.w}×${nat.h} → 显示 ${Math.round(w)}×${Math.round(h)}）`); }
         }
-        if (Number.isFinite(w) && Number.isFinite(h) && w * h > W * H * 0.25) { bitmapTooLarge++; bitmapSamples.push(`缩略图占画布 ${Math.round(100 * w * h / (W * H))}%（>25%，像背景图）`); }
+        if (Number.isFinite(w) && Number.isFinite(h) && w * h > W * H * 0.25) { bitmapTooLarge++; bitmapSamples.push(`位图占画布 ${Math.round(100 * w * h / (W * H))}%（>25%，像背景图）`); }
         if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(w) && Number.isFinite(h)) {
           const framed = rectsSvg.some((r) => r.stroked && Math.abs(r.x - x) <= 2 && Math.abs(r.y - y) <= 2 && Math.abs(r.w - w) <= 4 && Math.abs(r.h - h) <= 4);
-          if (!framed) { bitmapUnframed++; bitmapSamples.push("缩略图没有描边框（真实数据缩略图需配细边框）"); }
+          if (!framed) { bitmapUnframed++; bitmapSamples.push("位图没有描边框（真实证据位图需配细边框）"); }
+        }
+        if (!nat || !nat.sha) { bitmapUnprovenanced++; bitmapSamples.push("位图无法解析（无 data URI / 本地文件）"); continue; }
+        const entry = manifestEntries.find((e) => e.sha256 === nat.sha);
+        if (!entry) { bitmapUnprovenanced++; bitmapSamples.push(`位图未在 assets/cache/manifest.json 中溯源（sha256 ${nat.sha.slice(0, 12)}…）`); continue; }
+        const mapped = SLOT_TO_OUTPUT[entry.semantic] || entry.semantic;
+        if (mapped !== sem) { bitmapSemanticMismatch++; bitmapSamples.push(`位图 data-semantic="${sem}" 与 manifest semantic="${entry.semantic}" 不一致`); }
+        if (entry.is_synthetic === true && !/synthetic|placeholder|illustrative|generated|示意|合成/i.test(textBlob)) {
+          bitmapSyntheticUnlabeled++; bitmapSamples.push("合成/生成位图缺少 synthetic / placeholder 标注");
         }
       }
       m.bitmapUnmarked = bitmapUnmarked; m.bitmapLowRes = bitmapLowRes; m.bitmapUnframed = bitmapUnframed;
       m.bitmapTooLarge = bitmapTooLarge; m.bitmapDistorted = bitmapDistorted;
-      m.bitmapWhitelist = bitmapUnmarked + bitmapLowRes + bitmapUnframed + bitmapTooLarge + bitmapDistorted;
-      if (m.bitmapWhitelist > 0 && /figure=/.test(first)) warnings.push(`bitmapWhitelist=${m.bitmapWhitelist}: 位图使用不合规（如 ${bitmapSamples[0]}）；只有真实数据证据可嵌入位图，须标 data-semantic="asset_thumbnail"、配细边框、不放大、不超画布 25%；UI 框/图标/坐标轴/热力图/箭头/文字必须纯矢量`);
+      m.bitmapUnprovenanced = bitmapUnprovenanced; m.bitmapSemanticMismatch = bitmapSemanticMismatch;
+      m.bitmapSyntheticUnlabeled = bitmapSyntheticUnlabeled;
+      m.bitmapWhitelist = bitmapUnmarked + bitmapLowRes + bitmapUnframed + bitmapTooLarge + bitmapDistorted + bitmapUnprovenanced + bitmapSemanticMismatch + bitmapSyntheticUnlabeled;
+      if (m.bitmapWhitelist > 0 && /figure=/.test(first)) warnings.push(`bitmapWhitelist=${m.bitmapWhitelist}: 位图使用不合规（如 ${bitmapSamples[0]}）；只有真实证据可嵌入位图，须标 data-semantic="asset_thumbnail|asset_data|asset_logo"、配细边框、不放大、不超画布 25%，并在 assets/cache/manifest.json 有 sha256 溯源（合成/检索位图须显式标注 synthetic/placeholder）；UI 框/图标/坐标轴/热力图/箭头/文字必须纯矢量`);
 
       // 8f) high-order primitives (round 28): a zoom callout must actually magnify (>=1.5x the
       //     source area, >=80x60 target, no overlap with its own source) and a status badge is a
