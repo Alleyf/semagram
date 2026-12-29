@@ -929,6 +929,97 @@ export function auditStyle(file, svgPath) {
     }
   }
 
+  // 7k) round 35: hollow model modules, floating panels and unlabeled matrices. Three structural
+  //     signals the Round 34 blind review exposed:
+  //       hollowModule    a composite neural-network block (Transformer / Encoder / Decoder /
+  //                       Latent Transformer / LLM / Actor / Critic / Planner / Memory ...) drawn as
+  //                       a single text box with no internal architecture (no nested sub-module
+  //                       container and no illustration/data atom inside) — the user's ask: draw the
+  //                       internal module architecture (self-attention / cross-attention / MLP /
+  //                       positional encoding / residual / conv stem) instead of one label block
+  //       floatingPanel   a top-level container (>=2% canvas) that no wire (line/path/zoom_callout)
+  //                       touches — a panel floating beside the data flow
+  //       unlabeledMatrix a large matrix illustration (size >= 80) with no row/column labels
+  //                       (text at its left edge or below it) — a decorative 3x3/4x4 grid
+  m.hollowModule = 0;
+  m.floatingPanel = 0;
+  m.unlabeledMatrix = 0;
+  if (isGenerated) {
+    const k35Containers = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(panel|rect|zone)\b/.test(t)) continue;
+      const b = dslBox(t);
+      if (b) k35Containers.push({ ...b, kind: t.split(/\s+/)[0], label: attrOf(t, "label") || attrOf(t, "title") || "" });
+    }
+    const k35Texts = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^text\b/.test(t)) continue;
+      const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]), y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) k35Texts.push({ x, y, text: attrOf(t, "text") || "" });
+    }
+    const k35Structs = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(illustration|asset|box3d|slab|tokens|chip_row|matrix|heatmap|vec|graph|op|circle|dot_row|bars|grouped_bars|curve|scatter|boxplot|radar|table|code|wave|edge|poly|ellipse|timeline)\b/.test(t)) continue;
+      const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]), y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) k35Structs.push({ kind: t.split(/\s+/)[0], x, y });
+    }
+    const inK35 = (b, x, y, pad = 4) => x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad;
+    const strictK35 = (p, q) => p !== q && p.x >= q.x - 4 && p.y >= q.y - 4 && p.x + p.w <= q.x + q.w + 4 && p.y + p.h <= q.y + q.h + 4;
+    const MODEL_KW = /(transformer|encoder|decoder|backbone|network|model|llm|gpt|bert|mamba|perceiver|resnet|u-?net|autoencoder|vae|diffusion|denois|actor|critic|planner|memory|retriever|reranker)/i;
+    const NON_ARCH = /(gradient|loss|objective|update|optimiz|backup|reward|sampling|format|rule|tokenizer|embedding|head|router|expert)/i;
+    const hollow = [];
+    for (const c of k35Containers) {
+      if ((c.w * c.h) / (cw * ch) < 0.012) continue;
+      const children = k35Containers.filter((q) => strictK35(q, c));
+      const innerTexts = k35Texts.filter((t) => inK35(c, t.x, t.y, 2) && !children.some((q) => inK35(q, t.x, t.y, 2)));
+      const title = c.label || (innerTexts.length ? [...innerTexts].sort((a, b) => a.y - b.y)[0].text : "");
+      if (!MODEL_KW.test(title) || NON_ARCH.test(title)) continue;
+      const nested = children.filter((q) => (q.w * q.h) / (cw * ch) >= 0.003);
+      const structs = k35Structs.filter((s) => inK35(c, s.x, s.y, 2));
+      if (nested.length === 0 && structs.length === 0) hollow.push(`${title} @${Math.round(c.x)},${Math.round(c.y)} ${Math.round(c.w)}×${Math.round(c.h)}`);
+    }
+    m.hollowModule = hollow.length;
+    if (hollow.length) warnings.push(`hollowModule=${hollow.length}: 神经网络模型模块只有文字块、没有内部架构（${hollow.slice(0, 3).join("；")}）——模型块（Transformer / Encoder / Decoder / Latent Transformer / LLM / Actor / Critic 等）要画出内部子模块（self-attention / cross-attention / MLP / 位置编码 / 残差 / 卷积 stem 等嵌套 rect 或 illustration），不要用一个标签框代替架构`);
+    const k35Wires = segs.map((s) => ({ x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }));
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^zoom_callout\b/.test(t)) continue;
+      const sx = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]), sy = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      const sw = Number((/\bw=([\d.]+)/.exec(t) || [])[1]), sh = Number((/\bh=([\d.]+)/.exec(t) || [])[1]);
+      const tx = Number((/\btx=(-?[\d.]+)/.exec(t) || [])[1]), ty = Number((/\bty=(-?[\d.]+)/.exec(t) || [])[1]);
+      const tw = Number((/\btw=([\d.]+)/.exec(t) || [])[1]), th = Number((/\bth=([\d.]+)/.exec(t) || [])[1]);
+      if ([sx, sy, sw, sh, tx, ty, tw, th].every(Number.isFinite)) k35Wires.push({ x1: sx + sw / 2, y1: sy + sh / 2, x2: tx + tw / 2, y2: ty + th / 2 });
+    }
+    const wireTouchesK35 = (b) => k35Wires.some((s) => {
+      for (let i = 0; i <= 32; i++) {
+        const px = s.x1 + ((s.x2 - s.x1) * i) / 32, py = s.y1 + ((s.y2 - s.y1) * i) / 32;
+        if (inK35(b, px, py, 6)) return true;
+      }
+      return false;
+    });
+    const topK35 = k35Containers.filter((c) => (c.w * c.h) / (cw * ch) >= 0.02 && !k35Containers.some((q) => strictK35(c, q)));
+    const floating = topK35.filter((c) => !wireTouchesK35(c));
+    m.floatingPanel = floating.length;
+    if (floating.length) warnings.push(`floatingPanel=${floating.length}: 顶层面板与主流程没有任何连线/箭头相连（${floating.slice(0, 3).map((c) => `${c.kind} @${Math.round(c.x)},${Math.round(c.y)} ${Math.round(c.w)}×${Math.round(c.h)}`).join("；")}）——悬浮面板；用箭头把它接入数据流（或从主流程指向它），或合并进被连线的主面板`);
+    let unlabeled = 0;
+    const umSamples = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^illustration\b/.test(t) || !/\bkind=matrix\b/.test(t)) continue;
+      const size = Number((/\bsize=([\d.]+)/.exec(t) || [])[1] || 0);
+      if (size < 80) continue;
+      const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]), y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const hasAxis = k35Texts.some((tx) => (tx.x >= x - 96 && tx.x <= x + 4 && tx.y >= y - 8 && tx.y <= y + size + 8) || (tx.x >= x - 8 && tx.x <= x + size + 8 && tx.y >= y + size - 4 && tx.y <= y + size + 28));
+      if (!hasAxis) { unlabeled++; umSamples.push(`matrix @${Math.round(x)},${Math.round(y)} size=${size}`); }
+    }
+    m.unlabeledMatrix = unlabeled;
+    if (unlabeled) warnings.push(`unlabeledMatrix=${unlabeled}: 大矩阵插图（size ≥ 80）没有行/列标签（${umSamples[0]}）——无标签的 3×3/4×4 矩阵是装饰；在矩阵左侧/下方加行名与列名（如 18 / wrong），或换成承载机制信息的图元`);
+  }
+
   // Pixel-share approximation: painter's algorithm over fills on a coarse grid.
   const G = 120;
   const bgHex = (/bg=(#[0-9a-fA-F]{6})/.exec(first) || [])[1] || "#ffffff";

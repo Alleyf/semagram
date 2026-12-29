@@ -122,6 +122,13 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
    - `concept`：视觉隐喻（`illustration`/`asset`/`box3d`/`slab`）+ 文本；不要嵌套模块 + zoom。
 3. 写完跑 `style-audit`：`figureTypePlan` = 0、`figureTypeFit` = 1、`styleTypeMismatch` = 0（`formulaWall`/`formulaOverload` 只对 architecture/pipeline 生效）。
 
+## 模型模块内部架构（Round 35，写 `.sema` 时必做）
+
+1. 模型块（Transformer / Encoder / Decoder / Latent Transformer / LLM / Actor / Critic / Planner / Memory / Retriever 等）不要只写一个标签框：在容器内画嵌套子模块（self-attention / cross-attention / MLP / 位置编码 / 残差 ⊕ / 卷积 stem / 投影），参考 Whisper Figure 1 与 BLT Figure 2。
+2. 每个顶层面板（≥2% 画布）都要有连线/箭头接入数据流（`floatingPanel` = 0）；底栏面板不要复述顶栏卡片内容。
+3. `illustration kind=matrix` 且 size ≥ 80 时在左侧或下方加行/列标签（`unlabeledMatrix` = 0）。
+4. 写完跑 `style-audit`：`hollowModule` = 0、`floatingPanel` = 0、`unlabeledMatrix` = 0。
+
 ## PDF / Idea → 机制级参考设计新图
 
 **不要直接手写文本框堆砌图**；按下面四步走机制级生成层（规范见 `references/mechanism-spec.md`）：

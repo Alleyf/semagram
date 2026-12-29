@@ -1,0 +1,98 @@
+# figure-type: pipeline
+# topology: zoom-multiscale — 从 LLM 自注意力呼出放大面板展开 UI 连通图与 token 选择细节
+# evidence: modules=Screenshot Input|Vision Encoder|LLM (Qwen2-VL-2B)|UI Token Selection|Interleaved VLA|Instructional Tuning|UI Connected Graph; examples=1344×756 screenshot|1296 → 291|1296 → 986|Qwen2-VL-2B; numbers=75.1%|33%|1.4×|5184|1296; illustrative=~; abbr=README=action guide
+canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- screenshot input ----
+illustration x=32 y=8 size=24 kind=step_badge n=1 color=#0f766e
+panel id=shot_panel x=32 y=40 w=290 h=340 fill=#e6f7f7 stroke=#cbd5e1 sw=1.2 rx=8
+text x=48 y=80 text="Screenshot Input" size=20 weight=700 color=#111827
+illustration x=48 y=96 size=96 kind=render_grid n=3 color=#0f766e accent=#b45309 fill=#e6f7f7
+text x=152 y=120 text="1344×756 screenshot" size=16 color=#111827
+text x=152 y=148 text="14×14 patches" size=16 color=#111827
+text x=152 y=176 text="5184 raw tokens" size=16 color=#111827
+text x=152 y=204 text="2×2 → 1296 tokens" size=16 color=#111827
+rect id=vision_enc x=48 y=228 w=248 h=120 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
+text x=60 y=256 text="Vision Encoder" size=20 weight=700 color=#111827
+rect id=patch_embed x=60 y=268 w=112 h=44 fill=#eaf2fd stroke=#cbd5e1 sw=0.8 rx=4
+text x=70 y=296 text="Patch Embed" size=16 color=#111827
+rect id=vit_blocks x=180 y=268 w=104 h=44 fill=#eaf2fd stroke=#cbd5e1 sw=0.8 rx=4
+text x=190 y=296 text="ViT Blocks" size=16 color=#111827
+text x=60 y=336 text="Qwen2-VL-2B" size=20 color=#475569
+
+# ---- instructional tuning ----
+panel id=data_panel x=32 y=404 w=300 h=344 fill=#f2eefc stroke=#cbd5e1 sw=1.2 rx=8
+text x=48 y=444 text="Instructional Tuning" size=20 weight=700 color=#111827
+line x1=48 y1=460 x2=296 y2=460 stroke=#94a3b8 sw=0.8 dash="5,4" linecap=butt
+text x=48 y=486 text="Web: 22K screenshots" size=20 color=#111827
+text x=48 y=514 text="Desktop: OmniAct" size=20 color=#111827
+text x=48 y=542 text="2K elements → 6K queries" size=20 color=#111827
+text x=48 y=570 text="Mobile: functionality" size=20 color=#111827
+text x=48 y=598 text="Balanced resampling" size=20 color=#111827
+text x=48 y=634 text="256K training data" size=20 color=#111827
+illustration x=48 y=656 size=64 kind=stack_cards n=3 color=#7c3aed accent=#1d4ed8 fill=#f2eefc
+text x=132 y=664 text="data types" size=16 color=#475569
+chip_row x=132 y=676 items="web,mobile" w=72 h=32 gap=8 size=16 colors="#ddd6fe,#c4b5fd" stroke=#cbd5e1 sw=0.8 color=#111827
+
+# ---- Qwen2-VL backbone ----
+illustration x=344 y=8 size=24 kind=step_badge n=2 color=#1d4ed8
+rect id=center x=344 y=40 w=520 h=460 fill=#eef2f7 stroke=#cbd5e1 sw=1.2 rx=8
+text x=368 y=80 text="Qwen2-VL-2B" size=28 weight=700 color=#111827
+rect id=llm x=368 y=104 w=472 h=280 fill=#eaf2fd stroke=#94a3b8 sw=1.2 rx=4
+text x=388 y=136 text="LLM (Qwen2-VL-2B)" size=24 weight=700 color=#1d4ed8
+rect id=history x=388 y=152 w=200 h=112 fill=#e6f7f7 stroke=#cbd5e1 sw=0.8 rx=6
+text x=400 y=180 text="Stream Buffer" size=20 weight=700 color=#111827
+text x=400 y=208 text="vision + action" size=20 color=#111827
+chip_row x=404 y=218 items="img,click,img" w=52 h=28 gap=6 size=16 colors="#ccfbf1,#fed7aa,#ccfbf1" stroke=#cbd5e1 sw=0.8 color=#111827
+rect id=query x=388 y=276 w=200 h=100 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
+text x=400 y=304 text="Query + README" size=20 weight=700 color=#111827
+text x=400 y=330 text="action guide (README)" size=16 color=#111827
+text x=400 y=354 text="position [x, y]" size=20 color=#111827
+rect id=token_sel x=628 y=152 w=196 h=92 fill=#e6f7f7 stroke=#cbd5e1 sw=0.8 rx=6
+text x=640 y=180 text="UI Token Selection" size=20 weight=700 color=#0f766e
+text x=640 y=206 text="self-attention" size=20 color=#111827
+text x=640 y=230 text="keep positions" size=20 color=#111827
+rect id=mlp_llm x=628 y=260 w=196 h=56 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
+text x=640 y=294 text="MLP" size=20 weight=700 color=#111827
+rect id=pos_ids x=628 y=332 w=196 h=44 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
+text x=640 y=360 text="Position IDs" size=16 color=#111827
+op cx=608 cy=224 r=12 sym="+" fill=#ffffff stroke=#334155 sw=1.2 size=16 color=#111827
+line x1=588 y1=224 x2=596 y2=224 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=628 y1=224 x2=620 y2=224 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 608 236 L 608 288 L 628 288" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=588 y1=198 x2=628 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+text x=368 y=424 text="33% fewer tokens" size=20 color=#111827
+text x=368 y=456 text="1.4× speedup" size=20 color=#111827
+
+# ---- interleaved VLA stream ----
+illustration x=892 y=8 size=24 kind=step_badge n=3 color=#7c3aed
+rect id=stream x=892 y=40 w=316 h=240 fill=#ffedd5 stroke=#cbd5e1 sw=1.2 rx=8
+text x=908 y=80 text="Interleaved VLA" size=20 weight=700 color=#111827
+text x=908 y=112 text="vision + action stream" size=20 color=#111827
+tokens x=908 y=128 items="img,click,img,type" w=64 h=32 gap=8 size=16 colors="#ccfbf1,#fed7aa,#ccfbf1,#fed7aa" stroke=#cbd5e1 sw=0.8 color=#111827
+text x=908 y=184 text="action type + position" size=20 color=#111827
+text x=908 y=212 text="multi-turn per screen" size=20 color=#111827
+text x=908 y=244 text="75.1% grounding" size=20 color=#111827
+
+# ---- zoomed UI connected graph / token selection ----
+zoom_callout x=628 y=152 w=196 h=92 tx=892 ty=300 tw=316 th=360 label="UI token selection" label_size=16 label_color=#1d4ed8 stroke=#1d4ed8 sw=1.2
+text x=912 y=352 text="UI Connected Graph" size=20 weight=700 color=#1d4ed8
+illustration x=936 y=360 size=120 kind=matrix n=4 color=#0f766e accent=#b45309 fill=#ffffff
+text x=928 y=420 text="rows" size=16 align=end color=#475569
+text x=996 y=500 text="cols" size=16 align=middle color=#475569
+text x=1072 y=384 text="same RGB" size=20 color=#111827
+text x=1072 y=410 text="component" size=20 color=#111827
+text x=1072 y=436 text="Union-Find" size=20 color=#111827
+text x=1072 y=462 text="1296 → 291" size=20 color=#111827
+text x=1072 y=488 text="1296 → 986" size=20 color=#111827
+text x=936 y=528 text="skip redundant" size=20 color=#111827
+text x=1100 y=528 text="retain IDs" size=20 color=#111827
+text x=912 y=564 text="random skip in training" size=20 color=#111827
+text x=912 y=592 text="optional at inference" size=20 color=#111827
+text x=912 y=620 text="no extra parameters" size=20 color=#111827
+
+# ---- flow connections ----
+line x1=322 y1=200 x2=344 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=332 y1=460 x2=344 y2=460 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=864 y1=200 x2=892 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px

@@ -1586,4 +1586,48 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
     assert.equal(res.formulaOverload, 0, `${f}.sema must not be formula-overloaded`);
   }
 }
+// round 35: hollow model modules, floating panels and unlabeled matrices — a composite neural
+// network block must show its internal architecture, every top-level panel must be wired into the
+// data flow, and a large matrix illustration must carry row/column labels.
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-hollow-"));
+  const write = (name, body) => { const p = path.join(td, name); fs.writeFileSync(p, body); return p; };
+  const head = `# figure-type: architecture\n# topology: dual-line-dataflow — 模型模块内部架构门禁测试用例\n# evidence: modules=Transformer|Encoder|Decoder; examples=csvkit #412; illustrative=0.42\n`;
+  const base = `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\n`;
+  const labels = `text x=40 y=460 size=20 text="Transformer"\ntext x=140 y=460 size=20 text="Encoder"\ntext x=240 y=460 size=20 text="Decoder"\ntext x=340 y=460 size=20 text="csvkit #412"\ntext x=440 y=460 size=20 text="0.42"\n`;
+  const hollow = write("hollow.sema", head + base + `rect x=40 y=40 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\ntext x=60 y=80 size=20 text="Transformer"\n` + labels);
+  assert.equal(auditStyle(hollow).hollowModule, 1, "a Transformer block drawn as a single text box must be flagged as hollow");
+  const nested = write("nested.sema", head + base + `rect x=40 y=40 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\ntext x=60 y=68 size=20 text="Transformer"\nrect x=60 y=80 w=160 h=50 rx=4 fill=#ffffff stroke=#1e293b sw=1.2\ntext x=70 y=110 size=16 text="Self-Attention"\n` + labels);
+  assert.equal(auditStyle(nested).hollowModule, 0, "a Transformer block with a nested sub-module is not hollow");
+  const withIllus = write("illus.sema", head + base + `rect x=40 y=40 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\ntext x=60 y=80 size=20 text="Encoder"\nillustration kind=matrix x=60 y=70 size=40\n` + labels);
+  assert.equal(auditStyle(withIllus).hollowModule, 0, "an Encoder block with an illustration inside is not hollow");
+  const leaf = write("leaf.sema", head + base + `rect x=40 y=40 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\ntext x=60 y=80 size=20 text="MLP"\n` + labels);
+  assert.equal(auditStyle(leaf).hollowModule, 0, "leaf operations (MLP) are allowed to be simple blocks");
+  const nonArch = write("nonarch.sema", head + base + `rect x=40 y=40 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\ntext x=60 y=80 size=20 text="Policy Gradient"\n` + labels);
+  assert.equal(auditStyle(nonArch).hollowModule, 0, "objective blocks (Policy Gradient) are not model modules");
+  const tiny = write("tiny.sema", head + base + `rect x=40 y=40 w=60 h=40 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\ntext x=48 y=64 size=16 text="Encoder"\n` + labels);
+  assert.equal(auditStyle(tiny).hollowModule, 0, "small blocks below 1.2% canvas are not checked");
+  const wired = write("wired.sema", head + base + `panel x=40 y=40 w=300 h=200 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\npanel x=420 y=40 w=300 h=200 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\nline x1=340 y1=140 x2=420 y2=140 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px\n` + labels);
+  assert.equal(auditStyle(wired).floatingPanel, 0, "panels wired by a connector are not floating");
+  const unwired = write("unwired.sema", head + base + `panel x=40 y=40 w=300 h=200 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\npanel x=420 y=40 w=300 h=200 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\n` + labels);
+  assert.equal(auditStyle(unwired).floatingPanel, 2, "top-level panels with no connector are floating");
+  const halfWired = write("halfwired.sema", head + base + `panel x=40 y=40 w=300 h=200 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\npanel x=420 y=40 w=300 h=200 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\nline x1=10 y1=140 x2=40 y2=140 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px\n` + labels);
+  assert.equal(auditStyle(halfWired).floatingPanel, 1, "only the panel with no connector is floating");
+  const bareMatrix = write("matrix.sema", head + base + `illustration kind=matrix n=3 x=60 y=60 size=96\n` + labels);
+  assert.equal(auditStyle(bareMatrix).unlabeledMatrix, 1, "a large matrix with no row/column labels must be flagged");
+  const leftLabel = write("matrixleft.sema", head + base + `illustration kind=matrix n=3 x=60 y=60 size=96\ntext x=10 y=100 size=16 text="18"\n` + labels);
+  assert.equal(auditStyle(leftLabel).unlabeledMatrix, 0, "a matrix with a row label at its left edge is labeled");
+  const belowLabel = write("matrixbelow.sema", head + base + `illustration kind=matrix n=3 x=60 y=60 size=96\ntext x=60 y=170 size=16 text="18"\n` + labels);
+  assert.equal(auditStyle(belowLabel).unlabeledMatrix, 0, "a matrix with a column label below it is labeled");
+  const smallMatrix = write("matrixsmall.sema", head + base + `illustration kind=matrix n=3 x=60 y=60 size=48\n` + labels);
+  assert.equal(auditStyle(smallMatrix).unlabeledMatrix, 0, "small matrix icons below 80px are not checked");
+  fs.rmSync(td, { recursive: true, force: true });
+  for (const f of ["architecture_transformer", "paper_diffupac", "pipeline_rag", "training_pipeline_3d", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars", "agent_loop", "paper_wkm"]) {
+    const res = auditStyle(path.join(root, "docs", "validation", "generation", `${f}.sema`));
+    assert.equal(res.hollowModule, 0, `${f}.sema must not draw a model module as a hollow text box`);
+    assert.equal(res.floatingPanel, 0, `${f}.sema must not have a floating top-level panel`);
+    assert.equal(res.unlabeledMatrix, 0, `${f}.sema must not have an unlabeled large matrix`);
+  }
+}
 console.log("tooling tests OK");
