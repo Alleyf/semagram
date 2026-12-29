@@ -1463,4 +1463,37 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
     assert.equal((await tp.checkEvidence(file)).ok, true, `${f}.sema must pass topology-plan evidence`);
   }
 }
+// round 32: template-adjacent layout blind spots — unwired data panels + disconnected panel rows
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-layout-"));
+  const write = (name, body) => { const p = path.join(td, name); fs.writeFileSync(p, body); return p; };
+  const topo = `# topology: dual-line-dataflow — 布局门禁测试用例的拓扑声明\n`;
+  const ev = `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412; illustrative=0.42\n`;
+  const base = `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\n`;
+  const zoneBars = `zone x=20 y=20 w=400 h=300 fill=#f8fafc stroke=#cbd5e1 sw=0.8\nbars x=40 y=60 w=200 h=100 values="0.5,0.3,0.2" labels="a,b,c"\ntext x=40 y=340 size=20 text="Planner"\ntext x=40 y=370 size=20 text="Memory"\ntext x=40 y=400 size=20 text="Critic"\ntext x=40 y=430 size=20 text="csvkit #412"\ntext x=40 y=460 size=20 text="0.42"\n`;
+  const unwired = write("unwired.sema", ev + topo + base + zoneBars);
+  const unwiredRes = auditStyle(unwired);
+  assert.equal(unwiredRes.unwiredDataPanel, 1, "a zone holding bars with no wire crossing it must trip unwiredDataPanel");
+  assert.ok(unwiredRes.warnings.some((w) => /^unwiredDataPanel=1/.test(w)));
+  const wired = write("wired.sema", ev + topo + base + zoneBars + `line x1=380 y1=170 x2=520 y2=170 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\n`);
+  assert.equal(auditStyle(wired).unwiredDataPanel, 0, "a wire crossing the zone boundary must clear unwiredDataPanel");
+  const dataFig = write("datafig.sema", `# topology: subplot-grid — 数据图布局门禁测试用例\n` + `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=data\n` + zoneBars);
+  assert.equal(auditStyle(dataFig).unwiredDataPanel, 0, "figure=data has no flow arrows, so unwiredDataPanel must not apply");
+  const twoRows = `panel style=paper x=20 y=20 w=180 h=140 fill=#eaf2fd\npanel style=paper x=220 y=20 w=180 h=140 fill=#fff6df\npanel style=paper x=20 y=260 w=180 h=140 fill=#eefaf8\npanel style=paper x=220 y=260 w=180 h=140 fill=#fef2f2\ntext x=40 y=60 size=20 text="Planner"\ntext x=40 y=300 size=20 text="Memory"\ntext x=40 y=340 size=20 text="Critic"\ntext x=40 y=380 size=20 text="csvkit #412"\ntext x=40 y=420 size=20 text="0.42"\n`;
+  const disconn = write("disconn.sema", ev + topo + base + twoRows);
+  const disconnRes = auditStyle(disconn);
+  assert.equal(disconnRes.disconnectedRows, 1, "two rows of panels with no wire between rows must trip disconnectedRows");
+  assert.ok(disconnRes.warnings.some((w) => /^disconnectedRows=1/.test(w)));
+  const bridged = write("bridged.sema", ev + topo + base + twoRows + `line x1=110 y1=160 x2=110 y2=260 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\n`);
+  assert.equal(auditStyle(bridged).disconnectedRows, 0, "a wire spanning the two rows must clear disconnectedRows");
+  const oneRow = write("onerow.sema", ev + topo + base + `panel style=paper x=20 y=20 w=180 h=140 fill=#eaf2fd\npanel style=paper x=220 y=20 w=180 h=140 fill=#fff6df\ntext x=40 y=60 size=20 text="Planner"\ntext x=40 y=100 size=20 text="Memory"\ntext x=40 y=140 size=20 text="Critic"\ntext x=40 y=180 size=20 text="csvkit #412"\ntext x=40 y=220 size=20 text="0.42"\n`);
+  assert.equal(auditStyle(oneRow).disconnectedRows, 0, "a single row of panels is not a disconnected-rows layout");
+  fs.rmSync(td, { recursive: true, force: true });
+  for (const f of ["architecture_transformer", "paper_diffupac", "pipeline_rag", "training_pipeline_3d", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars", "agent_loop", "paper_wkm"]) {
+    const res = auditStyle(path.join(root, "docs", "validation", "generation", `${f}.sema`));
+    assert.equal(res.unwiredDataPanel, 0, `${f}.sema must not have unwired data panels`);
+    assert.equal(res.disconnectedRows, 0, `${f}.sema must not have disconnected panel rows`);
+  }
+}
 console.log("tooling tests OK");

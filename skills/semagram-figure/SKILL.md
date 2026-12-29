@@ -97,6 +97,13 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 4. 同一面板/放大目标内 ≥4 个未展开的全大写缩写（如 SDDT/DSTD/DSDT/DDTS）必须在图中给出全称（`BCSR (Block Compressed Sparse Row)`）或用 `abbr=ABBR=全称` 声明且全称出现在图中。
 5. 写完跑 `node bin/topology-plan.mjs evidence <file.sema>` 与 `style-audit`：`evidencePlan` / `evidenceCoverage` / `numberProvenance` / `illustrativeUnlabeled` / `abbrUnexplained` 必须全为 0。
 
+## 布局连通性（Round 32，写 `.sema` 时必做）
+
+1. `figure=method` 里含数据图元（`bars`/`grouped_bars`/`table`/`heatmap`/`curve`）的面板/分区必须与主流程有连线/箭头相连（`unwiredDataPanel` = 0）：不要把 pass@1 结果柱状图、数据集柱状图、step rewards 柱状图悬浮在右下角/底部；用箭头接入主流程，或把数值挂到它描述的模块面板内。
+2. 图被分成 ≥2 行面板时，行与行之间必须有连线/箭头（含 `zoom_callout` 源框→目标面板），禁止「顶栏 1..n 编号卡片 + 底栏卡片」两行互不相连（`disconnectedRows` = 0）。
+3. 迭代/闭环方法（MCTS*、RL 自训练、agent 遍历）必须画出回边/闭环，不得线性化成 1→2→3→4 单向流程。
+4. 示意数值优先改用论文正文数值；确需示意时在图内加克制的 `e.g.` 角标（不要写「示意/illustrative」免责句）。
+
 ## PDF / Idea → 机制级参考设计新图
 
 **不要直接手写文本框堆砌图**；按下面四步走机制级生成层（规范见 `references/mechanism-spec.md`）：

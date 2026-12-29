@@ -723,6 +723,94 @@ export function auditStyle(file, svgPath) {
   m.abbrUnexplained = abbrUnexplained;
   if (abbrUnexplained > 0) warnings.push(`abbrUnexplained=${abbrUnexplained}: 同一面板内出现 ${abbrUnexplained} 个未展开的全大写缩写（${abbrSamples[0]}）；在图中给出全称（如 "BCSR (Block Compressed Sparse Row)"）或在 # evidence 头部用 abbr=ABBR=全称 声明且全称出现在图中`);
 
+  // 7h) round 32: template-adjacent layout blind spots — unwired data/results panels and
+  //     disconnected panel rows. The Round 30 templateThreeCol gate only catches the exact
+  //     "3 same-row panels + header badges + full-width dashed divider + bottom miscellany band";
+  //     the cross-paper pattern that slipped through is "top row of 1..n numbered cards + a
+  //     bottom results/dataset panel with no wire to the flow" and "two rows of cards with no
+  //     wire between them". Both are structural: a data atom (bars/grouped_bars/table/heatmap/
+  //     curve) inside a container that no wire crosses, and >=2 rows of panels with no wire
+  //     spanning rows.
+  m.unwiredDataPanel = 0;
+  m.disconnectedRows = 0;
+  if (isGenerated && figureKind !== "data") {
+    const r32Containers = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (/^(panel|rect|zone)\b/.test(t)) {
+        const b = dslBox(t);
+        if (b && b.w * b.h >= cw * ch * 0.02 && b.w * b.h < cw * ch * 0.8) r32Containers.push({ ...b, kind: t.split(/\s+/)[0] });
+      } else if (/^zoom_callout\b/.test(t)) {
+        const x = Number((/\btx=(-?[\d.]+)/.exec(t) || [])[1]), y = Number((/\bty=(-?[\d.]+)/.exec(t) || [])[1]);
+        const w = Number((/\btw=([\d.]+)/.exec(t) || [])[1]), h = Number((/\bth=([\d.]+)/.exec(t) || [])[1]);
+        if ([x, y, w, h].every(Number.isFinite)) r32Containers.push({ x, y, w, h, kind: "zoom" });
+      }
+    }
+    const r32Wires = segs.map((s) => ({ x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }));
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^zoom_callout\b/.test(t)) continue;
+      const sx = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]), sy = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      const sw = Number((/\bw=([\d.]+)/.exec(t) || [])[1]), sh = Number((/\bh=([\d.]+)/.exec(t) || [])[1]);
+      const tx = Number((/\btx=(-?[\d.]+)/.exec(t) || [])[1]), ty = Number((/\bty=(-?[\d.]+)/.exec(t) || [])[1]);
+      const tw = Number((/\btw=([\d.]+)/.exec(t) || [])[1]), th = Number((/\bth=([\d.]+)/.exec(t) || [])[1]);
+      if ([sx, sy, sw, sh, tx, ty, tw, th].every(Number.isFinite)) r32Wires.push({ x1: sx + sw / 2, y1: sy + sh / 2, x2: tx + tw / 2, y2: ty + th / 2 });
+    }
+    const r32DataAtoms = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(bars|grouped_bars|table|heatmap|curve)\b/.test(t)) continue;
+      const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]), y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) r32DataAtoms.push({ kind: t.split(/\s+/)[0], x, y });
+    }
+    const inBox32 = (b, x, y, pad = 4) => x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad;
+    const wireCrosses = (b) => r32Wires.some((s) => {
+      let anyIn = false, anyOut = false;
+      for (let i = 0; i <= 32; i++) {
+        const px = s.x1 + ((s.x2 - s.x1) * i) / 32, py = s.y1 + ((s.y2 - s.y1) * i) / 32;
+        if (inBox32(b, px, py, 6)) anyIn = true; else anyOut = true;
+      }
+      return anyIn && anyOut;
+    });
+    let unwiredDataPanel = 0;
+    const unwiredSamples = [];
+    for (const c of r32Containers) {
+      if (c.kind === "zoom") continue;
+      const atoms = r32DataAtoms.filter((a) => inBox32(c, a.x, a.y));
+      if (!atoms.length) continue;
+      if (wireCrosses(c)) continue;
+      unwiredDataPanel++;
+      unwiredSamples.push(`${c.kind} @${Math.round(c.x)},${Math.round(c.y)} ${Math.round(c.w)}×${Math.round(c.h)}（${[...new Set(atoms.map((a) => a.kind))].join("/")}）`);
+    }
+    m.unwiredDataPanel = unwiredDataPanel;
+    if (unwiredDataPanel > 0) warnings.push(`unwiredDataPanel=${unwiredDataPanel}: 含数据图元的面板/分区与主流程没有任何连线/箭头相连（${unwiredSamples[0]}）——悬浮结果看板；把结果面板接入主流程（用箭头/连线指向它，或放进被连线的主面板），或删掉与论文方法无关的结果图表`);
+
+    const nested32 = (p) => r32Containers.some((q) => q !== p && p.x >= q.x - 4 && p.y >= q.y - 4 && p.x + p.w <= q.x + q.w + 4 && p.y + p.h <= q.y + q.h + 4);
+    const top32 = r32Containers.filter((p) => p.kind !== "zoom" && !nested32(p));
+    const rows32 = [];
+    for (const p of top32) {
+      const r = rows32.find((q) => Math.abs(q.y - p.y) <= 8 && Math.max(q.h, p.h) / Math.min(q.h, p.h) <= 1.15);
+      if (r) r.items.push(p); else rows32.push({ y: p.y, h: p.h, items: [p] });
+    }
+    const bigRows32 = rows32.filter((r) => r.items.length >= 2);
+    if (bigRows32.length >= 2) {
+      const rowOf32 = (p) => bigRows32.findIndex((r) => r.items.includes(p));
+      let crossRow = 0;
+      for (const s of r32Wires) {
+        const hitRows = new Set();
+        for (let i = 0; i <= 40; i++) {
+          const px = s.x1 + ((s.x2 - s.x1) * i) / 40, py = s.y1 + ((s.y2 - s.y1) * i) / 40;
+          for (const p of r32Containers) if (inBox32(p, px, py, 6)) { const ri = rowOf32(p); if (ri >= 0) hitRows.add(ri); }
+        }
+        if (hitRows.size >= 2) crossRow++;
+      }
+      if (crossRow === 0) {
+        m.disconnectedRows = 1;
+        warnings.push(`disconnectedRows=1: 图被分成 ${bigRows32.length} 行互不相连的面板（${bigRows32.map((r) => `${r.items.length} 个 @y=${Math.round(r.y)}`).join(" / ")}），行与行之间没有任何连线/箭头；把两行用数据流箭头接起来（或合并成一条数据流），不要做「顶栏卡片 + 底栏卡片」的拼盘`);
+      }
+    }
+  }
+
   // Pixel-share approximation: painter's algorithm over fills on a coarse grid.
   const G = 120;
   const bgHex = (/bg=(#[0-9a-fA-F]{6})/.exec(first) || [])[1] || "#ffffff";
