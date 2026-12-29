@@ -4007,8 +4007,8 @@
         "withinTolerance": 0.41,
         "medianDeviation": 1,
         "maxDeviation": 2,
-        "sharedLines": 90,
-        "sharedEdgeFraction": 0.564
+        "sharedLines": 91,
+        "sharedEdgeFraction": 0.569
       },
       "hierarchy": {
         "sizes": [
