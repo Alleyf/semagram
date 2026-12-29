@@ -1,0 +1,111 @@
+# topology: zoom-multiscale — 全局：token mixer block → chunkwise 递推 → hybrid 模型；局部放大：从 token mixer 的 gated delta rule 呼出 α_t 门控、β_t delta 更新与 chunkwise 并行公式
+# evidence: modules=Token mixer block|Chunkwise training|Gated delta rule|Hybrid models|S-NIAH; examples=S-NIAH-1|S-NIAH-2/3|S-NIAH-3|GatedDeltaNet-H1|GatedDeltaNet-H2; numbers=~benchmark results; illustrative=decay-aware causal mask; abbr=NIAH=Single Needle-In-A-Haystack|SWA=sliding window attention|WY=WY representation|UT=UT transform
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== top row: token mixer block -> chunkwise training -> hybrid models =====
+panel x=20 y=36 w=356 h=272 fill=#eaf4ff stroke=#cbd5e1 sw=1.2 rx=8
+panel x=396 y=36 w=428 h=272 fill=#fff6df stroke=#b45309 sw=1.2 rx=8
+panel x=844 y=36 w=376 h=272 fill=#e6f7f7 stroke=#cbd5e1 sw=1.2 rx=8
+
+# stage 1: token mixer block (zoom source)
+illustration kind=step_badge n=1 x=32 y=48 size=28 r=10 color=#1d4ed8
+text x=68 y=70 size=24 weight=700 color=#111827 text="Token mixer block"
+text x=36 y=106 size=20 color=#334155 text="q, k, v projection"
+vec x=232 y=92 n=4 cw=18 ch=20 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+text x=36 y=134 size=20 color=#334155 text="short conv + SiLU"
+text x=36 y=162 size=20 color=#334155 text="L2 norm on q, k"
+rect x=36 y=176 w=180 h=48 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+text x=126 y=206 size=20 weight=600 align=middle color=#111827 text="gated delta rule"
+text x=232 y=198 size=20 color=#334155 text="α, β linear"
+text x=232 y=226 size=20 color=#334155 text="projection"
+text x=48 y=256 size=20 color=#334155 text="norm + gating"
+text x=48 y=284 size=20 color=#334155 text="output projection"
+text x=232 y=256 size=20 color=#334155 text="SwiGLU MLP"
+text x=232 y=284 size=20 color=#334155 text="Llama block"
+
+# stage 2: chunkwise training (core, weighted)
+illustration kind=step_badge n=2 x=408 y=48 size=28 r=10 color=#b45309
+text x=444 y=70 size=28 weight=700 color=#92400e text="Chunkwise training"
+text x=412 y=108 size=20 color=#334155 text="chunks of size C"
+chip_row x=412 y=120 items="chunk t,chunk t+1,chunk t+2" w=88 h=32 gap=6 rx=6 colors="#fef3c7,#fef3c7,#fef3c7" size=16 sw=0.8 stroke=#94a3b8
+rect x=412 y=176 w=92 h=44 rx=6 fill=#eaf4ff stroke=#1e293b sw=1.2
+math x=458 y=204 size=20 align=middle color=#111827 expr="S_{[t]}"
+line x1=504 y1=198 x2=524 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=524 y=176 w=92 h=44 rx=6 fill=#eaf4ff stroke=#1e293b sw=1.2
+math x=570 y=204 size=20 align=middle color=#111827 expr="S_{[t+1]}"
+path d="M 570 220 L 570 244 L 458 244 L 458 220" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="recurrence" label_size=16 label_color=#334155 label_bg=#ffffff
+math x=412 y=296 size=16 color=#111827 expr="S_{[t+1]} = f(S_{[t]}, \mathrm{chunk} t)"
+heatmap x=700 y=108 w=112 h=112 cols=5 rows=5 values="1,0,0,0,0, 0.8,1,0,0,0, 0.64,0.8,1,0,0, 0.51,0.64,0.8,1,0, 0.41,0.51,0.64,0.8,1" xlabels="1,2,3,4,5" ylabels="1,2,3,4,5" label_size=16 colors="#f1f5f9,#93c5fd,#1d4ed8" gap=2 rx=2 vmin=0 vmax=1
+text x=540 y=258 size=16 color=#475569 text="decay-aware causal mask (e.g.)"
+
+# stage 3: hybrid models
+illustration kind=step_badge n=3 x=856 y=48 size=28 r=10 color=#0f766e
+text x=892 y=70 size=24 weight=700 color=#111827 text="Hybrid models"
+text x=860 y=108 size=20 color=#334155 text="GatedDeltaNet-H1"
+chip_row x=860 y=120 items="DeltaNet,SWA,DeltaNet,SWA" w=84 h=28 gap=4 rx=6 colors="#dbeafe,#ccfbf1,#dbeafe,#ccfbf1" size=16 sw=0.8 stroke=#94a3b8
+text x=860 y=176 size=16 color=#334155 text="sliding window attention"
+text x=860 y=212 size=20 color=#334155 text="GatedDeltaNet-H2"
+chip_row x=860 y=224 items="Mamba2,DeltaNet,SWA,Mamba2" w=84 h=28 gap=4 rx=6 colors="#dbeafe,#ccfbf1,#dbeafe,#ccfbf1" size=16 sw=0.8 stroke=#94a3b8
+text x=860 y=280 size=16 color=#334155 text="Mamba2 + DeltaNet + SWA"
+
+# cross-panel arrows
+line x1=376 y1=150 x2=396 y2=150 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=824 y1=150 x2=844 y2=150 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# ===== zoom callout: gated delta rule -> detail panel =====
+zoom_callout x=36 y=176 w=180 h=48 tx=20 ty=356 tw=1200 th=400 stroke=#b45309 sw=1.2 rx=8 fill=#fffdf7
+
+# zoom col 1: gated delta rule (gating + delta rule)
+text x=44 y=388 size=24 weight=700 color=#92400e text="Gated delta rule"
+math x=44 y=424 size=16 color=#111827 expr="S_t = S_{t-1}(\alpha_t (I - \beta_t k_t k_t^T)) + \beta_t v_t k_t^T"
+rect x=44 y=448 w=168 h=64 rx=6 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+text x=128 y=474 size=20 weight=600 align=middle color=#111827 text="gating α_t"
+text x=128 y=498 size=16 align=middle color=#334155 text="rapid erasure"
+rect x=228 y=448 w=168 h=64 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+text x=312 y=474 size=20 weight=600 align=middle color=#111827 text="delta rule β_t"
+text x=312 y=498 size=16 align=middle color=#334155 text="targeted update"
+rect x=120 y=552 w=160 h=48 rx=6 fill=#f1f5f9 stroke=#1e293b sw=1.2
+math x=200 y=582 size=20 align=middle color=#111827 expr="S_t"
+line x1=128 y1=512 x2=180 y2=552 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=312 y1=512 x2=240 y2=552 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+illustration kind=matrix x=300 y=552 size=64 n=4 color=#1d4ed8 accent=#f59e0b fill=#eaf4ff
+math x=300 y=632 size=16 color=#111827 expr="I - \beta k k^T"
+text x=44 y=636 size=16 color=#334155 text="online regression loss"
+math x=44 y=664 size=16 color=#111827 expr="\mathcal{L}(S_t) = \frac{1}{2} \| S_t k_t - v_t \|^2"
+math x=44 y=696 size=16 color=#111827 expr="S_{t+1} = S_t - \beta_t \nabla \mathcal{L}(S_t)"
+text x=44 y=728 size=16 color=#334155 text="adaptive weight decay"
+
+# dashed divider between zoom columns
+line x1=416 y1=368 x2=416 y2=740 stroke=#cbd5e1 sw=0.8 dash="3,3" linecap=butt
+
+# zoom col 2: chunkwise parallel form
+text x=440 y=388 size=24 weight=700 color=#111827 text="Chunkwise parallel form"
+text x=440 y=420 size=16 color=#334155 text="WY representation"
+text x=620 y=420 size=16 color=#334155 text="UT transform"
+math x=440 y=448 size=16 color=#111827 expr="G_{[t]} = \Gamma_{[t]} \odot K_{[t]} K_{[t]}^T"
+math x=440 y=478 size=16 color=#111827 expr="T_{[t]} = [I + \mathrm{strictLower}(\mathrm{diag}(\beta) G_{[t]})]^{-1}"
+math x=440 y=508 size=16 color=#111827 expr="\tilde{U}_{[t]} = T_{[t]} \mathrm{diag}(\beta) V_{[t]}"
+math x=440 y=536 size=16 color=#111827 expr="\bar{W}_{[t]} = T_{[t]} \mathrm{diag}(\beta) K_{[t]}"
+math x=440 y=566 size=16 color=#111827 expr="S_{[t+1]} = \gamma_{[t]}^C S_{[t]} + (\tilde{U}_{[t]} - \bar{W}_{[t]} S_{[t]}^T)^T \bar{K}_{[t]}"
+math x=440 y=598 size=16 color=#111827 expr="O_{[t]} = \bar{Q}_{[t]} S_{[t]}^T + (Q_{[t]} K_{[t]}^T \odot M)(\tilde{U}_{[t]} - \bar{W}_{[t]} S_{[t]}^T)"
+math x=440 y=630 size=16 color=#111827 expr="\bar{q}_{[t]}^r = \gamma_{[t]}^r q_{[t]}^r, \quad \bar{k}_{[t]}^r = \frac{\gamma_{[t]}^C}{\gamma_{[t]}^r} k_{[t]}^r"
+math x=440 y=660 size=16 color=#111827 expr="\bar{S}_{[t]} = \gamma_{[t]}^C S_{[t]}"
+math x=440 y=690 size=16 color=#111827 expr="\Gamma_{[t]}: (\Gamma_{[t]})_{ij} = \frac{\gamma_{[t]}^i}{\gamma_{[t]}^j}"
+math x=440 y=720 size=16 color=#111827 expr="\gamma_{[t]}^j = \alpha_{[t]}^1 \cdots \alpha_{[t]}^j"
+text x=440 y=744 size=16 color=#334155 text="tensor-core matmuls"
+
+# dashed divider between zoom columns
+line x1=916 y1=368 x2=916 y2=740 stroke=#cbd5e1 sw=0.8 dash="3,3" linecap=butt
+
+# zoom col 3: S-NIAH case study
+text x=940 y=388 size=24 weight=700 color=#111827 text="S-NIAH study"
+text x=940 y=420 size=16 color=#334155 text="Single-Needle-In-A-Haystack"
+chip_row x=940 y=436 items="haystack,needle,haystack" w=76 h=28 gap=4 rx=6 colors="#fef3c7,#fde68a,#fef3c7" size=16 sw=0.8 stroke=#94a3b8
+text x=940 y=496 size=20 weight=600 color=#111827 text="S-NIAH-1"
+text x=940 y=522 size=16 color=#334155 text="decay hurts retention"
+text x=940 y=560 size=20 weight=600 color=#111827 text="S-NIAH-2/3"
+text x=940 y=586 size=16 color=#334155 text="gating filters noise"
+text x=940 y=624 size=20 weight=600 color=#111827 text="S-NIAH-3"
+text x=940 y=650 size=16 color=#334155 text="delta rule memorizes"
+text x=940 y=692 size=16 color=#334155 text="Mamba2 degrades past 2K"
+text x=940 y=718 size=16 color=#334155 text="values change to IDs"

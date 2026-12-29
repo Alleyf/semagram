@@ -1,0 +1,121 @@
+# topology: closed-loop — 流式记忆闭环：image encoder → memory attention（条件于 memory bank）→ mask decoder → mask → memory encoder → memory bank → 回到 memory attention；数据引擎 SAM 2 in the loop 再训练回路
+# evidence: modules=Image encoder|Memory attention|Prompt encoder|Mask decoder|Memory encoder|Memory bank|Data engine|SA-V dataset; examples=SA-V|Phase 1|Phase 2|Phase 3|SAM 2 Mask|Hiera; numbers=37.8|7.4|4.5|5.1x|8.4x|16K|63.5K|197.0K|50.9K|642.6K|190.9K|451.7K|53x|42.5%|54%|46%|14 s; abbr=SAM=Segment Anything Model|PVS=promptable visual segmentation|MAE=masked autoencoder|FIFO=first-in first-out
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ===== top row: image encoder + streaming memory loop =====
+panel x=20 y=36 w=280 h=280 fill=#eaf4ff stroke=#cbd5e1 sw=1.2 rx=8
+panel x=324 y=36 w=840 h=280 fill=#e6f7f7 stroke=#0f766e sw=1.2 rx=8
+
+# stage 1: image encoder
+illustration kind=step_badge n=1 x=32 y=42 size=28 r=10 color=#1d4ed8
+text x=68 y=64 size=24 weight=700 color=#111827 text="Image encoder"
+text x=36 y=100 size=20 color=#334155 text="video frames"
+illustration kind=render_grid x=36 y=112 size=64 n=2 color=#1d4ed8 accent=#f59e0b fill=#eaf4ff
+text x=112 y=136 size=20 color=#334155 text="frame t"
+text x=112 y=164 size=20 color=#334155 text="streaming"
+chip_row x=36 y=180 items="t-1,t,t+1" w=48 h=24 gap=4 rx=6 colors="#dbeafe,#dbeafe,#dbeafe" size=16 sw=0.8 stroke=#94a3b8
+text x=52 y=228 size=20 color=#334155 text="Hiera encoder"
+text x=52 y=256 size=20 color=#334155 text="MAE pre-trained"
+text x=52 y=284 size=20 color=#334155 text="masked autoencoder"
+
+# stage 2: streaming memory loop (core)
+illustration kind=step_badge n=2 x=336 y=42 size=28 r=10 color=#0f766e
+text x=372 y=64 size=28 weight=700 color=#0f766e text="Streaming loop"
+
+# row 1: prompt encoder -> memory attention -> mask decoder -> mask output
+rect x=336 y=112 w=176 h=64 rx=6 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+text x=424 y=140 size=20 weight=600 align=middle color=#111827 text="Prompt encoder"
+text x=424 y=164 size=16 align=middle color=#334155 text="clicks, boxes, masks"
+rect x=532 y=112 w=216 h=64 rx=6 fill=#eaf4ff stroke=#1e293b sw=1.2
+text x=640 y=140 size=20 weight=600 align=middle color=#111827 text="Memory attention"
+text x=640 y=164 size=16 align=middle color=#334155 text="cross-attn to memory"
+rect x=768 y=112 w=176 h=64 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+text x=856 y=140 size=20 weight=600 align=middle color=#111827 text="Mask decoder"
+text x=856 y=164 size=16 align=middle color=#334155 text="two-way blocks"
+rect x=964 y=112 w=176 h=64 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+text x=1052 y=140 size=20 weight=600 align=middle color=#111827 text="Mask output"
+text x=1052 y=164 size=16 align=middle color=#334155 text="presence head"
+
+# row 2: memory bank <- memory encoder
+rect x=532 y=216 w=300 h=80 rx=6 fill=#f1f5f9 stroke=#1e293b sw=1.2
+text x=548 y=242 size=20 weight=600 color=#111827 text="Memory bank"
+text x=548 y=266 size=16 color=#334155 text="FIFO: N recent, M prompted"
+text x=548 y=288 size=16 color=#334155 text="object pointers"
+vec x=792 y=228 n=4 cw=16 ch=18 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+rect x=948 y=216 w=184 h=80 rx=6 fill=#e6f7f7 stroke=#0f766e sw=1.2
+text x=1040 y=242 size=20 weight=600 align=middle color=#111827 text="Memory encoder"
+text x=1040 y=266 size=16 align=middle color=#334155 text="mask + frame"
+text x=1040 y=288 size=16 align=middle color=#334155 text="conv fusion"
+
+# loop arrows
+line x1=512 y1=144 x2=532 y2=144 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=748 y1=144 x2=768 y2=144 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=944 y1=144 x2=964 y2=144 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 1052 176 L 1052 200 L 1040 200 L 1040 216" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=948 y1=256 x2=832 y2=256 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 812 296 L 812 306 L 520 306 L 520 196 L 642 196 L 642 176" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# frame embedding + skip connection from image encoder
+path d="M 300 144 L 320 144 L 320 104 L 642 104 L 642 112" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="frame embedding" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 300 88 L 850 88 L 850 112" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="skip connection" label_size=16 label_color=#334155 label_bg=#ffffff
+
+# ===== bottom zone: data engine + SA-V dataset =====
+zone x=20 y=348 w=1200 h=408 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
+text x=40 y=380 size=24 weight=700 color=#111827 text="Data engine"
+text x=200 y=380 size=16 color=#475569 text="Segment Anything Model 2"
+
+# phase 1
+illustration kind=step_badge n=1 x=40 y=396 size=28 r=10 color=#1d4ed8
+text x=76 y=418 size=20 weight=700 color=#111827 text="Phase 1: SAM per frame"
+text x=40 y=444 size=20 color=#334155 text="per-frame masks, 6 FPS"
+text x=40 y=472 size=20 color=#334155 text="no tracking model"
+text x=40 y=500 size=20 color=#334155 text="37.8 s/frame"
+text x=40 y=528 size=20 color=#334155 text="16K masklets"
+text x=40 y=556 size=20 color=#334155 text="1.4K videos"
+
+# phase 2
+illustration kind=step_badge n=2 x=380 y=396 size=28 r=10 color=#1d4ed8
+text x=416 y=418 size=20 weight=700 color=#111827 text="Phase 2: SAM 2 Mask"
+text x=380 y=444 size=20 color=#334155 text="SAM 2 Mask propagates"
+text x=380 y=472 size=20 color=#334155 text="masks across frames"
+text x=380 y=500 size=20 color=#334155 text="7.4 s/frame"
+text x=380 y=528 size=20 color=#334155 text="5.1x faster"
+text x=380 y=556 size=20 color=#334155 text="63.5K masklets"
+
+# phase 3
+illustration kind=step_badge n=3 x=720 y=396 size=28 r=10 color=#0f766e
+text x=756 y=418 size=20 weight=700 color=#111827 text="Phase 3: SAM 2"
+text x=720 y=444 size=20 color=#334155 text="points + masks in loop"
+text x=720 y=472 size=20 color=#334155 text="occasional clicks"
+text x=720 y=500 size=20 color=#334155 text="4.5 s/frame"
+text x=720 y=528 size=20 color=#334155 text="8.4x faster"
+text x=720 y=556 size=20 color=#334155 text="197.0K masklets"
+
+# phase arrows
+line x1=340 y1=460 x2=380 y2=460 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=680 y1=460 x2=720 y2=460 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# annotation time bars (paper numbers)
+text x=40 y=580 size=16 color=#475569 text="annotation time (s)"
+bars x=40 y=592 w=560 h=136 values="37.8,7.4,4.5" labels="Phase 1,Phase 2,Phase 3" colors="#1d4ed8,#3b82f6,#0f766e" label_size=16
+
+# SA-V dataset summary
+text x=640 y=580 size=24 weight=700 color=#111827 text="SA-V dataset"
+text x=640 y=612 size=20 color=#334155 text="50.9K videos"
+text x=640 y=640 size=20 color=#334155 text="642.6K masklets"
+text x=640 y=668 size=20 color=#334155 text="190.9K manual"
+text x=640 y=696 size=20 color=#334155 text="451.7K auto"
+text x=900 y=612 size=20 color=#334155 text="53x more masks"
+text x=900 y=640 size=20 color=#334155 text="42.5% disappearance"
+text x=900 y=668 size=20 color=#334155 text="54% indoor, 46% outdoor"
+text x=900 y=696 size=20 color=#334155 text="avg 14 s per video"
+text x=640 y=720 size=20 color=#334155 text="first-in first-out queue"
+text x=640 y=742 size=20 color=#334155 text="PVS task"
+text x=760 y=742 size=20 color=#334155 text="promptable-visual-segmentation"
+
+# data engine feedback loop: SA-V -> re-train SAM 2
+path d="M 1124 612 L 1180 612 L 1180 388 L 734 388 L 734 396" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="re-train in the loop" label_size=16 label_color=#334155 label_bg=#ffffff
+
+# row-to-row arrows: model <-> data engine
+line x1=1030 y1=316 x2=1030 y2=348 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="SAM 2 in the loop" label_size=16 label_color=#334155 label_bg=#ffffff
+line x1=340 y1=348 x2=340 y2=316 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="SA-V training data" label_size=16 label_color=#334155 label_bg=#ffffff
