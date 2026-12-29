@@ -35,11 +35,12 @@
     "box3d.stroke": "#1f2937", "box3d.sw": 1.3,
     "chip_row.stroke": "#1e293b", "chip_row.sw": 1.2, "chip_row.rx": 6,
     "dot_row.stroke": "#1e293b", "dot_row.sw": 1.2,
-    "tokens.stroke": "ink", "tokens.sw": 1.2,
+    "tokens.stroke": "ink", "tokens.sw": 1.2, "tokens.rx": 4,
+    "legend.size": 11, "legend.color": "ink", "legend.stroke": "#1e293b", "legend.sw": 1,
     "table.fill": "#ffffff", "table.stroke": "#cbd5e1", "table.sw": 1, "table.header_fill": "#e2e8f0", "table.zebra": "#f8fafc", "table.rx": 4,
     "code.fill": "#f8fafc", "code.stroke": "#cbd5e1", "code.sw": 1, "code.title_fill": "#e2e8f0", "code.rx": 6,
     "wave.fill": "#f8fafc", "wave.stroke": "#64748b", "wave.sw": 1.3,
-    "heatmap.cell_rx": 2, "heatmap.gap": 1,
+    "heatmap.cell_rx": 2, "heatmap.gap": 1, "heatmap.cell_stroke": "none", "heatmap.cell_sw": 0.8,
     "badge.fill": "#e2e8f0",
     "bars.label_color": "muted", "bars.value_color": "ink", "bars.label_size": 9.5,
     "grouped_bars.label_color": "muted", "grouped_bars.value_color": "ink", "grouped_bars.label_size": 9.5,
@@ -70,7 +71,7 @@
       "line.stroke": "#334155", "line.sw": 1.2,
       "path.stroke": "#334155", "path.sw": 1.2,
       "edge.color": "#334155", "edge.sw": 1.2,
-      "arrow.size": 6,
+      "arrow.size": 9,
       "text.font": "sans", "text.size": 16, "text.color": "ink",
       "math.color": "ink",
       "panel.fill": "#f8fafc", "panel.stroke": "none", "panel.sw": 0, "panel.rx": 10, "panel.title_style": "text",
@@ -79,16 +80,16 @@
       "bars.stroke": "none", "bars.sw": 0, "bars.axis": "#94a3b8", "bars.axis_sw": 0.8, "bars.rx": 2,
       "grouped_bars.stroke": "none", "grouped_bars.sw": 0, "grouped_bars.axis": "#94a3b8", "grouped_bars.axis_sw": 0.8, "grouped_bars.grid": "#e2e8f0", "grouped_bars.rx": 1.5,
       "curve.axis": "#94a3b8", "curve.axis_sw": 0.8, "curve.marker_stroke": "#ffffff", "curve.marker_sw": 0.8,
-      "vec.stroke": "#94a3b8", "vec.sw": 0.8,
+      "vec.stroke": "#111827", "vec.sw": 1,
       "slab.stroke": "#94a3b8", "slab.sw": 0.8,
       "box3d.stroke": "#94a3b8", "box3d.sw": 0.8,
       "chip_row.stroke": "#cbd5e1", "chip_row.sw": 0.8, "chip_row.rx": 6,
       "dot_row.stroke": "#ffffff", "dot_row.sw": 0.8,
-      "tokens.stroke": "#cbd5e1", "tokens.sw": 0.8,
+      "tokens.stroke": "#111827", "tokens.sw": 1.1, "tokens.rx": 2,
       "table.fill": "#ffffff", "table.stroke": "#e2e8f0", "table.sw": 0.8, "table.header_fill": "#f1f5f9", "table.zebra": "#f8fafc", "table.rx": 4,
       "code.fill": "#f8fafc", "code.stroke": "#e2e8f0", "code.sw": 0.8, "code.title_fill": "#f1f5f9", "code.rx": 6,
       "wave.fill": "#f8fafc", "wave.stroke": "#cbd5e1", "wave.sw": 0.8,
-      "heatmap.cell_rx": 2, "heatmap.gap": 1,
+      "heatmap.cell_rx": 1.5, "heatmap.gap": 2, "heatmap.cell_stroke": "none", "heatmap.cell_sw": 0.8,
       "badge.fill": "#f1f5f9",
       "bars.label_color": "muted", "bars.value_color": "ink", "bars.label_size": 12,
       "grouped_bars.label_color": "muted", "grouped_bars.value_color": "ink", "grouped_bars.label_size": 12,
@@ -104,6 +105,7 @@
       "badge.color": "ink", "badge.size": 12,
       "chip_row.size": 12, "chip_row.color": "ink",
       "tokens.size": 12, "tokens.color": "ink",
+      "legend.size": 12, "legend.color": "ink", "legend.stroke": "#1e293b", "legend.sw": 1,
       "ink": "#111827", "muted": "#475569", "known": "#2563eb", "emerging": "#f59e0b", "query": "#7c3aed",
       "clsGreen": "#0f766e", "repBrown": "#d97706", "genBlue": "#1d4ed8", "accent": "#2563eb",
     },
@@ -807,31 +809,34 @@
     },
     render_grid: (c, a, f, sw, attrs) => {
       const ol = "#1e293b";
-      const n = Math.max(2, Math.min(3, Math.round(num(attrs && attrs.n, 2))));
-      const gx = 3.2, gy = 3.2, gw = 17.6, gap = n === 2 ? 1 : 0.8;
-      const cell = (gw - gap * (n - 1)) / n;
+      const n = Math.max(2, Math.min(4, Math.round(num(attrs && attrs.n, 2))));
+      const cols = Math.max(2, Math.min(4, Math.round(num(attrs && attrs.cols, n))));
+      const rows = Math.max(2, Math.min(4, Math.round(num(attrs && attrs.rows, n))));
+      const pad = 1.8, gap = 0.6;
+      const gw = 24 - pad * 2, gh = 24 - pad * 2;
+      const tw = (gw - gap * (cols - 1)) / cols, th = (gh - gap * (rows - 1)) / rows;
       const palette = [
         c, a, mixHex(c, "#8b5cf6", 0.55), mixHex(a, "#10b981", 0.5),
         mixHex(c, "#ec4899", 0.5), mixHex(a, "#0ea5e9", 0.5),
         darken(c, 0.12), mixHex(c, a, 0.5), mixHex(a, "#f97316", 0.45),
       ];
-      let s = `<rect x="2" y="2" width="20" height="20" rx="2.6" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>`;
-      for (let i = 0; i < n * n; i++) {
-        const col = i % n, row = Math.floor(i / n);
-        const x = gx + col * (cell + gap), y = gy + row * (cell + gap);
+      let s = `<rect x="1.2" y="1.2" width="21.6" height="21.6" rx="1.4" fill="${f}" stroke="${ol}" stroke-width="${f2(sw * 0.8)}"/>`;
+      // A rendered-sample grid: each tile is a soft downscaled-looking image (sky band, low-opacity
+      // sun, horizon hill, darker foreground) separated by a thin white gutter, not a cartoon icon.
+      for (let i = 0; i < cols * rows; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        const x = pad + col * (tw + gap), y = pad + row * (th + gap);
         const base = palette[i % palette.length];
-        s += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(cell)}" height="${f2(cell)}" rx="1.1" fill="${lighten(base, 0.55)}" stroke="${ol}" stroke-width="${sw * 0.6}"/>` +
-          `<rect x="${f2(x + 0.32)}" y="${f2(y + cell * 0.46)}" width="${f2(cell - 0.64)}" height="${f2(cell * 0.54 - 0.32)}" rx="0.75" fill="${base}"/>`;
-        const cx = x + cell / 2, cy = y + cell / 2, r = cell * 0.24, shape = i % 9;
-        if (shape === 0) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
-        else if (shape === 1) s += `<polygon points="${f2(cx)},${f2(cy - r * 1.1)} ${f2(cx + r * 1.05)},${f2(cy + r * 0.85)} ${f2(cx - r * 1.05)},${f2(cy + r * 0.85)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
-        else if (shape === 2) s += `<rect x="${f2(cx - r * 0.9)}" y="${f2(cy - r * 0.9)}" width="${f2(r * 1.8)}" height="${f2(r * 1.8)}" rx="0.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>`;
-        else if (shape === 3) s += `<polygon points="${f2(cx)},${f2(cy - r * 1.15)} ${f2(cx + r * 1.15)},${f2(cy)} ${f2(cx)},${f2(cy + r * 1.15)} ${f2(cx - r * 1.15)},${f2(cy)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
-        else if (shape === 4) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="none" stroke="#ffffff" stroke-width="${sw * 1.1}"/>` + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.4)}" fill="#ffffff"/>`;
-        else if (shape === 5) s += `<line x1="${f2(cx - r)}" y1="${f2(cy)}" x2="${f2(cx + r)}" y2="${f2(cy)}" stroke="#ffffff" stroke-width="${sw * 1.2}" stroke-linecap="round"/>` + `<line x1="${f2(cx)}" y1="${f2(cy - r)}" x2="${f2(cx)}" y2="${f2(cy + r)}" stroke="#ffffff" stroke-width="${sw * 1.2}" stroke-linecap="round"/>`;
-        else if (shape === 6) s += `<polygon points="${f2(cx - r * 1.1)},${f2(cy - r * 0.8)} ${f2(cx + r * 1.1)},${f2(cy - r * 0.8)} ${f2(cx)},${f2(cy + r * 1.05)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" stroke-linejoin="round"/>`;
-        else if (shape === 7) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.95)}" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>` + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r * 0.35)}" fill="${base}"/>`;
-        else s += `<rect x="${f2(cx - r * 0.85)}" y="${f2(cy - r * 0.85)}" width="${f2(r * 1.7)}" height="${f2(r * 1.7)}" rx="0.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}" transform="rotate(45 ${f2(cx)} ${f2(cy)})"/>`;
+        const sky0 = lighten(base, 0.74), sky1 = lighten(base, 0.42), ground = darken(base, 0.12);
+        const hz = y + th * (0.54 + 0.08 * (((i * 7) % 3) / 2));
+        const sunX = x + tw * (0.6 + 0.14 * ((i * 3) % 2)), sunY = y + th * (0.3 + 0.05 * (i % 3));
+        const ridge = hz - th * (0.12 + 0.05 * (i % 2));
+        s += `<rect data-tile="1" x="${f2(x)}" y="${f2(y)}" width="${f2(tw)}" height="${f2(th)}" fill="${sky0}"/>` +
+          `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(tw)}" height="${f2((hz - y) * 0.62)}" fill="${sky1}" fill-opacity="0.7"/>` +
+          `<circle cx="${f2(sunX)}" cy="${f2(sunY)}" r="${f2(th * 0.12)}" fill="#ffffff" fill-opacity="0.6"/>` +
+          `<path d="M ${f2(x)} ${f2(hz)} Q ${f2(x + tw * 0.3)} ${f2(ridge)} ${f2(x + tw * 0.58)} ${f2(hz)} T ${f2(x + tw)} ${f2(hz - th * 0.03)} L ${f2(x + tw)} ${f2(y + th)} L ${f2(x)} ${f2(y + th)} Z" fill="${ground}" fill-opacity="0.82"/>` +
+          `<rect x="${f2(x)}" y="${f2(y + th * 0.8)}" width="${f2(tw)}" height="${f2(th * 0.2)}" fill="${darken(base, 0.32)}" fill-opacity="0.5"/>` +
+          `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(tw)}" height="${f2(th)}" fill="none" stroke="${ol}" stroke-width="${f2(sw * 0.3)}" stroke-opacity="0.45"/>`;
       }
       return s;
     },
@@ -2047,6 +2052,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const ww = n * w + (n - 1) * gap;
       return { l: x, r: x + ww, t: y, b: y + h, cx: x + ww / 2, cy: y + h / 2, w: ww, h };
     }
+    if (it.type === "legend") {
+      const lx = num(a.x), ly = num(a.y), ldir = String(a.dir || "row").toLowerCase();
+      const items = String(a.items || a.labels || "").split(",").map(v => v.trim()).filter(Boolean);
+      const lsz = num(a.size, tok("legend.size", 11)), swatch = num(a.swatch, lsz * 0.95), lgap = num(a.gap, lsz * 0.45), litem = num(a.item_gap, lsz * 1.4);
+      if (ldir === "col") {
+        const h = Math.max(lsz, items.length * lsz * num(a.lh, 1.5));
+        const w = swatch + lgap + Math.max(0, ...items.map(t => measureW(t, lsz, FONT_SANS, "400")));
+        return { l: lx, r: lx + w, t: ly, b: ly + h, cx: lx + w / 2, cy: ly + h / 2, w, h };
+      }
+      const w = Math.max(0, items.reduce((acc, t) => acc + swatch + lgap + measureW(t, lsz, FONT_SANS, "400") + litem, -litem));
+      return { l: lx, r: lx + w, t: ly, b: ly + lsz, cx: lx + w / 2, cy: ly + lsz / 2, w, h: lsz };
+    }
     if (it.type === "code") {
       const x = num(a.x), y = num(a.y), w = num(a.w, 260), h = num(a.h, 0);
       const csz = num(a.size, 11), lh = csz * 1.32, pad = num(a.pad, 9);
@@ -3199,6 +3216,44 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "brace": {
+          const bst = resolveColor(a.stroke, theme, theme.ink), bsw = num(a.sw, 1.5);
+          const hasSpanX = a.x1 !== undefined && a.x2 !== undefined;
+          const hasSpanY = a.y1 !== undefined && a.y2 !== undefined;
+          if (hasSpanX || hasSpanY) {
+            // Span form: horizontal `brace x1=.. x2=.. y=..` (side=top|bottom) or vertical
+            // `brace x=.. y1=.. y2=..` (side=left|right). `depth` (alias `size`) is the brace
+            // depth; the curve opens toward the content and the cusp points at the label.
+            const depth = Math.max(4, num(a.depth, num(a.size, 12)));
+            const lsz = num(a.label_size, tok("text.size", 12));
+            const lcol = resolveColor(a.label_color, theme, tokColor("text.color", "ink"));
+            const ff = textFont(a);
+            let d, lx, ly, anchor = "middle", rot = num(a.label_rot, 0);
+            if (hasSpanX) {
+              const xa = Math.min(num(a.x1), num(a.x2)), xb = Math.max(num(a.x1), num(a.x2));
+              const y0 = num(a.y, num(a.y1, 0));
+              const side = String(a.side || (a.dir === "up" ? "top" : "bottom")).toLowerCase();
+              const sgn = side === "top" ? -1 : 1;
+              const mid = (xa + xb) / 2, r = Math.min(depth, Math.max(2, (xb - xa) / 4));
+              const band = y0 + sgn * depth * 0.5, tip = y0 + sgn * depth;
+              d = `M ${f2(xa)} ${f2(y0)} C ${f2(xa)} ${f2(band)} ${f2(xa + r * 0.5)} ${f2(band)} ${f2(xa + r)} ${f2(band)} L ${f2(mid - r)} ${f2(band)} C ${f2(mid - r * 0.5)} ${f2(band)} ${f2(mid)} ${f2(band)} ${f2(mid)} ${f2(tip)} C ${f2(mid)} ${f2(band)} ${f2(mid + r * 0.5)} ${f2(band)} ${f2(mid + r)} ${f2(band)} L ${f2(xb - r)} ${f2(band)} C ${f2(xb - r * 0.5)} ${f2(band)} ${f2(xb)} ${f2(band)} ${f2(xb)} ${f2(y0)}`;
+              lx = mid; ly = sgn > 0 ? tip + lsz + 4 : tip - 4;
+            } else {
+              const ya = Math.min(num(a.y1), num(a.y2)), yb = Math.max(num(a.y1), num(a.y2));
+              const x0 = num(a.x, 0);
+              const side = String(a.side || (a.dir === "left" ? "left" : "right")).toLowerCase();
+              const sgn = side === "left" ? -1 : 1;
+              const mid = (ya + yb) / 2, r = Math.min(depth, Math.max(2, (yb - ya) / 4));
+              const band = x0 + sgn * depth * 0.5, tip = x0 + sgn * depth;
+              d = `M ${f2(x0)} ${f2(ya)} C ${f2(band)} ${f2(ya)} ${f2(band)} ${f2(ya + r * 0.5)} ${f2(band)} ${f2(ya + r)} L ${f2(band)} ${f2(mid - r)} C ${f2(band)} ${f2(mid - r * 0.5)} ${f2(band)} ${f2(mid)} ${f2(tip)} ${f2(mid)} C ${f2(band)} ${f2(mid)} ${f2(band)} ${f2(mid + r * 0.5)} ${f2(band)} ${f2(mid + r)} L ${f2(band)} ${f2(yb - r)} C ${f2(band)} ${f2(yb - r * 0.5)} ${f2(band)} ${f2(yb)} ${f2(x0)} ${f2(yb)}`;
+              lx = tip + sgn * (lsz * 0.55); ly = mid + lsz * 0.35; anchor = sgn > 0 ? "start" : "end";
+            }
+            s = `<path d="${d}" fill="none" stroke="${bst}" stroke-width="${bsw}" stroke-linecap="round" data-prim="brace"/>`;
+            if (a.label) {
+              const tr = rot !== 0 ? ` transform="rotate(${rot} ${f2(lx)} ${f2(ly)})"` : "";
+              s += `<text x="${f2(lx)}" y="${f2(ly)}" text-anchor="${anchor}" font-family="${ff}" font-size="${lsz}" fill="${lcol}"${tr}>${esc(a.label)}</text>`;
+            }
+            break;
+          }
           const x = num(a.x), y = num(a.y), dir = String(a.dir || "right").toLowerCase();
           if (dir === "up" || dir === "down") {
             const w = num(a.w, 100), d = num(a.h, 24) * (dir === "up" ? -1 : 1), mx = x + w / 2;
@@ -3786,7 +3841,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         case "tokens": {
           // A row of token chips: the token sequence is the most repeated micro-visual in
           // architecture figures, so it is one atom instead of N rect+text pairs.
-          const tx0 = num(a.x), ty0 = num(a.y), tw = num(a.w, 34), th = num(a.h, 20), tgap = num(a.gap, 4), trx = num(a.rx, 4);
+          const tx0 = num(a.x), ty0 = num(a.y), tw = num(a.w, 34), th = num(a.h, 20), tgap = num(a.gap, 4), trx = num(a.rx, tok("tokens.rx", 4));
           const titems = String(a.items || a.labels || "x_1,x_2,x_3").split(",").map(v => v.trim()).filter(Boolean);
           const tcols = a.item_colors
             ? String(a.item_colors).split(",").map(c => c.trim()).filter(Boolean).map(c => resolveColor(c, theme, "#e0f2fe"))
@@ -3797,6 +3852,37 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const bx = tx0 + i * (tw + tgap);
             s += `<rect x="${bx.toFixed(1)}" y="${ty0.toFixed(1)}" width="${tw}" height="${th}" rx="${trx}" fill="${tcols[i % tcols.length]}" stroke="${tst}" stroke-width="${tsw}"/>`;
             s += `<text x="${(bx + tw / 2).toFixed(1)}" y="${(ty0 + th / 2 + tsz * 0.36).toFixed(1)}" text-anchor="middle" font-family="${tff}" font-size="${tsz}" fill="${tcol}">${esc(t)}</text>`;
+          });
+          break;
+        }
+        case "legend": {
+          // Legend row/column: a colour sample (swatch|line|dot) plus its label, so a figure can
+          // name its palette once instead of repeating labels inside the diagram.
+          const lx = num(a.x), ly = num(a.y), ldir = String(a.dir || "row").toLowerCase();
+          const litems = String(a.items || a.labels || "").split(",").map(v => v.trim()).filter(Boolean);
+          const lcols = String(a.colors || a.item_colors || "known,emerging,query").split(",").map(v => v.trim()).filter(Boolean).map(v => resolveColor(v, theme, "#e0f2fe"));
+          const lsz = num(a.size, tok("legend.size", 11)), lcol = resolveColor(a.color, theme, tokColor("legend.color", "ink"));
+          const lshape = String(a.shape || "swatch").toLowerCase();
+          const lsw0 = num(a.swatch, lsz * 0.95), lgap = num(a.gap, lsz * 0.45), litem = num(a.item_gap, lsz * 1.4);
+          const lst = a.stroke === "none" ? "none" : resolveColor(a.stroke, theme, tokColor("legend.stroke", "#1e293b")), lsw = num(a.sw, tok("legend.sw", 1));
+          const lff = textFont(a), lwt = parseWeight(a.weight, "400");
+          const sample = (col, sx, cy) => {
+            if (lshape === "line") return `<line x1="${f2(sx)}" y1="${f2(cy)}" x2="${f2(sx + lsw0)}" y2="${f2(cy)}" stroke="${col}" stroke-width="${Math.max(1.4, lsw * 1.6).toFixed(1)}" stroke-linecap="round"/>`;
+            if (lshape === "dot") return `<circle cx="${f2(sx + lsw0 / 2)}" cy="${f2(cy)}" r="${f2(lsw0 * 0.34)}" fill="${col}"${lst !== "none" ? ` stroke="${lst}" stroke-width="${lsw}"` : ""}/>`;
+            return `<rect x="${f2(sx)}" y="${f2(cy - lsw0 * 0.36)}" width="${f2(lsw0)}" height="${f2(lsw0 * 0.72)}" rx="${f2(Math.min(3, lsw0 * 0.16))}" fill="${col}"${lst !== "none" ? ` stroke="${lst}" stroke-width="${lsw}"` : ""}/>`;
+          };
+          let cursor = 0;
+          litems.forEach((it, i) => {
+            const col = lcols[i % lcols.length];
+            if (ldir === "col") {
+              const yy = ly + cursor, cy = yy + lsz * 0.32;
+              s += sample(col, lx, cy) + `<text x="${f2(lx + lsw0 + lgap)}" y="${f2(yy + lsz * 0.9)}" font-family="${lff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(it)}</text>`;
+              cursor += lsz * num(a.lh, 1.5);
+            } else {
+              const xx = lx + cursor, cy = ly + lsz * 0.32;
+              s += sample(col, xx, cy) + `<text x="${f2(xx + lsw0 + lgap)}" y="${f2(ly + lsz * 0.9)}" font-family="${lff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(it)}</text>`;
+              cursor += lsw0 + lgap + measureW(it, lsz, lff, lwt) + litem;
+            }
           });
           break;
         }
@@ -4099,8 +4185,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             }
             cellsSvg = `<image data-prim="heatmap" x="${x}" y="${y}" width="${w}" height="${(h - effPad).toFixed(1)}" preserveAspectRatio="none" href="${pngDataUri(cols, rows, rgb)}"/>`;
           } else {
+            const cstRaw = a.cell_stroke !== undefined ? a.cell_stroke : tokColor("heatmap.cell_stroke", "none");
+            const cst = cstRaw && String(cstRaw) !== "none" ? resolveColor(cstRaw, theme, "#111827") : "none";
+            const csw = num(a.cell_sw, tok("heatmap.cell_sw", 0.8));
             for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-              cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(valueAt(r, c))}" rx="${cellRx}"/>`;
+              cellsSvg += `<rect data-prim="heatmap" x="${(x + c * cw).toFixed(1)}" y="${(y + r * ch).toFixed(1)}" width="${(cw - gap).toFixed(1)}" height="${(ch - gap).toFixed(1)}" fill="${cellColor(valueAt(r, c))}" rx="${cellRx}"${cst !== "none" ? ` stroke="${cst}" stroke-width="${csw}"` : ""}/>`;
             }
           }
           // blur=<px> softens the cells so a crisp heatmap can match a JPEG/thumbnail reference.
@@ -4474,7 +4563,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         case "op": {
           const cx = num(a.cx), cy = num(a.cy), fl = resolveColor(a.fill, theme, "#ffffff"), st = resolveColor(a.stroke, theme, theme.ink), sw = num(a.sw, 1.5);
-          const sym = String(a.sym || a.label || "+");
+          const sym = String(a.sym || a.label || "+").replace(/^[xX*]$/, "×");
           const sz = num(a.size, 13.5), sc = resolveColor(a.color, theme, st);
           if (a.rx || a.ry) {
             const rx = num(a.rx, 20), ry = num(a.ry, 13);
@@ -5315,7 +5404,7 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','illustration','block_arrow','brace','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge','dot_row','chip_row','code','table','zoom_callout','status_badge']);
+    const shared=new Set(['icon','illustration','block_arrow','brace','legend','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge','dot_row','chip_row','code','table','zoom_callout','status_badge']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;

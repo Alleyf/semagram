@@ -311,7 +311,57 @@ export function dslAtoms(engine, source, theme) {
     } else if (type === "path") {
       kind = "stroke"; box = pathExtent(a.d); stroke = resolve(a.stroke, null);
     } else if (type === "brace") {
-      kind = "stroke"; const x = num(a, "x", 0), y = num(a, "y", 0), h = num(a, "h", 0); box = [x - 4, y, x + 4, y + h]; stroke = resolve(a.stroke, null);
+      kind = "stroke"; stroke = resolve(a.stroke, null);
+      const hasX = a.x1 !== undefined && a.x2 !== undefined, hasY = a.y1 !== undefined && a.y2 !== undefined;
+      if (hasX) {
+        const xa = Math.min(num(a, "x1", 0), num(a, "x2", 0)), xb = Math.max(num(a, "x1", 0), num(a, "x2", 0));
+        const y0 = num(a, "y", 0), d = Math.max(4, num(a, "depth", num(a, "size", 12)));
+        box = [xa, y0 - d, xb, y0 + d];
+      } else if (hasY) {
+        const ya = Math.min(num(a, "y1", 0), num(a, "y2", 0)), yb = Math.max(num(a, "y1", 0), num(a, "y2", 0));
+        const x0 = num(a, "x", 0), d = Math.max(4, num(a, "depth", num(a, "size", 12)));
+        box = [x0 - d, ya, x0 + d, yb];
+      } else {
+        const x = num(a, "x", 0), y = num(a, "y", 0), h = num(a, "h", 0), w = num(a, "w", 0), dir = String(a.dir || "right").toLowerCase();
+        if (dir === "up" || dir === "down") box = [x, y - Math.abs(h), x + w, y + Math.abs(h)];
+        else box = [x - 24, y, x + 24, y + h];
+      }
+    } else if (type === "legend") {
+      const lx = num(a, "x", 0), ly = num(a, "y", 0), dir = String(a.dir || "row").toLowerCase();
+      const items = String(a.items || a.labels || "").split(",").map(v => v.trim()).filter(Boolean);
+      const cols = String(a.colors || a.item_colors || "known,emerging,query").split(",").map(v => v.trim()).filter(Boolean).map(v => resolve(v, "#e0f2fe"));
+      const size = num(a, "size", 11), color = resolve(a.color, THEME.ink), alpha = num(a, "opacity", 1);
+      const swatch = num(a, "swatch", size * 0.95), lgap = num(a, "gap", size * 0.45), itemGap = num(a, "item_gap", size * 1.4);
+      const fontRaw = String(a.font || (doc.canvas && doc.canvas.font) || res.canvas?.font || "").trim();
+      const family = /^(sans|arial)$/i.test(fontRaw) ? "Arial" : /^(times|serif|math)$/i.test(fontRaw) || !fontRaw ? "Times New Roman" : fontRaw;
+      let cursor = 0;
+      items.forEach((t, i) => {
+        const col = cols[i % cols.length], tw = estimateTextWidth(t, `${size}px ${family}`);
+        if (dir === "col") {
+          const yy = ly + cursor, cy = yy + size * 0.32;
+          atoms.push({
+            id: it.id ? `${it.id}:${i}` : null, type: "rect", kind: "shape", box: [lx, cy - swatch * 0.36, lx + swatch, cy + swatch * 0.36], poly: null,
+            fill: col, stroke: null, strokeWidth: 1, alpha, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+          });
+          atoms.push({
+            id: it.id ? `${it.id}:${i}:text` : null, type: "text", kind: "text", box: [lx + swatch + lgap, yy, lx + swatch + lgap + tw, yy + size], anchor: [lx + swatch + lgap, cy], poly: null,
+            fill: color, stroke: null, strokeWidth: 1, alpha, text: t, fontSize: size, fontWeight: "normal", fontFamily: family, align: "start", runs: [{ text: t, fill: color }],
+          });
+          cursor += size * num(a, "lh", 1.5);
+        } else {
+          const xx = lx + cursor, cy = ly + size * 0.32;
+          atoms.push({
+            id: it.id ? `${it.id}:${i}` : null, type: "rect", kind: "shape", box: [xx, cy - swatch * 0.36, xx + swatch, cy + swatch * 0.36], poly: null,
+            fill: col, stroke: null, strokeWidth: 1, alpha, text: null, fontSize: 12, fontWeight: "normal", fontFamily: "Arial", align: "start", runs: null,
+          });
+          atoms.push({
+            id: it.id ? `${it.id}:${i}:text` : null, type: "text", kind: "text", box: [xx + swatch + lgap, ly, xx + swatch + lgap + tw, ly + size], anchor: [xx + swatch + lgap, cy], poly: null,
+            fill: color, stroke: null, strokeWidth: 1, alpha, text: t, fontSize: size, fontWeight: "normal", fontFamily: family, align: "start", runs: [{ text: t, fill: color }],
+          });
+          cursor += swatch + lgap + tw + itemGap;
+        }
+      });
+      continue;
     } else if (type === "zoom_callout") {
       // Source frame + magnified target panel are two rects; the label sits inside the target.
       const sx = num(a, "x", 0), sy = num(a, "y", 0), sw0 = num(a, "w", 60), sh0 = num(a, "h", 40);

@@ -192,6 +192,34 @@ export function dslElements(doc) {
       const x = num("x") || 0, y = num("y") || 0;
       box = { x: x - r, y: y - r, w: (n - 1) * gap + 2 * r, h: 2 * r + (a.labels ? (num("label_size") || 10.5) + 4 : 0) };
       label = a.labels || "";
+    } else if (type === "brace") {
+      const hasX = a.x1 !== undefined && a.x2 !== undefined, hasY = a.y1 !== undefined && a.y2 !== undefined;
+      const d = Math.max(4, num("depth") || num("size") || 12);
+      if (hasX) {
+        const xa = Math.min(num("x1") || 0, num("x2") || 0), xb = Math.max(num("x1") || 0, num("x2") || 0), y0 = num("y") || 0;
+        box = { x: xa, y: y0 - d, w: xb - xa, h: d * 2 };
+      } else if (hasY) {
+        const ya = Math.min(num("y1") || 0, num("y2") || 0), yb = Math.max(num("y1") || 0, num("y2") || 0), x0 = num("x") || 0;
+        box = { x: x0 - d, y: ya, w: d * 2, h: yb - ya };
+      } else if (/^(up|down)$/i.test(String(a.dir || ""))) {
+        const x = num("x") || 0, y = num("y") || 0, w = num("w") || 100, h = Math.abs(num("h") || 24);
+        box = { x, y: y - h, w, h: h * 2 };
+      } else {
+        const x = num("x") || 0, y = num("y") || 0, h = num("h") || 100;
+        box = { x: x - 24, y, w: 48, h };
+      }
+      label = a.label || "";
+    } else if (type === "legend") {
+      const lx = num("x") || 0, ly = num("y") || 0, dir = String(a.dir || "row").toLowerCase();
+      const items = String(a.items || a.labels || "").split(",").map(v => v.trim()).filter(Boolean);
+      const size = num("size") || 11, swatch = num("swatch") || size * 0.95, lgap = num("gap") || size * 0.45, itemGap = num("item_gap") || size * 1.4;
+      if (dir === "col") {
+        box = { x: lx, y: ly, w: swatch + lgap + Math.max(0, ...items.map(t => textWidth(t, size, false))), h: Math.max(size, items.length * size * num("lh") || items.length * size * 1.5) };
+      } else {
+        const total = items.reduce((acc, t) => acc + swatch + lgap + textWidth(t, size, false) + itemGap, -itemGap);
+        box = { x: lx, y: ly, w: Math.max(0, total), h: size };
+      }
+      label = items.join(" ");
     } else if (type === "chip_row") {
       const items = String(a.items || a.labels || "a,b,c").split(",").filter(v => v.trim());
       const w = num("w") || 44, h = num("h") || 22, gap = num("gap") || 6;

@@ -832,8 +832,9 @@ assert.equal((illus2Frag(illus2OptRes.svg, "il2_rad6").match(/<circle /g) || [])
 assert.equal((illus2Frag(illus2OptRes.svg, "il2_rad9").match(/<circle /g) || []).length, 22, "radial n=9 must draw 9 outer nodes");
 assert.equal((illus2Frag(illus2OptRes.svg, "il2_stack3").match(/<rect /g) || []).length, 3, "stack_cards default n=3 must draw 3 cards");
 assert.equal((illus2Frag(illus2OptRes.svg, "il2_stack5").match(/<rect /g) || []).length, 5, "stack_cards n=5 must draw 5 cards");
-assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid2").match(/rx="1\.1"/g) || []).length, 4, "render_grid default n=2 must draw a 2x2 grid");
-assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid3").match(/rx="1\.1"/g) || []).length, 9, "render_grid n=3 must draw a 3x3 grid");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid2").match(/data-tile="1"/g) || []).length, 4, "render_grid default n=2 must draw a 2x2 grid");
+assert.equal((illus2Frag(illus2OptRes.svg, "il2_grid3").match(/data-tile="1"/g) || []).length, 9, "render_grid n=3 must draw a 3x3 grid");
+assert.ok(!/rx="1\.1"/.test(illus2Frag(illus2OptRes.svg, "il2_grid2")), "render_grid must draw image tiles, not rounded cartoon icons");
 assert.equal((illus2Frag(illus2OptRes.svg, "il2_wave18").match(/<rect /g) || []).length, 19, "waveform default bars=18 must draw 18 bars plus its card");
 assert.equal((illus2Frag(illus2OptRes.svg, "il2_wave26").match(/<rect /g) || []).length, 27, "waveform bars=26 must draw 26 bars plus its card");
 assert.equal((illus2Frag(illus2OptRes.svg, "il2_mat4").match(/<rect /g) || []).length, 17, "matrix default n=4 must draw a 4x4 grid plus its card");
@@ -1053,7 +1054,7 @@ assert.ok(/<rect x="20" y="20" width="80" height="40" rx="6" fill="#ffffff" stro
 assert.ok(/<circle cx="60" cy="100" r="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8" data-prim="circle"\/>/.test(r18Top.svg), "topconf circle defaults");
 assert.ok(/<text data-prim="text"[^>]*font-family="Arial/.test(r18Top.svg), "topconf text defaults to sans");
 assert.ok(/<rect x="20" y="150" width="120" height="40" rx="10" fill="#f8fafc" data-prim="panel"\/>/.test(r18Top.svg), "topconf panel is flat and borderless with a text title");
-assert.ok(r18Top.svg.includes('stroke="#334155"') && r18Top.svg.includes('marker-end="url(#arr_334155)"'), "topconf line defaults to slate");
+assert.ok(r18Top.svg.includes('stroke="#334155"') && r18Top.svg.includes('marker-end="url(#arr_334155_9)"') && r18Top.svg.includes('markerWidth="9"'), "topconf line defaults to slate with the larger topconf arrowhead");
 
 const r18Override = Semagram.compile(`canvas w=300 h=200 bg=#ffffff figure=method
 style rect.stroke=#be123c rect.sw=1.6 rect.rx=2 text.font=times text.size=15 ink=#0f172a
@@ -1086,7 +1087,7 @@ assert.equal(r20Top.errors.length, 0, `round 20 topconf compile errors: ${r20Top
 assert.ok(/<rect [^>]*rx="2" fill="#2563eb" data-prim="bars"\/>/.test(r20Top.svg), "topconf bars are flat fills without a dark outline");
 assert.ok(/<line x1="48" y1="26" x2="48" y2="98" stroke="#94a3b8" stroke-width="0.8" data-prim="bars"\/>/.test(r20Top.svg), "topconf bars axis is light gray");
 assert.ok(/stroke="#94a3b8" stroke-width="0.8" stroke-linejoin="round" data-prim="slab"\/>/.test(r20Top.svg), "topconf slab outline is light gray");
-assert.ok(/fill="#dbeafe" stroke="#94a3b8" stroke-width="0.8" data-prim="vec"\/>/.test(r20Top.svg), "topconf vec outline is light gray");
+assert.ok(/fill="#dbeafe" stroke="#111827" stroke-width="1" data-prim="vec"\/>/.test(r20Top.svg), "topconf vec glyph outline is ink (Round 37)");
 assert.ok(/fill="#dbeafe" stroke="#94a3b8" stroke-width="0.8" data-prim="box3d"\/>/.test(r20Top.svg), "topconf box3d outline is light gray");
 assert.ok(/rx="6" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="0.8"\/>/.test(r20Top.svg), "topconf chip_row outline is light gray");
 assert.ok(/rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"\/>/.test(r20Top.svg), "topconf table grid is light gray");

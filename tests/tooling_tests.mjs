@@ -1714,4 +1714,66 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
     assert.ok(!r.warnings.some((w) => /referencePlan|referenceFit/.test(w)), f + ".sema must not carry reference warnings");
   }
 }
+// round 37: engine primitive fidelity — the comparison against originals and references found
+// primitives whose geometry or style could not express a top-conference figure at all:
+// brace spans (x1/x2 or y1/y2 + label), a legend primitive, square token glyphs, heatmap cell
+// gaps/strokes, render_grid image tiles (not cartoon icons) and larger topconf arrowheads.
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const engine = loadEngine();
+  const compile = (src) => engine.compile(src, engine.themes.original);
+
+  const braceSrc = `canvas w=600 h=320 bg=#ffffff figure=method
+brace id=bh x1=80 x2=280 y=120 depth=14 side=top label="77 + 77 tokens" label_size=16
+brace id=bv x=460 y1=60 y2=240 depth=14 side=right label="4096 channel" label_size=16
+brace id=bl x=60 y=40 w=80 h=16 dir=up stroke=#1f2937 sw=1.5`;
+  const br = compile(braceSrc);
+  assert.equal(br.errors.length, 0, br.stderr || br.errors.join("; "));
+  const brFrag = (id) => { const i = br.svg.indexOf(`id="node_${id}"`); return i < 0 ? "" : br.svg.slice(i, br.svg.indexOf("</g>", i)); };
+  assert.ok(brFrag("bh").includes("M 80.00 120.00 C 80.00 113.00"), "horizontal brace must start at x1 on the given y: " + brFrag("bh").slice(0, 160));
+  assert.ok(brFrag("bh").includes("280.00 120.00"), "horizontal brace must end at x2");
+  assert.ok(brFrag("bh").includes(">77 + 77 tokens<"), "horizontal brace label must render");
+  assert.ok(brFrag("bv").includes("M 460.00 60.00 C 467.00 60.00"), "vertical brace must start at y1 on the given x");
+  assert.ok(brFrag("bv").includes("460.00 240.00"), "vertical brace must end at y2");
+  assert.ok(brFrag("bv").includes(">4096 channel<"), "vertical brace label must render");
+  assert.ok(brFrag("bl").includes("M 60 40 Q 60 29.6 80 29.6"), "legacy brace dir=up geometry must stay byte-stable");
+
+  const legendSrc = `canvas w=600 h=200 bg=#ffffff figure=method
+legend id=lr x=40 y=40 items="frozen,trainable,adapter" colors="#c9f0da,#fde68a,#dbeafe" size=16 swatch=18 gap=8 item_gap=22
+legend id=lc x=40 y=100 dir=col shape=line items="loss,schedule" colors="#0f766e,#d97706" size=16 swatch=16`;
+  const lg = compile(legendSrc);
+  assert.equal(lg.errors.length, 0, lg.errors.join("; "));
+  const lgFrag = (id) => { const i = lg.svg.indexOf(`id="node_${id}"`); return i < 0 ? "" : lg.svg.slice(i, lg.svg.indexOf("</g>", i)); };
+  assert.equal((lgFrag("lr").match(/<rect /g) || []).length, 3, "legend row must draw one swatch per item");
+  assert.ok(lgFrag("lr").includes(">frozen<") && lgFrag("lr").includes(">adapter<"), "legend row must label each swatch");
+  assert.ok(lgFrag("lr").indexOf(">trainable<") > lgFrag("lr").indexOf(">frozen<"), "legend row must keep item order");
+  assert.equal((lgFrag("lc").match(/<line /g) || []).length, 2, "legend shape=line must draw a line sample per item");
+  assert.ok(lgFrag("lc").includes(">loss<") && lgFrag("lc").includes(">schedule<"), "legend column must label each sample");
+
+  const glyphSrc = `canvas w=600 h=200 bg=#ffffff figure=method
+tokens id=tk x=40 y=40 items="img,click,img" w=80 h=36 gap=8 size=16 colors="#dbeafe"
+heatmap id=hm x=40 y=100 w=120 h=80 cols=4 rows=3 values="1,2,3,4;2,3,4,5;3,4,5,6" vmin=1 vmax=6 colors="#eff6ff,#60a5fa,#1d4ed8" cell_labels=1 cell_stroke=#ffffff cell_sw=1
+op id=ox cx=300 cy=60 r=16 sym="x" fill=#fecdd3 stroke=#111827 sw=1.2 size=16
+illustration id=rg kind=render_grid n=3 x=380 y=40 size=110`;
+  const gl = compile(glyphSrc);
+  assert.equal(gl.errors.length, 0, gl.errors.join("; "));
+  const glFrag = (id) => { const i = gl.svg.indexOf(`id="node_${id}"`); return i < 0 ? "" : gl.svg.slice(i, gl.svg.indexOf("</g>", i)); };
+  assert.ok(/<rect [^>]*rx="2"[^>]*stroke="#111827" stroke-width="1.1"/.test(glFrag("tk")), "topconf tokens must draw square glyph cells with an ink outline");
+  assert.equal((glFrag("tk").match(/rx="4"/g) || []).length, 0, "topconf tokens must not fall back to the legacy rounded pill radius");
+  const hmCells = glFrag("hm").match(/data-prim="heatmap"/g) || [];
+  assert.equal(hmCells.length, 12, "heatmap must keep one rect per cell");
+  assert.ok(/width="28.0"/.test(glFrag("hm")) && /stroke="#ffffff" stroke-width="1"/.test(glFrag("hm")), "topconf heatmap must leave a 2px cell gap and honour cell_stroke");
+  assert.equal((glFrag("hm").match(/<text /g) || []).length, 12, "heatmap cell_labels=1 must print every value");
+  assert.ok(glFrag("ox").includes(">×<"), "op sym=x must normalise to the multiplication sign");
+  assert.equal((glFrag("rg").match(/data-tile="1"/g) || []).length, 9, "render_grid n=3 must draw nine image tiles");
+  assert.ok(!glFrag("rg").includes('rx="1.1"'), "render_grid must not draw the old rounded cartoon icons");
+
+  const tokRx = compile(`canvas w=300 h=120 bg=#ffffff\nstyle tokens.rx=0\ntokens id=t x=20 y=20 items="a,b" w=40 h=24 gap=6`);
+  assert.ok(/<rect [^>]*rx="0"[^>]*fill="#e0f2fe"/.test(tokRx.svg), "tokens.rx token must control the token corner radius");
+
+  const arrows = compile(`canvas w=300 h=120 bg=#ffffff figure=method\nline id=l x1=20 y1=60 x2=200 y2=60 arrow=end`);
+  assert.ok(arrows.svg.includes('markerWidth="9"') && arrows.svg.includes('marker-end="url(#arr_334155_9)"'), "topconf arrowheads must use the larger size 9");
+  const legacyArrows = compile(`canvas w=300 h=120 bg=#ffffff\nline id=l x1=20 y1=60 x2=200 y2=60 arrow=end`);
+  assert.ok(legacyArrows.svg.includes('markerWidth="6"') && legacyArrows.svg.includes('marker-end="url(#arr_111827)"'), "legacy arrowheads must stay at size 6");
+}
 console.log("tooling tests OK");
