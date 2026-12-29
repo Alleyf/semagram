@@ -4,6 +4,7 @@
 # Round 30 remediation: rebuilt as branch-converge (three stacked branch panels fan out from
 # q_t and converge into one gated aggregation); each branch owns its attention mask; no
 # three-column template, no bottom formula strip, no numbered dot row, no amber slab.
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=800 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== input column =====

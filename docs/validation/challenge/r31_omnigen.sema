@@ -1,5 +1,6 @@
 # topology: zoom-multiscale — 全局统一生成流水线（交错输入→Phi-3 主干→flow matching→VAE 解码）+ 局部放大：从主干呼出因果/图像内双向注意力掩码与 <img> 视觉 token 细节
 # evidence: modules=Interleaved input|Phi-3 transformer|flow matching|VAE decoder|causal attention|bidirectional in image|KV-cache; examples=X2I (anything to image)|Canny|Depth|Skeleton|Bounding Box|Segmentation|image editing|subject-driven generation|text-to-image; numbers=0.1B images|patch size 2|104 A800 GPUs|56M|16M|6M|4M; illustrative=attention mask; abbr=X2I=anything to image
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== top row: unified generation pipeline (3 unequal panels) =====

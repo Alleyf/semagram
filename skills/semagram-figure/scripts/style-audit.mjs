@@ -12,6 +12,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { findRoot } from "./_lib.mjs";
+import { loadSkeletons as loadRefSkeletons, fitPanels as refFitPanels, normalizePanels as refNormalizePanels, layoutIoU as refLayoutIoU, toneOf as refToneOf } from "./ref_skeleton.mjs";
 
 // #475569 is the STYLE_GUIDE weak-text token (dark slate ink), not a gray annotation.
 const GRAY_EXEMPT = new Set(["#475569"]);
@@ -2061,6 +2062,97 @@ export function auditStyle(file, svgPath) {
   };
   m.nearAlign = nearMiss(xs) + nearMiss(ys);
   if (m.nearAlign > 12) warnings.push(`nearAlign=${m.nearAlign}: 有 ${m.nearAlign} 处边线相差 0.5–3px（看起来像没对齐）；把同组元素吸附到同一 x/y 或同一间距`);
+
+  // 7l) round 36: reference-driven generation. A generated figure retrieves a similar-type
+  //     top-conference reference from the Venue Atlas and follows its layout skeleton:
+  //       # reference: <atlas id> — <why this reference fits the content>
+  //     referencePlan  the declaration exists, the id is in venue-skeletons.json, the reason is real
+  //     referenceFit   the figure actually follows that reference: column count ±1, aspect ±0.4,
+  //                    ≥1 tone family overlap, panel count ±2, median text scale ±0.5%W, and
+  //                    normalized panel geometry IoU ≥ 0.35 against the reference's fitted grid.
+  m.referencePlan = null;
+  m.referenceFit = null;
+  m.reference = null;
+  if (isGenerated) {
+    const refM = /^#\s*reference:\s*([A-Za-z0-9_-]+)\s*(?:—|--|-|:)\s*(.+)$/im.exec(raw);
+    if (!refM) {
+      m.referencePlan = 0;
+      warnings.push(`referencePlan=missing: 生成图没有声明参考图；先用 refpick 检索同类型顶会参考图（node skills/semagram-figure/scripts/refpick.mjs --text "..." --pattern architecture），再用 bin/refgen.mjs 按参考图骨架起稿，并在头部写 "# reference: <atlas id> — <为何该参考图贴合本内容>"`);
+    } else if (/^legacy$/i.test(refM[1])) {
+      // Explicit, auditable opt-out for figures authored before the Round 36 reference workflow.
+      m.referencePlan = "legacy";
+    } else {
+      const refId = refM[1].toUpperCase();
+      const refWhy = refM[2].trim();
+      let skel = null;
+      try {
+        const { map } = loadRefSkeletons();
+        skel = map.get(refId) || null;
+      } catch { skel = null; }
+      if (!skel) {
+        m.referencePlan = 0;
+        warnings.push(`referencePlan=${refId}: 声明的参考图 ${refId} 不在 venue-skeletons.json（45 张顶会图集）里；用 refpick 检索真实参考图 id`);
+      } else if (refWhy.length < 8) {
+        m.referencePlan = 0;
+        warnings.push(`referencePlan=reason: 参考图 ${refId} 的声明理由太短（"${refWhy}"）；写清为何该参考图的版式/图类型贴合本内容（≥8 字）`);
+      } else {
+        m.referencePlan = 1;
+        m.reference = { id: refId, pattern: skel.pattern, venue: skel.venue, year: skel.year, reason: refWhy };
+        const figBoxes = [];
+        const figTones = new Set();
+        for (const l of lines) {
+          const t = l.trim();
+          if (!/^(panel|rect|zone)\b/.test(t)) continue;
+          const x = numOf(t, "x", NaN), y = numOf(t, "y", NaN), w = numOf(t, "w", 0), h = numOf(t, "h", 0);
+          if (!Number.isFinite(x) || !Number.isFinite(y) || w * h < cw * ch * 0.06) continue;
+          figBoxes.push({ x, y, w, h });
+        }
+        const topBoxes = figBoxes.filter((b) => !figBoxes.some((q) => q !== b && b.x >= q.x - 4 && b.y >= q.y - 4 && b.x + b.w <= q.x + q.w + 4 && b.y + b.h <= q.y + q.h + 4));
+        for (const l of lines) {
+          const t = l.trim();
+          if (!/^(panel|rect|zone|chip_row|tokens|bars|heatmap)(\s|$)/.test(t)) continue;
+          const fill = fillOf(t);
+          if (!fill || !/^#[0-9a-fA-F]{6}$/.test(fill) || NEAR_WHITE(fill)) continue;
+          const tn = refToneOf(fill);
+          if (tn) figTones.add(tn);
+        }
+        const xsFig = [...new Set(topBoxes.map((b) => Math.round(b.x / (cw * 0.08))))].sort((a, b) => a - b);
+        const figCols = xsFig.length;
+        const figAspect = Number((cw / ch).toFixed(2));
+        const refAspect = Number(skel.aspect) || figAspect;
+        const refCols = Number(skel.columns) || 1;
+        const refPanels = (skel.panels || []).length;
+        const skelTones = skel.tones || [];
+        const toneHit = skelTones.length === 0 || [...figTones].some((t) => skelTones.includes(t));
+        const textSizes = textLines.map((l) => numOf(l.trim(), "size", 20)).filter((v) => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+        const medPx = textSizes.length ? textSizes[Math.floor(textSizes.length / 2)] : 20;
+        const medPctW = Number((100 * medPx / cw).toFixed(2));
+        const refBody = Number(skel.bodyPxPctW) || medPctW;
+        let iou = 0;
+        if (topBoxes.length >= 2 && refPanels >= 1) {
+          const fitted = refNormalizePanels(refFitPanels(topBoxes.length, skel));
+          const emitted = refNormalizePanels(topBoxes);
+          iou = refLayoutIoU(emitted, fitted);
+        }
+        const fails = [];
+        if (topBoxes.length >= 2) {
+          if (Math.abs(figCols - refCols) > 1) fails.push(`栏数 ${figCols} vs 参考 ${refCols}`);
+          if (Math.abs(topBoxes.length - Math.max(1, refPanels)) > 2) fails.push(`面板数 ${topBoxes.length} vs 参考 ${refPanels}`);
+          if (iou < 0.35) fails.push(`面板几何 IoU ${iou} < 0.35`);
+        }
+        const refAspectEff = Math.max(1.3, Math.min(1.8, refAspect));
+        if (Math.abs(figAspect - refAspect) > 0.4 && Math.abs(figAspect - refAspectEff) > 0.4) fails.push(`宽高比 ${figAspect} vs 参考 ${refAspect}`);
+        if (!toneHit) fails.push(`色系 ${[...figTones].join("/") || "无"} 与参考 ${skelTones.join("/")} 无重合`);
+        if (Math.abs(medPctW - refBody) > 0.5) fails.push(`中位字号 ${medPctW}%W vs 参考 ${refBody}%W`);
+        m.referenceFit = fails.length ? 0 : 1;
+        m.referenceIoU = iou;
+        m.referenceCols = `${figCols}/${refCols}`;
+        m.referencePanels = `${topBoxes.length}/${refPanels}`;
+        m.referenceTones = `${[...figTones].join("/") || "无"}/${skelTones.join("/") || "neutral"}`;
+        if (fails.length) warnings.push(`referenceFit=0: 声明的参考图 ${refId}（${skel.pattern}，${skel.venue} ${skel.year}）没有被照做（${fails.join("；")}）；严格按参考图骨架重排：栏数/面板几何/宽高比/色系/字号都要跟着参考图走，或改选真正贴合的参考图`);
+      }
+    }
+  }
 
   const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style, round13)" : "ok (DSL checks only; SVG-level checks skipped)";
   return { warnings, detail, ...m };

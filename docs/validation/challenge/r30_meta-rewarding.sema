@@ -1,4 +1,5 @@
 # topology: closed-loop — 三角色自博弈迭代：DPO 更新后的模型沿外轨回流到下一轮，形成自我改进闭环
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ---- stage panels (pastel, flat) ----

@@ -5,6 +5,7 @@
 # sandboxed runtime -> observation -> event stream -> agent); delegation is a sub-loop with
 # its own return edge; UI and runtime icons are registry-provider logos (sanitized SVG,
 # cached under assets/cache). No three-column template, no numbered dot row, no amber slab.
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== user -> agent -> action (top row) =====

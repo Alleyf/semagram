@@ -1,6 +1,7 @@
 # evidence: modules=Input & Embedding|Transformer Block|Output & Feedback|Multi-Head Attention|Feed-Forward Network; examples=The cat sat on the mat.|mat; numbers=512|2048|64; illustrative=Attention weights
 # topology: dual-line-dataflow — 前向数据流（左→中→右）与梯度反馈外轨双线并行，三阶段纵向分区
 # figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # Transformer architecture — Method Figure (round 14)
 # Method-only data flow: tokens -> embedding + positional encoding -> residual stream ->
 # multi-head attention (6x6 weights) -> add & norm -> FFN -> add & norm -> hidden states ->

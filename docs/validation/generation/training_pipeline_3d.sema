@@ -1,6 +1,7 @@
 # evidence: modules=Patch Embedding|Transformer|Decoder & Output|Reconstruction objective; examples=KiTS19|case 00012|64×64×32; numbers=256|512|31.2 dB|4×4; illustrative=CT slice|error map
 # topology: running-example — KiTS19 case 00012 的 64×64×32 体数据贯穿 patch→transformer→decoder→重建目标
 # figure-type: pipeline
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # 3D Medical Volume Reconstruction Pipeline — Method Figure (round 14)
 # 1200x824 (aspect 1.46). Three unequal flat panels (blue / teal / amber) cover 34% of
 # the canvas; the bottom white band shows the reconstruction objective with real

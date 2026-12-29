@@ -1,4 +1,5 @@
 # figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # topology: zoom-multiscale — 关键创新藏在局部编码器交叉注意力与熵分块内部，用放大呼出展开字节到块的汇聚细节
 # evidence: modules=Entropy Patching|Local Encoder|Latent Global Transformer|Local Decoder|Hash n-gram Embeddings; examples=Mozart|Magic Flute; numbers=8B parameters|4T training bytes|n = 3..8; illustrative=entropy profile|attention weights; abbr=BLT=Byte Latent Transformer
 

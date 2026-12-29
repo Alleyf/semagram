@@ -1,5 +1,6 @@
 # topology: closed-loop — 流式记忆闭环：image encoder → memory attention（条件于 memory bank）→ mask decoder → mask → memory encoder → memory bank → 回到 memory attention；数据引擎 SAM 2 in the loop 再训练回路
 # evidence: modules=Image encoder|Memory attention|Prompt encoder|Mask decoder|Memory encoder|Memory bank|Data engine|SA-V dataset; examples=SA-V|Phase 1|Phase 2|Phase 3|SAM 2 Mask|Hiera; numbers=37.8|7.4|4.5|5.1x|8.4x|16K|63.5K|197.0K|50.9K|642.6K|190.9K|451.7K|53x|42.5%|54%|46%|14 s; abbr=SAM=Segment Anything Model|PVS=promptable visual segmentation|MAE=masked autoencoder|FIFO=first-in first-out
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== top row: image encoder + streaming memory loop =====

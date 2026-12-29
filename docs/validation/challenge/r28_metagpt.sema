@@ -2,6 +2,7 @@
 # Round 28 dynamic challenge set — blind generation from Abstract + Method only.
 # 1240x780 (aspect 1.59). SOP assembly line (5 role cards) -> publish-subscribe message pool ->
 # executable feedback loop (zoom_callout from the Engineer card) + role subscription matrix.
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== stage headers =====

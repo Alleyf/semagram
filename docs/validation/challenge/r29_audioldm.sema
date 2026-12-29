@@ -6,6 +6,7 @@
 # step instead of a third column; no bottom formula strip, no numbered dot row, no amber slab.
 # Mel-spectrogram and waveform evidence anchors come from the python provider (data_bitmap),
 # cached under assets/cache and traced in manifest.json.
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=740 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== training track (white container, top) =====

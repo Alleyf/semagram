@@ -2,6 +2,7 @@
 # 1240x760 (aspect 1.63). Three progressive resolution stages (256 -> 512 -> 1024)
 # with increasing MM-DiT depth (N_1 < N_2 < N_3), piecewise flow windows, and
 # joint multi-resolution training. No in-figure title, no result tables/curves.
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== stage panels (flat pastel, core stage stroked) =====

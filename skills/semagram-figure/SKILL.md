@@ -129,6 +129,17 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 3. `illustration kind=matrix` 且 size ≥ 80 时在左侧或下方加行/列标签（`unlabeledMatrix` = 0）。
 4. 写完跑 `style-audit`：`hollowModule` = 0、`floatingPanel` = 0、`unlabeledMatrix` = 0。
 
+## 参考图驱动生成（Round 36，写 `.sema` 前必做）
+
+生成新图不要凭空排版：先检索同类型顶会参考图，再按参考图骨架起稿（用户 2026-12-29 反馈：「要有参考能力比如给定要生成的内容，自动检索相似类型顶会参考图，然后严格按照参考图生成」）。
+
+1. **写 `content.json`**：`figureType` / `title` / `topology`（原型 + 理由）/ `keywords` / `modules`（≥3）/ `examples` / `numbers` / `illustrative` / `abbr` / `panels[]`；每个 panel 用 `kind`：`modules`（`items` 可写 `{title, sub:[...]}` 画模块内部子块）/ `chips` / `list` / `formula` / `heatmap` / `bars`，可带 `extra` 注释行。
+2. **起稿**：`node bin/refgen.mjs --content content.json --type architecture --out fig.sema --report report.json`。脚本用 `refpick` 检索同 pattern 参考图（45 张顶会图集），把参考图的归一化面板几何 / 栏数 / 宽高比 / 色系 / 正文字号拟合到画布，输出面板框、阶段徽章、模块卡片、数据面板与沿沟槽走的网格邻接箭头，并在头部写 `# reference: <atlas id> — <理由>`。
+3. **只填充内容**：在面板内细化模块内部子块、残差/跳连、≤2 条公式、真实示例与数值；**不要改面板矩形几何**（`referenceFit` 的面板 IoU 依赖它）。
+4. **复核**：`node skills/semagram-figure/scripts/style-audit.mjs fig.sema` → `referencePlan` = 1、`referenceFit` = 1、其余 0 告警；再跑 `qa_gate` 与 `verify --design --strict --geometry`。
+
+早于 Round 36 的历史图在头部保留 `# reference: legacy — …`；新图不允许用 legacy。
+
 ## PDF / Idea → 机制级参考设计新图
 
 **不要直接手写文本框堆砌图**；按下面四步走机制级生成层（规范见 `references/mechanism-spec.md`）：

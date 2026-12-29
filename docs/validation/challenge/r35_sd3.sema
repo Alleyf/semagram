@@ -1,4 +1,5 @@
 # figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # topology: branch-converge — 文本与图像两条模态分支独立编码后汇入同一联合注意力主干
 # evidence: modules=Frozen Encoder|Latent Patchify|MM-DiT Block|Joint Attention|Modality Weights|Scaling with Depth d|VAE Decoder|Flow Noise Sampler; examples=text tokens|image patches|timestep t|2×2 Patchify; numbers=64·d|4·64·d|d heads; illustrative=~; abbr=MM=Multimodal
 canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method

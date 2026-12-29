@@ -1,5 +1,6 @@
 # topology: closed-loop — 动态 agent 遍历闭环：Planning→Coding→Debugging 失败回退到 Coding（t 次）与下一高置信 plan（k 轮），形成迭代修正回路
 # evidence: modules=Retrieval Agent|Planning Agent|Coding Agent|Debugging Agent|Dynamic Agent Traversal|confidence score|sample I/O; examples=HumanEval|MBPP|APPS|CodeContests|xCodeEval|k similar problems|t debug attempts|sample I/O; numbers=93.9|83.1|22.0|28.5|45.3|O(kt); illustrative=0.9|0.8|0.7
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== top row: four LLM agents (unequal panels) =====

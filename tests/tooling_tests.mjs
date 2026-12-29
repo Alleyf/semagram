@@ -1630,4 +1630,88 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
     assert.equal(res.unlabeledMatrix, 0, `${f}.sema must not have an unlabeled large matrix`);
   }
 }
+// round 36: reference-driven generation — given the content, retrieve a similar-type top-conference
+// reference from the Venue Atlas, follow its layout skeleton, and verify the claim with the
+// referencePlan / referenceFit gates (missing declaration, unknown id, short reason, wrong skeleton).
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const { fitPanels, normalizePanels, layoutIoU, loadSkeletons } = await import(pathToFileURL(path.join(S, "ref_skeleton.mjs")).href);
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-refgen-"));
+  const content = {
+    figureType: "architecture",
+    emphasis: 1,
+    title: "Medusa: multiple decoding heads on a frozen LLM backbone",
+    topology: "branch-converge — 冻结 LLM Backbone 扇出多个 Medusa Heads 并行预测多步 token，候选树汇聚后由 Typical Acceptance 接受最长前缀",
+    keywords: ["LLM inference", "multiple decoding heads", "speculative decoding", "tree attention", "transformer backbone"],
+    modules: ["LLM Backbone", "Medusa Heads", "Candidate Tree", "Typical Acceptance"],
+    examples: ["Vicuna 7B"],
+    numbers: ["5 heads", "2.2×", "2.8×"],
+    illustrative: ["tree attention mask"],
+    abbr: { LLM: "Large Language Model" },
+    panels: [
+      { title: "LLM Backbone", kind: "modules", items: [{ title: "Transformer Blocks", sub: ["Self-Attn", "MLP", "Norm"] }, { title: "Hidden State" }, { title: "Original LM Head", sub: ["Linear", "Softmax"] }], extra: ["Vicuna 7B backbone"] },
+      { title: "Medusa Heads", kind: "modules", items: [{ title: "Medusa Head k", sub: ["Linear W1", "SiLU", "Linear W2"] }, { title: "Residual Add" }, { title: "5 Heads Parallel" }], extra: ["Predict t+1 to t+5 per step"] },
+      { title: "Candidate Tree", kind: "heatmap", cols: 4, rows: 4, xlabels: "t+1,t+2,t+3,t+4", ylabels: "t+1,t+2,t+3,t+4", values: "1,0,0,0;1,1,0,0;1,0,1,0;1,0,0,1", extra: ["tree attention mask", "K+1 tokens verified"] },
+      { title: "Typical Acceptance", kind: "bars", values: "2.2,2.3,2.8", labels: "Medusa-1,Medusa-2,Medusa-2+", extra: ["Medusa-1 2.2× · Medusa-2 2.3-2.8×"] },
+    ],
+  };
+  const contentPath = path.join(td, "content.json");
+  fs.writeFileSync(contentPath, JSON.stringify(content), "utf8");
+  const outPath = path.join(td, "gen.sema");
+  const rg = spawnSync(process.execPath, [path.join(root, "bin", "refgen.mjs"), "--content", contentPath, "--type", "architecture", "--out", outPath], { cwd: root, encoding: "utf8", timeout: 60000 });
+  assert.equal(rg.status, 0, rg.stderr);
+  const sema = fs.readFileSync(outPath, "utf8");
+  assert.match(sema, /^# reference: [A-Z][A-Z0-9]+ — .{8,}/m, "refgen must declare the retrieved reference id and reason");
+  assert.match(sema, /^# figure-type: architecture$/m);
+  assert.match(sema, /^# topology: branch-converge/m);
+  assert.match(sema, /^# evidence: modules=LLM Backbone\|Medusa Heads/m);
+  const res = auditStyle(outPath);
+  assert.deepEqual(res.warnings, [], "refgen output must be style-clean: " + res.warnings.join(" | "));
+  assert.equal(res.referencePlan, 1, "refgen output must declare a real reference");
+  assert.equal(res.referenceFit, 1, "refgen output must follow the reference skeleton");
+  assert.ok(res.referenceIoU >= 0.8, "refgen panels must follow the fitted reference grid (IoU " + res.referenceIoU + ")");
+  assert.equal(res.figureTypeFit, 1);
+  assert.equal(res.topologyFit, 1);
+  assert.equal(res.hollowModule, 0);
+  assert.equal(res.floatingPanel, 0);
+  assert.ok(res.mediaArtifacts >= 2, "reference skeleton must carry >=2 data artifacts");
+
+  // the skeleton fitter keeps the panel count and never leaves the canvas
+  const { map } = loadSkeletons();
+  for (const id of ["HD03", "P01", "A02", "S01", "T02"]) {
+    for (const n of [2, 3, 4, 5]) {
+      const fitted = normalizePanels(fitPanels(n, map.get(id)));
+      assert.equal(fitted.length, n, "fitPanels must yield exactly the content panel count");
+      for (const p of fitted) assert.ok(p.x >= -0.02 && p.x + p.w <= 1.02 && p.y >= -0.02 && p.y + p.h <= 1.02, "fitted panels stay inside the canvas");
+    }
+  }
+  assert.equal(layoutIoU(normalizePanels(fitPanels(4, map.get("HD03"))), normalizePanels(fitPanels(4, map.get("HD03")))), 1);
+
+  // gate: missing declaration, unknown id, short reason, wrong skeleton, explicit legacy
+  const head = "# figure-type: architecture\n# topology: dual-line-dataflow — 参考图门禁测试用例\n# evidence: modules=Encoder|Decoder|Attention; examples=csvkit #412\n";
+  const body = "canvas w=800 h=500 bg=#ffffff font=arial snap=4 figure=method\n";
+  const shapes = 'rect x=40 y=40 w=300 h=200 rx=4 fill=#dbeafe stroke=#cbd5e1 sw=1.2\nrect x=420 y=40 w=300 h=200 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=1.2\nline x1=340 y1=140 x2=420 y2=140 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px\ntext x=60 y=90 size=20 text="Encoder"\ntext x=440 y=90 size=20 text="Decoder"\ntext x=60 y=300 size=20 text="csvkit #412"\n';
+  const write = (name, bodyText) => { const p = path.join(td, name); fs.writeFileSync(p, bodyText); return p; };
+  const missing = auditStyle(write("missing.sema", head + body + shapes));
+  assert.equal(missing.referencePlan, 0, "a generated figure without a reference declaration must be flagged");
+  assert.ok(missing.warnings.some((w) => /referencePlan=missing/.test(w)));
+  const legacy = auditStyle(write("legacy.sema", head + "# reference: legacy — 早于参考图流程的历史图\n" + body + shapes));
+  assert.equal(legacy.referencePlan, "legacy", "an explicit legacy declaration opts out of the reference gate");
+  assert.ok(!legacy.warnings.some((w) => /referencePlan|referenceFit/.test(w)));
+  const unknown = auditStyle(write("unknown.sema", head + "# reference: ZZZ99 — 这张参考图并不在图集里\n" + body + shapes));
+  assert.equal(unknown.referencePlan, 0, "an unknown reference id must be rejected");
+  assert.ok(unknown.warnings.some((w) => /referencePlan=ZZZ99/.test(w)));
+  const shortWhy = auditStyle(write("short.sema", head + "# reference: HD03 — 好看\n" + body + shapes));
+  assert.equal(shortWhy.referencePlan, 0, "a too-short reason must be rejected");
+  const wrong = auditStyle(write("wrong.sema", head + "# reference: S01 — 2.57 宽高比的 teaser 参考图，与本图 1.6 的架构网格不符\n" + body + shapes));
+  assert.equal(wrong.referencePlan, 1);
+  assert.equal(wrong.referenceFit, 0, "declaring a reference whose skeleton is not followed must fail referenceFit");
+  assert.ok(wrong.warnings.some((w) => /referenceFit=0/.test(w)));
+  fs.rmSync(td, { recursive: true, force: true });
+  for (const f of ["architecture_transformer", "paper_diffupac", "pipeline_rag", "training_pipeline_3d", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars", "agent_loop", "paper_wkm"]) {
+    const r = auditStyle(path.join(root, "docs", "validation", "generation", f + ".sema"));
+    assert.ok(r.referencePlan === 1 || r.referencePlan === "legacy", f + ".sema must declare a reference or an explicit legacy marker");
+    assert.ok(!r.warnings.some((w) => /referencePlan|referenceFit/.test(w)), f + ".sema must not carry reference warnings");
+  }
+}
 console.log("tooling tests OK");

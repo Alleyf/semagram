@@ -1,4 +1,5 @@
 # figure-type: running-example
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # topology: branch-converge — 同一提示采样出多条并行推理路径，再汇聚到多数投票，分支汇聚结构最贴合机制
 # evidence: modules=Chain-of-Thought Prompt|Sampled Reasoning Paths|Majority Vote Aggregation|Weighted Aggregation; examples=Janet's ducks|The answer is $18; numbers=3 sampled outputs; illustrative=2 of 3 votes|token weights|weighted scores; abbr=~
 

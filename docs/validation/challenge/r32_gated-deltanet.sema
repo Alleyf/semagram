@@ -1,5 +1,6 @@
 # topology: zoom-multiscale — 全局：GatedDeltaNet-H1 / GatedDeltaNet-H2 混合块（嵌套残差链：Gated DeltaNet / Mamba2 / SWA / MLP + ⊕ 残差汇合）→ 局部放大：从 H2 的 Gated DeltaNet 块呼出 Block Design（Linear→Conv→L2→q,k；Linear→Conv→v；Linear→α,β；输出门→⊗→Norm→Gated Delta Rule）
 # figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # evidence: modules=Gated DeltaNet|Gated DeltaNet-H1|Gated DeltaNet-H2|Block Design|Gated Delta Rule|MLP|SWA|Mamba2; examples=GatedDeltaNet-H1|GatedDeltaNet-H2|Block Design; numbers=~benchmark results; abbr=SWA=sliding window attention
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 

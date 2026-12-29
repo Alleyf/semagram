@@ -1,5 +1,6 @@
 # topology: dual-line-dataflow — 统一 token 序列进入共享 Show-o Transformer 后分成理解（causal + NTP）与生成（full + MTP）两条并行轨道，再汇入联合目标
 # figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # evidence: modules=Unified Tokenization|Unified Prompting|Unified Vocabulary|Omni-Attention|Show-o Transformer|Next Token Prediction|Mask Token Prediction|QK-Norm; examples=[MMU]|[T2I]|[SOT]|[EOT]|[SOI]|[EOI]|[MASK]; numbers=8,192|16×16|256×256; illustrative=causal mask|full mask; abbr=MMU=multimodal understanding|T2I=text-to-image|SOT=start of text|EOT=end of text|SOI=start of image|EOI=end of image|NTP=next token prediction|MTP=mask token prediction
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 

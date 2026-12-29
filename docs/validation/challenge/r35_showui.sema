@@ -1,4 +1,5 @@
 # figure-type: pipeline
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # topology: zoom-multiscale — 从 LLM 自注意力呼出放大面板展开 UI 连通图与 token 选择细节
 # evidence: modules=Screenshot Input|Vision Encoder|LLM (Qwen2-VL-2B)|UI Token Selection|Interleaved VLA|Instructional Tuning|UI Connected Graph; examples=1344×756 screenshot|1296 → 291|1296 → 986|Qwen2-VL-2B; numbers=75.1%|33%|1.4×|5184|1296; illustrative=~; abbr=README=action guide
 canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method

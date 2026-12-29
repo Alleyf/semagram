@@ -1,4 +1,5 @@
 # figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # topology: closed-loop — 候选生成、树注意力与典型接受后把接受前缀回灌到下一解码步
 # evidence: modules=LLM Backbone|Medusa Heads|Candidate Tree|Tree Attention|Typical Acceptance|Training Recipe; examples=Vicuna 7B|ShareGPT|s1 = 2|s2 = 3; numbers=2.2×|2.3-2.8×|5 heads; illustrative=tree attention mask; abbr=~
 canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method

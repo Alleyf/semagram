@@ -3,6 +3,7 @@
 # 1240x720 (aspect 1.72). Three unequal flat pastel panels: preference triple -> monolithic
 # objective (SFT + odds-ratio loss) -> odds-ratio penalty; a zoom_callout opens the L_OR box
 # into the gradient decomposition (delta(d) * h(d)), plus a 5x5 L_OR surface heatmap.
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=720 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== stage headers =====

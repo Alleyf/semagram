@@ -1,4 +1,5 @@
 # figure-type: pipeline
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 # topology: dual-line-dataflow — 数据监督线与模型多任务线两条并行轨道，经四个阶段容器串联成语音识别流水线
 # evidence: modules=Web-Scale Audio Filtering|Log-Mel Spectrogram|Encoder-Decoder Transformer|Multitask Token Format; examples=680,000 hours|VoxLingua107|30-second segments; numbers=680,000 hours|16,000 Hz|80-channel log-Mel|25 ms windows|10 ms stride|99 languages|20 ms timestamps; illustrative=spectrogram energy; abbr=BPE=Byte Pair Encoding
 

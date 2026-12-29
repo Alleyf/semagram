@@ -1,5 +1,6 @@
 # topology: dual-line-dataflow — 双轨并行：上轨 MCTS* 树搜索（选择→扩展→贪心 rollout→回传 v_k），下轨 PRM 与策略模型互训（D_V 训练 V_θ、D_G 训练 π_S），两轨交换价值与轨迹
 # evidence: modules=MCTS*|Process Reward Model|Policy Model|LLM Self-Training|Node selection|Expansion|Greedy rollout|Value backprop|quality value|weighted reward; examples=MuZero-style learning|ReST-EM|Self-Rewarding LM|MATH-SHEPHERD; numbers=4 stages|v_k \in [0, 1]; illustrative=step rewards|value estimates; abbr=MCTS=Monte Carlo Tree Search|PRM=Process Reward Model|ORM=Outcome Reward Model|MC=Monte Carlo
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ===== top track: MCTS* four stages (unequal panels) =====
