@@ -1,5 +1,6 @@
 # evidence: modules=Query|Retrieve|Rerank|Generate|Dense encoder|Cross-encoder; examples=dengue|WHO Fever Guidelines|NEJM Dengue Review; illustrative=Cross-encoder score|0.91|0.88|0.42|0.19
 # topology: running-example — 一个真实查询（fever / dengue）贯穿 Query→Retrieve→Rerank→Generate 四个阶段
+# figure-type: pipeline
 # Retrieval-Augmented Generation pipeline — Method Figure (round 14)
 # Data flow + core mechanisms only: Query -> Retrieve -> Rerank -> Generate.
 # No code blocks, no result tables, no loss curves, no cartoon illustrations, no bottom summary strip.

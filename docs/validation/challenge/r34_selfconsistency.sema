@@ -1,0 +1,85 @@
+# figure-type: running-example
+# topology: branch-converge — 同一提示采样出多条并行推理路径，再汇聚到多数投票，分支汇聚结构最贴合机制
+# evidence: modules=Chain-of-Thought Prompt|Sampled Reasoning Paths|Majority Vote Aggregation|Weighted Aggregation; examples=She eats 3 for breakfast|The answer is 18; numbers=3 sampled outputs; illustrative=2 of 3 votes|token weights; abbr=~
+
+canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method
+
+# ---------- top row: prompt -> sampled paths -> majority vote ----------
+panel x=32 y=48 w=300 h=288 fill=#f2eefc style=paper
+panel x=356 y=48 w=560 h=288 fill=#eaf4ff style=paper
+panel x=944 y=48 w=264 h=288 fill=#e6f7f7 style=paper stroke=#0f766e sw=1.2
+
+# stage 1: chain-of-thought prompt
+illustration kind=step_badge n=1 x=44 y=60 size=32 color=#7c3aed
+text x=84 y=88 text="Prompt" size=24 weight=700 color=#111827
+text x=48 y=120 text="Chain-of-Thought Prompt" size=20 weight=700 color=#475569
+text x=48 y=156 text="She eats 3 for breakfast" size=20 weight=700 color=#111827
+text x=48 y=184 text="9 eggs × 2 = 18" size=20 color=#475569
+tokens x=48 y=204 items="Q,steps,A" w=64 h=32 gap=8 size=16 colors="#ddd6fe,#c4b5fd,#a78bfa"
+text x=48 y=264 text="exemplar format" size=20 color=#475569
+text x=48 y=304 text="3 sampled outputs" size=20 color=#475569
+
+# stage 2: sampled reasoning paths
+illustration kind=step_badge n=2 x=368 y=60 size=32 color=#1d4ed8
+text x=408 y=88 text="Reasoning Paths" size=24 weight=700 color=#111827
+text x=408 y=120 text="Sampled Reasoning Paths" size=20 weight=700 color=#475569
+text x=408 y=144 text="Sampling Decoder" size=20 weight=700 color=#111827
+chip_row x=408 y=152 items="temperature,top-k,nucleus" w=104 h=32 gap=8 size=16 colors="#dbeafe,#bfdbfe,#93c5fd"
+rect x=372 y=188 w=528 h=44 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=384 y=216 text="Output 1" size=20 weight=700 color=#0f766e
+text x=480 y=216 text="9 eggs × 2 = 18" size=20 color=#111827
+text x=640 y=216 text="The answer is 18" size=20 weight=700 color=#0f766e
+rect x=372 y=236 w=528 h=44 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=384 y=264 text="Output 2" size=20 weight=700 color=#b45309
+text x=480 y=264 text="reasoning slip" size=20 color=#475569
+text x=640 y=264 text="wrong answer" size=20 weight=700 color=#b45309
+rect x=372 y=284 w=528 h=44 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=384 y=312 text="Output 3" size=20 weight=700 color=#0f766e
+text x=480 y=312 text="9 eggs × 2 = 18" size=20 color=#111827
+text x=640 y=312 text="The answer is 18" size=20 weight=700 color=#0f766e
+
+# stage 3: majority vote aggregation
+illustration kind=step_badge n=3 x=956 y=60 size=32 color=#0f766e
+text x=996 y=88 text="Majority Vote" size=24 weight=700 color=#0f766e
+text x=960 y=120 text="Majority Vote Aggregation" size=16 weight=700 color=#475569
+math x=960 y=160 expr="\max_a \sum_{i=1}^{m} \mathbf{1}[a_i = a]" size=16
+bars x=960 y=184 w=232 h=96 values="2,1" labels="18,wrong" colors="#0f766e,#b45309" label_size=16 value_labels=1
+text x=960 y=312 text="e.g. 2 of 3 votes" size=20 color=#475569
+
+# fan-out and fan-in arrows (branch-converge)
+line x1=332 y1=196 x2=372 y2=210 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=332 y1=196 x2=372 y2=258 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=332 y1=196 x2=372 y2=306 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=900 y1=210 x2=944 y2=196 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=900 y1=258 x2=944 y2=196 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=900 y1=306 x2=944 y2=196 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+
+# dashed divider between bottom panels
+line x1=604 y1=396 x2=604 y2=724 stroke=#cbd5e1 sw=0.8 dash="3,3"
+
+# row-to-row connectors
+line x1=636 y1=336 x2=636 y2=380 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=1076 y1=336 x2=1076 y2=380 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+
+# ---------- bottom row: running example resolution + weighted variant ----------
+rect x=32 y=380 w=560 h=360 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+rect x=616 y=380 w=592 h=360 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+
+text x=48 y=416 text="Running Example" size=20 weight=700 color=#111827
+text x=48 y=456 text="She eats 3 for breakfast" size=20 weight=700 color=#111827
+text x=48 y=484 text="9 eggs × 2 = 18" size=20 color=#475569
+tokens x=48 y=504 items="18,wrong,18" w=72 h=36 gap=8 size=16 colors="#99f6e4,#fdba74,#99f6e4"
+line x1=288 y1=522 x2=332 y2=522 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+text x=340 y=532 text="The answer is 18" size=24 weight=700 color=#0f766e
+text x=340 y=584 text="2 of 3 votes" size=20 color=#475569
+illustration kind=matrix n=3 x=48 y=600 size=96 color=#0f766e accent=#b45309 fill=#ffffff
+text x=160 y=640 text="answer agreement" size=20 color=#475569
+text x=340 y=724 text="majority vote" size=20 color=#475569
+
+text x=632 y=416 text="Weighted Aggregation" size=20 weight=700 color=#111827
+math x=632 y=464 expr="w_i = \exp(\frac{1}{K} \sum_{k=1}^{K} \log P(t_k \mid \text{context}))" size=16
+text x=632 y=504 text="normalized by length" size=20 color=#475569
+vec x=632 y=528 n=3 cw=72 ch=36 dir=h labels="0.38,0.31,0.31" colors="#dbeafe,#bfdbfe,#93c5fd" label_size=16
+text x=632 y=596 text="e.g. token weights" size=20 color=#475569
+text x=632 y=640 text="both select 18" size=20 weight=700 color=#0f766e
+text x=632 y=696 text="matches majority vote" size=20 color=#475569

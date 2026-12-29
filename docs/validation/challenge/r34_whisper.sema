@@ -1,0 +1,91 @@
+# figure-type: pipeline
+# topology: dual-line-dataflow — 数据监督线与模型多任务线两条并行轨道，经四个阶段容器串联成语音识别流水线
+# evidence: modules=Web-Scale Audio Filtering|Log-Mel Spectrogram|Encoder-Decoder Transformer|Multitask Token Format; examples=680,000 hours|VoxLingua107|30-second segments; numbers=680,000 hours|16,000 Hz|80-channel log-Mel|25 ms windows|10 ms stride|99 languages|20 ms timestamps; illustrative=spectrogram energy|attention weights; abbr=BPE=Byte Pair Encoding
+
+canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method
+
+# ---------- top row: four pipeline stages ----------
+panel x=32 y=48 w=280 h=280 fill=#e6f7f7 style=paper
+panel x=336 y=48 w=260 h=280 fill=#eaf4ff style=paper
+panel x=620 y=48 w=300 h=280 fill=#eaf4ff style=paper stroke=#1d4ed8 sw=1.2
+panel x=944 y=48 w=264 h=280 fill=#fff6df style=paper
+
+# stage 1: web-scale audio filtering
+illustration kind=step_badge n=1 x=44 y=60 size=32 color=#0f766e
+text x=84 y=88 text="Audio Filtering" size=24 weight=700 color=#111827
+text x=48 y=120 text="Web-Scale Audio Filtering" size=16 weight=700 color=#475569
+text x=48 y=156 text="680,000 hours" size=20 weight=700 color=#111827
+text x=48 y=184 text="30-second segments" size=20 color=#475569
+text x=48 y=212 text="VoxLingua107" size=20 color=#475569
+text x=48 y=240 text="machine-text filter" size=20 color=#475569
+text x=48 y=268 text="fuzzy dedup" size=20 color=#475569
+text x=48 y=304 text="audio + transcript" size=20 color=#475569
+
+# stage 2: log-mel spectrogram
+illustration kind=step_badge n=2 x=348 y=60 size=32 color=#1d4ed8
+text x=388 y=88 text="Spectrogram" size=24 weight=700 color=#111827
+text x=352 y=120 text="Log-Mel Spectrogram" size=20 weight=700 color=#475569
+text x=352 y=146 text="16,000 Hz" size=20 color=#475569
+text x=352 y=172 text="80-channel log-Mel" size=20 color=#475569
+text x=352 y=198 text="25 ms windows" size=20 color=#475569
+text x=352 y=224 text="10 ms stride" size=20 color=#475569
+heatmap x=352 y=236 w=228 h=48 cols=8 rows=2 values="0.2,0.5,0.8,0.6,0.3,0.7,0.9,0.4;0.1,0.4,0.7,0.5,0.2,0.6,0.8,0.3" vmin=0 vmax=1 colors="#eaf4ff,#93c5fd,#1d4ed8" label_size=16 pad=4
+text x=352 y=312 text="e.g. spectrogram energy" size=16 color=#475569
+
+# stage 3: encoder-decoder transformer (core)
+illustration kind=step_badge n=3 x=632 y=60 size=32 color=#1d4ed8
+text x=672 y=88 text="Encoder-Decoder" size=24 weight=700 color=#1d4ed8
+text x=636 y=120 text="Encoder-Decoder Transformer" size=16 weight=700 color=#475569
+rect x=636 y=140 w=268 h=64 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=648 y=164 text="Encoder" size=20 weight=700 color=#111827
+text x=648 y=188 text="2 conv + GELU, stride 2" size=20 color=#475569
+rect x=636 y=212 w=268 h=64 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=648 y=236 text="Decoder" size=20 weight=700 color=#111827
+text x=648 y=260 text="tied input-output tokens" size=20 color=#475569
+text x=636 y=304 text="GPT-2 BPE tokenizer" size=20 color=#475569
+
+# stage 4: multitask token format
+illustration kind=step_badge n=4 x=956 y=60 size=32 color=#b45309
+text x=996 y=88 text="Multitask Format" size=20 weight=700 color=#111827
+text x=960 y=120 text="Multitask Token Format" size=20 weight=700 color=#475569
+tokens x=960 y=140 items="<|startoftranscript|>" w=160 h=32 gap=4 size=16 colors="#fde68a"
+tokens x=960 y=180 items="<|en|>,<|transcribe|>" w=112 h=32 gap=8 size=16 colors="#fde68a,#fef3c7"
+tokens x=960 y=220 items="<|notimestamps|>" w=144 h=32 gap=4 size=16 colors="#fef3c7"
+text x=960 y=276 text="99 languages" size=20 color=#475569
+text x=960 y=304 text="20 ms timestamps" size=20 color=#475569
+
+# stage-to-stage arrows (top track)
+line x1=312 y1=140 x2=336 y2=140 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=596 y1=140 x2=620 y2=140 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=920 y1=140 x2=944 y2=140 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+
+# dashed divider between bottom panels
+line x1=604 y1=376 x2=604 y2=724 stroke=#cbd5e1 sw=0.8 dash="3,3"
+
+# row-to-row connectors (second track)
+line x1=172 y1=328 x2=172 y2=360 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=1076 y1=328 x2=1076 y2=360 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+
+# ---------- bottom row: filtering detail + multitask token detail ----------
+rect x=32 y=360 w=560 h=380 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+rect x=616 y=360 w=592 h=380 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+
+text x=48 y=396 text="Filtering Heuristics" size=20 weight=700 color=#111827
+text x=48 y=444 text="machine-text removal" size=20 color=#475569
+text x=48 y=480 text="error-rate source filter" size=20 color=#475569
+text x=48 y=516 text="fuzzy dedup" size=20 color=#475569
+illustration kind=waveform bars=18 x=400 y=432 size=96 color=#1d4ed8 accent=#0f766e fill=#eaf4ff
+text x=512 y=484 text="audio" size=20 color=#475569
+text x=400 y=568 text="language match" size=20 color=#475569
+text x=400 y=596 text="VoxLingua107" size=20 color=#475569
+text x=48 y=704 text="filtered pairs" size=20 color=#475569
+
+text x=632 y=396 text="Multitask Token Details" size=20 weight=700 color=#111827
+text x=632 y=432 text="Byte Pair Encoding" size=20 color=#475569
+text x=632 y=460 text="GPT-2 BPE tokenizer" size=20 color=#475569
+text x=632 y=488 text="language token" size=20 color=#475569
+text x=632 y=516 text="transcribe / translate" size=20 color=#475569
+text x=632 y=544 text="timestamps: 20 ms steps" size=20 color=#475569
+text x=632 y=572 text="no speech: <|nospeech|>" size=20 color=#475569
+illustration kind=matrix n=4 x=960 y=596 size=96 color=#1d4ed8 accent=#b45309 fill=#ffffff
+text x=960 y=724 text="e.g. attention weights" size=20 color=#475569

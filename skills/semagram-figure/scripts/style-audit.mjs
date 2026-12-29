@@ -816,9 +816,18 @@ export function auditStyle(file, svgPath) {
   //     paths, zoom callouts), not formula walls. Two signals:
   //       formulaWall: >=4 math atoms stacked vertically (same x +-24px, consecutive gap <=44px)
   //       formulaOverload: >6 math atoms AND more formulas than connectors (line + path + zoom_callout)
+  //     Round 34: module composition is the top-conference convention for architecture / pipeline
+  //     figures only — the formula gates are scoped to those types (data / comparison /
+  //     running-example / concept figures follow their own conventions, see 7j).
   m.formulaWall = 0;
   m.formulaOverload = 0;
-  if (isGenerated && figureKind !== "data") {
+  const FIGURE_TYPES = ["architecture", "pipeline", "data", "comparison", "running-example", "concept"];
+  const ftM = /^#\s*figure-type:\s*([a-z-]+)/im.exec(raw);
+  const figType = ftM ? ftM[1].toLowerCase() : "";
+  m.figureType = figType || "none";
+  const formulaScope = !figType || figType === "architecture" || figType === "pipeline";
+  m.formulaScope = formulaScope ? 1 : 0;
+  if (isGenerated && figureKind !== "data" && formulaScope) {
     const mathAtoms = [];
     for (const l of lines) {
       const t = l.trim();
@@ -837,11 +846,86 @@ export function auditStyle(file, svgPath) {
       wall = Math.max(wall, n);
     }
     m.formulaWall = wall >= 4 ? wall : 0;
-    if (wall >= 4) warnings.push(`formulaWall=${wall}: 同一列竖排 ${wall} 条公式（公式墙）；方法图应靠模块组合、连接（残差/跳连/回边）与层级嵌套（外层块包含内层块、zoom_callout 展开）表达机制，公式只保留 1–2 条核心公式并挂在对应模块内`);
+    if (wall >= 4) warnings.push(`formulaWall=${wall}: 同一列竖排 ${wall} 条公式（公式墙）；架构/机制图应靠模块组合、连接（残差/跳连/回边）与层级嵌套（外层块包含内层块、zoom_callout 展开）表达机制，公式只保留 1–2 条核心公式并挂在对应模块内`);
     const connectors = lines.filter((l) => /^(line|path|zoom_callout)\b/.test(l.trim())).length;
     if (mathAtoms.length > 6 && mathAtoms.length > connectors) {
       m.formulaOverload = mathAtoms.length;
       warnings.push(`formulaOverload=${mathAtoms.length}: 公式 ${mathAtoms.length} 条 > 连线 ${connectors} 条（line/path/zoom_callout）；公式比连接还多说明在用公式堆砌代替模块组合——把推导/并行形式删掉，改用嵌套模块 + 连接（残差/跳连/门控路径）+ zoom_callout 表达，只留 1–2 条核心公式`);
+    }
+  }
+
+  // 7j) round 34: figure-type-aware style profiles. Round 33's "module composition first" is the
+  //     top-conference convention for architecture / pipeline figures, NOT a universal template:
+  //       architecture    nested blocks + residual/skip/back edges + zoom callouts (Gated DeltaNet Fig 1)
+  //       pipeline        >=3 stage containers connected by data-flow arrows (dual track / closed loop)
+  //       data            aligned subplot grid + real numbers (no flow arrows)
+  //       comparison      aligned comparison columns / rows / taxonomy / quadrant
+  //       running-example one concrete example threaded through >=2 stages (>=18%H apart)
+  //       concept         visual metaphor (illustration/asset/3D) + concrete example
+  //     Every generated figure declares its type in the header (`# figure-type: <type>`); the gate
+  //     checks the declared type is visible in the layout and flags data/comparison/concept figures
+  //     that were forced into the nested-module + zoom architecture style.
+  m.figureTypeFit = null;
+  m.styleTypeMismatch = 0;
+  if (isGenerated) {
+    if (!ftM) warnings.push(`figureTypePlan=missing: 生成图缺少图类型声明；写 .sema 前先在头部注释写 "# figure-type: <类型>"（architecture 架构/机制图 / pipeline 系统流水线图 / data 数据实验图 / comparison 对比分类图 / running-example 运行示例图 / concept 概念图），再按该类型的顶会惯例选风格`);
+    else if (!FIGURE_TYPES.includes(figType)) warnings.push(`figureTypePlan=${figType}: 未知图类型；可选 architecture / pipeline / data / comparison / running-example / concept`);
+    else {
+      const ftContainers = [];
+      for (const l of lines) {
+        const t = l.trim();
+        if (!/^(panel|rect|zone)\b/.test(t)) continue;
+        const b = dslBox(t);
+        if (b && b.w * b.h >= cw * ch * 0.02) ftContainers.push(b);
+      }
+      const nestedFt = ftContainers.filter((p) => ftContainers.some((q) => q !== p && p.x >= q.x - 4 && p.y >= q.y - 4 && p.x + p.w <= q.x + q.w + 4 && p.y + p.h <= q.y + q.h + 4));
+      const connFt = lines.filter((l) => /^(line|path|zoom_callout|edge)\b/.test(l.trim())).length;
+      const zoomFt = lines.filter((l) => /^zoom_callout\b/.test(l.trim())).length;
+      const dataFt = lines.filter((l) => /^(bars|grouped_bars|table|heatmap|curve|scatter|boxplot|radar)\b/.test(l.trim())).length;
+      const subFt = textLines.filter((l) => /text="\([a-h]\)\s/.test(l)).length;
+      const illusFt = lines.filter((l) => /^(illustration|asset|box3d|slab)\b/.test(l.trim())).length;
+      const exVals = [];
+      for (const l of lines) {
+        const t = l.trim();
+        const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+        if (!Number.isFinite(y)) continue;
+        for (const mm of t.matchAll(/(?:text|items|expr|labels|xlabels|ylabels|values)="([^"]*)"/g)) {
+          for (const v of mm[1].split(/[,;|]/).map((s) => s.trim().replace(/^["']|["']$/g, ""))) {
+            if (v.length >= 3 && !/^[\d.\s-]+$/.test(v)) exVals.push({ v: v.toLowerCase(), y });
+          }
+        }
+      }
+      const exBy = {};
+      for (const { v, y } of exVals) (exBy[v] = exBy[v] || []).push(y);
+      const exSpan = Object.values(exBy).some((ys) => Math.max(...ys) - Math.min(...ys) >= ch * 0.18);
+      const rowAligned = ftContainers.some((p, i) => ftContainers.some((q, j) => j > i && Math.abs(p.y - q.y) <= 8));
+      const colAligned = ftContainers.some((p, i) => ftContainers.some((q, j) => j > i && Math.abs(p.x - q.x) <= 8));
+      let fit = true, why = "";
+      if (figType === "architecture") {
+        fit = nestedFt.length >= 1 && connFt >= 2;
+        why = "架构/机制图需要 ≥1 个嵌套容器（外层块包含内层子模块）+ ≥2 条连接（残差/跳连/回边/zoom_callout）";
+      } else if (figType === "pipeline") {
+        fit = ftContainers.length >= 3 && connFt >= 2;
+        why = "系统/流水线图需要 ≥3 个阶段容器 + ≥2 条阶段间连接";
+      } else if (figType === "data") {
+        fit = dataFt >= 2 || subFt >= 2;
+        why = "数据/实验图需要 ≥2 个数据子图（bars/grouped_bars/table/heatmap/curve/scatter/boxplot/radar）或 ≥2 个 (a)(b) 子图标签";
+      } else if (figType === "comparison") {
+        fit = rowAligned || colAligned;
+        why = "对比/分类图需要 ≥2 个对齐比较的容器（同一行 y ±8 或同一列 x ±8）";
+      } else if (figType === "running-example") {
+        fit = exSpan;
+        why = "运行示例图需要同一具体示例值贯穿 ≥2 个阶段（相距 ≥18%H）";
+      } else if (figType === "concept") {
+        fit = illusFt >= 1 && textLines.length >= 1;
+        why = "概念/teaser 图需要 ≥1 个视觉隐喻产物（illustration/asset/box3d/slab）+ 示例文字";
+      }
+      m.figureTypeFit = fit ? 1 : 0;
+      if (!fit) warnings.push(`figureTypeFit=0: 声明图类型 "${figType}" 但布局里看不到该类型的结构特征（${why}）；要么按该类型惯例重排，要么改声明真正贴合的类型`);
+      if (["data", "comparison", "concept"].includes(figType) && nestedFt.length >= 2 && zoomFt >= 1) {
+        m.styleTypeMismatch = 1;
+        warnings.push(`styleTypeMismatch=1: 声明图类型 "${figType}" 却套用了架构图的嵌套模块 + zoom_callout 风格（${nestedFt.length} 个嵌套容器 + ${zoomFt} 个 zoom_callout）；模块组合/嵌套/zoom 是 architecture / pipeline 类主图的惯例，${figType} 类图应按自己的顶会惯例（data：对齐子图网格 + 真实数值；comparison：对齐比较/分类树/象限；concept：视觉隐喻 + 示例）`);
+      }
     }
   }
 

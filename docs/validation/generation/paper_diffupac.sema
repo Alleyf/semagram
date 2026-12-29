@@ -1,5 +1,6 @@
 # evidence: modules=Pcap Preprocessing|Pre-training|Fine-tuning with|Targeted Noising; examples=capture.pcap|5056,C05A,7508,A814; numbers=65,536|512|768|15%|0.9; illustrative=noise
 # topology: dual-line-dataflow — 三阶段纵向流水线（预处理→预训练→扩散微调）+ 底部 Targeted Noising 加噪/去噪双轨
+# figure-type: pipeline
 # DiffuPac main figure — Method Figure (round 14)
 # 1160x760 (aspect 1.53). White canvas + three stage columns (Pcap Preprocessing ->
 # Pre-training -> Fine-tuning with Diffusion Model) + a bottom Targeted Noising

@@ -1528,4 +1528,62 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
     assert.equal(res.formulaOverload, 0, `${f}.sema must not be formula-overloaded`);
   }
 }
+// round 34: figure-type-aware style profiles — the declared type must be visible in the layout,
+// formula gates are scoped to architecture/pipeline, and data/comparison/concept figures must not
+// be forced into the nested-module + zoom architecture style.
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-figtype-"));
+  const write = (name, body) => { const p = path.join(td, name); fs.writeFileSync(p, body); return p; };
+  const topo = `# topology: dual-line-dataflow — 图类型门禁测试用例的拓扑声明\n`;
+  const ev = `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412; illustrative=0.42\n`;
+  const base = `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\n`;
+  const labels = `text x=40 y=460 size=20 text="Planner"\ntext x=140 y=460 size=20 text="Memory"\ntext x=240 y=460 size=20 text="Critic"\ntext x=340 y=460 size=20 text="csvkit #412"\ntext x=440 y=460 size=20 text="0.42"\n`;
+  const noType = write("notype.sema", ev + topo + base + labels);
+  assert.ok(auditStyle(noType).warnings.some((w) => /^figureTypePlan=missing/.test(w)), "missing # figure-type must warn");
+  const badType = write("badtype.sema", ev + topo + `# figure-type: diagram\n` + base + labels);
+  assert.ok(auditStyle(badType).warnings.some((w) => /^figureTypePlan=diagram/.test(w)), "unknown figure type must warn");
+  const arch = write("arch.sema", ev + topo + `# figure-type: architecture\n` + base + `panel x=40 y=40 w=320 h=240 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\nrect x=60 y=80 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\nline x1=260 y1=110 x2=340 y2=110 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px\nline x1=260 y1=150 x2=340 y2=150 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px\n` + labels);
+  assert.equal(auditStyle(arch).figureTypeFit, 1, "architecture with a nested container + connectors fits");
+  const archFlat = write("archflat.sema", ev + topo + `# figure-type: architecture\n` + base + `rect x=60 y=80 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\nline x1=260 y1=110 x2=340 y2=110 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px\nline x1=260 y1=150 x2=340 y2=150 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px\n` + labels);
+  assert.equal(auditStyle(archFlat).figureTypeFit, 0, "architecture without nested containers must fail figureTypeFit");
+  const dataFit = write("datafit.sema", ev + topo + `# figure-type: data\n` + base + `bars x=40 y=60 w=200 h=120 values="1,2,3"\nheatmap x=300 y=60 w=120 h=120 cols=3 rows=3 values="1,0,0,0,1,0,0,0,1"\n` + labels);
+  assert.equal(auditStyle(dataFit).figureTypeFit, 1, "data with >=2 data atoms fits");
+  const dataFlat = write("dataflat.sema", ev + topo + `# figure-type: data\n` + base + labels);
+  assert.equal(auditStyle(dataFlat).figureTypeFit, 0, "data without data atoms must fail figureTypeFit");
+  const cmpFit = write("cmpfit.sema", ev + topo + `# figure-type: comparison\n` + base + `rect x=40 y=60 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\nrect x=280 y=60 w=200 h=100 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2\n` + labels);
+  assert.equal(auditStyle(cmpFit).figureTypeFit, 1, "comparison with row-aligned containers fits");
+  const cmpFlat = write("cmpflat.sema", ev + topo + `# figure-type: comparison\n` + base + `rect x=40 y=60 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\nrect x=300 y=260 w=200 h=100 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2\n` + labels);
+  assert.equal(auditStyle(cmpFlat).figureTypeFit, 0, "comparison without aligned containers must fail figureTypeFit");
+  const exFit = write("exfit.sema", ev + topo + `# figure-type: running-example\n` + base + `text x=40 y=60 size=20 text="csvkit #412"\ntext x=40 y=300 size=20 text="csvkit #412"\n` + labels);
+  assert.equal(auditStyle(exFit).figureTypeFit, 1, "running-example with the same example spanning >=18%H fits");
+  const exFlat = write("exflat.sema", ev + topo + `# figure-type: running-example\n` + base + labels);
+  assert.equal(auditStyle(exFlat).figureTypeFit, 0, "running-example without a spanning example must fail figureTypeFit");
+  const conceptFit = write("conceptfit.sema", ev + topo + `# figure-type: concept\n` + base + `illustration kind=molecule x=40 y=60 size=64\n` + labels);
+  assert.equal(auditStyle(conceptFit).figureTypeFit, 1, "concept with an illustration + text fits");
+  const conceptFlat = write("conceptflat.sema", ev + topo + `# figure-type: concept\n` + base + labels);
+  assert.equal(auditStyle(conceptFlat).figureTypeFit, 0, "concept without a visual metaphor must fail figureTypeFit");
+  const nestedZoom = `panel x=40 y=40 w=320 h=240 fill=#eef2f7 stroke=#1e293b sw=1.2 rx=8\nrect x=60 y=80 w=200 h=100 rx=6 fill=#dbeafe stroke=#1e293b sw=1.2\nrect x=60 y=190 w=200 h=60 rx=6 fill=#dcfce7 stroke=#1e293b sw=1.2\nzoom_callout x=60 y=80 w=200 h=100 tx=400 ty=40 tw=320 th=240 stroke=#1e293b sw=1.2 rx=8 fill=#eef2f7\n`;
+  const cmpMismatch = write("cmpmismatch.sema", ev + topo + `# figure-type: comparison\n` + base + nestedZoom + labels);
+  const cmpMisRes = auditStyle(cmpMismatch);
+  assert.equal(cmpMisRes.styleTypeMismatch, 1, "comparison figure forced into nested modules + zoom must trip styleTypeMismatch");
+  assert.ok(cmpMisRes.warnings.some((w) => /^styleTypeMismatch=1/.test(w)));
+  const archMismatch = write("archmismatch.sema", ev + topo + `# figure-type: architecture\n` + base + nestedZoom + labels);
+  assert.equal(auditStyle(archMismatch).styleTypeMismatch, 0, "architecture figure with nested modules + zoom is fine");
+  const sevenMath = `math x=40 y=60 size=16 expr="a = b + c"\nmath x=160 y=60 size=16 expr="d = e + f"\nmath x=280 y=60 size=16 expr="g = h + i"\nmath x=400 y=60 size=16 expr="j = k + l"\nmath x=520 y=60 size=16 expr="m = n + o"\nmath x=640 y=60 size=16 expr="p = q + r"\nmath x=40 y=140 size=16 expr="s = t + u"\nline x1=40 y1=200 x2=120 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\nline x1=140 y1=200 x2=220 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\n`;
+  const archOver = write("archover.sema", ev + topo + `# figure-type: architecture\n` + base + sevenMath + labels);
+  assert.equal(auditStyle(archOver).formulaOverload, 7, "architecture with 7 math + 2 connectors is formula-overloaded");
+  const cmpOver = write("cmpover.sema", ev + topo + `# figure-type: comparison\n` + base + sevenMath + labels);
+  assert.equal(auditStyle(cmpOver).formulaOverload, 0, "comparison figures are outside the architecture formula scope");
+  const exOver = write("exover.sema", ev + topo + `# figure-type: running-example\n` + base + sevenMath + labels);
+  assert.equal(auditStyle(exOver).formulaOverload, 0, "running-example figures are outside the architecture formula scope");
+  fs.rmSync(td, { recursive: true, force: true });
+  for (const f of ["architecture_transformer", "paper_diffupac", "pipeline_rag", "training_pipeline_3d", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars", "agent_loop", "paper_wkm"]) {
+    const res = auditStyle(path.join(root, "docs", "validation", "generation", `${f}.sema`));
+    assert.equal(res.figureTypeFit, 1, `${f}.sema must declare a figure type visible in its layout`);
+    assert.equal(res.styleTypeMismatch, 0, `${f}.sema must not force an architecture style onto another figure type`);
+    assert.equal(res.formulaWall, 0, `${f}.sema must not have a formula wall`);
+    assert.equal(res.formulaOverload, 0, `${f}.sema must not be formula-overloaded`);
+  }
+}
 console.log("tooling tests OK");

@@ -110,6 +110,18 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 2. 公式只保留 1–2 条核心公式，并挂在它描述的模块面板内；不要平铺推导、并行形式或记号表。
 3. 写完跑 `style-audit`：`formulaWall` / `formulaOverload` 必须为 0（同一列竖排 ≥4 条 math 即公式墙；math > 6 条且公式数 > 连线数即公式过载）。
 
+## 图类型分型（Round 34，写 `.sema` 时必做）
+
+1. 先判图类型，再选风格：在头部注释写 `# figure-type: <类型>`，取 `architecture` / `pipeline` / `data` / `comparison` / `running-example` / `concept`。**不要把所有图都套成「模块组合 + 嵌套 + 连接」**——那是 architecture / pipeline 类主图的风格。
+2. 按类型惯例出图：
+   - `architecture`：嵌套容器（外层 block 包含内层子模块）+ 残差/跳连/回边/门控路径 + `zoom_callout` 展开关键子模块；公式 ≤2 条挂在模块内。
+   - `pipeline`：≥3 个阶段容器 + 阶段间连接箭头 + 每阶段机制微图；同样适用公式门禁。
+   - `data`：对齐子图网格（`(a) ` 子图标签）+ 真实数值数据图元（`bars`/`grouped_bars`/`heatmap`/`curve`/`table`）；不要流程箭头串联、不要嵌套模块 + zoom。
+   - `comparison`：同行或同列对齐的比较容器（同 y ±8 或同 x ±8）+ 同一套微图与坐标尺度；不要嵌套模块 + zoom。
+   - `running-example`：同一示例值贯穿多阶段（跨 ≥18%H 重复出现），按步骤推进。
+   - `concept`：视觉隐喻（`illustration`/`asset`/`box3d`/`slab`）+ 文本；不要嵌套模块 + zoom。
+3. 写完跑 `style-audit`：`figureTypePlan` = 0、`figureTypeFit` = 1、`styleTypeMismatch` = 0（`formulaWall`/`formulaOverload` 只对 architecture/pipeline 生效）。
+
 ## PDF / Idea → 机制级参考设计新图
 
 **不要直接手写文本框堆砌图**；按下面四步走机制级生成层（规范见 `references/mechanism-spec.md`）：

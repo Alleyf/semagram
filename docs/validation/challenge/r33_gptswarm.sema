@@ -1,4 +1,5 @@
 # topology: closed-loop — 复合图（Swarm）按拓扑序执行得到效用，边优化（REINFORCE 更新边概率）与节点优化（prompt 历史更新）再把更新后的图反馈回复合图，形成闭环
+# figure-type: pipeline
 # evidence: modules=Node|Edge|Composite Graph|Edge Optimization|Node Optimization|Graph Execution|Language Agent|Swarm; examples=generate Python code|a Python code generator|Google Search; numbers=41|2^d; illustrative=~none; abbr=DAG=directed acyclic graph
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 

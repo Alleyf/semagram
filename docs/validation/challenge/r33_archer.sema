@@ -1,4 +1,5 @@
 # topology: zoom-multiscale — 全局：高层 utterance-level MDP（s_t → a_t="search[queen-sized bed, black]" → WebShop → r, s_{t+1}）与 utterance-level critic（Q/V → Advantage → TD）；从高层动作 a_t 用 zoom_callout 呼出局部放大：低层 token-level MDP（逐 token 动作 + token actor π_φ + policy gradient），跨层箭头把 Advantage 送入 actor、把 actor rollout 送回 V-Model
+# figure-type: architecture
 # evidence: modules=Utterance-Level MDP|Token-Level MDP|Utterance Critic|Token Actor|Q-Model|V-Model|Advantage|Policy Gradient; examples=search[queen-sized bed, black]|WebShop|queen-sized bed|EOS; numbers=100x; illustrative=~none; abbr=EOS=end of sequence
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 

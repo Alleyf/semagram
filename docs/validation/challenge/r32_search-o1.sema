@@ -1,4 +1,5 @@
 # topology: running-example — 同一运行示例（trans-Cinnamaldehyde / carbon count / Product 3）贯穿 (a) Vanilla Reasoning Pattern → (b) Reason with Agentic RAG → (c) The Search-o1 Framework 三列同步骤链，Search-o1 列右侧呼出 Retrieved Documents → Reason-in-Documents → ⊕ 注入推理链
+# figure-type: running-example
 # evidence: modules=Vanilla Reasoning Pattern|Agentic RAG|Search-o1 Framework|Reason-in-Documents|Retrieved Documents|Large Reasoning Model; examples=trans-Cinnamaldehyde|carbon count|Product 3; numbers=10|14|11; abbr=~none
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 

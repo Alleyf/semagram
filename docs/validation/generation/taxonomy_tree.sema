@@ -1,5 +1,6 @@
 # evidence: modules=Adapter-based|Prompt-based|Low-rank|Trainable budget|LoRA instantiation; examples=LoRA|LLaMA-7B|r = 8; numbers=3.6%|0.1%|0.21%|0.2%|0.08%|0.22%|17×
 # topology: branch-converge — 三层分类树分支到 Adapter/Prompt/LoRA 家族，右侧汇聚到 LoRA 细节面板
+# figure-type: comparison
 # Parameter-Efficient Fine-Tuning taxonomy — Method Figure (round 14)
 # Data figure (canvas figure=data): the trainable-budget table is the data content.
 # Layout: white canvas + orthogonal taxonomy tree (top) + real data table (bottom-left)
