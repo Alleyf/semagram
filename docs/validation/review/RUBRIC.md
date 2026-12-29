@@ -1,4 +1,4 @@
-# 四维盲评标准（Round PR 评审，Round 32 修订版）
+# 四维盲评标准（Round PR 评审，Round 33 修订版）
 
 每轮 PR 必须附上 **动态挑战集**（每轮新抽 3 篇顶会论文）的盲评：评审者只看图，不知道哪张是生成图、哪张是论文原图（随机盲序 A/B），对照论文原图（Track A）或论文 Abstract+Method（Track B）按 **10 分制**打分，满分 **40**。
 
@@ -19,6 +19,7 @@
 6. 盲评输出必须包含：每张图的四维分数、总分（满分 40）、每张图 2 处最致命缺陷、以及「生成图相对原图的净胜/净负维度」一句话总结。
 7. **证据忠实度（Round 31）**：图里的数值、示例与模块必须来自论文正文（或显式声明为示意）。自造无来源数值、用示意矩阵替代论文的关键机制（如用 Elo 矩阵替代 pairwise rankings）、漏画论文 Method 的核心模块/具体示例，按缺失程度在 **Faithfulness** 扣分；同一面板堆 ≥4 个未解释的全大写缩写，在 **Conciseness & Signal** 与 **Readability & Aesthetics** 扣分。
 8. **模板化布局（Round 32）**：即使没有命中「3 同排面板 + 全宽水平虚线 + 底部 ≥3 类杂项」的精确模板，以下两种结构同样按反模板封顶（**Visual Storytelling & Topology 与 Conciseness & Signal 均不得高于 6.0**）：① **顶栏 1..n 编号卡片 + 无连线结果/数据集面板**（`figure=method` 里的 `bars`/`grouped_bars`/`table`/`heatmap`/`curve` 面板与主流程没有任何连线/箭头相连，如 pass@1 结果柱状图、X2I 数据集柱状图）；② **断连行**（图被分成 ≥2 行互不相连的面板，行与行之间没有任何连线/箭头，如「4 张编号顶栏卡片 + 3 张底栏卡片」）。迭代/闭环方法（MCTS*、RL 自训练、agent 遍历）被画成 1→2→3→4 单向线性流程且与训练面板断开，同样在 V 维重扣。示意数值若图内无克制标注（如 `e.g.`）且非论文真实数值，按规则 7 在 Faithfulness 扣分；图内标注了 `e.g.` 或来自论文正文的不扣。
+9. **公式过载（Round 33）**：方法图应靠**模块组合、连接（残差/跳连/回边/门控路径）与层级嵌套（外层块包含内层块、zoom_callout 展开）**表达机制，公式只保留 1–2 条核心公式并挂在对应模块内（标杆：Gated DeltaNet Figure 1 原图 0 公式，全是嵌套模块 + 残差连接 + zoom callout）。同一列竖排 ≥4 条公式（公式墙），或公式数 > 连线数（line/path/zoom_callout），则 **Conciseness & Signal 不得高于 6.0**，Visual Storytelling & Topology 扣分（把正文当公式小抄）；反之，用嵌套模块 + 连接把机制讲清楚的图在 V 维加分。
 
 ## 自动化门禁（`scripts/qa_gate.mjs`）
 
@@ -51,6 +52,8 @@
 | `abbrUnexplained` | 同一容器（面板/放大目标）内 ≥4 个、或全图 ≥8 个未展开的全大写缩写（标准缩写表与 `abbr=` 声明+全称在图中除外） | 0 |
 | `unwiredDataPanel` | `figure=method` 生成图：含数据图元（bars/grouped_bars/table/heatmap/curve）的面板/分区与主流程没有任何连线/箭头相连（悬浮结果看板） | 0 |
 | `disconnectedRows` | `figure=method` 生成图：≥2 行面板（同 y ±8、等高 ±15%、每行 ≥2 个）之间没有任何连线/箭头（顶栏卡片 + 底栏卡片拼盘） | 0 |
+| `formulaWall` | `figure=method` 生成图：同一列竖排 ≥4 条 `math`（同 x ±24px、相邻 y 间距 ≤44px）——公式墙 | 0 |
+| `formulaOverload` | `figure=method` 生成图：`math` > 6 条且公式数 > 连线数（`line` + `path` + `zoom_callout`） | 0 |
 | `bitmapWhitelist` / `bitmapUnprovenanced` / `bitmapSemanticMismatch` / `bitmapSyntheticUnlabeled` | 位图白名单与溯源（Round 29） | 0 |
 
 ## 基准集划分（`docs/validation/benchmark_split.json`）
@@ -69,3 +72,4 @@
 - 盲生成角色写 `.sema` 前必须用 `node bin/topology-plan.mjs list` 选定拓扑原型，并在头部写 `# topology: <原型> — <理由>`；`node bin/topology-plan.mjs check <file.sema>` 必须通过。
 - 盲生成角色写 `.sema` 前必须先从 Abstract+Method 提取证据清单并在头部写 `# evidence: modules=…; examples=…; numbers=…; illustrative=…; abbr=…`；`node bin/topology-plan.mjs evidence <file.sema>` 必须通过。
 - 布局连通性（Round 32）：`figure=method` 生成图不得出现无连线结果面板（`unwiredDataPanel`）与断连行（`disconnectedRows`）；结果/数据集面板必须用箭头接入主流程，或改用论文方法内的真实数据（如把结果数值挂到对应模块上）。
+- 模块组合优先（Round 33）：`figure=method` 生成图不得出现公式墙（`formulaWall`）与公式过载（`formulaOverload`）；用嵌套模块（外层 block 包含内层子模块）+ 连接（残差/跳连/回边/门控路径）+ `zoom_callout` 展开表达机制，公式只保留 1–2 条核心公式并挂在对应模块内。

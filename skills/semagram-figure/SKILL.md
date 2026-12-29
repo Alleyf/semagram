@@ -104,6 +104,12 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 3. 迭代/闭环方法（MCTS*、RL 自训练、agent 遍历）必须画出回边/闭环，不得线性化成 1→2→3→4 单向流程。
 4. 示意数值优先改用论文正文数值；确需示意时在图内加克制的 `e.g.` 角标（不要写「示意/illustrative」免责句）。
 
+## 模块组合优先（Round 33，写 `.sema` 时必做）
+
+1. 先画模块组合与层级：外层 block 包含内层子模块（嵌套 `panel`/`rect`），用残差/跳连/回边/门控路径（`line`/`path` arrow=end）连接，用 `zoom_callout` 展开关键子模块（参考 Gated DeltaNet Figure 1：0 公式，全是嵌套 block + 残差 ⊕ + zoom callout）。
+2. 公式只保留 1–2 条核心公式，并挂在它描述的模块面板内；不要平铺推导、并行形式或记号表。
+3. 写完跑 `style-audit`：`formulaWall` / `formulaOverload` 必须为 0（同一列竖排 ≥4 条 math 即公式墙；math > 6 条且公式数 > 连线数即公式过载）。
+
 ## PDF / Idea → 机制级参考设计新图
 
 **不要直接手写文本框堆砌图**；按下面四步走机制级生成层（规范见 `references/mechanism-spec.md`）：

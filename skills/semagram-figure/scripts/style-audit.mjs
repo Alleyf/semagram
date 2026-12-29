@@ -811,6 +811,40 @@ export function auditStyle(file, svgPath) {
     }
   }
 
+  // 7i) round 33: formula overload — generated method figures should express mechanisms through
+  //     module composition, connections and hierarchical nesting (nested blocks, residual/skip
+  //     paths, zoom callouts), not formula walls. Two signals:
+  //       formulaWall: >=4 math atoms stacked vertically (same x +-24px, consecutive gap <=44px)
+  //       formulaOverload: >6 math atoms AND more formulas than connectors (line + path + zoom_callout)
+  m.formulaWall = 0;
+  m.formulaOverload = 0;
+  if (isGenerated && figureKind !== "data") {
+    const mathAtoms = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^math\b/.test(t)) continue;
+      const x = Number((/\bx=(-?[\d.]+)/.exec(t) || [])[1]);
+      const y = Number((/\by=(-?[\d.]+)/.exec(t) || [])[1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) mathAtoms.push({ x, y });
+    }
+    const sortedMath = [...mathAtoms].sort((a, b) => a.y - b.y);
+    let wall = 0;
+    for (let i = 0; i < sortedMath.length; i++) {
+      let n = 1, lastY = sortedMath[i].y;
+      for (let j = i + 1; j < sortedMath.length; j++) {
+        if (Math.abs(sortedMath[j].x - sortedMath[i].x) <= 24 && sortedMath[j].y - lastY <= 44 && sortedMath[j].y > lastY) { n++; lastY = sortedMath[j].y; }
+      }
+      wall = Math.max(wall, n);
+    }
+    m.formulaWall = wall >= 4 ? wall : 0;
+    if (wall >= 4) warnings.push(`formulaWall=${wall}: 同一列竖排 ${wall} 条公式（公式墙）；方法图应靠模块组合、连接（残差/跳连/回边）与层级嵌套（外层块包含内层块、zoom_callout 展开）表达机制，公式只保留 1–2 条核心公式并挂在对应模块内`);
+    const connectors = lines.filter((l) => /^(line|path|zoom_callout)\b/.test(l.trim())).length;
+    if (mathAtoms.length > 6 && mathAtoms.length > connectors) {
+      m.formulaOverload = mathAtoms.length;
+      warnings.push(`formulaOverload=${mathAtoms.length}: 公式 ${mathAtoms.length} 条 > 连线 ${connectors} 条（line/path/zoom_callout）；公式比连接还多说明在用公式堆砌代替模块组合——把推导/并行形式删掉，改用嵌套模块 + 连接（残差/跳连/门控路径）+ zoom_callout 表达，只留 1–2 条核心公式`);
+    }
+  }
+
   // Pixel-share approximation: painter's algorithm over fills on a coarse grid.
   const G = 120;
   const bgHex = (/bg=(#[0-9a-fA-F]{6})/.exec(first) || [])[1] || "#ffffff";

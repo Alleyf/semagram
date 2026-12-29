@@ -1496,4 +1496,36 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
     assert.equal(res.disconnectedRows, 0, `${f}.sema must not have disconnected panel rows`);
   }
 }
+// round 33: formula overload — formula walls and formulas outnumbering connectors
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-formula-"));
+  const write = (name, body) => { const p = path.join(td, name); fs.writeFileSync(p, body); return p; };
+  const topo = `# topology: dual-line-dataflow — 公式门禁测试用例的拓扑声明\n`;
+  const ev = `# evidence: modules=Planner|Memory|Critic; examples=csvkit #412; illustrative=0.42\n`;
+  const base = `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method\n`;
+  const labels = `text x=40 y=460 size=20 text="Planner"\ntext x=140 y=460 size=20 text="Memory"\ntext x=240 y=460 size=20 text="Critic"\ntext x=340 y=460 size=20 text="csvkit #412"\ntext x=440 y=460 size=20 text="0.42"\n`;
+  const wall = write("wall.sema", ev + topo + base + `math x=40 y=60 size=16 expr="a = b + c"\nmath x=40 y=100 size=16 expr="d = e + f"\nmath x=40 y=140 size=16 expr="g = h + i"\nmath x=40 y=180 size=16 expr="j = k + l"\n` + labels);
+  const wallRes = auditStyle(wall);
+  assert.equal(wallRes.formulaWall, 4, "4 math atoms stacked vertically must trip formulaWall");
+  assert.ok(wallRes.warnings.some((w) => /^formulaWall=4/.test(w)));
+  const three = write("three.sema", ev + topo + base + `math x=40 y=60 size=16 expr="a = b + c"\nmath x=40 y=100 size=16 expr="d = e + f"\nmath x=40 y=140 size=16 expr="g = h + i"\n` + labels);
+  assert.equal(auditStyle(three).formulaWall, 0, "3 stacked math atoms stay below the formulaWall threshold");
+  const spread = write("spread.sema", ev + topo + base + `math x=40 y=60 size=16 expr="a = b + c"\nmath x=200 y=60 size=16 expr="d = e + f"\nmath x=360 y=60 size=16 expr="g = h + i"\nmath x=520 y=60 size=16 expr="j = k + l"\n` + labels);
+  assert.equal(auditStyle(spread).formulaWall, 0, "math atoms spread horizontally are not a formula wall");
+  const overload = write("overload.sema", ev + topo + base + `math x=40 y=60 size=16 expr="a = b + c"\nmath x=160 y=60 size=16 expr="d = e + f"\nmath x=280 y=60 size=16 expr="g = h + i"\nmath x=400 y=60 size=16 expr="j = k + l"\nmath x=520 y=60 size=16 expr="m = n + o"\nmath x=640 y=60 size=16 expr="p = q + r"\nmath x=40 y=140 size=16 expr="s = t + u"\nline x1=40 y1=200 x2=120 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\nline x1=140 y1=200 x2=220 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\n` + labels);
+  const overloadRes = auditStyle(overload);
+  assert.equal(overloadRes.formulaOverload, 7, "7 math atoms with only 2 connectors must trip formulaOverload");
+  assert.ok(overloadRes.warnings.some((w) => /^formulaOverload=7/.test(w)));
+  const wired = write("wired.sema", ev + topo + base + `math x=40 y=60 size=16 expr="a = b + c"\nmath x=160 y=60 size=16 expr="d = e + f"\nmath x=280 y=60 size=16 expr="g = h + i"\nmath x=400 y=60 size=16 expr="j = k + l"\nmath x=520 y=60 size=16 expr="m = n + o"\nmath x=640 y=60 size=16 expr="p = q + r"\nmath x=40 y=140 size=16 expr="s = t + u"\n` + Array.from({ length: 8 }, (_, i) => `line x1=${40 + i * 80} y1=200 x2=${100 + i * 80} y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px\n`).join("") + labels);
+  assert.equal(auditStyle(wired).formulaOverload, 0, "7 math atoms with 8 connectors are not overloaded");
+  const dataFig = write("datafig.sema", `# topology: subplot-grid — 数据图公式门禁测试用例\n` + `canvas w=800 h=500 bg=#ffffff font=arial rect_rx=0 snap=4 figure=data\n` + `math x=40 y=60 size=16 expr="a = b + c"\nmath x=160 y=60 size=16 expr="d = e + f"\nmath x=280 y=60 size=16 expr="g = h + i"\nmath x=400 y=60 size=16 expr="j = k + l"\nmath x=520 y=60 size=16 expr="m = n + o"\nmath x=640 y=60 size=16 expr="p = q + r"\nmath x=40 y=140 size=16 expr="s = t + u"\n`);
+  assert.equal(auditStyle(dataFig).formulaOverload, 0, "figure=data is exempt from formulaOverload");
+  fs.rmSync(td, { recursive: true, force: true });
+  for (const f of ["architecture_transformer", "paper_diffupac", "pipeline_rag", "training_pipeline_3d", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars", "agent_loop", "paper_wkm"]) {
+    const res = auditStyle(path.join(root, "docs", "validation", "generation", `${f}.sema`));
+    assert.equal(res.formulaWall, 0, `${f}.sema must not have a formula wall`);
+    assert.equal(res.formulaOverload, 0, `${f}.sema must not be formula-overloaded`);
+  }
+}
 console.log("tooling tests OK");

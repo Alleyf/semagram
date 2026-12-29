@@ -1,108 +1,116 @@
-# topology: running-example — 同一运行示例（carbon count in three-step reaction / trans-Cinnamaldehyde）贯穿 reasoning gap → search query → retrieved docs → Reason-in-Documents → 注入回推理链与最终答案
-# evidence: modules=Agentic RAG|Reason-in-Documents|Search|Reasoning chain|Iterative inference loop; examples=trans-Cinnamaldehyde|carbon count|three-step reaction; numbers=~benchmark results; illustrative=doc relevance
+# topology: running-example — 同一运行示例（trans-Cinnamaldehyde / carbon count / Product 3）贯穿 (a) Vanilla Reasoning Pattern → (b) Reason with Agentic RAG → (c) The Search-o1 Framework 三列同步骤链，Search-o1 列右侧呼出 Retrieved Documents → Reason-in-Documents → ⊕ 注入推理链
+# evidence: modules=Vanilla Reasoning Pattern|Agentic RAG|Search-o1 Framework|Reason-in-Documents|Retrieved Documents|Large Reasoning Model; examples=trans-Cinnamaldehyde|carbon count|Product 3; numbers=10|14|11; abbr=~none
 canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
-# ===== top row: reasoning chain -> agentic RAG -> Reason-in-Documents =====
-panel x=20 y=36 w=340 h=290 fill=#eaf4ff stroke=#cbd5e1 sw=1.2 rx=8
-panel x=384 y=36 w=400 h=290 fill=#fff6df stroke=#b45309 sw=1.2 rx=8
-panel x=808 y=36 w=412 h=290 fill=#e6f7f7 stroke=#0f766e sw=1.2 rx=8
+# ===== column zones =====
+zone x=16 y=24 w=336 h=656 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
+zone x=368 y=24 w=336 h=656 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
+zone x=720 y=24 w=504 h=656 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
 
-# stage 1: reasoning chain with knowledge gap
-illustration kind=step_badge n=1 x=32 y=42 size=28 r=10 color=#1d4ed8
-text x=68 y=64 size=24 weight=700 color=#111827 text="Reasoning chain R"
-text x=36 y=96 size=20 color=#334155 text="task instruction I"
-text x=36 y=124 size=20 color=#334155 text="question q"
-text x=36 y=152 size=20 weight=600 color=#111827 text="carbon count"
-text x=36 y=180 size=20 color=#334155 text="three-step reaction"
-rect x=36 y=196 w=300 h=32 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
-text x=48 y=218 size=20 color=#334155 text="step 1: reaction 1"
-rect x=36 y=240 w=300 h=68 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
-text x=48 y=262 size=20 color=#334155 text="step 2: knowledge gap"
-text x=48 y=290 size=20 weight=600 color=#111827 text="trans-Cinnamaldehyde"
+# ===== (a) Vanilla Reasoning Pattern =====
+rect x=40 y=40 w=288 h=184 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=52 y=68 size=20 weight=600 color=#111827 text="Original Question"
+text x=52 y=96 size=16 weight=700 color=#111827 text="trans-Cinnamaldehyde"
+text x=52 y=124 size=20 color=#334155 text="Step 1: aldehyde + ..."
+text x=52 y=152 size=20 color=#334155 text="Step 2: product 1 + ..."
+text x=52 y=180 size=20 color=#334155 text="Step 3: product 2 + ..."
+text x=52 y=208 size=20 weight=600 color=#111827 text="Question: carbon count"
+illustration kind=molecule x=280 y=44 size=40 color=#0f766e accent=#f59e0b fill=#e6f7f7
+line x1=184 y1=224 x2=184 y2=250 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=40 y=252 w=288 h=56 rx=8 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=184 y=276 size=20 weight=600 align=middle color=#111827 text="Large Reasoning Model"
+text x=184 y=298 size=16 align=middle color=#334155 text="e.g. o1"
+line x1=184 y1=308 x2=184 y2=334 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=40 y=336 w=288 h=56 rx=8 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=184 y=360 size=16 align=middle color=#334155 text="I need the structure of"
+text x=184 y=382 size=20 weight=600 align=middle color=#111827 text="trans-Cinnamaldehyde"
+line x1=184 y1=392 x2=184 y2=418 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n+1" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=40 y=420 w=288 h=56 rx=8 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=184 y=444 size=16 align=middle color=#334155 text="Perhaps the structure is"
+text x=184 y=466 size=20 weight=600 align=middle color=#111827 text="C6H5CH=CH-CO-CH3"
+line x1=184 y1=476 x2=184 y2=502 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n+2" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=40 y=504 w=288 h=56 rx=4 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=184 y=538 size=20 align=middle color=#334155 text="…"
+line x1=184 y1=560 x2=184 y2=586 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Final step" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=40 y=588 w=288 h=64 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=184 y=614 size=16 align=middle color=#334155 text="Product 3 contains"
+text x=184 y=640 size=20 weight=600 align=middle color=#111827 text="10 carbon atoms ✗"
 
-# stage 2: agentic RAG (core)
-illustration kind=step_badge n=2 x=396 y=42 size=28 r=10 color=#b45309
-text x=432 y=64 size=28 weight=700 color=#111827 text="Agentic RAG"
-text x=400 y=110 size=20 color=#334155 text="detect"
-text x=476 y=110 size=20 color=#334155 text="<|end-search-query|>"
-math x=400 y=142 size=20 color=#111827 expr="q_{\mathrm{search}}^{(i)}"
-text x=500 y=142 size=20 color=#334155 text="= search query"
-text x=400 y=172 size=20 weight=600 color=#111827 text="trans-Cinnamaldehyde"
-text x=400 y=200 size=20 color=#334155 text="structure of compound"
-rect x=400 y=212 w=360 h=44 rx=6 fill=#fef3c7 stroke=#b45309 sw=1.2
-math x=580 y=240 size=16 align=middle color=#111827 expr="\mathrm{Search}(q_{\mathrm{search}}^{(i)}) = \mathcal{D}^{(i)}"
-illustration kind=stack_cards x=400 y=266 size=48 n=3 color=#b45309 accent=#f59e0b fill=#fff6df
-text x=460 y=286 size=20 color=#334155 text="retrieved documents"
-chip_row x=460 y=298 items="doc 1,doc 2,doc 3,doc k" w=64 h=24 gap=4 rx=6 colors="#fef3c7,#fef3c7,#fef3c7,#fef3c7" size=16 sw=0.8 stroke=#94a3b8
+# ===== (b) Reason with Agentic RAG =====
+rect x=392 y=40 w=288 h=64 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=404 y=66 size=20 weight=600 color=#111827 text="Search Instruction"
+text x=404 y=90 size=16 color=#334155 text="search on demand"
+rect x=392 y=116 w=288 h=108 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=404 y=142 size=20 weight=600 color=#111827 text="Original Question"
+text x=404 y=166 size=16 weight=700 color=#111827 text="trans-Cinnamaldehyde"
+text x=404 y=190 size=20 weight=600 color=#111827 text="Question: carbon count"
+illustration kind=molecule x=636 y=124 size=36 color=#0f766e accent=#f59e0b fill=#e6f7f7
+line x1=536 y1=224 x2=536 y2=250 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=392 y=252 w=288 h=56 rx=8 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=536 y=276 size=20 weight=600 align=middle color=#111827 text="Large Reasoning Model"
+text x=536 y=298 size=16 align=middle color=#334155 text="e.g. o1"
+line x1=536 y1=308 x2=536 y2=334 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=392 y=336 w=288 h=56 rx=8 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=536 y=360 size=16 align=middle color=#334155 text="Search: structure of"
+text x=536 y=382 size=20 weight=600 align=middle color=#111827 text="trans-Cinnamaldehyde"
+line x1=536 y1=392 x2=536 y2=418 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n+1" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=392 y=420 w=288 h=56 rx=8 fill=#fef9c3 stroke=#1e293b sw=1.2
+illustration kind=stack_cards x=404 y=430 size=36 n=3 color=#b45309 accent=#f59e0b fill=#fff6df
+text x=452 y=444 size=16 color=#334155 text="Retrieved documents"
+text x=452 y=466 size=20 weight=600 color=#111827 text="long and redundant"
+path d="M 680 448 L 696 448 L 696 364 L 680 364" stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+text x=692 y=410 size=16 align=end color=#334155 text="iterable"
+line x1=536 y1=476 x2=536 y2=502 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n+2" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=392 y=504 w=288 h=56 rx=4 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=536 y=538 size=20 align=middle color=#334155 text="…"
+line x1=536 y1=560 x2=536 y2=586 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Final step" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=392 y=588 w=288 h=64 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=536 y=614 size=16 align=middle color=#334155 text="Product 3 contains"
+text x=536 y=640 size=20 weight=600 align=middle color=#111827 text="14 carbon atoms ✗"
 
-# stage 3: Reason-in-Documents
-illustration kind=step_badge n=3 x=820 y=42 size=28 r=10 color=#0f766e
-text x=856 y=64 size=24 weight=700 color=#111827 text="Reason-in-Docs"
-text x=824 y=100 size=20 color=#334155 text="inputs: R, q, D"
-rect x=824 y=116 w=380 h=64 rx=6 fill=#ccfbf1 stroke=#0f766e sw=1.2
-math x=836 y=142 size=20 color=#111827 expr="r_{\mathrm{docs}}^{(i)}"
-text x=940 y=142 size=20 color=#334155 text="analyze documents"
-math x=836 y=166 size=16 color=#111827 expr="P(r_{\mathrm{docs}}^{(i)} \mid \mathcal{R}^{(<i)}, q_{\mathrm{search}}^{(i)}, \mathcal{D}^{(i)})"
-line x1=1014 y1=180 x2=1014 y2=196 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-rect x=824 y=196 w=380 h=64 rx=6 fill=#e6f7f7 stroke=#0f766e sw=1.2
-math x=836 y=222 size=20 color=#111827 expr="r_{\mathrm{final}}^{(i)}"
-text x=940 y=222 size=20 color=#334155 text="refined knowledge"
-vec x=1140 y=204 n=4 cw=12 ch=16 colors="#ccfbf1,#5eead4,#14b8a6,#0f766e" sw=0.8
-math x=836 y=246 size=16 color=#111827 expr="P(r_{\mathrm{final}}^{(i)} \mid r_{\mathrm{docs}}^{(i)}, \mathcal{R}^{(<i)}, q_{\mathrm{search}}^{(i)})"
-text x=824 y=286 size=20 color=#334155 text="inject between tags"
-text x=824 y=314 size=20 color=#334155 text="concise knowledge"
+# ===== (c) The Search-o1 Framework =====
+rect x=736 y=40 w=472 h=64 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=748 y=66 size=20 weight=600 color=#111827 text="Search Instruction"
+text x=748 y=90 size=16 color=#334155 text="search on demand"
+rect x=736 y=116 w=472 h=108 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=748 y=142 size=20 weight=600 color=#111827 text="Original Question"
+text x=748 y=166 size=16 weight=700 color=#111827 text="trans-Cinnamaldehyde"
+text x=748 y=190 size=20 weight=600 color=#111827 text="Question: carbon count"
+illustration kind=molecule x=1160 y=132 size=48 color=#0f766e accent=#f59e0b fill=#e6f7f7
+line x1=852 y1=224 x2=852 y2=250 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=736 y=252 w=232 h=56 rx=8 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=852 y=276 size=20 weight=600 align=middle color=#111827 text="Large Reasoning Model"
+text x=852 y=298 size=16 align=middle color=#334155 text="e.g. o1"
+line x1=852 y1=308 x2=852 y2=334 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=736 y=336 w=232 h=56 rx=8 fill=#dcfce7 stroke=#1e293b sw=1.2
+text x=852 y=360 size=16 align=middle color=#334155 text="Search: structure of"
+text x=852 y=382 size=20 weight=600 align=middle color=#111827 text="trans-Cinnamaldehyde"
+line x1=852 y1=392 x2=852 y2=418 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n+1" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=736 y=420 w=232 h=56 rx=8 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=852 y=444 size=16 align=middle color=#334155 text="has the structure"
+text x=852 y=466 size=20 weight=600 align=middle color=#111827 text="C6H5CH=CHCHO ✓"
+line x1=852 y1=476 x2=852 y2=502 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Step n+2" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=736 y=504 w=232 h=56 rx=4 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=852 y=538 size=20 align=middle color=#334155 text="…"
+line x1=852 y1=560 x2=852 y2=586 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px label="Final step" label_size=16 label_color=#334155 label_bg=#ffffff
+rect x=736 y=588 w=232 h=64 rx=6 fill=#eef2f7 stroke=#1e293b sw=1.2
+text x=852 y=614 size=16 align=middle color=#334155 text="Product 3 contains"
+text x=852 y=640 size=20 weight=600 align=middle color=#111827 text="11 carbon atoms ✓"
 
-# cross-panel arrows
-line x1=360 y1=266 x2=384 y2=266 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=784 y1=236 x2=808 y2=236 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+# ===== (c) retrieval + Reason-in-Documents side modules =====
+line x1=968 y1=364 x2=1038 y2=364 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=1040 y=336 w=168 h=84 rx=8 fill=#fef9c3 stroke=#1e293b sw=1.2
+text x=1124 y=364 size=16 weight=600 align=middle color=#111827 text="Retrieved Documents"
+chip_row x=1048 y=380 items="doc1,doc2,doc3" w=48 h=24 gap=4 rx=4 colors="#fef3c7,#fef3c7,#fef3c7" size=16 sw=0.8 stroke=#94a3b8
+line x1=1124 y1=420 x2=1124 y2=434 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=1040 y=436 w=168 h=72 rx=8 fill=#ccfbf1 stroke=#1e293b sw=1.2
+text x=1124 y=462 size=16 weight=600 align=middle color=#111827 text="Reason-in-Documents"
+text x=1124 y=486 size=16 align=middle color=#334155 text="concise knowledge"
+line x1=1040 y1=448 x2=1016 y2=448 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+op cx=1004 cy=448 r=10 sym="+" sw=1.2 fill=#ffffff stroke=#1e293b color=#111827 size=20
+line x1=994 y1=448 x2=970 y2=448 stroke=#1e293b sw=1.2 arrow=end arrow_size=5 arrow_units=px
 
-# ===== bottom-left zone: iterative inference loop =====
-zone x=20 y=356 w=760 h=400 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
-text x=40 y=388 size=24 weight=700 color=#111827 text="Iterative inference loop"
-rect x=40 y=420 w=150 h=56 rx=6 fill=#eaf4ff stroke=#1e293b sw=1.2
-text x=115 y=446 size=20 weight=600 align=middle color=#111827 text="Reasoning M"
-text x=115 y=468 size=20 align=middle color=#334155 text="generate R"
-rect x=230 y=420 w=150 h=56 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
-text x=305 y=446 size=20 weight=600 align=middle color=#111827 text="Search"
-text x=305 y=468 size=20 align=middle color=#334155 text="retrieve D"
-rect x=420 y=420 w=170 h=56 rx=6 fill=#e6f7f7 stroke=#0f766e sw=1.2
-text x=505 y=446 size=20 weight=600 align=middle color=#111827 text="Reason-in-Docs"
-math x=505 y=468 size=16 align=middle color=#334155 expr="r_{\mathrm{docs}} \rightarrow r_{\mathrm{final}}"
-rect x=630 y=420 w=130 h=56 rx=6 fill=#f1f5f9 stroke=#1e293b sw=1.2
-text x=695 y=446 size=20 weight=600 align=middle color=#111827 text="Inject"
-text x=695 y=468 size=20 align=middle color=#334155 text="into R"
-line x1=190 y1=448 x2=230 y2=448 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=380 y1=448 x2=420 y2=448 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=590 y1=448 x2=630 y2=448 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-path d="M 695 476 L 695 504 L 115 504 L 115 476" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="next step / next query" label_size=16 label_color=#334155 label_bg=#ffffff
-text x=40 y=544 size=20 weight=600 color=#111827 text="trans-Cinnamaldehyde"
-text x=280 y=544 size=20 color=#334155 text="search query"
-text x=40 y=576 size=20 weight=600 color=#111827 text="carbon count"
-text x=220 y=576 size=20 color=#334155 text="final answer a"
-text x=40 y=616 size=20 color=#334155 text="loop until final answer"
-text x=40 y=644 size=20 color=#334155 text="batch inference: S → F"
-tokens x=40 y=664 items="step 1,step 2,search,step 3,answer" w=84 h=28 gap=4 rx=6 fill=#ffffff stroke=#1e293b sw=0.8 size=16 color=#111827
-text x=480 y=624 size=20 color=#334155 text="doc relevance"
-text x=552 y=660 size=16 color=#334155 text="e.g."
-illustration kind=matrix x=480 y=640 size=64 n=4 color=#0f766e accent=#f59e0b fill=#e6f7f7
-text x=480 y=724 size=20 color=#334155 text="query × docs"
-
-# ===== bottom-right zone: why Reason-in-Documents =====
-zone x=800 y=356 w=420 h=400 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
-text x=800 y=388 size=24 weight=700 color=#111827 text="Why Reason-in-Documents"
-text x=800 y=424 size=20 weight=600 color=#111827 text="Vanilla reasoning"
-text x=800 y=450 size=20 color=#334155 text="gap → assumption"
-status_badge x=980 y=438 text="cascading error" status=fail size=16
-text x=800 y=496 size=20 weight=600 color=#111827 text="Agentic RAG"
-text x=800 y=522 size=20 color=#334155 text="raw docs → noisy"
-status_badge x=980 y=510 text="disrupted" status=warn color=#b91c1c size=16
-text x=800 y=568 size=20 weight=600 color=#111827 text="Search-o1"
-text x=800 y=594 size=20 color=#334155 text="coherent chain"
-status_badge x=980 y=582 text="coherent" status=ok size=16
-math x=800 y=648 size=16 color=#111827 expr="P(\mathcal{R}, a \mid I, q, \{r_{\mathrm{final}}^{(j)}\}_{j \leq i(t)})"
-text x=800 y=676 size=16 color=#334155 text="refined knowledge in R"
-
-# row-to-zone arrows
-line x1=80 y1=326 x2=80 y2=356 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="inference loop" label_size=16 label_color=#334155 label_bg=#ffffff
-line x1=300 y1=356 x2=300 y2=326 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="updated R" label_size=16 label_color=#334155 label_bg=#ffffff
-line x1=1014 y1=326 x2=1014 y2=356 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="refined knowledge" label_size=16 label_color=#334155 label_bg=#ffffff
+# ===== column titles =====
+text x=184 y=716 size=24 weight=700 align=middle color=#111827 text="(a) Vanilla Reasoning Pattern"
+text x=536 y=716 size=24 weight=700 align=middle color=#111827 text="(b) Reason with Agentic RAG"
+text x=972 y=716 size=24 weight=700 align=middle color=#111827 text="(c) The Search-o1 Framework"
