@@ -36,6 +36,30 @@ const TONE_ACCENT = { orange: "#b45309", yellow: "#b45309", blue: "#1d4ed8", gre
 const DEFAULT_TONES = ["blue", "yellow", "green"];
 const INK = "#111827", MUTED = "#475569", WIRE = "#334155", HAIR = "#cbd5e1", CARD_STROKE = "#94a3b8";
 
+// Round 43: media glyph tier — each panel header carries one semantic line-drawn glyph (document,
+// chart, dialogue, database, clock, gear, robot …) anchored to its title at 1.5x the title size, so a
+// generated figure shows concrete paper objects instead of numbered badges alone (style-audit's
+// mediaGlyphs / mediaScale gates).
+const MEDIA_ICON_RULES = [
+  [/heatmap|matrix|mask/i, "grid"],
+  [/candidate|tree|branch|search/i, "doc_bars"],
+  [/bars|curve|plot|chart|accept|benchmark|latency|throughput|speedup/i, "chart"],
+  [/dialogue|chat|prompt|conversation|instruction|question/i, "chat_lines"],
+  [/memory|bank|store|cache|buffer|database|retriev/i, "database"],
+  [/gate|filter|select|threshold|router|reject/i, "filter"],
+  [/agent|policy|robot|action/i, "robot"],
+  [/step|time|schedule|iteration|checkpoint|epoch|clock/i, "clock"],
+  [/stop|halt|abort|terminat/i, "stop_octagon"],
+  [/train|gradient|update|optim|learn/i, "gear"],
+  [/dataset|corpus|document|paper|text|input|data/i, "file_text"],
+];
+export function mediaIconFor(spec) {
+  const extra = Array.isArray(spec.extra) ? spec.extra : spec.extra ? [spec.extra] : [];
+  const text = [spec.title || "", ...(spec.items || []).map((it) => (typeof it === "string" ? it : `${it.title || ""} ${(it.sub || []).join(" ")}`)), ...extra].join(" ");
+  for (const [re, kind] of MEDIA_ICON_RULES) if (re.test(text)) return kind;
+  return "cube";
+}
+
 const snap4 = (v) => Math.round(v / 4) * 4;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = (s) => String(s ?? "").replace(/"/g, "'");
@@ -173,7 +197,17 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
     out.push(panelText(spec, idx));
     out.push(`rect x=${x} y=${y} w=${w} h=${h} rx=4 fill=${pbg} stroke=${HAIR} sw=1.2`);
     out.push(`illustration x=${x + 16} y=${y + 10} size=24 kind=step_badge n=${idx + 1} color=${accent}`);
-    out.push(`text x=${x + 52} y=${y + 40} size=${titleSize} weight=700 color=${titleColor} text="${esc(spec.title || "Panel")}"`);
+    out.push(`text id=pt${idx} x=${x + 52} y=${y + 40} size=${titleSize} weight=700 color=${titleColor} text="${esc(spec.title || "Panel")}"`);
+    {
+      const titleLen = String(spec.title || "Panel").length;
+      const tw = Math.ceil(titleLen * titleSize * 0.62);
+      const isz = Math.round(titleSize * 1.5);
+      const iconX = x + w - 12 - isz;
+      if (x + 52 + tw + 12 <= iconX) {
+        const gap = Math.max(8, Math.round(iconX - (x + 52 + tw * 1.04)));
+        out.push(`icon kind=${mediaIconFor(spec)} ref=pt${idx} pos=right gap=${gap} media=1 size=${isz} color=${accent}`);
+      }
+    }
     let cy = y + 54;
     const ix = x + 16, iw = w - 32;
     const bottom = y + h - 12;

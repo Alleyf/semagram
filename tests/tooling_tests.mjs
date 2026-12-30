@@ -648,7 +648,8 @@ panel style=paper x=20 y=20 w=960 h=560 fill=#eaf4ff title="Pipeline" title_styl
 code x=40 y=80 w=300 h=120 title="train.py" size=12 lines="def train(x):\\n    return x"
 table x=40 y=220 w=300 cols="Method,Acc" rows="Ours|78.4;Base|72.6" size=13
 curve x=40 y=340 w=300 h=120 values="1,2,3"
-illustration kind=robot x=400 y=80 size=96
+illustration kind=photo_frame x=400 y=80 size=96
+illustration kind=robot x=400 y=320 size=96
 chip_row x=400 y=220 items="revise,revise,accept" w=88 h=32 gap=8
 chip_row x=400 y=280 items="revise,revise,accept" w=88 h=32 gap=8
 text x=860 y=80 size=18 text="A title past the edge"
@@ -661,7 +662,7 @@ math x=400 y=360 size=18 expr="r_t\\\\geq\\\\tau\\\\Rightarrow accept"`);
   assert.ok(posterRes.warnings.some((w) => w.startsWith("resultTables=")), "result table in a method figure must warn");
   assert.equal(posterRes.lossCurves, 1, "loss curve must be counted");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("lossCurves=")), "loss curve in a method figure must warn");
-  assert.equal(posterRes.cartoonIcons, 1, "cartoon illustration must be counted");
+  assert.equal(posterRes.cartoonIcons, 1, "a fake photo frame must be counted as a cartoon icon, while a line-drawn robot is not (round 43)");
   assert.ok(posterRes.warnings.some((w) => w.startsWith("cartoonIcons=")), "cartoon illustration must warn");
   assert.ok(posterRes.panelArea > 0.35 && posterRes.warnings.some((w) => w.startsWith("panelArea=")), "wall-to-wall panel fill must warn");
   assert.ok(posterRes.overflow >= 1 && posterRes.warnings.some((w) => w.startsWith("overflow=")), "text past the panel edge must warn");
@@ -1987,6 +1988,8 @@ illustration kind=step_badge n=1 x=20 y=120 size=24 color=#1d4ed8`);
   assert.deepEqual(goodRes.iconSizes, [16, 20, 24], `audit must resolve inherited icon sizes plus step badges (got ${goodRes.iconSizes.join("/")})`);
   assert.equal(goodRes.iconLevels, 3, "three icon levels must stay within the hierarchy budget");
   assert.ok(!goodRes.warnings.some((w) => /^icon(Levels|Scale)=/.test(w)), "a clean icon hierarchy must not warn: " + goodRes.warnings.join(" | "));
+  assert.equal(goodRes.mediaGlyphs, 2, `two inline icons must register as media glyphs (got ${goodRes.mediaGlyphs})`);
+  assert.ok(goodRes.warnings.some((w) => w.startsWith("mediaGlyphs=")), "a figure with fewer than three media glyphs must be flagged");
   const offScale = path.join(tmp, "offscale.sema");
   fs.writeFileSync(offScale, `canvas w=400 h=200 bg=#ffffff figure=method
 text id=t1 x=40 y=40 size=16 text="row"
@@ -2003,6 +2006,86 @@ icon kind=cross x=140 y=20 size=28`);
   const manyRes = auditStyle(tooMany);
   assert.equal(manyRes.iconLevels, 4, "four explicit icon sizes must register as four levels");
   assert.ok(manyRes.warnings.some((w) => w.startsWith("iconLevels=")), "style audit must flag more than three icon sizes");
+
+  // round 43: media tier — standalone glyphs (media=1) inherit 1.8x the label size and are audited
+  // by mediaScale instead of the inline level budget
+  const mediaOk = path.join(tmp, "media.sema");
+  fs.writeFileSync(mediaOk, `canvas w=600 h=260 bg=#ffffff figure=method
+text id=t1 x=40 y=40 size=20 weight=700 text="Header"
+icon kind=snowflake ref=t1 pos=left gap=8
+text id=t2 x=40 y=90 size=16 text="row"
+icon kind=tick ref=t2 pos=right gap=8
+icon kind=file_text ref=t1 pos=right gap=8 media=1
+icon kind=database media=1 x=40 y=130 size=32
+icon kind=clock media=1 x=90 y=130 size=32
+illustration kind=step_badge n=1 x=20 y=200 size=24 color=#1d4ed8`);
+  const mediaRes = auditStyle(mediaOk);
+  assert.equal(mediaRes.iconScaleViolations, 0, "media=1 must default to 1.8x the label size, inside the 1.4–2.6 band");
+  assert.equal(mediaRes.mediaIconCount, 3, `audit must count media=1 icons separately (got ${mediaRes.mediaIconCount})`);
+  assert.equal(mediaRes.mediaGlyphs, 5, `media glyphs must include inline and media icons (got ${mediaRes.mediaGlyphs})`);
+  assert.deepEqual(mediaRes.iconSizes, [16, 20, 24], `media glyphs must stay out of the inline level budget (got ${mediaRes.iconSizes.join("/")})`);
+  assert.equal(mediaRes.iconLevels, 3, "three inline levels must stay within budget next to media glyphs");
+  assert.equal(mediaRes.mediaScale, 1.6, `mediaScale must compare the median media glyph with the median label (got ${mediaRes.mediaScale})`);
+  assert.ok(!mediaRes.warnings.some((w) => /^(icon(Levels|Scale)|media(Glyphs|Scale))=/.test(w)), "a clean media tier must not warn: " + mediaRes.warnings.join(" | "));
+  const mediaSmall = path.join(tmp, "mediasmall.sema");
+  fs.writeFileSync(mediaSmall, `canvas w=400 h=200 bg=#ffffff figure=method
+text id=t1 x=40 y=40 size=16 text="row"
+icon kind=tick ref=t1 pos=right gap=8 media=1 size=20
+icon kind=file_text media=1 x=40 y=100 size=20
+icon kind=clock media=1 x=90 y=100 size=20`);
+  const smallRes = auditStyle(mediaSmall);
+  assert.equal(smallRes.iconScaleViolations, 1, "a media=1 icon at 1.25x its label must be flagged");
+  assert.ok(smallRes.warnings.some((w) => w.startsWith("iconScale=")), "style audit must warn on a media glyph below the 1.4x floor");
+  assert.ok(smallRes.warnings.some((w) => w.startsWith("mediaScale=")), "style audit must warn when the media tier is smaller than 1.4x the labels");
+  const legacyMedia = path.join(tmp, "legacy.sema");
+  fs.writeFileSync(legacyMedia, `# reference: legacy
+canvas w=400 h=200 bg=#ffffff
+text id=t1 x=40 y=40 size=16 text="row"
+icon kind=tick ref=t1 pos=right gap=8`);
+  assert.ok(!auditStyle(legacyMedia).warnings.some((w) => w.startsWith("mediaGlyphs=")), "legacy figures must not be forced into the media tier");
+}
+
+// round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const engine = loadEngine();
+  const compile = (src) => engine.compile(src, engine.themes.original);
+  const newIcons = ["file_text", "chat_lines", "doc_bars", "stop_octagon", "hand"];
+  for (const k of newIcons) {
+    const res = compile(`canvas w=240 h=120 bg=#ffffff font=arial
+icon kind=${k} x=40 y=40 size=32 color=#1e293b`);
+    assert.equal(res.errors.length, 0, `icon kind=${k} must compile: ${res.errors.join("; ")}`);
+    const iconPrim = /<g[^>]*data-prim="icon"[\s\S]*?<\/g>/.exec(res.svg);
+    assert.ok(iconPrim, `icon kind=${k} must emit an icon primitive`);
+    const shapes = (iconPrim[0].match(/<(path|line|polyline|polygon|rect|circle|ellipse)\b/g) || []).length;
+    assert.ok(shapes >= 1, `icon kind=${k} must draw real glyph geometry (got ${shapes} shapes)`);
+  }
+  const unknown = compile(`canvas w=240 h=120 bg=#ffffff
+icon kind=nope_not_real x=40 y=40 size=24`);
+  assert.ok(unknown.errors.length > 0 || /data-prim="icon"/.test(unknown.svg), "an unknown icon kind must not silently vanish");
+  for (const k of ["agent_doc", "doc_row"]) {
+    const res = compile(`canvas w=360 h=220 bg=#ffffff font=arial
+illustration kind=${k} x=40 y=40 size=120 color=#1d4ed8 accent=#f97316 fill=#eff6ff`);
+    assert.equal(res.errors.length, 0, `illustration kind=${k} must compile: ${res.errors.join("; ")}`);
+    assert.ok(/data-prim="illustration"/.test(res.svg), `illustration kind=${k} must emit an illustration primitive`);
+    assert.ok(!/<g[^>]*data-prim="illustration"[^>]*>[\s\S]*<g\b/.test(res.svg.replace(/<g[^>]*data-prim="illustration"[^>]*>/, "")), `illustration kind=${k} must not nest a <g> (style-audit strips a single wrapper)`);
+  }
+  const mediaDefault = compile(`canvas w=320 h=160 bg=#ffffff font=arial figure=method
+text id=t1 x=60 y=80 size=16 text="label"
+icon kind=file_text ref=t1 pos=right gap=8 media=1 color=#1d4ed8`);
+  assert.equal(mediaDefault.errors.length, 0, mediaDefault.errors.join("; "));
+  const m = /data-prim="icon" transform="translate\(([-\d.]+), ([-\d.]+)\) scale\(([\d.]+)\)"/.exec(mediaDefault.svg);
+  assert.ok(m, "media=1 ref icon must render");
+  assert.ok(Math.abs(Number(m[3]) * 24 - 16 * 1.8) < 0.05, `media=1 without size= must default to 1.8x the label size (got ${Number(m[3]) * 24})`);
+  const mediaExplicit = compile(`canvas w=320 h=160 bg=#ffffff font=arial figure=method
+text id=t1 x=60 y=80 size=16 text="label"
+icon kind=file_text ref=t1 pos=right gap=8 media=1 size=28 color=#1d4ed8`);
+  const me = /data-prim="icon" transform="translate\(([-\d.]+), ([-\d.]+)\) scale\(([\d.]+)\)"/.exec(mediaExplicit.svg);
+  assert.ok(Math.abs(Number(me[3]) * 24 - 28) < 0.05, `an explicit size= must win over the media default (got ${Number(me[3]) * 24})`);
+  const mediaPptx = engine.exportNativePptx(mediaDefault.src || `canvas w=320 h=160 bg=#ffffff font=arial figure=method
+text id=t1 x=60 y=80 size=16 text="label"
+icon kind=file_text ref=t1 pos=right gap=8 media=1 color=#1d4ed8`, engine.themes.original);
+  assert.equal((mediaPptx.issues || []).length, 0, "media=1 icons must export native PPTX shapes: " + JSON.stringify((mediaPptx.issues || []).slice(0, 2)));
 }
 // round 41: math LaTeX coverage — common paper commands render, unknown commands never leak a backslash
 {

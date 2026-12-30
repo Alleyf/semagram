@@ -341,6 +341,8 @@ export function auditStyle(file, svgPath) {
   // Icon hierarchy: an inline icon belongs to a text run, so its size has to come from that run
   // (`icon ... ref=<text-id>` inherits the label's font size), and the whole figure keeps at most
   // three icon sizes (16 row / 20 header / 24 step badge) so icons read as a scale, not noise.
+  // Standalone media glyphs (`media=1`) form their own tier governed by mediaScale, so they are
+  // excluded from the inline level budget.
   const textSizeById = new Map();
   for (const l of lines) {
     const t = l.trim();
@@ -350,37 +352,68 @@ export function auditStyle(file, svgPath) {
   }
   const iconSizes = new Set();
   let iconRefCount = 0, iconScaleBad = 0, iconScaleSample = "";
+  let mediaGlyphs = 0, mediaIconCount = 0;
+  const mediaSizes = [];
+  const nonLegacy = /figure=/.test(first) && !/^#\s*reference:\s*legacy\b/im.test(raw);
   for (const l of lines) {
     const t = l.trim();
     if (/^icon\b/.test(t)) {
       const refm = /\bref=([\w-]+)/.exec(t), sm = /\bsize=([\d.]+)/.exec(t);
+      // `media=1` marks a standalone media glyph (document / flask / robot / clock …): paper figures
+      // draw those at ~1.8x the adjacent label size, while inline chips stay at 1.0x.
+      const mediaFlag = /\bmedia=(1|true|on)\b/i.test(t);
+      mediaGlyphs++;
+      if (mediaFlag) mediaIconCount++;
       if (refm) {
         iconRefCount++;
         const tsz = textSizeById.get(refm[1]);
         if (tsz) {
-          const isz = sm ? Number(sm[1]) : tsz;
-          iconSizes.add(Math.round(isz * 10) / 10);
-          const ratio = isz / tsz;
-          if (ratio < 0.75 || ratio > 1.35) {
+          const iscale = /(?:^|\s)icon_scale=([\d.]+)/.exec(t);
+          const isz = sm ? Number(sm[1]) : tsz * (iscale ? Number(iscale[1]) : (mediaFlag ? 1.8 : 1));
+          if (!mediaFlag) iconSizes.add(Math.round(isz * 10) / 10);
+          const ratio = isz / tsz, lo = mediaFlag ? 1.4 : 0.75, hi = mediaFlag ? 2.6 : 1.35;
+          if (ratio < lo - 0.005 || ratio > hi + 0.005) {
             iconScaleBad++;
-            if (!iconScaleSample) iconScaleSample = `icon ${isz}px vs text ${tsz}px (${ratio.toFixed(2)}×)`;
+            if (!iconScaleSample) iconScaleSample = `icon ${isz}px vs text ${tsz}px (${ratio.toFixed(2)}×, ${mediaFlag ? "media" : "inline"})`;
           }
+          if (mediaFlag) mediaSizes.push(isz);
         }
-      } else if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
+      } else {
+        if (sm) { if (mediaFlag) mediaSizes.push(Number(sm[1])); else iconSizes.add(Math.round(Number(sm[1]) * 10) / 10); }
+      }
     } else if (/^legend\b/.test(t) && /shape=icon\b/.test(t)) {
       const sm = /\bswatch=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
       if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
-    } else if (/^illustration\b/.test(t) && /kind=step_badge\b/.test(t)) {
-      const sm = /\bsize=([\d.]+)/.exec(t);
-      if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
+    } else if (/^illustration\b/.test(t)) {
+      const k = (/kind=([a-z_]+)/.exec(t) || [])[1] || "robot";
+      const sm = /\bsize=([\d.]+)/.exec(t) || /\bw=([\d.]+)/.exec(t);
+      if (k === "step_badge") {
+        if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
+      } else {
+        mediaGlyphs++;
+        mediaSizes.push(sm ? Number(sm[1]) : 96);
+      }
+    } else if (/^(asset|logo)\b/.test(t)) {
+      mediaGlyphs++;
+      const sm = /\bw=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
+      mediaSizes.push(sm ? Number(sm[1]) : 60);
     }
   }
   m.iconLevels = iconSizes.size;
   m.iconSizes = [...iconSizes].sort((a, b) => a - b);
   m.iconRefCount = iconRefCount;
   m.iconScaleViolations = iconScaleBad;
-  if (iconSizes.size > 3) warnings.push(`iconLevels=${iconSizes.size}: 图标尺寸 ${m.iconSizes.join("/")} 超过 3 档；只留 16（行内/图例）/ 20（模块标题）/ 24（步骤徽章）三档，图标大小跟着它标注的文字层级走`);
-  if (iconScaleBad > 0) warnings.push(`iconScale=${iconScaleBad}: 行内图标与所属文字字号比超出 0.75–1.35（${iconScaleSample}）；写 icon ref=<text-id> 让图标自动继承文字字号`);
+  if (iconSizes.size > 3) warnings.push(`iconLevels=${iconSizes.size}: 图标尺寸 ${m.iconSizes.join("/")} 超过 3 档；只留行内/标题/徽章三档（媒体图元用 media=1 单独成档，比例 ≈1.8× 标签文字），图标大小跟着它标注的文字层级走`);
+  if (iconScaleBad > 0) warnings.push(`iconScale=${iconScaleBad}: 图标与所属文字字号比超出允许区间（行内 0.75–1.35、媒体 media=1 1.4–2.6；${iconScaleSample}）；行内写 icon ref=<text-id> 继承字号，独立媒体图元加 media=1`);
+  m.mediaGlyphs = mediaGlyphs;
+  m.mediaIconCount = mediaIconCount;
+  const medIconSize = mediaSizes.length ? [...mediaSizes].sort((a, b) => a - b)[Math.floor(mediaSizes.length / 2)] : 0;
+  const medTextSize = textSizeById.size ? [...textSizeById.values()].sort((a, b) => a - b)[Math.floor(textSizeById.size / 2)] : 0;
+  m.mediaScale = medIconSize && medTextSize ? Number((medIconSize / medTextSize).toFixed(2)) : 0;
+  if (nonLegacy) {
+    if (mediaGlyphs < 3) warnings.push(`mediaGlyphs=${mediaGlyphs}: 媒体图元（图标 + 非徽章插图 + 贴图/logo）少于 3 个；顶会方法主图平均 10+ 个（VERSA 原图 18 个），用 icon/illustration 把文档、对话、烧瓶、齿轮、时钟等具体对象画出来`);
+    if (mediaSizes.length >= 2 && medTextSize > 0 && m.mediaScale < 1.4) warnings.push(`mediaScale=${m.mediaScale}: 媒体图元与标签字号比只有 ${m.mediaScale}×（顶会原图实测 1.8–2.3×）；独立媒体图标加 media=1（默认 1.8× 标签字号）或显式 size=`);
+  }
 
   const placeholderTokens = textLines.filter((l) => {
     const t = (/text="([^"]*)"/.exec(l) || [])[1] || "";
@@ -1208,7 +1241,7 @@ export function auditStyle(file, svgPath) {
 
   //     (2) de-cartoonize: no robot/book/landscape photo/browser window/cylinder db illustrations;
   //         use minimal line icons, geometric nodes, tensor cubes or real data thumbnails.
-  const CARTOON_KINDS = new Set(["robot", "book", "photo_frame", "code_window", "doc_stack", "pcap_stack", "file_stack", "database", "server", "cloud", "brain", "lightbulb", "magnifier", "gear", "flask", "user", "folder", "chart", "document"]);
+  const CARTOON_KINDS = new Set(["photo_frame", "code_window", "pcap_stack"]);
   let cartoonIcons = 0;
   for (const l of lines) {
     const t = l.trim();
@@ -1218,7 +1251,7 @@ export function auditStyle(file, svgPath) {
     }
   }
   m.cartoonIcons = cartoonIcons;
-  if (cartoonIcons > 0) warnings.push(`cartoonIcons=${cartoonIcons}: 机器人/书本/风景照/浏览器小窗/圆柱数据库这类具象卡通插画偏科普 PPT；改用极简线条图标、几何节点、张量立方体或真实数据缩略图`);
+  if (cartoonIcons > 0) warnings.push(`cartoonIcons=${cartoonIcons}: photo_frame / code_window / pcap_stack 这类伪造截图或照片框偏 UI 味；改用线描插图（robot / document / flask / gear …）或真实数据图元`);
 
   //     (3) large coloured background panels for zoning: keep panel fill area ≤ 35% of the canvas,
   //         let whitespace + alignment guides + data-flow arrows carry the structure.

@@ -1,6 +1,6 @@
 # figure-type: architecture
 # topology: closed-loop — 证据→规则后验→规则条件预测→风险门控规划与信息获取→执行/查询回到证据的决策闭环
-# evidence: modules=Available Evidence|Joint Rule Posterior|Rule-Conditioned Prediction|Transition model|Risk gate|Information Acquisition; examples=Interaction history|Observed configuration|Task · constraints|Version space|Candidate plans|Goal met|Violation; numbers=~; illustrative=0.5,0.3,0.2|0.8,0.3,0|0.2,0.5,0|1,0,0|0,1,0; abbr=STOP=empty rollout + settlement
+# evidence: modules=Available Evidence|Joint Rule Posterior|Rule-Conditioned Prediction|Transition model|Risk gate|Information Acquisition; examples=Interaction history|Observed configuration|Task · constraints · Budget|Version space|Candidate plans|Goal met|Violation; numbers=~; illustrative=0.5,0.3,0.2|0.8,0.3,0|0.2,0.5,0|1,0,0|0,1,0; abbr=STOP=empty rollout + settlement
 # reference: HD03 — architecture 类参考图 HD03（NeurIPS 2026，2 栏 2 面板，aspect 1.39，tones blue/green）；左侧大面板放完整闭环框架、右侧面板放风险门控与查询价值细节，与参考图的面板构成一致
 
 canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
@@ -12,21 +12,36 @@ rect x=868 y=220 w=360 h=392 rx=16 fill=#eef8ee stroke=none
 rect x=868 y=616 w=360 h=160 rx=16 fill=#eef2f7 stroke=none
 
 # ================= (1) Available Evidence =================
-rect x=48 y=88 w=228 h=256 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
+rect x=48 y=88 w=228 h=284 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
 illustration kind=step_badge n=1 x=56 y=104 size=24 color=#1d4ed8
 text id=t_s1 x=88 y=128 size=20 weight=700 color=#111827 text="Available Evidence"
-poly pts="72,138 120,138 112,190 64,190" fill=#ffffff stroke=#1e293b sw=1.2
-poly pts="68,144 116,144 108,196 60,196" fill=#ffffff stroke=#1e293b sw=1.2
-poly pts="64,150 112,150 104,202 56,202" fill=#ffffff stroke=#1e293b sw=1.2
-line x1=68 y1=168 x2=98 y2=168 stroke=#64748b sw=0.8
-line x1=66 y1=182 x2=94 y2=182 stroke=#64748b sw=0.8
-text id=t_hist x=56 y=222 size=20 weight=600 color=#111827 text="Interaction history"
-math x=250 y=224 size=20 color=#111827 expr="D_t"
-text id=t_obs x=56 y=254 size=16 weight=600 color=#111827 text="Observed configuration"
-vec x=56 y=266 n=5 cw=16 ch=20 colors="#93c5fd,#bfdbfe,#60a5fa,#dbeafe,#3b82f6"
-math x=148 y=282 size=20 color=#111827 expr="R_t"
-text id=t_task x=56 y=308 size=20 weight=600 color=#111827 text="Task · constraints"
-text x=56 y=332 size=20 weight=600 color=#111827 text="Budget"
+illustration kind=agent_doc x=54 y=130 size=70 color=#e2e8f0 accent=#38bdf8
+text x=132 y=148 size=16 weight=600 color=#475569 text="Agent"
+text x=132 y=164 size=16 weight=600 color=#475569 text="observes"
+text x=132 y=180 size=16 weight=600 color=#475569 text="and reasons"
+text id=t_hist x=56 y=220 size=16 weight=600 color=#111827 text="Interaction history"
+math x=238 y=222 size=16 color=#111827 expr="D_t"
+illustration kind=document x=56 y=228 size=28 color=#1e293b
+icon kind=chat_lines media=1 x=88 y=228 size=28 color=#1e293b
+icon kind=chat_lines media=1 x=120 y=228 size=28 color=#1e293b
+text x=156 y=248 size=20 color=#475569 text="…"
+text id=t_obs x=56 y=274 size=16 weight=600 color=#111827 text="Observed configuration"
+math x=252 y=276 size=16 color=#111827 expr="R_t"
+icon kind=doc_bars media=1 x=56 y=282 size=28 color=#1e293b
+illustration kind=document x=88 y=282 size=28 color=#1e293b
+text x=124 y=302 size=20 color=#475569 text="…"
+text id=t_task x=56 y=328 size=16 weight=600 color=#111827 text="Task · constraints · Budget"
+illustration kind=gear x=56 y=336 size=28 color=#1e293b
+illustration kind=database x=88 y=336 size=28 color=#1e293b
+icon kind=clock media=1 cx=134 cy=350 size=28 color=#1e293b
+icon kind=credit_card media=1 x=152 y=336 size=28 color=#1e293b
+
+# skewed history snapshots (interaction history → evidence encoder)
+poly pts="330,206 356,206 350,246 324,246" fill=#ffffff stroke=#1e293b sw=0.8
+poly pts="336,202 362,202 356,242 330,242" fill=#ffffff stroke=#1e293b sw=0.8
+poly pts="342,198 368,198 362,238 336,238" fill=#ffffff stroke=#1e293b sw=0.8
+line x1=346 y1=214 x2=364 y2=214 stroke=#64748b sw=0.8
+line x1=344 y1=224 x2=360 y2=224 stroke=#64748b sw=0.8
 
 # ================= (2) Joint Rule Posterior =================
 rect x=304 y=88 w=468 h=256 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
@@ -66,12 +81,14 @@ vec x=600 y=436 n=6 cw=18 ch=26 colors="#86efac,#4ade80,#22c55e,#16a34a,#15803d,
 text x=600 y=486 size=20 weight=600 color=#475569 text="rollout"
 text id=t_cp x=416 y=530 size=20 weight=700 color=#111827 text="Candidate plans"
 chip_row x=572 y=512 items="π1,π2,STOP" w=56 h=32 gap=8 rx=6 colors="#dcfce7,#dcfce7,#e2e8f0" stroke=#1e293b sw=1.2 size=16 color=#111827
-text x=436 y=562 size=20 weight=700 color=#111827 text="Goal met"
-text x=624 y=562 size=20 weight=700 color=#9f1239 text="Violation"
-heatmap x=436 y=570 w=132 h=62 cols=3 rows=3 gap=2 rx=0 pad=18 vmin=0 vmax=1 colors="#e2e8f0,#86efac" xlabels="π1,π2,STOP" ylabels="z1,z2,z3" label_size=16 label_color=#475569 values="1,0,0, 1,1,0, 0,0,0"
-heatmap x=624 y=570 w=132 h=62 cols=3 rows=3 gap=2 rx=0 pad=18 vmin=0 vmax=1 colors="#e2e8f0,#fda4af" xlabels="π1,π2,STOP" ylabels="z1,z2,z3" label_size=16 label_color=#475569 values="0,1,0, 0,0,0, 1,0,0"
-math x=416 y=672 size=16 color=#111827 expr="\hat{p}_S(\pi) = \sum_i w_i \hat{G}_i(\pi)(1 - \hat{U}_i(\pi))"
-math x=416 y=706 size=16 color=#111827 expr="\hat{p}_U(\pi) = \sum_i w_i \hat{U}_i(\pi)"
+icon kind=check media=1 ref=t_gm pos=left gap=6 icon_scale=1.4 color=#15803d
+text id=t_gm x=456 y=566 size=20 weight=700 color=#111827 text="Goal met"
+icon kind=warn media=1 ref=t_vio pos=left gap=6 icon_scale=1.4 color=#be123c
+text id=t_vio x=636 y=566 size=20 weight=700 color=#9f1239 text="Violation"
+heatmap x=436 y=574 w=132 h=62 cols=3 rows=3 gap=2 rx=0 pad=18 vmin=0 vmax=1 colors="#e2e8f0,#86efac" xlabels="π1,π2,STOP" ylabels="z1,z2,z3" label_size=16 label_color=#475569 values="1,0,0, 1,1,0, 0,1,0" xlabel_color=#475569 ylabel_color=#475569
+heatmap x=636 y=574 w=132 h=62 cols=3 rows=3 gap=2 rx=0 pad=18 vmin=0 vmax=1 colors="#e2e8f0,#fda4af" xlabels="π1,π2,STOP" ylabels="z1,z2,z3" label_size=16 label_color=#475569 values="0,1,0, 0,0,0, 1,0,1" xlabel_color=#475569 ylabel_color=#475569
+math x=416 y=676 size=16 color=#111827 expr="\hat{p}_S(\pi) = \sum_i w_i \hat{G}_i(\pi)(1 - \hat{U}_i(\pi))"
+math x=416 y=710 size=16 color=#111827 expr="\hat{p}_U(\pi) = \sum_i w_i \hat{U}_i(\pi)"
 
 # ================= (4) Planning & Information Acquisition =================
 rect x=48 y=376 w=324 h=352 rx=4 fill=#fff6df stroke=#1e293b sw=1.2
@@ -99,14 +116,17 @@ rect x=280 y=598 w=80 h=36 rx=18 fill=#e2e8f0 stroke=#1e293b sw=1.2
 text id=t_st x=320 y=622 align=middle size=20 weight=600 color=#111827 text="STOP"
 math x=60 y=660 size=20 color=#111827 expr="J(a \mid b_t) > 0"
 text x=200 y=660 size=16 weight=600 color=#475569 text="max safe success"
-text x=60 y=692 size=16 weight=600 color=#475569 text="STOP = empty rollout + settlement"
+icon kind=play media=1 x=60 y=672 size=28 color=#15803d
+icon kind=stop_octagon media=1 x=92 y=672 size=28 color=#b45309
+icon kind=flag media=1 x=124 y=672 size=28 color=#475569
+text x=60 y=716 size=16 weight=600 color=#475569 text="STOP = empty rollout + settlement"
 
 # ================= (5) Risk gate & query value detail =================
 illustration kind=step_badge n=5 x=884 y=234 size=24 color=#047857
 text id=t_rp x=916 y=258 size=20 weight=700 color=#111827 text="Risk Gate & Query Value"
 icon kind=shield ref=t_rp pos=right gap=8 color=#047857
 math x=884 y=296 size=16 color=#111827 expr="A_\kappa(b_t) = \{\pi \in C_t : p_U(\pi \mid b_t) \leq \kappa\}"
-grouped_bars x=884 y=312 w=316 h=148 series="Safe success:0.8,0.3,0;Risk:0.2,0.5,0" groups="π1,π2,STOP" colors="#15803d,#be123c" ymax=1 value_labels=1 grid=1 legend=0 rx=0 label_size=20 ylabel="probability"
+grouped_bars x=884 y=312 w=316 h=148 series="Safe success:0.8,0.3,0;Risk:0.2,0.5,0" groups="π1,π2,STOP" colors="#15803d,#be123c" ymax=1 value_labels=1 grid=1 legend=0 rx=0 label_size=20 ylabel="probability" xlabel_color=#475569 ylabel_color=#475569
 text x=884 y=482 size=16 weight=700 color=#111827 text="pass: π1, STOP · gated: π2"
 math x=884 y=510 size=16 color=#111827 expr="J(a \mid b_t) = \sum_o p(o \mid a, b_t) V(b_t^{a,o})"
 math x=884 y=536 size=16 color=#111827 expr="- V(b_t) - \lambda c(a)"
@@ -117,10 +137,12 @@ text x=1204 y=306 align=end size=16 color=#475569 text="e.g."
 # ================= (6) Training objectives =================
 text id=t_tr x=888 y=642 size=20 weight=700 color=#111827 text="Training Objectives"
 icon kind=bulb ref=t_tr pos=right gap=8 color=#b45309
-text x=888 y=670 size=20 weight=600 color=#111827 text="Rule posterior"
-math x=888 y=696 size=12 color=#111827 expr="\mathcal{L}_{FM} = \mathbb{E}\lVert v_\theta(x_u, u, h_\psi(D)) - (E(z) - x_0) \rVert^2"
-text x=888 y=740 size=20 weight=600 color=#111827 text="Transition"
-math x=888 y=762 size=12 color=#111827 expr="\mathcal{L}_{trans} = \mathbb{E}\,\ell_{trans}(F_\phi(s, a, E(z)), y)"
+illustration kind=document x=888 y=652 size=28 color=#b45309
+text x=924 y=674 size=20 weight=600 color=#111827 text="Rule posterior"
+math x=888 y=702 size=12 color=#111827 expr="\mathcal{L}_{FM} = \mathbb{E}\lVert v_\theta(x_u, u, h_\psi(D)) - (E(z) - x_0) \rVert^2"
+illustration kind=chart x=888 y=716 size=28 color=#b45309
+text x=924 y=738 size=20 weight=600 color=#111827 text="Transition"
+math x=888 y=766 size=12 color=#111827 expr="\mathcal{L}_{trans} = \mathbb{E}\,\ell_{trans}(F_\phi(s, a, E(z)), y)"
 
 # ================= cross-stage flow arrows =================
 line x1=278 y1=154 x2=302 y2=154 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px

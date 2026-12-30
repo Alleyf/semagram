@@ -383,6 +383,11 @@
     users:      (c) => `<circle cx="9" cy="8.4" r="3.4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M2.8 19.6c0-3.4 2.8-5.8 6.2-5.8s6.2 2.4 6.2 5.8" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><path d="M15.6 5.6a3.2 3.2 0 0 1 0 6M17 13.9c2.4.5 4.2 2.5 4.2 5.4" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
     send:       (c) => `<path d="M21 3L3 10.4l6.8 2.8L12.6 20z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.8 13.2L21 3" stroke="${c}" stroke-width="1.5"/>`,
     copy:       (c) => `<rect x="8.5" y="8.5" width="12" height="12" rx="2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M15.5 5.5v-1a1.5 1.5 0 0 0-1.5-1.5H5a1.5 1.5 0 0 0-1.5 1.5V13A1.5 1.5 0 0 0 5 14.5h1" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+    file_text:  (c) => `<path d="M6 2.8h8l4 4v14.4H6z" fill="#ffffff" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.8v4h4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M8.6 11h6.8M8.6 14h6.8M8.6 17h4.6" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    chat_lines: (c) => `<path d="M4.5 4.2h15a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2H11l-4.6 3.4v-3.4h-1.9a2 2 0 0 1-2-2V6.2a2 2 0 0 1 2-2z" fill="#ffffff" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 8.4h10M7 11.6h7.4" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    doc_bars:   (c) => `<path d="M6 2.8h8l4 4v14.4H6z" fill="#ffffff" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.8v4h4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M9 17v-2.6M12 17v-5M15 17v-3.6" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+    stop_octagon: (c, accent) => `<path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2L8.2 3z" fill="#ffffff" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="${accent || c}"/>`,
+    hand:       (c) => `<path d="M9 11.4V5.2a1.6 1.6 0 0 1 3.2 0v5.6m0-.4V4.4a1.6 1.6 0 0 1 3.2 0v6.4m0-.4V6.6a1.6 1.6 0 0 1 3.2 0V14c0 3.8-2.6 6.6-6.4 6.6-3 0-4.8-1.4-6.4-4.2l-1.9-3.4a1.6 1.6 0 0 1 2.7-1.7L9 13.4" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`,
     clipboard:  (c) => `<rect x="5" y="4.6" width="14" height="16.4" rx="2" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="8.6" y="2.6" width="6.8" height="4" rx="1.4" fill="#ffffff" stroke="${c}" stroke-width="1.5"/><path d="M8.6 11.5h6.8M8.6 15.4h4.6" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`,
   };
 
@@ -501,6 +506,8 @@
     doc_stack:   { color: "#3b82f6", accent: "#f59e0b", fill: "#ffffff" },
     pcap_stack:  { color: "#3b82f6", accent: "#f59e0b", fill: "#ffffff" },
     packet_dots: { color: "#16a34a", accent: "#dc2626", fill: "#ffffff" },
+    agent_doc:   { color: "#e2e8f0", accent: "#38bdf8", fill: "#ffffff" },
+    doc_row:     { color: "#3b82f6", accent: "#f59e0b", fill: "#ffffff" },
   };
 
   const ILLUSTRATIONS = {
@@ -996,6 +1003,34 @@
         }
       }
       return s;
+    },
+    agent_doc: (c, a, f, sw) => {
+      const ol = "#1e293b", light = lighten(c, 0.28), face = f;
+      return `<line x1="10" y1="2.4" x2="10" y2="5" stroke="${ol}" stroke-width="${sw}" stroke-linecap="round"/>` +
+        `<circle cx="10" cy="1.7" r="1.1" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="1.5" y="7.6" width="1.9" height="4" rx="0.95" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="16.4" y="7.6" width="1.9" height="4" rx="0.95" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<rect x="3.1" y="4.8" width="13" height="9.6" rx="3" fill="${c}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="4.9" y="6.6" width="9.4" height="6" rx="2" fill="${face}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<circle cx="7.5" cy="9.4" r="1.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="11.9" cy="9.4" r="1.35" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="7.7" cy="9.6" r="0.66" fill="${ol}"/><circle cx="11.7" cy="9.6" r="0.66" fill="${ol}"/>` +
+        `<path d="M7.5 11.2 Q9.7 12.8 11.9 11.2" fill="none" stroke="${ol}" stroke-width="${sw * 0.8}" stroke-linecap="round"/>` +
+        `<rect x="5" y="14.4" width="10.4" height="4.6" rx="2" fill="${light}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<circle cx="10.2" cy="16.7" r="1.2" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<line x1="5.2" y1="15.9" x2="3" y2="18" stroke="${ol}" stroke-width="${sw}" stroke-linecap="round"/>` +
+        `<circle cx="2.7" cy="18.4" r="1.05" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<polygon points="16.18,9.98 23.02,11.44 21.06,20.63 14.22,19.17" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.9}" stroke-linejoin="round"/>` +
+        `<path d="M16.9 13.6 L21.4 14.6 M16.5 15.6 L21.0 16.6 M16.1 17.6 L19.4 18.3" stroke="${ol}" stroke-width="${sw * 0.7}" stroke-linecap="round"/>` +
+        `<circle cx="16.2" cy="14.4" r="1.05" fill="${c}" stroke="${ol}" stroke-width="${sw * 0.7}"/>`;
+    },
+    doc_row: (c, a, f, sw) => {
+      const ol = "#1e293b";
+      const doc = (x, fill) => `<path d="M${x} 4.4h6.4l2.4 2.4v13.2H${x}z" fill="${fill}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<path d="M${x + 6.4} 4.4v2.6h2.4" fill="none" stroke="${ol}" stroke-width="${sw * 0.8}"/>` +
+        `<path d="M${x + 1.8} 10.4h5.4M${x + 1.8} 13h5.4M${x + 1.8} 15.6h3.4" stroke="${ol}" stroke-width="${sw * 0.8}" stroke-linecap="round"/>`;
+      return doc(1.4, f) + doc(9.6, f) +
+        `<circle cx="20" cy="13.6" r="0.85" fill="${ol}"/><circle cx="22" cy="13.6" r="0.85" fill="${ol}"/>`;
     },
     step_badge: (c, a, f, sw, attrs) => {
       const ol = "#1e293b";
@@ -3770,7 +3805,11 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const rtw = measureW(rtxt, rsz, rff, rwt);
             const rx0 = num(ra.x, 0), ry0 = num(ra.y, 0);
             const rleft = ra.align === "middle" ? rx0 - rtw / 2 : ra.align === "end" ? rx0 - rtw : rx0;
-            const isz = a.size !== undefined ? num(a.size) : rsz * num(a.icon_scale, 1);
+            // `media=1` marks a standalone media glyph (a document / flask / robot icon that depicts an
+            // object on its own, not an inline chip beside running text): paper figures draw those at
+            // ~1.8x the adjacent label size, so that is the default when no size is given.
+            const mediaGlyph = /^(1|true|on)$/i.test(String(a.media || ""));
+            const isz = a.size !== undefined ? num(a.size) : rsz * num(a.icon_scale, mediaGlyph ? 1.8 : 1);
             const gap = num(a.gap, 6), pos = String(a.pos || "left").toLowerCase();
             refX = (pos === "right" ? rleft + rtw + gap : rleft - gap - isz) + num(a.dx, 0);
             refY = ry0 - rsz * 0.35 - isz / 2 + num(a.dy, 0);
