@@ -2106,7 +2106,8 @@ math x=24 y=164 size=18 expr="\\prod_{k=1}^{K} p(\\pi_k \\mid \\mathcal{D}), \\q
     assert.notEqual(strictGate.status, 0, "strict layout must flag F02's tight labels");
     assert.ok(/overflow=1/.test(strictGate.stdout) && /textOverlap=1/.test(strictGate.stdout), "strict gate reports the overflow and overlap: " + strictGate.stdout);
   } else {
-    assert.equal(strictGate.status, 0, "without a font file strict layout keeps the frozen gate result");
+    assert.notEqual(strictGate.status, 0, "strict layout still samples arcs without a font file");
+    assert.ok(/textLineCross=1/.test(strictGate.stdout), "arc sampling flags F02's label on the rounded corner: " + strictGate.stdout);
   }
 }
 console.log("tooling tests OK");
