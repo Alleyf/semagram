@@ -2043,6 +2043,52 @@ canvas w=400 h=200 bg=#ffffff
 text id=t1 x=40 y=40 size=16 text="row"
 icon kind=tick ref=t1 pos=right gap=8`);
   assert.ok(!auditStyle(legacyMedia).warnings.some((w) => w.startsWith("mediaGlyphs=")), "legacy figures must not be forced into the media tier");
+
+  // round 44: the media tier is held to the paper band (1.6x floor, 1.8x original), a figure with
+  // glyphs but no sized media tier is flagged, and a glyph painted over by a later opaque card is caught
+  const floor16 = path.join(tmp, "floor16.sema");
+  fs.writeFileSync(floor16, `canvas w=500 h=240 bg=#ffffff figure=method
+text id=t1 x=40 y=40 size=20 text="row label"
+icon kind=file_text media=1 x=40 y=100 size=28
+icon kind=chat_lines media=1 x=90 y=100 size=28
+icon kind=doc_bars media=1 x=140 y=100 size=28
+icon kind=clock media=1 cx=200 cy=100 size=28`);
+  const floorRes = auditStyle(floor16);
+  assert.equal(floorRes.mediaScale, 1.4, `a 28px media tier over 20px labels is 1.4x (got ${floorRes.mediaScale})`);
+  assert.ok(floorRes.warnings.some((w) => w.startsWith("mediaScale=")), "a media tier at 1.4x must be flagged against the 1.6x floor");
+  const threeOnly = path.join(tmp, "threeonly.sema");
+  fs.writeFileSync(threeOnly, `canvas w=400 h=200 bg=#ffffff figure=method
+text id=t1 x=40 y=40 size=16 text="row"
+icon kind=tick ref=t1 pos=right gap=8
+icon kind=cross media=1 x=40 y=100 size=32
+icon kind=file_text media=1 x=90 y=100 size=32`);
+  assert.ok(auditStyle(threeOnly).warnings.some((w) => w.startsWith("mediaGlyphs=3")), "three media glyphs must be flagged against the 4-glyph floor");
+  const inlineOnly = path.join(tmp, "inlineonly.sema");
+  fs.writeFileSync(inlineOnly, `canvas w=500 h=200 bg=#ffffff figure=method
+text id=t1 x=40 y=40 size=20 text="a"
+icon kind=snowflake ref=t1 pos=left gap=8
+icon kind=flame ref=t1 pos=right gap=8
+text id=t2 x=40 y=100 size=16 text="b"
+icon kind=tick ref=t2 pos=right gap=8
+icon kind=cross ref=t2 pos=right gap=8`);
+  const inlineRes = auditStyle(inlineOnly);
+  assert.equal(inlineRes.mediaGlyphs, 4, "inline icons still count as media glyphs");
+  assert.equal(inlineRes.mediaScale, 0, "no sized media glyph means mediaScale stays 0");
+  assert.ok(inlineRes.warnings.some((w) => w.startsWith("mediaScale=0")), "a figure with only inline icons must be told it has no media tier");
+  const covered = path.join(tmp, "covered.sema");
+  fs.writeFileSync(covered, `canvas w=400 h=200 bg=#ffffff figure=method
+icon kind=clock media=1 cx=120 cy=60 size=32 color=#047857
+rect x=60 y=30 w=180 h=120 rx=6 fill=#e9f8ee stroke=#047857 sw=1.2
+text x=70 y=170 size=16 text="label"`);
+  const coveredRes = auditStyle(covered);
+  assert.equal(coveredRes.occludedMedia, 1, "a media glyph declared before its opaque card is painted over");
+  assert.ok(coveredRes.warnings.some((w) => w.startsWith("occludedMedia=1")), "style audit must flag a media glyph hidden under a later card");
+  const uncovered = path.join(tmp, "uncovered.sema");
+  fs.writeFileSync(uncovered, `canvas w=400 h=200 bg=#ffffff figure=method
+rect x=60 y=30 w=180 h=120 rx=6 fill=#e9f8ee stroke=#047857 sw=1.2
+icon kind=clock media=1 cx=120 cy=60 size=32 color=#047857
+text x=70 y=170 size=16 text="label"`);
+  assert.equal(auditStyle(uncovered).occludedMedia, 0, "declaring the glyph after its card keeps it visible");
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

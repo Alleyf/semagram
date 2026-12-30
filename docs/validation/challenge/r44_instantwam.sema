@@ -1,0 +1,181 @@
+# figure-type: architecture
+# topology: closed-loop — 核心机制是“首次多步生成 + 后续单步重规划”的闭环：未执行后缀与原生注意力跨轮回传，驱动下一轮 horizon 选择与 one-step WAM 更新
+# evidence: modules=Attention-guided handoff|Shift-and-pad suffix|Flow re-entry at σ|Frozen WAM update|Persistent state; examples=RoboTwin / LIBERO|actions 11–12; numbers=ρ = 2|1 NFE|K-step|H⋆ = 12; illustrative=attention diagonal|W-shaped attention; abbr=WAM=world action model|NFE=number of function evaluations
+# reference: HD03 — HD03 为 NeurIPS 2026 architecture 参考图（2 栏，左大右小，aspect 1.39，blue/green 色系）；左侧大面板承载闭环推理主链，右侧窄面板放注意力谷值与 flow re-entry 两个机制细节，与本图 1240×860 的布局贴合
+
+canvas w=1240 h=860 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ================= canvas and outer panels =================
+rect x=4 y=4 w=1232 h=852 rx=4 fill=#ffffff stroke=none
+rect x=16 y=24 w=792 h=792 rx=8 fill=#f4f9ff stroke=#cbd5e1 sw=0.8
+rect x=824 y=24 w=400 h=792 rx=8 fill=#f4fbf4 stroke=#cbd5e1 sw=0.8
+
+# ================= stage 1: bootstrap once =================
+rect x=32 y=40 w=760 h=176 rx=4 fill=#f7fbff stroke=#93c5fd sw=1.2
+illustration kind=step_badge n=1 x=48 y=48 size=24 color=#1d4ed8
+text x=80 y=68 size=24 weight=700 color=#111827 text="Bootstrap once"
+text x=776 y=68 size=16 align=end color=#475569 text="K NFEs once"
+
+rect x=48 y=88 w=176 h=112 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=flask media=1 size=32 x=60 y=98 color=#1d4ed8
+text id=t_noise x=60 y=152 size=20 weight=600 color=#111827 text="Gaussian noise"
+vec x=60 y=160 n=5 cw=20 ch=22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6" sw=0.8
+
+line x1=224 y1=144 x2=256 y2=144 stroke=#334155 sw=1.2 arrow=end
+
+rect x=256 y=88 w=256 h=112 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+text id=t_flow x=268 y=112 size=20 weight=600 color=#111827 text="K-step flow solve"
+illustration kind=gear x=468 y=96 size=32 color=#1d4ed8
+rect x=268 y=124 w=232 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=384 y=145 align=middle size=20 color=#111827 text="velocity field vθ"
+rect x=268 y=160 w=110 h=28 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=323 y=180 align=middle size=20 color=#111827 text="Euler step"
+rect x=390 y=160 w=110 h=28 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=445 y=180 align=middle size=20 color=#111827 text="K NFEs"
+
+line x1=512 y1=144 x2=544 y2=144 stroke=#334155 sw=1.2 arrow=end
+
+rect x=544 y=88 w=232 h=112 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=t_chunk x=556 y=112 size=20 weight=600 color=#111827 text="Full chunk & M0"
+tokens x=556 y=124 items="a0,a1,a2,a3,a4,a5" w=32 h=24 gap=4 rx=2 item_colors="#dbeafe,#bfdbfe,#93c5fd,#93c5fd,#60a5fa,#3b82f6" stroke=#1e293b sw=0.8 size=16 color=#111827
+text x=660 y=184 align=middle size=16 color=#475569 text="T actions · M0"
+
+line x1=660 y1=200 x2=660 y2=232 stroke=#334155 sw=1.2 arrow=end
+
+# ================= stage 2: attention-guided handoff =================
+rect x=32 y=232 w=760 h=188 rx=4 fill=#fffdf4 stroke=#f59e0b sw=1.2
+illustration kind=step_badge n=2 x=48 y=244 size=24 color=#b45309
+text x=80 y=264 size=24 weight=700 color=#111827 text="Attention-guided handoff"
+text x=776 y=264 size=16 align=end color=#475569 text="no extra NFE"
+
+text x=56 y=282 size=16 color=#475569 text="attention map (e.g.)"
+heatmap x=56 y=288 w=112 h=112 cols=8 rows=8 values="0.90,0.21,0.14,0.05,0.11,0.09,0.06,0.04, 0.21,0.85,0.16,0.14,0.06,0.04,0.10,0.08, 0.11,0.16,0.35,0.26,0.14,0.08,0.05,0.11, 0.06,0.11,0.26,0.22,0.21,0.14,0.09,0.06, 0.10,0.08,0.11,0.21,0.82,0.16,0.14,0.10, 0.05,0.11,0.09,0.11,0.16,0.88,0.26,0.14, 0.09,0.06,0.04,0.10,0.11,0.26,0.30,0.21, 0.04,0.10,0.08,0.05,0.11,0.11,0.21,0.78" vmin=0 vmax=1 colors="#f8fbff,#fde68a,#b45309" gap=2 rx=1
+
+text x=220 y=282 size=16 color=#475569 text="attention diagonal"
+bars x=196 y=288 w=196 h=92 values="0.92,0.84,0.56,0.24,0.20,0.52,0.88,0.82,0.50,0.22,0.26,0.74" colors="#60a5fa,#60a5fa,#60a5fa,#fbbf24,#fbbf24,#60a5fa,#60a5fa,#60a5fa,#fbbf24,#fbbf24,#fbbf24,#60a5fa" label_size=12 value_labels=0 rx=0
+text x=196 y=402 size=16 color=#475569 text="two valleys (e.g.)"
+
+math x=416 y=302 size=20 maxw=352 color=#111827 expr="H_r^\star = \arg\min_{H \in \mathcal{H}} s_r(H)"
+text x=416 y=334 size=16 color=#475569 text="smoothed diagonal, ρ = 2"
+text x=416 y=372 size=16 color=#475569 text="candidates: 12, 18, 24"
+text x=416 y=400 size=20 weight=600 color=#047857 text="selected valley: H⋆ = 12"
+
+line x1=160 y1=420 x2=160 y2=436 stroke=#334155 sw=1.2 arrow=end
+
+# ================= stage 3: one-step replanning loop =================
+rect x=32 y=436 w=760 h=364 rx=4 fill=#f7fdf7 stroke=#86efac sw=1.2
+illustration kind=step_badge n=3 x=48 y=448 size=24 color=#047857
+text x=80 y=468 size=28 weight=700 color=#111827 text="One-step replanning loop"
+text x=776 y=468 size=16 weight=600 align=end color=#047857 text="1 NFE per replan"
+
+# --- execute prefix ---
+rect x=48 y=488 w=224 h=132 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+illustration kind=robot x=60 y=506 size=56 color=#9a3412 accent=#38bdf8 fill=#fff7ed
+text id=t_exec x=124 y=524 size=20 weight=600 color=#111827 text="Execute prefix"
+text x=124 y=548 size=20 color=#111827 text="H⋆ actions"
+icon kind=eye media=1 size=32 x=124 y=562 color=#047857
+text x=164 y=586 size=20 color=#111827 text="new obs."
+
+line x1=272 y1=554 x2=296 y2=554 stroke=#334155 sw=1.2 arrow=end
+
+# --- shift-and-pad suffix ---
+rect x=296 y=488 w=232 h=132 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=t_shift x=308 y=512 size=20 weight=600 color=#111827 text="Shift-and-pad suffix"
+tokens x=308 y=524 items="a0,a1,a2,a3,a4,a5" w=32 h=24 gap=4 rx=2 item_colors="#86efac,#86efac,#bfdbfe,#bfdbfe,#bfdbfe,#bfdbfe" stroke=#1e293b sw=0.8 size=16 color=#111827
+line x1=412 y1=552 x2=412 y2=572 stroke=#334155 sw=1.2 arrow=end
+tokens x=308 y=576 items="a2,a3,a4,a5,a5,a5" w=32 h=24 gap=4 rx=2 item_colors="#bfdbfe,#bfdbfe,#bfdbfe,#bfdbfe,#e2e8f0,#e2e8f0" stroke=#1e293b sw=0.8 size=16 color=#111827
+text x=308 y=615 size=16 color=#475569 text="e.g. T=6, H=2"
+
+line x1=528 y1=554 x2=544 y2=554 stroke=#334155 sw=1.2 arrow=end
+
+# --- re-enter flow at sigma ---
+rect x=544 y=488 w=232 h=132 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+text id=t_reenter x=556 y=512 size=20 weight=600 color=#111827 text="Re-enter at σ"
+math x=556 y=544 size=16 maxw=208 color=#111827 expr="X_\sigma = (1-\sigma)\bar{A} + \sigma\epsilon"
+vec x=556 y=564 n=6 cw=16 ch=20 colors="#fde68a,#fcd34d,#fbbf24,#f59e0b,#d97706,#b45309" sw=0.8
+text x=680 y=582 size=20 color=#111827 text="noise ε"
+
+line x1=660 y1=620 x2=660 y2=636 stroke=#334155 sw=1.2 arrow=end
+
+# --- asymmetric budget ---
+rect x=48 y=636 w=232 h=148 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=60 y=660 size=20 weight=600 color=#111827 text="Asymmetric budget"
+text x=60 y=688 size=20 color=#111827 text="first: K NFE"
+text x=60 y=712 size=20 color=#111827 text="later: 1 NFE"
+math x=60 y=744 size=16 maxw=208 color=#111827 expr="\frac{K + (R - 1)}{R} = 1 + \frac{K - 1}{R}"
+
+# --- persistent state ---
+rect x=296 y=636 w=216 h=148 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+icon kind=database media=1 size=32 x=460 y=648 color=#1d4ed8
+text id=t_state x=308 y=660 size=20 weight=600 color=#111827 text="Persistent state"
+tokens x=316 y=682 items="a2,a3,a4,a5" w=32 h=24 gap=4 rx=2 item_colors="#bfdbfe,#bfdbfe,#93c5fd,#60a5fa" stroke=#1e293b sw=0.8 size=16 color=#111827
+text x=316 y=730 size=16 color=#475569 text="chunk + attention"
+heatmap x=308 y=740 w=36 h=36 cols=4 rows=4 values="0.86,0.08,0.11,0.05, 0.08,0.28,0.05,0.08, 0.11,0.05,0.78,0.11, 0.05,0.08,0.11,0.42" vmin=0 vmax=1 colors="#f8fbff,#bfdbfe,#1d4ed8" gap=2 rx=1
+math x=356 y=762 size=20 color=#111827 expr="M_{r+1}"
+
+# --- frozen WAM update ---
+rect x=528 y=636 w=248 h=148 rx=4 fill=#e9f8ee stroke=#047857 sw=1.6
+icon kind=snowflake media=1 size=32 x=540 y=648 color=#047857
+text id=t_wam x=580 y=670 size=20 weight=700 color=#111827 text="Frozen WAM update"
+rect x=540 y=684 w=108 h=38 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=594 y=709 align=middle size=16 color=#111827 text="attention"
+rect x=656 y=684 w=108 h=38 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=710 y=709 align=middle size=16 color=#111827 text="velocity field"
+math x=540 y=750 size=16 maxw=224 color=#111827 expr="\hat{A}_{r+1} = X_\sigma - \sigma v_\theta(X_\sigma, \sigma; o_{r+1})"
+text x=540 y=772 size=16 weight=600 color=#047857 text="1 NFE"
+
+line x1=528 y1=700 x2=512 y2=700 stroke=#334155 sw=1.2 arrow=end
+path d="M 160 620 V 628 H 552 V 636" fill=none stroke=#334155 sw=1.2 arrow=end
+
+# ================= right detail A: attention valley =================
+rect x=840 y=40 w=368 h=360 rx=4 fill=#fffdf4 stroke=#f59e0b sw=0.8
+icon kind=filter media=1 size=32 x=852 y=54 color=#b45309
+text x=892 y=74 size=24 weight=700 color=#111827 text="Attention valley"
+text x=892 y=98 size=20 weight=600 color=#b45309 text="→ horizon H⋆"
+text x=1196 y=98 size=16 align=end color=#475569 text="RoboTwin / LIBERO"
+
+heatmap x=852 y=128 w=136 h=136 cols=8 rows=8 values="0.90,0.21,0.14,0.05,0.11,0.09,0.06,0.04, 0.21,0.85,0.16,0.14,0.06,0.04,0.10,0.08, 0.11,0.16,0.35,0.26,0.14,0.08,0.05,0.11, 0.06,0.11,0.26,0.22,0.21,0.14,0.09,0.06, 0.10,0.08,0.11,0.21,0.82,0.16,0.14,0.10, 0.05,0.11,0.09,0.11,0.16,0.88,0.26,0.14, 0.09,0.06,0.04,0.10,0.11,0.26,0.30,0.21, 0.04,0.10,0.08,0.05,0.11,0.11,0.21,0.78" vmin=0 vmax=1 colors="#f8fbff,#fde68a,#b45309" gap=2 rx=1
+text x=852 y=284 size=16 color=#475569 text="query ↓ · key →"
+
+text x=1008 y=128 size=16 color=#475569 text="W-shaped attention"
+bars x=1008 y=136 w=184 h=108 values="0.92,0.84,0.56,0.24,0.20,0.52,0.88,0.82,0.50,0.22,0.26,0.74" colors="#60a5fa,#60a5fa,#60a5fa,#fbbf24,#fbbf24,#60a5fa,#60a5fa,#60a5fa,#fbbf24,#fbbf24,#fbbf24,#60a5fa" label_size=12 value_labels=0 rx=0
+text x=1008 y=264 size=16 color=#475569 text="actions 1–12 (e.g.)"
+
+text x=852 y=304 size=20 weight=600 color=#111827 text="valley → handoff H⋆"
+chip_row x=872 y=320 items="H = 12,H = 18,H = 24" w=96 h=32 gap=8 rx=6 colors="#dcfce7,#fff6df,#fff6df" stroke=#cbd5e1 sw=0.8 size=16 color=#111827
+text x=852 y=380 size=16 color=#475569 text="ρ = 2 · H⋆ = 12 · actions 11–12"
+
+# ================= right detail B: flow re-entry =================
+rect x=840 y=416 w=368 h=376 rx=4 fill=#f7fbff stroke=#93c5fd sw=0.8
+icon kind=refresh media=1 size=32 x=852 y=430 color=#1d4ed8
+text x=892 y=450 size=24 weight=700 color=#111827 text="Flow re-entry at σ"
+text x=1196 y=450 size=16 align=end color=#475569 text="shared noise"
+
+math x=852 y=490 size=20 maxw=340 color=#111827 expr="X_\sigma = (1 - \sigma)\bar{A}_{r+1} + \sigma\epsilon_{r+1}"
+rect x=852 y=508 w=238 h=28 rx=2 fill=#bfdbfe stroke=#1d4ed8 sw=0.8
+text x=971 y=528 align=middle size=16 color=#111827 text="1 − σ prior"
+rect x=1090 y=508 w=102 h=28 rx=2 fill=#fde68a stroke=#b45309 sw=0.8
+text x=1141 y=528 align=middle size=16 color=#111827 text="σ noise"
+
+text id=t_prior x=852 y=566 size=20 weight=600 color=#111827 text="temporal prior"
+vec x=852 y=576 n=8 cw=18 ch=22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8,#93c5fd,#bfdbfe" sw=0.8
+text x=852 y=628 size=20 weight=600 color=#111827 text="noise ε"
+vec x=852 y=638 n=8 cw=18 ch=22 colors="#fef3c7,#fde68a,#fcd34d,#fbbf24,#f59e0b,#d97706,#fbbf24,#fde68a" sw=0.8
+icon kind=flask media=1 size=32 x=1028 y=620 color=#b45309
+math x=1068 y=646 size=16 color=#475569 expr="\epsilon \sim \mathcal{N}(0, I)"
+
+illustration kind=gear x=852 y=716 size=40 color=#1d4ed8
+text id=t_frozen x=904 y=744 size=20 weight=600 color=#047857 text="frozen WAM, one NFE"
+
+# ================= cross-panel connections =================
+line x1=792 y1=330 x2=840 y2=330 stroke=#334155 sw=1.2 arrow=end
+line x1=840 y1=554 x2=776 y2=554 stroke=#334155 sw=1.2 arrow=end
+line x1=840 y1=408 x2=1208 y2=408 stroke=#94a3b8 sw=0.8 dash="4,4" linecap=butt
+
+# ================= closed-loop feedback =================
+path d="M 404 784 L 404 792 L 24 792 L 24 330 L 44 330" fill=none stroke=#be123c sw=1.2 dash="6,4" linecap=butt arrow=end
+
+# ================= legend =================
+legend x=24 y=824 items="executed prefix,retained suffix,padded tail,attention valley,one-step update" colors="#86efac,#bfdbfe,#e2e8f0,#fde68a,#bbf7d0" shape=swatch size=16 swatch=16 gap=8 item_gap=20 stroke=#94a3b8 sw=0.8
+text x=24 y=852 size=16 color=#475569 text="WAM = world action model · NFE = number of function evaluations"

@@ -404,15 +404,72 @@ export function auditStyle(file, svgPath) {
   m.iconRefCount = iconRefCount;
   m.iconScaleViolations = iconScaleBad;
   if (iconSizes.size > 3) warnings.push(`iconLevels=${iconSizes.size}: 图标尺寸 ${m.iconSizes.join("/")} 超过 3 档；只留行内/标题/徽章三档（媒体图元用 media=1 单独成档，比例 ≈1.8× 标签文字），图标大小跟着它标注的文字层级走`);
-  if (iconScaleBad > 0) warnings.push(`iconScale=${iconScaleBad}: 图标与所属文字字号比超出允许区间（行内 0.75–1.35、媒体 media=1 1.4–2.6；${iconScaleSample}）；行内写 icon ref=<text-id> 继承字号，独立媒体图元加 media=1`);
+  if (iconScaleBad > 0) warnings.push(`iconScale=${iconScaleBad}: 图标与所属文字字号比超出允许区间（行内 0.75–1.35、媒体 media=1 1.4–2.6，媒体档推荐 1.6–2.25；${iconScaleSample}）；行内写 icon ref=<text-id> 继承字号，独立媒体图元加 media=1`);
   m.mediaGlyphs = mediaGlyphs;
   m.mediaIconCount = mediaIconCount;
   const medIconSize = mediaSizes.length ? [...mediaSizes].sort((a, b) => a - b)[Math.floor(mediaSizes.length / 2)] : 0;
   const medTextSize = textSizeById.size ? [...textSizeById.values()].sort((a, b) => a - b)[Math.floor(textSizeById.size / 2)] : 0;
   m.mediaScale = medIconSize && medTextSize ? Number((medIconSize / medTextSize).toFixed(2)) : 0;
   if (nonLegacy) {
-    if (mediaGlyphs < 3) warnings.push(`mediaGlyphs=${mediaGlyphs}: 媒体图元（图标 + 非徽章插图 + 贴图/logo）少于 3 个；顶会方法主图平均 10+ 个（VERSA 原图 18 个），用 icon/illustration 把文档、对话、烧瓶、齿轮、时钟等具体对象画出来`);
-    if (mediaSizes.length >= 2 && medTextSize > 0 && m.mediaScale < 1.4) warnings.push(`mediaScale=${m.mediaScale}: 媒体图元与标签字号比只有 ${m.mediaScale}×（顶会原图实测 1.8–2.3×）；独立媒体图标加 media=1（默认 1.8× 标签字号）或显式 size=`);
+    if (mediaGlyphs < 4) warnings.push(`mediaGlyphs=${mediaGlyphs}: 媒体图元（图标 + 非徽章插图 + 贴图/logo）少于 4 个；顶会方法主图平均 10+ 个（VERSA 原图 18 个），用 icon/illustration 把文档、对话、烧瓶、齿轮、时钟等具体对象画出来`);
+    if (mediaSizes.length >= 2 && medTextSize > 0 && m.mediaScale < 1.6) warnings.push(`mediaScale=${m.mediaScale}: 媒体图元与标签字号比只有 ${m.mediaScale}×（硬线 1.6×，顶会原图实测 1.8–2.3×）；独立媒体图标写 media=1 size=32/36（16px 标签 → 2.0–2.25×、20px 标签 → 1.6–1.8×）或 ref=<text-id> media=1（默认 1.8×）`);
+    if (mediaGlyphs >= 4 && mediaSizes.length === 0) warnings.push(`mediaScale=0: 图里 ${mediaGlyphs} 个媒体图元全是行内档，没有任何独立媒体档图元（media=1 图标或非徽章 illustration/asset）；原图媒体图元是标签字号的 1.8–2.3×`);
+  }
+
+  // Occluded media glyphs: a glyph emitted before the opaque card/panel it sits on is painted over
+  // and silently disappears (a clock next to a heading vanished behind its own card). The audit walks
+  // the source in draw order and reports every media glyph whose box a later opaque shape covers.
+  {
+    const SPECIAL_ICONS = new Set(["db", "gpu", "server", "lock", "clock", "chart"]);
+    const boxes = []; // { kind, line, x0, y0, x1, y1, opaque }
+    for (const l of lines) {
+      const t = l.trim();
+      const lineNo = (l.match(/^\s*(\d+)/) || [])[1];
+      if (/^(rect|panel|zone)\b/.test(t)) {
+        const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+        const w = Number(attrOf(t, "w") || 0), h = Number(attrOf(t, "h") || 0);
+        if (!(w > 0 && h > 0)) continue;
+        const fill = String(attrOf(t, "fill") || "").toLowerCase();
+        const opaque = fill !== "" && fill !== "none" && fill !== "transparent" && !/^fill-opacity=0(\.0+)?$/.test(t.replace(/\s+/g, " "));
+        boxes.push({ kind: t.split(/\s+/)[0], x0: x, y0: y, x1: x + w, y1: y + h, opaque, text: t });
+      } else if (/^icon\b/.test(t)) {
+        const nm = String(attrOf(t, "kind") || attrOf(t, "name") || "cpu");
+        const sz = Number(attrOf(t, "size") || 0) || (Number(attrOf(t, "r") || 0) * 1.8);
+        if (!(sz > 0) || attrOf(t, "ref")) continue; // ref-anchored glyphs follow their label
+        let cx, cy;
+        if (SPECIAL_ICONS.has(nm)) { cx = Number(attrOf(t, "cx") || attrOf(t, "x") || 0); cy = Number(attrOf(t, "cy") || attrOf(t, "y") || 0); }
+        else { cx = Number(attrOf(t, "x") || 0) + sz / 2; cy = Number(attrOf(t, "y") || 0) + sz / 2; }
+        boxes.push({ kind: "icon", media: true, label: nm, x0: cx - sz / 2, y0: cy - sz / 2, x1: cx + sz / 2, y1: cy + sz / 2, opaque: false, text: t });
+      } else if (/^illustration\b/.test(t)) {
+        const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+        const sz = Number(attrOf(t, "size") || 0) || Number(attrOf(t, "h") || 0) || 0;
+        const w = Number(attrOf(t, "w") || 0) || sz, h = Number(attrOf(t, "h") || 0) || sz;
+        if (!(w > 0 && h > 0)) continue;
+        boxes.push({ kind: "illustration", media: true, label: String(attrOf(t, "kind") || "robot"), x0: x, y0: y, x1: x + w, y1: y + h, opaque: false, text: t });
+      } else if (/^(asset|logo)\b/.test(t)) {
+        const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+        const w = Number(attrOf(t, "w") || 0) || Number(attrOf(t, "size") || 0), h = Number(attrOf(t, "h") || 0) || Number(attrOf(t, "size") || 0);
+        if (!(w > 0 && h > 0)) continue;
+        boxes.push({ kind: t.split(/\s+/)[0], media: true, label: String(attrOf(t, "kind") || attrOf(t, "name") || ""), x0: x, y0: y, x1: x + w, y1: y + h, opaque: false, text: t });
+      }
+    }
+    let occluded = 0;
+    const samples = [];
+    for (let i = 0; i < boxes.length; i++) {
+      const g = boxes[i];
+      if (!g.media) continue;
+      for (let j = i + 1; j < boxes.length; j++) {
+        const sh = boxes[j];
+        if (!sh.opaque) continue;
+        if (sh.x0 <= g.x0 + 0.5 && sh.y0 <= g.y0 + 0.5 && sh.x1 >= g.x1 - 0.5 && sh.y1 >= g.y1 - 0.5) {
+          occluded++;
+          if (samples.length < 3) samples.push(`${g.kind} ${g.label} @${Math.round(g.x0)},${Math.round(g.y0)} under later ${sh.kind}`);
+          break;
+        }
+      }
+    }
+    m.occludedMedia = occluded;
+    if (occluded > 0) warnings.push(`occludedMedia=${occluded}: 媒体图元被后绘的不透明卡片/面板整块盖住（${samples.join("；")}）；把该图元挪到卡片 rect 之后再声明`);
   }
 
   const placeholderTokens = textLines.filter((l) => {

@@ -33,7 +33,7 @@
    - **边框/圆角压字**：文字是否压在面板圆角、虚线边框或连线上（哪怕只压 1–3px，在印刷尺寸下就是脏边）？→ Readability & Aesthetics 扣分。
    - **闭环/反馈是否闭合**：论文的反馈、迭代、跨块传递（chunk hand-off、回边、自训练回路）是否真的画成闭合回路，而不是只写一句「feedback」？→ Visual Storytelling & Topology 扣分。
 
-15. **媒体图元选型与比例（Round 43 起每对必答，写在逐项缺陷清单之后）**：Critic 必须对**生成图**逐条回答：① 原图里的文档 / 对话 / 烧瓶 / 齿轮 / 时钟 / 机器人 / 停止标志等具体对象，生成图是画出来了还是缺？缺的逐一点名（引擎没有的字形要报「资源库缺口」，不要只说「不够丰富」）；② 独立媒体图元的比例对不对——原图约 1.8–2.3× 相邻标签字号，生成图如果把它们画成 1.0× 行内小图标（或反过来把行内小图标放大成 1.8×）要扣分并写出实测比值；③ 有没有为凑媒体图元数量而塞无出处的装饰图标 / 位图（有则重扣）。
+15. **媒体图元选型与比例（Round 43 起每对必答，写在逐项缺陷清单之后；Round 44 加第 ④ 问）**：Critic 必须对**生成图**逐条回答：① 原图里的文档 / 对话 / 烧瓶 / 齿轮 / 时钟 / 机器人 / 停止标志等具体对象，生成图是画出来了还是缺？缺的逐一点名（引擎没有的字形要报「资源库缺口」，不要只说「不够丰富」）；② 独立媒体图元的比例对不对——原图约 1.8–2.3× 相邻标签字号（引擎门禁 `mediaScale ≥1.6`、`mediaGlyphs ≥4`），生成图如果把它们画成 1.0× 行内小图标（或反过来把行内小图标放大成 1.8×）要扣分并写出实测比值；③ 有没有为凑媒体图元数量而塞无出处的装饰图标 / 位图（有则重扣）；④ 生成图里有没有媒体图元被后绘的不透明卡片整块盖住（最终渲染里根本看不见，对应 `occludedMedia`）？有则按缺失处理，在 Faithfulness 扣分并计入最致命缺陷。
 ## 自动化门禁（`scripts/qa_gate.mjs`）
 
 | 检查 | 含义 | 门禁 |
@@ -75,6 +75,7 @@
 | `unlabeledMatrix` | `illustration kind=matrix` 且 size ≥ 80，但左侧或下方 24px 内没有行/列标签文字 | 0 |
 | `referencePlan` | 生成图头部必须有 `# reference: <atlas id> — <理由 ≥8 字>`（id 在 `venue-skeletons.json` 的 45 张顶会图骨架里）；早于 Round 36 的历史图用 `# reference: legacy — …` 显式退出 | 1（或 legacy） |
 | `referenceFit` | 声明的参考图必须真的被照做：栏数 ±1、面板数 ±2、面板归一化几何 IoU ≥0.35、宽高比 ±0.4（或等于 clamp 到 [1.3,1.8] 的参考宽高比）、≥1 色系重合、中位字号 ±0.5%W | 1 |
+| `mediaGlyphs` / `mediaScale` / `occludedMedia` | 媒体图元密度、比例与可见性（Round 43/44）：非 legacy 图 `mediaGlyphs ≥4`（全部 `icon` + 非 `step_badge` 插图 + `asset`/`logo`）、`mediaScale ≥1.6`（媒体尺寸中位数 / 标签字号中位数；原图实测 1.8–2.3×，全部 `ref=` 继承字号时 `mediaScale = 0` 也告警）、`occludedMedia` = 0（媒体图元不得被后绘的不透明卡片整块盖住） | 0 |
 | `bitmapWhitelist` / `bitmapUnprovenanced` / `bitmapSemanticMismatch` / `bitmapSyntheticUnlabeled` | 位图白名单与溯源（Round 29） | 0 |
 
 ## 基准集划分（`docs/validation/benchmark_split.json`）

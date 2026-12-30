@@ -40,7 +40,7 @@ line x1=342 y1=236 x2=342 y2=254 stroke=#334155 sw=1.2 arrow=end
 rect x=44 y=256 w=392 h=44 rx=4 fill=#fdecc8 stroke=#b45309 sw=1.2
 slab x=56 y=260 w=36 h=26 n=3 cap=8 tilt=0.2 colors="#fdecc8,#fbbf24,#b45309" stroke=#b45309 sw=0.8
 text id=t_ds x=104 y=284 size=20 weight=700 color=#111827 text="Diverse offline dataset"
-icon kind=database media=1 ref=t_ds pos=right gap=8 size=28 color=#b45309
+icon kind=database media=1 ref=t_ds pos=right gap=8 size=32 color=#b45309
 math x=424 y=284 size=16 align=end color=#111827 expr="k \times H"
 
 # dataset -> Stage 1 input (left lane)
@@ -106,7 +106,7 @@ text x=484 y=90 size=16 color=#475569 text="classifier separability"
 
 rect x=484 y=112 w=336 h=72 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text id=t_bd x=496 y=136 size=20 weight=600 color=#111827 text="Belief dataset"
-icon kind=file_text media=1 ref=t_bd pos=right gap=8 size=28 color=#be123c
+icon kind=file_text media=1 ref=t_bd pos=right gap=8 size=32 color=#be123c
 text x=496 y=162 size=20 color=#475569 text="encoded transitions"
 heatmap x=748 y=120 w=56 h=56 cols=4 rows=4 values="0.92,0.06,0.02,0.10, 0.05,0.90,0.05,0.08, 0.03,0.04,0.93,0.06, 0.10,0.05,0.08,0.88" vmin=0 vmax=1 colors="#fdeef2,#fda4af,#be123c" gap=2 rx=0
 
@@ -225,7 +225,6 @@ line x1=1048 y1=426 x2=1048 y2=440 stroke=#334155 sw=1.2 arrow=end
 # ---- checkpoint selection ----
 rect x=884 y=442 w=328 h=118 rx=4 fill=#ffffff stroke=#be123c sw=1.2
 text id=t_ck x=896 y=466 size=20 weight=700 color=#be123c text="Checkpoint selection"
-icon kind=clock media=1 cx=1072 cy=600 size=28 color=#047857
 text x=1200 y=466 size=16 align=end color=#475569 text="no robot time"
 dot_row x=924 y=504 n=5 r=8 gap=46 colors="#d1fae5,#a7f3d0,#6ee7b7,#fca5a5,#f87171" active="3" active_color=#047857 stroke=#1e293b sw=0.8
 line x1=1039 y1=488 x2=1039 y2=520 stroke=#be123c sw=0.8 dash="4,3"
@@ -238,6 +237,7 @@ line x1=1048 y1=560 x2=1048 y2=574 stroke=#334155 sw=1.2 arrow=end
 # ---- single checkpoint robot evaluation ----
 rect x=884 y=576 w=328 h=116 rx=6 fill=#e9f8ee stroke=#047857 sw=1.2
 text id=t_ev x=896 y=600 size=20 weight=700 color=#111827 text="Robot evaluation"
+icon kind=clock media=1 cx=1072 cy=600 size=32 color=#047857
 status_badge x=1096 y=586 text="deployed" status=ok size=16
 illustration kind=robot x=1088 y=618 size=64 color=#f97316 accent=#38bdf8 fill=#fff7ed
 text x=896 y=630 size=20 color=#111827 text="single checkpoint"
