@@ -1,9 +1,9 @@
 {
   "kind": "semagram-geometry/1",
   "scope": "examples/*.sema + examples/*.scene.json",
-  "examples": 47,
-  "measured": 46,
-  "pass": 46,
+  "examples": 48,
+  "measured": 47,
+  "pass": 47,
   "clean": 3,
   "failures": [],
   "totals": {
@@ -3722,6 +3722,233 @@
         "alignment": true,
         "hierarchy": true,
         "palette": true,
+        "colorblind": false
+      },
+      "pass": true,
+      "clean": false
+    },
+    {
+      "kind": "semagram-geometry/1",
+      "input": "examples/kg_aggregation_leanrag.sema",
+      "canvas": {
+        "width": 1400,
+        "height": 460
+      },
+      "counts": {
+        "atoms": 177,
+        "text": 53,
+        "shapes": 83,
+        "edges": 0,
+        "labels": 0
+      },
+      "overlap": {
+        "count": 0,
+        "pairs": []
+      },
+      "crossings": {
+        "count": 0,
+        "pairs": []
+      },
+      "obstacles": {
+        "count": 0,
+        "shapes": [],
+        "texts": []
+      },
+      "labels": {
+        "total": 0,
+        "occluded": 0,
+        "rate": 0,
+        "items": []
+      },
+      "whitespace": {
+        "coverage": 0.59,
+        "whitespace": 0.41
+      },
+      "alignment": {
+        "gridStep": 4,
+        "tolerance": 0.5,
+        "withinTolerance": 0.5,
+        "medianDeviation": 0.8,
+        "maxDeviation": 2,
+        "sharedLines": 106,
+        "sharedEdgeFraction": 0.642
+      },
+      "hierarchy": {
+        "sizes": [
+          24,
+          17,
+          15,
+          14,
+          13,
+          12,
+          11
+        ],
+        "distinct": 7,
+        "steps": [
+          1.412,
+          1.133,
+          1.071,
+          1.077,
+          1.083,
+          1.091
+        ],
+        "monotone": false
+      },
+      "contrast": {
+        "checked": 73,
+        "min": 3.02,
+        "skipped": null,
+        "violations": []
+      },
+      "palette": {
+        "chromatic": 15,
+        "neutral": 25,
+        "colors": [
+          {
+            "hex": "#111827",
+            "count": 49,
+            "chromatic": false
+          },
+          {
+            "hex": "#ffffff",
+            "count": 41,
+            "chromatic": false
+          },
+          {
+            "hex": "#8a8f98",
+            "count": 33,
+            "chromatic": false
+          },
+          {
+            "hex": "#b23a36",
+            "count": 14,
+            "chromatic": true
+          },
+          {
+            "hex": "#7cb342",
+            "count": 10,
+            "chromatic": true
+          },
+          {
+            "hex": "#3f4a5a",
+            "count": 9,
+            "chromatic": true
+          },
+          {
+            "hex": "#2f5f96",
+            "count": 9,
+            "chromatic": true
+          },
+          {
+            "hex": "#fbdcdc",
+            "count": 8,
+            "chromatic": false
+          },
+          {
+            "hex": "#5b8def",
+            "count": 7,
+            "chromatic": true
+          },
+          {
+            "hex": "#c9a227",
+            "count": 6,
+            "chromatic": true
+          },
+          {
+            "hex": "#b0b4bb",
+            "count": 5,
+            "chromatic": false
+          },
+          {
+            "hex": "#8fb0e8",
+            "count": 5,
+            "chromatic": true
+          },
+          {
+            "hex": "#e8a0a0",
+            "count": 5,
+            "chromatic": true
+          },
+          {
+            "hex": "#7b4fd0",
+            "count": 4,
+            "chromatic": true
+          },
+          {
+            "hex": "#d6e4ff",
+            "count": 4,
+            "chromatic": false
+          },
+          {
+            "hex": "#e08a7a",
+            "count": 3,
+            "chromatic": true
+          }
+        ]
+      },
+      "colorblind": {
+        "protanopia": [
+          {
+            "a": "#c9a227",
+            "b": "#d9a520",
+            "deltaE": 2.9
+          },
+          {
+            "a": "#c9a227",
+            "b": "#d9b93f",
+            "deltaE": 8
+          },
+          {
+            "a": "#f6d365",
+            "b": "#e0c96a",
+            "deltaE": 9.1
+          },
+          {
+            "a": "#d9a520",
+            "b": "#d9b93f",
+            "deltaE": 7.1
+          }
+        ],
+        "deuteranopia": [
+          {
+            "a": "#c9a227",
+            "b": "#d9a520",
+            "deltaE": 5.5
+          },
+          {
+            "a": "#c9a227",
+            "b": "#d9b93f",
+            "deltaE": 7.5
+          },
+          {
+            "a": "#e08a7a",
+            "b": "#a5c98a",
+            "deltaE": 8
+          },
+          {
+            "a": "#f6d365",
+            "b": "#e0c96a",
+            "deltaE": 9.4
+          },
+          {
+            "a": "#d9a520",
+            "b": "#d9b93f",
+            "deltaE": 7.2
+          }
+        ]
+      },
+      "checks": {
+        "overlap": true,
+        "labelOcclusion": true,
+        "contrast": true
+      },
+      "advisories": {
+        "crossings": true,
+        "obstacles": true,
+        "whitespace": true,
+        "alignment": true,
+        "hierarchy": false,
+        "palette": false,
         "colorblind": false
       },
       "pass": true,

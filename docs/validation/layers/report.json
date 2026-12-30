@@ -1,7 +1,7 @@
 {
  "scope": "Edit-action layering over every example: native content, grouped repeats, declared occlusion, independent bitmaps.",
- "examples": 47,
- "pass": 47,
+ "examples": 48,
+ "pass": 48,
  "failures": [],
  "cases": [
   {
@@ -601,6 +601,41 @@
    },
    "groups": {},
    "repeats": [],
+   "ungroupedRepeats": [],
+   "occluded": [],
+   "occlusionAdvisories": 0,
+   "checks": {
+    "nativeContent": true,
+    "groupedRepeats": true,
+    "occlusionDeclared": true,
+    "bitmapsAreIndependent": true
+   },
+   "pass": true,
+   "portability": null
+  },
+  {
+   "input": "examples/kg_aggregation_leanrag.sema",
+   "kind": "semagram",
+   "total": 177,
+   "layers": {
+    "text": 53,
+    "math": 0,
+    "nodes": 111,
+    "edges": 0,
+    "grid": 0,
+    "photo": 0,
+    "illustration": 0,
+    "overlay": 0,
+    "guide": 13
+   },
+   "groups": {},
+   "repeats": [
+    {
+     "shape": "34x44",
+     "atoms": 6,
+     "grouped": false
+    }
+   ],
    "ungroupedRepeats": [],
    "occluded": [],
    "occlusionAdvisories": 0,
