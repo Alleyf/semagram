@@ -2382,54 +2382,135 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     return null;
   }
 
+  // LaTeX command tables for `math`. A single left-to-right pass expands each command by its whole
+  // name, so `\times` can never be eaten by `\tau` and `\triangleq` is not `\triangle` + `q`. Sizing
+  // and spacing commands are dropped, aliases fold onto the renderer's canonical commands, escaped
+  // punctuation keeps its glyph (`\%` → `%`), `\\` between rows becomes a row break, and an unknown
+  // command renders as its upright name instead of leaking a literal backslash into the figure.
+  const MATH_CMD_SYMBOL = {
+    // lowercase Greek
+    alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", theta: "θ",
+    vartheta: "ϑ", lambda: "λ", mu: "μ", pi: "π", varpi: "ϖ", rho: "ρ", varrho: "ϱ", sigma: "σ",
+    varsigma: "ς", tau: "τ", phi: "φ", varphi: "φ", psi: "ψ", omega: "ω", kappa: "κ", chi: "χ",
+    zeta: "ζ", eta: "η", iota: "ι", nu: "ν", xi: "ξ", upsilon: "υ", imath: "ı", jmath: "ȷ",
+    // uppercase Greek
+    Delta: "Δ", Sigma: "Σ", Omega: "Ω", Phi: "Φ", Gamma: "Γ", Theta: "Θ", Lambda: "Λ", Xi: "Ξ",
+    Pi: "Π", Upsilon: "Υ", Psi: "Ψ", Alpha: "Α", Beta: "Β", Epsilon: "Ε", Zeta: "Ζ", Eta: "Η",
+    Iota: "Ι", Kappa: "Κ", Mu: "Μ", Nu: "Ν", Rho: "Ρ", Tau: "Τ", Chi: "Χ",
+    // relations and operators
+    leq: "≤", le: "≤", geq: "≥", ge: "≥", neq: "≠", ne: "≠", approx: "≈", equiv: "≡",
+    propto: "∝", sim: "∼", simeq: "≃", cong: "≅", ll: "≪", gg: "≫", prec: "≺", succ: "≻",
+    subseteq: "⊆", subset: "⊂", supseteq: "⊇", supset: "⊃", in: "∈", notin: "∉", ni: "∋",
+    mid: "|", parallel: "∥", perp: "⊥", triangleq: "≜", coloneqq: "≔", doteq: "≐",
+    models: "⊨", vdash: "⊢", dashv: "⊣", times: "×", div: "÷", pm: "±", mp: "∓", cdot: "·",
+    ast: "∗", star: "⋆", circ: "∘", bullet: "•", oplus: "⊕", ominus: "⊖", otimes: "⊗",
+    oslash: "⊘", odot: "⊙", cup: "∪", cap: "∩", setminus: "∖", smallsetminus: "∖", uplus: "⊎",
+    sqcup: "⊔", sqcap: "⊓", wedge: "∧", vee: "∨", land: "∧", lor: "∨", neg: "¬", lnot: "¬",
+    forall: "∀", exists: "∃", nexists: "∄", emptyset: "∅", varnothing: "∅", infty: "∞",
+    partial: "∂", nabla: "∇", ell: "ℓ", hbar: "ℏ", Re: "ℜ", Im: "ℑ", aleph: "ℵ", wp: "℘",
+    angle: "∠", measuredangle: "∡", triangle: "△", bigtriangleup: "△", bigtriangledown: "▽",
+    square: "□", Box: "□", blacksquare: "■", diamond: "◇", Diamond: "◇", lozenge: "◊",
+    clubsuit: "♣", diamondsuit: "♢", heartsuit: "♡", spadesuit: "♠", prime: "′", degree: "°",
+    top: "⊤", bot: "⊥", dots: "…", ldots: "…", cdots: "⋯", vdots: "⋮", ddots: "⋱",
+    therefore: "∴", because: "∵", colon: ":", lvert: "|", rvert: "|", vert: "|", lVert: "‖",
+    rVert: "‖", Vert: "‖", langle: "⟨", rangle: "⟩", lfloor: "⌊", rfloor: "⌋", lceil: "⌈",
+    rceil: "⌉", lbrace: "{", rbrace: "}", lgroup: "⟮", rgroup: "⟯", ulcorner: "⌜",
+    urcorner: "⌝", llcorner: "⌞", lrcorner: "⌟", surd: "√", checkmark: "✓",
+    // arrows
+    leftarrow: "←", rightarrow: "→", Leftarrow: "⇐", Rightarrow: "⇒", Leftrightarrow: "⇔",
+    leftrightarrow: "↔", longleftarrow: "⟵", longrightarrow: "⟶", Longleftarrow: "⟸",
+    Longrightarrow: "⟹", Longleftrightarrow: "⟺", mapsto: "↦", longmapsto: "⟼",
+    hookrightarrow: "↪", hookleftarrow: "↩", uparrow: "↑", downarrow: "↓", Uparrow: "⇑",
+    Downarrow: "⇓", updownarrow: "↕", to: "→", gets: "←", iff: "⇔", implies: "⟹",
+    impliedby: "⟸", rightleftharpoons: "⇌", leftharpoonup: "↼", rightharpoonup: "⇀",
+    leadsto: "⇝", nearrow: "↗", searrow: "↘", swarrow: "↙", nwarrow: "↖",
+    // integrals, big operators and misc
+    int: "∫", iint: "∬", iiint: "∭", oint: "∮", bigoplus: "⨁", bigotimes: "⨂", bigodot: "⨀",
+    bigvee: "⋁", bigwedge: "⋀", biguplus: "⨄", dagger: "†", ddagger: "‡", wr: "≀", amalg: "⨿",
+    flat: "♭", natural: "♮", sharp: "♯", copyright: "©", pounds: "£", euro: "€", micro: "µ",
+    ohm: "Ω", S: "§", P: "¶",
+  };
+  const MATH_CMD_DROP = new Set([
+    "left", "right", "middle", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr",
+    "biggl", "biggr", "Biggl", "Biggr", "displaystyle", "textstyle", "scriptstyle",
+    "scriptscriptstyle", "limits", "nolimits", "nonumber", "notag", "mathstrut", "strut",
+    "allowbreak", "relax", "hfill", "vphantom", "smash", "mathclap",
+  ]);
+  const MATH_CMD_ALIAS = {
+    tfrac: "frac", dfrac: "frac", cfrac: "frac", boldsymbol: "mathbf", bm: "mathbf",
+    pmb: "mathbf", textrm: "mathrm", textnormal: "text", textbf: "mathbf", textit: "mathit",
+    mbox: "text", operatorname: "operatorname", mathsf: "mathsf", mathtt: "mathtt",
+    mathop: "mathrm", substack: "mathrm",
+  };
+  const MATH_CMD_KEEP = new Set([
+    "frac", "sqrt", "text", "mathrm", "mathbf", "mathit", "mathcal", "mathbb", "mathsf",
+    "mathtt", "operatorname", "hat", "widehat", "bar", "overline", "tilde", "widetilde",
+    "vec", "dot", "ddot", "check", "breve", "underline", "overset", "underset", "stackrel",
+    "underbrace", "overbrace", "xrightarrow", "xleftarrow", "xleftrightarrow", "textcolor",
+    "begin", "end", "sum", "prod", "bigcup", "bigcap", "coprod",
+  ]);
+  const MATH_FUNCS = new Set([
+    "log", "ln", "lg", "exp", "sin", "cos", "tan", "cot", "sec", "csc", "sinh", "cosh",
+    "tanh", "arcsin", "arccos", "arctan", "max", "min", "arg", "argmax", "argmin", "softmax",
+    "sigmoid", "det", "lim", "sup", "inf", "Pr", "dim", "mod", "gcd", "deg", "ker", "tr",
+    "var", "cov", "rank", "diag", "topk",
+  ]);
   function normalizeMathSymbols(expr) {
-    return String(expr || "")
-      .replace(/\\\\/g, "\\")
-      .replaceAll("\\|", "‖")
-      .replace(/\\left\s*\./g, "").replace(/\\right\s*\./g, "")
-      .replace(/\\left(?![a-zA-Z])/g, "").replace(/\\right(?![a-zA-Z])/g, "")
-      .replaceAll("\\qquad", "  ").replaceAll("\\quad", " ")
-      .replace(/\\[,;:!]/g, " ")
-      .replaceAll("\\langle", "⟨").replaceAll("\\rangle", "⟩")
-      .replaceAll("\\cdots", "⋯").replaceAll("\\ldots", "…").replaceAll("\\dots", "…")
-      .replaceAll("\\alpha", "α").replaceAll("\\beta", "β").replaceAll("\\gamma", "γ")
-      .replaceAll("\\delta", "δ").replaceAll("\\epsilon", "ε").replaceAll("\\theta", "θ")
-      .replaceAll("\\lambda", "λ").replaceAll("\\mu", "μ").replaceAll("\\pi", "π")
-      .replaceAll("\\rho", "ρ").replaceAll("\\sigma", "σ").replaceAll("\\tau", "τ")
-      .replaceAll("\\phi", "φ").replaceAll("\\psi", "ψ").replaceAll("\\omega", "ω")
-      .replaceAll("\\kappa", "κ").replaceAll("\\varphi", "φ").replaceAll("\\vartheta", "ϑ")
-      .replaceAll("\\chi", "χ").replaceAll("\\zeta", "ζ").replaceAll("\\eta", "η")
-      .replaceAll("\\iota", "ι").replaceAll("\\nu", "ν").replaceAll("\\xi", "ξ")
-      .replaceAll("\\upsilon", "υ").replaceAll("\\varrho", "ϱ").replaceAll("\\varsigma", "ς")
-      .replaceAll("\\varpi", "ϖ").replaceAll("\\Re", "ℜ").replaceAll("\\Im", "ℑ")
-      .replaceAll("\\aleph", "ℵ").replaceAll("\\triangle", "△").replaceAll("\\blacksquare", "■")
-      .replaceAll("\\square", "□").replaceAll("\\diamond", "◇")
-      .replaceAll("\\Delta", "Δ").replaceAll("\\Sigma", "Σ").replaceAll("\\Omega", "Ω").replaceAll("\\Phi", "Φ")
-      .replaceAll("\\Gamma", "Γ").replaceAll("\\Theta", "Θ").replaceAll("\\Lambda", "Λ")
-      .replaceAll("\\Xi", "Ξ").replaceAll("\\Pi", "Π").replaceAll("\\Upsilon", "Υ")
-      .replaceAll("\\Psi", "Ψ")
-      .replaceAll("\\subseteq", "⊆").replaceAll("\\approx", "≈").replaceAll("\\neq", "≠")
-      .replaceAll("\\times", "×").replaceAll("\\infty", "∞").replaceAll("\\nabla", "∇").replaceAll("\\partial", "∂")
-      .replaceAll("\\forall", "∀").replaceAll("\\exists", "∃").replaceAll("\\oplus", "⊕")
-      .replaceAll("\\odot", "⊙").replaceAll("\\cdot", "·").replaceAll("\\pm", "±")
-      .replaceAll("\\circ", "∘").replaceAll("\\angle", "∠")
-      .replace(/\\(log|ln|exp|sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|arcsin|arccos|arctan|max|min|arg|argmax|argmin|softmax|sigmoid|det|lim|sup|inf|Pr|dim|mod|gcd)(?![A-Za-z])/g, "$1")
-      .replaceAll("\\leq", "≤").replaceAll("\\geq", "≥").replaceAll("\\ne", "≠")
-      .replaceAll("\\top", "⊤").replaceAll("\\perp", "⊥").replaceAll("\\mid", "|").replaceAll("\\Vert", "‖")
-      .replaceAll("\\propto", "∝").replaceAll("\\sim", "∼").replaceAll("\\equiv", "≡")
-      .replaceAll("\\ll", "≪").replaceAll("\\gg", "≫").replaceAll("\\star", "⋆")
-      .replaceAll("\\dagger", "†").replaceAll("\\ell", "ℓ").replaceAll("\\hbar", "ℏ")
-      .replaceAll("\\emptyset", "∅").replaceAll("\\notin", "∉").replaceAll("\\subset", "⊂").replaceAll("\\supset", "⊃")
-      .replaceAll("\\wedge", "∧").replaceAll("\\vee", "∨").replaceAll("\\neg", "¬")
-      .replaceAll("\\Rightarrow", "⇒").replaceAll("\\Leftarrow", "⇐").replaceAll("\\Leftrightarrow", "⇔")
-      .replaceAll("\\leftrightarrow", "↔").replaceAll("\\rightarrow", "→").replaceAll("\\leftarrow", "←")
-      .replaceAll("\\mapsto", "↦").replaceAll("\\uparrow", "↑").replaceAll("\\downarrow", "↓")
-      .replaceAll("\\vdots", "⋮").replaceAll("\\ddots", "⋱").replaceAll("\\prime", "′").replaceAll("\\degree", "°")
-      .replaceAll("\\bullet", "•").replaceAll("\\otimes", "⊗").replaceAll("\\int", "∫").replaceAll("\\oint", "∮")
-      .replaceAll("\\{", "{").replaceAll("\\}", "}")
-      .replaceAll("\\cup", "∪").replaceAll("\\cap", "∩")
-      .replace(/\\le(?![a-zA-Z])/g, "≤").replace(/\\ge(?![a-zA-Z])/g, "≥")
-      .replace(/\\in(?![a-zA-Z])/g, "∈").replace(/\\to(?![a-zA-Z])/g, "→");
+    let s = String(expr || "");
+    // `\\` before a letter is an escaped command (legacy `\\alpha`); anywhere else it is a row break.
+    s = s.replace(/\\\\(?=[A-Za-z])/g, "\\").replace(/\\\\/g, "\u0001");
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch !== "\\") { out += ch; continue; }
+      const next = s[i + 1];
+      if (next === undefined) { out += " "; continue; }
+      if (!/[A-Za-z]/.test(next)) {
+        if (next === " " || next === "," || next === ";" || next === ":" || next === ">" || next === "/") { out += " "; i++; continue; }
+        if (next === "!" || next === "-") { i++; continue; }
+        if (next === "|") { out += "‖"; i++; continue; }
+        out += next; i++; continue;
+      }
+      let j = i + 1;
+      while (j < s.length && /[A-Za-z]/.test(s[j])) j++;
+      const name = s.slice(i + 1, j);
+      if (name === "begin" || name === "end") {
+        const m = /^\s*\{([A-Za-z*]+)\}/.exec(s.slice(j));
+        if (m) { out += "\\" + name + "{" + m[1] + "}"; i = j + m[0].length - 1; continue; }
+        i = j - 1; continue;
+      }
+      if (s[j] === "*" && (name === "operatorname" || name === "sum" || name === "prod" || name === "lim")) j++;
+      if (name === "left" || name === "right" || name === "middle") {
+        // `\left.` / `\right.` is an invisible delimiter: drop the dot with the command.
+        let k = j;
+        while (s[k] === " ") k++;
+        if (s[k] === ".") j = k + 1;
+        i = j - 1; continue;
+      }
+      if (name === "quad" || name === "qquad") { out += name === "qquad" ? "  " : " "; i = j - 1; continue; }
+      if (name === "hspace" || name === "hspace*" || name === "kern" || name === "mkern" || name === "mskip") {
+        const hm = /^\s*\{[^}]*\}/.exec(s.slice(j));
+        out += " ";
+        i = hm ? j + hm[0].length - 1 : j - 1;
+        continue;
+      }
+      if (MATH_CMD_DROP.has(name)) { i = j - 1; continue; }
+      const alias = MATH_CMD_ALIAS[name];
+      if (alias) { out += "\\" + alias; i = j - 1; continue; }
+      if (MATH_CMD_KEEP.has(name)) { out += "\\" + name; i = j - 1; continue; }
+      if (MATH_FUNCS.has(name)) { out += name; i = j - 1; continue; }
+      if (Object.prototype.hasOwnProperty.call(MATH_CMD_SYMBOL, name)) { out += MATH_CMD_SYMBOL[name]; i = j - 1; continue; }
+      // Unknown command. A name that starts with a known symbol command (neq+i, partial+v)
+      // is a typo for that command followed by letters: split off the known prefix so the glyph
+      // survives. Anything else renders as its upright name — never as a literal backslash.
+      let split = -1;
+      for (let k = name.length - 1; k >= 1; k--) {
+        if (Object.prototype.hasOwnProperty.call(MATH_CMD_SYMBOL, name.slice(0, k))) { split = k; break; }
+      }
+      if (split > 0) { out += MATH_CMD_SYMBOL[name.slice(0, split)] + name.slice(split); i = j - 1; continue; }
+      out += name; i = j - 1;
+    }
+    return out;
   }
   // ===== Native PowerPoint equation (OMML) for the LaTeX subset used by `math` =====
   // Produces Office Math Markup so PowerPoint keeps formulas as real editable equations
@@ -2480,7 +2561,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       let out = "";
       while (i < str.length) {
         const ch = str[i];
-        if (ch === " " || ch === "}" || ch === "&") { i++; continue; }
+        if (ch === " " || ch === "}" || ch === "&" || ch === "\u0001") { i++; continue; }
         let atom = "";
         if (ch === "{") {
           const inner = readArg();
@@ -2494,21 +2575,61 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           } else if (cmd === "sqrt") {
             i += 5; const inner = readArg();
             atom = `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${parse(inner)}</m:e></m:rad>`;
-          } else if (cmd === "hat" || cmd === "bar" || cmd === "tilde" || cmd === "vec") {
+          } else if (cmd === "hat" || cmd === "widehat" || cmd === "bar" || cmd === "overline" || cmd === "tilde" || cmd === "widetilde" || cmd === "vec" || cmd === "dot" || cmd === "ddot" || cmd === "check" || cmd === "breve" || cmd === "underline") {
             i += cmd.length + 1; const inner = readArg();
-            const chr = { hat: "\u0302", bar: "\u0304", tilde: "\u0303", vec: "\u20d7" }[cmd];
+            const chr = { hat: "\u0302", widehat: "\u0302", bar: "\u0304", overline: "\u0305", tilde: "\u0303", widetilde: "\u0303", vec: "\u20d7", dot: "\u0307", ddot: "\u0308", check: "\u030c", breve: "\u0306", underline: "\u0332" }[cmd];
             atom = `<m:acc><m:accPr><m:chr m:val="${chr}"/></m:accPr><m:e>${parse(inner)}</m:e></m:acc>`;
-          } else if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname" || cmd === "mathbf") {
+          } else if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname" || cmd === "mathbf" || cmd === "mathit" || cmd === "mathsf" || cmd === "mathtt") {
             i += cmd.length + 1; const inner = readArg();
-            atom = ommlRun(inner, { ...opt, italic: false, bold: opt.bold || cmd === "mathbf" });
+            atom = ommlRun(inner, { ...opt, italic: cmd === "mathit", bold: opt.bold || cmd === "mathbf" });
           } else if (cmd === "mathcal" || cmd === "mathscr" || cmd === "mathbb") {
             i += cmd.length + 1; const inner = readArg();
             atom = /^[A-Za-z]+$/.test(inner) ? ommlRun(inner, { ...opt, italic: false, script: cmd === "mathbb" ? "double-struck" : "script" }) : parse(inner);
-          } else if (cmd === "sum" || cmd === "prod") {
+          } else if (cmd === "overset" || cmd === "underset" || cmd === "stackrel") {
+            i += cmd.length + 1;
+            const top = readArg(), base = readArg();
+            const tag = cmd === "underset" ? "m:limLow" : "m:limUpp";
+            atom = `<${tag}><m:e>${parse(base)}</m:e><m:lim>${parse(top)}</m:lim></${tag}>`;
+          } else if (cmd === "underbrace" || cmd === "overbrace") {
+            i += cmd.length + 1;
+            const inner = readArg();
+            const [sub, sup] = readScripts();
+            const chr = cmd === "underbrace" ? "\u23df" : "\u23de";
+            let acc = `<m:groupChr><m:groupChrPr><m:chr m:val="${chr}"/><m:pos m:val="${cmd === "underbrace" ? "bot" : "top"}"/></m:groupChrPr><m:e>${parse(inner)}</m:e></m:groupChr>`;
+            if (sub !== null) acc = `<m:limLow><m:e>${acc}</m:e><m:lim>${sub}</m:lim></m:limLow>`;
+            if (sup !== null) acc = `<m:limUpp><m:e>${acc}</m:e><m:lim>${sup}</m:lim></m:limUpp>`;
+            atom = acc;
+          } else if (cmd === "xrightarrow" || cmd === "xleftarrow" || cmd === "xleftrightarrow") {
+            i += cmd.length + 1;
+            if (str[i] === "[") { const close = str.indexOf("]", i); if (close > 0) i = close + 1; }
+            while (str[i] === " ") i++;
+            const lab = readArg();
+            const arrow = cmd === "xleftarrow" ? "\u27f5" : cmd === "xleftrightarrow" ? "\u27f7" : "\u27f6";
+            atom = lab ? `<m:sSup><m:e>${ommlRun(arrow, { ...opt, italic: false })}</m:e><m:sup>${parse(lab)}</m:sup></m:sSup>` : ommlRun(arrow, { ...opt, italic: false });
+          } else if (cmd === "textcolor") {
+            i += cmd.length + 1;
+            readArg();
+            atom = parse(readArg());
+          } else if (cmd === "begin") {
+            i += cmd.length + 1;
+            const env = readArg();
+            const endTok = "\\end{" + env + "}";
+            let e2 = str.indexOf(endTok, i);
+            if (e2 < 0) e2 = str.length;
+            const body = str.slice(i, e2);
+            i = Math.min(str.length, e2 + endTok.length);
+            const rows = body.split("\u0001").map((r) => r.replace(/&/g, " ").trim());
+            atom = rows.length > 1 ? `<m:eqArr>${rows.map((r) => `<m:e>${parse(r)}</m:e>`).join("")}</m:eqArr>` : parse(rows[0] || "");
+          } else if (cmd === "end") {
+            i += cmd.length + 1;
+            readArg();
+            atom = "";
+          } else if (cmd === "sum" || cmd === "prod" || cmd === "bigcup" || cmd === "bigcap" || cmd === "coprod") {
             i += cmd.length + 1;
             const [sub, sup] = readScripts();
             const body = parse(str.slice(i)); i = str.length;
-            atom = `<m:nary><m:naryPr><m:chr m:val="${cmd === "sum" ? "∑" : "∏"}"/><m:limLoc m:val="${sub || sup ? "undOvr" : "subSup"}"/><m:subHide m:val="${sub ? 0 : 1}"/><m:supHide m:val="${sup ? 0 : 1}"/></m:naryPr><m:sub>${sub || ""}</m:sub><m:sup>${sup || ""}</m:sup><m:e>${body}</m:e></m:nary>`;
+            const chrN = { sum: "∑", prod: "∏", bigcup: "⋃", bigcap: "⋂", coprod: "∐" }[cmd];
+            atom = `<m:nary><m:naryPr><m:chr m:val="${chrN}"/><m:limLoc m:val="${sub || sup ? "undOvr" : "subSup"}"/><m:subHide m:val="${sub ? 0 : 1}"/><m:supHide m:val="${sup ? 0 : 1}"/></m:naryPr><m:sub>${sub || ""}</m:sub><m:sup>${sup || ""}</m:sup><m:e>${body}</m:e></m:nary>`;
             out += atom;
             continue;
           } else if (m) {
@@ -2551,7 +2672,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
     let cx = x, i = 0, svg = "";
     while (i < expr.length) {
       if (/\s/.test(expr[i])) { cx += size * 0.28; i++; continue; }
-      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|mathit|text|operatorname)\{/.exec(expr.slice(i));
+      const styleCmd = /^\\(mathcal|mathbb|mathrm|mathbf|mathit|text|operatorname|mathsf|mathtt)\{/.exec(expr.slice(i));
       if (styleCmd) {
         const b = readBraced(expr, i + styleCmd[0].length - 1);
         if (b) {
@@ -2587,7 +2708,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       // Accents are drawn as strokes over the base glyph: a font's combining mark sits off-centre
       // and scales with the glyph's own metrics, so the hat/bar/tilde/vec never lands where the
       // reference puts it. Strokes centre on the base advance and clear the x-height or cap-height.
-      const accentCmd = /^\\(hat|bar|tilde|vec)\{/.exec(expr.slice(i));
+      const accentCmd = /^\\(widehat|widetilde|overline|underline|hat|bar|tilde|vec|ddot|dot|check|breve)\{/.exec(expr.slice(i));
       if (accentCmd) {
         const cmd = accentCmd[1];
         const hB = readBraced(expr, i + accentCmd[0].length - 1);
@@ -2598,17 +2719,30 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const sw = Math.max(0.9, size * 0.085);
           const tall = /^[A-Z0-9]/.test(hB.val.trim());
           const lift = tall ? 0.95 : 0.72;
-          if (cmd === "bar") {
-            const bw = Math.max(size * 0.42, inner.w * 0.78);
+          if (cmd === "bar" || cmd === "overline") {
+            const bw = Math.max(size * 0.42, inner.w * (cmd === "overline" ? 0.92 : 0.78));
             svg += `<line x1="${(acx - bw / 2).toFixed(1)}" y1="${(y - size * lift).toFixed(1)}" x2="${(acx + bw / 2).toFixed(1)}" y2="${(y - size * lift).toFixed(1)}" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round"/>`;
-          } else if (cmd === "hat") {
-            const hw = Math.max(size * 0.46, inner.w * 0.62);
+          } else if (cmd === "underline") {
+            const uw = Math.max(size * 0.42, inner.w * 0.92);
+            svg += `<line x1="${(acx - uw / 2).toFixed(1)}" y1="${(y + size * 0.18).toFixed(1)}" x2="${(acx + uw / 2).toFixed(1)}" y2="${(y + size * 0.18).toFixed(1)}" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round"/>`;
+          } else if (cmd === "hat" || cmd === "widehat") {
+            const hw = Math.max(size * 0.46, inner.w * (cmd === "widehat" ? 0.92 : 0.62));
             const top = y - size * lift;
             svg += `<path d="M ${(acx - hw / 2).toFixed(1)} ${(top + hw * 0.34).toFixed(1)} L ${acx.toFixed(1)} ${top.toFixed(1)} L ${(acx + hw / 2).toFixed(1)} ${(top + hw * 0.34).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-          } else if (cmd === "tilde") {
-            const tw = Math.max(size * 0.46, inner.w * 0.66);
+          } else if (cmd === "tilde" || cmd === "widetilde") {
+            const tw = Math.max(size * 0.46, inner.w * (cmd === "widetilde" ? 0.94 : 0.66));
             const ty = y - size * lift;
             svg += `<path d="M ${(acx - tw / 2).toFixed(1)} ${(ty + size * 0.05).toFixed(1)} Q ${(acx - tw / 4).toFixed(1)} ${(ty - size * 0.11).toFixed(1)} ${acx.toFixed(1)} ${ty.toFixed(1)} T ${(acx + tw / 2).toFixed(1)} ${(ty - size * 0.04).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round"/>`;
+          } else if (cmd === "dot" || cmd === "ddot") {
+            const dr = Math.max(0.85, size * 0.075), top = y - size * lift;
+            const dots = cmd === "ddot" ? [-size * 0.2, size * 0.2] : [0];
+            svg += dots.map((dx) => `<circle cx="${(acx + dx).toFixed(1)}" cy="${top.toFixed(1)}" r="${dr.toFixed(2)}" fill="${ink}"/>`).join("");
+          } else if (cmd === "check") {
+            const cw = Math.max(size * 0.42, inner.w * 0.62), top = y - size * lift;
+            svg += `<path d="M ${(acx - cw / 2).toFixed(1)} ${(top - size * 0.04).toFixed(1)} L ${acx.toFixed(1)} ${(top + size * 0.16).toFixed(1)} L ${(acx + cw / 2).toFixed(1)} ${(top - size * 0.04).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          } else if (cmd === "breve") {
+            const bw2 = Math.max(size * 0.42, inner.w * 0.62), top = y - size * lift;
+            svg += `<path d="M ${(acx - bw2 / 2).toFixed(1)} ${(top + size * 0.12).toFixed(1)} Q ${acx.toFixed(1)} ${(top - size * 0.16).toFixed(1)} ${(acx + bw2 / 2).toFixed(1)} ${(top + size * 0.12).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round"/>`;
           } else {
             const vw = Math.max(size * 0.5, inner.w * 0.72);
             const vy = y - size * lift;
@@ -2652,28 +2786,157 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           cx += fw + 3; i = dB.end; continue;
         }
       }
-      if (expr.startsWith("\\sum_{", i)) {
-        const sB = readBraced(expr, i + 5);
-        if (sB) {
-          const subSz = size * 0.62;
-          const sumW = measureW("∑", size * 1.48, font, fwStr);
-          const subL = layoutMathToken(sB.val, subSz, 0, 0, ink, fwStr, upright, font, sc);
-          // \sum_{k}^{n}: the upper limit sits above the operator, like the lower limit below it.
-          let supL = null, endIdx = sB.end;
-          if (expr[endIdx] === "^") {
-            endIdx++;
-            let arg = "";
-            if (expr[endIdx] === "{") { const b = readBraced(expr, endIdx); if (b) { arg = b.val; endIdx = b.end; } }
-            else if (endIdx < expr.length) { arg = expr[endIdx]; endIdx++; }
-            if (arg) supL = layoutMathToken(arg, subSz, 0, 0, ink, fwStr, upright, font, sc);
-          }
-          const bw = Math.max(sumW, subL.w, supL ? supL.w : 0);
-          svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">∑</text>`;
-          svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
-          if (supL) svg += `<g transform="translate(${(cx + (bw - supL.w) / 2).toFixed(1)}, ${(y - size * 1.05).toFixed(1)})">${supL.svg}</g>`;
-          cx += bw + 4; i = endIdx; continue;
+      // \textcolor{name|#hex}{...}: colour a sub-expression with a named or hex colour.
+      const colorCmd = /^\\textcolor\{/.exec(expr.slice(i));
+      if (colorCmd) {
+        const cB = readBraced(expr, i + 10);
+        const vB = cB ? readBraced(expr, cB.end) : null;
+        if (cB && vB) {
+          const named = { red: "#dc2626", blue: "#2563eb", green: "#15803d", orange: "#ea580c", yellow: "#ca8a04", purple: "#7c3aed", gray: "#475569", grey: "#475569", black: "#111827", white: "#ffffff", teal: "#0f766e", brown: "#92400e", pink: "#db2777", cyan: "#0891b2", magenta: "#c026d3", olive: "#65740f", darkred: "#991b1b", darkblue: "#1e3a8a", darkgreen: "#166534", violet: "#7c3aed", navy: "#1e3a8a" };
+          const raw = cB.val.trim();
+          const col = /^#[0-9a-fA-F]{3,6}$/.test(raw) ? raw : (named[raw.toLowerCase()] || ink);
+          const inner = layoutMathToken(vB.val, size, cx, y, col, fwStr, upright, font, sc);
+          svg += inner.svg; cx += inner.w; i = vB.end; continue;
         }
       }
+      // \overset{a}{b} / \underset{a}{b} / \stackrel{a}{b}: stack a small label over or under b.
+      const stackCmd = /^\\(overset|underset|stackrel)\{/.exec(expr.slice(i));
+      if (stackCmd) {
+        const tB = readBraced(expr, i + stackCmd[0].length - 1);
+        const bB = tB ? readBraced(expr, tB.end) : null;
+        if (tB && bB) {
+          const bL = layoutMathToken(bB.val, size, 0, 0, ink, fwStr, upright, font, sc);
+          const tL = layoutMathToken(tB.val, size * 0.66, 0, 0, ink, fwStr, true, font, sc);
+          const w = Math.max(bL.w, tL.w);
+          const over = stackCmd[1] !== "underset";
+          svg += `<g transform="translate(${(cx + (w - tL.w) / 2).toFixed(1)}, ${(y + (over ? -size * 1.02 : size * 1.05)).toFixed(1)})">${tL.svg}</g>`;
+          svg += `<g transform="translate(${(cx + (w - bL.w) / 2).toFixed(1)}, ${y.toFixed(1)})">${bL.svg}</g>`;
+          cx += w; i = bB.end; continue;
+        }
+      }
+      // \underbrace{...}_{label} / \overbrace{...}^{label}: brace under/over a group with its label.
+      const braceCmd = /^\\(underbrace|overbrace)\{/.exec(expr.slice(i));
+      if (braceCmd) {
+        const bB = readBraced(expr, i + braceCmd[0].length - 1);
+        if (bB) {
+          const inner = layoutMathToken(bB.val, size, 0, 0, ink, fwStr, upright, font, sc);
+          const w = Math.max(inner.w, size * 0.9);
+          const over = braceCmd[1] === "overbrace";
+          const by = over ? y - size * 1.02 : y + size * 0.42;
+          const d = size * 0.28, r = Math.min(size * 0.3, w / 4);
+          const x0 = cx, x1 = cx + w, xm = cx + w / 2, dir = over ? -1 : 1;
+          svg += `<g transform="translate(${(cx + (w - inner.w) / 2).toFixed(1)}, ${y.toFixed(1)})">${inner.svg}</g>`;
+          svg += `<path d="M ${x0.toFixed(1)} ${by.toFixed(1)} Q ${x0.toFixed(1)} ${(by + dir * d).toFixed(1)} ${(x0 + r).toFixed(1)} ${(by + dir * d).toFixed(1)} L ${(xm - r).toFixed(1)} ${(by + dir * d).toFixed(1)} Q ${xm.toFixed(1)} ${(by + dir * d).toFixed(1)} ${xm.toFixed(1)} ${(by + dir * 2 * d).toFixed(1)} Q ${xm.toFixed(1)} ${(by + dir * d).toFixed(1)} ${(xm + r).toFixed(1)} ${(by + dir * d).toFixed(1)} L ${(x1 - r).toFixed(1)} ${(by + dir * d).toFixed(1)} Q ${x1.toFixed(1)} ${(by + dir * d).toFixed(1)} ${x1.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${Math.max(0.9, size * 0.075).toFixed(2)}" stroke-linecap="round"/>`;
+          cx += w; i = bB.end;
+          while (i < expr.length && (expr[i] === "^" || expr[i] === "_")) {
+            const isSup = expr[i] === "^"; i++;
+            let arg = "", endIdx = i;
+            if (expr[i] === "{") { const sb = readBraced(expr, i); if (sb) { arg = sb.val; endIdx = sb.end; } }
+            else if (i < expr.length) { arg = expr[i]; endIdx = i + 1; }
+            const lL = layoutMathToken(arg, size * 0.68, 0, 0, ink, fwStr, upright, font, sc);
+            const ly = isSup ? by - size * 0.78 : by + size * 0.98;
+            svg += `<g transform="translate(${(cx - w / 2 - lL.w / 2).toFixed(1)}, ${ly.toFixed(1)})">${lL.svg}</g>`;
+            i = endIdx;
+          }
+          continue;
+        }
+      }
+      // \xrightarrow{label} / \xleftarrow{label}: an arrow with its label set above the shaft.
+      const xarrowCmd = /^\\(xrightarrow|xleftarrow|xleftrightarrow)\s*(\[[^\]]*\])?\s*\{/.exec(expr.slice(i));
+      if (xarrowCmd) {
+        const bB = readBraced(expr, i + xarrowCmd[0].length - 1);
+        if (bB) {
+          const lab = bB.val ? layoutMathToken(bB.val, size * 0.62, 0, 0, ink, fwStr, upright, font, sc) : null;
+          const aw = Math.max(size * 1.6, lab ? lab.w + size * 0.6 : 0);
+          const ay = y - size * 0.26, x0 = cx + 2, x1 = cx + aw - 2;
+          const swA = Math.max(1, size * 0.07), hs = Math.max(3.5, size * 0.26);
+          const left = xarrowCmd[1] === "xleftarrow", both = xarrowCmd[1] === "xleftrightarrow";
+          svg += `<line x1="${x0.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="${ink}" stroke-width="${swA.toFixed(2)}"/>`;
+          if (!left) svg += `<path d="M ${x1.toFixed(1)} ${ay.toFixed(1)} L ${(x1 - hs).toFixed(1)} ${(ay - hs * 0.62).toFixed(1)} L ${(x1 - hs).toFixed(1)} ${(ay + hs * 0.62).toFixed(1)} Z" fill="${ink}"/>`;
+          if (left || both) svg += `<path d="M ${x0.toFixed(1)} ${ay.toFixed(1)} L ${(x0 + hs).toFixed(1)} ${(ay - hs * 0.62).toFixed(1)} L ${(x0 + hs).toFixed(1)} ${(ay + hs * 0.62).toFixed(1)} Z" fill="${ink}"/>`;
+          if (lab) svg += `<g transform="translate(${(cx + (aw - lab.w) / 2).toFixed(1)}, ${(ay - size * 0.62).toFixed(1)})">${lab.svg}</g>`;
+          cx += aw + 3; i = bB.end; continue;
+        }
+      }
+      // \begin{aligned} / \begin{cases} / \begin{pmatrix} … \end{…}: row-broken environments.
+      const beginCmd = /^\\begin\{([A-Za-z*]+)\}/.exec(expr.slice(i));
+      if (beginCmd) {
+        const env = beginCmd[1];
+        const endTok = "\\end{" + env + "}";
+        const endIdx = expr.indexOf(endTok, i + beginCmd[0].length);
+        const body = endIdx >= 0 ? expr.slice(i + beginCmd[0].length, endIdx) : expr.slice(i + beginCmd[0].length);
+        const rows = body.split("\u0001").map((r) => r.replace(/^\s+|\s+$/g, ""));
+        const isCases = /cases|dcases/.test(env), isMatrix = /matrix/.test(env);
+        const cells = rows.map((r) => r.split("&").map((c) => c.trim()));
+        const nCols = Math.max(1, ...cells.map((c) => c.length));
+        const cellSize = rows.length > 1 ? size * 0.94 : size;
+        const laid = cells.map((cols) => cols.map((c) => layoutMathToken(c, cellSize, 0, 0, ink, fwStr, upright, font, sc)));
+        const colW = new Array(nCols).fill(0);
+        laid.forEach((cols) => cols.forEach((L, ci) => { colW[ci] = Math.max(colW[ci], L.w); }));
+        const colGap = size * (isCases ? 1.0 : 0.75);
+        const rowGap = size * 1.42;
+        const fenceW = isCases ? size * 0.62 : (isMatrix && /[pbvB]matrix/.test(env) ? size * 0.5 : 0);
+        const bodyW = colW.reduce((acc, w2) => acc + w2, 0) + colGap * (nCols - 1);
+        const totalW = fenceW + bodyW;
+        const y0 = rows.length > 1 ? y - (rows.length - 1) * rowGap * 0.5 : y;
+        if (isCases) {
+          const top = y0 - cellSize * 0.95, bot = y0 + (rows.length - 1) * rowGap + cellSize * 0.28, mid = (top + bot) / 2;
+          const fx = cx + size * 0.18, fw2 = size * 0.26;
+          svg += `<path d="M ${(fx + fw2).toFixed(1)} ${top.toFixed(1)} Q ${fx.toFixed(1)} ${top.toFixed(1)} ${fx.toFixed(1)} ${(top + (mid - top) * 0.5).toFixed(1)} L ${fx.toFixed(1)} ${(mid - size * 0.14).toFixed(1)} Q ${fx.toFixed(1)} ${mid.toFixed(1)} ${(fx - size * 0.12).toFixed(1)} ${mid.toFixed(1)} Q ${fx.toFixed(1)} ${mid.toFixed(1)} ${fx.toFixed(1)} ${(mid + size * 0.14).toFixed(1)} L ${fx.toFixed(1)} ${(bot - (bot - mid) * 0.5).toFixed(1)} Q ${fx.toFixed(1)} ${bot.toFixed(1)} ${(fx + fw2).toFixed(1)} ${bot.toFixed(1)}" fill="none" stroke="${ink}" stroke-width="${Math.max(0.9, size * 0.075).toFixed(2)}" stroke-linecap="round"/>`;
+        } else if (isMatrix && /[pbvB]matrix/.test(env)) {
+          const open = /pmatrix/.test(env) ? "(" : /bmatrix/.test(env) ? "[" : /Bmatrix/.test(env) ? "{" : "|";
+          const close = /pmatrix/.test(env) ? ")" : /bmatrix/.test(env) ? "]" : /Bmatrix/.test(env) ? "}" : "|";
+          const top = y0 - cellSize * 0.95, bot = y0 + (rows.length - 1) * rowGap + cellSize * 0.3;
+          const fsz = Math.max(cellSize * 1.1, (bot - top) * 0.95);
+          svg += `<text x="${(cx + size * 0.05).toFixed(1)}" y="${(y0 + (rows.length - 1) * rowGap * 0.5 + cellSize * 0.3).toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-size="${fsz.toFixed(1)}" fill="${ink}">${esc(open)}</text>`;
+          svg += `<text x="${(cx + totalW - size * 0.32).toFixed(1)}" y="${(y0 + (rows.length - 1) * rowGap * 0.5 + cellSize * 0.3).toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-size="${fsz.toFixed(1)}" fill="${ink}">${esc(close)}</text>`;
+        }
+        laid.forEach((cols, ri) => {
+          const ry = y0 + ri * rowGap;
+          let xcur = cx + fenceW;
+          let colOff = 0;
+          cols.forEach((L, ci) => {
+            const cw = colW[ci];
+            const align = isCases || isMatrix ? "left" : (ci % 2 === 0 ? "right" : "left");
+            const dx = align === "right" ? cw - L.w : align === "center" ? (cw - L.w) / 2 : 0;
+            svg += `<g transform="translate(${(xcur + colOff + dx).toFixed(1)}, ${ry.toFixed(1)})">${L.svg}</g>`;
+            colOff += cw + colGap;
+          });
+        });
+        cx += totalW; i = endIdx >= 0 ? endIdx + endTok.length : expr.length; continue;
+      }
+      // Big operators: \sum, \prod, \bigcup, \bigcap, \coprod — limits above/below when scripted.
+      const bigOpM = /^\\(sum|prod|bigcup|bigcap|coprod)(?![A-Za-z])/.exec(expr.slice(i));
+      if (bigOpM) {
+        const opGlyph = { sum: "∑", prod: "∏", bigcup: "⋃", bigcap: "⋂", coprod: "∐" }[bigOpM[1]];
+        let k = i + bigOpM[0].length, sub = null, sup = null;
+        const readLim = () => {
+          while (expr[k] === " ") k++;
+          if (expr[k] === "{") { const b = readBraced(expr, k); if (b) { k = b.end; return b.val; } }
+          if (k < expr.length && expr[k] !== "\\" && !/[{}^_]/.test(expr[k])) { const ch = expr[k]; k++; return ch; }
+          return "";
+        };
+        while (expr[k] === "_" || expr[k] === "^") {
+          const which = expr[k]; k++;
+          const arg = readLim();
+          if (which === "_") sub = arg; else sup = arg;
+        }
+        if (sub !== null || sup !== null) {
+          const subSz = size * 0.62;
+          const subL = sub !== null ? layoutMathToken(sub, subSz, 0, 0, ink, fwStr, upright, font, sc) : null;
+          const supL = sup !== null ? layoutMathToken(sup, subSz, 0, 0, ink, fwStr, upright, font, sc) : null;
+          const gw = measureW(opGlyph, size * 1.48, font, fwStr);
+          const bw = Math.max(gw, subL ? subL.w : 0, supL ? supL.w : 0);
+          svg += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(y + size * 0.14).toFixed(1)}" text-anchor="middle" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 1.48).toFixed(1)}" fill="${ink}">${opGlyph}</text>`;
+          if (subL) svg += `<g transform="translate(${(cx + (bw - subL.w) / 2).toFixed(1)}, ${(y + size * 0.92).toFixed(1)})">${subL.svg}</g>`;
+          if (supL) svg += `<g transform="translate(${(cx + (bw - supL.w) / 2).toFixed(1)}, ${(y - size * 1.05).toFixed(1)})">${supL.svg}</g>`;
+          cx += bw + 4; i = k; continue;
+        }
+        const gw = measureW(opGlyph, size * 1.2, font, fwStr);
+        svg += `<text x="${cx.toFixed(1)}" y="${(y + size * 0.06).toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-size="${(size * 1.2).toFixed(1)}" fill="${ink}">${opGlyph}</text>`;
+        cx += gw + 1; i = k; continue;
+      }
+      if (expr[i] === "\u0001") { i++; continue; }
       if (expr[i] === "{" || expr[i] === "}") {
         const bw = measureW(expr[i], size, font, fwStr);
         svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-size="${size}" fill="${ink}">${esc(expr[i])}</text>`;
@@ -2695,6 +2958,17 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         }
         cx += grpW;
         continue;
+      }
+      // A backslash that survived every branch above is an unhandled command: render its name
+      // upright instead of letting a literal backslash through into the figure.
+      if (expr[i] === "\\") {
+        const fb = /^\\([A-Za-z]+)\*?/.exec(expr.slice(i));
+        if (fb) {
+          const bwF = measureW(fb[1], size, font, fwStr, "normal");
+          svg += `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${font}" font-weight="${fwStr}" font-style="normal" font-size="${size}" fill="${ink}">${esc(fb[1])}</text>`;
+          cx += bwF; i += fb[0].length; continue;
+        }
+        i++; continue;
       }
       // Read base symbol run up to whitespace, brace, backslash, ^, or _
       let j = i;

@@ -1,0 +1,142 @@
+# figure-type: architecture
+# topology: closed-loop — 证据→规则后验→规则条件预测→风险门控规划与信息获取→执行/查询回到证据的决策闭环
+# evidence: modules=Available Evidence|Joint Rule Posterior|Rule-Conditioned Prediction|Transition model|Risk gate|Information Acquisition; examples=Interaction history|Observed configuration|Task · constraints|Version space|Candidate plans|Goal met|Violation; numbers=~; illustrative=0.5,0.3,0.2|0.8,0.3,0|0.2,0.5,0|1,0,0|0,1,0; abbr=STOP=empty rollout + settlement
+# reference: HD03 — architecture 类参考图 HD03（NeurIPS 2026，2 栏 2 面板，aspect 1.39，tones blue/green）；左侧大面板放完整闭环框架、右侧面板放风险门控与查询价值细节，与参考图的面板构成一致
+
+canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ================= top-level panels =================
+rect x=12 y=72 w=780 h=672 rx=16 fill=#eef5fd stroke=none
+rect x=868 y=220 w=360 h=392 rx=16 fill=#eef8ee stroke=none
+rect x=868 y=616 w=360 h=160 rx=16 fill=#eef2f7 stroke=none
+
+# ================= (1) Available Evidence =================
+rect x=48 y=88 w=228 h=256 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
+illustration kind=step_badge n=1 x=56 y=104 size=24 color=#1d4ed8
+text id=t_s1 x=88 y=128 size=20 weight=700 color=#111827 text="Available Evidence"
+poly pts="72,138 120,138 112,190 64,190" fill=#ffffff stroke=#1e293b sw=1.2
+poly pts="68,144 116,144 108,196 60,196" fill=#ffffff stroke=#1e293b sw=1.2
+poly pts="64,150 112,150 104,202 56,202" fill=#ffffff stroke=#1e293b sw=1.2
+line x1=68 y1=168 x2=98 y2=168 stroke=#64748b sw=0.8
+line x1=66 y1=182 x2=94 y2=182 stroke=#64748b sw=0.8
+text id=t_hist x=56 y=222 size=20 weight=600 color=#111827 text="Interaction history"
+math x=250 y=224 size=20 color=#111827 expr="D_t"
+text id=t_obs x=56 y=254 size=16 weight=600 color=#111827 text="Observed configuration"
+vec x=56 y=266 n=5 cw=16 ch=20 colors="#93c5fd,#bfdbfe,#60a5fa,#dbeafe,#3b82f6"
+math x=148 y=282 size=20 color=#111827 expr="R_t"
+text id=t_task x=56 y=308 size=20 weight=600 color=#111827 text="Task · constraints"
+text x=56 y=332 size=20 weight=600 color=#111827 text="Budget"
+
+# ================= (2) Joint Rule Posterior =================
+rect x=304 y=88 w=468 h=256 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
+illustration kind=step_badge n=2 x=312 y=104 size=24 color=#1d4ed8
+text id=t_s2 x=344 y=128 size=20 weight=700 color=#111827 text="Joint Rule Posterior"
+icon kind=layers ref=t_s2 pos=right gap=8 color=#1d4ed8
+vec x=320 y=136 n=4 cw=16 ch=24 colors="#bfdbfe,#93c5fd,#60a5fa,#1d4ed8"
+text x=320 y=192 size=16 weight=600 color=#475569 text="Gaussian noise"
+line x1=388 y1=148 x2=412 y2=148 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=416 y=136 w=168 h=36 rx=18 fill=#dbeafe stroke=#1e293b sw=1.2
+text id=t_flow x=500 y=160 align=middle size=20 weight=600 color=#111827 text="Conditional flow"
+line x1=588 y1=154 x2=612 y2=154 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=616 y=136 w=140 h=36 rx=18 fill=#dbeafe stroke=#1e293b sw=1.2
+text id=t_rc x=686 y=160 align=middle size=20 weight=600 color=#111827 text="Rule codes"
+rect x=436 y=192 w=176 h=36 rx=18 fill=#bfdbfe stroke=#1e293b sw=1.2
+text id=t_enc x=524 y=216 align=middle size=20 weight=600 color=#111827 text="Evidence encoder"
+line x1=524 y1=192 x2=524 y2=174 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=686 y1=172 x2=686 y2=234 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=540 y=236 w=216 h=36 rx=8 fill=#bfdbfe stroke=#1e293b sw=1.2
+text id=t_dec x=648 y=260 align=middle size=20 weight=600 color=#111827 text="Decode & condition"
+text id=t_vs x=320 y=258 size=20 weight=700 color=#111827 text="Version space"
+text x=474 y=256 size=16 color=#475569 text="e.g."
+bars x=320 y=268 w=184 h=68 dir=h values="0.5,0.3,0.2" labels="z1,z2,z3" label_w=28 label_size=16 value_labels=1 colors="#1d4ed8,#3b82f6,#93c5fd" rx=0
+path d="M 540 260 H 524 V 284 H 506" fill=none stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+math x=528 y=298 size=20 color=#111827 expr="q_t(z) \propto q_\theta(z \mid D_t)"
+math x=528 y=326 size=20 color=#111827 expr="\mathbf{1}\{z \in C(R_t)\}"
+
+# ================= (3) Rule-Conditioned Prediction =================
+rect x=400 y=376 w=372 h=352 rx=4 fill=#dcfce7 stroke=#1e293b sw=1.2
+illustration kind=step_badge n=3 x=412 y=388 size=24 color=#047857
+text id=t_s3 x=444 y=410 size=20 weight=700 color=#111827 text="Rule-Conditioned Prediction"
+icon kind=graph ref=t_s3 pos=right gap=8 color=#047857
+rect x=416 y=424 w=340 h=76 rx=8 fill=#d1fae5 stroke=#1e293b sw=1.2
+text id=t_tm x=428 y=452 size=20 weight=700 color=#111827 text="Transition model"
+math x=428 y=482 size=20 color=#111827 expr="F_\phi(s, a, E(z))"
+vec x=600 y=436 n=6 cw=18 ch=26 colors="#86efac,#4ade80,#22c55e,#16a34a,#15803d,#047857"
+text x=600 y=486 size=20 weight=600 color=#475569 text="rollout"
+text id=t_cp x=416 y=530 size=20 weight=700 color=#111827 text="Candidate plans"
+chip_row x=572 y=512 items="π1,π2,STOP" w=56 h=32 gap=8 rx=6 colors="#dcfce7,#dcfce7,#e2e8f0" stroke=#1e293b sw=1.2 size=16 color=#111827
+text x=436 y=562 size=20 weight=700 color=#111827 text="Goal met"
+text x=624 y=562 size=20 weight=700 color=#9f1239 text="Violation"
+heatmap x=436 y=570 w=132 h=62 cols=3 rows=3 gap=2 rx=0 pad=18 vmin=0 vmax=1 colors="#e2e8f0,#86efac" xlabels="π1,π2,STOP" ylabels="z1,z2,z3" label_size=16 label_color=#475569 values="1,0,0, 1,1,0, 0,0,0"
+heatmap x=624 y=570 w=132 h=62 cols=3 rows=3 gap=2 rx=0 pad=18 vmin=0 vmax=1 colors="#e2e8f0,#fda4af" xlabels="π1,π2,STOP" ylabels="z1,z2,z3" label_size=16 label_color=#475569 values="0,1,0, 0,0,0, 1,0,0"
+math x=416 y=672 size=16 color=#111827 expr="\hat{p}_S(\pi) = \sum_i w_i \hat{G}_i(\pi)(1 - \hat{U}_i(\pi))"
+math x=416 y=706 size=16 color=#111827 expr="\hat{p}_U(\pi) = \sum_i w_i \hat{U}_i(\pi)"
+
+# ================= (4) Planning & Information Acquisition =================
+rect x=48 y=376 w=324 h=352 rx=4 fill=#fff6df stroke=#1e293b sw=1.2
+illustration kind=step_badge n=4 x=60 y=388 size=24 color=#b45309
+text id=t_s4 x=92 y=408 size=20 weight=700 color=#111827 text="Planning &"
+text x=92 y=432 size=20 weight=700 color=#111827 text="Information Acquisition"
+rect x=60 y=448 w=144 h=36 rx=8 fill=#fde8c8 stroke=#1e293b sw=1.2
+text id=t_rg x=122 y=472 align=middle size=20 weight=600 color=#111827 text="Risk gate"
+icon kind=shield ref=t_rg pos=right gap=6 color=#b45309
+math x=214 y=474 size=20 color=#111827 expr="p_U \leq \kappa"
+line x1=132 y1=484 x2=132 y2=504 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=60 y=506 w=148 h=36 rx=8 fill=#fde8c8 stroke=#1e293b sw=1.2
+text id=t_ps x=134 y=530 align=middle size=20 weight=600 color=#111827 text="Plan selection"
+math x=212 y=532 size=20 color=#111827 expr="\max_{\pi \in \Omega} p_S"
+line x1=134 y1=542 x2=134 y2=560 stroke=#1e293b sw=1.2
+line x1=104 y1=560 x2=320 y2=560 stroke=#1e293b sw=1.2
+line x1=104 y1=560 x2=104 y2=596 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=214 y1=560 x2=214 y2=596 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=320 y1=560 x2=320 y2=596 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=60 y=598 w=88 h=36 rx=18 fill=#fff6df stroke=#b45309 sw=1.2
+text id=t_q x=104 y=622 align=middle size=20 weight=600 color=#111827 text="Query"
+rect x=156 y=598 w=116 h=36 rx=18 fill=#dcfce7 stroke=#1e293b sw=1.2
+text id=t_ex x=214 y=622 align=middle size=20 weight=600 color=#111827 text="Execute π*"
+rect x=280 y=598 w=80 h=36 rx=18 fill=#e2e8f0 stroke=#1e293b sw=1.2
+text id=t_st x=320 y=622 align=middle size=20 weight=600 color=#111827 text="STOP"
+math x=60 y=660 size=20 color=#111827 expr="J(a \mid b_t) > 0"
+text x=200 y=660 size=16 weight=600 color=#475569 text="max safe success"
+text x=60 y=692 size=16 weight=600 color=#475569 text="STOP = empty rollout + settlement"
+
+# ================= (5) Risk gate & query value detail =================
+illustration kind=step_badge n=5 x=884 y=234 size=24 color=#047857
+text id=t_rp x=916 y=258 size=20 weight=700 color=#111827 text="Risk Gate & Query Value"
+icon kind=shield ref=t_rp pos=right gap=8 color=#047857
+math x=884 y=296 size=16 color=#111827 expr="A_\kappa(b_t) = \{\pi \in C_t : p_U(\pi \mid b_t) \leq \kappa\}"
+grouped_bars x=884 y=312 w=316 h=148 series="Safe success:0.8,0.3,0;Risk:0.2,0.5,0" groups="π1,π2,STOP" colors="#15803d,#be123c" ymax=1 value_labels=1 grid=1 legend=0 rx=0 label_size=20 ylabel="probability"
+text x=884 y=482 size=16 weight=700 color=#111827 text="pass: π1, STOP · gated: π2"
+math x=884 y=510 size=16 color=#111827 expr="J(a \mid b_t) = \sum_o p(o \mid a, b_t) V(b_t^{a,o})"
+math x=884 y=536 size=16 color=#111827 expr="- V(b_t) - \lambda c(a)"
+text x=884 y=566 size=20 weight=600 color=#111827 text="Query if J > 0"
+text x=884 y=592 size=20 weight=600 color=#111827 text="else Execute / STOP"
+text x=1204 y=306 align=end size=16 color=#475569 text="e.g."
+
+# ================= (6) Training objectives =================
+text id=t_tr x=888 y=642 size=20 weight=700 color=#111827 text="Training Objectives"
+icon kind=bulb ref=t_tr pos=right gap=8 color=#b45309
+text x=888 y=670 size=20 weight=600 color=#111827 text="Rule posterior"
+math x=888 y=696 size=12 color=#111827 expr="\mathcal{L}_{FM} = \mathbb{E}\lVert v_\theta(x_u, u, h_\psi(D)) - (E(z) - x_0) \rVert^2"
+text x=888 y=740 size=20 weight=600 color=#111827 text="Transition"
+math x=888 y=762 size=12 color=#111827 expr="\mathcal{L}_{trans} = \mathbb{E}\,\ell_{trans}(F_\phi(s, a, E(z)), y)"
+
+# ================= cross-stage flow arrows =================
+line x1=278 y1=154 x2=302 y2=154 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=686 y1=344 x2=686 y2=374 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=400 y1=470 x2=374 y2=470 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=792 y1=420 x2=866 y2=420 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=772 y1=660 x2=866 y2=660 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+# ================= closed-loop feedback =================
+path d="M 60 616 H 24 V 200 H 46" fill=none stroke=#9f1239 sw=1.2 dash="6,4" linecap=butt arrow=end arrow_size=6 arrow_units=px
+text x=38 y=420 size=16 weight=600 color=#9f1239 rot=-90 text="new evidence"
+
+# ================= bottom legend =================
+legend x=32 y=790 items="Evidence & posterior,Predicted outcome,Controller" colors="#3b82f6,#15803d,#b45309" shape=swatch size=16 swatch=16 gap=8 item_gap=24
+legend x=560 y=790 items="Goal met,Violation" colors="#86efac,#fda4af" shape=swatch size=16 swatch=16 gap=8 item_gap=24
+line x1=776 y1=798 x2=812 y2=798 stroke=#9f1239 sw=0.8 dash="6,4" linecap=butt
+text x=820 y=804 size=16 color=#475569 text="feedback (new evidence)"
+legend x=32 y=822 items="Safe success,Risk" colors="#15803d,#be123c" shape=swatch size=16 swatch=16 gap=8 item_gap=24
+text x=1208 y=830 align=end size=16 color=#475569 text="e.g. weights & outcomes"

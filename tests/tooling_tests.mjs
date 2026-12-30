@@ -623,13 +623,16 @@ text x=40 y=200 size=14 text="KitNET"`);
   assert.ok(leakRes.aspectRatio > 2.4 && leakRes.warnings.some((w) => w.startsWith("aspectRatio=")), "flat canvas must warn");
   assert.equal(leakRes.equalPanels, 1, "equal-width panels must be counted");
   assert.ok(leakRes.warnings.some((w) => w.startsWith("equalPanels=")), "equal-width panels must warn");
-  // round 13c: math commands that the engine cannot render leak a literal backslash into the SVG
+  // round 13c / 41: the renderer folds unknown math commands to their upright name, so a compiled
+  // formula never leaks a backslash; any backslash that still reaches SVG text (e.g. a raw LaTeX
+  // string parked in a text item) is counted and warned.
   const mathLeak = path.join(tmp, "mathleak.sema");
   fs.writeFileSync(mathLeak, `canvas w=600 h=200 bg=#ffffff
 math x=20 y=60 size=18 expr="a_{t+1} = \\\\argmax_{\\\\alpha}[\\\\gamma p_{\\\\mathrm{agent}}] \\\\, x"
-math x=20 y=120 size=18 expr="\\\\unknowncmd{x}"`);
+math x=20 y=120 size=18 expr="\\\\unknowncmd{x}"
+text x=20 y=170 size=14 text="\\\\frac{a}{b} typed as plain text"`);
   const mathLeakRes = auditStyle(mathLeak);
-  assert.equal(mathLeakRes.mathLeak, 1, "unsupported math command must leak one literal backslash");
+  assert.equal(mathLeakRes.mathLeak, 1, "a raw backslash in SVG text must be counted (unknown math commands no longer leak)");
   assert.ok(mathLeakRes.warnings.some((w) => w.startsWith("mathLeak=")), "math leak must warn");
   const mathClean = path.join(tmp, "mathclean.sema");
   fs.writeFileSync(mathClean, `canvas w=600 h=200 bg=#ffffff
@@ -2000,5 +2003,71 @@ icon kind=cross x=140 y=20 size=28`);
   const manyRes = auditStyle(tooMany);
   assert.equal(manyRes.iconLevels, 4, "four explicit icon sizes must register as four levels");
   assert.ok(manyRes.warnings.some((w) => w.startsWith("iconLevels=")), "style audit must flag more than three icon sizes");
+}
+// round 41: math LaTeX coverage — common paper commands render, unknown commands never leak a backslash
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const engine = loadEngine();
+  const compile = (src) => engine.compile(src, engine.themes.original);
+  const mathSvg = (expr) => compile(`canvas w=520 h=120 bg=#ffffff font=math
+math x=20 y=70 size=18 expr="${expr.replace(/"/g, '\\"')}"`).svg;
+  const textOf = (svg) => [...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join("")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+  // every construct below must compile cleanly and leave no literal backslash in the SVG text
+  const exprs = [
+    "\\underbrace{x_1, x_2}_{\\text{history}}", "\\overbrace{a+b}^{k}", "\\overset{\\text{def}}{=}",
+    "\\underset{a}{b}", "\\stackrel{L}{=}", "\\xrightarrow{\\text{encode}}", "\\xleftarrow{f}",
+    "\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}", "\\begin{cases} a & x>0 \\\\ b & x\\le 0 \\end{cases}",
+    "\\prod_{i=1}^{n} x_i", "\\sum_{i=1}^{n} x_i", "\\prod x", "\\bigcup_{i} A_i", "\\coprod_{i}",
+    "\\lVert x \\rVert_2^2", "\\lfloor n/2 \\rfloor + \\lceil n/2 \\rceil", "\\tfrac{1}{2} + \\dfrac{1}{2}",
+    "\\big( x \\big) \\Big[ y \\Big]", "\\dot{x} + \\ddot{x} + \\check{x} + \\breve{x}", "\\overline{x} + \\underline{x} + \\widehat{x} + \\widetilde{x}",
+    "\\textcolor{red}{a} + \\textcolor{#2563eb}{b}", "\\boldsymbol{\\theta}", "\\triangleq \\coloneqq \\setminus \\therefore",
+    "50\\% \\_ \\# \\&", "a\\ b", "\\quad x", "\\displaystyle \\sum_i x_i", "\\sum\\limits_{i=1}^n x_i",
+    "\\log p + \\arg\\max_i f_i", "\\neqi + \\partialv_i", "\\unknowncmd{x}",
+  ];
+  for (const e of exprs) {
+    const t = textOf(mathSvg(e));
+    assert.ok(!/\\[A-Za-z%#&_,;!]/.test(t), `math must not leak a literal backslash for ${e} (got "${t}")`);
+  }
+  const under = mathSvg("\\underbrace{x_1, x_2}_{\\text{history}}");
+  assert.ok(textOf(under).includes("history"), "underbrace label must render");
+  assert.ok(/<path d="M [-\d.]+ [-\d.]+ Q /.test(under), "underbrace must draw its brace path");
+  assert.ok(/<path d="M [-\d.]+ [-\d.]+ Q /.test(mathSvg("\\begin{cases} a & x>0 \\\\ b & x\\le 0 \\end{cases}")), "cases must draw the left brace");
+  assert.equal(textOf(mathSvg("\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}")).replace(/\s/g, ""), "a=bc=d", "aligned must lay out both rows");
+  const xarrow = mathSvg("\\xrightarrow{\\text{encode}}");
+  assert.ok(/<line [^>]*stroke=/.test(xarrow) && textOf(xarrow).includes("encode"), "xrightarrow must draw the shaft and its label");
+  assert.ok(textOf(mathSvg("\\prod_{i=1}^{n} x_i")).startsWith("∏") && textOf(mathSvg("\\prod x")).includes("∏"), "prod must render the product glyph");
+  assert.ok(textOf(mathSvg("\\lVert x \\rVert_2^2")).startsWith("‖"), "lVert/rVert must render the norm bars");
+  assert.ok(textOf(mathSvg("\\lfloor n/2 \\rfloor")).startsWith("⌊"), "lfloor/rfloor must render");
+  const over = textOf(mathSvg("\\overset{\\text{def}}{=}"));
+  assert.ok(over.includes("def") && over.includes("="), "overset must stack its label over the base");
+  const colored = mathSvg("\\textcolor{red}{a}");
+  assert.ok(textOf(colored).includes("a") && colored.includes('fill="#dc2626"'), "textcolor must recolour the group");
+  assert.ok(/<circle /.test(mathSvg("\\dot{x}")), "dot must draw a dot");
+  assert.equal((mathSvg("\\ddot{x}").match(/<circle /g) || []).length, 2, "ddot must draw two dots");
+  assert.ok(/<line [^>]*stroke=/.test(mathSvg("\\overline{x}")), "overline must draw its bar");
+  const tfrac = mathSvg("\\tfrac{1}{2}");
+  assert.ok(textOf(tfrac).replace(/\s/g, "") === "12" && /<line [^>]*stroke=/.test(tfrac), "tfrac/dfrac must render as a fraction");
+  assert.ok(!/big/i.test(textOf(mathSvg("\\big( x \\big) \\Big[ y \\Big]"))), "sizing commands must be dropped, not rendered as text");
+  const punct = textOf(mathSvg("50\\% \\_ \\# \\&"));
+  assert.ok(punct.includes("%") && punct.includes("_"), "escaped punctuation must keep its glyph");
+  const typo = textOf(mathSvg("\\neqi + \\partialv_i"));
+  assert.ok(typo.includes("≠") && typo.includes("∂"), "legacy prefix typos (\\neqi, \\partialv) must keep their symbol");
+  assert.ok(textOf(mathSvg("\\unknowncmd{x}")).includes("unknowncmd"), "an unknown command falls back to its upright name");
+  const omml = (e) => engine.mathToOmml(e, { sz: 14 });
+  assert.ok(omml("\\tfrac{a}{b}").includes("<m:f>"), "mathToOmml must fold tfrac/dfrac onto m:f");
+  assert.ok(omml("\\underbrace{a+b}_{n}").includes("<m:groupChr>"), "mathToOmml must emit m:groupChr for underbrace");
+  assert.ok(omml("\\overset{a}{b}").includes("<m:limUpp>"), "mathToOmml must emit m:limUpp for overset");
+  assert.ok(omml("\\dot{x}").includes("<m:acc>"), "mathToOmml must emit m:acc for dot");
+  assert.ok(omml("\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}").includes("<m:eqArr>"), "mathToOmml must emit m:eqArr for aligned");
+  assert.ok(omml("\\xrightarrow{f}").includes("<m:sSup>"), "mathToOmml must export labeled arrows as sSup");
+  const showSrc = `canvas w=520 h=200 bg=#ffffff font=math snap=4 figure=method
+math x=24 y=48 size=18 expr="\\underbrace{x_1, x_2}_{\\text{history}} \\xrightarrow{\\text{compress}} m_1, m_2"
+math x=24 y=104 size=18 expr="\\begin{aligned} \\mathcal{L} &= \\mathcal{L}_{LM} + \\lambda \\mathcal{L}_{mem} \\\\ \\mathcal{L}_{mem} &= \\sum_{i=1}^{N} \\lVert \\hat{m}_i - m_i \\rVert_2^2 \\end{aligned}"
+math x=24 y=164 size=18 expr="\\prod_{k=1}^{K} p(\\pi_k \\mid \\mathcal{D}), \\quad \\overset{\\text{def}}{=} \\tfrac{1}{2} \\theta"`;
+  const show = compile(showSrc);
+  assert.equal(show.errors.length, 0, show.errors.join("; "));
+  const showPptx = engine.exportNativePptx(showSrc, engine.themes.original);
+  assert.equal((showPptx.issues || []).length, 0, "math showcase must export native PPTX: " + JSON.stringify((showPptx.issues || []).slice(0, 2)));
 }
 console.log("tooling tests OK");
