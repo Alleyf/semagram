@@ -1928,4 +1928,77 @@ illustration id=u3 kind=ui_window x=410 y=30 size=160`;
   const uiPptx = engine.exportNativePptx(uiSrc, engine.themes.original);
   assert.equal((uiPptx.issues || []).length, 0, "ui_window focus/cursor must still export native PPTX shapes: " + JSON.stringify((uiPptx.issues || []).slice(0, 2)));
 }
+// round 40: icon hierarchy — inline icons anchored to their text label (ref=) and the icon-level audit
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const engine = loadEngine();
+  const compile = (src) => engine.compile(src, engine.themes.original);
+  const src = `canvas w=600 h=220 bg=#ffffff font=arial figure=method
+text id=ttl x=120 y=60 size=24 weight=700 text="Header label"
+icon kind=snowflake ref=ttl pos=left gap=8 color=#15803d
+text id=row x=60 y=120 size=16 text="row label"
+icon kind=tick ref=row pos=right gap=6 color=#15803d
+text id=mid x=300 y=180 size=20 align=middle text="Centred"
+icon kind=flame ref=mid pos=left gap=4 size=20 dx=2 dy=1 color=#dc2626`;
+  const c = compile(src);
+  assert.equal(c.errors.length, 0, c.errors.join("; "));
+  const iconsOf = (svg) => [...svg.matchAll(/data-prim="icon" transform="translate\(([-\d.]+), ([-\d.]+)\) scale\(([\d.]+)\)"/g)].map((m) => ({ x: +m[1], y: +m[2], sz: +m[3] * 24 }));
+  const ic = iconsOf(c.svg);
+  assert.equal(ic.length, 3, "three ref-anchored icons must render");
+  assert.ok(Math.abs(ic[0].sz - 24) < 0.05, `ref icon must inherit the label's font size (got ${ic[0].sz})`);
+  assert.ok(Math.abs(ic[0].x - (120 - 8 - 24)) < 0.05, `pos=left must place the icon one gap before the text run (got ${ic[0].x})`);
+  assert.ok(Math.abs(ic[0].y - (60 - 24 * 0.35 - 12)) < 0.05, `ref icon must centre on the label's line box (got ${ic[0].y})`);
+  assert.ok(Math.abs(ic[1].sz - 16) < 0.05, `row icon must follow the 16px label (got ${ic[1].sz})`);
+  assert.ok(Math.abs(ic[1].y - (120 - 16 * 0.35 - 8)) < 0.05, `row icon must centre on the 16px line box (got ${ic[1].y})`);
+  assert.ok(ic[1].x > 120 && ic[1].x < 150, `pos=right must place the icon after the text run (got ${ic[1].x})`);
+  assert.ok(Math.abs(ic[2].sz - 20) < 0.05, `explicit size= must override the inherited label size (got ${ic[2].sz})`);
+  assert.ok(Math.abs(ic[2].y - (180 - 20 * 0.35 - 10 + 1)) < 0.05, `dy= must fine-tune the vertical position (got ${ic[2].y})`);
+  assert.ok(ic[2].x < 300 - 20, "a centred label must anchor the icon against its resolved left edge");
+  const icGap = iconsOf(compile(src.replace("ref=row pos=right gap=6", "ref=row pos=right gap=20")).svg);
+  assert.ok(Math.abs((icGap[1].x - ic[1].x) - 14) < 0.05, "gap= must shift the icon by exactly the gap delta");
+  const icScale = iconsOf(compile(src.replace("ref=ttl pos=left gap=8", "ref=ttl pos=left gap=8 icon_scale=0.5")).svg);
+  assert.ok(Math.abs(icScale[0].sz - 12) < 0.05, `icon_scale= must scale the inherited label size (got ${icScale[0].sz})`);
+  const bad = compile(`canvas w=200 h=100 bg=#ffffff
+rect id=r1 x=10 y=10 w=40 h=20 fill=#dbeafe
+icon kind=tick ref=r1 x=10 y=60 size=16`);
+  assert.ok(bad.errors.some((e) => /icon ref=r1 must point at a text item/.test(e)), "icon ref= must reject non-text targets: " + bad.errors.join("; "));
+  const miss = compile(`canvas w=200 h=100 bg=#ffffff
+text id=t1 x=20 y=40 size=16 text="a"
+icon kind=tick ref=nope x=10 y=60 size=16`);
+  assert.ok(miss.errors.some((e) => /icon ref=nope must point at a text item/.test(e)), "an unknown ref must be reported, not silently drawn at the origin");
+  const refPptx = engine.exportNativePptx(src, engine.themes.original);
+  assert.equal((refPptx.issues || []).length, 0, "ref-anchored icons must export native PPTX shapes: " + JSON.stringify((refPptx.issues || []).slice(0, 2)));
+
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-icons-"));
+  const good = path.join(tmp, "good.sema");
+  fs.writeFileSync(good, `canvas w=400 h=200 bg=#ffffff figure=method
+text id=t1 x=40 y=40 size=20 weight=700 text="Header"
+icon kind=snowflake ref=t1 pos=left gap=8
+text id=t2 x=40 y=90 size=16 text="row"
+icon kind=tick ref=t2 pos=right gap=8
+illustration kind=step_badge n=1 x=20 y=120 size=24 color=#1d4ed8`);
+  const goodRes = auditStyle(good);
+  assert.equal(goodRes.iconRefCount, 2, `audit must count ref-anchored icons (got ${goodRes.iconRefCount})`);
+  assert.equal(goodRes.iconScaleViolations, 0, "inherited icon sizes must pass the 0.75–1.35 scale band");
+  assert.deepEqual(goodRes.iconSizes, [16, 20, 24], `audit must resolve inherited icon sizes plus step badges (got ${goodRes.iconSizes.join("/")})`);
+  assert.equal(goodRes.iconLevels, 3, "three icon levels must stay within the hierarchy budget");
+  assert.ok(!goodRes.warnings.some((w) => /^icon(Levels|Scale)=/.test(w)), "a clean icon hierarchy must not warn: " + goodRes.warnings.join(" | "));
+  const offScale = path.join(tmp, "offscale.sema");
+  fs.writeFileSync(offScale, `canvas w=400 h=200 bg=#ffffff figure=method
+text id=t1 x=40 y=40 size=16 text="row"
+icon kind=tick ref=t1 pos=right gap=8 size=30`);
+  const offRes = auditStyle(offScale);
+  assert.equal(offRes.iconScaleViolations, 1, "an icon nearly double its label size must be flagged");
+  assert.ok(offRes.warnings.some((w) => w.startsWith("iconScale=")), "style audit must warn on icon/label scale mismatch");
+  const tooMany = path.join(tmp, "levels.sema");
+  fs.writeFileSync(tooMany, `canvas w=500 h=220 bg=#ffffff figure=method
+icon kind=cpu x=20 y=20 size=14
+icon kind=cloud x=60 y=20 size=18
+icon kind=tick x=100 y=20 size=22
+icon kind=cross x=140 y=20 size=28`);
+  const manyRes = auditStyle(tooMany);
+  assert.equal(manyRes.iconLevels, 4, "four explicit icon sizes must register as four levels");
+  assert.ok(manyRes.warnings.some((w) => w.startsWith("iconLevels=")), "style audit must flag more than three icon sizes");
+}
 console.log("tooling tests OK");

@@ -238,6 +238,40 @@ export function dslAtoms(engine, source, theme) {
   // solid behind a text run is the one the reader actually sees.
   const layerRank = (it) => (it.attrs?.layer === "back" ? 0 : it.attrs?.layer === "front" ? 2 : 1);
   const ordered = doc.items.map((it, i) => ({ it, i })).sort((p, q) => layerRank(p.it) - layerRank(q.it) || p.i - q.i).map(x => x.it);
+  // Text labels keyed by id, so an `icon ref=<text-id>` can be placed against the run it annotates
+  // (same rule the renderer uses: icon size follows the label, centred on its line box, gap px apart).
+  const textRefs = new Map();
+  for (const it of ordered) {
+    if (it.type !== "text" || !it.id) continue;
+    const a = it.attrs || {};
+    let size = num(a, "size", 12);
+    const rawFont = String(a.font || "").trim();
+    const family = /sans|arial|calibri|comic/i.test(rawFont) ? "Arial" : "Times New Roman";
+    const fontFactor = /narrow/i.test(rawFont) ? 0.82 : /calibri/i.test(rawFont) ? 0.90 : 1;
+    const wt = a.weight || "normal";
+    let lines = strip(a.text).split(/\\n|\n/);
+    const wrapW = num(a, "wrap", 0);
+    if (wrapW > 0) {
+      const out = [];
+      for (const p of lines) {
+        const words = p.split(/\s+/).filter(Boolean);
+        let cur = "";
+        for (const wd of words) {
+          const cand = cur ? cur + " " + wd : wd;
+          if (cur && estimateTextWidth(cand, `${wt} ${size}px ${family}`) > wrapW) { out.push(cur); cur = wd; }
+          else cur = cand;
+        }
+        if (cur) out.push(cur);
+      }
+      lines = out.length ? out : [""];
+    }
+    let w = Math.max(1, ...lines.map(l => estimateTextWidth(l, `${wt} ${size}px ${family}`))) * fontFactor * num(a, "scale_x", 1);
+    const maxw = num(a, "maxw", 0);
+    if (maxw > 0 && w > maxw) { size = size * (maxw / w); w = maxw; }
+    const x = num(a, "x", 0), y = num(a, "y", 0);
+    const leftRel = a.align === "middle" ? -w / 2 : a.align === "end" ? -w : 0;
+    textRefs.set(String(it.id), { left: x + leftRel, right: x + leftRel + w, size, baseline: y });
+  }
   for (const it of ordered) {
     const a = it.attrs || {};
     const type = it.type;
@@ -425,7 +459,16 @@ export function dslAtoms(engine, source, theme) {
     } else if (type === "asset" || type === "photo") {
       kind = "image"; const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h];
     } else if (type === "icon") {
-      const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", 16); box = [x, y, x + s * 1.2, y + s * 1.2]; fill = resolve(a.color, null);
+      let x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", 16);
+      const ref = a.ref ? textRefs.get(String(a.ref)) : null;
+      if (ref) {
+        s = a.size !== undefined ? num(a, "size", 16) : ref.size * num(a, "icon_scale", 1);
+        const gap = num(a, "gap", 6), pos = String(a.pos || "left").toLowerCase();
+        x = (pos === "right" ? ref.right + gap : ref.left - gap - s) + num(a, "dx", 0);
+        y = ref.baseline - ref.size * 0.35 - s / 2 + num(a, "dy", 0);
+        box = [x, y, x + s, y + s];
+      } else box = [x, y, x + s * 1.2, y + s * 1.2];
+      fill = resolve(a.color, null);
     } else if (type === "logo") {
       const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", num(a, "w", num(a, "h", 24)));
       box = [x, y, x + s, y + s]; fill = resolve(a.color, null);

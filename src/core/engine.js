@@ -3482,11 +3482,31 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           break;
         }
         case "icon": {
+          // `ref=<text-id>` anchors an inline icon to the text label it annotates: the icon takes the
+          // label's font size (override with `size=` or `icon_scale=`), sits on the label's line box
+          // centre, and is placed just before (`pos=left`, default) or after (`pos=right`) the text run
+          // with `gap=` px of air. Header / row icons then stay aligned when the label is edited or moved.
+          let refX = NaN, refY = NaN, refSz;
+          if (a.ref) {
+            const refIt = byId.get(String(a.ref));
+            const ra = refIt && refIt.attrs;
+            if (!refIt || refIt.type !== "text") { errors.push(`L${it.line}: icon ref=${a.ref} must point at a text item`); break; }
+            const rsz = num(ra.size, 12.5), rff = textFont(ra), rwt = parseWeight(ra.weight, "400");
+            const rtxt = String(ra.text || "").split(/\\n|\n/)[0];
+            const rtw = measureW(rtxt, rsz, rff, rwt);
+            const rx0 = num(ra.x, 0), ry0 = num(ra.y, 0);
+            const rleft = ra.align === "middle" ? rx0 - rtw / 2 : ra.align === "end" ? rx0 - rtw : rx0;
+            const isz = a.size !== undefined ? num(a.size) : rsz * num(a.icon_scale, 1);
+            const gap = num(a.gap, 6), pos = String(a.pos || "left").toLowerCase();
+            refX = (pos === "right" ? rleft + rtw + gap : rleft - gap - isz) + num(a.dx, 0);
+            refY = ry0 - rsz * 0.35 - isz / 2 + num(a.dy, 0);
+            refSz = isz;
+          }
           // `kind` is the documented attribute name; `name` is accepted as an alias.
-          const nm = a.kind || a.name || "cpu", fn = ICONS[nm] || ICONS.cpu, sz = num(a.size, num(a.r, 12) * 1.8), baseCol = resolveColor(a.color, theme, theme.ink);
+          const nm = a.kind || a.name || "cpu", fn = ICONS[nm] || ICONS.cpu, sz = refSz !== undefined ? refSz : num(a.size, num(a.r, 12) * 1.8), baseCol = resolveColor(a.color, theme, theme.ink);
           const accent = a.accent ? resolveColor(a.accent, theme, baseCol) : undefined;
           const style = String(a.style || "line").toLowerCase();
-          const cx = num(a.cx, num(a.x, 0)), cy = num(a.cy, num(a.y, 0)), r = num(a.r, sz * 0.5);
+          const cx = Number.isFinite(refX) ? refX + sz / 2 : num(a.cx, num(a.x, 0)), cy = Number.isFinite(refY) ? refY + sz / 2 : num(a.cy, num(a.y, 0)), r = num(a.r, sz * 0.5);
           // Large icons get proportionally heavier strokes so they do not read as thin at 48–160px.
           const boost = sz >= 40 ? Math.min(1.4, 1 + (sz - 40) / 100) : 1;
           const boostSw = (markup) => boost === 1 ? markup : markup.replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(Number(v) * boost).toFixed(2)}"`);
@@ -3524,7 +3544,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const glyph = style === "duotone" ? tile(lighten(baseCol, 0.82)) + fn(baseCol, accent)
               : style === "filled" ? tile(baseCol) + fn("#ffffff", accent || "#ffffff")
               : fn(baseCol, accent);
-            s = `<g data-prim="icon" transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${boostSw(glyph)}</g>`;
+            s = `<g data-prim="icon" transform="translate(${Number.isFinite(refX) ? refX : num(a.x)}, ${Number.isFinite(refY) ? refY : num(a.y)}) scale(${(sz / 24).toFixed(3)})">${boostSw(glyph)}</g>`;
           }
           break;
         }

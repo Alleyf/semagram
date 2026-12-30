@@ -338,6 +338,50 @@ export function auditStyle(file, svgPath) {
   m.genericIcons = Number(genericIcons.toFixed(2));
   if (icons >= 4 && genericIcons > 0.7) warnings.push(`genericIcons=${m.genericIcons}: 通用图标占比过高（${icons} 图标 vs ${customIllustrations} 插图 / ${assets} 贴图 / ${logos} 品牌标）；用论文定制插图、品牌标或真实示例替代通用图标`);
 
+  // Icon hierarchy: an inline icon belongs to a text run, so its size has to come from that run
+  // (`icon ... ref=<text-id>` inherits the label's font size), and the whole figure keeps at most
+  // three icon sizes (16 row / 20 header / 24 step badge) so icons read as a scale, not noise.
+  const textSizeById = new Map();
+  for (const l of lines) {
+    const t = l.trim();
+    if (!/^(text|math)\b/.test(t)) continue;
+    const idm = /\bid=([\w-]+)/.exec(t), sm = /\bsize=([\d.]+)/.exec(t);
+    if (idm && sm) textSizeById.set(idm[1], Number(sm[1]));
+  }
+  const iconSizes = new Set();
+  let iconRefCount = 0, iconScaleBad = 0, iconScaleSample = "";
+  for (const l of lines) {
+    const t = l.trim();
+    if (/^icon\b/.test(t)) {
+      const refm = /\bref=([\w-]+)/.exec(t), sm = /\bsize=([\d.]+)/.exec(t);
+      if (refm) {
+        iconRefCount++;
+        const tsz = textSizeById.get(refm[1]);
+        if (tsz) {
+          const isz = sm ? Number(sm[1]) : tsz;
+          iconSizes.add(Math.round(isz * 10) / 10);
+          const ratio = isz / tsz;
+          if (ratio < 0.75 || ratio > 1.35) {
+            iconScaleBad++;
+            if (!iconScaleSample) iconScaleSample = `icon ${isz}px vs text ${tsz}px (${ratio.toFixed(2)}×)`;
+          }
+        }
+      } else if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
+    } else if (/^legend\b/.test(t) && /shape=icon\b/.test(t)) {
+      const sm = /\bswatch=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
+      if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
+    } else if (/^illustration\b/.test(t) && /kind=step_badge\b/.test(t)) {
+      const sm = /\bsize=([\d.]+)/.exec(t);
+      if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
+    }
+  }
+  m.iconLevels = iconSizes.size;
+  m.iconSizes = [...iconSizes].sort((a, b) => a - b);
+  m.iconRefCount = iconRefCount;
+  m.iconScaleViolations = iconScaleBad;
+  if (iconSizes.size > 3) warnings.push(`iconLevels=${iconSizes.size}: 图标尺寸 ${m.iconSizes.join("/")} 超过 3 档；只留 16（行内/图例）/ 20（模块标题）/ 24（步骤徽章）三档，图标大小跟着它标注的文字层级走`);
+  if (iconScaleBad > 0) warnings.push(`iconScale=${iconScaleBad}: 行内图标与所属文字字号比超出 0.75–1.35（${iconScaleSample}）；写 icon ref=<text-id> 让图标自动继承文字字号`);
+
   const placeholderTokens = textLines.filter((l) => {
     const t = (/text="([^"]*)"/.exec(l) || [])[1] || "";
     return /\b[nmtx][1-9]\b/.test(t);
