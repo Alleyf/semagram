@@ -1,0 +1,214 @@
+# Semantic rewrite of the LeanRAG knowledge-graph figure.
+# Every element is a named, editable primitive: panels are rects, labels are text, relations are
+# paths with arrow heads, and the graph is circles plus edges. Nothing here is traced from pixels.
+canvas w=1400 h=460 bg=#ffffff font=Nunito
+
+# ---------- section banners ----------
+rect id=band_a x=0 y=0 w=258 h=48 fill=#edf1fa
+text x=129 y=33 size=24 weight=bold align=middle color=#2b6cb0 text="(a) KG Construct"
+rect id=band_b x=277 y=0 w=612 h=48 fill=#fff8e5
+text x=583 y=33 size=24 weight=bold align=middle color=#c8801a text="(b) KG Aggregation LeanRAG"
+rect id=band_c x=916 y=0 w=430 h=48 fill=#e2f0d9
+text x=1131 y=33 size=24 weight=bold align=middle color=#4a8c3f text="(c) Inference"
+
+# ---------- dividers ----------
+path d="M 264 4 L 264 456" stroke=#9aa0a6 sw=2 dash="7,5"
+path d="M 897 4 L 897 456" stroke=#9aa0a6 sw=2 dash="7,5"
+
+# ================= (a) KG Construct =================
+# three documents
+def doc ox=0 oy=0
+  rect x=${ox} y=${oy} w=34 h=44 fill=#ffffff stroke=#c9a227 sw=1.4
+  rect x=${ox+4} y=${oy+4} w=34 h=44 fill=#ffffff stroke=#c9a227 sw=1.4
+  path d="M ${ox+8} ${oy+12} L ${ox+30} ${oy+12} M ${ox+8} ${oy+18} L ${ox+30} ${oy+18} M ${ox+8} ${oy+24} L ${ox+30} ${oy+24} M ${ox+8} ${oy+30} L ${ox+24} ${oy+30}" stroke=#8a8f98 sw=1.2
+  rect x=${ox+8} y=${oy+34} w=8 h=7 fill=#e08a7a
+use doc ox=40 oy=62
+use doc ox=112 oy=62
+use doc ox=196 oy=62
+text x=57 y=132 size=14 align=middle text="Doc A"
+text x=129 y=132 size=14 align=middle text="Doc B"
+text x=213 y=132 size=14 align=middle text="Doc N"
+text x=170 y=126 size=14 align=middle text="..."
+
+# extraction
+path d="M 150 140 L 150 168" stroke=#3f4a5a sw=1.6 arrow=end
+icon kind=robot x=34 y=176 w=34 h=34 color=#2f5f96
+rect id=extract x=54 y=176 w=191 h=42 rx=8 fill=#f5f5f5
+text x=150 y=203 size=15 align=middle text="Triple Extraction"
+
+# two extracted relations
+text x=22 y=250 size=13 text="SCALA"
+circle cx=78 cy=245 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=214 cy=245 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+path d="M 85 245 L 207 245" stroke=#3f4a5a sw=1.8
+text x=228 y=250 size=13 text="SPARK"
+text x=76 y=268 size=12 text="Spark applications ..."
+
+text x=22 y=295 size=13 text="SPARK"
+circle cx=78 cy=290 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=214 cy=290 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+path d="M 85 290 L 207 290" stroke=#3f4a5a sw=1.8
+text x=228 y=295 size=13 text="EC2"
+text x=76 y=313 size=12 text="Spark can be run on ..."
+
+path d="M 150 325 L 150 350" stroke=#3f4a5a sw=1.6 arrow=end
+
+# original knowledge: flat and irrelevant
+zone id=orig x=20 y=355 w=230 h=100 rx=12 stroke=#8a8f98 dash="6,4" sw=1.6
+text x=52 y=381 size=14 weight=bold text="Original Knowledge"
+circle cx=228 cy=375 r=11 fill=#f6d365 stroke=#d9a520 sw=1.2
+text x=228 y=380 size=11 align=middle text="!"
+path d="M 58 420 L 92 402 L 126 420 L 160 398 L 196 416 M 92 402 L 92 432 M 126 420 L 126 434 M 160 398 L 160 432" stroke=#8a8f98 sw=1.4
+circle cx=58 cy=419 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=93 cy=399 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=128 cy=419 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=163 cy=394 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=198 cy=414 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=93 cy=434 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=128 cy=439 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=163 cy=434 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=148 cy=380 r=6 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=183 cy=376 r=6 fill=#ffffff stroke=#8a8f98 sw=1.4
+text x=78 y=449 size=13 color=#c0392b text="Flat & Unrelevant"
+
+# ================= (b) KG Aggregation LeanRAG =================
+rect id=symbols x=282 y=56 w=214 h=124 rx=8 fill=#f5f5f5
+text x=292 y=80 size=13 weight=bold text="Symbols"
+text x=290 y=102 size=12 text="Aggregation Relation :"
+path d="M 400 98 L 432 98" stroke=#7cb342 sw=3.4
+path d="M 432 98 L 456 98" stroke=#5b8def sw=3.4
+path d="M 452 92 L 462 104" stroke=#3f4a5a sw=1.6
+path d="M 462 98 L 486 98" stroke=#7b4fd0 sw=3.4
+text x=290 y=124 size=12 text="Entity Relation :"
+path d="M 400 120 L 456 120" stroke=#b0b4bb sw=2
+text x=290 y=146 size=12 text="Aggregation :"
+text x=400 y=148 size=13 text="◇/⬠/☆"
+text x=290 y=170 size=12 text="Entity :"
+circle cx=406 cy=166 r=6 fill=#ffffff stroke=#3f4a5a sw=1.4
+
+# aggregation relation generation
+poly pts="300,212 312,206 324,212 312,218" fill=#dcedc8 stroke=#7cb342 sw=1.2
+poly pts="352,214 364,208 376,214 364,220" fill=#d6e4ff stroke=#5b8def sw=1.2
+path d="M 324 212 L 352 214" stroke=#7cb342 sw=1.8
+path d="M 330 250 L 330 226" stroke=#3f4a5a sw=1.5 arrow=end
+text x=346 y=246 size=12 text="Generate\nAggregation\nRelation"
+icon kind=robot x=314 y=282 w=34 h=34 color=#2f5f96
+path d="M 330 336 L 330 320" stroke=#3f4a5a sw=1.5 arrow=end
+text x=346 y=322 size=12 text="Gather Cluster\nInter Relation"
+rect id=cluster x=290 y=350 w=120 h=100 rx=10 fill=#ffffff stroke=#b0b4bb sw=1.4
+poly pts="310,372 322,366 334,372 322,378" fill=#dcedc8 stroke=#7cb342 sw=1.2
+poly pts="348,380 360,374 372,380 360,386" fill=#d6e4ff stroke=#5b8def sw=1.2
+ellipse cx=320 cy=418 rx=22 ry=20 fill=#eef7e6 stroke=#a5c98a sw=1.2 dash="4,3"
+ellipse cx=378 cy=418 rx=22 ry=20 fill=#eaf1fd stroke=#8fb0e8 sw=1.2 dash="4,3"
+path d="M 342 418 L 356 418" stroke=#8a8f98 sw=1.4
+
+# hierarchy: root, L2, L1, L0
+text x=740 y=88 size=15 align=middle text="Root"
+star cx=740 cy=112 r=14 fill=#ffffff stroke=#8a8f98 sw=1.4
+poly pts="515,170 890,170 880,215 505,215" fill=#ffffff stroke=#b0b4bb sw=1.2
+poly pts="588,186 604,178 620,186 604,194" fill=#d6e4ff stroke=#5b8def sw=1.4
+poly pts="748,190 764,182 780,190 764,198" fill=#fbdcdc stroke=#b23a36 sw=1.4
+text x=700 y=194 size=13 align=middle text="......"
+text x=868 y=200 size=17 weight=bold text="L2"
+path d="M 728 124 L 610 182" stroke=#8a8f98 sw=1.4 dash="4,3" arrow=end
+path d="M 752 124 L 762 182" stroke=#8a8f98 sw=1.4 dash="4,3" arrow=end
+
+poly pts="490,250 890,250 880,305 480,305" fill=#ffffff stroke=#b0b4bb sw=1.2
+poly pts="512,268 528,260 544,268 528,276" fill=#dcedc8 stroke=#7cb342 sw=1.4
+poly pts="580,272 596,264 612,272 596,280" fill=#d6e4ff stroke=#5b8def sw=1.4
+poly pts="676,268 692,260 708,268 692,276" fill=#e6dcf7 stroke=#7b4fd0 sw=1.4
+path d="M 544 268 L 580 272" stroke=#7cb342 sw=2
+path d="M 612 272 L 676 268" stroke=#5b8def sw=2
+ellipse cx=800 cy=278 rx=52 ry=26 fill=#fffbe8 stroke=#e0c96a sw=1.2 dash="4,3"
+poly pts="778,272 792,264 806,272 792,280" fill=#fbdcdc stroke=#b23a36 sw=1.4
+poly pts="826,276 840,268 854,276 840,284" fill=#fdf3c8 stroke=#d9b93f sw=1.4
+text x=730 y=276 size=13 align=middle text="......"
+text x=868 y=290 size=17 weight=bold text="L1"
+path d="M 604 194 L 528 260" stroke=#5b8def sw=1.4 dash="4,3" arrow=end
+path d="M 764 198 L 692 260" stroke=#b23a36 sw=1.4 dash="4,3" arrow=end
+
+poly pts="490,330 890,330 880,450 480,450" fill=#ffffff stroke=#b0b4bb sw=1.2
+ellipse cx=545 cy=392 rx=48 ry=34 fill=#f2f8ec stroke=#a5c98a sw=1.2 dash="4,3"
+ellipse cx=660 cy=392 rx=48 ry=34 fill=#eaf1fd stroke=#8fb0e8 sw=1.2 dash="4,3"
+circle cx=528 cy=382 r=8 fill=#ffffff stroke=#7cb342 sw=1.6
+circle cx=552 cy=402 r=8 fill=#ffffff stroke=#7cb342 sw=1.6
+circle cx=566 cy=376 r=8 fill=#ffffff stroke=#7cb342 sw=1.6
+circle cx=642 cy=380 r=8 fill=#ffffff stroke=#8fb0e8 sw=1.6
+circle cx=668 cy=402 r=8 fill=#ffffff stroke=#8fb0e8 sw=1.6
+circle cx=678 cy=374 r=8 fill=#ffffff stroke=#8fb0e8 sw=1.6
+path d="M 566 376 L 642 380 M 552 402 L 668 402 M 528 382 L 552 402" stroke=#8a8f98 sw=1.4
+circle cx=762 cy=400 r=9 fill=#ffffff stroke=#7b4fd0 sw=1.8
+path d="M 678 374 L 762 400" stroke=#8a8f98 sw=1.4
+text x=790 y=404 size=13 align=middle text="......"
+circle cx=826 cy=396 r=8 fill=#ffffff stroke=#e8a0a0 sw=1.6
+circle cx=860 cy=410 r=8 fill=#ffffff stroke=#e8a0a0 sw=1.6
+circle cx=880 cy=386 r=8 fill=#ffffff stroke=#e0c96a sw=1.6
+path d="M 826 396 L 860 410 M 860 410 L 880 386" stroke=#8a8f98 sw=1.4
+text x=868 y=430 size=17 weight=bold text="L0"
+path d="M 528 276 L 528 358" stroke=#7cb342 sw=1.4 dash="4,3" arrow=end
+path d="M 692 276 L 660 358" stroke=#7b4fd0 sw=1.4 dash="4,3" arrow=end
+
+# ================= (c) Inference =================
+# retrieved notes
+rect id=note1 x=917 y=75 w=211 h=93 rx=2 fill=#f2f5f9 stroke=#2f5f96 sw=1.4
+text x=930 y=100 size=12 text="{#1f2937:Aggregation}{#2f5f96::}{#1f2937: Apache Distrib...}"
+text x=930 y=124 size=12 text="{#1f2937:Description}{#2f5f96::}{#1f2937: A comprehensive}"
+text x=930 y=148 size=12 text="{#1f2937:ecosystem encompassing all...}"
+rect id=note2 x=915 y=207 w=210 h=113 rx=2 fill=#f2f5f9 stroke=#2f5f96 sw=1.4
+text x=928 y=232 size=12 text="{#1f2937:Aggregation A}{#2f5f96::}{#1f2937: Apache Eco...}"
+text x=928 y=258 size=12 text="{#1f2937:Aggregation B}{#2f5f96::}{#1f2937: AWS Deplo...}"
+text x=928 y=284 size=12 text="{#1f2937:Description}{#2f5f96::}{#1f2937:AWS deployment}"
+text x=928 y=308 size=12 text="{#1f2937:frameworks support running ...}"
+rect id=note3 x=919 y=358 w=206 h=93 rx=2 fill=#f2f5f9 stroke=#2f5f96 sw=1.4
+text x=932 y=384 size=12 text="{#1f2937:Entity }{#2f5f96::}{#b23a36:SPARK}"
+text x=932 y=412 size=12 text="{#1f2937:Description}{#2f5f96::}{#1f2937:A distributed}"
+text x=932 y=436 size=12 text="{#1f2937:computing framework used ...}"
+
+# query bubble
+rect id=query x=1170 y=61 w=176 h=71 rx=10 fill=#eaf4fd
+text x=1182 y=86 size=12 text="{#1f2937:Query}{#2f5f96::}{#1f2937: What is}"
+text x=1182 y=106 size=12 text="{#1f2937:Apache }{#b23a36:Spark}{#1f2937: and what}"
+text x=1182 y=126 size=12 text="{#1f2937:are its key features?}"
+
+# embedding match
+text x=1180 y=162 size=11 text="Embedding\nMatch"
+circle cx=1252 cy=152 r=7 fill=#e8a0a0 stroke=#b23a36 sw=1.2
+circle cx=1272 cy=152 r=7 fill=#e8a0a0 stroke=#b23a36 sw=1.2
+text x=1292 y=157 size=13 align=middle text="..."
+circle cx=1312 cy=152 r=7 fill=#e8a0a0 stroke=#b23a36 sw=1.2
+path d="M 1252 178 L 1252 202" stroke=#3f4a5a sw=1.6 arrow=end
+text x=1300 y=200 size=15 text="Retrieval"
+
+# retrieval graph
+poly pts="1240,214 1252,222 1248,236 1232,236 1228,222" fill=#fbdcdc stroke=#b23a36 sw=1.6
+poly pts="1200,248 1212,240 1224,248 1212,256" fill=#fbdcdc stroke=#b23a36 sw=1.6
+poly pts="1240,248 1252,240 1264,248 1252,256" fill=#fbdcdc stroke=#b23a36 sw=1.6
+poly pts="1310,246 1322,238 1334,246 1322,254" fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=1188 cy=276 r=7 fill=#fbdcdc stroke=#b23a36 sw=1.4
+circle cx=1214 cy=276 r=7 fill=#fbdcdc stroke=#b23a36 sw=1.4
+circle cx=1240 cy=276 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=1266 cy=276 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=1292 cy=276 r=7 fill=#fbdcdc stroke=#b23a36 sw=1.4
+circle cx=1318 cy=276 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+circle cx=1344 cy=276 r=7 fill=#ffffff stroke=#8a8f98 sw=1.4
+path d="M 1240 236 L 1212 240 M 1240 236 L 1252 240 M 1212 256 L 1188 276 M 1212 256 L 1214 276 M 1252 256 L 1292 276" stroke=#1f2937 sw=1.6
+path d="M 1200 248 L 1240 248" stroke=#b23a36 sw=2.4
+path d="M 1188 276 L 1214 276 L 1240 276 L 1266 276 L 1292 276" stroke=#1f2937 sw=1.6
+path d="M 1292 276 L 1318 276 L 1344 276" stroke=#8a8f98 sw=1.2 dash="3,3"
+path d="M 1264 248 L 1310 246" stroke=#b23a36 sw=1.4 dash="4,3"
+
+text x=1200 y=312 size=14 text="Retrieval bottom-top"
+star cx=1192 cy=330 r=8 fill=#f6d365 stroke=#d9a520 sw=1
+text x=1210 y=335 size=14 text="Reduce  Redundancy"
+
+# answer
+zone id=answer x=1150 y=355 w=240 h=95 rx=10 stroke=#8a8f98 dash="6,4" sw=1.6
+icon kind=robot x=1160 y=372 w=32 h=32 color=#2f5f96
+text x=1200 y=384 size=12 text="{#1f2937:Answer}{#2f5f96::}{#1f2937: Apache Spark is}"
+text x=1200 y=404 size=12 text="{#1f2937:a powerful open-source}"
+text x=1200 y=424 size=12 text="{#1f2937:distributed computing ......}"
+
+# retrieval links from the notes to the graph
+path d="M 1128 120 L 1236 214" stroke=#2f5f96 sw=1.4 dash="5,4"
+path d="M 1125 250 L 1200 248" stroke=#2f5f96 sw=1.4 dash="5,4"
+path d="M 1125 400 L 1188 276" stroke=#2f5f96 sw=1.4 dash="5,4"

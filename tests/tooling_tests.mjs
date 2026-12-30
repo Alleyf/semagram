@@ -2193,4 +2193,17 @@ math x=24 y=164 size=18 expr="\\prod_{k=1}^{K} p(\\pi_k \\mid \\mathcal{D}), \\q
     assert.ok(/textLineCross=1/.test(strictGate.stdout), "arc sampling flags F02's label on the rounded corner: " + strictGate.stdout);
   }
 }
+// 8) fast rasteriser: renders the same SVG to a valid PNG when installed, and reports absence
+//    instead of throwing so callers can fall back to a browser
+{
+  const { rasterPng, hasFastRaster } = await import(pathToFileURL(path.join(root, "scripts", "raster.mjs")).href);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20"><rect width="40" height="20" fill="#ffffff"/><rect x="10" y="5" width="20" height="10" fill="#ff0000"/></svg>';
+  const png = await rasterPng(svg, { width: 40, height: 20, supersample: 2 });
+  if (await hasFastRaster()) {
+    assert.ok(png && png.length > 50, "fast raster returned no bytes");
+    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], "not a PNG");
+    assert.equal(png.readUInt32BE(16), 40);
+    assert.equal(png.readUInt32BE(20), 20);
+  } else assert.equal(png, null, "missing rasteriser must report null, not throw");
+}
 console.log("tooling tests OK");

@@ -50,7 +50,9 @@ def call_api(route,req):
             write_scene(src,req['source']);run([NODE,ROOT/'bin/design.mjs',src,'-o',out]);return {'scene':json.loads(out.read_text())}
         if route=='/api/import':
             fmt=req.get('format');
-            if fmt not in ('svg','pdf','pptx'):raise ValueError('Unsupported import format')
+            # A raster has no structure to import: it is measured and rewritten as semantic
+            # primitives (scripts/rewrite_skeleton.py), never traced into anonymous paths.
+            if fmt not in ('svg','pdf','pptx'):raise ValueError('Unsupported import format; measure a raster with rewrite_skeleton.py and rewrite it semantically')
             f=d/('source.'+fmt);f.write_bytes(decode(req['data'],20_000_000));cmd=[PY,ROOT/'scripts'/('import_'+fmt+'.py'),f,'-o',out]
             if fmt=='pptx':
                 page=req.get('page',1)

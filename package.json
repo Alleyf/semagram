@@ -48,7 +48,9 @@
     "verify:formats": "node scripts/runtime.mjs verify_formats.py",
     "studio": "node scripts/runtime.mjs studio_server.py",
     "test:workflow": "node scripts/runtime.mjs test_workflow.py",
-    "release:gate": "node scripts/runtime.mjs release_gate.py"
+    "release:gate": "node scripts/runtime.mjs release_gate.py",
+    "rewrite": "node scripts/runtime.mjs rewrite_skeleton.py",
+    "test:rewrite": "node scripts/runtime.mjs test_rewrite_skeleton.py"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -73,5 +75,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Alleyf/semagram.git"
+  },
+  "optionalDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
   }
 }
