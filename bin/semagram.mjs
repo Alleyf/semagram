@@ -5,6 +5,7 @@ import path from "node:path";
 import vm from "node:vm";
 import {systemWidth,metricStatus} from './font-metrics.mjs';
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const htmlPath = path.resolve(__dirname, "..", "semagram.html");
@@ -23,22 +24,37 @@ const ADV_TIMES = {
   "{": 480, "|": 200, "}": 480, "~": 541,
   "∈": 778, "ℝ": 722, "‖": 333, "σ": 500, "λ": 500, "τ": 444, "α": 500, "β": 500, "γ": 500, "δ": 500, "θ": 500, "μ": 500, "π": 500, "ρ": 500, "φ": 500, "ψ": 500, "ω": 500, "Δ": 612, "Σ": 600, "⊙": 700, "⊕": 700, "≤": 564, "≥": 564, "×": 564, "−": 564, "·": 250, "→": 900, "…": 1000, "∑": 600, "√": 500, "≈": 564, "≠": 564, "⊆": 700, "∪": 700, "∩": 700, "∞": 800, "∇": 700, "∂": 500, "∀": 700, "∃": 700, "±": 564, "⟨": 350, "⟩": 350, "é": 444, "’": 333, "“": 444, "”": 444
 };
-export function estimateTextWidth(text, font = "") {
+// Per-character fallback advances (used only when the machine has no readable font file).
+function tableAdvance(ch, font) {
   const m = /([\d.]+)px/.exec(font);
   const size = m ? parseFloat(m[1]) : 12;
   const bold = /bold|[6-9]00/.test(font);
   const sans = /Arial|Helvetica|sans-serif/i.test(font);
-  let w = 0;
-  for (const ch of String(text)) {
-    let adv = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff01-\uff60]/u.test(ch) ? 1000 : ADV_TIMES[ch];
-    if (adv === undefined) adv = /[A-Z]/.test(ch) ? 660 : /[a-z]/.test(ch) ? 470 : /[0-9]/.test(ch) ? 500 : /[\u0370-\u03ff]/.test(ch) ? 520 : 520;
-    w += adv;
-  }
-  return w * size / 1000 * (bold ? 1.04 : 1) * (sans ? 1.03 : 1);
+  let adv = /[⺀-鿿가-힯豈-﫿！-｠]/u.test(ch) ? 1000 : ADV_TIMES[ch];
+  if (adv === undefined) adv = /[A-Z]/.test(ch) ? 660 : /[a-z]/.test(ch) ? 470 : /[0-9]/.test(ch) ? 500 : /[Ͱ-Ͽ]/.test(ch) ? 520 : 520;
+  return adv * size / 1000 * (bold ? 1.04 : 1) * (sans ? 1.03 : 1);
+}
+// Layout gates run with the frozen per-character table by default so benchmark figures and
+// calibrated fixtures stay comparable across rounds. SEMAGRAM_STRICT_LAYOUT=1 measures with the
+// installed font's real advances instead: the table approximates every family with Times advances
+// x1.03 (x1.04 bold), which under-measures Arial by 4-6% and ignores that Comic Sans is wider than
+// Times, so tight labels slip past the overflow / overlap / crossing checks. See docs/DSL_SPEC.md.
+export const strictLayout = () => /^(1|true|on)$/i.test(String(process.env.SEMAGRAM_STRICT_LAYOUT || ""));
+export function estimateTextWidth(text, font = "") {
+  if (strictLayout()) return systemWidth(String(text), font, tableAdvance);
+  return [...String(text)].reduce((w, ch) => w + tableAdvance(ch, font), 0);
 }
 export function loadEngine(htmlFile) {
   const file = htmlFile || htmlPath;
-  // The workbench is build output, not a tracked file: say so instead of raising ENOENT.
+  // The workbench is build output, not a tracked file. A fresh checkout (or a new worktree)
+  // has no semagram.html yet, so build it once on demand instead of failing the first compile.
+  if (!fs.existsSync(file)) {
+    const build = path.resolve(__dirname, "..", "scripts", "build.mjs");
+    if (fs.existsSync(build)) {
+      const r = spawnSync(process.execPath, [build], { cwd: path.resolve(__dirname, ".."), encoding: "utf8" });
+      if (r.status !== 0) throw new Error(`Missing ${path.basename(file)} and the build failed: ${String(r.stderr || r.stdout || "").slice(0, 200)}`);
+    }
+  }
   if (!fs.existsSync(file)) throw new Error(`Missing ${path.basename(file)} (a build artifact). Run "npm run build" first.`);
   const html = fs.readFileSync(file, "utf8");
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
@@ -87,6 +103,7 @@ function parseArgs(argv) {
     else if (a === "--font" && argv[i + 1]) opts.font = argv[++i];
     else if (a === "--detail" && argv[i + 1]) opts.detail = argv[++i];
     else if (a === "--data" && argv[i + 1]) opts.data = argv[++i];
+    else if (a === "--tokens" && argv[i + 1]) opts.tokens = argv[++i];
     else if (!opts.input && !a.startsWith("-")) opts.input = a;
   }
   return opts;
@@ -110,7 +127,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const Semagram = loadEngine();
   if (opts.version) { console.log(Semagram.version); process.exit(0); }
   if (opts.help || !opts.input) {
-    console.log("Usage: semagram <input.sema> [-o out.svg|out.pptx] [--theme original|neurips|cvpr|nature|science|dark] [--font arial|times] [--detail low|medium|high|ultra] [--data pts.csv] [--lint] [--check] [--json-ir]");
+    console.log("Usage: semagram <input.sema> [-o out.svg|out.pptx] [--theme original|neurips|cvpr|nature|science|dark] [--font arial|times] [--detail low|medium|high|ultra] [--data pts.csv] [--tokens tokens.json|topconf|legacy] [--lint] [--check] [--json-ir]");
     process.exit(opts.help ? 0 : 1);
   }
   if (opts.data) {
@@ -131,7 +148,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     return `src="data:${mime};base64,${b64}"`;
   });
   const theme = Semagram.themes[opts.theme] || Semagram.themes.original;
-  const res = Semagram.compile(inlinedDsl, { theme: opts.theme, detail: opts.detail });
+  // --tokens accepts a JSON file of token overrides or a profile name (e.g. topconf, legacy).
+  let tokens;
+  if (opts.tokens) {
+    if (fs.existsSync(opts.tokens)) tokens = JSON.parse(fs.readFileSync(opts.tokens, "utf8"));
+    else tokens = { profile: opts.tokens };
+  }
+  const res = Semagram.compile(inlinedDsl, { theme: opts.theme, detail: opts.detail, tokens });
   const warns = res.lintWarnings || Semagram.lint(dsl);
   if (res.errors?.length) {
     console.error("Compile errors:", res.errors);
@@ -146,7 +169,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (opts.output.toLowerCase().endsWith(".pptx")) {
       if (!Semagram.exportNativePptx) throw new Error("Native PPTX exporter unavailable");
       console.warn("PPTX is an approximate legacy export; use SVG for visual fidelity. Complex components may be simplified or omitted.");
-      const out = Semagram.exportNativePptx(inlinedDsl, { theme: opts.theme, font: opts.font, detail: opts.detail });
+      const out = Semagram.exportNativePptx(inlinedDsl, { theme: opts.theme, font: opts.font, detail: opts.detail, tokens });
       if (out.issues?.length) {
         for (const row of out.issues) console.warn(`L${row.line} ${row.type}: ${row.reason}`);
         if (opts.check) throw Error('Incomplete PPTX export');

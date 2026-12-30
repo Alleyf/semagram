@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
-import { findRoot, run, chromePath, parseArgs, readPngSize, ensureDir } from "./_lib.mjs";
+import { findRoot, run, which, chromePath, parseArgs, readPngSize, ensureDir } from "./_lib.mjs";
 
 // Inline local raster/vector assets (asset/photo atoms) as base64 data URIs so the
 // exported SVG/PPTX is self-contained (same behaviour as bin/semagram.mjs CLI).
@@ -98,6 +98,25 @@ export async function compileFigure(opts) {
   }
 
   if (outPng) {
+    if (String(opts.renderer || "").toLowerCase() === "inkscape") {
+      // The benchmark gate rasterises with Inkscape; rendering the review PNG with the same engine
+      // keeps verify and benchmark from disagreeing about glyph edges and text metrics.
+      const ink = which("inkscape");
+      if (!ink) { report.errors.push("Inkscape not found in PATH (required for --renderer inkscape)"); report.ok = false; return report; }
+      const svgText = fs.readFileSync(outSvg, "utf8");
+      const m = /<svg[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svgText) || /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svgText);
+      const w = Math.max(1, Math.round(Number(m?.[1] || 1200))), h = Math.max(1, Math.round(Number(m?.[2] || 600)));
+      report.canvas = report.canvas || { w, h };
+      let last = "";
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const r = run(ink, [outSvg, "--export-area-page", `--export-width=${w}`, `--export-filename=${outPng}`]);
+        if (r.status === 0 && fs.existsSync(outPng)) { last = ""; break; }
+        last = String(r.stderr || r.stdout || "").slice(0, 300);
+      }
+      if (last) { report.errors.push("Inkscape render failed: " + last); report.ok = false; return report; }
+      report.pngSize = readPngSize(outPng);
+      report.renderer = "inkscape";
+    } else {
     const chrome = chromePath();
     if (!chrome) { report.errors.push("Chrome/Edge not found; set CHROME_PATH to render PNG"); report.ok = false; return report; }
     const svgText = fs.readFileSync(outSvg, "utf8");
@@ -115,6 +134,7 @@ export async function compileFigure(opts) {
     ]);
     if (r.status !== 0 || !fs.existsSync(outPng)) { report.errors.push("Chrome render failed: " + String(r.stderr || "").slice(0, 300)); report.ok = false; return report; }
     report.pngSize = readPngSize(outPng);
+    }
   }
   if (report.lint.length && opts.check) { report.ok = false; report.errors.push("lint --check failed: " + report.lint.join("; ")); }
   return report;

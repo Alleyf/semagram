@@ -1,16 +1,16 @@
 {
  "kind": "semagram-replica-baseline/1",
- "createdAt": "2026-12-24T17:53:44.932Z",
+ "createdAt": "2026-12-26T12:12:12.914Z",
  "input": "../../../benchmark/candidates/T02_hand.sema",
  "reference": "../../../benchmark/originals/T02.jpg",
  "font": "arial",
  "theme": "original",
  "engine": {
   "version": "0.0.1",
-  "html": "99f85cc0c990f729ba6a9988799c2abd3a2c0c03e1a4e983c6efe1ec04f7daa5"
+  "html": "1ce67f3bc08554a741a905ef5233374cf15cb977f8577b98b4914e8204b3c284"
  },
  "digests": {
-  "input": "06cc9956720579d99221700b4b2c8f2f6ea298e79fc1d33f1886c582f0888cb2",
+  "input": "38d5258691d14f061b888bb6ca694af9e4469ec58728bc9ef4e46dea11fabc3c",
   "reference": "4a52292c258252ef57b27f6a0cd115d63cc09777c261164b7135f87a91722ae8",
   "assets": []
  },
@@ -64,8 +64,10 @@
   "format": "semagram",
   "counts": {
    "circle": 26,
-   "rect": 202,
-   "text": 199
+   "line": 8,
+   "rect": 303,
+   "text": 198,
+   "path": 35
   },
   "edges": 0,
   "formulas": 0,
@@ -73,8 +75,8 @@
   "pictures": 0,
   "groups": 0,
   "ids": 0,
-  "overlappingBoxes": 5624,
-  "nativeObjects": 427
+  "overlappingBoxes": 8174,
+  "nativeObjects": 570
  },
  "gate": {
   "maxMean": 14,
@@ -82,106 +84,106 @@
   "pass": true
  },
  "metrics": {
-  "meanAbs": 12.83,
-  "inkIoU": 0.955,
-  "diffInkPixels": 27151,
+  "meanAbs": 8.69,
+  "inkIoU": 0.968,
+  "diffInkPixels": 19259,
   "tiles": [
    {
     "tile": 0,
-    "mean": 8.89,
-    "mismatch": 1539
+    "mean": 5.46,
+    "mismatch": 868
    },
    {
     "tile": 1,
-    "mean": 15.59,
-    "mismatch": 1702
+    "mean": 10.08,
+    "mismatch": 918
    },
    {
     "tile": 2,
-    "mean": 10.58,
-    "mismatch": 1789
+    "mean": 7.55,
+    "mismatch": 1515
    },
    {
     "tile": 3,
-    "mean": 5.34,
-    "mismatch": 1234
+    "mean": 3.33,
+    "mismatch": 844
    },
    {
     "tile": 4,
-    "mean": 24.22,
-    "mismatch": 2980
+    "mean": 16.88,
+    "mismatch": 2139
    },
    {
     "tile": 5,
-    "mean": 16.79,
-    "mismatch": 2082
+    "mean": 11.73,
+    "mismatch": 2087
    },
    {
     "tile": 6,
-    "mean": 20,
-    "mismatch": 4945
+    "mean": 14.45,
+    "mismatch": 4480
    },
    {
     "tile": 7,
-    "mean": 13.57,
-    "mismatch": 2350
+    "mean": 9.28,
+    "mismatch": 1828
    },
    {
     "tile": 8,
-    "mean": 8.34,
-    "mismatch": 1476
+    "mean": 5.71,
+    "mismatch": 824
    },
    {
     "tile": 9,
-    "mean": 13.48,
-    "mismatch": 1964
+    "mean": 8.62,
+    "mismatch": 783
    },
    {
     "tile": 10,
-    "mean": 12.11,
-    "mismatch": 3657
+    "mean": 8.16,
+    "mismatch": 2174
    },
    {
     "tile": 11,
-    "mean": 5.02,
-    "mismatch": 1433
+    "mean": 2.99,
+    "mismatch": 799
    }
   ],
   "hotspots": [
    {
-    "x": 368,
-    "y": 928,
-    "diffPx": 125,
+    "x": 896,
+    "y": 912,
+    "diffPx": 100,
     "share": 0.005
    },
    {
-    "x": 384,
-    "y": 928,
-    "diffPx": 124,
+    "x": 240,
+    "y": 304,
+    "diffPx": 94,
     "share": 0.005
    },
    {
-    "x": 704,
-    "y": 912,
-    "diffPx": 122,
-    "share": 0.004
+    "x": 544,
+    "y": 560,
+    "diffPx": 91,
+    "share": 0.005
    },
    {
-    "x": 48,
-    "y": 656,
-    "diffPx": 120,
-    "share": 0.004
+    "x": 736,
+    "y": 592,
+    "diffPx": 90,
+    "share": 0.005
    },
    {
-    "x": 688,
-    "y": 912,
-    "diffPx": 118,
-    "share": 0.004
+    "x": 32,
+    "y": 352,
+    "diffPx": 88,
+    "share": 0.005
    },
    {
-    "x": 608,
-    "y": 624,
-    "diffPx": 111,
+    "x": 208,
+    "y": 848,
+    "diffPx": 86,
     "share": 0.004
    }
   ]

@@ -1,0 +1,90 @@
+# figure-type: architecture
+# topology: closed-loop — 冻结 LLM 主干扇出多个 Medusa Heads 并行预测多步 token，候选树经树注意力校验后接受最长前缀并回灌到下一解码步
+# evidence: modules=Original Model|Medusa Heads|Top-k Predictions|Typical Acceptance; examples=Input|Candidates|Single step|Medusa Head 1; numbers=2.2×|2.8×|5 heads; illustrative=tree attention mask; abbr=~
+# reference: HD04 — architecture 类参考图 HD04（ICML 2026，2 栏 2 面板，aspect 1.40，tones rose/yellow/blue）；左大面板放主干 + 多头 + Top-k 预测三栏主流程、右下小面板放 Typical Acceptance 细节，与参考图的主图 + 插图面板构成一致
+
+canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- main panel: decoding overview ----
+rect x=12 y=10 w=900 h=872 rx=16 fill=#f7fafe stroke=#cbd5e1 sw=0.8
+text x=40 y=48 size=24 weight=700 color=#111827 text="(a) Overview"
+
+rect x=40 y=90 w=230 h=500 rx=16 fill=#e6f0fd stroke=#111827 sw=1.2
+illustration kind=step_badge n=1 x=44 y=100 size=24 color=#1d4ed8
+text x=76 y=120 size=20 weight=700 color=#111827 text="Original Model"
+rect x=56 y=140 w=198 h=36 rx=8 fill=#eaf2ff stroke=#111827 sw=1.2
+text x=155 y=164 size=20 align=middle color=#111827 text="LM Head"
+text x=180 y=226 size=16 color=#475569 text="Last Hidden"
+rect x=56 y=250 w=198 h=36 rx=8 fill=#eaf2ff stroke=#111827 sw=1.2
+text x=155 y=274 size=20 align=middle color=#111827 text="Transformer Layers"
+rect x=56 y=360 w=198 h=36 rx=8 fill=#eaf2ff stroke=#111827 sw=1.2
+text x=155 y=384 size=20 align=middle color=#111827 text="Embedding"
+line x1=155 y1=358 x2=155 y2=288 stroke=#111827 sw=1.2 arrow=end
+line x1=155 y1=248 x2=155 y2=178 stroke=#111827 sw=1.2 arrow=end
+
+rect x=296 y=160 w=260 h=420 rx=16 fill=#fde2ef stroke=#111827 sw=1.2
+illustration kind=step_badge n=2 x=300 y=170 size=24 color=#be185d
+text x=332 y=190 size=20 weight=700 color=#111827 text="Medusa Heads"
+rect x=312 y=204 w=228 h=36 rx=8 fill=#fdeaf2 stroke=#111827 sw=1.2
+text x=426 y=228 size=20 align=middle color=#111827 text="Medusa Head 1"
+rect x=312 y=270 w=228 h=36 rx=8 fill=#fdeaf2 stroke=#111827 sw=1.2
+text x=426 y=294 size=20 align=middle color=#111827 text="Medusa Head 2"
+rect x=312 y=336 w=228 h=36 rx=8 fill=#fdeaf2 stroke=#111827 sw=1.2
+text x=426 y=360 size=20 align=middle color=#111827 text="Medusa Head 3"
+text x=426 y=414 size=20 align=middle color=#111827 text="⋮"
+text x=426 y=470 size=20 weight=700 align=middle color=#111827 text="5 heads"
+
+rect x=582 y=160 w=256 h=420 rx=16 fill=#fef3c7 stroke=#111827 sw=1.2
+illustration kind=step_badge n=3 x=586 y=170 size=24 color=#b45309
+text x=618 y=190 size=20 weight=700 color=#111827 text="Top-k Predictions"
+rect x=598 y=204 w=224 h=36 rx=8 fill=#fdf4e3 stroke=#111827 sw=1.2
+text x=710 y=228 size=20 align=middle color=#111827 text="It, I, As"
+rect x=598 y=270 w=224 h=36 rx=8 fill=#fdf4e3 stroke=#111827 sw=1.2
+text x=710 y=294 size=20 align=middle color=#111827 text="is, ', the"
+rect x=598 y=336 w=224 h=36 rx=8 fill=#fdf4e3 stroke=#111827 sw=1.2
+text x=710 y=360 size=20 align=middle color=#111827 text="difficult, is, '"
+rect x=598 y=402 w=224 h=36 rx=8 fill=#fdf4e3 stroke=#111827 sw=1.2
+text x=710 y=426 size=20 align=middle color=#111827 text="not, difficult, a"
+
+line x1=270 y1=270 x2=294 y2=270 stroke=#111827 sw=1.2 arrow=end
+line x1=556 y1=222 x2=580 y2=222 stroke=#111827 sw=1.2 arrow=end
+line x1=556 y1=288 x2=580 y2=288 stroke=#111827 sw=1.2 arrow=end
+line x1=556 y1=354 x2=580 y2=354 stroke=#111827 sw=1.2 arrow=end
+
+rect x=40 y=690 w=220 h=120 rx=16 fill=#eaf2fd stroke=#111827 sw=1.2
+text x=56 y=724 size=20 weight=700 color=#111827 text="Input"
+text x=56 y=768 size=20 wrap=188 color=#111827 text="What will happen if Medusa meets a llama?"
+rect x=290 y=690 w=230 h=120 rx=16 fill=#fdeaf2 stroke=#111827 sw=1.2
+text x=306 y=722 size=20 weight=700 color=#111827 text="Candidates"
+text x=306 y=754 size=16 color=#111827 text="It is difficult not ✓"
+text x=306 y=782 size=16 color=#111827 text="It' difficult a ✗ …"
+rect x=550 y=690 w=240 h=120 rx=16 fill=#fdf4e3 stroke=#111827 sw=1.2
+text x=566 y=724 size=20 weight=700 color=#111827 text="Single step"
+text x=566 y=770 size=24 italic=1 color=#111827 text="It is difficult"
+line x1=150 y1=688 x2=150 y2=594 stroke=#111827 sw=1.2 arrow=end
+line x1=260 y1=750 x2=288 y2=750 stroke=#111827 sw=1.2 arrow=end
+line x1=520 y1=750 x2=548 y2=750 stroke=#111827 sw=1.2 arrow=end
+path d="M 830 582 L 830 660 L 405 660 L 405 688" fill=none stroke=#111827 sw=1.2 arrow=end
+
+path d="M 800 582 L 860 582 L 860 660 L 916 660" fill=none stroke=#111827 sw=1.2 arrow=end
+
+# ---- inset panel: typical acceptance detail ----
+rect x=918 y=535 w=316 h=348 rx=16 fill=#f7fafc stroke=#cbd5e1 sw=0.8
+text x=936 y=570 size=20 weight=700 color=#111827 text="(b) Typical Acceptance"
+heatmap x=958 y=584 w=116 h=116 cols=4 rows=4 values="1,0,0,0;1,1,0,0;1,0,1,0;1,0,0,1" vmin=0 vmax=1 colors="#eaf2ff,#60a5fa,#1d4ed8" xlabels="t+1,t+2,t+3,t+4" ylabels="t+1,t+2,t+3,t+4" label_size=16 pad=20
+text x=958 y=726 size=16 color=#475569 text="tree attention mask"
+rect x=1090 y=578 w=126 h=128 rx=8 fill=none stroke=#111827 sw=1.2 dash="5,4"
+vec x=1142 y=592 n=1 cw=26 ch=26 colors="#d9f2d0"
+vec x=1122 y=634 n=2 cw=26 ch=26 colors="#d9f2d0,#fde68a"
+vec x=1102 y=676 n=3 cw=26 ch=26 colors="#d9f2d0,#fde68a,#fde68a"
+line x1=1155 y1=618 x2=1135 y2=632 stroke=#111827 sw=1.2
+line x1=1155 y1=618 x2=1161 y2=632 stroke=#111827 sw=1.2
+line x1=1135 y1=660 x2=1115 y2=674 stroke=#111827 sw=1.2
+line x1=1135 y1=660 x2=1141 y2=674 stroke=#111827 sw=1.2
+line x1=1161 y1=660 x2=1167 y2=674 stroke=#111827 sw=1.2
+text x=1186 y=612 size=16 color=#475569 text="t+1"
+text x=1186 y=654 size=16 color=#475569 text="t+2"
+text x=1186 y=696 size=16 color=#475569 text="t+3"
+bars x=946 y=744 w=270 h=66 labels="Medusa-1,Medusa-2" values="2.2,2.8" colors="#0f766e,#f59e0b" label_size=16 value_labels=1
+text x=958 y=856 size=16 color=#475569 text="2.2× – 2.8×"

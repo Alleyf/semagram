@@ -1,0 +1,129 @@
+# evidence: modules=Query|Retrieve|Rerank|Generate|Dense encoder|Cross-encoder; examples=dengue|WHO Fever Guidelines|NEJM Dengue Review; illustrative=Cross-encoder score|0.91|0.88|0.42|0.19
+# topology: running-example — 一个真实查询（fever / dengue）贯穿 Query→Retrieve→Rerank→Generate 四个阶段
+# figure-type: pipeline
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
+# Retrieval-Augmented Generation pipeline — Method Figure (round 14)
+# Data flow + core mechanisms only: Query -> Retrieve -> Rerank -> Generate.
+# No code blocks, no result tables, no loss curves, no cartoon illustrations, no bottom summary strip.
+# Two pastel panels (Retrieve, Rerank) cover 34.2% of the canvas; Query and Generate sit on white
+# with alignment guides and data-flow arrows. One concrete example runs through every stage:
+# query "What causes persistent fever in adults?" -> 4 real documents -> cross-encoder scores
+# 0.91 / 0.88 / 0.42 / 0.19 -> grounded answer "dengue is a common cause [1][2]".
+canvas w=1240 h=728 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ================= stage headers (step badges + titles) =================
+illustration kind=step_badge n=1 x=32 y=60 size=28 r=10 color=#334155
+illustration kind=step_badge n=2 x=240 y=60 size=28 r=10 color=#334155
+illustration kind=step_badge n=3 x=528 y=60 size=28 r=10 color=#b45309
+illustration kind=step_badge n=4 x=1008 y=60 size=28 r=10 color=#334155
+
+text x=68 y=84 size=24 weight=700 color=#111827 text="Query"
+text x=276 y=84 size=24 weight=700 color=#111827 text="Retrieve"
+text x=564 y=84 size=28 weight=700 color=#b45309 text="Rerank"
+text x=1044 y=84 size=24 weight=700 color=#111827 text="Generate"
+
+# ================= stage panels (2 tinted panels, 34.2% of canvas) =================
+panel x=236 y=112 w=240 h=460 style=paper fill=#eaf4ff stroke=#334155 sw=0.8 rx=6
+panel x=524 y=112 w=432 h=460 style=paper fill=#fdf3e7 stroke=#334155 sw=0.8 rx=6
+
+# ================= dashed stage separators =================
+line x1=212 y1=112 x2=212 y2=300 stroke=#a3a3a3 sw=0.8 dash="3,3" linecap=butt
+line x1=212 y1=380 x2=212 y2=572 stroke=#a3a3a3 sw=0.8 dash="3,3" linecap=butt
+line x1=500 y1=112 x2=500 y2=300 stroke=#a3a3a3 sw=0.8 dash="3,3" linecap=butt
+line x1=500 y1=380 x2=500 y2=572 stroke=#a3a3a3 sw=0.8 dash="3,3" linecap=butt
+line x1=980 y1=112 x2=980 y2=300 stroke=#a3a3a3 sw=0.8 dash="3,3" linecap=butt
+line x1=980 y1=380 x2=980 y2=572 stroke=#a3a3a3 sw=0.8 dash="3,3" linecap=butt
+
+# ================= stage 1: Query =================
+rect x=32 y=136 w=136 h=112 rx=4 fill=#eff6ff stroke=#94a3b8 sw=0.8
+text x=44 y=160 size=20 weight=700 color=#111827 text="What causes"
+text x=44 y=184 size=20 weight=700 color=#111827 text="persistent"
+text x=44 y=208 size=20 weight=700 color=#111827 text="fever in"
+text x=44 y=232 size=20 weight=700 color=#111827 text="adults?"
+
+line x1=116 y1=252 x2=116 y2=268 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+box3d x=44 y=280 w=128 h=40 depth=8 fill=#dbeafe top=#eff6ff side=#bfdbfe stroke=#334155 sw=0.8 label="Dense encoder" label_size=16 label_color=#111827 shadow=0
+line x1=116 y1=324 x2=116 y2=348 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+vec x=44 y=352 n=6 cw=22 ch=28 dir=h colors="#dbeafe,#dbeafe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8"
+text x=44 y=404 size=16 color=#475569 text="Query vector"
+math x=44 y=444 size=20 color=#111827 expr="q = E(Q)"
+math x=44 y=484 size=20 color=#111827 expr="q \in \mathbb{R}^d"
+
+# ================= stage 2: Retrieve =================
+text x=252 y=152 size=20 weight=600 color=#111827 text="Bi-encoder"
+text x=252 y=176 size=16 color=#475569 text="similarity"
+heatmap x=300 y=192 w=164 h=164 cols=4 rows=4 gap=2 rx=0 pad=20 vmin=0.4 vmax=1 colors="#eaf4ff,#bfdbfe,#60a5fa,#1d4ed8" xlabels="WHO,NEJM,CDC,Lancet" ylabels="fever,dengue,flu,typhoid" label_size=12 label_color=#475569 label_pad=4 values="0.82,0.77,0.71,0.64, 0.74,0.86,0.52,0.61, 0.69,0.58,0.83,0.47, 0.63,0.66,0.49,0.79"
+text x=252 y=372 size=16 color=#475569 text="query × passage"
+math x=252 y=400 size=20 color=#111827 expr="s_i = \langle q, p_i \rangle"
+text x=252 y=436 size=20 color=#475569 text="Top-k = 4"
+slab x=252 y=468 w=64 h=80 n=4 cap=14 tilt=0.22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" stroke=#334155 sw=0.8
+text x=332 y=500 size=16 color=#475569 text="Vector index"
+math x=332 y=536 size=20 color=#111827 expr="p_i = E(d_i)"
+
+# ================= stage 3: Rerank (core) =================
+text x=540 y=152 size=20 weight=600 color=#111827 text="Cross-encoder"
+math x=540 y=188 size=20 color=#111827 expr="s_i = f_\theta(q, p_i)"
+chip_row x=540 y=212 items="q,[SEP],d" w=56 h=26 gap=2 rx=4 colors="#dbeafe,#e2e8f0,#fde8cc" size=16 color=#111827 stroke=none
+line x1=634 y1=240 x2=634 y2=254 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+box3d x=570 y=266 w=128 h=40 depth=8 fill=#fde8cc top=#fff7ed side=#f6c66a stroke=#334155 sw=0.8 label="Cross-encoder" label_size=16 label_color=#111827 shadow=0
+line x1=634 y1=310 x2=634 y2=334 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+math x=634 y=360 size=20 align=middle color=#111827 expr="\mathrm{top}_2(s)"
+heatmap x=574 y=384 w=128 h=144 cols=3 rows=3 gap=2 rx=0 pad=20 vmin=0 vmax=1 colors="#fff7ed,#fed7aa,#fb923c,#b45309" xlabels="dengue,fever,viral" ylabels="fever,adult,cause" label_size=12 label_color=#475569 label_pad=4 values="0.22,0.48,0.18, 0.26,0.16,0.38, 0.14,0.20,0.52"
+text x=540 y=548 size=16 color=#475569 text="token interaction"
+
+text x=716 y=152 size=20 weight=600 color=#111827 text="Cross-encoder score"
+text x=716 y=200 size=20 weight=600 color=#111827 text="WHO Fever Guidelines"
+rect x=716 y=210 w=168 h=10 rx=0 fill=#0f766e stroke=none
+text x=940 y=220 size=20 weight=700 align=end color=#0f766e text="0.91"
+text x=716 y=244 size=20 weight=600 color=#111827 text="NEJM Dengue Review"
+rect x=716 y=254 w=162 h=10 rx=0 fill=#0f766e stroke=none
+text x=940 y=264 size=20 weight=700 align=end color=#0f766e text="0.88"
+line x1=716 y1=296 x2=940 y2=296 stroke=#a3a3a3 sw=0.8 dash="4,4" linecap=butt
+text x=716 y=286 size=16 color=#0f766e text="Top-2 kept"
+text x=940 y=320 size=16 align=end color=#475569 text="dropped"
+text x=716 y=352 size=20 color=#475569 text="CDC Influenza Summary"
+rect x=716 y=362 w=76 h=10 rx=0 fill=#d4d4d4 stroke=none
+text x=940 y=372 size=20 align=end color=#475569 text="0.42"
+text x=716 y=396 size=20 color=#475569 text="Lancet Typhoid Study"
+rect x=716 y=406 w=36 h=10 rx=0 fill=#d4d4d4 stroke=none
+text x=940 y=416 size=20 align=end color=#475569 text="0.19"
+line x1=716 y1=444 x2=900 y2=444 stroke=#334155 sw=0.8
+line x1=716 y1=440 x2=716 y2=448 stroke=#334155 sw=0.8
+line x1=808 y1=440 x2=808 y2=448 stroke=#334155 sw=0.8
+line x1=900 y1=440 x2=900 y2=448 stroke=#334155 sw=0.8
+text x=716 y=468 size=16 align=middle color=#475569 text="0"
+text x=808 y=468 size=16 align=middle color=#475569 text="0.5"
+text x=900 y=468 size=16 align=middle color=#475569 text="1.0"
+math x=716 y=524 size=20 color=#111827 expr="C = \mathrm{top}_2(r)"
+
+# ================= stage 4: Generate =================
+text x=1004 y=152 size=20 weight=600 color=#111827 text="Context"
+chip_row x=1004 y=164 items="[1] WHO,[2] NEJM" w=88 h=28 gap=8 rx=4 colors="#e6f7f7,#e6f7f7" size=16 color=#0f766e stroke=none
+line x1=1096 y1=200 x2=1096 y2=216 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+box3d x=1020 y=228 w=168 h=44 depth=8 fill=#f1eefb top=#faf8ff side=#e4def7 stroke=#334155 sw=0.8 label="Generator" label_size=16 label_color=#111827 shadow=0
+line x1=1096 y1=276 x2=1096 y2=300 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+rect x=1004 y=304 w=200 h=224 rx=4 fill=#f0fdfa stroke=#334155 sw=0.8
+text x=1020 y=332 size=20 weight=600 color=#0f766e text="Grounded answer"
+text x=1020 y=364 size=20 weight=600 color=#111827 text="Persistent"
+text x=1020 y=388 size=20 weight=600 color=#111827 text="fever often"
+text x=1020 y=412 size=20 weight=600 color=#111827 text="reflects viral"
+text x=1020 y=436 size=20 weight=600 color=#111827 text="infection;"
+text x=1020 y=460 size=20 weight=600 color=#111827 text="dengue is a"
+text x=1020 y=484 size=20 weight=600 color=#111827 text="common cause"
+text x=1020 y=508 size=20 weight=600 color=#111827 text="{#0f766e:[1][2]}"
+math x=1004 y=548 size=20 color=#111827 expr="y = G(q, C)"
+
+# ================= cross-stage data-flow arrows =================
+line x1=188 y1=340 x2=232 y2=340 stroke=#1e293b sw=1.2 arrow=end arrow_size=7 arrow_units=px label="q" label_size=16 label_color=#111827 label_pos=above label_offset=8
+line x1=476 y1=340 x2=520 y2=340 stroke=#1e293b sw=1.2 arrow=end arrow_size=7 arrow_units=px label="top-k" label_size=16 label_color=#111827 label_pos=above label_offset=8
+line x1=956 y1=340 x2=1000 y2=340 stroke=#1e293b sw=1.2 arrow=end arrow_size=7 arrow_units=px label="ctx" label_size=16 label_color=#111827 label_pos=above label_offset=8
+
+# ================= legend =================
+rect x=28 y=636 w=16 h=16 rx=0 fill=#60a5fa stroke=none
+text x=52 y=650 size=16 color=#475569 text="bi-encoder"
+rect x=168 y=636 w=16 h=16 rx=0 fill=#b45309 stroke=none
+text x=192 y=650 size=16 color=#475569 text="cross-encoder"
+rect x=336 y=636 w=16 h=16 rx=0 fill=#0f766e stroke=none
+text x=360 y=650 size=16 color=#475569 text="cited (Top-2)"
+rect x=504 y=636 w=16 h=16 rx=0 fill=#d4d4d4 stroke=none
+text x=528 y=650 size=16 color=#475569 text="dropped"

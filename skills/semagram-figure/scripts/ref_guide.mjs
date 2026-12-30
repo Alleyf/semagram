@@ -73,6 +73,24 @@ export function buildGuide(probe, brief = null) {
   const hasLegend = bottomLines >= 2;
   const hasHeader = topLines >= 1;
   const pattern = brief?.patternGuess || (columns >= 3 ? "pipeline" : columns === 2 ? "framework" : "conceptual");
+  // Layout grammar: anchors (large blocks), examples (colourful/dark non-pastel regions),
+  // header bars (saturated wide-short blocks), flow lines and separator lines.
+  const blocks = (probe.blocks || []).map((b) => ({ ...b, share: (b.w * b.h) / area }));
+  const isSat = (hex) => { const [h, s, v] = rgbHsv(hexRgb(hex)); return s >= 0.35 && v <= 0.85; };
+  const isPastel = (hex) => { const [h, s, v] = rgbHsv(hexRgb(hex)); return v >= 0.86 && s <= 0.36; };
+  const isDark = (hex) => rgbHsv(hexRgb(hex))[2] <= 0.4;
+  const anchors = blocks.filter((b) => b.share >= 0.04 && b.kind !== "line")
+    .sort((a, b) => b.share - a.share).slice(0, 3)
+    .map((b) => ({ kind: b.kind, color: b.color, share: Number(b.share.toFixed(3)), bbox: [b.x, b.y, b.w, b.h] }));
+  const examples = blocks.filter((b) => b.share >= 0.015 && b.kind !== "line" && !isPastel(b.color) && (isSat(b.color) || isDark(b.color)))
+    .sort((a, b) => b.share - a.share).slice(0, 3)
+    .map((b) => ({ color: b.color, share: Number(b.share.toFixed(3)), bbox: [b.x, b.y, b.w, b.h] }));
+  const headerBars = blocks.filter((b) => b.kind === "block" && b.h <= H * 0.09 && b.w >= W * 0.45 && isSat(b.color)).length;
+  const lineBlocks = blocks.filter((b) => b.kind === "line");
+  const horizontal = lineBlocks.filter((b) => b.w >= b.h).length;
+  const separators = lineBlocks.filter((b) => b.w >= W * 0.3 || b.h >= H * 0.3).length;
+  const flow = { lines: lineBlocks.length, horizontal, vertical: lineBlocks.length - horizontal };
+  const dashed = { separators, note: "probe 只识别分隔线，不区分实线/虚线" };
   const borrow = [];
   if (columns >= 2) borrow.push(`${columns} 栏面板容器：低饱和底色（${colored.slice(0, 3).map((p) => p.color).join(" / ") || "淡色"}）+ 深色细描边 + 圆角`);
   else borrow.push(`单画布分区：低饱和底色（${colored.slice(0, 2).map((p) => p.color).join(" / ") || "淡色"}）+ 深色细描边`);
@@ -96,6 +114,7 @@ export function buildGuide(probe, brief = null) {
       bodyPxHint: Math.round(medianH * 0.8) || 10,
     },
     patternGuess: pattern,
+    anchors, examples, headerBars, flow, dashed,
     specHints: { canvasWidth: 1200, panels: columns, tones: tones.length ? tones.slice(0, 4) : ["blue", "yellow"], legend: hasLegend, pattern },
     taste: {
       doc: "references/design-taste.md",

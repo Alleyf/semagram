@@ -70,9 +70,9 @@ function nativeFragments(markup) {
     if (!body.startsWith('<tspan x=')) return `<text${attr}>${body.replace(/<\/?tspan[^>]*>/g,'')}</text>`;
     return [...body.matchAll(/<tspan (x="[^"]+" y="[^"]+")>([\s\S]*?)(?=<tspan x=|$)/g)].map(m=>`<text${attr} ${m[1]}>${m[2].replace(/<\/?tspan[^>]*>/g,'')}</text>`).join('');
   });
-  if (/<(?!\/?(?:g|path|rect|polygon|polyline|line|circle|ellipse|text)\b)/.test(markup)) throw Error('unsupported fragment element');
+  if (/<(?!\/?(?:g|path|rect|polygon|polyline|line|circle|ellipse|text|image)\b)/.test(markup)) throw Error('unsupported fragment element');
   const stack=[{x:0,y:0,k:1}], parts=[];
-  for (const m of markup.matchAll(/<(\/g|g|path|rect|polygon|polyline|line|circle|ellipse|text)\b([^>]*)>([^<]*)/g)) {
+  for (const m of markup.matchAll(/<(\/g|g|path|rect|polygon|polyline|line|circle|ellipse|text|image)\b([^>]*)>([^<]*)/g)) {
     const tag=m[1],a=attrs(m[2]),parent=stack.at(-1);
     if (tag==='/g') {stack.pop();continue;}
     const nums=(a.transform||'').match(/-?[\d.]+(?:e[-+]?\d+)?/gi)?.map(Number)||[];
@@ -93,6 +93,7 @@ function nativeFragments(markup) {
       const rx=+(a.r??a.rx),ry=+(a.r??a.ry);
       part.box=[...point(+a.cx-rx,+a.cy-ry),2*k*rx,2*ky*ry];
     } else if (tag==='rect') part.box=[...point(+a.x||0,+a.y||0),k*a.width,ky*a.height];
+    else if (tag==='image') part.image={x:x+k*(+a.x||0),y:y+ky*(+a.y||0),w:k*(+a.width||0),h:ky*(+a.height||0),href:a.href||a['xlink:href']};
     else if (tag==='text') {
       part.text=m[3].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
       if (a.transform?.startsWith('translate')) {

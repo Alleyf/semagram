@@ -1,0 +1,161 @@
+# figure-type: architecture
+# topology: dual-line-dataflow — 图像坐标与语义坐标两条并行传输轨道（α(t)/β(t) 异步推进），共享主干后分叉出图像/语义速度头并汇入联合目标，符合双线数据流原型
+# evidence: modules=Shared Transformer|REPA alignment|Semantic targets|Async transport|Gradient-decoupled|Semantic branch|Joint objective|Velocity ambiguity; examples=ImageNet 256×256|LightningDiT-XL/1|CLIP|DINOv2|DINOv1; numbers=FID 5.91|50K iters; illustrative=0.9,0.7,0.3,0.2; abbr=~
+# reference: HD03 — architecture 类参考图 HD03（NeurIPS 2026，2 栏 2 面板，aspect 1.39，蓝/绿双色）；左宽面板放 JsFlow 联合图像-语义传输主流程，右窄面板放 JsFlow† 梯度解耦语义分支与速度歧义分析，与参考图左主右详的构成一致
+
+canvas w=1240 h=760 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ================= left panel: joint image-semantic transport =================
+rect x=12 y=64 w=780 h=648 rx=8 fill=#f1f7ff stroke=#cbd5e1 sw=0.8
+illustration kind=step_badge n=1 x=32 y=84 size=24 color=#1d4ed8
+text id=t_s1 x=64 y=108 size=24 weight=700 color=#111827 text="Joint semantic transport"
+text x=772 y=108 size=20 align=end color=#475569 text="shared backbone"
+
+# ---- row A: augmented state construction ----
+rect x=32 y=132 w=176 h=132 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=44 y=156 size=20 weight=700 color=#111827 text="Noise sources"
+illustration kind=render_grid x=44 y=166 w=52 h=44 cols=2 rows=2 color=#1d4ed8 accent=#0f766e fill=#ffffff
+text x=104 y=184 size=20 color=#475569 text="ImageNet"
+text x=104 y=206 size=20 color=#475569 text="256×256"
+math x=44 y=244 size=16 color=#111827 expr="X_0, C_0 \sim \mathcal{N}(0, I)"
+
+rect x=224 y=132 w=280 h=132 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=236 y=156 size=20 weight=700 color=#111827 text="Augmented state"
+math x=236 y=182 size=16 color=#111827 expr="Z_t = [X_t; C_t]"
+math x=236 y=210 size=16 color=#111827 expr="X_t = (1-\alpha_t)X_0 + \alpha_t X_1"
+math x=236 y=238 size=16 color=#111827 expr="C_t = (1-\beta_t)C_0 + \beta_t C_1"
+
+rect x=520 y=132 w=252 h=132 rx=4 fill=#ffffff stroke=#0f766e sw=0.8
+text x=532 y=156 size=20 weight=700 color=#111827 text="Semantic targets"
+chip_row x=532 y=166 items="CLIP,DINOv2,DINOv1" w=72 h=28 gap=6 rx=6 colors="#e9f8ee,#d1fae5,#e9f8ee" stroke=#0f766e sw=0.8 size=16 color=#111827
+text x=532 y=214 size=20 color=#475569 text="global class tokens"
+text x=532 y=240 size=20 color=#475569 text="K = 3 views"
+
+line x1=208 y1=198 x2=224 y2=198 stroke=#334155 sw=1.2 arrow=end
+line x1=520 y1=198 x2=504 y2=198 stroke=#334155 sw=1.2 arrow=end
+line x1=300 y1=264 x2=300 y2=280 stroke=#334155 sw=1.2 arrow=end
+
+# ---- row B: shared backbone, REPA alignment, asynchronous semantic transport ----
+rect x=32 y=280 w=360 h=172 rx=4 fill=#ffffff stroke=#1d4ed8 sw=1.2
+text id=t_bb x=44 y=304 size=20 weight=700 color=#111827 text="Shared Transformer"
+icon kind=layers ref=t_bb pos=right gap=8 color=#1d4ed8
+text x=44 y=328 size=20 color=#475569 text="backbone · DiT blocks"
+rect x=44 y=340 w=336 h=60 rx=4 fill=#f8fafc stroke=#cbd5e1 sw=0.8
+rect x=60 y=350 w=68 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="Patchify" label_size=16 label_color=#111827
+line x1=128 y1=370 x2=140 y2=370 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=140 y=350 w=72 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="Self-attn" label_size=16 label_color=#111827
+line x1=212 y1=370 x2=224 y2=370 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=224 y=350 w=56 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="MLP" label_size=16 label_color=#111827
+line x1=280 y1=370 x2=292 y2=370 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=292 y=350 w=76 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="AdaLN(t)" label_size=16 label_color=#111827
+text x=44 y=422 size=20 color=#475569 text="time-conditioned"
+text x=44 y=444 size=20 color=#475569 text="outputs features"
+
+rect x=408 y=280 w=172 h=172 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8 dash="4,4"
+text x=420 y=304 size=16 weight=700 color=#111827 text="REPA alignment"
+illustration kind=render_grid x=420 y=316 w=44 h=36 cols=2 rows=2 color=#0f766e accent=#1d4ed8 fill=#ffffff
+heatmap x=472 y=316 w=72 h=36 cols=4 rows=3 gap=2 rx=1 pad=0 values="0.9,0.7,0.3,0.2, 0.8,0.6,0.4,0.3, 0.7,0.5,0.3,0.2" colors="#f1f5f9,#0f766e"
+text x=420 y=378 size=20 color=#475569 text="DINOv2 patch"
+text x=420 y=400 size=16 color=#475569 text="features, clean"
+text x=420 y=420 size=16 color=#475569 text="e.g. patch sim."
+math x=420 y=436 size=16 color=#111827 expr="\mathcal{L}_{\mathrm{REPA}}"
+
+rect x=596 y=280 w=176 h=172 rx=6 fill=#e9f8ee stroke=#0f766e sw=0.8
+text x=608 y=304 size=16 weight=700 color=#111827 text="Async transport"
+text x=608 y=326 size=16 color=#475569 text="semantic-first"
+math x=720 y=348 align=middle size=16 color=#0f766e expr="t_c"
+line x1=720 y1=354 x2=720 y2=402 stroke=#0f766e sw=0.8 dash="3,3" linecap=butt
+text x=672 y=370 align=end size=16 color=#475569 text="image"
+rect x=680 y=358 w=72 h=12 rx=2 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=672 y=394 align=end size=16 color=#475569 text="semantic"
+rect x=680 y=382 w=40 h=12 rx=2 fill=#c9f0da stroke=#0f766e sw=0.8
+rect x=720 y=382 w=32 h=12 rx=2 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+math x=608 y=416 size=16 color=#111827 expr="\beta(t) = 1"
+math x=608 y=438 size=16 color=#111827 expr="t \geq t_c"
+
+line x1=392 y1=400 x2=408 y2=400 stroke=#334155 sw=1.2 arrow=end
+line x1=160 y1=452 x2=160 y2=468 stroke=#334155 sw=1.2 arrow=end
+line x1=372 y1=452 x2=372 y2=468 stroke=#334155 sw=1.2 arrow=end
+line x1=680 y1=280 x2=680 y2=264 stroke=#334155 sw=1.2 arrow=end
+
+# ---- row C: velocity heads and joint objective ----
+rect x=32 y=468 w=308 h=160 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=48 y=496 size=20 weight=700 color=#111827 text="Image velocity head"
+text x=48 y=524 size=20 color=#475569 text="shared output head"
+vec x=48 y=540 n=8 cw=18 ch=24 colors="#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#2563eb,#1d4ed8,#1e40af,#1e3a8a"
+math x=208 y=560 size=16 color=#111827 expr="v_\theta^X(Z_t, t)"
+math x=48 y=604 size=16 color=#111827 expr="\mathcal{L}_{\mathrm{img}} = \lVert v_\theta^X - U_X \rVert^2"
+
+rect x=356 y=468 w=416 h=160 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=372 y=496 size=20 weight=700 color=#111827 text="Semantic velocity head"
+math x=372 y=524 size=16 color=#111827 expr="\lambda_C \mathcal{L}_C"
+text x=448 y=524 size=20 color=#475569 text="semantic weight"
+vec x=372 y=540 n=8 cw=18 ch=24 colors="#c9f0da,#86efac,#4ade80,#22c55e,#16a34a,#15803d,#0f766e,#115e59"
+math x=532 y=560 size=16 color=#111827 expr="v_\theta^C(Z_t, t)"
+math x=372 y=604 size=16 color=#111827 expr="\mathcal{L}_C = \lVert v_\theta^C - U_C \rVert^2"
+
+rect x=32 y=644 w=740 h=48 rx=6 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+text x=48 y=674 size=20 weight=700 color=#111827 text="Joint objective"
+math x=220 y=674 size=16 color=#111827 expr="\mathcal{L} = \mathcal{L}_{\mathrm{img}} + \lambda_C \mathcal{L}_C + \lambda_{\mathrm{REPA}} \mathcal{L}_{\mathrm{REPA}}"
+
+line x1=180 y1=628 x2=180 y2=644 stroke=#334155 sw=1.2 arrow=end
+line x1=560 y1=628 x2=560 y2=644 stroke=#334155 sw=1.2 arrow=end
+
+# ---- detached feature path to the gradient-decoupled branch ----
+path d="M 388 452 L 388 460 L 848 460 L 848 282 L 880 282" fill=none stroke=#334155 sw=1.2 arrow=end
+
+# ================= right panel: gradient-decoupled semantic branch (JsFlow†) =================
+rect x=868 y=168 w=360 h=544 rx=8 fill=#f2faf4 stroke=#cbd5e1 sw=0.8
+illustration kind=step_badge n=2 x=880 y=188 size=24 color=#0f766e
+text x=912 y=210 size=20 weight=700 color=#111827 text="Gradient-decoupled"
+text x=912 y=234 size=20 weight=700 color=#111827 text="semantic branch"
+math x=1216 y=234 align=end size=16 color=#111827 expr="\mathrm{JsFlow}^{\dagger}"
+
+rect x=880 y=252 w=336 h=64 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=t_det x=916 y=278 size=20 weight=700 color=#111827 text="Backbone features"
+icon kind=snowflake ref=t_det pos=left gap=8 color=#0f766e
+text x=896 y=302 size=20 color=#475569 text="detached (stop-grad)"
+math x=1200 y=278 align=end size=16 color=#111827 expr="h_t"
+vec x=1144 y=288 n=4 cw=10 ch=20 colors="#c9f0da,#86efac,#4ade80,#22c55e"
+
+line x1=1048 y1=316 x2=1048 y2=332 stroke=#334155 sw=1.2 arrow=end
+
+rect x=880 y=332 w=336 h=124 rx=4 fill=#f2faf4 stroke=#0f766e sw=1.2
+text id=t_sb x=896 y=358 size=20 weight=700 color=#111827 text="Semantic branch"
+icon kind=flame ref=t_sb pos=right gap=8 color=#dc2626
+rect x=896 y=370 w=88 h=40 rx=6 fill=#ffffff stroke=#cbd5e1 sw=0.8 label="Norm" label_size=16 label_color=#111827
+line x1=984 y1=390 x2=1000 y2=390 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=1000 y=370 w=88 h=40 rx=6 fill=#ffffff stroke=#cbd5e1 sw=0.8 label="MLP" label_size=16 label_color=#111827
+line x1=1088 y1=390 x2=1104 y2=390 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect x=1104 y=370 w=96 h=40 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8 label="Linear" label_size=16 label_color=#111827
+text x=896 y=440 size=20 color=#475569 text="detached semantic head"
+
+line x1=1048 y1=456 x2=1048 y2=472 stroke=#334155 sw=1.2 arrow=end
+
+rect x=880 y=472 w=336 h=72 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+math x=896 y=500 size=16 color=#111827 expr="v_\theta^C = g_\phi(\mathrm{sg}[h_t])"
+text x=896 y=530 size=20 color=#475569 text="gradient stops here"
+
+path d="M 880 512 L 874 512 L 874 300 L 880 300" fill=none stroke=#be123c sw=1.2 dash="5,4" linecap=butt arrow=end
+
+rect x=880 y=560 w=336 h=136 rx=4 fill=#ffffff stroke=#0f766e sw=0.8 dash="4,4"
+text x=896 y=584 size=20 weight=700 color=#111827 text="Velocity ambiguity"
+math x=896 y=612 size=16 color=#111827 expr="\Delta \mathcal{L}_{\mathrm{img}}^{*} = V_X(t) - V_Z(t) \geq 0"
+circle cx=920 cy=650 r=10 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+line x1=930 y1=650 x2=976 y2=638 stroke=#64748b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=930 y1=650 x2=982 y2=650 stroke=#64748b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=930 y1=650 x2=976 y2=662 stroke=#64748b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+text x=944 y=684 align=middle size=16 color=#475569 text="image only"
+circle cx=1072 cy=650 r=10 fill=#c9f0da stroke=#0f766e sw=0.8
+line x1=1082 y1=650 x2=1132 y2=650 stroke=#0f766e sw=1.2 arrow=end arrow_size=5 arrow_units=px
+text x=1096 y=684 align=middle size=16 color=#475569 text="+ semantics"
+
+# ================= bottom legend and benchmark scale =================
+legend x=32 y=724 items="image coordinate,semantic coordinate" colors="#dbeafe,#c9f0da" shape=swatch size=16 swatch=16 gap=8 item_gap=16 stroke=#94a3b8 sw=0.8
+line x1=420 y1=732 x2=456 y2=732 stroke=#be123c sw=1.2 dash="5,4" linecap=butt
+text x=464 y=734 size=20 color=#475569 text="stop-gradient"
+legend x=600 y=728 items="frozen,trainable" icons="snowflake,flame" shape=icon colors="#0f766e,#dc2626" size=16 swatch=16 gap=6 item_gap=14
+text x=812 y=734 size=20 color=#111827 text="FID 5.91, 50K iters"
+text x=1228 y=728 align=end size=20 color=#111827 text="ImageNet 256×256"
+text x=1228 y=750 align=end size=20 color=#475569 text="LightningDiT-XL/1"

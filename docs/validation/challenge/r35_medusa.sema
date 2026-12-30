@@ -1,0 +1,112 @@
+# figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
+# topology: closed-loop — 候选生成、树注意力与典型接受后把接受前缀回灌到下一解码步
+# evidence: modules=LLM Backbone|Medusa Heads|Candidate Tree|Tree Attention|Typical Acceptance|Training Recipe; examples=Vicuna 7B|ShareGPT|s1 = 2|s2 = 3; numbers=2.2×|2.3-2.8×|5 heads; illustrative=tree attention mask; abbr=~
+canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- backbone ----
+illustration x=32 y=8 size=24 kind=step_badge n=1 color=#1d4ed8
+rect id=backbone x=32 y=40 w=360 h=440 fill=#eef2f7 stroke=#cbd5e1 sw=1.2 rx=8
+text x=52 y=80 text="LLM Backbone" size=28 weight=700 color=#111827
+rect id=transformer x=52 y=100 w=320 h=236 fill=#eaf2fd stroke=#94a3b8 sw=1.2 rx=4
+text x=68 y=126 text="Transformer × N" size=20 weight=700 color=#111827
+rect id=sa x=68 y=144 w=220 h=52 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
+text x=80 y=178 text="Self-Attention" size=20 color=#111827
+rect id=mlp x=68 y=212 w=220 h=52 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
+text x=80 y=246 text="MLP" size=20 color=#111827
+text x=292 y=124 text="residual" size=20 color=#475569
+op cx=316 cy=170 r=14 sym="+" fill=#ffffff stroke=#334155 sw=1.2 size=16 color=#111827
+line x1=288 y1=170 x2=302 y2=170 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 56 136 L 316 136 L 316 156" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+path d="M 316 184 L 316 202 L 178 202 L 178 212" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+vec x=224 y=276 n=4 cw=20 ch=28 labels="h,h,h,h" colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" label_size=16 stroke=#94a3b8 sw=0.8
+text x=68 y=296 text="hidden state" size=20 color=#111827
+path d="M 178 264 L 178 270 L 224 270 L 224 276" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=212 y1=336 x2=212 y2=360 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+rect id=lm_head x=52 y=360 w=320 h=88 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
+text x=64 y=388 text="Original Head" size=20 weight=700 color=#111827
+text x=64 y=416 text="predicts t + 1" size=20 color=#111827
+math x=64 y=438 expr="p^{(0)}" size=16 color=#111827
+text x=200 y=438 text="Vicuna 7B" size=20 color=#475569
+rect id=linear0 x=196 y=372 w=72 h=32 fill=#eaf2fd stroke=#cbd5e1 sw=0.8 rx=4
+text x=206 y=394 text="Linear" size=16 color=#111827
+rect id=softmax0 x=280 y=372 w=80 h=32 fill=#eaf2fd stroke=#cbd5e1 sw=0.8 rx=4
+text x=290 y=394 text="Softmax" size=16 color=#111827
+line x1=268 y1=388 x2=280 y2=388 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# ---- medusa heads ----
+illustration x=424 y=8 size=24 kind=step_badge n=2 color=#1d4ed8
+panel id=heads x=424 y=40 w=360 h=360 fill=#eaf2fd stroke=#1d4ed8 sw=1.6 rx=8
+text x=444 y=80 text="Medusa Heads" size=28 weight=700 color=#1d4ed8
+text x=444 y=112 text="5 heads" size=20 color=#111827
+chip_row x=468 y=132 items="h1,h2,h3,h4,h5" w=48 h=32 gap=8 size=16 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6" stroke=#cbd5e1 sw=0.8 color=#111827
+rect id=head_k x=444 y=176 w=320 h=144 fill=#eef2f7 stroke=#cbd5e1 sw=0.8 rx=6
+text x=456 y=200 text="Head k" size=20 weight=700 color=#111827
+rect id=w1 x=456 y=236 w=92 h=36 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=4
+text x=466 y=260 text="Linear" size=20 color=#111827
+rect id=silu x=556 y=236 w=64 h=36 fill=#e6f7f7 stroke=#cbd5e1 sw=0.8 rx=4
+text x=566 y=260 text="SiLU" size=20 color=#111827
+rect id=w2 x=628 y=236 w=88 h=36 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=4
+text x=638 y=260 text="Linear" size=20 color=#111827
+line x1=548 y1=254 x2=556 y2=254 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=620 y1=254 x2=628 y2=254 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=716 y1=258 x2=726 y2=258 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+op cx=740 cy=258 r=14 sym="+" fill=#ffffff stroke=#334155 sw=1.2 size=16 color=#111827
+path d="M 456 216 L 740 216 L 740 244" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=754 y1=258 x2=764 y2=258 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+text x=456 y=306 text="residual + SiLU" size=20 color=#475569
+math x=700 y=306 expr="p^{(k)}" size=16 color=#111827
+math x=444 y=348 expr="z_t^{(k)} = \mathrm{SiLU}(W_1^{(k)} h_t) + h_t" size=16 color=#111827
+math x=444 y=376 expr="p_t^{(k)} = \mathrm{softmax}(W_2^{(k)} z_t^{(k)})" size=16 color=#111827
+
+# ---- tree attention and acceptance ----
+illustration x=816 y=8 size=24 kind=step_badge n=3 color=#7c3aed
+rect id=right x=816 y=40 w=392 h=620 fill=#eef2f7 stroke=#cbd5e1 sw=1.2 rx=8
+text x=836 y=80 text="Tree Attention" size=24 weight=700 color=#111827
+text x=836 y=116 text="Candidate Tree" size=20 weight=700 color=#111827
+text x=828 y=208 text="s1 = 2" size=20 color=#111827
+text x=828 y=256 text="s2 = 3" size=20 color=#111827
+op cx=1012 cy=156 r=12 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=952 cy=204 r=11 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=1072 cy=204 r=11 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=900 cy=252 r=10 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=944 cy=252 r=10 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=988 cy=252 r=10 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=1036 cy=252 r=10 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=1080 cy=252 r=10 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+op cx=1124 cy=252 r=10 sym="t" fill=#dbeafe stroke=#334155 sw=1.2 size=16 color=#111827
+line x1=1012 y1=168 x2=952 y2=193 stroke=#475569 sw=1.2
+line x1=1012 y1=168 x2=1072 y2=193 stroke=#475569 sw=1.2
+line x1=952 y1=215 x2=900 y2=242 stroke=#475569 sw=1.2
+line x1=952 y1=215 x2=944 y2=242 stroke=#475569 sw=1.2
+line x1=952 y1=215 x2=988 y2=242 stroke=#475569 sw=1.2
+line x1=1072 y1=215 x2=1036 y2=242 stroke=#475569 sw=1.2
+line x1=1072 y1=215 x2=1080 y2=242 stroke=#475569 sw=1.2
+line x1=1072 y1=215 x2=1124 y2=242 stroke=#475569 sw=1.2
+text x=836 y=312 text="Tree attention mask" size=20 weight=700 color=#111827
+heatmap x=892 y=328 w=152 h=136 cols=4 rows=4 values="1,0,0,0,1,1,0,0,1,0,1,0,1,0,0,1" vmin=0 vmax=1 colors="#eef2f7,#1d4ed8" xlabels="r,a,b,c" ylabels="r,a,b,c" label_size=16 cell_labels=1 cell_label_size=16 pad=20 label_pad=4
+text x=1056 y=352 text="past only" size=20 color=#475569
+text x=1056 y=380 text="1 = visible" size=20 color=#111827
+text x=1056 y=408 text="0 = masked" size=20 color=#111827
+text x=836 y=508 text="Typical Acceptance" size=20 weight=700 color=#111827
+math x=836 y=540 expr="p_{\mathrm{orig}} > \min(\epsilon, \delta e^{-H})" size=16 color=#111827
+text x=836 y=572 text="longest accepted prefix" size=20 color=#475569
+tokens x=836 y=584 items="a,b,c" w=48 h=32 gap=8 size=16 colors="#ccfbf1,#ccfbf1,#ccfbf1" stroke=#cbd5e1 sw=0.8 color=#111827
+text x=1040 y=600 text="accepted prefix" size=20 color=#111827
+
+# ---- training recipe ----
+panel id=train x=32 y=512 w=340 h=160 fill=#ffedd5 stroke=#cbd5e1 sw=1.2 rx=8
+text x=48 y=548 text="Training Recipe" size=24 weight=700 color=#111827
+text x=48 y=580 text="Medusa-1: frozen, 2.2×" size=16 color=#111827
+text x=48 y=608 text="Medusa-2: joint 2.3-2.8×" size=16 color=#111827
+text x=48 y=636 text="combined loss + warmup" size=16 color=#111827
+text x=48 y=662 text="self-distill: ShareGPT" size=16 color=#111827
+illustration x=280 y=584 size=64 kind=stack_cards n=3 color=#7c3aed accent=#1d4ed8 fill=#ffedd5
+
+# ---- connections ----
+line x1=392 y1=220 x2=424 y2=220 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=784 y1=200 x2=816 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=212 y1=512 x2=212 y2=480 stroke=#334155 sw=1.2 dash="4,3" linecap=butt arrow=end arrow_size=5 arrow_units=px
+path d="M 996 604 L 1012 604 L 1012 728 L 16 728 L 16 440 L 32 440" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2 dash="6,4" linecap=butt
+text x=520 y=716 text="next decoding step" size=16 weight=700 color=#475569

@@ -1,0 +1,129 @@
+# figure-type: architecture
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
+# topology: zoom-multiscale — 关键创新藏在局部编码器交叉注意力与熵分块内部，用放大呼出展开字节到块的汇聚细节
+# evidence: modules=Entropy Patching|Local Encoder|Latent Global Transformer|Local Decoder|Hash n-gram Embeddings; examples=Mozart|Magic Flute; numbers=8B parameters|4T training bytes|n = 3..8; illustrative=entropy profile|attention weights; abbr=BLT=Byte Latent Transformer
+
+canvas w=1240 h=780 bg=#ffffff font=arial snap=4 figure=method
+
+# ---------- top architecture band ----------
+rect x=24 y=40 w=264 h=320 fill=#fff6df stroke=none rx=0
+panel x=304 y=40 w=316 h=320 fill=#e6f7f7 style=paper stroke=#0f766e sw=1.2
+panel x=636 y=40 w=284 h=320 fill=#eaf4ff style=paper
+panel x=936 y=40 w=280 h=320 fill=#e6f7f7 style=paper
+
+# stage 1: entropy patching
+illustration kind=step_badge n=1 x=36 y=52 size=32 color=#b45309
+text x=76 y=80 text="Entropy Patching" size=20 weight=700 color=#111827
+text x=36 y=112 text="small byte model" size=20 color=#475569
+tokens x=36 y=124 items="M,o,z,a,r,t" w=36 h=32 gap=4 size=16 colors="#fde68a,#fef3c7,#fde68a,#fef3c7,#fde68a,#fef3c7"
+text x=36 y=184 text="e.g. entropy profile" size=20 color=#475569
+heatmap x=36 y=196 w=236 h=56 cols=6 rows=1 values="0.9,0.25,0.35,0.2,0.3,0.2" vmin=0 vmax=1 colors="#fff7ed,#fdba74,#b45309" xlabels="M,o,z,a,r,t" label_size=16 pad=20
+math x=36 y=284 size=16 expr="H_i = -\sum_{v} p_e(v \mid x_{<i}) \log p_e(v \mid x_{<i})"
+text x=36 y=316 text="boundary: high entropy" size=20 color=#475569
+
+# stage 2: local encoder (core, stroked) with internal sub-modules
+illustration kind=step_badge n=2 x=316 y=52 size=32 color=#0f766e
+text x=356 y=80 text="Local Encoder" size=24 weight=700 color=#0f766e
+rect x=316 y=92 w=280 h=220 fill=none stroke=#0f766e sw=0.8 rx=6
+rect x=324 y=100 w=264 h=68 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=332 y=116 text="Hash n-gram Embeddings" size=20 weight=700 color=#111827
+text x=332 y=137 text="Byte Emb. + RollPolyHash" size=20 color=#475569
+text x=332 y=158 text="n = 3..8" size=20 color=#475569
+rect x=324 y=176 w=264 h=58 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=332 y=196 text="Transformer Layer" size=20 weight=700 color=#111827
+rect x=328 y=202 w=128 h=28 fill=#f0fdfa stroke=#cbd5e1 sw=0.8 rx=4
+text x=332 y=222 text="Self-Attention" size=20 color=#111827
+rect x=464 y=202 w=124 h=28 fill=#f0fdfa stroke=#cbd5e1 sw=0.8 rx=4
+text x=472 y=222 text="MLP" size=20 color=#111827
+rect x=324 y=242 w=264 h=62 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=332 y=262 text="Cross-Attention" size=20 weight=700 color=#111827
+text x=332 y=288 text="patch query → patch bytes" size=20 color=#475569
+op cx=608 cy=273 r=10 sym="+" size=16 sw=1.2 fill=#ffffff stroke=#0f766e color=#0f766e
+path d="M 588 134 L 608 134 L 608 263" arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+line x1=588 y1=273 x2=598 y2=273 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+line x1=462 y1=168 x2=462 y2=176 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+line x1=462 y1=234 x2=462 y2=242 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+path d="M 608 283 L 608 336 L 532 336" arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+tokens x=324 y=320 items="M,oz,art" w=64 h=32 gap=8 size=16 colors="#99f6e4,#5eead4,#2dd4bf"
+
+# stage 3: latent global transformer with internal sub-modules + block-causal mask
+illustration kind=step_badge n=3 x=648 y=52 size=32 color=#1d4ed8
+text x=688 y=80 text="Global Transformer" size=20 weight=700 color=#111827
+text x=648 y=112 text="Latent Global Transformer" size=16 weight=700 color=#475569
+rect x=648 y=118 w=228 h=100 fill=none stroke=#1d4ed8 sw=0.8 rx=6
+rect x=656 y=126 w=212 h=48 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=664 y=146 text="Block-causal Attention" size=20 weight=700 color=#111827
+text x=664 y=168 text="within document" size=20 color=#475569
+rect x=656 y=180 w=212 h=34 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=664 y=202 text="MLP" size=20 weight=700 color=#111827
+op cx=898 cy=196 r=10 sym="+" size=16 sw=1.2 fill=#ffffff stroke=#1d4ed8 color=#1d4ed8
+path d="M 868 150 L 898 150 L 898 186" arrow=end arrow_size=5 arrow_units=px stroke=#1d4ed8 sw=1.2
+line x1=868 y1=197 x2=888 y2=197 arrow=end arrow_size=5 arrow_units=px stroke=#1d4ed8 sw=1.2
+path d="M 898 206 L 898 224 L 868 224 L 868 230" arrow=end arrow_size=5 arrow_units=px stroke=#1d4ed8 sw=1.2
+text x=648 y=262 text="× L layers" size=20 weight=700 color=#111827
+text x=648 y=302 text="8B parameters" size=20 color=#475569
+text x=648 y=342 text="4T training bytes" size=20 color=#475569
+heatmap x=822 y=230 w=92 h=100 cols=4 rows=4 values="1,0,0,0;1,1,0,0;0,0,1,0;0,0,1,1" vmin=0 vmax=1 colors="#eaf4ff,#93c5fd,#1d4ed8" xlabels="p1,p2,p3,p4" ylabels="p1,p2,p3,p4" label_size=16 pad=20
+
+# stage 4: local decoder with internal sub-modules
+illustration kind=step_badge n=4 x=948 y=52 size=32 color=#0f766e
+text x=988 y=80 text="Local Decoder" size=20 weight=700 color=#111827
+rect x=948 y=92 w=232 h=144 fill=none stroke=#0f766e sw=0.8 rx=6
+rect x=956 y=100 w=216 h=52 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=964 y=120 text="Cross-Attention" size=20 weight=700 color=#111827
+text x=964 y=142 text="byte query / patch KV" size=20 color=#475569
+rect x=956 y=160 w=216 h=68 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=964 y=180 text="Transformer Layer" size=20 weight=700 color=#111827
+rect x=960 y=188 w=128 h=30 fill=#f0fdfa stroke=#cbd5e1 sw=0.8 rx=4
+text x=964 y=208 text="Self-Attention" size=20 color=#111827
+rect x=1096 y=188 w=68 h=30 fill=#f0fdfa stroke=#cbd5e1 sw=0.8 rx=4
+text x=1100 y=208 text="MLP" size=20 color=#111827
+op cx=1200 cy=190 r=10 sym="+" size=16 sw=1.2 fill=#ffffff stroke=#0f766e color=#0f766e
+path d="M 1172 126 L 1200 126 L 1200 180" arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+line x1=1172 y1=194 x2=1190 y2=194 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+path d="M 1200 200 L 1200 316 L 1184 316" arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+text x=948 y=288 text="next-byte prediction" size=20 weight=700 color=#0f766e
+tokens x=948 y=300 items="M,o,z,a,r,t" w=36 h=32 gap=4 size=16 colors="#99f6e4,#5eead4,#2dd4bf"
+
+# inter-stage arrows
+line x1=288 y1=200 x2=304 y2=200 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=620 y1=200 x2=636 y2=200 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=920 y1=200 x2=936 y2=200 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+
+# ---------- zoom detail: encoder cross-attention ----------
+zoom_callout x=304 y=40 w=316 h=320 tx=304 ty=400 tw=912 th=336 stroke=#0f766e sw=1.2 rx=8 fill=#f0fdfa label="Encoder Cross-Attention" label_size=20 weight=700
+
+text x=328 y=476 text="Patch query" size=20 weight=700 color=#111827
+tokens x=328 y=488 items="Q" w=44 h=32 gap=4 size=16 colors="#99f6e4"
+text x=328 y=556 text="Byte keys / values" size=20 weight=700 color=#111827
+tokens x=328 y=568 items="M,o,z,a,r,t" w=36 h=32 gap=4 size=16 colors="#fde68a,#fef3c7,#fde68a,#fef3c7,#fde68a,#fef3c7"
+text x=328 y=632 text="mask: bytes in patch j" size=20 color=#475569
+text x=328 y=700 text="residual + concat heads" size=20 weight=700 color=#0f766e
+text x=620 y=476 text="e.g. attention weights" size=20 color=#475569
+heatmap x=620 y=488 w=300 h=120 cols=6 rows=3 values="0.9,0.1,0,0,0,0;0,0.8,0.7,0,0,0;0,0,0,0.85,0.75,0.8" vmin=0 vmax=1 colors="#f0fdfa,#5eead4,#0f766e" xlabels="M,o,z,a,r,t" ylabels="M,oz,art" label_size=16 pad=24
+math x=620 y=660 expr="P_l = P_{l-1} + W_o \mathrm{softmax}(QK^T / \sqrt{d_k}) V" size=16
+text x=1020 y=476 text="concat heads" size=20 weight=700 color=#111827
+tokens x=1020 y=488 items="h1,h2,h3,h4" w=36 h=32 gap=4 size=16 colors="#99f6e4,#5eead4,#2dd4bf,#99f6e4"
+op cx=1098 cy=580 r=10 sym="+" size=16 sw=1.2 fill=#ffffff stroke=#0f766e color=#0f766e
+text x=1020 y=640 text="patch output" size=20 weight=700 color=#111827
+tokens x=1020 y=652 items="P" w=44 h=32 gap=4 size=16 colors="#5eead4"
+path d="M 372 504 L 600 504 L 600 488 L 620 488" arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+line x1=770 y1=608 x2=770 y2=644 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+path d="M 920 548 L 996 548 L 996 504 L 1020 504" arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+line x1=1098 y1=520 x2=1098 y2=570 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+path d="M 1108 580 L 1176 580 L 1176 668 L 1064 668" arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+
+# dashed divider between example block and zoom detail
+line x1=296 y1=400 x2=296 y2=736 stroke=#cbd5e1 sw=0.8 dash="3,3"
+
+# ---------- bottom-left example block (wired into stage 1) ----------
+rect x=24 y=400 w=264 h=336 fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=4
+text x=40 y=436 text="Example" size=20 weight=700 color=#111827
+text x=40 y=472 text="Who composed the" size=20 color=#111827
+text x=40 y=500 text="Magic Flute?" size=20 color=#111827
+line x1=40 y1=520 x2=40 y2=544 arrow=end arrow_size=5 arrow_units=px stroke=#0f766e sw=1.2
+text x=40 y=572 text="Mozart" size=24 weight=700 color=#0f766e
+tokens x=40 y=588 items="M,o,z,a,r,t" w=36 h=32 gap=4 size=16 colors="#fde68a,#fef3c7,#fde68a,#fef3c7,#fde68a,#fef3c7"
+text x=40 y=660 text="Byte Latent Transformer" size=20 weight=700 color=#111827
+text x=40 y=688 text="byte-level LM" size=20 color=#475569
+line x1=156 y1=400 x2=156 y2=360 arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2

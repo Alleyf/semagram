@@ -3,12 +3,19 @@
 // expanded, in canvas coordinates), never from the source text, so containers and macros are
 // measured where they land. Pure functions, no DOM, no rasteriser.
 
-import { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast } from "./contrast.mjs";
+import { parseColor, parseFillColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast } from "./contrast.mjs";
 
-export { parseColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast };
+export { parseColor, parseFillColor, toHex, luminance, contrastRatio, blend, isChromatic, deltaE, simulateCvd, isLargeText, requiredContrast };
 
 const round = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const clamp01 = v => Math.max(0, Math.min(1, v));
+// Pastel paper (panel fills, tinted tiles) is background, not a palette accent. Same thresholds
+// style-audit uses for pastel panels.
+const isPastel = c => {
+  const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+  const chroma = (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255;
+  return lum >= 0.86 && chroma <= 0.36;
+};
 
 // ---------- boxes ----------
 const boxArea = b => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
@@ -123,8 +130,8 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
       // Translucent shapes are overlays (a Venn pair, a highlight), and identical shapes stepped by
       // a small constant are a stack of cards: both are layering, not a collision.
       if ((a.alpha ?? 1) < 1 || (b.alpha ?? 1) < 1) continue;
-      const round = x => x.type === "circle" || x.type === "ellipse" || x.type === "dot";
-      if (round(a) && round(b)) continue;
+      const isRound = x => x.type === "circle" || x.type === "ellipse" || x.type === "dot";
+      if (isRound(a) && isRound(b)) continue;
       const wa = a.box[2] - a.box[0], ha = a.box[3] - a.box[1], wb = b.box[2] - b.box[0], hb = b.box[3] - b.box[1];
       const sameSize = Math.abs(wa - wb) <= 1 && Math.abs(ha - hb) <= 0.05 * Math.max(ha, hb);
       if (sameSize && Math.hypot(a.box[0] - b.box[0], a.box[1] - b.box[1]) <= 0.3 * Math.min(wa, ha)) continue;
@@ -160,6 +167,45 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     }
   }
 
+  // 2b) Edge obstacles: an edge that runs through a solid shape or a text box it does not connect
+  //     reads as a line crossing content (feedback arrows must route around the outside).
+  const segmentHitsBox = (p, q, box, shrink = 1.5) => {
+    const x0 = box[0] + shrink, y0 = box[1] + shrink, x1 = box[2] - shrink, y1 = box[3] - shrink;
+    if (x1 <= x0 || y1 <= y0) return false;
+    let t0 = 0, t1 = 1;
+    const dx = q[0] - p[0], dy = q[1] - p[1];
+    const clip = (den, num) => {
+      if (Math.abs(den) < 1e-9) return num >= 0;
+      const r = num / den;
+      if (den < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+      else { if (r < t0) return false; if (r < t1) t1 = r; }
+      return true;
+    };
+    return clip(-dx, p[0] - x0) && clip(dx, x1 - p[0]) && clip(-dy, p[1] - y0) && clip(dy, y1 - p[1]) && t0 <= t1;
+  };
+  const obstacles = { shapes: [], texts: [] };
+  for (let i = 0; i < edges.length; i++) {
+    const E = edges[i];
+    const pts = E.points || [];
+    if (pts.length < 2) continue;
+    const start = pts[0], end = pts[pts.length - 1];
+    for (let p = 1; p < pts.length; p++) {
+      const a = pts[p - 1], b = pts[p];
+      for (const s of solids) {
+        if (!s.box) continue;
+        const area = boxArea(s.box);
+        if (area > canvasArea * 0.06) continue;
+        if (start[0] >= s.box[0] && start[0] <= s.box[2] && start[1] >= s.box[1] && start[1] <= s.box[3]) continue;
+        if (end[0] >= s.box[0] && end[0] <= s.box[2] && end[1] >= s.box[1] && end[1] <= s.box[3]) continue;
+        if (segmentHitsBox(a, b, s.box)) { obstacles.shapes.push({ edge: E.id || `edge${i}`, shape: label(s) }); break; }
+      }
+      for (const t of texts) {
+        if (!t.box) continue;
+        if (segmentHitsBox(a, b, t.box, 1)) { obstacles.texts.push({ edge: E.id || `edge${i}`, text: label(t) }); break; }
+      }
+    }
+  }
+
   // 3) Edge label occlusion: a label box covered by a solid shape, another label, or another edge.
   const labelItems = [];
   for (const e of edges) {
@@ -183,8 +229,18 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const coverage = clamp01(unionArea(ink.map(a => a.box)) / canvasArea);
 
   // 5) Alignment: distance of atom edges to the grid, and how many edges share a line with another.
-  const edgesOf = ink.flatMap(a => [a.box[0], a.box[2]]);
-  const edgesY = ink.flatMap(a => [a.box[1], a.box[3]]);
+  //    Circles and text use their layout anchor (cx/cy, x/y) instead of estimated box edges, so a
+  //    marker radius or a text width estimate does not drag the grid hit rate down.
+  const edgesOf = [], edgesY = [];
+  for (const a of ink) {
+    if (Array.isArray(a.anchor) && a.anchor.length === 2 && a.anchor.every(Number.isFinite)) {
+      edgesOf.push(a.anchor[0]);
+      edgesY.push(a.anchor[1]);
+    } else {
+      edgesOf.push(a.box[0], a.box[2]);
+      edgesY.push(a.box[1], a.box[3]);
+    }
+  }
   const dev = v => { const m = Math.abs(v / T.gridStep - Math.round(v / T.gridStep)) * T.gridStep; return m; };
   const allDev = [...edgesOf, ...edgesY].map(dev);
   const sortedDev = [...allDev].sort((a, b) => a - b);
@@ -217,12 +273,25 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const transparent = !parseColor(background);
   const contrastItems = [];
   for (const t of transparent ? [] : texts) {
-    const c = centerOf(t.box);
+    // Rotated text is laid out around its anchor; the unrotated estimate box is not where the
+    // glyphs land, so the anchor point decides which shape sits behind it.
+    const rotated = Number(t.rot) !== 0;
+    const c = rotated && Array.isArray(t.anchor) ? t.anchor : centerOf(t.box);
     let behind = null;
-    for (const s of solids) if (containsBox(s.box, t.box) || pointInBox(c, s.box)) behind = s;
+    for (const s of solids) {
+      if (rotated) {
+        if (pointInBox(c, s.box, 1)) behind = s;
+      } else if (containsBox(s.box, t.box) || pointInBox(c, s.box)) behind = s;
+      else {
+        // A text box that mostly sits on a filled shape is read against that shape even when its
+        // centre lands a few pixels outside (wide math runs, overhanging labels).
+        const ov = intersectArea(t.box, s.box);
+        if (ov > 0 && ov >= 0.5 * boxArea(t.box)) behind = s;
+      }
+    }
     let bgColor = bg;
     if (behind) {
-      const fill = parseColor(behind.fill);
+      const fill = parseFillColor(behind.fill);
       if (fill) bgColor = blend({ ...fill, a: (fill.a ?? 1) * (behind.alpha ?? 1) }, bg);
     }
     const runs = t.runs && t.runs.length ? t.runs : [{ text: t.text ?? "", fill: t.fill }];
@@ -240,12 +309,26 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   const contrastViolations = contrastItems.filter(c => !c.pass);
   const minContrast = contrastItems.length ? Math.min(...contrastItems.map(c => c.ratio)) : null;
 
-  // 8) Palette: distinct chromatic colours across fills, strokes and edges.
+  // 8) Palette: distinct chromatic colours across fills, strokes and edges. Text/math ink and
+  //    pastel fills are typography and paper, not palette accents, so they stay neutral.
   const colorCount = new Map();
-  const note = (v, weight = 1) => { const c = parseColor(v); if (c) { const k = toHex(c); colorCount.set(k, (colorCount.get(k) || 0) + weight); } };
-  for (const a of ordered) { note(a.fill); note(a.stroke); }
+  const note = (v, chromaticAllowed = true) => {
+    const c = parseFillColor(v);
+    if (!c) return;
+    const k = toHex(c);
+    const prev = colorCount.get(k) || { count: 0, chromatic: false };
+    prev.count += 1;
+    if (chromaticAllowed && isChromatic(c)) prev.chromatic = true;
+    colorCount.set(k, prev);
+  };
+  for (const a of ordered) {
+    const isText = a.kind === "text" || a.type === "text" || a.type === "math";
+    const fill = parseFillColor(a.fill);
+    note(a.fill, !isText && !(fill && isPastel(fill)));
+    note(a.stroke);
+  }
   for (const e of edges) note(e.stroke);
-  const paletteColors = [...colorCount.entries()].map(([hex, count]) => ({ hex, count, chromatic: isChromatic(parseColor(hex)) })).sort((a, b) => b.count - a.count);
+  const paletteColors = [...colorCount.entries()].map(([hex, v]) => ({ hex, count: v.count, chromatic: v.chromatic })).sort((a, b) => b.count - a.count);
   const chromatic = paletteColors.filter(c => c.chromatic);
 
   // 9) Colour-blind safety: two distinct semantic colours must not collapse under protanopia or
@@ -270,6 +353,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
   };
   const advisories = {
     crossings: crossings.length === 0,
+    obstacles: obstacles.shapes.length === 0 && obstacles.texts.length === 0,
     whitespace: coverage >= T.minCoverage && coverage <= T.maxCoverage,
     alignment: within >= T.minGridWithin && sharedFraction >= T.minSharedEdges,
     hierarchy: hierarchy.monotone,
@@ -281,6 +365,7 @@ export function analyzeGeometry({ canvas, atoms, edges = [], background = "#ffff
     counts: { atoms: ordered.length, text: texts.length, shapes: solids.length, edges: edges.length, labels: labelItems.length },
     overlap: { count: overlaps.length, pairs: overlaps.slice(0, 20) },
     crossings: { count: crossings.length, pairs: crossings.slice(0, 20) },
+    obstacles: { count: obstacles.shapes.length + obstacles.texts.length, shapes: obstacles.shapes.slice(0, 20), texts: obstacles.texts.slice(0, 20) },
     labels: { total: labelItems.length, occluded: occludedLabels.length, rate: labelItems.length ? round(occludedLabels.length / labelItems.length, 3) : 0, items: occludedLabels.slice(0, 20) },
     whitespace: { coverage: round(coverage, 3), whitespace: round(1 - coverage, 3) },
     alignment: {

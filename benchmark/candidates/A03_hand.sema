@@ -42,10 +42,10 @@ rect x=81 y=102 w=387 h=36 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.2
 text x=275 y=127 size=19 align=middle text="Transformer Decoder" color=#1f1f1f
 
 # --- plus node and bracket ----------------------------------------------------
-circle cx=285 cy=163 r=10.5 fill=#ffffff stroke=#1f1f1f sw=2.2
-path d="M 274 163 L 296 163 M 285 152 L 285 174" stroke=#1f1f1f sw=2.2
 path d="M 285 152 L 285 141" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 130 176 L 130 163 L 415 163 L 415 176" stroke=#1f1f1f sw=2.2
+circle cx=285 cy=163 r=10.5 fill=#ffffff stroke=#1f1f1f sw=2.2
+path d="M 274 163 L 296 163 M 285 152 L 285 174" stroke=#1f1f1f sw=2.2
 path d="M 130 163 L 273 163" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 415 163 L 297 163" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 285 174 L 285 181" stroke=#1f1f1f sw=2.2
@@ -218,7 +218,7 @@ rect x=114 y=453 w=12 h=8 rx=0 fill=#307781 stroke=none
 rect x=126 y=453 w=12 h=8 rx=0 fill=#2a927c stroke=none
 rect x=138 y=453 w=12 h=8 rx=0 fill=#318081 stroke=none
 # red grid
-path d="M 79 342 L 79 460 M 114.5 342 L 114.5 460 M 150 342 L 150 460 M 183 342 L 183 460 M 44.5 369 L 218.5 369 M 44.5 401.5 L 218.5 401.5 M 44.5 430 L 218.5 430" stroke=#ef0907 sw=2.4
+path d="M 79 342 L 79 460 M 114.5 342 L 114.5 460 M 150 342 L 150 460 M 183 342 L 183 460 M 44.5 369 L 218.5 369 M 44.5 401.5 L 218.5 401.5 M 44.5 430 L 218.5 430" stroke=#ef0907 sw=2.4 overlay=1
 
 text x=314 y=413 size=19 align=middle text="Masking Spectrogram" color=#1f1f1f
 path d="M 305 430 L 227 430" stroke=#1f1f1f sw=2.2 arrow=end
@@ -318,7 +318,7 @@ path d="M 852 208 L 829 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 809 208 L 779 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 1003 208 L 976 208" stroke=#1f1f1f sw=2.2 arrow=end
 path d="M 770 238 C 780 256 808 256 818 238" stroke=#1f1f1f sw=2.2 arrow=end arrow_size=4
-math x=798 y=262 size=17 weight=bold align=middle expr="p_{\\theta}( z_t | z_{t-1} )" color=#1f1f1f
+math x=798 y=262 size=17 weight=bold align=middle expr="p_{\\theta}( z_t | z_{t-1} )" color=#1f1f1f halo=#ffffff halo_width=2
 
 # curved arrows from length regulator into generator
 path d="M 909 285 L 909 272" stroke=#1f1f1f sw=2.2
@@ -372,7 +372,7 @@ text x=909 y=308 size=19 align=middle text="Length Regulator" color=#1f1f1f
 rect x=828 y=340 w=161 h=36 rx=8 fill=#fef2cb stroke=#1f1f1f sw=2.4
 text x=907 y=364 size=18.5 align=middle text="Transformer Encoder" color=#1f1f1f
 path d="M 909 339 L 909 324" stroke=#1f1f1f sw=2.2 arrow=end
-text x=904 y=419 size=19 align=middle text="on" color=#1f1f1f
+text x=904 y=419 size=19 align=middle text="on" color=#1f1f1f halo=#ffffff halo_width=2
 path d="M 904 406 L 904 378" stroke=#1f1f1f sw=2.2 arrow=end
 
 text x=760 y=496 size=26 align=middle text="(b) Prosody-TTS" color=#1f1f1f

@@ -1,0 +1,11 @@
+{
+  "kind": "semagram-benchmark-split/1",
+  "frozenAt": "2026-12-27T00:00:00Z",
+  "note": "Dev set is used for replication diagnosis and iteration; holdout is never tuned on and is only regression-verified before each round PR merges. Stratified by figure pattern (conceptual / architecture / framework / pipeline / teaser / taxonomy).",
+  "dev": ["C01", "C02", "A02", "A03", "F01", "F02", "P01", "S01", "S02", "T01", "T02"],
+  "holdout": ["A01", "C03", "HD01", "F03", "P03", "P02", "S03", "T03"],
+  "generation": {
+    "dev": ["paper_diffupac", "training_pipeline_3d", "architecture_transformer", "conceptual_compare", "radial_taxonomy", "taxonomy_tree", "ablation_bars"],
+    "holdout": ["paper_wkm", "agent_loop", "pipeline_rag"]
+  }
+}

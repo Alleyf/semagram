@@ -4,163 +4,170 @@ Candidate: `benchmark/candidates/P01_hand.sema`
 Reference: `benchmark/originals/P01.jpg` (1010×576, pipeline pattern, mixed mode)
 Canvas: 1010×576, white background, no embedded bitmap/image nodes.
 
-## Final metrics (this pass)
+## Final metrics (round 6)
 
-### Verify (`verify.mjs --fast --strict`)
+### Verify (`verify.mjs --fast --strict --ref benchmark/originals/P01.jpg`)
 
-| Metric | Previous | Now | Threshold | Result |
+| Metric | Round 5 | Now | Threshold | Result |
 | --- | --- | --- | --- | --- |
-| meanAbs | 10.87 | **10.85** | ≤ 14 | pass |
-| inkIoU | 0.882 | **0.882** | ≥ 0.45 | pass |
-| diffInk pixels | 29,314 | **29,297** | — | — |
+| meanAbs | 9.84 | **8.84** | ≤ 14 | pass |
+| inkIoU | 0.888 | **0.905** | ≥ 0.45 | pass |
+| inkIoU_soft | 0.846 | **0.871** | — | — |
+| diffInk pixels | 27,665 | **23,378** | — | — |
 | compile | ok, 1010×576 | ok, 1010×576 | — | pass |
-| geometry (advisory) | overlap 0, crossings 0, labels 0/0, contrast 1.02 | overlap 0, crossings 0, labels 0/0, contrast 1.02 | — | advisory fail |
+| geometry (advisory) | overlap 0, crossings 0, labels 0/0, contrast 7.8 | overlap 0, crossings 0, labels 0/0, contrast 7.8 | — | pass |
 
-Overall verify verdict: **PASS** (`ok: true`, `strict: true`). The geometry step reports
-`contrast=1.02` because the faint BERT hidden-layer tokens and attention mesh are
-intentionally low-contrast in the reference; overlap and crossing counts are zero. The
-`--geometry` flag was not passed, so this is advisory.
+Overall verify verdict: **PASS** (`ok: true`, `strict: true`).
 
 ### Benchmark (`python scripts/benchmark_handdrawn.py`)
 
-| Metric | Previous | Now | Mixed gate | Result |
+| Metric | Round 5 | Now | Mixed gate | Result |
 | --- | --- | --- | --- | --- |
-| SSIM | 0.8127 | **0.8131** | ≥ 0.85 | **fail** (−0.0369) |
-| ssim_soft (diagnostic) | 0.8952 | **0.8958** | — | — |
-| MAE | 0.0372 | **0.0371** | ≤ 0.07 | pass |
-| foreground IoU | 0.9195 | **0.9195** | ≥ 0.80 | pass |
+| SSIM | 0.8315 | **0.8506** | ≥ 0.85 | **pass** (+0.0006 margin) |
+| ssim_soft (diagnostic) | 0.9075 | **0.9219** | — | — |
+| MAE | 0.0344 | **0.0309** | ≤ 0.07 | pass |
+| foreground IoU | 0.9255 | **0.9416** | ≥ 0.80 | pass |
 | structure gate | true | **true** | text ≥ 3, geom ≥ 10, no image | pass |
-| pixel_gate | false | **false** | all of the above | **fail** |
+| pixel_gate | false | **true** | all of the above | **pass** |
 
-Benchmark status: `pixel_gate_failed`. Structure counts: 210 text, 153 path, 43 rect,
-3 polygon, 0 image; `mosaic_suspect: false`. The only failing component remains SSIM:
-0.8131 vs the 0.85 mixed gate (the vector-mode gate is 0.90; P01 is scored as mixed).
-No SVG was exported because the gate was not reached.
+Benchmark status: `pixel_gate_pass_review_pending`. Structure counts: 177 text, 216 path, 43 rect,
+3 polygon, 0 image; `mosaic_cells: 0`, `mosaic_suspect: false`, `flat_assets: 0`.
+`hand_drawn_pass` went from 4 to 5. SVG exported to `docs/validation/hand_drawn/P01.svg`.
 
-## What changed this pass
+## What changed this round
 
 All edits are local refinements to the existing `.sema`; no rewrite, no shared files touched.
-This pass was a diagnostic + micro-fix pass; the measured gains are small (+0.0004 SSIM,
-−0.0001 MAE, +0.0006 ssim_soft):
+Measured gains: **+0.0191 SSIM**, −0.0035 MAE, +0.0161 IoU, +0.0144 ssim_soft,
+−1.00 meanAbs, −4,287 diffInk. Each item below was measured against the state at the time.
 
-1. **`z_{t-1}` blue crescent shape (main structural fix, +0.0002).** The reference red
-   circles are r=9 with a blue crescent at the bottom-right, which is a blue circle of the
-   same radius shifted (+3,+5) drawn *behind* the red circle (visible crescent area ≈ 68 px²).
-   Replaced the old r=10 red + r=6.5 blue dot with a new `zcres` macro; blue fill `#475ba0`,
-   red `#fa0200`.
-2. **`z_t` red/blue split angle (+0.0001).** The reference split is a straight diagonal at
-   ~53° (red covers ~189° of the circle, blue ~171°), not 45°. Replaced the blue offset
-   circle + 45° red half with a full blue circle r=10.5 and a 188.7° red arc
-   (`M cx+6.92 cy-7.9 A 10.5 10.5 0 1 0 cx-5.64 cy+8.86 Z`).
-3. **Embedding box `te7` alignment.** Green box 7 was 6 px left of the reference
-   (ref x 613..655 vs cand 607..649); moved to `x=612.5 w=42 cx=633.5`.
-4. **Color calibration.** `gcirc` green fill `#afd6a0` → `#a8d197` (+0.0002); green packet
-   panel `#e3f0df` → `#eaf5e5`; red packet panel `#fa9e96` → `#fea098`.
-5. **Iterate align accepted edits.** `Embedding` row label x 201.5 → 205.5 and `S^{mal}`
-   y 259 → 260 (from `iterate.mjs --propose align`, MAE 10.87 → 10.81 in verify terms).
+1. **Embedding container half-pixel alignment (+0.00239).** The dashed container was at
+   x=199 / y=411; the reference dashes sit 0.7 px right/down. Moved to x=199.7 / y=411.7
+   (dash `4.2,2.8` offset 2 unchanged). This was the single largest gain.
+2. **z-row box geometry (+0.00350).** Measured border centroids showed the four z-row boxes
+   were off by 0.2–0.5 px per edge. Adjusted each box to the measured reference edges:
+   z0 `x=702.12 y=202.87 w=260.87 h=32.82`, z_{t-1} `x=703.72 y=294.74 w=260.84 h=31.27`,
+   z_t `x=704.77 y=386.23 w=262.71 h=33.67`, z_T `x=700.68 y=487.1 w=260.85 h=32.13`
+   (borders `sw=1.5 blur=0.3` from round 6 tuning).
+3. **Yellow prediction boxes (+0.00262).** The reference boxes are 1 px taller at the top
+   (y=69.5, h=41) and 0.7–1.0 px wider on the right; border `#222222 sw=1.0 blur=0.3`.
+   This also fixed the yellow B-channel mean (candidate B=0 vs reference B≈13).
+4. **Bracket half-pixel alignment (+0.00091).** The segment brackets, hex bracket and pairing
+   bracket were on integer coordinates, so inkscape split each 1 px line across two pixels
+   (170/170) while the reference lines are crisp 1 px (117–188). Moved to half-pixel
+   coordinates (e.g. hex bracket x=21.5/142.5, vertical x=83.5; pairing bracket
+   x=752.5/884.5, y=163.5, vertical x=815.5, sw=1.2).
+5. **Pcap stack page shifts (+0.00086).** Pages 2 and 3 were 0.5–1 px too high; shifted
+   page 2 +0.5 px and page 3 +1 px (polygons and fold paths).
+6. **Curved arrow from hex box to embedding container (+0.00079).** Traced the reference
+   curve and fitted a cubic Bézier: `M 147 520 C 145.4 473.4 176.6 456.3 204 428`
+   (endpoint was 8 px too high before).
+7. **Right-side arrows (+0.00073).** Legend arrows, targeted-noising arrow, z_{t-1}→z_t and
+   z_t→z_T arrows had `arrow_size=8` with `sw=1.4–2.0`, giving 11–16 px heads vs 5–7 px in
+   the reference; reduced to 4–6 and aligned shafts to the reference pixels (x=705, 780,
+   900, 823.5, 821.8). Curved p_θ arrow refit (+0.00029) with `arrow_size=4`.
+8. **Left arrows grey shaft + black head (+0.00065).** The reference arrows in the left
+   column have grey shafts and black heads; used `arrow_color=#000000` and reduced
+   `arrow_size` to 3–6 (pcap→session, split branches, hex→tokenization, token→prediction).
+9. **Token text per-token position (+0.00065).** The reference token labels are hand-placed
+   and vary by up to 4 px vertically; `tok` macro now takes `tx` and each token has its own
+   `tx`/`ty` offset. Also reduced token math size 18.5→16 with `script_scale=0.7` (+0.00056).
+10. **Hex box geometry (+0.00048).** Left edge 0.36 px left, bottom 0.2–0.4 px lower.
+11. **q formula (+0.00076).** Removed the space after `q`, size 24.5→22, baseline 358→357.
+12. **S^{ben}/S^{mal} (+0.00020).** Size 25→23 / 27→24, `script_scale=0.72`, baselines +1/+−1.
+13. **Embedding box borders (+0.00110).** `ebox` border `#444444 sw=1.3 blur=0.3` (was
+    `#555555 sw=1.0 blur=0.4`); green panel border lightened to `#b0cfa4` (+0.00023).
+14. **Selection boxes (+0.00078).** Reference boxes are 1–2 px narrower with lighter
+    borders: sel1 `x=745 w=15`, sel2 `x=871.5 w=20`, `#333333 sw=1.3 blur=0.3`.
+15. **E_D segment box fill (+0.00010).** The four `E_D` boxes are saturated orange
+    (`#f2b084`); `E_S` boxes stay pale (`#f7caad`). Green/yellow box fills nudged to
+    `#c4dfb3` / `#ffe696`.
+16. **Ellipsis dots (+0.00018).** The `...` dots in the dot panels were 5 px wide and dark;
+    reference dots are ~2 px light grey (r=0.9, `#8a8a8a`).
+17. **Dotted z0→z_{t-1} arrow (+0.00020).** Shafts shifted +0.5 px, `arrow_size=5`.
+18. **BERT arrows (+0.00007).** `#666666 sw=1.2 arrow_color=#000000 arrow_size=7`.
 
 ## Remaining mismatch hotspots and causes
 
-Region loss shares (1−local SSIM, 16 px grid):
+Region loss shares (1−local SSIM, 16 px grid; total loss 85,500):
 
 | Region | Share of loss | Main cause |
 | --- | --- | --- |
-| BERT panel | 29.7% | Attention mesh + hidden rows are missing texture (16.6% of total loss); visible token rows are 12.5%. |
-| Embedding box | 18.6% | Dashed border phase (5.6%), green row (4.0%), row labels (2.8%), brackets (3.2%). |
-| Right middle | 14.3% | `q`/`p` math glyphs, `S^{ben}`/`S^{mal}`, circle edges, arrows. |
-| Mid top | 7.8% | Yellow prediction boxes + header bar gradient. |
-| Right top | 7.5% | Dot grid, selection boxes, small serif labels. |
-| Left middle | 7.3% | 6–11 px micro-text and IPv4 box text weight. |
-| Left bottom | 5.1% | Hex-box text weight and Tokenization label. |
-| Left top | 4.7% | Pcap stack text and fold geometry. |
-| Right bottom | 4.1% | Legend labels and arrows. |
+| BERT panel | 32.4% | Visible token rows (crisp glyphs vs JPEG-blurred italic subscripts), mesh bands (52 extracted lines vs ~98 in the reference), hidden rows (only fills drawn; crisp borders/text hurt), arrows. |
+| Embedding box | 19.2% | Box math text is ~1.5–2× lighter in ink than the reference (JPEG blur spreads ink); crisp borders vs blurred reference. |
+| Right middle | 14.0% | Formulas q(z_t\|z_{t-1}) / p_θ(z_{t-1}\|z_t) (crisp glyphs, fixed subscript scale, narrower spacing than reference), z rows. |
+| Right top | 7.7% | Dot panels (dot centres/sizes match; residual is JPEG noise), pairing bracket/text. |
+| Mid top | 7.6% | Yellow prediction boxes: B channel has JPEG chroma noise in the reference while the candidate is flat; text weight. |
+| Left middle | 6.5% | IPv4 box micro-text, splitting labels. |
+| Left bottom | 4.5% | Hex-box text weight, Tokenization label. |
+| Left top | 4.5% | Pcap stack fold geometry and text weight. |
+| Right bottom | 3.6% | Legend labels and arrows. |
 
-Key quantitative findings from this pass:
+Key quantitative findings:
 
-- **The BERT mesh/hidden rows are the single largest missing texture.** 25.6% of total
-  SSIM loss sits in regions where the candidate is flat (local std < 0.005) but the
-  reference is textured (std > 0.01); almost all of it is inside the BERT panel
-  (x 320–640, y 224–352). The reference mesh is a faint complete bipartite graph between
-  two hidden rows (vertical lines measured at x = 268, 322, 373, 454, 510, 564, 623/624;
-  peak darkness 8–13 lum over ~1 px), and the hidden ellipses are visible at ~10–20 lum
-  below the panel background. However, drawing the mesh or hidden ellipses at any tested
-  colour/width (see invalid attempts) lowers whole-image SSIM: the reference mesh geometry
-  does not match the candidate's straight-line graph closely enough, so added ink lands
-  where the reference has none. The reference hidden token x positions also differ from
-  the visible rows for tokens 3, 4 and 7 (≈373, 454, 624 vs 377, 457, 635), and the mesh
-  pattern could not be recovered reliably from the JPEG (line-detection correlation only
-  ~0.13).
-- **Text weight is systematically lighter than the reference.** Dark-pixel counts inside
-  identical bounding boxes are 15–35% lower for the candidate (e.g. `Embedding` 153 vs 193,
-  `Malicious` 114 vs 149, `E_{[CLS]}` 42 vs 80, `z_0` 33 vs 62, `BERT` 507 vs 569). The
-  reference is a JPEG of a PDF/PowerPoint render, so its glyphs are blurred and slightly
-  heavier; Times New Roman regular is the closest installed face, and bold/semibold
-  overshoots and changes advance widths (see invalid attempts).
-- **Crisp-vs-soft gap.** `ssim_soft` (both images blurred σ=1) is 0.8958 while crisp SSIM
-  is 0.8131. The structure is close; the remaining gap is sub-pixel edge/glyph shape
-  mismatch amplified by crisp vector edges. Blurring the candidate globally peaks at
-  +0.002 (σ=0.3) and then falls; it cannot close the gap.
-- **Global alignment is exact** (whole-image SSIM drops from 0.813 to 0.71 at a 1 px shift),
-  and most element bounding boxes match within 1 px. The remaining loss is distributed
-  across many small glyph/edge mismatches rather than one large misplacement.
+- **Half-pixel alignment is the dominant lever for thin lines and borders.** Inkscape renders
+  a 1 px line at integer SVG x split across two pixels (≈50% coverage each), while the
+  reference lines are crisp 1 px at half-pixel coordinates. Fixing the container, brackets
+  and z-row boxes accounted for ~0.007 SSIM.
+- **The remaining gap is still crisp-vector vs JPEG softness.** `ssim_soft` is 0.922 vs raw
+  0.851; the structure term dominates the residual. Global blur (`text blur` 0.5–0.9,
+  `rect blur` 0.6–0.8, `math blur` 0.2–0.4, `circle blur` 0.2–0.3) all lost SSIM.
+- **Math subscripts and glyph weight are the main text gap.** The reference subscripts are
+  ~0.75 scale and the glyphs are heavier; `script_scale` 0.75 on the embedding boxes and
+  `\mathit` token subscripts both lost SSIM, so the current 0.64/0.7 values are local optima.
+- **Global alignment is exact** (0,0 optimal for every region at 0.25 px resolution).
 
 ## Invalid attempts (measured, reverted)
 
-| Attempt | SSIM | Δ vs baseline | Why it failed |
+| Attempt | SSIM | Δ vs round-6 start | Why it failed |
 | --- | --- | --- | --- |
-| Visible mesh `#a8bcd6 sw=0.55` (old geometry) | 0.7976 | −0.0151 | Mesh lines land where reference has none. |
-| Visible hidden rows `#b9cfe4/#b1c7dc/#a8c0d4` | 0.8107 | −0.0020 | Faint ellipses/labels misaligned; added contrast hurts. |
-| Corrected hidden x + visible mesh `#b4c6dc sw=0.45` | 0.8084 | −0.0047 | Line correlation only 0.13; pattern mismatch. |
-| Corrected hidden x + visible hidden rows (lighter) | 0.8128 | −0.0000 | Neutral at best. |
-| Mesh colour sweep `#bccde2`…`#c4d4e6`, sw 0.35–0.6 | 0.8085–0.8105 | −0.0026…−0.0046 | Monotonic: any visible mesh hurts. |
-| `math font="Cambria Math"` on all math labels | 0.8096 | −0.0030 | Heavier glyphs match ink count but shapes/advances misalign. |
-| `q`/`p` upright `\mathrm{z}` + U+2212 minus, Times 22 | 0.8116 | −0.0015 | Bbox matches (h 19 vs 18) but ink 165 vs 229; lighter. |
-| `q`/`p` Cambria Math upright 21.5 | 0.8117 | −0.0014 | Ink matches (223 vs 229) but glyph shapes still misalign. |
-| `q`/`p` bold | 0.8123 | −0.0008 | Overshoots (274 vs 229). |
-| `font="Cambria"` on all serif text | 0.7766 | −0.0365 | Different metrics shift every label. |
-| `weight=semibold` on serif text | 0.7782 | −0.0349 | Inkscape snaps to bold; advances change. |
-| `blur=0.3` on all text/math | 0.8131 | +0.0003 | Negligible. |
-| Right-column arrows black `sw=2`, `arrow_size=9` | 0.8124 | −0.0007 | Larger arrowheads + longer shafts overshoot; per-arrow tests neutral. |
-| Embedding dash `4,3.2` offset −2 / `4.2,3` | 0.8128–0.8129 | −0.0002 | Top edge phase fixed, bottom/side phases still drift. |
-| Row labels `Embedding`/`Segment` moved to ref left edge | 0.8115 | −0.0016 | Candidate glyphs narrower; left-edge match misaligns right side. |
-| Token fill `#00b1f0` / stroke `#0a6a94` | 0.8122–0.8126 | −0.0005…−0.0003 | Ref fill is brighter but JPEG-blurred; crisp brighter fill hurts. |
-| BERT panel fill `#c2d8eb`…`#c4daee` | 0.8126–0.8131 | ≤ 0 | `#c4dbed` already optimal. |
-| Header gradient `#a3afdf->#8198ce` | 0.8131 | 0.0000 | Neutral. |
+| Global `text blur` 0.5 / 0.7 / 0.9 | 0.8191 / 0.7989 / 0.7879 | −0.011…−0.042 | Blurring text loses contrast more than it gains structure. |
+| Global `rect blur` 0.6 / 0.8 | 0.8205 / 0.8047 | −0.009…−0.025 | Same. |
+| `math blur` 0.2–0.4 | 0.8246 | −0.0054 | Math blur is quantized to one filter and over-blurs. |
+| `circle blur` 0.2–0.3 | 0.8297 | −0.0003 | Slightly worse. |
+| Hidden-row fill `#b4cade` / stroke / text | 0.8275–0.8295 | −0.0005…−0.0025 | Crisp hidden-row strokes/text hurt; current light fill is optimal. |
+| Mesh darker (`#aec6da`, blur 0.3/0) | 0.8241–0.8245 | −0.0055 | Current `#b8cfe2 sw=1.0 blur=0.6` is optimal. |
+| Cambria Math on math elements | 0.8270–0.8290 | −0.001…−0.003 | Times New Roman matches the reference better. |
+| Token math `\mathit` subscripts | 0.8438 | −0.0001 | Slant matches but crisp outlines miss the blurred reference. |
+| Embedding box `script_scale` 0.72–0.8 / size 14.5–15 | 0.8348–0.8374 | −0.001…−0.003 | Reference ink is heavier due to blur, not larger glyphs. |
+| `text stroke=` faux-bold 0.2–0.4 | 0.8369–0.8408 | −0.003…−0.007 | Over-thickens. |
+| p formula size 22–25.5 / x 930–934 | 0.8431–0.8433 | −0.0006…−0.0008 | Current x=928 y=357 size=24 is a local optimum. |
+| Header bar resize (w−1, h−1) | 0.8338 | −0.0015 | Gradient fill makes the border centroid measurement biased; current size is better. |
+| Session box taller / lighter border | 0.8349–0.8464 | ≤0 | No gain. |
+| z0 box widen (old sw/blur) | 0.8329 | −0.0015 | Only helped after the sw=1.5/blur=0.3 retune. |
+| IPv4 box1 shrink 0.5 px | 0.8329 | −0.0000 | Neutral. |
+| BERT arrows grey shaft + black head | 0.8407–0.8416 | −0.0002…−0.0012 | Grey heads matched better than black at arrow_size 8. |
+| Targeted-noising bracket half-pixel | 0.8425 | −0.0004 | Worse. |
+| z_{t-1} crescent radius/offset variants | 0.8293–0.8301 | ≤+0.0001 | Reference crescent is a circle split by a ~45° chord; current params are near-optimal. |
+| Ellipsis size 28 / letter_spacing 2 | 0.8436 | −0.0003 | Worse. |
 
 ## Engine gaps found while replicating P01
 
-1. **No group/canvas blur or soften primitive.** `blur=` works per element, but the
-   reference's JPEG softness is global; per-element blur on text gave only +0.0003 and
-   global shape blur is negative. A canvas-level blur would let a replica match the
-   reference's edge softness without touching geometry.
-2. **No text stroke / semibold weight for Times New Roman.** `weight=500/600` snaps to
-   regular or bold in Inkscape (no medium face); the reference glyphs are 15–35% heavier
-   than regular but well below bold. A `stroke=` on text (or a synthetic weight) would
-   close this systematically across all 210 text elements.
-3. **`math` has no per-element `font=` in the old report — now supported**, but Cambria
-   Math's italic glyphs (swash `z`, curly `q`) do not match the reference's upright `z` +
-   italic `q`/`p`; the engine's `\mathrm{}` works, and U+2212 minus is needed for the wide
-   minus (ASCII `-` renders as a short hyphen). Worth documenting in the DSL spec.
-4. **No sub-pixel line placement for 1 px strokes.** The reference mesh verticals sit at
-   x = 268, 322, 373, 454, 510, 564, 623.5; the engine's `path` accepts decimals but
-   Inkscape's anti-aliasing puts a 0.45 px line at the nearest half-pixel, so matching
-   faint 1 px lines requires 0.5 px nudges per line.
-5. **Dashed rounded rect phase is not controllable per edge.** The reference embedding
-   border has top and bottom dashes in phase (period 7.2, dash 4); a single SVG `rect`
-   path cannot satisfy both because the perimeter is not a multiple of the period.
-   Separate per-edge dashed paths (or a `dash_phase` per side) would fix the 5.6% loss
-   in the border band.
-6. **No faint-mesh / low-opacity line primitive.** The reference attention mesh is a
-   low-contrast graph; `stroke` + `sw` can approximate it, but without a way to match the
-   exact connection pattern (or a `mesh` primitive with random/partial edges) the added
-   lines hurt SSIM. A `mesh` primitive with a deterministic edge subset would help.
-7. **`rect` default `rx=8`** still catches hand-written boxes that omit `rx`; explicit
-   `rx=0` is required (already fixed for the IP/hex boxes).
+1. **Path default `stroke-linecap="round"` silently closes small dash gaps.** The separators'
+   `dash="7,2.2"` rendered as nearly continuous lines because round caps extend each dash by
+   `sw/2` on both sides. `linecap=butt` fixes it, but the default is surprising for dashed
+   paths and dashed rects behave differently (rects use butt).
+2. **Integer-coordinate thin lines render split across two pixels.** A 1 px `path` at x=752
+   renders as 170/170 on pixels 751–752; the reference crisp line needs x=752.5. This is
+   correct SVG rasterization, but a `snap=0.5` or pixel-aligned stroke hint would make
+   hand-measured replicas much easier to match.
+3. **Math subscripts are fixed at 0.64 scale and upright.** `\mathit` works but `script_scale`
+   only applies per element, and multi-character subscripts like `[CLS]` render upright by
+   default. The reference uses ~0.75 scale italic subscripts.
+4. **No faux-bold for `math`.** `text` supports `stroke=`/`sw=` for heavier glyphs, but `math`
+   has no equivalent; the reference math glyphs are ~1.5–2× heavier in ink.
+5. **`math blur=` is quantized.** `blur=0.2`, `0.3` and `0.4` all produced identical output
+   (SSIM 0.82456), suggesting the math blur filter is snapped to one value.
+6. **Arrow markers inherit the stroke colour unless `arrow_color=` is set.** The reference
+   arrows are grey shafts with black heads; `arrow_color` works on `path`/`line` but is not
+   documented for `path` in the DSL spec.
+7. **No mesh / connector-graph primitive.** The attention mesh is still 52 hard-coded
+   segments extracted from the reference.
 
 ## Notes
 
 - The canvas omits `font` so serif body text and sans headers can coexist.
 - No shared engine, script, test, or threshold files were modified.
 - `docs/validation/hand_drawn/report.json` is regenerated by the benchmark run and is left
-  modified in the worktree; only the candidate and this report are committed.
-- `pixel_gate` is still false (SSIM 0.8131 vs 0.85 mixed gate); no SVG was exported.
+  modified in the worktree; only the candidate, this report and the exported SVG are committed.
+- `pixel_gate` is now **true** (SSIM 0.8506 vs 0.85 mixed gate, MAE 0.0309, IoU 0.9416);
+  `docs/validation/hand_drawn/P01.svg` was exported.

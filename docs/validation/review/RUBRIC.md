@@ -1,0 +1,99 @@
+# 四维盲评标准（Round PR 评审，Round 36 修订版）
+
+每轮 PR 必须附上 **动态挑战集**（每轮新抽 3 篇顶会论文）的盲评：评审者只看图，不知道哪张是生成图、哪张是论文原图（随机盲序 A/B），对照论文原图（Track A）或论文 Abstract+Method（Track B）按 **10 分制**打分，满分 **40**。
+
+| 维度 | 1–3 分 | 4–6 分 | 7–8 分 | 9–10 分 |
+| --- | --- | --- | --- | --- |
+| **Faithfulness（忠实度）** | 核心机制/关键模块缺失或画错，数据流与因果颠倒 | 主要模块齐全但关键连接/因果有偏差，或把次要内容画成主体 | 核心机制、关键模块、数据流与因果正确，次要细节有合理省略 | 核心机制与因果完全准确，符号/模块/数据流与原论文一致，省略的次要内容不影响理解 |
+| **Visual Storytelling & Topology（视觉叙事与拓扑）** | 套用通用模板（如万能三栏），看不出论文的机制结构 | 有基本流程但拓扑平庸，缺少定制化的叙事主线 | 拓扑贴合论文机制（分支汇聚 / 闭环 / 运行示例 / 双线 / 放大），有具体运行示例或视觉隐喻 | 拓扑本身就是论文机制的视觉化，读者不看正文也能顺着图讲出方法，示例/隐喻贯穿全图 |
+| **Conciseness & Signal（克制与信号）** | 堆砌装饰（多余 status_badge、通用点阵、无关 3D 块、底部公式小抄），噪声盖过信号 | 有冗余装饰或把正文当公式小抄，焦点不够清晰 | 克制，焦点清晰，次要信息让位于主流程 | 每个元素都承载论文信息，零装饰噪声，信息做减法且不丢关键机制 |
+| **Readability & Aesthetics（可读性与审美）** | 溢出/压盖/字号过小/对齐混乱/高饱和撞色 | 少量贴边或拥挤，配色或图标风格不统一 | 字号层级清晰、对齐整齐、配色学术、图标与位图风格统一 | 出版级质感：留白、对齐、图例一致性、描边与配色都达到顶会 camera-ready 水准 |
+
+## 评分规则（Critic 必读）
+
+1. **Faithfulness 只考核核心机制/关键模块/数据流与因果是否正确**，不惩罚合理省略次要损失、超参或衍生公式；但把次要公式与主流程断开、平铺在底部当「方法小抄」的，在 **Conciseness & Signal** 与 **Visual Storytelling & Topology** 扣分。
+2. **忽略矢量/栅格清晰度差异**：原图可能是 300 DPI 位图、生成图是矢量，清晰度差异不计入分数；只评结构、信息与设计。
+3. **Critic 必须明确指出两张图（生成图与原图）各自最致命的 2 处视觉/结构缺陷**（具体到元素/位置/原因），不能只写「整体不错」。
+4. **避免机械打平**：同一维度两张图分数相同必须给出理由；禁止所有维度都给 8.50 这类偷懒打分；分数用 0.25 步长。
+5. **反模板**：若生成图命中「1/2/3 顶栏三栏 + 水平虚线分割 + 底部杂项堆砌」模板，或出现装饰性 1..n 点阵、通用黄色 3D stack、`✓ single GPU` / `💡 trainable` / `✓ 15 tasks` 这类宣传胶囊、底部孤立公式小抄，**Visual Storytelling & Topology 与 Conciseness & Signal 均不得高于 6.0**。
+6. 盲评输出必须包含：每张图的四维分数、总分（满分 40）、每张图 2 处最致命缺陷、「生成图相对原图的净胜/净负维度」一句话总结，以及逐对的 `contentDiff`（生成图 vs 原图的内容差异清单，Round 36 起必填）。
+7. **证据忠实度（Round 31）**：图里的数值、示例与模块必须来自论文正文（或显式声明为示意）。自造无来源数值、用示意矩阵替代论文的关键机制（如用 Elo 矩阵替代 pairwise rankings）、漏画论文 Method 的核心模块/具体示例，按缺失程度在 **Faithfulness** 扣分；同一面板堆 ≥4 个未解释的全大写缩写，在 **Conciseness & Signal** 与 **Readability & Aesthetics** 扣分。
+8. **模板化布局（Round 32）**：即使没有命中「3 同排面板 + 全宽水平虚线 + 底部 ≥3 类杂项」的精确模板，以下两种结构同样按反模板封顶（**Visual Storytelling & Topology 与 Conciseness & Signal 均不得高于 6.0**）：① **顶栏 1..n 编号卡片 + 无连线结果/数据集面板**（`figure=method` 里的 `bars`/`grouped_bars`/`table`/`heatmap`/`curve` 面板与主流程没有任何连线/箭头相连，如 pass@1 结果柱状图、X2I 数据集柱状图）；② **断连行**（图被分成 ≥2 行互不相连的面板，行与行之间没有任何连线/箭头，如「4 张编号顶栏卡片 + 3 张底栏卡片」）。迭代/闭环方法（MCTS*、RL 自训练、agent 遍历）被画成 1→2→3→4 单向线性流程且与训练面板断开，同样在 V 维重扣。示意数值若图内无克制标注（如 `e.g.`）且非论文真实数值，按规则 7 在 Faithfulness 扣分；图内标注了 `e.g.` 或来自论文正文的不扣。
+9. **公式过载（Round 33）**：方法图应靠**模块组合、连接（残差/跳连/回边/门控路径）与层级嵌套（外层块包含内层块、zoom_callout 展开）**表达机制，公式只保留 1–2 条核心公式并挂在对应模块内（标杆：Gated DeltaNet Figure 1 原图 0 公式，全是嵌套模块 + 残差连接 + zoom callout）。同一列竖排 ≥4 条公式（公式墙），或公式数 > 连线数（line/path/zoom_callout），则 **Conciseness & Signal 不得高于 6.0**，Visual Storytelling & Topology 扣分（把正文当公式小抄）；反之，用嵌套模块 + 连接把机制讲清楚的图在 V 维加分。
+10. **分型风格（Round 34）**：模块组合 + 嵌套 + 连接是 **architecture / pipeline** 类主图的风格，不是万能模板——不同图类型按顶会惯例分别处理（用户 2026-12-29 反馈：「也不是一股脑全改成这种风格，该用这种风格采用，不同类型对应的不同，以顶会不同类型为准」）。评审时先判图类型（`# figure-type:`）：`architecture` 看嵌套模块 + 残差/跳连/回边 + zoom 是否讲清层级；`pipeline` 看阶段划分与阶段间数据流；`data` 看对齐子图网格 + 真实数值；`comparison` 看同行/同列对齐的比较容器与同一坐标尺度；`running-example` 看同一示例是否贯穿多阶段；`concept` 看视觉隐喻是否承载机制。**把 architecture 风格硬套到 data/comparison/concept 图（嵌套模块 + zoom_callout 堆在数据图/对比图上）按类型错配在 V 维扣分**；反之，data/comparison/concept 图没有嵌套模块/公式墙不扣分（规则 9 的公式过载只对 architecture/pipeline 生效）。
+11. **模型模块内部架构 + 面板级连通（Round 35）**：神经网络模型块（Transformer / Encoder / Decoder / Latent Transformer / LLM / Actor / Critic / Planner / Memory / Retriever 等）必须画出内部子模块架构（self-attention / cross-attention / MLP / 位置编码 / 残差 / 卷积 stem 等嵌套子块或结构图元），**只画成一个文字标签框（空心模型块）在 Faithfulness 与 Visual Storytelling 扣分**（用户 2026-12-29 反馈：「把生成图中神经网络模型的内部模块架构图画出来而不是单纯一个文本块」）。**悬浮/断连面板**（顶层面板与主流程没有任何连线/箭头）与**底栏复述顶栏**（底栏面板基本是顶栏卡片的重复清单）在 Conciseness & Signal 与 Visual Storytelling 扣分；**无标签矩阵**（3×3/4×4 矩阵插图没有行/列标签）按装饰噪声在 Conciseness 扣分。
+
+12. **参考图遵循（Round 36）**：生成新图必须走「给定内容 → 自动检索同类型顶会参考图 → 按参考图骨架生成」的链路（用户 2026-12-29 08:48 UTC 反馈：「复刻原图然后学习原图的风格、排版、样式、组件、组合等等，当前直接生成的还是太丑了，而且要有参考能力比如给定要生成的内容，自动检索相似类型顶会参考图，然后严格按照参考图生成」）。评审时看头部 `# reference: <atlas id> — <理由>` 与 `referenceFit`：声明的参考图必须真的被照做（栏数、面板几何、宽高比、色系、字号），**声明了参考图却仍按自己的模板排版的（referenceFit=0），在 Visual Storytelling & Topology 与 Readability & Aesthetics 扣分**；没有声明参考图（且不是 `legacy` 历史图）的生成图按流程缺失处理。参考图只学版式/配色/字号/组件组合，不复制其文字、图标与数据；把参考图的版式直接套到机制不匹配的图上（例如把 2 栏架构骨架套到数据图）按类型错配在 V 维扣分。
+13. **内容差异（`contentDiff`，Round 36 起每轮必填）**：Critic 必须逐对写出「生成图 vs 原图」的内容差异（哪些模块/标签/数值/示例/连线只出现在一边，或表述不同），只看内容不看风格；只出现在原图且属于 Method 核心机制的内容，按缺失程度在 Faithfulness 扣分。
+
+14. **逐项缺陷清单（Round 42 起每对必答，写在 contentDiff 之后）**：Critic 必须对**生成图**逐条回答下面 5 个二选一问题（是/否 + 具体元素与位置），任一为「是」即在对应维度扣分并写进最致命缺陷：
+   - **重复绘制**：同一模块/阶段是否被画了两遍（例如控制器拆成两块、风险门/校验器在上下两个面板重复出现）？→ Faithfulness 与 Conciseness 扣分。
+   - **状态/变量悬空**：方法里的关键状态、隐变量、记忆/历史缓冲（如 `D_t`、`R_t`、`H_k`、belief `b_t`）是否只出现在文字标签里而没有显式连线把它接进数据流？→ Faithfulness 与 Visual Storytelling 扣分。
+   - **图例与图元不一致**：图例/色块/图标说明的颜色、形状、箭头方向是否与图里实际使用的图元一致（例如图例说 Working memory 是绿色，图里却是灰色；图例箭头是虚线，图里是实线）？→ Readability & Aesthetics 与 Conciseness 扣分。
+   - **边框/圆角压字**：文字是否压在面板圆角、虚线边框或连线上（哪怕只压 1–3px，在印刷尺寸下就是脏边）？→ Readability & Aesthetics 扣分。
+   - **闭环/反馈是否闭合**：论文的反馈、迭代、跨块传递（chunk hand-off、回边、自训练回路）是否真的画成闭合回路，而不是只写一句「feedback」？→ Visual Storytelling & Topology 扣分。
+
+15. **媒体图元选型与比例（Round 43 起每对必答，写在逐项缺陷清单之后）**：Critic 必须对**生成图**逐条回答：① 原图里的文档 / 对话 / 烧瓶 / 齿轮 / 时钟 / 机器人 / 停止标志等具体对象，生成图是画出来了还是缺？缺的逐一点名（引擎没有的字形要报「资源库缺口」，不要只说「不够丰富」）；② 独立媒体图元的比例对不对——原图约 1.8–2.3× 相邻标签字号，生成图如果把它们画成 1.0× 行内小图标（或反过来把行内小图标放大成 1.8×）要扣分并写出实测比值；③ 有没有为凑媒体图元数量而塞无出处的装饰图标 / 位图（有则重扣）。
+## 自动化门禁（`scripts/qa_gate.mjs`）
+
+| 检查 | 含义 | 门禁 |
+| --- | --- | --- |
+| `overflow` | 文字/公式冲出所在面板或画布 | 0（Dev 目标；Holdout 不退化） |
+| `textOverlap` | 两个文字/公式框重叠 | 0（Dev 目标；Holdout 不退化） |
+| `textLineCross` | 连线穿过文字框（有 halo/底色/芯片底的不算） | 0（Dev 目标；Holdout 不退化） |
+| `arrowThroughNode` | 连线穿过非端点实心形状（沿边框走的线不算） | 0（Dev 目标；Holdout 不退化） |
+| `codeResidue` | `[native code]`、`function(`、字面反斜杠、伪 LaTeX、免责批注 | 0 |
+| `elementCount` | 可编辑矢量元素数 ≤1500、单一类型 ≤800、SVG ≤1.5MB | 通过 |
+
+基线冻结在 `docs/validation/qa_gate/baseline.json`（`node scripts/qa_gate.mjs --set dev --freeze` / `--set holdout --freeze`）。每轮 PR 必须对比基线：Dev 改善、Holdout 不退化。
+
+## 风格与反模板门禁（`skills/semagram-figure/scripts/style-audit.mjs`，Round 30）
+
+| 检查 | 含义 | 门禁 |
+| --- | --- | --- |
+| `topologyPlan` | 生成图头部必须有 `# topology: <原型> — <理由 ≥12 字>`（原型：`dual-line-dataflow` / `branch-converge` / `running-example` / `closed-loop` / `zoom-multiscale`；数据图 `subplot-grid`） | 0 |
+| `topologyFit` | 声明的拓扑原型必须在布局里可见（双线轨道 / 分支汇聚 / 贯穿示例 / 回边 / zoom_callout / 数据子图网格） | 0 |
+| `templateThreeCol` | 「万能三栏」模板：3 个同排面板 + 顶栏 1/2/3 徽章 + 面板下方全宽水平虚线 + 底部 ≥3 类无连线杂项 | 0 |
+| `decorativeDotRow` | 装饰性点阵：`labels=1..n` 编号点阵，或无标签且悬浮在面板外、无连线引用的 `dot_row` | 0 |
+| `genericSlab` | 通用黄色 3D stack：默认琥珀色 `slab` 悬浮在面板外且无连线 | 0 |
+| `genericBadge` | 宣传/资源胶囊：`single GPU`、`15 tasks`、`trainable`、`end-to-end`、`zero-shot`、`extensible …`、`sandboxed …`、`hardware-aligned` 等 | 0 |
+| `orphanFormula` | 底部平铺 ≥3 条孤立公式（面板下方、不在任何容器内、无连线/箭头关联） | 0 |
+| `evidencePlan` | 生成图头部必须有 `# evidence: modules=a\|b\|c; examples=x\|y; numbers=…; illustrative=…; abbr=ABBR=全称`（≥3 个关键模块 + ≥1 项示例/数值；`~` 前缀表示有意省略） | 0 |
+| `evidenceCoverage` | 声明的模块/示例/数值必须真的出现在图中（归一化子串匹配） | 0 |
+| `numberProvenance` | 图中有数值数据图元（bars/grouped_bars/table/heatmap/curve）时必须声明 `numbers=`（论文数值）或 `illustrative=`（示意值） | 0 |
+| `illustrativeUnlabeled` | 声明的示意内容必须点名并出现在图中（元数据层标注，图内不加免责文字） | 0 |
+| `abbrUnexplained` | 同一容器（面板/放大目标）内 ≥4 个、或全图 ≥8 个未展开的全大写缩写（标准缩写表与 `abbr=` 声明+全称在图中除外） | 0 |
+| `unwiredDataPanel` | `figure=method` 生成图：含数据图元（bars/grouped_bars/table/heatmap/curve）的面板/分区与主流程没有任何连线/箭头相连（悬浮结果看板） | 0 |
+| `disconnectedRows` | `figure=method` 生成图：≥2 行面板（同 y ±8、等高 ±15%、每行 ≥2 个）之间没有任何连线/箭头（顶栏卡片 + 底栏卡片拼盘） | 0 |
+| `formulaWall` | `figure=method` 生成图且图类型为 `architecture`/`pipeline`（或未声明类型）：同一列竖排 ≥4 条 `math`（同 x ±24px、相邻 y 间距 ≤44px）——公式墙 | 0 |
+| `formulaOverload` | `figure=method` 生成图且图类型为 `architecture`/`pipeline`（或未声明类型）：`math` > 6 条且公式数 > 连线数（`line` + `path` + `zoom_callout`） | 0 |
+| `figureTypePlan` | 生成图头部必须有 `# figure-type: <类型>`（`architecture` / `pipeline` / `data` / `comparison` / `running-example` / `concept`） | 0 |
+| `figureTypeFit` | 声明的图类型必须在布局里可见：architecture ≥1 嵌套容器 + ≥2 连接；pipeline ≥3 容器 + ≥2 连接；data ≥2 数据图元或 ≥2 `(a) ` 子图标签；comparison ≥2 容器同行 y±8 或同列 x±8；running-example 同一示例值跨 ≥18%H；concept ≥1 视觉隐喻产物 + 文本 | 1 |
+| `styleTypeMismatch` | `data`/`comparison`/`concept` 图被套上 ≥2 个嵌套容器 + `zoom_callout`（架构图风格硬套到非架构图） | 0 |
+| `hollowModule` | 模型块容器（面积 ≥1.2% 画布，标题匹配 Transformer/Encoder/Decoder/Latent Transformer/LLM/Actor/Critic/Planner/Memory/Retriever 等）内部既无嵌套子模块容器（≥0.3% 画布）也无结构图元（illustration/box3d/slab/tokens/chip_row/matrix/heatmap/vec/graph/op/circle/dot_row/bars/curve/table/code/wave）——模型块只画成文字块 | 0 |
+| `floatingPanel` | 顶层容器（≥2% 画布）没有任何 `line`/`path`/`zoom_callout` 连线触及——悬浮面板 | 0 |
+| `unlabeledMatrix` | `illustration kind=matrix` 且 size ≥ 80，但左侧或下方 24px 内没有行/列标签文字 | 0 |
+| `referencePlan` | 生成图头部必须有 `# reference: <atlas id> — <理由 ≥8 字>`（id 在 `venue-skeletons.json` 的 45 张顶会图骨架里）；早于 Round 36 的历史图用 `# reference: legacy — …` 显式退出 | 1（或 legacy） |
+| `referenceFit` | 声明的参考图必须真的被照做：栏数 ±1、面板数 ±2、面板归一化几何 IoU ≥0.35、宽高比 ±0.4（或等于 clamp 到 [1.3,1.8] 的参考宽高比）、≥1 色系重合、中位字号 ±0.5%W | 1 |
+| `bitmapWhitelist` / `bitmapUnprovenanced` / `bitmapSemanticMismatch` / `bitmapSyntheticUnlabeled` | 位图白名单与溯源（Round 29） | 0 |
+
+## 基准集划分（`docs/validation/benchmark_split.json`）
+
+- **Dev set（复刻 11 张）**：C01、C02、A02、A03、F01、F02、P01、S01、S02、T01、T02 —— 用于诊断、迭代与修复。
+- **Holdout set（复刻 8 张）**：A01、C03、HD01、F03、P03、P02、S03、T03 —— 严禁针对调优，只在每轮 PR 合并前回归验证。
+- **生成 Dev（7 张）**：paper_diffupac、training_pipeline_3d、architecture_transformer、conceptual_compare、radial_taxonomy、taxonomy_tree、ablation_bars。
+- **生成 Holdout（3 张）**：paper_wkm、agent_loop、pipeline_rag。
+
+两组按图型分层（conceptual / architecture / framework / pipeline / teaser / taxonomy）。
+
+## 动态挑战集（每轮新抽 3 篇）
+
+- 领域轮换：NLP/LLM 核心机制、LLM 对齐与推理、扩散与生成、Agent 与工具/多智能体、CV/音频/具身、RL/系统/理论。
+- 独立筛题角色 4 条硬门槛：≥200 DPI 清晰度、排版质量、≥2 阶段且含 ≥1 高阶元素、方法主图属性；原图封存，生成角色只看 Abstract+Method。
+- 盲生成角色写 `.sema` 前必须用 `node bin/topology-plan.mjs list` 选定拓扑原型，并在头部写 `# topology: <原型> — <理由>`；`node bin/topology-plan.mjs check <file.sema>` 必须通过。
+- 盲生成角色写 `.sema` 前必须先从 Abstract+Method 提取证据清单并在头部写 `# evidence: modules=…; examples=…; numbers=…; illustrative=…; abbr=…`；`node bin/topology-plan.mjs evidence <file.sema>` 必须通过。
+- 布局连通性（Round 32）：`figure=method` 生成图不得出现无连线结果面板（`unwiredDataPanel`）与断连行（`disconnectedRows`）；结果/数据集面板必须用箭头接入主流程，或改用论文方法内的真实数据（如把结果数值挂到对应模块上）。
+- 模块组合优先（Round 33）：`figure=method` 生成图不得出现公式墙（`formulaWall`）与公式过载（`formulaOverload`）；用嵌套模块（外层 block 包含内层子模块）+ 连接（残差/跳连/回边/门控路径）+ `zoom_callout` 展开表达机制，公式只保留 1–2 条核心公式并挂在对应模块内。
+- 分型风格（Round 34）：盲生成角色写 `.sema` 前必须先判图类型并在头部写 `# figure-type: <类型>`（`architecture` / `pipeline` / `data` / `comparison` / `running-example` / `concept`），再按该类型的顶会惯例出图——`architecture`/`pipeline` 才用嵌套模块 + 残差/跳连/回边 + `zoom_callout`（公式 ≤2 条挂模块内）；`data` 用对齐子图网格 + 真实数值；`comparison` 用同行/同列对齐的比较容器；`running-example` 用同一示例贯穿多阶段；`concept` 用视觉隐喻 + 文本；不得把模块组合 + 嵌套当万能模板套到所有图类型。`style-audit`：`figureTypePlan` = 0、`figureTypeFit` = 1、`styleTypeMismatch` = 0。
+- 参考图驱动（Round 36）：盲生成角色写 `.sema` 前必须先检索同类型顶会参考图并按其骨架起稿——`node bin/refpick.mjs --text "<Abstract+Method 摘要>" --pattern <pattern>` 找参考，再用 `node bin/refgen.mjs --content content.json --type <类型> --out fig.sema` 生成骨架，在头部保留 `# reference: <atlas id> — <为何该参考图贴合本内容>`；随后只填充/细化内容，不得改动面板矩形几何（`referenceFit` 的 IoU 依赖它）。`style-audit`：`referencePlan` = 1、`referenceFit` = 1。
+- 模型模块内部架构（Round 35）：盲生成角色必须把神经网络模型块（Transformer / Encoder / Decoder / Latent Transformer / LLM / Actor / Critic 等）画出内部子模块架构（self-attention / cross-attention / MLP / 位置编码 / 残差 / 卷积 stem 等嵌套子块或结构图元），不得只画一个文字标签框；每个顶层面板（≥2% 画布）都要有连线/箭头接入数据流，底栏面板不得复述顶栏卡片内容；`illustration kind=matrix` 且 size ≥ 80 时必须给出行/列标签。`style-audit`：`hollowModule` = 0、`floatingPanel` = 0、`unlabeledMatrix` = 0。

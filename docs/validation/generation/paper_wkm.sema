@@ -1,0 +1,167 @@
+# evidence: modules=Task knowledge|State knowledge|WKM-guided planning|Trajectory comparison|knowledge synthesis; examples=put a clean egg in microwave|egg in fridge; illustrative=Action probs
+# topology: closed-loop — (a)/(b) 对照 + 外轨虚线知识合成回路（经验→知识库→规划）
+# figure-type: comparison
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
+# Agent Planning with World Knowledge Model (Qiao et al., NeurIPS 2024) — teaser Method Figure
+# Round 14: method figure, not a technical poster. No in-figure title/subtitle/venue badge;
+# no code/table/loss curves; no cartoon robot/book/photo icons; thin 0.8-1.2px strokes;
+# panel fill area <= 35%; two enlarged search trees drawn as thin graph structures;
+# geometric knowledge cards + dot-matrix heatmap + box3d knowledge base B with data-flow arrows;
+# real ALFWorld example (put a clean egg in microwave) through every module; real expert vs
+# sampled action sequences with >=24px bottom margin; outer-track dashed knowledge-synthesis loop.
+canvas w=1200 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ---------- legend (top-left, short noun labels) ----------
+line x1=24 y1=30 x2=56 y2=30 stroke=#be123c sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=64 y=36 size=20 color=#334155 text="failed trial"
+line x1=200 y1=30 x2=232 y2=30 stroke=#0f766e sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=240 y=36 size=20 color=#334155 text="correct path"
+rect x=376 y=24 w=16 h=16 rx=4 fill=#1d4ed8 stroke=none
+text x=400 y=36 size=20 color=#334155 text="task knowledge"
+rect x=560 y=24 w=16 h=16 rx=4 fill=#0f766e stroke=none
+text x=584 y=36 size=20 color=#334155 text="state knowledge"
+
+# ================= (a) Traditional agent planning =================
+panel x=24 y=72 w=472 h=300 fill=#fff8e6 stroke=#e2e8f0 sw=0.8 rx=8 title="(a) Traditional agent planning" title_style=text title_color=#111827 title_size=24 pad=20
+
+# shared task instruction (real ALFWorld task)
+rect x=44 y=120 w=432 h=36 rx=4 fill=#f8fafc stroke=#cbd5e1 sw=0.8
+text x=60 y=144 size=20 weight=700 color=#111827 text="Task: put a clean egg in microwave"
+
+# stage 1: blind trial-and-error
+illustration kind=step_badge x=44 y=164 size=28 n=1 color=#be123c
+text x=80 y=180 size=20 weight=700 color=#be123c text="Blind trial-and-error"
+
+# search tree (thin graph structure, failed path in red)
+line x1=164 y1=208 x2=104 y2=250 stroke=#be123c sw=1.2
+line x1=164 y1=208 x2=224 y2=250 stroke=#475569 sw=0.8
+line x1=104 y1=250 x2=74 y2=292 stroke=#be123c sw=1.2
+line x1=104 y1=250 x2=134 y2=292 stroke=#475569 sw=0.8
+line x1=224 y1=250 x2=194 y2=292 stroke=#475569 sw=0.8
+line x1=224 y1=250 x2=254 y2=292 stroke=#475569 sw=0.8
+line x1=74 y1=292 x2=56 y2=334 stroke=#be123c sw=1.2
+line x1=74 y1=292 x2=92 y2=334 stroke=#475569 sw=0.8
+line x1=134 y1=292 x2=116 y2=334 stroke=#475569 sw=0.8
+line x1=134 y1=292 x2=152 y2=334 stroke=#475569 sw=0.8
+line x1=194 y1=292 x2=176 y2=334 stroke=#475569 sw=0.8
+line x1=194 y1=292 x2=212 y2=334 stroke=#475569 sw=0.8
+line x1=254 y1=292 x2=236 y2=334 stroke=#475569 sw=0.8
+line x1=254 y1=292 x2=272 y2=334 stroke=#475569 sw=0.8
+circle cx=164 cy=208 r=6.5 fill=#be123c stroke=#be123c sw=0.8
+circle cx=104 cy=250 r=6.5 fill=#be123c stroke=#be123c sw=0.8
+circle cx=74 cy=292 r=6.5 fill=#be123c stroke=#be123c sw=0.8
+circle cx=56 cy=334 r=6.5 fill=#be123c stroke=#be123c sw=0.8
+circle cx=224 cy=250 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=134 cy=292 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=194 cy=292 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=254 cy=292 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=92 cy=334 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=116 cy=334 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=152 cy=334 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=176 cy=334 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=212 cy=334 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=236 cy=334 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=272 cy=334 r=5 fill=#ffffff stroke=#475569 sw=0.8
+text x=56 y=356 size=20 align=middle color=#be123c text="✗"
+
+# action probabilities (uncalibrated ranking, no numeric labels)
+text x=300 y=180 size=20 weight=700 color=#111827 text="Action probs"
+bars x=300 y=192 w=176 h=88 values="0.62,0.24,0.14" labels="heat,clean,take" colors="#be123c,#cbd5e1,#cbd5e1" label_size=16 label_color=#334155 value_labels=0
+rect x=300 y=288 w=176 h=52 rx=6 fill=#ffe4e6 stroke=#be123c sw=0.8
+text x=388 y=310 size=16 weight=700 align=middle color=#be123c text="hallucinatory"
+text x=388 y=330 size=16 weight=700 align=middle color=#be123c text="action"
+math x=300 y=356 size=16 color=#111827 expr="a_{t+1} \sim \pi_{\theta}"
+
+# ================= (b) Agent planning with WKM =================
+panel x=536 y=72 w=576 h=300 fill=#eef6ff stroke=#e2e8f0 sw=0.8 rx=8 title="(b) Agent planning with WKM" title_style=text title_color=#111827 title_size=24 pad=20
+
+# stage 2: WKM-guided planning
+illustration kind=step_badge x=556 y=124 size=28 n=2 color=#0f766e
+text x=592 y=140 size=20 weight=700 color=#0f766e text="WKM-guided planning"
+
+# search tree (thin graph structure, correct path in teal)
+line x1=676 y1=164 x2=616 y2=220 stroke=#475569 sw=0.8
+line x1=676 y1=164 x2=736 y2=220 stroke=#0f766e sw=1.2
+line x1=616 y1=220 x2=586 y2=276 stroke=#475569 sw=0.8
+line x1=616 y1=220 x2=646 y2=276 stroke=#475569 sw=0.8
+line x1=736 y1=220 x2=706 y2=276 stroke=#475569 sw=0.8
+line x1=736 y1=220 x2=766 y2=276 stroke=#0f766e sw=1.2
+line x1=586 y1=276 x2=570 y2=332 stroke=#475569 sw=0.8
+line x1=586 y1=276 x2=600 y2=332 stroke=#475569 sw=0.8
+line x1=646 y1=276 x2=630 y2=332 stroke=#475569 sw=0.8
+line x1=646 y1=276 x2=660 y2=332 stroke=#475569 sw=0.8
+line x1=706 y1=276 x2=690 y2=332 stroke=#475569 sw=0.8
+line x1=706 y1=276 x2=720 y2=332 stroke=#475569 sw=0.8
+line x1=766 y1=276 x2=750 y2=332 stroke=#475569 sw=0.8
+line x1=766 y1=276 x2=780 y2=332 stroke=#0f766e sw=1.2
+circle cx=676 cy=164 r=6.5 fill=#0f766e stroke=#0f766e sw=0.8
+circle cx=736 cy=220 r=6.5 fill=#0f766e stroke=#0f766e sw=0.8
+circle cx=766 cy=276 r=6.5 fill=#0f766e stroke=#0f766e sw=0.8
+circle cx=780 cy=332 r=6.5 fill=#0f766e stroke=#0f766e sw=0.8
+circle cx=616 cy=220 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=586 cy=276 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=646 cy=276 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=706 cy=276 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=570 cy=332 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=600 cy=332 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=630 cy=332 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=660 cy=332 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=690 cy=332 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=720 cy=332 r=5 fill=#ffffff stroke=#475569 sw=0.8
+circle cx=750 cy=332 r=5 fill=#ffffff stroke=#475569 sw=0.8
+text x=796 y=336 size=20 align=middle color=#0f766e text="✓"
+
+# task knowledge card (global, 2 lines)
+rect x=812 y=120 w=280 h=72 rx=6 fill=#eff6ff stroke=#93c5fd sw=0.8
+text x=824 y=140 size=20 weight=700 color=#111827 text="Task knowledge"
+math x=1060 y=140 size=20 color=#111827 expr="\kappa"
+text x=824 y=160 size=16 color=#334155 text="egg in fridge"
+text x=824 y=180 size=16 color=#0f766e text="→ clean in sinkbasin"
+
+# state knowledge card (local, 2 lines)
+rect x=848 y=200 w=244 h=72 rx=6 fill=#ecfdf5 stroke=#6ee7b7 sw=0.8
+text x=860 y=220 size=20 weight=700 color=#111827 text="State knowledge"
+math x=1060 y=220 size=20 color=#111827 expr="s_t"
+text x=860 y=240 size=16 color=#334155 text="egg in hand"
+text x=860 y=260 size=16 color=#334155 text="next: sinkbasin"
+
+# state knowledge base dot matrix (non-diagonal weights)
+heatmap x=860 y=296 w=96 h=36 cols=8 rows=3 values="0.0,0.1,0.9,0.1,0.2,0.0,0.1,0.2;0.1,0.2,0.1,0.0,0.3,0.8,0.1,0.0;0.2,0.7,0.1,0.2,0.0,0.1,0.3,0.1" colors="#f1f5f9,#bfdbfe,#1d4ed8" gap=4 rx=4 pad=0
+
+# knowledge base B (3D cube)
+box3d x=1000 y=288 w=64 h=40 depth=8 fill=#dbeafe top=#bfdbfe side=#93c5fd stroke=#475569 sw=0.8 label="B" label_size=20 label_color=#111827 shadow=0
+
+# data-flow arrows inside the WKM panel
+line x1=812 y1=156 x2=682 y2=164 stroke=#1d4ed8 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=824 y1=192 x2=824 y2=334 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=908 y1=272 x2=908 y2=292 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=916 y=286 size=16 color=#334155 text="query"
+line x1=960 y1=314 x2=996 y2=314 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=964 y=306 size=16 color=#334155 text="kNN"
+line x1=1032 y1=328 x2=1032 y2=334 stroke=#475569 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# knowledge-guided action selection
+math x=556 y=356 size=16 color=#111827 expr="a_{t+1} = \argmax_{\alpha}[\gamma p_{\mathrm{agent}} + (1-\gamma) p_{\mathrm{know}}]"
+
+# cross-panel transition: add WKM
+line x1=496 y1=200 x2=536 y2=200 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+text x=516 y=188 size=16 weight=700 align=middle color=#111827 text="WKM"
+
+# ---------- dashed stage separator ----------
+line x1=24 y1=416 x2=1176 y2=416 stroke=#cbd5e1 sw=0.8 dash="4,4" linecap=butt
+
+# ---------- real ALFWorld trajectories (expert vs sampled) ----------
+text x=24 y=464 size=20 weight=700 color=#111827 text="Trajectory comparison"
+text x=24 y=528 size=20 weight=700 color=#0f766e text="Expert path"
+chip_row x=156 y=500 items="go to fridge 1,open fridge 1,take egg 2,clean egg 2" w=184 h=44 gap=10 rx=6 colors="#ccfbf1,#ccfbf1,#ccfbf1,#ccfbf1" stroke=#0f766e sw=0.8 size=16 color=#111827 weight=600
+text x=940 y=528 size=16 color=#0f766e text="→ clean in sinkbasin"
+text x=24 y=600 size=20 weight=700 color=#be123c text="Sampled path"
+chip_row x=156 y=572 items="go to countertop 1,go to countertop 2" w=184 h=44 gap=10 rx=6 colors="#ffe4e6,#ffe4e6" stroke=#be123c sw=0.8 size=16 color=#111827 weight=600
+text x=552 y=600 size=20 color=#be123c text="✗"
+
+# panel (b) -> expert path
+line x1=1000 y1=372 x2=1000 y2=496 stroke=#0f766e sw=1.2 arrow=end arrow_size=6 arrow_units=px
+
+# outer-track dashed feedback loop: sampled trajectory -> task knowledge synthesis
+path d="M 534 594 L 544 594 L 544 624 L 1140 624 L 1140 156 L 1096 156" fill=none stroke=#475569 sw=1.2 dash="5,4" linecap=butt arrow=end arrow_size=6 arrow_units=px
+text x=900 y=648 size=16 color=#334155 text="knowledge synthesis"

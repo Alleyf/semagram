@@ -68,10 +68,10 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 1. **编译零 error**：`compile.mjs` 返回 `ok: true`；lint 告警逐条确认（密集图的「字号偏小」可接受，但要在交付说明写明）。`--check` 会把任何 lint 告警升级为失败，仅适合干净的小图。
 2. **PPTX 必须过审计**：`pptx-audit.mjs` 必须 `valid: true`；Windows 上最终再加 `--open` 用 PowerPoint COM 实测打开（报错 13010 的根因是包内缺 `slideMaster`/`slideLayout`/`theme`，脚本会列出 `missing`）。
 3. **有参考图必须复核**：`review.mjs` 产出 `diff.png`、`meanAbs`、`inkIoU` 与 `hotspots`。只凭「编译成功」不算视觉正确；hotspot 必须回到源码修，不得靠阈值放水。**复刻**用 `verify --strict` 硬门禁；**参考设计（新内容，参考版式）**用 `verify --design --strict`，像素指标为咨询性，不要求达到复刻阈值；参考图不得嵌入交付物。
-4. **非复刻图必须过细节审计（`detail-audit`）**：`verify --design` 自动调用 `figure-audit.mjs`，要求机制微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`；`--strict` 下不通过即 FAIL（`--no-detail` 可临时关闭，但不得用于交付）。**禁止用 `card`/带文字 `rect` 堆砌原理说明**：原理必须落到 `tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula` 等机制微图；`card` 只做阶段说明。手写 `.sema` 也受同一审计约束。
+4. **非复刻图必须过细节审计（`detail-audit`）**：`verify --design` 自动调用 `figure-audit.mjs`，要求机制微图 ≥ 6、类型 ≥ 3、`micro/(micro+card) ≥ 0.4`；`--strict` 下不通过即 FAIL（`--no-detail` 可临时关闭，但不得用于交付）。**禁止用 `card`/带文字 `rect` 堆砌原理说明**：原理必须落到 `tokens / tensor / heatmap / bars / curve / graph / chain / merge / layers / vec / db / formula` 等机制微图；`card` 只做阶段说明。手写 `.sema` 也受同一审计约束。**round 12 起**：`panel`/`icon`/`math` 不再算微图（分别计为 `containers`/`labels`），并新增 `concrete` 检查——非纯数据图必须覆盖 ≥2 类具体产物（`asset`/`illustration`/3D/数据微图/真实 tokens/`math`）且至少 1 个 `asset`/`illustration`/`box3d`/`slab`；机制 spec 要求数据型微图 ≥3。
 5. **字体规范**：英文默认 `Arial`（Nature/Science 等综合顶刊、多数 CS 视觉会议）；投 IEEE 或部分 CS 会议用 `Times New Roman`（`--font times` 或 `canvas ... font=times`）；中文统一 `宋体`（PPTX `<a:ea typeface="宋体"/>`）。不得出现 Calibri/Georgia 等未声明字体。
 6. **公式必须是公式**：DSL 与 Scene 的 `math` 在 PPTX 中均导出为原生 OMML（`a14:m` / `m:oMathPara`，Cambria Math），可继续编辑；**禁止用 `text` 拼公式**。Scene 的 `outline` 只用于 SVG 精确渲染，PPTX 由 `export_pptx.py` 识别 `data-math` 生成 OMML。机制 spec 的 `formula` 块与 `math` 同源；多字符下标写 `_{...}`。
-7. **版式品味审计（`style-audit`，咨询性）**：`verify --design` 自动跑 `style-audit.mjs`，把 `references/design-taste.md` + `references/style-benchmark.md` 的硬条目变成提示：全宽带/大色块面板/历史未用斜卡/无图例、解释句、粗箭头数、虚线容器数、中位字号、灰字占比、结构描边墨色占比、填充色数与色系数。它不阻塞交付，但每条告警都要有明确理由或改掉；`--no-style` 可临时关闭。
+7. **版式品味审计（`style-audit`，咨询性）**：`verify --design` 自动跑 `style-audit.mjs`，把 `references/design-taste.md` + `references/style-benchmark.md` 的硬条目变成提示：全宽带/大色块面板/历史未用斜卡/无图例、解释句、粗箭头数、虚线容器数、中位字号、灰字占比、结构描边墨色占比、填充色数与色系数。**round 12 起新增论文图风格检查**：`headerBars`（高饱和标题条）、`cardGrid`/`whiteCards`（白卡网格/白卡 >2）、`flowArrows`（跨面板箭头 <2）、`dashedZones`（无虚线分隔）、`stepBadges`（多面板图 <2 个编号徽章）、`artifacts`（无 asset/illustration/3D）、`genericIcons`（通用图标占比 >0.7）、`placeholderTokens`（`n1..n4`/`m1..m4`/`t1..t5`）、`shadowDensity`（>12）、`rxUniformity`（>0.8）、`pastelArea`（>0.45）、`satArea`（>0.10）。**round 13 起新增论文图风格检查**：`figureTitle`/`subtitle`/`venueBadge`（图内标题/副标题/venue 徽章）、`panelShadow`（面板阴影）、`panelRxUniform`（所有面板统一 rx≥12）、`iconTiles`（`icon style=duotone|filled` 贴片）、`genericLabels`（`Dataset 1/2/3`、`Baseline A/B/C`、`d1/d2/d3` 等占位标签）、`textScale`（中位字号 <1.4%W）、`mediaArtifacts`（真实产物 <2 类）。它不阻塞交付，但每条告警都要有明确理由或改掉；`--no-style` 可临时关闭。
 8. **人工修改回工作台**：不在对话里反复贴 JSON。`npm run studio` 打开工作台：左侧场景 JSON 默认折叠；滚轮缩放画布、拖动空白处平移；参考图/原图在网格画布上与绘制图左右 / 上下 / 叠加对照，可拖动平移并用底部胶囊缩放 / 旋转；选中图层显示蓝色选框、半透明填充、ID 标签与四角手柄。对比菜单选「差异分析」：**热图 / 错位（红=缺失、蓝=多出、黑=重合）/ 分屏 / 闪烁**四种视图，实时显示 `meanAbs / inkIoU / 差异墨迹 / 热点格`，点击热点自动放大并选中最近图层；差异按参考图当前平移/缩放/旋转对齐计算。
 
 ## 标准流程
@@ -82,6 +82,63 @@ description: 用 Semagram 引擎制作/复刻论文插图并交付可编辑 PPTX
 4. **最终交付**：`verify.mjs src --ref ref.png --outdir out --font arial --open --strict`，确认 `compile` / `pptx-audit` / `review` 全 ok；检查 PPTX 中文字不换行、公式可编辑、字体 Arial/Times New Roman + 宋体。
 5. **人工收尾**：工作台点图层高亮核对，必要时拖拽微调后重新导出。
 6. **记录**：关键坐标、阈值与结论写入 `.workbuddy/memory/YYYY-MM-DD.md`。
+
+## 生成图拓扑决策（Round 30，写 `.sema` 前必做）
+
+1. `node bin/topology-plan.mjs list` 看 5 种方法拓扑原型（`dual-line-dataflow` 双线/多面板数据流、`branch-converge` 并行分支汇聚 + 机制对齐、`running-example` 中心运行示例、`closed-loop` 闭环反馈、`zoom-multiscale` 局部放大；数据图用 `subplot-grid`）。
+2. 按论文机制选定 1 个原型，把 `# topology: <原型> — <理由 ≥12 字>` 写在 `.sema` 头部；**禁止默认三栏模板**（3 个同排面板 + 顶栏 1/2/3 徽章 + 全宽水平虚线 + 底部杂项堆砌）。
+3. 写完跑 `node bin/topology-plan.mjs check <file.sema>` 与 `style-audit`：`topologyPlan` / `topologyFit` / `templateThreeCol` / `decorativeDotRow` / `genericSlab` / `genericBadge` / `orphanFormula` 必须全为 0；公式挂到它描述的模块上，不要做底部「方法小抄」。
+
+## 生成图证据清单（Round 31，写 `.sema` 前必做）
+
+1. 从论文 Abstract+Method 提取证据清单：≥3 个核心模块/子图（`modules=`）、≥1 个论文真实示例/数据集/数值（`examples=`）、论文数值（`numbers=`）与示意值（`illustrative=`，必须点名并出现在图中）。
+2. 在 `.sema` 头部写 `# evidence: modules=a|b|c; examples=x|y; numbers=…; illustrative=…; abbr=ABBR=全称`（`~` 前缀表示有意省略）。
+3. 数值必须来自论文正文；禁止自造无来源数值（Elo 1042/1088、length 42/88、数据混合 9.1/10.6/79.7 这类）冒充论文结果；示意值放元数据层声明，图内不加「示意/illustrative」免责文字。
+4. 同一面板/放大目标内 ≥4 个未展开的全大写缩写（如 SDDT/DSTD/DSDT/DDTS）必须在图中给出全称（`BCSR (Block Compressed Sparse Row)`）或用 `abbr=ABBR=全称` 声明且全称出现在图中。
+5. 写完跑 `node bin/topology-plan.mjs evidence <file.sema>` 与 `style-audit`：`evidencePlan` / `evidenceCoverage` / `numberProvenance` / `illustrativeUnlabeled` / `abbrUnexplained` 必须全为 0。
+
+## 布局连通性（Round 32，写 `.sema` 时必做）
+
+1. `figure=method` 里含数据图元（`bars`/`grouped_bars`/`table`/`heatmap`/`curve`）的面板/分区必须与主流程有连线/箭头相连（`unwiredDataPanel` = 0）：不要把 pass@1 结果柱状图、数据集柱状图、step rewards 柱状图悬浮在右下角/底部；用箭头接入主流程，或把数值挂到它描述的模块面板内。
+2. 图被分成 ≥2 行面板时，行与行之间必须有连线/箭头（含 `zoom_callout` 源框→目标面板），禁止「顶栏 1..n 编号卡片 + 底栏卡片」两行互不相连（`disconnectedRows` = 0）。
+3. 迭代/闭环方法（MCTS*、RL 自训练、agent 遍历）必须画出回边/闭环，不得线性化成 1→2→3→4 单向流程。
+4. 示意数值优先改用论文正文数值；确需示意时在图内加克制的 `e.g.` 角标（不要写「示意/illustrative」免责句）。
+
+## 模块组合优先（Round 33，写 `.sema` 时必做）
+
+1. 先画模块组合与层级：外层 block 包含内层子模块（嵌套 `panel`/`rect`），用残差/跳连/回边/门控路径（`line`/`path` arrow=end）连接，用 `zoom_callout` 展开关键子模块（参考 Gated DeltaNet Figure 1：0 公式，全是嵌套 block + 残差 ⊕ + zoom callout）。
+2. 公式只保留 1–2 条核心公式，并挂在它描述的模块面板内；不要平铺推导、并行形式或记号表。
+3. 写完跑 `style-audit`：`formulaWall` / `formulaOverload` 必须为 0（同一列竖排 ≥4 条 math 即公式墙；math > 6 条且公式数 > 连线数即公式过载）。
+
+## 图类型分型（Round 34，写 `.sema` 时必做）
+
+1. 先判图类型，再选风格：在头部注释写 `# figure-type: <类型>`，取 `architecture` / `pipeline` / `data` / `comparison` / `running-example` / `concept`。**不要把所有图都套成「模块组合 + 嵌套 + 连接」**——那是 architecture / pipeline 类主图的风格。
+2. 按类型惯例出图：
+   - `architecture`：嵌套容器（外层 block 包含内层子模块）+ 残差/跳连/回边/门控路径 + `zoom_callout` 展开关键子模块；公式 ≤2 条挂在模块内。
+   - `pipeline`：≥3 个阶段容器 + 阶段间连接箭头 + 每阶段机制微图；同样适用公式门禁。
+   - `data`：对齐子图网格（`(a) ` 子图标签）+ 真实数值数据图元（`bars`/`grouped_bars`/`heatmap`/`curve`/`table`）；不要流程箭头串联、不要嵌套模块 + zoom。
+   - `comparison`：同行或同列对齐的比较容器（同 y ±8 或同 x ±8）+ 同一套微图与坐标尺度；不要嵌套模块 + zoom。
+   - `running-example`：同一示例值贯穿多阶段（跨 ≥18%H 重复出现），按步骤推进。
+   - `concept`：视觉隐喻（`illustration`/`asset`/`box3d`/`slab`）+ 文本；不要嵌套模块 + zoom。
+3. 写完跑 `style-audit`：`figureTypePlan` = 0、`figureTypeFit` = 1、`styleTypeMismatch` = 0（`formulaWall`/`formulaOverload` 只对 architecture/pipeline 生效）。
+
+## 模型模块内部架构（Round 35，写 `.sema` 时必做）
+
+1. 模型块（Transformer / Encoder / Decoder / Latent Transformer / LLM / Actor / Critic / Planner / Memory / Retriever 等）不要只写一个标签框：在容器内画嵌套子模块（self-attention / cross-attention / MLP / 位置编码 / 残差 ⊕ / 卷积 stem / 投影），参考 Whisper Figure 1 与 BLT Figure 2。
+2. 每个顶层面板（≥2% 画布）都要有连线/箭头接入数据流（`floatingPanel` = 0）；底栏面板不要复述顶栏卡片内容。
+3. `illustration kind=matrix` 且 size ≥ 80 时在左侧或下方加行/列标签（`unlabeledMatrix` = 0）。
+4. 写完跑 `style-audit`：`hollowModule` = 0、`floatingPanel` = 0、`unlabeledMatrix` = 0。
+
+## 参考图驱动生成（Round 36，写 `.sema` 前必做）
+
+生成新图不要凭空排版：先检索同类型顶会参考图，再按参考图骨架起稿（用户 2026-12-29 反馈：「要有参考能力比如给定要生成的内容，自动检索相似类型顶会参考图，然后严格按照参考图生成」）。
+
+1. **写 `content.json`**：`figureType` / `title` / `topology`（原型 + 理由）/ `keywords` / `modules`（≥3）/ `examples` / `numbers` / `illustrative` / `abbr` / `panels[]`；每个 panel 用 `kind`：`modules`（`items` 可写 `{title, sub:[...]}` 画模块内部子块）/ `chips` / `list` / `formula` / `heatmap` / `bars`，可带 `extra` 注释行。
+2. **起稿**：`node bin/refgen.mjs --content content.json --type architecture --out fig.sema --report report.json`。脚本用 `refpick` 检索同 pattern 参考图（45 张顶会图集），把参考图的归一化面板几何 / 栏数 / 宽高比 / 色系 / 正文字号拟合到画布，输出面板框、阶段徽章、模块卡片、数据面板与沿沟槽走的网格邻接箭头，并在头部写 `# reference: <atlas id> — <理由>`。
+3. **只填充内容**：在面板内细化模块内部子块、残差/跳连、≤2 条公式、真实示例与数值；**不要改面板矩形几何**（`referenceFit` 的面板 IoU 依赖它）。
+4. **复核**：`node skills/semagram-figure/scripts/style-audit.mjs fig.sema` → `referencePlan` = 1、`referenceFit` = 1、其余 0 告警；再跑 `qa_gate` 与 `verify --design --strict --geometry`。
+
+早于 Round 36 的历史图在头部保留 `# reference: legacy — …`；新图不允许用 legacy。
 
 ## PDF / Idea → 机制级参考设计新图
 

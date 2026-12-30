@@ -8,7 +8,22 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, findRoot } from "./_lib.mjs";
 import { loadElements } from "./_elements.mjs";
 
-const RICH_DSL = new Set(["heatmap", "curve", "bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "icon", "wave", "math", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack"]);
+// Mechanism micro-visuals only: containers (panel) and generic labels (icon/math) are counted
+// separately, so a wall of panels + icons can no longer pass as "mechanism detail".
+const RICH_DSL = new Set(["heatmap", "curve", "bars", "grouped_bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "illustration", "wave", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack", "tokens", "dot_row", "chip_row", "logo"]);
+const CONTAINER_DSL = new Set(["panel"]);
+const LABEL_DSL = new Set(["icon", "math"]);
+const DATA_ATOMS = new Set(["bars", "grouped_bars", "heatmap", "curve", "scatter", "boxplot", "radar"]);
+// Concrete artifacts: paper-specific examples, illustrations, 3D blocks, real data and formulas.
+const CONCRETE_GROUPS = {
+  asset: ["asset", "logo"],
+  illustration: ["illustration"],
+  threeD: ["box3d", "slab"],
+  data: ["heatmap", "curve", "bars", "grouped_bars", "scatter", "boxplot", "radar"],
+  tokens: ["tokens", "chip_row", "dot_row"],
+  math: ["math"],
+};
+const TEXTURE_DSL = new Set(["asset", "logo", "illustration", "box3d", "slab"]);
 
 function countBlocks(blocks, stats) {
   for (const b of blocks || []) {
@@ -18,21 +33,36 @@ function countBlocks(blocks, stats) {
   }
 }
 function verdict(kind, stats, microTypesList, textBlocks, opts, extra = {}) {
-  const minRich = Number(opts["min-rich"] ?? 6), minTypes = Number(opts["min-types"] ?? 3), minRatio = Number(opts["min-ratio"] ?? 0.4);
   const rich = microTypesList.reduce((a, t) => a + (stats[t] || 0), 0);
   const microTypes = microTypesList.filter((t) => (stats[t] || 0) > 0).length;
+  const dataAtoms = extra.dataAtoms ?? [...DATA_ATOMS].reduce((a, t) => a + (stats[t] || 0), 0);
+  const pureData = dataAtoms >= 3 && textBlocks <= 1 && dataAtoms >= rich * 0.5;
+  const minRich = Number(opts["min-rich"] ?? (pureData ? 3 : 6));
+  const minTypes = Number(opts["min-types"] ?? (pureData ? 2 : 3));
+  const minRatio = Number(opts["min-ratio"] ?? 0.4);
   const ratio = rich + textBlocks > 0 ? rich / (rich + textBlocks) : 1;
+  const containers = [...CONTAINER_DSL].reduce((a, t) => a + (stats[t] || 0), 0);
+  const labels = [...LABEL_DSL].reduce((a, t) => a + (stats[t] || 0), 0);
+  const concreteCats = Object.entries(CONCRETE_GROUPS).filter(([, types]) => types.some((t) => (stats[t] || 0) > 0)).map(([g]) => g);
+  const texture = [...TEXTURE_DSL].reduce((a, t) => a + (stats[t] || 0), 0);
   const reasons = [];
   if (rich < minRich) reasons.push(`micro-visuals ${rich} < ${minRich}`);
   if (microTypes < minTypes) reasons.push(`distinct micro types ${microTypes} < ${minTypes}`);
   if (ratio < minRatio) reasons.push(`micro ratio ${ratio.toFixed(2)} < ${minRatio} (text blocks dominate)`);
+  if (kind === "semagram" && !pureData) {
+    if (concreteCats.length < 2) reasons.push(`concrete artifacts ${concreteCats.length} < 2 (${concreteCats.join("/") || "none"})`);
+    if (texture < 1) reasons.push("no example/illustration/3D artifact (asset / illustration / box3d / slab)");
+  } else if (kind !== "semagram" && dataAtoms < 3) {
+    reasons.push(`data micro-visuals ${dataAtoms} < 3 (heatmap / bars / curve / scatter / boxplot / radar)`);
+  }
   const pass = reasons.length === 0;
   return {
-    kind, pass, rich, microTypes, textBlocks, ratio: Number(ratio.toFixed(3)),
+    kind, pass, rich, microTypes, textBlocks, ratio: Number(ratio.toFixed(3)), dataAtoms, pureData,
+    containers, labels, concreteCats, texture,
     blocks: stats, thresholds: { minRich, minTypes, minRatio },
     detail: pass
-      ? `micro=${rich} types=${microTypes} textBlocks=${textBlocks} ratio=${ratio.toFixed(2)}`
-      : `text-box heavy: ${reasons.join("; ")} — add mechanism micro-visuals (heatmap / curve / bars / graph / tensor / tokens / chain / merge / layers / vec / db / formula)`,
+      ? `micro=${rich} types=${microTypes} textBlocks=${textBlocks} ratio=${ratio.toFixed(2)} concrete=${concreteCats.join("/") || "-"}${pureData ? " (pure-data thresholds)" : ""}`
+      : `text-box heavy: ${reasons.join("; ")} — add mechanism micro-visuals (heatmap / curve / bars / graph / tensor / tokens / chain / merge / layers / vec / db / formula) and paper-specific artifacts (asset / illustration / 3D / real tokens / math)`,
     ...extra,
   };
 }
@@ -67,10 +97,15 @@ export async function auditFigure(file, opts = {}) {
   }
   const srcEls = await loadElements(abs, root);
   const stats = {};
-  for (const e of srcEls.elements) stats[e.type] = (stats[e.type] || 0) + 1;
+  let dataAtoms = 0;
+  for (const e of srcEls.elements) {
+    const t = e.type === "poly" && e.role === "bars" ? "bars" : e.type;
+    stats[t] = (stats[t] || 0) + 1;
+    if (DATA_ATOMS.has(t)) dataAtoms++;
+  }
   const textBoxes = srcEls.elements.filter((e) => e.type === "rect" && e.label).length;
   const micro = [...RICH_DSL];
-  const r = verdict("semagram", stats, micro, textBoxes, opts, { micro });
+  const r = verdict("semagram", stats, micro, textBoxes, opts, { micro, dataAtoms });
   return { file: abs, ...r };
 }
 

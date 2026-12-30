@@ -1,0 +1,99 @@
+# topology: dual-line-dataflow — 双轨并行：上轨 VLM 前缀流（图像/语言/状态→PaliGemma→KV），下轨动作专家流（噪声动作→流匹配→Euler 积分），经前缀注意力桥接
+# reference: legacy — Round 36 之前生成的图（早于参考图驱动流程）；Round 36 起的新图必须写真实参考图 id 并过 referenceFit
+canvas w=1240 h=780 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
+
+# ---- track zones (dashed, no fill) ----
+zone x=320 y=64 w=880 h=236 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
+zone x=320 y=324 w=880 h=420 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
+
+# ---- training recipe panel (left) ----
+panel x=40 y=64 w=260 h=680 fill=#e2e8f0 stroke=#cbd5e1 sw=1.2 rx=8
+illustration kind=step_badge n=3 x=56 y=76 size=24 r=10 color=#1d4ed8
+text x=88 y=96 size=24 weight=700 color=#111827 text="Training recipe"
+text x=56 y=140 size=20 weight=700 color=#111827 text="Pre-train"
+text x=56 y=170 size=20 color=#334155 text="OXE · 22 robots"
+text x=56 y=196 size=20 color=#334155 text="own · 903M steps"
+text x=56 y=222 size=20 color=#334155 text="7 robots · 68 tasks"
+bars x=56 y=244 w=200 h=96 dir=h values="9.1,10.6,79.7" labels="OXE,single,dual" colors="#93c5fd,#5eead4,#f59e0b" label_size=16 label_w=56
+math x=56 y=364 size=16 expr="n^{0.43} \text{ weighting}"
+text x=56 y=392 size=20 color=#475569 text="zero-pad to 18 dims"
+line x1=56 y1=412 x2=284 y2=412 stroke=#cbd5e1 sw=0.8 dash="3,3"
+text x=56 y=444 size=20 weight=700 color=#111827 text="Post-train"
+text x=56 y=472 size=20 color=#334155 text="task-specific data"
+text x=56 y=498 size=20 color=#334155 text="5–100+ hours"
+text x=56 y=524 size=20 color=#475569 text="tasks"
+chip_row x=56 y=532 items="fold,clean,bus" w=56 h=28 gap=6 rx=6 colors="#dbeafe,#ccfbf1,#ffedd5" size=16 sw=0.8 stroke=#94a3b8
+line x1=56 y1=580 x2=284 y2=580 stroke=#cbd5e1 sw=0.8 dash="3,3"
+text x=56 y=612 size=20 weight=700 color=#111827 text="High-level policy"
+text x=56 y=640 size=20 color=#334155 text="VLM decomposes tasks"
+text x=56 y=666 size=20 color=#334155 text="into subtasks"
+
+# ---- top track: VLM prefix stream ----
+illustration kind=step_badge n=1 x=340 y=76 size=24 r=10 color=#1d4ed8
+text x=372 y=96 size=24 weight=700 color=#111827 text="VLM prefix stream"
+illustration kind=render_grid n=2 x=340 y=120 size=56 color=#1d4ed8 accent=#f59e0b fill=#eaf4ff
+text x=404 y=140 size=20 color=#334155 text="images"
+text x=404 y=166 size=20 color=#334155 text="language"
+chip_row x=340 y=184 items="fold,the,mat" w=48 h=28 gap=4 rx=6 colors="#dbeafe,#ccfbf1,#ffedd5" size=16 sw=0.8 stroke=#94a3b8
+text x=340 y=232 size=20 color=#334155 text="state"
+vec x=340 y=240 n=6 cw=14 ch=18 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+math x=436 y=256 size=16 expr="q_t"
+rect x=520 y=140 w=104 h=84 rx=6 fill=#e2e8f0 stroke=#cbd5e1 sw=0.8
+text x=572 y=172 size=20 align=middle color=#111827 text="Encoders"
+text x=572 y=198 size=20 align=middle color=#111827 text="proj."
+text x=644 y=156 size=20 color=#334155 text="prefix tokens"
+chip_row x=644 y=168 items="I,ℓ,fold,the,q" w=40 h=28 gap=4 rx=6 colors="#dbeafe,#ccfbf1,#ccfbf1,#ccfbf1,#ffedd5" size=16 sw=0.8 stroke=#94a3b8
+box3d x=876 y=130 w=180 h=120 depth=10 fill=#eaf4ff top=#dbeafe side=#bfdbfe stroke=#1e293b sw=1.2 shadow=0 label="PaliGemma VLM" label_size=20 label_color=#111827
+text x=966 y=222 size=16 align=middle color=#334155 text="3B · shared weights"
+rect x=1080 y=140 w=100 h=84 rx=6 fill=#e2e8f0 stroke=#cbd5e1 sw=0.8
+text x=1130 y=172 size=20 align=middle color=#111827 text="KV cache"
+text x=1130 y=198 size=16 align=middle color=#334155 text="cached"
+line x1=492 y1=198 x2=520 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=624 y1=182 x2=644 y2=182 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=860 y1=182 x2=876 y2=182 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1066 y1=182 x2=1080 y2=182 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# ---- bottom track: action expert stream ----
+illustration kind=step_badge n=2 x=340 y=336 size=24 r=10 color=#1d4ed8
+text x=372 y=356 size=24 weight=700 color=#111827 text="Action expert stream"
+math x=340 y=388 size=16 expr="A_t"
+text x=440 y=388 size=16 color=#475569 text="H = 50"
+vec x=340 y=396 n=8 cw=20 ch=22 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+math x=340 y=440 size=16 expr="\epsilon"
+vec x=340 y=448 n=8 cw=20 ch=22 colors="#e2e8f0,#94a3b8,#475569,#1e293b" sw=0.8
+math x=340 y=492 size=16 expr="A_t^\tau"
+vec x=340 y=500 n=8 cw=20 ch=22 colors="#cbd5e1,#93c5fd,#64748b,#1d4ed8" sw=0.8
+math x=340 y=552 size=16 expr="A^\tau = \tau A + (1 - \tau)\epsilon"
+
+panel x=520 y=392 w=300 h=260 fill=#fff6df stroke=#f59e0b sw=1.2 rx=8
+text x=536 y=424 size=28 weight=700 color=#92400e text="Action expert"
+text x=536 y=452 size=20 color=#475569 text="300M · separate weights"
+heatmap x=560 y=472 w=100 h=100 cols=5 rows=5 values="1,0,0,0,0, 1,1,0,0,0, 1,1,1,0,0, 1,1,1,1,1, 1,1,1,1,1" xlabels="I,L,q,a1,a2" ylabels="I,L,q,a1,a2" label_size=16 colors="#e2e8f0,#93c5fd,#1d4ed8" gap=2 rx=2 vmin=0 vmax=1
+text x=676 y=492 size=20 color=#334155 text="attention"
+text x=676 y=518 size=20 color=#334155 text="mask"
+text x=676 y=540 size=16 color=#475569 text="prefix + action"
+math x=536 y=604 size=16 expr="L = \mathbb{E} \| v_\theta - (A_t - \epsilon) \|^2"
+text x=536 y=632 size=20 color=#475569 text="flow matching loss"
+
+panel x=840 y=392 w=240 h=260 fill=#e6f7f7 stroke=#cbd5e1 sw=1.2 rx=8
+text x=856 y=424 size=24 weight=700 color=#111827 text="Euler steps"
+math x=856 y=456 size=16 expr="v_\theta(A_t^\tau, o_t)"
+vec x=856 y=464 n=8 cw=20 ch=22 colors="#ccfbf1,#5eead4,#0f766e,#115e59" sw=0.8
+math x=856 y=516 size=16 expr="A_t^{\tau+\delta} = A_t^\tau + \delta v_\theta"
+vec x=856 y=536 n=10 cw=16 ch=20 colors="#e6f7f7,#99f6e4,#5eead4,#0f766e,#134e4a" sw=0.8
+text x=856 y=580 size=20 color=#334155 text="10 steps · δ = 0.1"
+math x=856 y=608 size=16 expr="\tau: 0 \rightarrow 1"
+
+math x=1096 y=412 size=16 expr="A_t"
+vec x=1096 y=420 n=6 cw=16 ch=18 dir=v colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
+icon kind=robot x=1120 y=436 size=40 color=#334155 style=line
+text x=1140 y=504 size=20 align=middle color=#111827 text="robot"
+
+line x1=500 y1=520 x2=520 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=820 y1=520 x2=840 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1080 y1=520 x2=1096 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=300 y1=180 x2=320 y2=180 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=300 y1=520 x2=320 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# ---- prefix attention bridge (top KV -> action expert) ----
+path d="M 1130 224 L 1130 352 L 660 352 L 660 392" stroke=#1d4ed8 sw=1.6 dash="5,3" arrow=end arrow_size=5 arrow_units=px label="prefix attention" label_size=16 label_color=#334155 label_bg=#ffffff

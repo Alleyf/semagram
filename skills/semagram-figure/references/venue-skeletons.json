@@ -1,0 +1,1975 @@
+{
+ "version": 1,
+ "source": "venue-catalog.json + probe/ref_guide",
+ "count": 45,
+ "skeletons": [
+  {
+   "id": "A01",
+   "pattern": "conceptual",
+   "venue": "ACL",
+   "year": 2023,
+   "title": "C on FEDE : Contrastive Feature Decomposition for Multimodal Sentiment Analysis",
+   "size": [
+    520,
+    284
+   ],
+   "aspect": 1.83,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "green",
+    "purple"
+   ],
+   "palette": [
+    {
+     "color": "#9cb765",
+     "tone": "green"
+    },
+    {
+     "color": "#a998ba",
+     "tone": "purple"
+    },
+    {
+     "color": "#4aaac5",
+     "tone": "cyan"
+    },
+    {
+     "color": "#f49b56",
+     "tone": "orange"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": true,
+   "hasHeader": false
+  },
+  {
+   "id": "A02",
+   "pattern": "architecture",
+   "venue": "NeurIPS",
+   "year": 2024,
+   "title": "How to Continually Adapt Text-to-Image Diffusion Models for Flexible Customization?",
+   "size": [
+    520,
+    210
+   ],
+   "aspect": 2.48,
+   "columns": 3,
+   "panels": [
+    {
+     "x": 0.004,
+     "y": 0.019,
+     "w": 0.367,
+     "h": 0.971
+    },
+    {
+     "x": 0.383,
+     "y": 0.024,
+     "w": 0.254,
+     "h": 0.976
+    },
+    {
+     "x": 0.637,
+     "y": 0.024,
+     "w": 0.356,
+     "h": 0.976
+    }
+   ],
+   "tones": [
+    "orange"
+   ],
+   "palette": [
+    {
+     "color": "#f9e4d9",
+     "tone": "orange"
+    },
+    {
+     "color": "#f8e9e6",
+     "tone": "rose"
+    },
+    {
+     "color": "#d8d7d8",
+     "tone": "slate"
+    },
+    {
+     "color": "#c8c7c8",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "A03",
+   "pattern": "architecture",
+   "venue": "ACL",
+   "year": 2023,
+   "title": "Prosody- TTS : Improving Prosody with Masked Autoencoder and Conditional Diffusion Model For Expressive Text-to-Speech",
+   "size": [
+    520,
+    256
+   ],
+   "aspect": 2.03,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.073,
+     "y": 0.02,
+     "w": 0.375,
+     "h": 0.789
+    },
+    {
+     "x": 0.483,
+     "y": 0.102,
+     "w": 0.483,
+     "h": 0.656
+    }
+   ],
+   "tones": [
+    "yellow"
+   ],
+   "palette": [
+    {
+     "color": "#fdf4d5",
+     "tone": "yellow"
+    },
+    {
+     "color": "#fdf2cc",
+     "tone": "yellow"
+    },
+    {
+     "color": "#f8eccb",
+     "tone": "yellow"
+    },
+    {
+     "color": "#fcedd4",
+     "tone": "orange"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": true,
+   "hasHeader": false
+  },
+  {
+   "id": "F01",
+   "pattern": "framework",
+   "venue": "NeurIPS",
+   "year": 2024,
+   "title": "Agent Planning with World Knowledge Model",
+   "size": [
+    520,
+    214
+   ],
+   "aspect": 2.43,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.013,
+     "y": 0.019,
+     "w": 0.412,
+     "h": 0.958
+    },
+    {
+     "x": 0.433,
+     "y": 0.019,
+     "w": 0.554,
+     "h": 0.953
+    }
+   ],
+   "tones": [
+    "blue",
+    "yellow"
+   ],
+   "palette": [
+    {
+     "color": "#d6eafd",
+     "tone": "blue"
+    },
+    {
+     "color": "#fdfcd8",
+     "tone": "yellow"
+    },
+    {
+     "color": "#fefce4",
+     "tone": "yellow"
+    },
+    {
+     "color": "#e4e9fc",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "F03",
+   "pattern": "framework",
+   "venue": "ICLR",
+   "year": 2025,
+   "title": "MMed-RAG: Versatile Multimodal RAG System for Medical Vision Language Models",
+   "size": [
+    520,
+    264
+   ],
+   "aspect": 1.97,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.015,
+     "y": 0.424,
+     "w": 0.838,
+     "h": 0.561
+    }
+   ],
+   "tones": [
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#e4f3fe",
+     "tone": "blue"
+    },
+    {
+     "color": "#d8d9d5",
+     "tone": "slate"
+    },
+    {
+     "color": "#c8c9c5",
+     "tone": "slate"
+    },
+    {
+     "color": "#989995",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "P01",
+   "pattern": "pipeline",
+   "venue": "NeurIPS",
+   "year": 2024,
+   "title": "DiffuPac: Contextual Mimicry in Adversarial Packets Generation via Diffusion Model",
+   "size": [
+    520,
+    296
+   ],
+   "aspect": 1.76,
+   "columns": 3,
+   "panels": [
+    {
+     "x": 0.671,
+     "y": 0.024,
+     "w": 0.313,
+     "h": 0.767
+    },
+    {
+     "x": 0.204,
+     "y": 0.108,
+     "w": 0.458,
+     "h": 0.655
+    },
+    {
+     "x": 0.01,
+     "y": 0.236,
+     "w": 0.192,
+     "h": 0.74
+    }
+   ],
+   "tones": [
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#c3d8ec",
+     "tone": "blue"
+    },
+    {
+     "color": "#bed4e8",
+     "tone": "blue"
+    },
+    {
+     "color": "#aaa9aa",
+     "tone": "slate"
+    },
+    {
+     "color": "#c7c7c8",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.92,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "P02",
+   "pattern": "teaser",
+   "venue": "ACL",
+   "year": 2026,
+   "title": "Assessing Y -Axis Influence: Bias in Multimodal Language Models on Chart-to-Table Translation",
+   "size": [
+    520,
+    178
+   ],
+   "aspect": 2.92,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#0d6ee3",
+     "tone": "blue"
+    },
+    {
+     "color": "#e9f9fd",
+     "tone": "cyan"
+    },
+    {
+     "color": "#136ce4",
+     "tone": "blue"
+    },
+    {
+     "color": "#74acf7",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 0.77,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "P03",
+   "pattern": "pipeline",
+   "venue": "NeurIPS",
+   "year": 2025,
+   "title": "Track, Inpaint, Resplat: Subject-driven 3D and 4D Generation with Progressive Texture Infilling",
+   "size": [
+    520,
+    278
+   ],
+   "aspect": 1.87,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "yellow",
+    "cyan"
+   ],
+   "palette": [
+    {
+     "color": "#fbefc2",
+     "tone": "yellow"
+    },
+    {
+     "color": "#fcda6a",
+     "tone": "yellow"
+    },
+    {
+     "color": "#dcf1fa",
+     "tone": "cyan"
+    },
+    {
+     "color": "#fad975",
+     "tone": "yellow"
+    }
+   ],
+   "bodyPxPctW": 2.5,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "C01",
+   "pattern": "conceptual",
+   "venue": "ACL",
+   "year": 2026,
+   "title": "ARM 2: Adaptive Reasoning Model with Vision Understanding and Executable Code",
+   "size": [
+    520,
+    224
+   ],
+   "aspect": 2.32,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.019,
+     "y": 0.018,
+     "w": 0.64,
+     "h": 0.375
+    }
+   ],
+   "tones": [
+    "cyan"
+   ],
+   "palette": [
+    {
+     "color": "#e8fcfd",
+     "tone": "cyan"
+    },
+    {
+     "color": "#d8d8d9",
+     "tone": "slate"
+    },
+    {
+     "color": "#d9fbfd",
+     "tone": "cyan"
+    },
+    {
+     "color": "#b8b8b9",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 0.96,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "C02",
+   "pattern": "conceptual",
+   "venue": "ICML",
+   "year": 2024,
+   "title": "DiffAug: Enhance Unsupervised Contrastive Learning with Domain-Knowledge-Free Diffusion-based Data Augmentation",
+   "size": [
+    520,
+    208
+   ],
+   "aspect": 2.5,
+   "columns": 3,
+   "panels": [
+    {
+     "x": 0.304,
+     "y": 0.019,
+     "w": 0.346,
+     "h": 0.827
+    },
+    {
+     "x": 0.004,
+     "y": 0.13,
+     "w": 0.296,
+     "h": 0.712
+    },
+    {
+     "x": 0.648,
+     "y": 0.168,
+     "w": 0.348,
+     "h": 0.678
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#787877",
+     "tone": "slate"
+    },
+    {
+     "color": "#878787",
+     "tone": "slate"
+    },
+    {
+     "color": "#d7d7d7",
+     "tone": "slate"
+    },
+    {
+     "color": "#b8b8b7",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 2.5,
+   "hasLegend": true,
+   "hasHeader": false
+  },
+  {
+   "id": "T02",
+   "pattern": "taxonomy",
+   "venue": "NeurIPS",
+   "year": 2024,
+   "title": "A survey and benchmark of high-dimensional Bayesian optimization of discrete sequences",
+   "size": [
+    520,
+    518
+   ],
+   "aspect": 1,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#2473a6",
+     "tone": "blue"
+    },
+    {
+     "color": "#1d6896",
+     "tone": "blue"
+    },
+    {
+     "color": "#277db8",
+     "tone": "blue"
+    },
+    {
+     "color": "#2b89c8",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 0.96,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "T03",
+   "pattern": "taxonomy",
+   "venue": "ACL",
+   "year": 2025,
+   "title": "CRAB : Cross-environment Agent Benchmark for Multimodal Language Model Agents",
+   "size": [
+    520,
+    384
+   ],
+   "aspect": 1.35,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "blue",
+    "orange",
+    "green"
+   ],
+   "palette": [
+    {
+     "color": "#dce7fc",
+     "tone": "blue"
+    },
+    {
+     "color": "#f8edd9",
+     "tone": "orange"
+    },
+    {
+     "color": "#e5f2de",
+     "tone": "green"
+    },
+    {
+     "color": "#e3e9fb",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.54,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "S01",
+   "pattern": "teaser",
+   "venue": "ICML",
+   "year": 2025,
+   "title": "Locate-then-edit for Multi-hop Factual Recall under Knowledge Editing",
+   "size": [
+    520,
+    202
+   ],
+   "aspect": 2.57,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#293787",
+     "tone": "blue"
+    },
+    {
+     "color": "#265798",
+     "tone": "blue"
+    },
+    {
+     "color": "#2379aa",
+     "tone": "blue"
+    },
+    {
+     "color": "#28448c",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "S02",
+   "pattern": "teaser",
+   "venue": "NeurIPS",
+   "year": 2024,
+   "title": "Task Me Anything",
+   "size": [
+    520,
+    282
+   ],
+   "aspect": 1.84,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "blue",
+    "orange"
+   ],
+   "palette": [
+    {
+     "color": "#d8d7d7",
+     "tone": "slate"
+    },
+    {
+     "color": "#a5c3eb",
+     "tone": "blue"
+    },
+    {
+     "color": "#fcd49b",
+     "tone": "orange"
+    },
+    {
+     "color": "#fbd6a5",
+     "tone": "orange"
+    }
+   ],
+   "bodyPxPctW": 0.96,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "S03",
+   "pattern": "teaser",
+   "venue": "ICML",
+   "year": 2025,
+   "title": "M2PDE: Compositional Generative Multiphysics and Multi-component PDE Simulation",
+   "size": [
+    520,
+    256
+   ],
+   "aspect": 2.03,
+   "columns": 3,
+   "panels": [
+    {
+     "x": 0.046,
+     "y": 0.094,
+     "w": 0.277,
+     "h": 0.832
+    },
+    {
+     "x": 0.392,
+     "y": 0.125,
+     "w": 0.398,
+     "h": 0.828
+    },
+    {
+     "x": 0.773,
+     "y": 0.602,
+     "w": 0.204,
+     "h": 0.324
+    }
+   ],
+   "tones": [
+    "cyan"
+   ],
+   "palette": [
+    {
+     "color": "#a8e8e4",
+     "tone": "cyan"
+    },
+    {
+     "color": "#d7d7d9",
+     "tone": "slate"
+    },
+    {
+     "color": "#d9e3f8",
+     "tone": "blue"
+    },
+    {
+     "color": "#4772c7",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.92,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD01",
+   "pattern": "architecture",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "CanViT: Toward Active-Vision Foundation Models",
+   "size": [
+    520,
+    456
+   ],
+   "aspect": 1.14,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.031,
+     "y": 0.007,
+     "w": 0.608,
+     "h": 0.945
+    },
+    {
+     "x": 0.458,
+     "y": 0.007,
+     "w": 0.542,
+     "h": 0.941
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#cba9da",
+     "tone": "purple"
+    },
+    {
+     "color": "#e7fce9",
+     "tone": "green"
+    },
+    {
+     "color": "#eafcfb",
+     "tone": "cyan"
+    },
+    {
+     "color": "#d8d6d8",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 2.31,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "HD02",
+   "pattern": "architecture",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "Scene-Adaptive VLA: Efficient Autonomous Driving via Dynamic Layer Routing",
+   "size": [
+    520,
+    296
+   ],
+   "aspect": 1.76,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d8d8d9",
+     "tone": "slate"
+    },
+    {
+     "color": "#a8a7a9",
+     "tone": "slate"
+    },
+    {
+     "color": "#c8c8c9",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD03",
+   "pattern": "architecture",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "Squeezing Capacity from Multimodal Large Language Models for Subject-driven Generation",
+   "size": [
+    520,
+    374
+   ],
+   "aspect": 1.39,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.008,
+     "y": 0.078,
+     "w": 0.631,
+     "h": 0.757
+    },
+    {
+     "x": 0.7,
+     "y": 0.246,
+     "w": 0.3,
+     "h": 0.439
+    }
+   ],
+   "tones": [
+    "blue",
+    "green"
+   ],
+   "palette": [
+    {
+     "color": "#d7e6f6",
+     "tone": "blue"
+    },
+    {
+     "color": "#e8f6e3",
+     "tone": "green"
+    },
+    {
+     "color": "#f6e2d5",
+     "tone": "orange"
+    },
+    {
+     "color": "#e6f5de",
+     "tone": "green"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD04",
+   "pattern": "architecture",
+   "venue": "AAAI",
+   "year": 2027,
+   "title": "FedVLMBench: Benchmarking Federated Fine-Tuning of Vision-Language Models",
+   "size": [
+    520,
+    372
+   ],
+   "aspect": 1.4,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.008,
+     "y": 0.005,
+     "w": 0.754,
+     "h": 0.987
+    },
+    {
+     "x": 0.738,
+     "y": 0.602,
+     "w": 0.258,
+     "h": 0.387
+    }
+   ],
+   "tones": [
+    "rose",
+    "yellow",
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#d6e5d5",
+     "tone": "slate"
+    },
+    {
+     "color": "#fce4e3",
+     "tone": "rose"
+    },
+    {
+     "color": "#fef3d5",
+     "tone": "yellow"
+    },
+    {
+     "color": "#dbe8f5",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "HD05",
+   "pattern": "architecture",
+   "venue": "ICML",
+   "year": 2024,
+   "title": "NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models",
+   "size": [
+    520,
+    396
+   ],
+   "aspect": 1.31,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.013,
+     "y": 0.255,
+     "w": 0.492,
+     "h": 0.669
+    },
+    {
+     "x": 0.612,
+     "y": 0.611,
+     "w": 0.377,
+     "h": 0.301
+    }
+   ],
+   "tones": [
+    "orange",
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#fbe5d7",
+     "tone": "orange"
+    },
+    {
+     "color": "#dae2f3",
+     "tone": "blue"
+    },
+    {
+     "color": "#d7d7d9",
+     "tone": "slate"
+    },
+    {
+     "color": "#fde599",
+     "tone": "yellow"
+    }
+   ],
+   "bodyPxPctW": 2.12,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD06",
+   "pattern": "framework",
+   "venue": "AAAI",
+   "year": 2027,
+   "title": "StrataMem: Heterogeneous Memory Abstractions for Efficient Streaming Video Reasoning",
+   "size": [
+    520,
+    400
+   ],
+   "aspect": 1.3,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.258,
+     "y": 0.67,
+     "w": 0.727,
+     "h": 0.313
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d8d8d7",
+     "tone": "slate"
+    },
+    {
+     "color": "#c8c7c7",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD07",
+   "pattern": "framework",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "Depth-to-RGB: Repurposing a Frozen Depth Estimator for Geometry-Guided Compositing",
+   "size": [
+    520,
+    492
+   ],
+   "aspect": 1.06,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.006,
+     "y": 0.049,
+     "w": 0.813,
+     "h": 0.423
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#838383",
+     "tone": "slate"
+    },
+    {
+     "color": "#7a7a7a",
+     "tone": "slate"
+    },
+    {
+     "color": "#d8e7fa",
+     "tone": "blue"
+    },
+    {
+     "color": "#e8d9ca",
+     "tone": "orange"
+    }
+   ],
+   "bodyPxPctW": 1.54,
+   "hasLegend": true,
+   "hasHeader": false
+  },
+  {
+   "id": "HD08",
+   "pattern": "framework",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "ClinTRACE: Benchmarking Clinical Reasoning as Evidence Accumulates",
+   "size": [
+    520,
+    356
+   ],
+   "aspect": 1.46,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.504,
+     "y": 0.494,
+     "w": 0.235,
+     "h": 0.371
+    },
+    {
+     "x": 0.754,
+     "y": 0.494,
+     "w": 0.235,
+     "h": 0.494
+    }
+   ],
+   "tones": [
+    "purple",
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#dbd3e8",
+     "tone": "purple"
+    },
+    {
+     "color": "#d4e9f6",
+     "tone": "blue"
+    },
+    {
+     "color": "#fbf7e9",
+     "tone": "yellow"
+    },
+    {
+     "color": "#c9e9f9",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD09",
+   "pattern": "framework",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "When Integral Meets Decomposition: A Signal-Level Self-Supervised Feature Decompose Paradigm for Multi-Modal Image Fusion",
+   "size": [
+    520,
+    466
+   ],
+   "aspect": 1.12,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.081,
+     "y": 0.006,
+     "w": 0.912,
+     "h": 0.833
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#c8c7c7",
+     "tone": "slate"
+    },
+    {
+     "color": "#d8d8d7",
+     "tone": "slate"
+    },
+    {
+     "color": "#a8a9a8",
+     "tone": "slate"
+    },
+    {
+     "color": "#b8b8b7",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "HD10",
+   "pattern": "framework",
+   "venue": "AAAI",
+   "year": 2027,
+   "title": "From Correspondence to Pose: Semantic Canonical Fields for Category-Level Object Pose Estimation",
+   "size": [
+    520,
+    458
+   ],
+   "aspect": 1.14,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d6d8d9",
+     "tone": "slate"
+    },
+    {
+     "color": "#c7c7c9",
+     "tone": "slate"
+    },
+    {
+     "color": "#a7a8a9",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.73,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD11",
+   "pattern": "pipeline",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "OpenSearch-VL: An Open Recipe for Frontier Multimodal Search Agents",
+   "size": [
+    520,
+    496
+   ],
+   "aspect": 1.05,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.398,
+     "y": 0.048,
+     "w": 0.598,
+     "h": 0.948
+    },
+    {
+     "x": 0.006,
+     "y": 0.637,
+     "w": 0.49,
+     "h": 0.357
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d8d9d8",
+     "tone": "slate"
+    },
+    {
+     "color": "#c7c8c8",
+     "tone": "slate"
+    },
+    {
+     "color": "#a7a8a8",
+     "tone": "slate"
+    },
+    {
+     "color": "#b7b7b8",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 2.31,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "HD12",
+   "pattern": "pipeline",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "Which Tokens to Merge? Diffusion Dynamics for Efficient Image Generation",
+   "size": [
+    520,
+    332
+   ],
+   "aspect": 1.57,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.044,
+     "y": 0.036,
+     "w": 0.854,
+     "h": 0.416
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d6d6d6",
+     "tone": "slate"
+    },
+    {
+     "color": "#777b7a",
+     "tone": "slate"
+    },
+    {
+     "color": "#5d92a9",
+     "tone": "cyan"
+    },
+    {
+     "color": "#f2cdec",
+     "tone": "purple"
+    }
+   ],
+   "bodyPxPctW": 2.5,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "HD13",
+   "pattern": "pipeline",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "SkillFM: Generating Skills for LLM Agents via Latent Flow Matching",
+   "size": [
+    520,
+    438
+   ],
+   "aspect": 1.19,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.554,
+     "y": 0.11,
+     "w": 0.4,
+     "h": 0.311
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#c7c8c8",
+     "tone": "slate"
+    },
+    {
+     "color": "#d7d8d8",
+     "tone": "slate"
+    },
+    {
+     "color": "#dac9e7",
+     "tone": "purple"
+    },
+    {
+     "color": "#a6a7a8",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 0.96,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD14",
+   "pattern": "pipeline",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "Register Anything Model for Generalizable and Robust Point Cloud Registration",
+   "size": [
+    520,
+    436
+   ],
+   "aspect": 1.19,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d8d8d8",
+     "tone": "slate"
+    },
+    {
+     "color": "#c8c8c8",
+     "tone": "slate"
+    },
+    {
+     "color": "#fdf3cc",
+     "tone": "yellow"
+    },
+    {
+     "color": "#dcd7e5",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD15",
+   "pattern": "pipeline",
+   "venue": "ACL",
+   "year": 2024,
+   "title": "Do LVLM s Understand Charts? Analyzing and Correcting Factual Errors in Chart Captioning",
+   "size": [
+    520,
+    462
+   ],
+   "aspect": 1.13,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.096,
+     "y": 0.08,
+     "w": 0.275,
+     "h": 0.333
+    },
+    {
+     "x": 0.435,
+     "y": 0.307,
+     "w": 0.55,
+     "h": 0.491
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#5a595a",
+     "tone": "slate"
+    },
+    {
+     "color": "#ddecfd",
+     "tone": "blue"
+    },
+    {
+     "color": "#d8c5db",
+     "tone": "purple"
+    },
+    {
+     "color": "#989898",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.92,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD16",
+   "pattern": "conceptual",
+   "venue": "ICML",
+   "year": 2026,
+   "title": "Uncovering the Latent Potential of Deep Intermediate Representations",
+   "size": [
+    520,
+    444
+   ],
+   "aspect": 1.17,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "cyan",
+    "orange"
+   ],
+   "palette": [
+    {
+     "color": "#6bc7d9",
+     "tone": "cyan"
+    },
+    {
+     "color": "#fed49a",
+     "tone": "orange"
+    },
+    {
+     "color": "#98dcec",
+     "tone": "cyan"
+    },
+    {
+     "color": "#fcca47",
+     "tone": "yellow"
+    }
+   ],
+   "bodyPxPctW": 2.12,
+   "hasLegend": true,
+   "hasHeader": false
+  },
+  {
+   "id": "HD17",
+   "pattern": "conceptual",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction",
+   "size": [
+    520,
+    408
+   ],
+   "aspect": 1.27,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.052,
+     "y": 0.49,
+     "w": 0.902,
+     "h": 0.419
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#9aabcc",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD18",
+   "pattern": "conceptual",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "Thinking in Pictures: A Systematic Benchmark for Reasoning-driven Image Generation",
+   "size": [
+    520,
+    388
+   ],
+   "aspect": 1.34,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#dbe6f8",
+     "tone": "blue"
+    },
+    {
+     "color": "#e8d6eb",
+     "tone": "purple"
+    },
+    {
+     "color": "#fde2aa",
+     "tone": "orange"
+    },
+    {
+     "color": "#e9d6f2",
+     "tone": "purple"
+    }
+   ],
+   "bodyPxPctW": 2.12,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD19",
+   "pattern": "conceptual",
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models",
+   "size": [
+    520,
+    378
+   ],
+   "aspect": 1.38,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.387,
+     "y": 0.056,
+     "w": 0.61,
+     "h": 0.944
+    },
+    {
+     "x": 0,
+     "y": 0.614,
+     "w": 0.231,
+     "h": 0.339
+    }
+   ],
+   "tones": [
+    "yellow",
+    "green"
+   ],
+   "palette": [
+    {
+     "color": "#fbf6d4",
+     "tone": "yellow"
+    },
+    {
+     "color": "#caded5",
+     "tone": "green"
+    },
+    {
+     "color": "#bab7b4",
+     "tone": "slate"
+    },
+    {
+     "color": "#cae1d6",
+     "tone": "green"
+    }
+   ],
+   "bodyPxPctW": 0.96,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD20",
+   "pattern": "conceptual",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "Act First, Reason Later: Accelerating On-Policy Distillation for Multi-Turn Agents via Reference-Conditioned Inverse Dynamics",
+   "size": [
+    520,
+    362
+   ],
+   "aspect": 1.44,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.004,
+     "y": 0.21,
+     "w": 0.756,
+     "h": 0.652
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#fdf6d9",
+     "tone": "yellow"
+    },
+    {
+     "color": "#453927",
+     "tone": "orange"
+    },
+    {
+     "color": "#fdf8e7",
+     "tone": "yellow"
+    }
+   ],
+   "bodyPxPctW": 1.73,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD21",
+   "pattern": "teaser",
+   "venue": "ICLR",
+   "year": 2023,
+   "title": "DreamFusion: Text-to-3D using 2D Diffusion",
+   "size": [
+    520,
+    542
+   ],
+   "aspect": 0.96,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "green"
+   ],
+   "palette": [
+    {
+     "color": "#04fa02",
+     "tone": "green"
+    },
+    {
+     "color": "#fbfc02",
+     "tone": "yellow"
+    },
+    {
+     "color": "#fc0001",
+     "tone": "rose"
+    },
+    {
+     "color": "#eaf6fc",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD22",
+   "pattern": "teaser",
+   "venue": "AAAI",
+   "year": 2026,
+   "title": "Rethinking Direct Preference Optimization in Diffusion Models",
+   "size": [
+    520,
+    488
+   ],
+   "aspect": 1.07,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#c7c6c6",
+     "tone": "slate"
+    },
+    {
+     "color": "#b9b8b8",
+     "tone": "slate"
+    },
+    {
+     "color": "#d7d6d7",
+     "tone": "slate"
+    },
+    {
+     "color": "#898787",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.54,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD23",
+   "pattern": "teaser",
+   "venue": "CVPR",
+   "year": 2025,
+   "title": "Compass Control: Multi Object Orientation Control for Text-to-Image Generation",
+   "size": [
+    520,
+    412
+   ],
+   "aspect": 1.26,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#b89887",
+     "tone": "orange"
+    },
+    {
+     "color": "#a9856a",
+     "tone": "orange"
+    },
+    {
+     "color": "#a8a8a8",
+     "tone": "slate"
+    },
+    {
+     "color": "#b89579",
+     "tone": "orange"
+    }
+   ],
+   "bodyPxPctW": 1.15,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD24",
+   "pattern": "teaser",
+   "venue": "ICML",
+   "year": 2026,
+   "title": "Efficient Numeracy in Language Models through Single-Token Number Encodings",
+   "size": [
+    520,
+    334
+   ],
+   "aspect": 1.56,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.531,
+     "y": 0.147,
+     "w": 0.437,
+     "h": 0.79
+    },
+    {
+     "x": 0.038,
+     "y": 0.18,
+     "w": 0.479,
+     "h": 0.749
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d6d8db",
+     "tone": "slate"
+    },
+    {
+     "color": "#c4c7c9",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD25",
+   "pattern": "teaser",
+   "venue": "ICLR",
+   "year": 2025,
+   "title": "GenEx: Generating an Explorable World",
+   "size": [
+    520,
+    326
+   ],
+   "aspect": 1.6,
+   "columns": 2,
+   "panels": [
+    {
+     "x": 0.517,
+     "y": 0.025,
+     "w": 0.475,
+     "h": 0.957
+    },
+    {
+     "x": 0.065,
+     "y": 0.564,
+     "w": 0.442,
+     "h": 0.417
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#989797",
+     "tone": "slate"
+    },
+    {
+     "color": "#64845b",
+     "tone": "green"
+    },
+    {
+     "color": "#575758",
+     "tone": "slate"
+    },
+    {
+     "color": "#676768",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.73,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "HD26",
+   "pattern": "taxonomy",
+   "venue": "NeurIPS",
+   "year": 2025,
+   "title": "PolyMath: Evaluating Mathematical Reasoning in Multilingual Contexts",
+   "size": [
+    520,
+    556
+   ],
+   "aspect": 0.94,
+   "columns": 1,
+   "panels": [],
+   "tones": [
+    "rose",
+    "blue",
+    "orange",
+    "green"
+   ],
+   "palette": [
+    {
+     "color": "#f5d4d2",
+     "tone": "rose"
+    },
+    {
+     "color": "#cee4f4",
+     "tone": "blue"
+    },
+    {
+     "color": "#faebd2",
+     "tone": "orange"
+    },
+    {
+     "color": "#e9eddb",
+     "tone": "green"
+    }
+   ],
+   "bodyPxPctW": 0.58,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD27",
+   "pattern": "taxonomy",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "BioDyad: Synchronize Biomedical Discovery and Machine Learning Engineering",
+   "size": [
+    520,
+    308
+   ],
+   "aspect": 1.69,
+   "columns": 1,
+   "panels": [],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d8d9d9",
+     "tone": "slate"
+    },
+    {
+     "color": "#fcf8e9",
+     "tone": "yellow"
+    },
+    {
+     "color": "#c6c8c9",
+     "tone": "slate"
+    },
+    {
+     "color": "#b6b8b9",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": false,
+   "hasHeader": true
+  },
+  {
+   "id": "HD28",
+   "pattern": "taxonomy",
+   "venue": "AAAI",
+   "year": 2027,
+   "title": "Tree-Constrained Adaptive Coverage Search for Knowledge Extraction Attacks against Retrieval-Augmented Generation",
+   "size": [
+    520,
+    356
+   ],
+   "aspect": 1.46,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.067,
+     "y": 0.084,
+     "w": 0.252,
+     "h": 0.368
+    }
+   ],
+   "tones": [],
+   "palette": [
+    {
+     "color": "#d7d7d7",
+     "tone": "slate"
+    },
+    {
+     "color": "#c8c8c8",
+     "tone": "slate"
+    },
+    {
+     "color": "#a8a9a8",
+     "tone": "slate"
+    },
+    {
+     "color": "#b7b7b7",
+     "tone": "slate"
+    }
+   ],
+   "bodyPxPctW": 2.69,
+   "hasLegend": true,
+   "hasHeader": true
+  },
+  {
+   "id": "HD29",
+   "pattern": "taxonomy",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "UniG2U-Bench: Do Unified Models Advance Multimodal Understanding?",
+   "size": [
+    520,
+    282
+   ],
+   "aspect": 1.84,
+   "columns": 4,
+   "panels": [
+    {
+     "x": 0.006,
+     "y": 0.011,
+     "w": 0.244,
+     "h": 0.975
+    },
+    {
+     "x": 0.254,
+     "y": 0.011,
+     "w": 0.246,
+     "h": 0.482
+    },
+    {
+     "x": 0.502,
+     "y": 0.011,
+     "w": 0.244,
+     "h": 0.486
+    },
+    {
+     "x": 0.748,
+     "y": 0.011,
+     "w": 0.246,
+     "h": 0.482
+    }
+   ],
+   "tones": [
+    "orange"
+   ],
+   "palette": [
+    {
+     "color": "#f4e8db",
+     "tone": "orange"
+    },
+    {
+     "color": "#c5dabd",
+     "tone": "green"
+    }
+   ],
+   "bodyPxPctW": 0.96,
+   "hasLegend": false,
+   "hasHeader": false
+  },
+  {
+   "id": "HD30",
+   "pattern": "taxonomy",
+   "venue": "ICLR",
+   "year": 2027,
+   "title": "RobotEQ-Video: A Video-Centric Benchmark for Social Proactive Intelligence with World-State Taxonomy",
+   "size": [
+    520,
+    276
+   ],
+   "aspect": 1.88,
+   "columns": 1,
+   "panels": [
+    {
+     "x": 0.725,
+     "y": 0.228,
+     "w": 0.237,
+     "h": 0.728
+    }
+   ],
+   "tones": [
+    "blue"
+   ],
+   "palette": [
+    {
+     "color": "#d6e6f6",
+     "tone": "blue"
+    },
+    {
+     "color": "#e6eaf8",
+     "tone": "blue"
+    },
+    {
+     "color": "#c7e5f9",
+     "tone": "blue"
+    },
+    {
+     "color": "#eaf5fc",
+     "tone": "blue"
+    }
+   ],
+   "bodyPxPctW": 1.35,
+   "hasLegend": false,
+   "hasHeader": true
+  }
+ ]
+}

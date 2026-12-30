@@ -28,11 +28,37 @@ function readFace(file) {
     return glyph?u16(table.hmtx+4*Math.min(glyph,last))/units:null;
   };
 }
+// Installed family -> [regular, bold, italic, bold-italic] file names. Only faces present on the
+// machine are read; an unknown family keeps the Arial/Times estimate instead of guessing.
+const FAMILIES={
+  'arial':['arial.ttf','arialbd.ttf','ariali.ttf','arialbi.ttf'],
+  'arial narrow':['arialn.ttf','arialnb.ttf','arialni.ttf','arialnbi.ttf'],
+  'times new roman':['times.ttf','timesbd.ttf','timesi.ttf','timesbi.ttf'],
+  'calibri':['calibri.ttf','calibrib.ttf','calibrii.ttf','calibriz.ttf'],
+  'cambria':['cambria.ttc','cambriab.ttf','cambriai.ttf','cambriaz.ttf'],
+  'cambria math':['cambria.ttc','cambriab.ttf','cambriai.ttf','cambriaz.ttf'],
+  'comic sans ms':['comic.ttf','comicbd.ttf','comici.ttf','comicz.ttf'],
+  'segoe ui':['segoeui.ttf','segoeuib.ttf','segoeuii.ttf','segoeuiz.ttf'],
+  'georgia':['georgia.ttf','georgiab.ttf','georgiai.ttf','georgiaz.ttf'],
+  'consolas':['consola.ttf','consolab.ttf','consolai.ttf','consolaz.ttf'],
+  'verdana':['verdana.ttf','verdanab.ttf','verdanai.ttf','verdanaz.ttf'],
+  'tahoma':['tahoma.ttf','tahomabd.ttf','tahoma.ttf','tahomabd.ttf'],
+  'trebuchet ms':['trebuc.ttf','trebucbd.ttf','trebucit.ttf','trebucbi.ttf'],
+  'courier new':['cour.ttf','courbd.ttf','couri.ttf','courbi.ttf'],
+  'palatino linotype':['pala.ttf','palab.ttf','palai.ttf','palabi.ttf'],
+  'candara':['candara.ttf','candarab.ttf','candarai.ttf','candaraz.ttf'],
+  'corbel':['corbel.ttf','corbelb.ttf','corbeli.ttf','corbelz.ttf'],
+  'constantia':['constan.ttf','constanb.ttf','constani.ttf','constanz.ttf'],
+  'simsun':['simsun.ttc','simsun.ttc','simsun.ttc','simsun.ttc'],
+  'microsoft yahei':['msyh.ttc','msyhbd.ttc','msyh.ttc','msyhbd.ttc'],
+};
 export function systemWidth(text,font,fallback) {
   const size=Number(font.match(/([\d.]+)px/)?.[1])||12;
   const sans=/Arial|Helvetica|sans-serif/i.test(font),bold=/bold|[6-9]00/.test(font),italic=/italic/.test(font);
   const family=sans?'Arial':'Times New Roman';
-  const face=(sans?'arial':'times')+(bold?(italic?'bi':'bd'):italic?'i':'')+'.ttf';
+  const fam=String(font).replace(/^[\s\S]*?\d+px\s*/,'').split(',')[0].replace(/["']/g,'').trim().toLowerCase();
+  const table=FAMILIES[fam];
+  const face=table?table[(bold?1:0)+(italic?2:0)]:((sans?'arial':'times')+(bold?(italic?'bi':'bd'):italic?'i':'')+'.ttf');
   if(!cache.has(face)) {
     const files=process.platform==='win32'?[path.join(process.env.SystemRoot||'C:/Windows','Fonts',face)]:process.platform==='darwin'?[`/System/Library/Fonts/Supplemental/${family}${bold?' Bold':''}${italic?' Italic':''}.ttf`]:[];
     let metric=null;

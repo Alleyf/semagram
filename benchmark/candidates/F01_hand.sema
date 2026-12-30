@@ -197,7 +197,7 @@ path d="M 505 198.5 C 520 202.5, 540 203, 550 195.5" stroke=#7a2e5c sw=2.2 fill=
 path d="M 560.5 191.0 L 554.5 201.0 L 549.0 190.5 Z" fill=#7a2e5c stroke=none
 
 # --- (b) probability bars ----------------------------------------------------
-text x=551 y=157.5 size=10.5 weight=bold color=#76506f align=middle text="know. probs"
+text x=551 y=157.5 size=10.5 weight=bold color=#76506f align=middle text="know. probs" halo=#ffffff halo_width=2
 path d="M 541 162 L 537 162 L 537 182 L 541 182" stroke=#5a6a78 sw=2.0 fill=none
 path d="M 584 162 L 588 162 L 588 182 L 584 182" stroke=#5a6a78 sw=2.0 fill=none
 rect x=544 y=161 w=7 h=20 rx=0 fill=#970c53 stroke=none
@@ -231,7 +231,7 @@ path d="M 752 208 L 760 252" stroke=#8a929a sw=2.6
 path d="M 653 210 L 646 225 M 667 210 L 674 225" stroke=#8a929a sw=1.8
 path d="M 648 225 L 672 225" stroke=#8a929a sw=1.0 dash="1.5,3"
 
-text x=595 y=177 size=14 weight=bold color=#5a5a5a align=middle text="+"
+text x=595 y=177 size=14 weight=bold color=#5a5a5a align=middle text="+" halo=#ffffff halo_width=2
 
 # --- (b) graph nodes ---------------------------------------------------------
 use ring id=b_root cx=636 cy=102
