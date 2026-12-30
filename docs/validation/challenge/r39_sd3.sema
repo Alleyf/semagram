@@ -1,0 +1,182 @@
+# figure-type: architecture
+# topology: branch-converge — 文本、时间步与带噪 latent 三条分支分别编码后汇入 MM-DiT 主干做联合注意力，再经调制/线性/反分块解码成图
+# evidence: modules=MM-DiT-Block|Attention|Modulation|Unpatching|Positional Embedding; examples=Caption|CLIP-G/14|CLIP-L/14|T5 XXL|Noised Latent|Patching|Timestep|Sinusoidal Encoding; numbers=77 + 77 tokens|4096 channel; illustrative=~; abbr=MM=Multimodal
+# reference: HD03 — architecture 类参考图 HD03（NeurIPS 2026，2 栏 2 面板，aspect 1.39，tones blue/green）；左侧大面板放完整流水线、右侧面板放 MM-DiT 内部结构，与参考图的面板构成一致
+
+canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: (a) overview of all components ----
+rect x=12 y=72 w=780 h=672 rx=16 fill=#eef5fd stroke=none
+
+# text branch: caption -> frozen encoders (dotted texture + snowflake) -> token sequence
+rect x=36 y=88 w=136 h=36 rx=18 fill=#fbcfe8 stroke=#111827 sw=1.2
+text x=104 y=113 size=20 weight=700 align=middle color=#111827 text="Caption"
+rect x=192 y=88 w=140 h=36 rx=18 fill=#d9f2d0 stroke=#111827 sw=1.2 pattern=dots pattern_color=#15803d pattern_gap=6 pattern_opacity=0.3
+icon kind=snowflake x=200 y=98 size=16 color=#15803d
+text x=274 y=113 size=20 align=middle color=#111827 text="CLIP-G/14"
+rect x=352 y=88 w=140 h=36 rx=18 fill=#d9f2d0 stroke=#111827 sw=1.2 pattern=dots pattern_color=#15803d pattern_gap=6 pattern_opacity=0.3
+icon kind=snowflake x=360 y=98 size=16 color=#15803d
+text x=434 y=113 size=20 align=middle color=#111827 text="CLIP-L/14"
+rect x=512 y=88 w=96 h=36 rx=18 fill=#d9f2d0 stroke=#111827 sw=1.2 pattern=dots pattern_color=#15803d pattern_gap=6 pattern_opacity=0.3
+icon kind=snowflake x=516 y=98 size=16 color=#15803d
+text x=570 y=113 size=20 align=middle color=#111827 text="T5 XXL"
+line x1=174 y1=106 x2=190 y2=106 stroke=#111827 sw=1.2 arrow=end
+line x1=334 y1=106 x2=350 y2=106 stroke=#111827 sw=1.2 arrow=end
+line x1=494 y1=106 x2=510 y2=106 stroke=#111827 sw=1.2 arrow=end
+line x1=262 y1=126 x2=262 y2=146 stroke=#111827 sw=1.2 arrow=end
+
+vec x=36 y=148 n=8 cw=30 ch=30 colors="#d9f2d0,#d9f2d0,#d9f2d0,#d9f2d0,#d9f2d0,#d9f2d0,#e5e7eb,#e5e7eb"
+brace x1=36 x2=276 y=182 depth=12 side=bottom sw=1.2 label="77 + 77 tokens" label_size=16
+line x1=280 y1=163 x2=336 y2=163 stroke=#111827 sw=1.2 arrow=end
+
+vec x=340 y=148 n=4 cw=30 ch=30 colors="#d9f2d0,#d9f2d0,#d9f2d0,#e5e7eb"
+vec x=340 y=178 n=4 cw=30 ch=30 colors="#d9f2d0,#d9f2d0,#e5e7eb,#e5e7eb"
+vec x=340 y=208 n=4 cw=30 ch=30 colors="#d9f2d0,#e5e7eb,#e5e7eb,#e5e7eb"
+brace x=472 y1=148 y2=238 depth=12 side=right sw=1.2 label="4096 channel" label_size=16
+
+line x1=400 y1=240 x2=400 y2=262 stroke=#111827 sw=1.2 arrow=end
+rect x=340 y=264 w=120 h=36 rx=18 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=400 y=289 size=20 align=middle color=#111827 text="Linear"
+line x1=400 y1=300 x2=400 y2=312 stroke=#111827 sw=1.2 arrow=end
+circle cx=400 cy=330 r=16 fill=#fbcfe8 stroke=#111827 sw=1.2
+math x=400 y=337 expr="c" size=20 align=middle color=#111827
+
+# pooled text path: pooled c -> MLP -> (+)
+vec dir=v x=48 y=286 n=2 cw=28 ch=28 colors="#d9f2d0,#9fd89a"
+text x=32 y=344 size=16 rot=-90 color=#111827 text="Pooled"
+line x1=78 y1=304 x2=94 y2=304 stroke=#111827 sw=1.2 arrow=end
+rect x=96 y=286 w=100 h=36 rx=18 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=146 y=311 size=20 align=middle color=#111827 text="MLP"
+line x1=198 y1=304 x2=212 y2=304 stroke=#111827 sw=1.2 arrow=end
+op cx=230 cy=304 r=16 sym="+" fill=#ffffff stroke=#111827 sw=1.2 size=20 color=#111827
+line x1=248 y1=304 x2=272 y2=304 stroke=#111827 sw=1.2 arrow=end
+circle cx=290 cy=304 r=16 fill=#fbcfe8 stroke=#111827 sw=1.2
+math x=290 y=311 expr="y" size=20 align=middle color=#111827
+
+# timestep path: t -> sinusoidal encoding -> MLP -> (+) into y
+rect x=36 y=452 w=130 h=36 rx=18 fill=#fbcfe8 stroke=#111827 sw=1.2
+text x=101 y=477 size=20 align=middle color=#111827 text="Timestep"
+line x1=101 y1=488 x2=101 y2=508 stroke=#111827 sw=1.2 arrow=end
+rect x=36 y=510 w=180 h=36 rx=18 fill=#d9f2d0 stroke=#111827 sw=1.2
+text x=126 y=534 size=16 align=middle color=#111827 text="Sinusoidal Encoding"
+line x1=126 y1=546 x2=126 y2=566 stroke=#111827 sw=1.2 arrow=end
+rect x=36 y=568 w=130 h=36 rx=18 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=101 y=593 size=20 align=middle color=#111827 text="MLP"
+path d="M 101 604 L 101 624 L 230 624 L 230 322" fill=none stroke=#111827 sw=1.2 arrow=end
+path d="M 290 320 L 290 470 L 316 470" fill=none stroke=#111827 sw=1.2 arrow=end
+
+# latent path: noised latent (+ noise thumbnail) -> patching -> linear -> (+) <- positional embedding
+rect x=615 y=88 w=120 h=36 rx=18 fill=#fbcfe8 stroke=#111827 sw=1.2
+text x=675 y=112 size=16 align=middle color=#111827 text="Noised Latent"
+asset id=r39_sd3_noise x=740 y=84 w=44 h=44 rx=8 frame=1 semantic=data_bitmap kind=noise_map seed=11 genw=176 genh=176 colors="#0f172a,#1d4ed8,#93c5fd,#f8fafc" src="assets/cache/890d6f302e7b93e527d3c39ef057bbc03d8c2e5abc3f1573a6500e611c8d35f5.png"
+line x1=675 y1=124 x2=675 y2=138 stroke=#111827 sw=1.2 arrow=end
+rect x=615 y=140 w=156 h=36 rx=18 fill=#d9f2d0 stroke=#111827 sw=1.2
+text x=693 y=165 size=20 align=middle color=#111827 text="Patching"
+line x1=693 y1=176 x2=693 y2=194 stroke=#111827 sw=1.2 arrow=end
+rect x=615 y=196 w=156 h=36 rx=18 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=693 y=221 size=20 align=middle color=#111827 text="Linear"
+line x1=693 y1=232 x2=693 y2=250 stroke=#111827 sw=1.2 arrow=end
+op cx=693 cy=268 r=16 sym="+" fill=#ffffff stroke=#111827 sw=1.2 size=20 color=#111827
+rect x=598 y=300 w=190 h=44 rx=8 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=693 y=328 size=16 align=middle color=#111827 text="Positional Embedding"
+line x1=693 y1=298 x2=693 y2=286 stroke=#111827 sw=1.2 arrow=end
+path d="M 677 268 L 540 268 L 540 342" fill=none stroke=#111827 sw=1.2 arrow=end
+circle cx=540 cy=360 r=16 fill=#fbcfe8 stroke=#111827 sw=1.2
+math x=540 y=367 expr="x" size=20 align=middle color=#111827
+line x1=540 y1=376 x2=540 y2=438 stroke=#111827 sw=1.2 arrow=end
+
+# joint backbone: y, c, x -> trainable MM-DiT blocks (flame)
+line x1=400 y1=346 x2=400 y2=438 stroke=#111827 sw=1.2 arrow=end
+rect x=320 y=440 w=240 h=180 rx=14 fill=#e0ddfb stroke=#111827 sw=1.2
+rect x=336 y=456 w=208 h=32 rx=16 fill=#ece8ff stroke=#111827 sw=1.2
+icon kind=flame x=346 y=464 size=16 color=#dc2626
+text x=448 y=479 size=20 align=middle color=#111827 text="MM-DiT-Block 1"
+rect x=336 y=494 w=208 h=32 rx=16 fill=#ece8ff stroke=#111827 sw=1.2
+text x=440 y=517 size=20 align=middle color=#111827 text="MM-DiT-Block 2"
+text x=440 y=552 size=20 align=middle color=#111827 text="⋮"
+rect x=336 y=568 w=208 h=32 rx=16 fill=#ece8ff stroke=#111827 sw=1.2
+text x=440 y=591 size=20 align=middle color=#111827 text="MM-DiT-Block d"
+
+# output chain: modulation -> linear -> unpatching -> output -> generated samples
+path d="M 440 620 L 440 632 L 120 632 L 120 650" fill=none stroke=#111827 sw=1.2 arrow=end
+rect x=40 y=652 w=160 h=36 rx=18 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=120 y=677 size=20 align=middle color=#111827 text="Modulation"
+line x1=200 y1=670 x2=224 y2=670 stroke=#111827 sw=1.2 arrow=end
+rect x=226 y=652 w=110 h=36 rx=18 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=281 y=677 size=20 align=middle color=#111827 text="Linear"
+line x1=336 y1=670 x2=360 y2=670 stroke=#111827 sw=1.2 arrow=end
+rect x=362 y=652 w=150 h=36 rx=18 fill=#d9f2d0 stroke=#111827 sw=1.2
+text x=437 y=677 size=20 align=middle color=#111827 text="Unpatching"
+line x1=512 y1=670 x2=536 y2=670 stroke=#111827 sw=1.2 arrow=end
+rect x=538 y=652 w=120 h=36 rx=18 fill=#fbcfe8 stroke=#111827 sw=1.2
+text x=598 y=677 size=20 align=middle color=#111827 text="Output"
+line x1=658 y1=670 x2=676 y2=670 stroke=#111827 sw=1.2 arrow=end
+illustration kind=render_grid n=2 x=680 y=634 size=72 color=#3b82f6 accent=#f59e0b fill=#ffffff
+text x=716 y=728 size=16 weight=700 align=middle color=#111827 text="samples"
+
+text x=672 y=400 size=16 align=middle color=#111827 text="joint attention mask"
+heatmap x=600 y=412 w=144 h=144 cols=6 rows=6 values="1,0,0,1,1,1;1,1,0,1,1,1;1,1,1,1,1,1;1,1,1,1,1,1;1,1,1,1,1,1;1,1,1,1,1,1" vmin=0 vmax=1 colors="#dbeafe,#60a5fa,#1d4ed8"
+text x=672 y=578 size=16 align=middle color=#475569 text="text causal · image full"
+
+# legend + synthetic thumbnail note (mirrors the reference figure's bottom legend)
+legend x=36 y=704 items="frozen encoder,trainable block" icons="snowflake,flame" shape=icon colors="#15803d,#dc2626" size=16 swatch=18 gap=6 item_gap=18
+legend x=310 y=704 items="text token,padding" colors="#d9f2d0,#e5e7eb" shape=swatch size=16 swatch=14 gap=6 item_gap=16
+text x=36 y=738 size=16 weight=700 color=#475569 text="noise thumbnail (synthetic)"
+
+# ---- panel 2: (b) one MM-DiT block ----
+line x1=792 y1=420 x2=866 y2=420 stroke=#111827 sw=1.2 arrow=end
+rect x=868 y=220 w=360 h=392 rx=16 fill=#eef8ee stroke=none
+math x=960 y=240 expr="c" size=20 align=middle color=#111827
+math x=1140 y=240 expr="x" size=20 align=middle color=#111827
+
+rect x=886 y=250 w=148 h=30 rx=16 fill=#d9f2d0 stroke=#111827 sw=1.2
+text x=960 y=271 size=20 align=middle color=#111827 text="LayerNorm"
+rect x=1066 y=250 w=148 h=30 rx=16 fill=#d9f2d0 stroke=#111827 sw=1.2
+text x=1140 y=271 size=20 align=middle color=#111827 text="LayerNorm"
+line x1=960 y1=280 x2=960 y2=294 stroke=#111827 sw=1.2 arrow=end
+line x1=1140 y1=280 x2=1140 y2=294 stroke=#111827 sw=1.2 arrow=end
+
+rect x=886 y=296 w=148 h=30 rx=16 fill=#e0ddfb stroke=#111827 sw=1.2
+math x=960 y=317 expr="\alpha_c \bullet + \beta_c" size=16 align=middle color=#111827
+rect x=1066 y=296 w=148 h=30 rx=16 fill=#e0ddfb stroke=#111827 sw=1.2
+math x=1140 y=317 expr="\alpha_x \bullet + \beta_x" size=16 align=middle color=#111827
+line x1=960 y1=326 x2=960 y2=340 stroke=#111827 sw=1.2 arrow=end
+line x1=1140 y1=326 x2=1140 y2=340 stroke=#111827 sw=1.2 arrow=end
+
+rect x=886 y=342 w=148 h=30 rx=16 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=960 y=363 size=20 align=middle color=#111827 text="Linear"
+rect x=1066 y=342 w=148 h=30 rx=16 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=1140 y=363 size=20 align=middle color=#111827 text="Linear"
+line x1=960 y1=372 x2=960 y2=386 stroke=#111827 sw=1.2 arrow=end
+line x1=1140 y1=372 x2=1140 y2=386 stroke=#111827 sw=1.2 arrow=end
+
+rect x=886 y=388 w=328 h=64 rx=16 fill=#d9f2d0 stroke=#111827 sw=1.2 dash="6,4"
+math x=930 y=412 expr="Q" size=20 align=middle color=#111827
+math x=1050 y=412 expr="K" size=20 align=middle color=#111827
+math x=1170 y=412 expr="V" size=20 align=middle color=#111827
+text x=1050 y=438 size=20 weight=700 align=middle color=#111827 text="Attention"
+line x1=960 y1=452 x2=960 y2=466 stroke=#111827 sw=1.2 arrow=end
+line x1=1140 y1=452 x2=1140 y2=466 stroke=#111827 sw=1.2 arrow=end
+
+rect x=886 y=468 w=148 h=30 rx=16 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=960 y=489 size=20 align=middle color=#111827 text="Linear"
+rect x=1066 y=468 w=148 h=30 rx=16 fill=#e0ddfb stroke=#111827 sw=1.2
+text x=1140 y=489 size=20 align=middle color=#111827 text="Linear"
+line x1=960 y1=498 x2=960 y2=509 stroke=#111827 sw=1.2 arrow=end
+line x1=1140 y1=498 x2=1140 y2=509 stroke=#111827 sw=1.2 arrow=end
+
+op cx=960 cy=526 r=15 sym="×" fill=#ffffff stroke=#111827 sw=1.2 size=20 color=#111827
+op cx=1140 cy=526 r=15 sym="×" fill=#ffffff stroke=#111827 sw=1.2 size=20 color=#111827
+line x1=960 y1=541 x2=960 y2=553 stroke=#111827 sw=1.2 arrow=end
+line x1=1140 y1=541 x2=1140 y2=553 stroke=#111827 sw=1.2 arrow=end
+op cx=960 cy=570 r=15 sym="+" fill=#ffffff stroke=#111827 sw=1.2 size=20 color=#111827
+op cx=1140 cy=570 r=15 sym="+" fill=#ffffff stroke=#111827 sw=1.2 size=20 color=#111827
+
+path d="M 960 242 L 876 242 L 876 570 L 943 570" fill=none stroke=#111827 sw=1.2 arrow=end
+path d="M 1140 242 L 1224 242 L 1224 570 L 1157 570" fill=none stroke=#111827 sw=1.2 arrow=end
+text x=1050 y=602 size=16 align=middle color=#475569 text="per-stream modulation α, β, γ, δ, ε, ζ"
+
+# ---- subfigure captions ----
+text x=402 y=776 size=20 align=middle color=#111827 text="(a) Overview of all components."
+text x=1048 y=650 size=20 align=middle color=#111827 text="(b) One MM-DiT block"

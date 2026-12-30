@@ -36,7 +36,7 @@
     "chip_row.stroke": "#1e293b", "chip_row.sw": 1.2, "chip_row.rx": 6,
     "dot_row.stroke": "#1e293b", "dot_row.sw": 1.2,
     "tokens.stroke": "ink", "tokens.sw": 1.2, "tokens.rx": 4,
-    "legend.size": 11, "legend.color": "ink", "legend.stroke": "#1e293b", "legend.sw": 1,
+    "legend.size": 11, "legend.color": "ink", "legend.stroke": "#1e293b", "legend.sw": 0.8,
     "table.fill": "#ffffff", "table.stroke": "#cbd5e1", "table.sw": 1, "table.header_fill": "#e2e8f0", "table.zebra": "#f8fafc", "table.rx": 4,
     "code.fill": "#f8fafc", "code.stroke": "#cbd5e1", "code.sw": 1, "code.title_fill": "#e2e8f0", "code.rx": 6,
     "wave.fill": "#f8fafc", "wave.stroke": "#64748b", "wave.sw": 1.3,
@@ -105,7 +105,7 @@
       "badge.color": "ink", "badge.size": 12,
       "chip_row.size": 12, "chip_row.color": "ink",
       "tokens.size": 12, "tokens.color": "ink",
-      "legend.size": 12, "legend.color": "ink", "legend.stroke": "#1e293b", "legend.sw": 1,
+      "legend.size": 12, "legend.color": "ink", "legend.stroke": "#1e293b", "legend.sw": 1.2,
       "ink": "#111827", "muted": "#475569", "known": "#2563eb", "emerging": "#f59e0b", "query": "#7c3aed",
       "clsGreen": "#0f766e", "repBrown": "#d97706", "genBlue": "#1d4ed8", "accent": "#2563eb",
     },
@@ -1039,7 +1039,7 @@
       });
       return s;
     },
-    ui_window: (c, a, f, sw) => {
+    ui_window: (c, a, f, sw, attrs) => {
       // Browser / app window: title bar with traffic lights, URL pill, sidebar, hero media card,
       // text lines, a primary button and a pointer — the "real screenshot" stand-in for UI papers.
       const ol = "#1e293b", bar = lighten(c, 0.72);
@@ -1065,8 +1065,28 @@
         `<rect x="8.5" y="14" width="12.3" height="1" rx="0.5" fill="${c}" fill-opacity="0.4"/>` +
         `<rect x="8.5" y="15.8" width="9.6" height="1" rx="0.5" fill="${c}" fill-opacity="0.34"/>` +
         `<rect x="8.5" y="17.6" width="6.2" height="1" rx="0.5" fill="${c}" fill-opacity="0.28"/>` +
-        `<rect x="8.5" y="19" width="4.4" height="1.9" rx="0.95" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.5}"/>` +
-        `<polygon points="15.6,15.2 15.6,18.72 16.59,17.84 17.25,19.38 17.8,19.16 17.14,17.62 18.24,17.62" fill="${ol}" stroke="#ffffff" stroke-width="${sw * 0.45}" stroke-linejoin="round"/>`;
+        `<rect x="8.5" y="19" width="4.4" height="1.9" rx="0.95" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.5}"/>`;
+      // Predicted click target: `focus="u0,v0,u1,v1"` draws a highlight box over the window content
+      // (normalised 0..1 to the window frame) and `cursor="u,v"` places the pointer arrow — the
+      // red bounding box + pointer that UI-agent papers put on the observation screenshot.
+      const WX = 1.6, WY = 2.6, WW = 20.8, WH = 18.8;
+      const ux = (u) => WX + Math.max(0, Math.min(1, Number(u))) * WW;
+      const uy = (v) => WY + Math.max(0, Math.min(1, Number(v))) * WH;
+      const fRaw = String((attrs && attrs.focus) || "").split(",").map(Number);
+      if (fRaw.length === 4 && fRaw.every(Number.isFinite)) {
+        const fx0 = Math.min(ux(fRaw[0]), ux(fRaw[2])), fx1 = Math.max(ux(fRaw[0]), ux(fRaw[2]));
+        const fy0 = Math.min(uy(fRaw[1]), uy(fRaw[3])), fy1 = Math.max(uy(fRaw[1]), uy(fRaw[3]));
+        const fcol = (attrs && attrs.focus_color) || "#dc2626";
+        s += `<rect x="${f2(fx0)}" y="${f2(fy0)}" width="${f2(Math.max(1, fx1 - fx0))}" height="${f2(Math.max(1, fy1 - fy0))}" rx="0.4" fill="${fcol}" fill-opacity="0.16" stroke="${fcol}" stroke-width="${f2(Math.max(0.35, sw * 1.9))}"/>`;
+      }
+      const cRaw = String((attrs && attrs.cursor) || "").split(",").map(Number);
+      if (!(cRaw.length === 2 && cRaw.every(Number.isFinite))) s += `<polygon points="15.6,15.2 15.6,18.72 16.59,17.84 17.25,19.38 17.8,19.16 17.14,17.62 18.24,17.62" fill="${ol}" stroke="#ffffff" stroke-width="${sw * 0.45}" stroke-linejoin="round"/>`;
+      if (cRaw.length === 2 && cRaw.every(Number.isFinite)) {
+        const px = ux(cRaw[0]), py = uy(cRaw[1]);
+        const ccol = (attrs && attrs.cursor_color) || ol;
+        const cs = (m) => m.map(([dx, dy]) => `${f2(px + dx)},${f2(py + dy)}`).join(" ");
+        s += `<polygon points="${cs([[0, 0], [0, 2.1], [0.62, 1.56], [1.02, 2.5], [1.36, 2.35], [0.96, 1.42], [1.68, 1.42]])}" fill="${ccol}" stroke="#ffffff" stroke-width="${f2(Math.max(0.3, sw * 0.6))}" stroke-linejoin="round"/>`;
+      }
       return s;
     },
     doc_stack: (c, a, f, sw) => {
@@ -4066,21 +4086,29 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const lsw0 = num(a.swatch, lsz * 0.95), lgap = num(a.gap, lsz * 0.45), litem = num(a.item_gap, lsz * 1.4);
           const lst = a.stroke === "none" ? "none" : resolveColor(a.stroke, theme, tokColor("legend.stroke", "#1e293b")), lsw = num(a.sw, tok("legend.sw", 1));
           const lff = textFont(a), lwt = parseWeight(a.weight, "400");
-          const sample = (col, sx, cy) => {
+          // shape=icon keys: `icons="snowflake,flame"` draws each key with the bundled icon set,
+          // tinted by `colors` (default theme ink) — e.g. ❄ frozen / 🔥 trainable legends.
+          const licons = String(a.icons || "").split(",").map(v => v.trim().toLowerCase());
+          const sample = (col, sx, cy, i) => {
+            if (lshape === "icon") {
+              const fn = ICONS[licons[i] || "check"] || ICONS.check;
+              const k = lsw0 / 24;
+              return `<g data-prim="icon" transform="translate(${f2(sx)}, ${f2(cy - lsw0 / 2)}) scale(${k.toFixed(4)})">${fn(col)}</g>`;
+            }
             if (lshape === "line") return `<line x1="${f2(sx)}" y1="${f2(cy)}" x2="${f2(sx + lsw0)}" y2="${f2(cy)}" stroke="${col}" stroke-width="${Math.max(1.4, lsw * 1.6).toFixed(1)}" stroke-linecap="round"/>`;
             if (lshape === "dot") return `<circle cx="${f2(sx + lsw0 / 2)}" cy="${f2(cy)}" r="${f2(lsw0 * 0.34)}" fill="${col}"${lst !== "none" ? ` stroke="${lst}" stroke-width="${lsw}"` : ""}/>`;
-            return `<rect x="${f2(sx)}" y="${f2(cy - lsw0 * 0.36)}" width="${f2(lsw0)}" height="${f2(lsw0 * 0.72)}" rx="${f2(Math.min(3, lsw0 * 0.16))}" fill="${col}"${lst !== "none" ? ` stroke="${lst}" stroke-width="${lsw}"` : ""}/>`;
+            return `<rect x="${f2(sx)}" y="${f2(cy - lsw0 * 0.36)}" width="${f2(lsw0)}" height="${f2(lsw0 * 0.72)}" rx="${f2(num(a.rx, 0))}" fill="${col}"${lst !== "none" ? ` stroke="${lst}" stroke-width="${lsw}"` : ""}/>`;
           };
           let cursor = 0;
           litems.forEach((it, i) => {
             const col = lcols[i % lcols.length];
             if (ldir === "col") {
               const yy = ly + cursor, cy = yy + lsz * 0.32;
-              s += sample(col, lx, cy) + `<text x="${f2(lx + lsw0 + lgap)}" y="${f2(yy + lsz * 0.9)}" font-family="${lff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(it)}</text>`;
+              s += sample(col, lx, cy, i) + `<text x="${f2(lx + lsw0 + lgap)}" y="${f2(yy + lsz * 0.9)}" font-family="${lff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(it)}</text>`;
               cursor += lsz * num(a.lh, 1.5);
             } else {
               const xx = lx + cursor, cy = ly + lsz * 0.32;
-              s += sample(col, xx, cy) + `<text x="${f2(xx + lsw0 + lgap)}" y="${f2(ly + lsz * 0.9)}" font-family="${lff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(it)}</text>`;
+              s += sample(col, xx, cy, i) + `<text x="${f2(xx + lsw0 + lgap)}" y="${f2(ly + lsz * 0.9)}" font-family="${lff}" font-size="${lsz}" font-weight="${lwt}" fill="${lcol}">${esc(it)}</text>`;
               cursor += lsw0 + lgap + measureW(it, lsz, lff, lwt) + litem;
             }
           });

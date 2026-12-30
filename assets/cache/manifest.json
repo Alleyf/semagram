@@ -486,6 +486,21 @@
       "is_synthetic": true,
       "file": "assets/cache/90c5eca2d21d075156000933a446ba11a4f5e28cf526e3e2067866a1fbdeeb36.png",
       "mime": "image/png"
+    },
+    {
+      "id": "r39_sd3_noise",
+      "semantic": "data_bitmap",
+      "provider": "python",
+      "query_or_prompt": "python:noise_map seed=11 176x176",
+      "source_url": null,
+      "seed": 11,
+      "license": "generated",
+      "width": 176,
+      "height": 176,
+      "sha256": "890d6f302e7b93e527d3c39ef057bbc03d8c2e5abc3f1573a6500e611c8d35f5",
+      "is_synthetic": true,
+      "file": "assets/cache/890d6f302e7b93e527d3c39ef057bbc03d8c2e5abc3f1573a6500e611c8d35f5.png",
+      "mime": "image/png"
     }
   ]
 }

@@ -1874,4 +1874,58 @@ rect id=rx x=lg.r y=40 w=40 h=20 fill=#eff6ff stroke=#2563eb sw=1.2`;
   const { itemBox } = await import(pathToFileURL(path.join(root, "bin", "compose.mjs")).href);
   assert.deepEqual(itemBox({ type: "logo", attrs: { x: "10", y: "20", size: "32" } }), [10, 20, 42, 52], "compose must measure a logo box as size x size");
 }
+// round 39: media placed by meaning — icon-key legends, ui_window click target (focus/cursor),
+// square legend swatches and on-scale legend strokes.
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const engine = loadEngine();
+  const compile = (src) => engine.compile(src, engine.themes.original);
+
+  const iconLegendSrc = `canvas w=600 h=200 bg=#ffffff figure=method
+legend id=li x=40 y=40 items="frozen encoder,trainable block" icons="snowflake,flame" shape=icon colors="#15803d,#dc2626" size=18 swatch=22 gap=8 item_gap=24
+legend id=ls x=40 y=100 items="text token,padding" colors="#d9f2d0,#e5e7eb" size=16 swatch=14 gap=6`;
+  const il = compile(iconLegendSrc);
+  assert.equal(il.errors.length, 0, il.errors.join("; "));
+  const frag = (svg, id) => {
+    const i = svg.indexOf(`id="node_${id}"`);
+    if (i < 0) return "";
+    const start = svg.lastIndexOf("<g", i);
+    let depth = 0;
+    const re = /<\/?g\b/g;
+    re.lastIndex = start;
+    let m;
+    while ((m = re.exec(svg))) { if (m[0] === "<g") depth++; else if (--depth === 0) return svg.slice(start, m.index + 4); }
+    return "";
+  };
+  const li = frag(il.svg, "li");
+  assert.equal((li.match(/data-prim="icon"/g) || []).length, 2, "legend shape=icon must draw one marked icon per item");
+  assert.ok(li.includes('stroke="#15803d"') && li.includes('stroke="#dc2626"'), "legend shape=icon must tint each icon with its colours entry");
+  assert.ok(li.includes(">frozen encoder<") && li.includes(">trainable block<"), "legend shape=icon must keep item labels");
+  const ls = frag(il.svg, "ls");
+  assert.ok(/rx="0(?:.0+)?"/.test(ls), "legend swatches must default to square corners (no stray radius kind)");
+  assert.ok(ls.includes('stroke-width="1.2"'), "topconf legend.sw must sit on the 0.8/1.2/1.6 stroke scale");
+  const lsLegacy = compile(`canvas w=400 h=120 bg=#ffffff
+legend id=ls x=20 y=20 items="a,b" colors="#d9f2d0,#e5e7eb" size=16 swatch=14`);
+  assert.ok(frag(lsLegacy.svg, "ls").includes('stroke-width="0.8"'), "legacy legend.sw default must be 0.8 (on-scale)");
+  const lsRx = compile(`canvas w=400 h=120 bg=#ffffff figure=method
+legend id=ls x=20 y=20 items="a" colors="#d9f2d0" size=16 swatch=14 rx=4`);
+  assert.ok(/rx="4(?:.0+)?"/.test(frag(lsRx.svg, "ls")), "legend rx= must opt back into rounded swatches");
+
+  const uiSrc = `canvas w=600 h=260 bg=#ffffff figure=method
+illustration id=u1 kind=ui_window x=30 y=30 size=160 focus="0.40,0.03,0.93,0.18" cursor="0.70,0.11"
+illustration id=u2 kind=ui_window x=220 y=30 size=160 focus="0.32,0.86,0.56,0.98"
+illustration id=u3 kind=ui_window x=410 y=30 size=160`;
+  const ui = compile(uiSrc);
+  assert.equal(ui.errors.length, 0, ui.errors.join("; "));
+  const u1 = frag(ui.svg, "u1");
+  assert.ok(u1.includes('stroke="#dc2626"') && u1.includes('fill-opacity="0.16"'), "ui_window focus= must draw the highlighted target box");
+  assert.equal((u1.match(/<polygon /g) || []).length, 1, "ui_window cursor= must replace the default pointer with the given position");
+  const u2 = frag(ui.svg, "u2");
+  assert.ok(u2.includes('stroke="#dc2626"') && (u2.match(/<polygon /g) || []).length, "ui_window focus box and default pointer must both render when cursor= is omitted");
+  const u3 = frag(ui.svg, "u3");
+  assert.ok(!u3.includes('stroke="#dc2626"'), "ui_window without focus= must not draw a target box");
+  assert.ok(u1.indexOf('fill="#dc2626" fill-opacity="0.16"') < u1.indexOf("<polygon "), "the focus box must sit under the pointer");
+  const uiPptx = engine.exportNativePptx(uiSrc, engine.themes.original);
+  assert.equal((uiPptx.issues || []).length, 0, "ui_window focus/cursor must still export native PPTX shapes: " + JSON.stringify((uiPptx.issues || []).slice(0, 2)));
+}
 console.log("tooling tests OK");
