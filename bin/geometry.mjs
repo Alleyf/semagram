@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadEngine, estimateTextWidth } from "./semagram.mjs";
+import { loadEngine, estimateTextWidth, strictLayout } from "./semagram.mjs";
 import { compileScene } from "../src/core/scene.mjs";
 import { analyzeGeometry } from "../src/core/geometry.mjs";
 
@@ -603,9 +603,38 @@ function dslEdges(svg) {
   }
   return out;
 }
+// Sample an SVG elliptical arc (endpoint parameterisation) into points along the real curve.
+// Rounded panels, dashed card corners and ellipse outlines are drawn as arcs; treating an arc as
+// its chord bends every corner inward and invents crossings with labels that sit outside the corner.
+function arcPoints(x1, y1, rx0, ry0, rotDeg, largeArc, sweep, x2, y2) {
+  let rx = Math.abs(rx0), ry = Math.abs(ry0);
+  if (!rx || !ry) return [[x2, y2]];
+  const phi = (Number(rotDeg) || 0) * Math.PI / 180, cosP = Math.cos(phi), sinP = Math.sin(phi);
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const x1p = cosP * dx + sinP * dy, y1p = -sinP * dx + cosP * dy;
+  const lam = x1p * x1p / (rx * rx) + y1p * y1p / (ry * ry);
+  if (lam > 1) { const s = Math.sqrt(lam); rx *= s; ry *= s; }
+  const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+  const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+  const co = (Boolean(Number(largeArc)) !== Boolean(Number(sweep)) ? 1 : -1) * Math.sqrt(Math.max(0, den ? num / den : 0));
+  const cxp = co * rx * y1p / ry, cyp = -co * ry * x1p / rx;
+  const cx = cosP * cxp - sinP * cyp + (x1 + x2) / 2, cy = sinP * cxp + cosP * cyp + (y1 + y2) / 2;
+  const ux = (x1p - cxp) / rx, uy = (y1p - cyp) / ry, vx = (-x1p - cxp) / rx, vy = (-y1p - cyp) / ry;
+  const ang = (ax, ay, bx, by) => Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+  let theta = ang(1, 0, ux, uy), delta = ang(ux, uy, vx, vy);
+  if (!Number(sweep) && delta > 0) delta -= 2 * Math.PI;
+  if (Number(sweep) && delta < 0) delta += 2 * Math.PI;
+  const n = Math.max(2, Math.ceil(Math.abs(delta) / (Math.PI / 18)));
+  const pts = [];
+  for (let k = 1; k <= n; k++) {
+    const t = theta + delta * k / n, c = Math.cos(t), s = Math.sin(t);
+    pts.push([cx + rx * c * cosP - ry * s * sinP, cy + rx * c * sinP + ry * s * cosP]);
+  }
+  return pts;
+}
 // Sample a path into a polyline: line segments keep their endpoints, curves are sampled so a
 // crossing test sees the curve rather than its chord.
-function samplePath(d) {
+export function samplePath(d) {
   const tokens = String(d).match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
   const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
   const pts = [];
@@ -633,7 +662,13 @@ function samplePath(d) {
       for (let t = 0.25; t < 1; t += 0.25) { const u = 1 - t; push(u ** 3 * cx + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * x3, u ** 3 * cy + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y3); }
       cx = x3; cy = y3; push(cx, cy);
     } else if (upper === "S") { const [x2, y2] = pt(2); cx = x2; cy = y2; push(cx, cy); }
-    else if (upper === "A") { const [ex, ey] = pt(5); cx = ex; cy = ey; push(cx, cy); }
+    else if (upper === "A") {
+      const [ex, ey] = pt(5);
+      // The frozen ruler keeps the chord (benchmark figures are calibrated to it); strict layout
+      // samples the real arc so rounded panel corners neither hide nor invent a crossing.
+      if (strictLayout()) for (const [ax, ay] of arcPoints(cx, cy, a[0], a[1], a[2], a[3], a[4], ex, ey)) push(ax, ay);
+      cx = ex; cy = ey; push(cx, cy);
+    }
   }
   return pts;
 }

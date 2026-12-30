@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEngine } from "../bin/semagram.mjs";
-import { dslAtoms } from "../bin/geometry.mjs";
+import { dslAtoms, samplePath } from "../bin/geometry.mjs";
 import { analyzeGeometry } from "../src/core/geometry.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -74,42 +74,6 @@ const segHitsBox = (p, q, b, shrink = 1.5) => {
   };
   return clip(-dx, p[0] - x0) && clip(dx, x1 - p[0]) && clip(-dy, p[1] - y0) && clip(dy, y1 - p[1]);
 };
-// Sample a path into a polyline (curves are sampled so a crossing test sees the curve).
-function samplePath(d) {
-  const tokens = String(d).match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
-  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
-  const pts = [];
-  let i = 0, cmd = null, cx = 0, cy = 0, sx = 0, sy = 0;
-  const push = (x, y) => { if (!pts.length || Math.hypot(x - pts[pts.length - 1][0], y - pts[pts.length - 1][1]) > 1e-6) pts.push([x, y]); };
-  while (i < tokens.length) {
-    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
-    if (cmd === null) break;
-    if (cmd === "Z" || cmd === "z") { cx = sx; cy = sy; cmd = null; continue; }
-    const upper = cmd.toUpperCase(), rel = cmd !== upper, k = arity[upper];
-    if (k === undefined || i + k > tokens.length) break;
-    const a = tokens.slice(i, i + k).map(Number);
-    i += k;
-    const pt = (ix) => [rel ? cx + a[ix] : a[ix], rel ? cy + a[ix + 1] : a[ix + 1]];
-    if (upper === "M") { [cx, cy] = pt(0); sx = cx; sy = cy; push(cx, cy); cmd = rel ? "l" : "L"; }
-    else if (upper === "L" || upper === "T") { [cx, cy] = pt(0); push(cx, cy); }
-    else if (upper === "H") { cx = rel ? cx + a[0] : a[0]; push(cx, cy); }
-    else if (upper === "V") { cy = rel ? cy + a[0] : a[0]; push(cx, cy); }
-    else if (upper === "Q") {
-      const [x1, y1] = pt(0), [x2, y2] = pt(2);
-      for (let t = 0.25; t < 1; t += 0.25) { const u = 1 - t; push(u * u * cx + 2 * u * t * x1 + t * t * x2, u * u * cy + 2 * u * t * y1 + t * t * y2); }
-      cx = x2; cy = y2; push(cx, cy);
-    } else if (upper === "C") {
-      const [x1, y1] = pt(0), [x2, y2] = pt(2), [x3, y3] = pt(4);
-      for (let t = 0.25; t < 1; t += 0.25) { const u = 1 - t; push(u ** 3 * cx + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * x3, u ** 3 * cy + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y3); }
-      cx = x3; cy = y3; push(cx, cy);
-    } else if (upper === "S") { const [x2, y2] = pt(2); cx = x2; cy = y2; push(cx, cy); }
-    else if (upper === "A") { const [ex, ey] = pt(5); cx = ex; cy = ey; push(cx, cy); }
-  }
-  const segs = [];
-  for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]);
-  return segs;
-}
-
 // Connector strokes read back from the compiled SVG: <line>/<path>/<polyline> outside
 // data-prim / transform groups (illustration, icon, module internals are not connectors).
 function svgStrokes(svg) {
@@ -134,7 +98,8 @@ function svgStrokes(svg) {
       if (/fill="(?!none)/.test(attrs) && !/fill="none"/.test(attrs)) continue;
       const d = (/ d="([^"]+)"/.exec(attrs) || [])[1];
       if (!d) continue;
-      const segs = samplePath(d);
+      const pts = samplePath(d), segs = [];
+      for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]);
       if (segs.length) out.push({ tag: "path", segs, at: m.index, overlay });
     } else if (tag === "polyline") {
       const pts = String((/points="([^"]+)"/.exec(attrs) || [])[1] || "").trim().split(/\s+/).map((p) => p.split(",").map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite));

@@ -24,18 +24,25 @@ const ADV_TIMES = {
   "{": 480, "|": 200, "}": 480, "~": 541,
   "∈": 778, "ℝ": 722, "‖": 333, "σ": 500, "λ": 500, "τ": 444, "α": 500, "β": 500, "γ": 500, "δ": 500, "θ": 500, "μ": 500, "π": 500, "ρ": 500, "φ": 500, "ψ": 500, "ω": 500, "Δ": 612, "Σ": 600, "⊙": 700, "⊕": 700, "≤": 564, "≥": 564, "×": 564, "−": 564, "·": 250, "→": 900, "…": 1000, "∑": 600, "√": 500, "≈": 564, "≠": 564, "⊆": 700, "∪": 700, "∩": 700, "∞": 800, "∇": 700, "∂": 500, "∀": 700, "∃": 700, "±": 564, "⟨": 350, "⟩": 350, "é": 444, "’": 333, "“": 444, "”": 444
 };
-export function estimateTextWidth(text, font = "") {
+// Per-character fallback advances (used only when the machine has no readable font file).
+function tableAdvance(ch, font) {
   const m = /([\d.]+)px/.exec(font);
   const size = m ? parseFloat(m[1]) : 12;
   const bold = /bold|[6-9]00/.test(font);
   const sans = /Arial|Helvetica|sans-serif/i.test(font);
-  let w = 0;
-  for (const ch of String(text)) {
-    let adv = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff01-\uff60]/u.test(ch) ? 1000 : ADV_TIMES[ch];
-    if (adv === undefined) adv = /[A-Z]/.test(ch) ? 660 : /[a-z]/.test(ch) ? 470 : /[0-9]/.test(ch) ? 500 : /[\u0370-\u03ff]/.test(ch) ? 520 : 520;
-    w += adv;
-  }
-  return w * size / 1000 * (bold ? 1.04 : 1) * (sans ? 1.03 : 1);
+  let adv = /[⺀-鿿가-힯豈-﫿！-｠]/u.test(ch) ? 1000 : ADV_TIMES[ch];
+  if (adv === undefined) adv = /[A-Z]/.test(ch) ? 660 : /[a-z]/.test(ch) ? 470 : /[0-9]/.test(ch) ? 500 : /[Ͱ-Ͽ]/.test(ch) ? 520 : 520;
+  return adv * size / 1000 * (bold ? 1.04 : 1) * (sans ? 1.03 : 1);
+}
+// Layout gates run with the frozen per-character table by default so benchmark figures and
+// calibrated fixtures stay comparable across rounds. SEMAGRAM_STRICT_LAYOUT=1 measures with the
+// installed font's real advances instead: the table approximates every family with Times advances
+// x1.03 (x1.04 bold), which under-measures Arial by 4-6% and ignores that Comic Sans is wider than
+// Times, so tight labels slip past the overflow / overlap / crossing checks. See docs/DSL_SPEC.md.
+export const strictLayout = () => /^(1|true|on)$/i.test(String(process.env.SEMAGRAM_STRICT_LAYOUT || ""));
+export function estimateTextWidth(text, font = "") {
+  if (strictLayout()) return systemWidth(String(text), font, tableAdvance);
+  return [...String(text)].reduce((w, ch) => w + tableAdvance(ch, font), 0);
 }
 export function loadEngine(htmlFile) {
   const file = htmlFile || htmlPath;

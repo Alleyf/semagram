@@ -2070,4 +2070,34 @@ math x=24 y=164 size=18 expr="\\prod_{k=1}^{K} p(\\pi_k \\mid \\mathcal{D}), \\q
   const showPptx = engine.exportNativePptx(showSrc, engine.themes.original);
   assert.equal((showPptx.issues || []).length, 0, "math showcase must export native PPTX: " + JSON.stringify((showPptx.issues || []).slice(0, 2)));
 }
+// 42) layout measurement modes: the frozen ruler stays the default, strict layout measures real
+// font advances and samples SVG arcs, so tight labels that the table misses are reported.
+{
+  const { estimateTextWidth } = await import("../bin/semagram.mjs");
+  const { samplePath } = await import("../bin/geometry.mjs");
+  const { systemWidth } = await import("../bin/font-metrics.mjs");
+  const font = "20px Arial", text = "Interaction history";
+  const frozen = estimateTextWidth(text, font);
+  delete process.env.SEMAGRAM_STRICT_LAYOUT;
+  const table = estimateTextWidth(text, font);
+  assert.equal(frozen, table, "default layout must keep the frozen width table");
+  process.env.SEMAGRAM_STRICT_LAYOUT = "1";
+  const strict = estimateTextWidth(text, font);
+  assert.ok(Math.abs(strict - systemWidth(text, font, () => 0)) < 0.01, "strict layout must measure with the installed font");
+  assert.ok(strict >= table - 0.01, "the frozen table must not over-measure Arial");
+  delete process.env.SEMAGRAM_STRICT_LAYOUT;
+  const chord = samplePath("M 10 0 A 10 10 0 0 1 20 10");
+  assert.equal(chord.length, 2, "frozen layout keeps the arc chord");
+  process.env.SEMAGRAM_STRICT_LAYOUT = "1";
+  const arc = samplePath("M 10 0 A 10 10 0 0 1 20 10");
+  assert.ok(arc.length > 6, "strict layout samples the arc curve");
+  assert.ok(arc.every(([x, y]) => Math.abs(Math.hypot(x - 10, y - 10) - 10) < 0.05), "sampled arc points sit on the circle");
+  delete process.env.SEMAGRAM_STRICT_LAYOUT;
+  const gate = (env) => spawnSync(process.execPath, [path.join(root, "scripts", "qa_gate.mjs"), "benchmark/candidates/F02_hand.sema"], { cwd: root, encoding: "utf8", timeout: 60000, env: { ...process.env, ...env } });
+  const frozenGate = gate({ SEMAGRAM_STRICT_LAYOUT: "" });
+  assert.equal(frozenGate.status, 0, "F02 passes the frozen gate: " + frozenGate.stdout);
+  const strictGate = gate({ SEMAGRAM_STRICT_LAYOUT: "1" });
+  assert.notEqual(strictGate.status, 0, "strict layout must flag F02's tight labels");
+  assert.ok(/overflow=1/.test(strictGate.stdout) && /textOverlap=1/.test(strictGate.stdout), "strict gate reports the overflow and overlap: " + strictGate.stdout);
+}
 console.log("tooling tests OK");
