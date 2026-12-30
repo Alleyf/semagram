@@ -4,6 +4,18 @@
 > 栅格描摹（vectorize）已移除；PPTX/PDF 导入的几何不能当作复刻候选（`scripts/benchmark_handdrawn.py`
 > 会把它们排除在通过数之外）。
 
+## 0. 位图复刻：语义重写，不做栅格追踪
+
+位图没有结构可导入。把它描成匿名路径（一条 `path` 里几千条子轮廓）能凑像素分，但浏览器里选不中、PPT 里不是图元、也没法改一个字，所以本仓库不做追踪。流程是「量 → 重写」：
+
+```bash
+npm run rewrite -- ref.png -o figure.sema --json measure.json
+```
+
+`scripts/rewrite_skeleton.py` 给出骨架：面板（大面积浅色填充）、分隔线（细长连通域）、文字行（连通域按垂直重叠聚类，字号由墨高反推）各带 `id`，文字是 `TEXT_n` 占位。接下来是作者的工作：把占位换成真实文字、删掉多余框、补箭头与图标——每一步都是改一个具名节点，改完 `node bin/semagram.mjs figure.sema -o figure.svg --lint` 自检。
+
+参考实现：`examples/kg_aggregation_leanrag.sema`。
+
 ## 1. 量图（用 probe，不写临时脚本）
 
 ```bash
@@ -63,6 +75,9 @@ node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.sema \
 node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.scene.json   --ref ref.png --propose palette --rounds 20 --raster
 # 多余内容用删除提案：候选有墨、参考无墨的区域映射到覆盖元素，逐条过整图门禁
 node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.sema --ref ref.png --propose remove --rounds 8
+
+# 文字整体偏宽/偏窄（同一字体在两种栅格器里字宽不同）用字距实测提案：试 -0.24/-0.12/+0.12/+0.24 px 四档整幅字距
+node .workbuddy/skills/semagram-figure/scripts/iterate.mjs fig.scene.json   --ref ref.png --propose tracking --raster
 ```
 
 - 每轮只应用一条位移（或 `--edits edits.json` 里的 `set` / `replace` / `insert` / `remove` / `add`），重渲染后由整图门禁裁决：`meanAbs` 有收益、`inkIoU` 不降、差异墨迹不增、12 区无单区退化，才接受；否则回滚。

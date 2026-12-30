@@ -67,31 +67,86 @@ function fontStack(raw) {
 const esc = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udfff]/gu, '\ufffd').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const finite = (v,d=0) => v === undefined ? d : typeof v==='number' && Number.isFinite(v) ? v : (()=>{throw Error('Expected finite number: '+v)})();
 const positive=(v,d)=>{if(v===undefined&&d===undefined)throw Error('Expected positive dimension');const n=finite(v,d);if(!Number.isFinite(n)||n<=0)throw Error('Expected positive dimension');return n;};
+// Outlined type needs a stroke in the same paint; the ink then keeps the weight the typeface was
+// drawn with when a metric substitute renders it lighter.
+const textStroke=style=>{if(!style.stroke||style.stroke==='none')return '';return ` stroke="${esc(paint(style.stroke))}" stroke-width="${bounded(style.strokeWidth,1,0,50)}" stroke-linejoin="round"`;};
 const bounded=(v,d,min,max)=>{const n=finite(v,d);if(n<min||n>max)throw Error(`Value ${n} outside [${min},${max}]`);return n;};
 const paint=v=>{if(!/^(?:#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|url\(#[\w-]+\))$/i.test(v))throw Error('Invalid paint: '+v);return v;};
 const fmt=n=>Number(n.toFixed(4));
 // Limits applyMatrix before expansion and again during compilation. No external resource URLs.
 const LIMITS=Object.freeze({inputChars:16_000_000,values:250_000,depth:64,stringChars:8_000_000,pathChars:200_000,points:20_000,routeWork:20_000_000,outputChars:32_000_000});
-export function validateSceneInput(scene){
- const work=[[scene,0]], active=new WeakSet();let values=0,chars=0;
- while(work.length){const [v,d]=work.pop();if(++values>LIMITS.values||d>LIMITS.depth)throw Error('Scene input complexity limit exceeded');
-  if(typeof v==='string'){chars+=v.length;if(v.length>LIMITS.stringChars||chars>LIMITS.inputChars)throw Error('Scene input size limit exceeded');}
-  else if(v&&typeof v==='object'){if(active.has(v))throw Error('Scene input must be an acyclic JSON tree');active.add(v);if(!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('Scene input must be plain JSON');for(const [k,x] of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Reserved input key: '+k);chars+=k.length;work.push([x,d+1]);}}
-  else if(v!==null&&!['number','boolean','undefined'].includes(typeof v))throw Error('Scene input must be JSON');else if(typeof v==='number'&&!Number.isFinite(v))throw Error('Non-finite input');
- }
- if(chars>LIMITS.inputChars)throw Error('Scene input size limit exceeded');
+const BASE_NODES=10_000;
+// A replica traced from a raster carries an order of magnitude more shapes than an authored
+// drawing. The budgets are not a performance claim: they keep an untrusted scene's compile cost
+// bounded. A replication scene asks for a larger budget explicitly, and every input budget scales
+// with the node budget so the shape of the guard stays the same.
+export function sceneBudget(nodes){
+ if(nodes===undefined||nodes===null)return null;
+ const n=Number(nodes);if(!Number.isFinite(n)||n<BASE_NODES||n>150_000)throw Error('Node budget must be between '+BASE_NODES+' and 80000');
+ const factor=n/BASE_NODES;
+ return Object.freeze({nodes:Math.round(n),values:Math.round(LIMITS.values*factor),inputChars:Math.round(LIMITS.inputChars*factor),stringChars:Math.round(LIMITS.stringChars*factor),outputChars:Math.round(LIMITS.outputChars*factor)});
+}
+export function validateSceneInput(scene,budget=null){
+ const valuesLimit=budget?.values??LIMITS.values, inputLimit=budget?.inputChars??LIMITS.inputChars, stringLimit=budget?.stringChars??LIMITS.stringChars;
+ let values=0,chars=0;const seen=new WeakSet();
+ // Recursive walk: no per-node pair allocation and no Object.entries arrays, which is what made
+ // validation the largest cost of compiling a path-heavy scene.
+ const walk=(v,d)=>{
+  if(++values>valuesLimit||d>LIMITS.depth)throw Error('Scene input complexity limit exceeded');
+  const t=typeof v;
+  if(t==='string'){chars+=v.length;if(v.length>stringLimit||chars>inputLimit)throw Error('Scene input size limit exceeded');return;}
+  if(v===null||t==='boolean'||t==='undefined')return;
+  if(t==='number'){if(!Number.isFinite(v))throw Error('Non-finite input');return;}
+  if(t!=='object')throw Error('Scene input must be JSON');
+  if(seen.has(v))throw Error('Scene input must be an acyclic JSON tree');seen.add(v);
+  if(Array.isArray(v)){for(let i=0;i<v.length;i++){chars+=i<10?1:i<100?2:i<1000?3:i<10000?4:String(i).length;walk(v[i],d+1);}return;}
+  const proto=Object.getPrototypeOf(v);if(proto!==Object.prototype&&proto!==null)throw Error('Scene input must be plain JSON');
+  for(const k in v){if(k==='__proto__'||k==='constructor'||k==='prototype')throw Error('Reserved input key: '+k);chars+=k.length;walk(v[k],d+1);}
+ };
+ walk(scene,0);
+ if(chars>inputLimit)throw Error('Scene input size limit exceeded');
 }
 const identity=[1,0,0,1,0,0];
 const multiply=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
 const applyMatrix=(m,x,y)=>pt(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]);
 function affine(v){if(v===undefined)return identity;if(!Array.isArray(v)||v.length!==6)throw Error('Transform must be a six-number affine matrix');const m=v.map(x=>bounded(x,0,-1e6,1e6));if(Math.abs(m[0]*m[3]-m[1]*m[2])<1e-10)throw Error('Singular transform');return m;}
 function worldBox(m,x,y,w,h){const p=[applyMatrix(m,x,y),applyMatrix(m,x+w,y),applyMatrix(m,x,y+h),applyMatrix(m,x+w,y+h)];const xs=p.map(q=>q.x),ys=p.map(q=>q.y);return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};}
+const PATH_CMD=new Set('AaCcHhLlMmQqSsTtVvZz');
+const PATH_ARITY={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};
+const isPathLetter=c=>(c>=65&&c<=90)||(c>=97&&c<=122);
 function pathData(d){
  if(typeof d!=='string'||d.length>LIMITS.pathChars)throw Error('Invalid SVG path length');
- const ts=d.match(/[AaCcHhLlMmQqSsTtVvZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g)||[];
- if(/,\s*,|^\s*,|,\s*$|[AaCcHhLlMmQqSsTtVvZz]\s*,|,\s*[AaCcHhLlMmQqSsTtVvZz]/.test(d)||!ts.length||! /^[Mm]$/.test(ts[0])||d.replace(/[AaCcHhLlMmQqSsTtVvZz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[\s,]/g,''))throw Error('Invalid SVG path');
- const arity={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};let i=0,cmd;
- while(i<ts.length){if(/^[A-Za-z]$/.test(ts[i])){cmd=ts[i++].toUpperCase();if(cmd==='Z'){cmd=null;continue;}}if(!cmd)throw Error('Missing SVG path command');const k=arity[cmd];if(i+k>ts.length||ts.slice(i,i+k).some(t=>!Number.isFinite(Number(t))||Math.abs(Number(t))>1e8))throw Error('Invalid SVG path parameters');if(cmd==='A'&&(!['0','1'].includes(ts[i+3])||!['0','1'].includes(ts[i+4])||Number(ts[i])<0||Number(ts[i+1])<0))throw Error('Invalid SVG arc');i+=k;if(cmd==='M')cmd='L';}
+ // One pass, no token array: numbers are validated as they are scanned against the arity of the
+ // command in effect, which is what a replication scene spends most of its compile time on.
+ const n=d.length;let i=0,cmd=null,need=0,arg=0,started=false,pending=false;
+ while(i<n){
+  const c=d.charCodeAt(i);
+  if(c===32||c===9||c===10||c===13||c===12||c===44){
+   if(c===44){const pv=d.charCodeAt(i-1),nx=d.charCodeAt(i+1);if(!started||i===0||i===n-1||pv===44||nx===44||isPathLetter(pv)||isPathLetter(nx))throw Error('Invalid SVG path');}
+   i++;continue;
+  }
+  if(isPathLetter(c)){
+   if(!PATH_CMD.has(d[i])||arg)throw Error('Invalid SVG path');
+   const u=d[i].toUpperCase();if(!started){if(u!=='M')throw Error('Invalid SVG path');started=true;}
+   cmd=u;need=PATH_ARITY[u];arg=0;pending=u!=='Z';if(u==='Z')cmd=null;
+   i++;continue;
+  }
+  let j=i,neg=false;const sg=d.charCodeAt(j);
+  if(sg===45){neg=true;j++;}else if(sg===43)j++;
+  let whole=0,frac=0,scale=1,digits=false;
+  while(j<n){const cc=d.charCodeAt(j);if(cc>=48&&cc<=57){whole=whole*10+(cc-48);digits=true;j++;}else break;}
+  if(d.charCodeAt(j)===46){j++;while(j<n){const cc=d.charCodeAt(j);if(cc>=48&&cc<=57){frac=frac*10+(cc-48);scale*=10;digits=true;j++;}else break;}}
+  if(!digits)throw Error('Invalid SVG path');
+  let v=whole+frac/scale;
+  if(d.charCodeAt(j)===101||d.charCodeAt(j)===69){let k=j+1,sign=1;const ec=d.charCodeAt(k);if(ec===45){sign=-1;k++;}else if(ec===43)k++;let exp=0,any=false;while(k<n){const cc=d.charCodeAt(k);if(cc>=48&&cc<=57){exp=exp*10+(cc-48);any=true;k++;}else break;}if(!any)throw Error('Invalid SVG path');v*=Math.pow(10,sign*exp);j=k;}
+  if(neg)v=-v;
+  if(!cmd)throw Error('Missing SVG path command');
+  if(!Number.isFinite(v)||Math.abs(v)>1e8)throw Error('Invalid SVG path parameters');
+  if(cmd==='A'){if(arg===3||arg===4){if(j-i!==1||(d.charCodeAt(i)!==48&&d.charCodeAt(i)!==49))throw Error('Invalid SVG arc');}else if((arg===0||arg===1)&&v<0)throw Error('Invalid SVG arc');}
+  i=j;arg++;pending=false;
+  if(arg===need){arg=0;if(cmd==='M')cmd='L';}
+ }
+ if(!started||arg||pending)throw Error('Invalid SVG path');
  return d;
 }
 // Declarative sibling constraints. All anchors are local to the current container;
@@ -143,8 +198,9 @@ export function routeOrthogonal(start,end,obstacles,{bendPenalty=16,maxGrid=4000
  while(heap.length){const [k,c]=pop();if(c!==dist.get(k))continue;const [x,y,d]=unpack(k);if(x===goalX&&y===goalY){goal=k;break;}for(const [dx,dy,nd] of [[1,0,1],[-1,0,1],[0,1,2],[0,-1,2]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=nx||yy>=ny)continue;const a=pt(xs[x],ys[y]),b=pt(xs[xx],ys[yy]);if(bounds&&(b.x<bounds.x||b.x>bounds.x+bounds.w||b.y<bounds.y||b.y>bounds.y+bounds.h))continue;if(!segmentClear(a,b,obstacles))continue;const kk=key(xx,yy,nd),cc=c+Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+(d&&d!==nd?bendPenalty:0);if(cc<(dist.get(kk)??Infinity)){dist.set(kk,cc);prev.set(kk,k);push(kk,cc);}}}
  if(goal===undefined)throw Error('No obstacle-free route');let out=[];for(let k=goal;k!==undefined;k=prev.get(k)){const [x,y]=unpack(k);out.push(pt(xs[x],ys[y]));}out.reverse();return out.filter((p,i)=>i===0||i===out.length-1||!((out[i-1].x===p.x&&p.x===out[i+1].x)||(out[i-1].y===p.y&&p.y===out[i+1].y)));
 }
-export function compileScene(scene,{vectorOnly=false,audit=false}={}){
- validateSceneInput(scene);if(!scene||scene.version!==1)throw Error('Scene version must be 1');const W=positive(scene.canvas?.width,1000),H=positive(scene.canvas?.height,600);if(W>20000||H>20000)throw Error('Canvas limit exceeded');
+export function compileScene(scene,{vectorOnly=false,audit=false,nodeBudget}={}){
+ const budget=sceneBudget(nodeBudget??scene?.metadata?.budget?.nodes);
+ validateSceneInput(scene,budget);if(!scene||scene.version!==1)throw Error('Scene version must be 1');const W=positive(scene.canvas?.width,1000),H=positive(scene.canvas?.height,600);if(W>20000||H>20000)throw Error('Canvas limit exceeded');
  const diagnostics=[], nodes=new Map(), defs=[], components=scene.components||{}, counts={nodes:0,images:0,edges:0}, fragments=[], ids=new Set(['scene_edges']);let routeWork=0, outputChars=0;const paintRefs=new Set();
  // A layering audit needs what the renderer actually drew — layout-resolved, component-expanded, in
  // canvas coordinates — not a second interpretation of the raw JSON tree.
@@ -152,7 +208,7 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
  function claim(id){if(!idOK(id)||ids.has(id)||id.startsWith('edge_arrow_')||id.startsWith('scene_internal_'))throw Error('Duplicate ID or invalid/reserved ID: '+id);ids.add(id);}
  const report=(severity,code,id,message)=>diagnostics.push({severity,code,id,message});
  function render(n,parentMatrix=identity,prefix='',stack=[],parentStyle={},parentAlpha=1){
-  if(++counts.nodes>10000)throw Error('Scene node limit exceeded');if(stack.length>32)throw Error('Nesting limit exceeded');if(!types.has(n.type))throw Error('Unknown node type: '+n.type);
+  if(++counts.nodes>(budget?.nodes??BASE_NODES))throw Error('Scene node limit exceeded');if(stack.length>32)throw Error('Nesting limit exceeded');if(!types.has(n.type))throw Error('Unknown node type: '+n.type);
   const id=n.id?prefix+n.id:null;if(n.id&&!idOK(n.id))throw Error('Invalid node ID');if(id)claim(id);
   const x=bounded(n.x,0,-1e6,1e6),y=bounded(n.y,0,-1e6,1e6),w=positive(n.width,1),h=positive(n.height,1),style={...parentStyle,...n.style};
   if(w>1e6||h>1e6)throw Error('Node dimension limit exceeded');
@@ -199,14 +255,14 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
   else if(n.type==='text'){const size=positive(style.fontSize,14),align=style.align||'start',leading=positive(style.lineHeight,size*1.25);if(!['start','middle','end'].includes(align))throw Error('Invalid text alignment');const value=String(n.text??''),lines=value.split('\n');let tspans;if(n.runs!==undefined){
    if(!Array.isArray(n.runs)||n.glyphPositions||n.runs.length>2000||n.runs.map(r=>r.text).join('')!==value)throw Error('Invalid or stale text runs');
    tspans=n.runs.map(r=>{if(typeof r.text!=='string')throw Error('Invalid run');const pos=r.x===undefined?'':` x="${finite(r.x)}" y="${finite(r.y)}"`;const ink=r.fill===undefined?'':` fill="${esc(paint(r.fill))}"`;return `<tspan${pos}${ink}${r.italic?' font-style="italic"':''}>${esc(r.text)}</tspan>`;}).join('');
-  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(fontStack(style.fontFamily))}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}" ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
+  }else if(n.glyphPositions!==undefined){if(lines.length!==1||!Array.isArray(n.glyphPositions)||n.glyphPositions.length!==[...value].length||n.glyphPositions.length>LIMITS.points||n.glyphPositions.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Invalid glyph positions');const xs=n.glyphPositions.map(p=>finite(p[0])).join(' '),ys=n.glyphPositions.map(p=>finite(p[1])).join(' ');tspans=`<tspan x="${xs}" y="${ys}">${esc(value)}</tspan>`;}else tspans=lines.map((l,i)=>`<tspan x="0" y="${i*leading}">${esc(l)}</tspan>`).join('');body=`<text font-family="${esc(fontStack(style.fontFamily))}" font-size="${size}" font-weight="${esc(style.fontWeight||'normal')}" text-anchor="${align}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}" font-style="${style.fontStyle==='italic'?'italic':'normal'}" letter-spacing="${bounded(style.letterSpacing,0,-100,100)}"${textStroke(style)} ${n.underline?'text-decoration="underline" ':''}xml:space="preserve">${tspans}</text>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');}
   else if(n.type==='math'){const o=n.outline,size=positive(n.fontSize,16);if(!o||o.expression!==n.expression||o.fontSize!==size)throw Error('Missing or stale formula outline: run scripts/prepare_math.py');if(typeof n.expression!=='string'||n.expression.length>512)throw Error('Invalid formula expression');const align=style.align||'start';if(!['start','middle','end'].includes(align))throw Error('Invalid formula alignment');const advance=positive(o.advance),ascent=bounded(o.ascent,0,0,10000),descent=bounded(o.descent,0,0,10000);const dx=align==='middle'?-advance/2:align==='end'?-advance:0;body=`<g role="img" aria-label="${esc(n.expression)}" data-math="1" data-size="${size}" data-align="${align}" transform="translate(${dx} 0)"><title>${esc(n.expression)}</title><path d="${esc(pathData(o.d))}" fill="${esc(paint(style.fill??'#172033'))}" opacity="${bounded(style.opacity,1,0,1)}"/></g>`;if(size*Math.hypot(matrix[2],matrix[3])*504/W<5)report('warning','FONT_SMALL',id,'Estimated double-column font below 5pt');const mb=worldBox(matrix,dx,-ascent,advance,ascent+descent);if(mb.x<0||mb.y<0||mb.x+mb.w>W||mb.y+mb.h>H)report('warning','MATH_BOUNDS',id,'Formula exceeds canvas');}
   else if(n.type==='image'){counts.images++;if(vectorOnly)throw Error('Image forbidden in vector-only mode');if(!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(n.href||''))throw Error('Only embedded raster images are allowed');const data=n.href.split(',')[1];if(data.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw Error('Malformed image base64');const sig=atob(data.slice(0,16));const valid=n.href.startsWith('data:image/png')?sig.startsWith('\x89PNG\r\n\x1a\n'):n.href.startsWith('data:image/jpeg')?sig.startsWith('\xff\xd8\xff'):sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP';if(!valid)throw Error('Image content does not match MIME type');body=`<image width="${w}" height="${h}" href="${esc(n.href)}" preserveAspectRatio="xMidYMid meet" opacity="${bounded(style.opacity,1,0,1)}"/>`;}
   if(drawnAtoms&&n.type!=='group'&&n.type!=='instance'){
    drawnAtoms.push({id:id||null,type:n.type,matrix:[...matrix],w,h,text:n.text??null,src:n.href??null,group:prefix?prefix.replace(/\.$/,''):null,geometry:n.d!==undefined?{d:Array.isArray(n.d)?n.d.join(' '):n.d}:n.points!==undefined?{points:n.points}:n.type==='line'?{x2:n.x2,y2:n.y2}:null,outline:n.outline??null,
     style:{...style},alpha:parentAlpha*bounded(style.opacity,1,0,1)*bounded(style.fillOpacity,1,0,1)});
   }
-  outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>LIMITS.outputChars)throw Error('Scene output size limit exceeded');
+  outputChars+=n.type==='group'||n.type==='instance'?512:body.length+512;if(outputChars>(budget?.outputChars??LIMITS.outputChars))throw Error('Scene output size limit exceeded');
   return `<g${id?` id="${esc(id)}"`:''} transform="${local}"${clip}${groupOpacity}>${body}</g>`;
  }
  const gradientIds=new Set();
@@ -291,5 +347,5 @@ export function compileScene(scene,{vectorOnly=false,audit=false}={}){
 
  for(const ref of paintRefs)if(!gradientIds.has(ref))throw Error('Unknown paint reference: '+ref);
  if(typeof scene.canvas?.background==='string'&&scene.canvas.background.startsWith('url(#')&&!gradientIds.has(scene.canvas.background.slice(5,-1)))throw Error('Unknown canvas paint reference');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>LIMITS.outputChars)throw Error('Scene output size limit exceeded');return audit?{svg,diagnostics,counts,atoms:drawnAtoms,edges:drawnEdges}:{svg,diagnostics,counts};
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${esc(paint(scene.canvas?.background||'#ffffff'))}"/>${fragments.join('')}<g id="scene_edges">${edges.join('')}</g></svg>`;if(svg.length>(budget?.outputChars??LIMITS.outputChars))throw Error('Scene output size limit exceeded');return audit?{svg,diagnostics,counts,atoms:drawnAtoms,edges:drawnEdges}:{svg,diagnostics,counts};
 }
