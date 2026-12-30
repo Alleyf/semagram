@@ -21,20 +21,20 @@ text x=132 y=164 size=16 weight=600 color=#475569 text="observes"
 text x=132 y=180 size=16 weight=600 color=#475569 text="and reasons"
 text id=t_hist x=56 y=220 size=16 weight=600 color=#111827 text="Interaction history"
 math x=238 y=222 size=16 color=#111827 expr="D_t"
-illustration kind=document x=56 y=228 size=28 color=#1e293b
-icon kind=chat_lines media=1 x=88 y=228 size=28 color=#1e293b
-icon kind=chat_lines media=1 x=120 y=228 size=28 color=#1e293b
+illustration kind=document x=56 y=228 size=32 color=#1e293b
+icon kind=chat_lines media=1 x=88 y=228 size=32 color=#1e293b
+icon kind=chat_lines media=1 x=120 y=228 size=32 color=#1e293b
 text x=156 y=248 size=20 color=#475569 text="…"
 text id=t_obs x=56 y=274 size=16 weight=600 color=#111827 text="Observed configuration"
 math x=252 y=276 size=16 color=#111827 expr="R_t"
-icon kind=doc_bars media=1 x=56 y=282 size=28 color=#1e293b
-illustration kind=document x=88 y=282 size=28 color=#1e293b
+icon kind=doc_bars media=1 x=56 y=282 size=32 color=#1e293b
+illustration kind=document x=88 y=282 size=32 color=#1e293b
 text x=124 y=302 size=20 color=#475569 text="…"
 text id=t_task x=56 y=328 size=16 weight=600 color=#111827 text="Task · constraints · Budget"
-illustration kind=gear x=56 y=336 size=28 color=#1e293b
-illustration kind=database x=88 y=336 size=28 color=#1e293b
-icon kind=clock media=1 cx=134 cy=350 size=28 color=#1e293b
-icon kind=credit_card media=1 x=152 y=336 size=28 color=#1e293b
+illustration kind=gear x=56 y=336 size=32 color=#1e293b
+illustration kind=database x=88 y=336 size=32 color=#1e293b
+icon kind=clock media=1 cx=134 cy=350 size=32 color=#1e293b
+icon kind=credit_card media=1 x=152 y=336 size=32 color=#1e293b
 
 # skewed history snapshots (interaction history → evidence encoder)
 poly pts="330,206 356,206 350,246 324,246" fill=#ffffff stroke=#1e293b sw=0.8
@@ -116,9 +116,9 @@ rect x=280 y=598 w=80 h=36 rx=18 fill=#e2e8f0 stroke=#1e293b sw=1.2
 text id=t_st x=320 y=622 align=middle size=20 weight=600 color=#111827 text="STOP"
 math x=60 y=660 size=20 color=#111827 expr="J(a \mid b_t) > 0"
 text x=200 y=660 size=16 weight=600 color=#475569 text="max safe success"
-icon kind=play media=1 x=60 y=672 size=28 color=#15803d
-icon kind=stop_octagon media=1 x=92 y=672 size=28 color=#b45309
-icon kind=flag media=1 x=124 y=672 size=28 color=#475569
+icon kind=play media=1 x=60 y=672 size=32 color=#15803d
+icon kind=stop_octagon media=1 x=92 y=672 size=32 color=#b45309
+icon kind=flag media=1 x=124 y=672 size=32 color=#475569
 text x=60 y=716 size=16 weight=600 color=#475569 text="STOP = empty rollout + settlement"
 
 # ================= (5) Risk gate & query value detail =================
@@ -137,10 +137,10 @@ text x=1204 y=306 align=end size=16 color=#475569 text="e.g."
 # ================= (6) Training objectives =================
 text id=t_tr x=888 y=642 size=20 weight=700 color=#111827 text="Training Objectives"
 icon kind=bulb ref=t_tr pos=right gap=8 color=#b45309
-illustration kind=document x=888 y=652 size=28 color=#b45309
+illustration kind=document x=888 y=652 size=32 color=#b45309
 text x=924 y=674 size=20 weight=600 color=#111827 text="Rule posterior"
 math x=888 y=702 size=12 color=#111827 expr="\mathcal{L}_{FM} = \mathbb{E}\lVert v_\theta(x_u, u, h_\psi(D)) - (E(z) - x_0) \rVert^2"
-illustration kind=chart x=888 y=716 size=28 color=#b45309
+illustration kind=chart x=888 y=716 size=32 color=#b45309
 text x=924 y=738 size=20 weight=600 color=#111827 text="Transition"
 math x=888 y=766 size=12 color=#111827 expr="\mathcal{L}_{trans} = \mathbb{E}\,\ell_{trans}(F_\phi(s, a, E(z)), y)"
 

@@ -1,0 +1,167 @@
+# figure-type: architecture
+# topology: branch-converge — 近场 O(1) 私有环与远场零拷贝目标 KV 两条并行分支经目标信号层选择后汇入同一个 softmax；GQA 侧共享锚 + 近场残差两路再汇入融合 Triton 核
+# evidence: modules=Near-private ring|Far-shared target KV|Unified softmax|Shared target anchor|Near residual|Fused Triton kernel|Online LSE merge; examples=LongCat-Flash-Lite|Qwen3-4B/8B|5-Bench|16 sinks|512 local|96 concurrent 64K–128K; numbers=1.74 MiB|10.31 MiB|2.50 GiB|99.6%|1.23%|4.19%|30×|7.6×|0 B; illustrative=0.82,0.11,0.06,0.44,0.08,0.67,0.05,0.31,0.12,0.58,0.09,0.46,0.14,0.07,0.49,0.16,0.72,0.10|e.g. attention mass; abbr=MLA=multi-head latent attention|LSE=log-sum-exp
+# reference: HD03 — HD03 为 NeurIPS 2026 architecture 参考图（2 栏 2 面板，aspect 1.39，blue/green 色系），左侧大面板承载 BIFOCAL 主流程、右侧面板展开 BIFOCAL-ANCHOR 的 GQA 对齐细节，面板几何与参考骨架一致
+
+canvas w=1240 h=860 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ================= outer panels (HD03 skeleton) =================
+rect x=12 y=68 w=780 h=676 rx=8 fill=#eef5fd stroke=#cbd5e1 sw=0.8
+rect x=868 y=212 w=360 h=380 rx=8 fill=#eef8ee stroke=#cbd5e1 sw=0.8
+rect x=868 y=608 w=360 h=176 rx=8 fill=#fff8e7 stroke=#cbd5e1 sw=0.8
+
+# ================= left panel: branch boxes =================
+rect x=40 y=164 w=180 h=200 rx=4 fill=#fff6df stroke=#d97706 sw=1.2
+rect x=240 y=164 w=244 h=200 rx=4 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+rect x=500 y=164 w=276 h=200 rx=4 fill=#e9f8ee stroke=#0f766e sw=1.2
+rect x=236 y=384 w=540 h=112 rx=4 fill=#ffffff stroke=#1d4ed8 sw=1.2
+rect x=40 y=508 w=300 h=136 rx=4 fill=#fff6df stroke=#d97706 sw=1.2
+rect x=360 y=508 w=212 h=136 rx=4 fill=#e9f8ee stroke=#0f766e sw=1.2
+rect x=592 y=508 w=184 h=136 rx=4 fill=#fff6df stroke=#d97706 sw=1.2
+rect x=52 y=546 w=156 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=216 y=546 w=112 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=52 y=582 w=156 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=216 y=582 w=112 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+
+# ================= right panel: anchor boxes =================
+rect x=884 y=278 w=328 h=112 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=884 y=398 w=328 h=116 rx=4 fill=#ffffff stroke=#d97706 sw=0.8
+rect x=884 y=522 w=328 h=62 rx=4 fill=#fff5f5 stroke=#e11d48 sw=0.8 dash="5,4"
+
+# ================= lower-right panel: kernel boxes =================
+rect x=884 y=654 w=94 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=995 y=654 w=94 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=1106 y=654 w=94 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=884 y=692 w=136 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+rect x=1036 y=692 w=164 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+
+# ================= flow arrows =================
+path d="M 130 364 V 444 H 236" fill=none stroke=#334155 sw=1.2 arrow=end
+line x1=410 y1=364 x2=496 y2=384 stroke=#334155 sw=1.2 arrow=end
+line x1=640 y1=364 x2=528 y2=384 stroke=#334155 sw=1.2 arrow=end
+line x1=300 y1=496 x2=300 y2=508 stroke=#334155 sw=1.2 arrow=end
+line x1=340 y1=576 x2=360 y2=576 stroke=#334155 sw=1.2 arrow=end
+line x1=572 y1=576 x2=592 y2=576 stroke=#334155 sw=1.2 arrow=end
+path d="M 684 644 V 668 H 28 V 374 H 320 V 364" fill=none stroke=#b45309 sw=1.2 dash="6,4" linecap=butt arrow=end
+path d="M 776 220 H 850 V 332 H 884" fill=none stroke=#334155 sw=1.2 arrow=end
+line x1=1048 y1=592 x2=1048 y2=608 stroke=#334155 sw=1.2 arrow=end
+line x1=978 y1=669 x2=994 y2=669 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1089 y1=669 x2=1105 y2=669 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1153 y1=684 x2=1153 y2=692 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1020 y1=707 x2=1035 y2=707 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+
+# ================= left panel header =================
+illustration kind=step_badge n=1 x=40 y=98 size=24 color=#93c5fd
+text x=72 y=122 size=24 weight=700 color=#1d4ed8 text="BIFOCAL: Near-Private + Far-Shared"
+text x=776 y=122 size=16 align=end color=#475569 text="MLA target · 128K"
+text x=40 y=148 size=16 color=#475569 text="MLA (multi-head latent attention) target"
+
+# ================= draft block =================
+text id=t_draft x=52 y=192 size=20 weight=700 color=#1e293b text="Draft block"
+illustration kind=document x=168 y=168 size=36 color=#b45309
+tokens x=52 y=210 items="t,?,?,?" w=36 h=28 gap=4 rx=2 colors="#ffffff,#ffffff,#ffffff,#ffffff" stroke=#1e293b sw=0.8 size=16 color=#1e293b
+text x=52 y=270 size=20 color=#475569 text="anchor t"
+text x=52 y=296 size=20 color=#475569 text="+ γ − 1 masked"
+text x=52 y=330 size=20 weight=600 color=#b45309 text="query block"
+
+# ================= near-private ring =================
+text id=t_near x=252 y=192 size=20 weight=700 color=#1d4ed8 text="Near-private ring"
+illustration kind=database x=436 y=306 size=36 color=#1d4ed8
+tokens x=252 y=210 items="S,S,S,S" w=28 h=24 gap=4 rx=2 colors="#ffffff,#ffffff,#ffffff,#ffffff" stroke=#1e293b sw=0.8 size=16 color=#1e293b
+text x=384 y=230 size=20 color=#1e293b text="16 sinks"
+tokens x=252 y=244 items="p,p,p,p" w=28 h=24 gap=4 rx=2 colors="#ffffff,#ffffff,#ffffff,#ffffff" stroke=#1e293b sw=0.8 size=16 color=#1e293b
+text x=384 y=264 size=20 color=#1e293b text="512 local"
+text x=252 y=296 size=20 color=#475569 text="overwrite in place"
+text x=252 y=322 size=20 weight=600 color=#1d4ed8 text="O(1) · 1.74 MiB"
+text x=252 y=346 size=20 color=#475569 text="per 128K request"
+
+# ================= far-shared target KV =================
+text id=t_far x=512 y=192 size=20 weight=700 color=#0f766e text="Far-shared target KV"
+illustration kind=stack_cards n=3 x=720 y=170 size=40 color=#0f766e
+text x=512 y=216 size=20 color=#1e293b text="Target HBM KV pool"
+heatmap x=512 y=224 w=92 h=52 cols=6 rows=3 gap=2 rx=1.5 pad=0 vmin=0 vmax=1 colors="#e9f8ee,#6ee7b7,#0f766e" values="0.82,0.11,0.06,0.44,0.08,0.67,0.05,0.31,0.12,0.58,0.09,0.46,0.14,0.07,0.49,0.16,0.72,0.10"
+text x=612 y=236 size=20 weight=600 color=#1e293b text="signal layer"
+math x=612 y=258 size=16 color=#1e293b expr="\ell_{\mathrm{sig}}"
+text x=612 y=280 size=16 color=#475569 text="e.g. attention mass"
+text x=612 y=304 size=20 color=#475569 text="over q queries"
+text x=512 y=330 size=20 weight=600 color=#0f766e text="top ≤ 496 · 0 B private"
+text x=512 y=354 size=20 color=#475569 text="cached · refresh s"
+
+# ================= unified softmax =================
+illustration kind=step_badge n=2 x=248 y=392 size=24 color=#6ee7b7
+text id=t_uni x=280 y=410 size=20 weight=700 color=#1e293b text="Unified softmax"
+icon kind=merge media=1 ref=t_uni pos=right gap=8 color=#1d4ed8
+text x=764 y=410 size=20 align=end color=#475569 text="contiguous Re-RoPE"
+math x=248 y=438 size=16 color=#1e293b expr="C_t = S_{\mathrm{sink}} \cup W_{\mathrm{local}} \cup R_{\mathrm{far}} \cup B_{\mathrm{draft}}"
+chip_row x=248 y=446 items="sinks,far,local,draft" w=72 h=28 gap=8 rx=6 colors="#dbeafe,#d9f2e3,#dbeafe,#fde8c8" stroke=#cbd5e1 sw=0.8 size=16 color=#1e293b weight=600
+text x=764 y=466 size=16 align=end color=#475569 text="≤ 528 + 496 + γ slots"
+
+# ================= drafter =================
+illustration kind=step_badge n=3 x=52 y=516 size=24 color=#fcd34d
+text id=t_dr x=84 y=532 size=20 weight=700 color=#1e293b text="Nd-layer drafter"
+icon kind=gear media=1 ref=t_dr pos=right gap=8 color=#b45309
+text x=64 y=567 size=20 color=#1e293b text="attention"
+text x=228 y=567 size=20 color=#1e293b text="MLP"
+text x=64 y=603 size=20 color=#1e293b text="Markov head"
+text x=228 y=603 size=20 color=#1e293b text="rank r"
+text x=52 y=636 size=20 weight=600 color=#b45309 text="outputs γ draft tokens"
+
+# ================= target verify =================
+text id=t_ver x=372 y=532 size=20 weight=700 color=#1e293b text="Target verify"
+icon kind=check media=1 ref=t_ver pos=right gap=6 color=#0f766e
+text x=372 y=560 size=20 color=#475569 text="parallel verify"
+math x=372 y=584 size=16 color=#1e293b expr="k \in [0, \gamma - 1]"
+text x=372 y=608 size=20 color=#475569 text="accept k tokens"
+text x=372 y=632 size=20 color=#475569 text="bonus token"
+
+# ================= commit tokens =================
+text id=t_com x=604 y=532 size=20 weight=700 color=#1e293b text="Commit"
+icon kind=flag media=1 ref=t_com pos=right gap=8 size=32 color=#b45309
+tokens x=604 y=542 items="t+1,t+2,t+3" w=48 h=28 gap=6 rx=2 colors="#ffffff,#ffffff,#ffffff" stroke=#1e293b sw=0.8 size=16 color=#1e293b
+text x=604 y=592 size=20 color=#475569 text="append to ring"
+text x=604 y=616 size=20 color=#475569 text="γ-row append"
+text x=604 y=638 size=16 weight=600 color=#b45309 text="next anchor: bonus"
+
+# ================= feedback label + summary =================
+text x=300 y=686 size=16 weight=600 color=#b45309 text="commit → near ring"
+text x=40 y=708 size=20 weight=700 color=#1d4ed8 text="Private KV @128K: 1.74 MiB (MLA) · −99.6% vs 2.50 GiB"
+text x=40 y=730 size=16 weight=700 color=#475569 text="LongCat-Flash-Lite · 96 concurrent 64K–128K · 30× lower init latency"
+
+# ================= right panel: BIFOCAL-ANCHOR =================
+text x=884 y=244 size=24 weight=700 color=#0f766e text="BIFOCAL-ANCHOR"
+text x=1212 y=244 size=16 align=end color=#475569 text="Qwen3-4B/8B"
+text x=884 y=268 size=16 color=#475569 text="GQA (grouped-query attention) target"
+
+text id=t_sha x=896 y=304 size=20 weight=700 color=#1e293b text="Shared target anchor"
+icon kind=lock media=1 ref=t_sha pos=right gap=8 color=#0f766e
+math x=896 y=332 size=16 color=#1e293b expr="K_{\mathrm{sh}} = \mathrm{RoPE}^{-1}(K_T)\, W_K"
+math x=896 y=356 size=16 color=#1e293b expr="V_{\mathrm{sh}} = V_T\, W_V"
+math x=1046 y=356 size=16 color=#1e293b expr="W_K = W_V = I_d"
+text x=896 y=380 size=16 color=#475569 text="far KV 0 B stored"
+
+text id=t_res x=896 y=424 size=20 weight=700 color=#1e293b text="Near residual"
+icon kind=sliders media=1 ref=t_res pos=right gap=8 color=#b45309
+math x=896 y=450 size=16 color=#1e293b expr="K_{\mathrm{near}} = K_{\mathrm{sh}} + \alpha_K \odot \Delta K_{\mathrm{priv}}"
+math x=896 y=474 size=16 color=#1e293b expr="V_{\mathrm{near}} = V_{\mathrm{sh}} + \alpha_V \odot \Delta V_{\mathrm{priv}}"
+math x=896 y=498 size=16 color=#1e293b expr="\alpha_K = \alpha_V = 0\ \mathrm{init}"
+text x=1204 y=425 size=16 align=end color=#475569 text="10.31 MiB @128K"
+
+text id=t_col x=896 y=544 size=16 weight=700 color=#b45309 text="JointLSE far mass on 5-Bench"
+icon kind=warn media=1 ref=t_col pos=right gap=8 size=32 color=#e11d48
+text x=896 y=570 size=16 color=#1e293b text="1.23% (4B) · 4.19% (8B)"
+
+# ================= lower-right panel: fused Triton kernel =================
+text id=t_ker x=884 y=644 size=20 weight=700 color=#b45309 text="Fused Triton kernel"
+icon kind=lightning media=1 ref=t_ker pos=right gap=8 color=#b45309
+text x=900 y=674 size=16 color=#1e293b text="far gather"
+text x=1008 y=674 size=16 color=#1e293b text="key fusion"
+math x=1128 y=674 size=16 color=#1e293b expr="\mathrm{late}\ W_V"
+text x=912 y=712 size=16 color=#1e293b text="near + block"
+text x=1060 y=712 size=16 color=#1e293b text="online LSE merge"
+math x=884 y=746 size=16 color=#1e293b expr="O = e^{\Lambda_n - Z} O_n + e^{\Lambda_f - Z} O_f"
+text x=884 y=768 size=16 color=#475569 text="LSE = log-sum-exp"
+text x=1200 y=768 size=16 align=end weight=600 color=#b45309 text="7.6× vs host DRAM"
+
+# ================= legend =================
+legend x=40 y=812 items="Near-private ring / softmax,Far-shared KV / verify,Draft / commit,Far-attention collapse" colors="#3b82f6,#10b981,#d97706,#e11d48" shape=swatch size=16 swatch=16 gap=8 item_gap=24 stroke=#94a3b8 sw=0.8 color=#475569

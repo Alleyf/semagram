@@ -37,7 +37,7 @@ const DEFAULT_TONES = ["blue", "yellow", "green"];
 const INK = "#111827", MUTED = "#475569", WIRE = "#334155", HAIR = "#cbd5e1", CARD_STROKE = "#94a3b8";
 
 // Round 43: media glyph tier — each panel header carries one semantic line-drawn glyph (document,
-// chart, dialogue, database, clock, gear, robot …) anchored to its title at 1.5x the title size, so a
+// chart, dialogue, database, clock, gear, robot …) anchored to its title at 1.75x the title size, so a
 // generated figure shows concrete paper objects instead of numbered badges alone (style-audit's
 // mediaGlyphs / mediaScale gates).
 const MEDIA_ICON_RULES = [
@@ -201,7 +201,7 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
     {
       const titleLen = String(spec.title || "Panel").length;
       const tw = Math.ceil(titleLen * titleSize * 0.62);
-      const isz = Math.round(titleSize * 1.5);
+      const isz = Math.round(titleSize * 1.75);
       const iconX = x + w - 12 - isz;
       if (x + 52 + tw + 12 <= iconX) {
         const gap = Math.max(8, Math.round(iconX - (x + 52 + tw * 1.04)));

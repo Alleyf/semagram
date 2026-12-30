@@ -56,10 +56,12 @@ line x1=556 y1=288 x2=580 y2=288 stroke=#111827 sw=1.2 arrow=end
 line x1=556 y1=354 x2=580 y2=354 stroke=#111827 sw=1.2 arrow=end
 
 rect x=40 y=690 w=220 h=120 rx=16 fill=#eaf2fd stroke=#111827 sw=1.2
-text x=56 y=724 size=20 weight=700 color=#111827 text="Input"
+text id=t_inp x=56 y=724 size=20 weight=700 color=#111827 text="Input"
+icon kind=chat_lines ref=t_inp pos=right gap=10 media=1 size=32 color=#1d4ed8
 text x=56 y=768 size=20 wrap=188 color=#111827 text="What will happen if Medusa meets a llama?"
 rect x=290 y=690 w=230 h=120 rx=16 fill=#fdeaf2 stroke=#111827 sw=1.2
-text x=306 y=722 size=20 weight=700 color=#111827 text="Candidates"
+text id=t_cnd x=306 y=722 size=20 weight=700 color=#111827 text="Candidates"
+illustration kind=doc_row x=432 y=700 size=32 color=#be185d
 text id=t_cand1 x=306 y=754 size=16 color=#111827 text="It is difficult not"
 icon kind=tick ref=t_cand1 pos=right gap=8 color=#15803d
 text id=t_cand2 x=306 y=782 size=16 color=#111827 text="It' difficult a …"
@@ -77,7 +79,8 @@ path d="M 800 582 L 860 582 L 860 660 L 916 660" fill=none stroke=#111827 sw=1.2
 
 # ---- inset panel: typical acceptance detail ----
 rect x=918 y=535 w=316 h=348 rx=16 fill=#f7fafc stroke=#cbd5e1 sw=0.8
-text x=936 y=570 size=20 weight=700 color=#111827 text="(b) Typical Acceptance"
+text id=t_acc x=936 y=570 size=20 weight=700 color=#111827 text="(b) Typical Acceptance"
+icon kind=doc_bars ref=t_acc pos=right gap=10 media=1 size=32 color=#1d4ed8
 heatmap x=958 y=584 w=116 h=116 cols=4 rows=4 values="1,0,0,0;1,1,0,0;1,0,1,0;1,0,0,1" vmin=0 vmax=1 colors="#eaf2ff,#60a5fa,#1d4ed8" xlabels="t+1,t+2,t+3,t+4" ylabels="t+1,t+2,t+3,t+4" label_size=16 pad=20
 text x=958 y=726 size=16 color=#475569 text="tree attention mask"
 rect x=1090 y=578 w=126 h=128 rx=8 fill=none stroke=#111827 sw=1.2 dash="5,4"
