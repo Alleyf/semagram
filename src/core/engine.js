@@ -331,7 +331,63 @@
     video:      (c) => `<rect x="3" y="6.5" width="12" height="11" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M15 10.5l6-3v9l-6-3z" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/>`,
     music:      (c) => `<path d="M9 18V6l10-2v12" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="${c}" stroke-width="1.7"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="${c}" stroke-width="1.7"/>`,
     image:      (c) => `<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><circle cx="8.5" cy="10" r="1.6" fill="${c}"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/>`,
+    globe:      (c) => `<circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9z" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+    browser:    (c) => `<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M3 8.5h18" stroke="${c}" stroke-width="1.5"/><circle cx="6.2" cy="6.3" r="0.85" fill="${c}"/><circle cx="9" cy="6.3" r="0.85" fill="${c}"/><path d="M6.5 12h5M6.5 15.5h8" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`,
+    phone:      (c) => `<rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M10.5 5.5h3M11 18.5h2" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    terminal:   (c) => `<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M7 9.5l3 2.6-3 2.6M12.5 15h4.5" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+    cursor:     (c) => `<path d="M5.5 3.2l13.3 7.3-5.8 1.6-1.7 5.6z" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/><path d="M12.8 13.6l5.2 5.4" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+    keyboard:   (c) => `<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M6 9.5h.01M9.5 9.5h.01M13 9.5h.01M16.5 9.5h.01M7.5 14.5h9" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>`,
+    cloud:      (c) => `<path d="M7 18.5a4.5 4.5 0 0 1 .5-9 6 6 0 0 1 11.3 1.6A4 4 0 0 1 18 18.5H7z" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/>`,
+    chip:       (c) => `<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><rect x="10" y="10" width="4" height="4" rx="1" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21" stroke="${c}" stroke-width="1.5"/>`,
+    code:       (c) => `<path d="M8.5 7.5L3.5 12l5 4.5M15.5 7.5l5 4.5-5 4.5M13.5 5l-3 14" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    play:       (c) => `<circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M10 8.2l6 3.8-6 3.8z" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    refresh:    (c) => `<path d="M19.5 12a7.5 7.5 0 0 1-13 5M4.5 12a7.5 7.5 0 0 1 13-5" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><path d="M17.5 3.5v4h-4M6.5 20.5v-4h4" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    filter:     (c) => `<path d="M3.5 5h17l-6.6 7.6v6.2l-3.8-2v-4.2z" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/>`,
+    grid:       (c) => `<rect x="4" y="4" width="6.6" height="6.6" rx="1.2" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.2" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.2" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.2" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+    list:       (c) => `<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.4" cy="6.5" r="1.3" fill="${c}"/><circle cx="4.4" cy="12" r="1.3" fill="${c}"/><circle cx="4.4" cy="17.5" r="1.3" fill="${c}"/>`,
+    tag:        (c) => `<path d="M3.5 11.4V4.5a1 1 0 0 1 1-1h6.9l9.1 9.1a1.4 1.4 0 0 1 0 2l-6.9 6.9a1.4 1.4 0 0 1-2 0z" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.6" cy="7.6" r="1.4" fill="${c}"/>`,
+    rocket:     (c) => `<path d="M12 2.8c3.2 2.4 5 5.8 5 9.6l-2.4 2.4H9.4L7 12.4c0-3.8 1.8-7.2 5-9.6z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="1.7" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M7.6 13.4L5 16.2l2.6-.4M16.4 13.4L19 16.2l-2.6-.4M10.6 17.6c0 1.6.6 2.8 1.4 3.6.8-.8 1.4-2 1.4-3.6" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+    puzzle:     (c) => `<path d="M4 9.5h3.2a1.8 1.8 0 1 1 3.6 0H14v3.2a1.8 1.8 0 1 1 0 3.6V20H4V9.5z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 6h6v14h-6" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    wrench:     (c) => `<path d="M15.2 3.2a4.6 4.6 0 0 0-4 6.9L3.8 17.5l2.7 2.7 7.4-7.4a4.6 4.6 0 0 0 6.9-4l-2.9 2.9-2.6-.7-.7-2.6z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    bug:        (c) => `<ellipse cx="12" cy="13.5" rx="4.4" ry="5.4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M9.6 8.6a2.4 2.4 0 0 1 4.8 0M8 11.5H4.5M16 11.5h3.5M8 15h-3.5M16 15h3.5M8.8 18.4l-2.4 2M15.2 18.4l2.4 2M12 8.4V19" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    flask:      (c) => `<path d="M9 3h6M10 3v6.2l-4.8 8.6A1.9 1.9 0 0 0 6.9 21h10.2a1.9 1.9 0 0 0 1.7-3.2L14 9.2V3" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 15.5h7.6" stroke="${c}" stroke-width="1.4"/>`,
+    book:       (c) => `<path d="M5 5.2A2.2 2.2 0 0 1 7.2 3H19v15H7.2A2.2 2.2 0 0 0 5 20.2z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 17.6V5.2M8.6 7h7M8.6 10.5h7" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`,
+    graduation: (c) => `<path d="M2.5 8.8L12 4.6l9.5 4.2L12 13z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.5 10.6v4.6c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.6M21.5 8.8v5.4" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    building:   (c) => `<rect x="5" y="3" width="14" height="18" rx="1.4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M8.5 7h1.5M14 7h1.5M8.5 10.5h1.5M14 10.5h1.5M8.5 14h1.5M14 14h1.5M10.5 21v-3.5h3V21" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    factory:    (c) => `<path d="M3 21V9.5l5.2 3.2V9.5l5.2 3.2V8L21 12v9z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 17.5h2M12 17.5h2M17 17.5h1" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    cart:       (c) => `<path d="M3 4.5h2.6l2.4 10.2h10.2L20.5 7.5H6.2" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.7" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="17" cy="19" r="1.7" fill="none" stroke="${c}" stroke-width="1.5"/>`,
+    credit_card:(c) => `<rect x="2.5" y="5" width="19" height="14" rx="2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M2.5 9.8h19M6 15h4.5" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    pie:        (c) => `<path d="M12 3a9 9 0 1 0 9 9h-9z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 3.6A9 9 0 0 1 20.4 9.5h-5.9z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    table:      (c) => `<rect x="3" y="4" width="18" height="16" rx="1.6" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M3 9.5h18M3 14.5h18M9.5 4v16M15 4v16" stroke="${c}" stroke-width="1.4"/>`,
+    mic:        (c) => `<rect x="9" y="2.6" width="6" height="10.4" rx="3" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.7V21M8.5 21h7" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+    speaker:    (c) => `<path d="M4 9.2h3.4L12 5.4v13.2L7.4 14.8H4z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.4 9a4.4 4.4 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    camera:     (c) => `<path d="M3 8.2a1.6 1.6 0 0 1 1.6-1.6h2.7l1.4-2h6.6l1.4 2h2.7A1.6 1.6 0 0 1 21 8.2v9.6a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17.8z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+    compass:    (c) => `<circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M15.4 8.6l-2 5.4-5.4 2 2-5.4z" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
+    map:        (c) => `<path d="M3 6.4l6-2.4 6 2.4 6-2.4v13.6l-6 2.4-6-2.4-6 2.4z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v13.6M15 6.4V20" stroke="${c}" stroke-width="1.4"/>`,
+    unlock:     (c) => `<rect x="4.5" y="10.8" width="15" height="10.2" rx="2" fill="none" stroke="${c}" stroke-width="1.7"/><path d="M8 10.8V7.2a4 4 0 0 1 7.6-1.8" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.8" r="1.3" fill="${c}"/>`,
+    droplet:    (c) => `<path d="M12 2.8c3.2 4 6.2 6.6 6.2 10.2a6.2 6.2 0 0 1-12.4 0c0-3.6 3-6.2 6.2-10.2z" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/>`,
+    atom:       (c) => `<circle cx="12" cy="12" r="1.8" fill="${c}"/><ellipse cx="12" cy="12" rx="9" ry="3.9" fill="none" stroke="${c}" stroke-width="1.4"/><ellipse cx="12" cy="12" rx="9" ry="3.9" transform="rotate(60 12 12)" fill="none" stroke="${c}" stroke-width="1.4"/><ellipse cx="12" cy="12" rx="9" ry="3.9" transform="rotate(120 12 12)" fill="none" stroke="${c}" stroke-width="1.4"/>`,
+    layers:     (c) => `<path d="M12 3.2l8.6 4.4L12 12 3.4 7.6z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.4 12.4L12 16.8l8.6-4.4M3.4 16.6L12 21l8.6-4.4" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    stack:      (c) => `<rect x="4" y="4" width="16" height="5" rx="1.4" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="4" y="10" width="16" height="5" rx="1.4" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="4" y="16" width="16" height="4.6" rx="1.4" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+    cube:       (c) => `<path d="M12 2.6l8.4 4.5v9.8L12 21.4l-8.4-4.5V7.1z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.6 7.1L12 11.6l8.4-4.5M12 11.6v9.8" fill="none" stroke="${c}" stroke-width="1.5"/>`,
+    package:    (c) => `<path d="M12 2.8l8.4 4.4v9.6L12 21.2l-8.4-4.4V7.2z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.6 7.2L12 11.6l8.4-4.4M12 11.6v9.6M7.8 5l8.4 4.4" fill="none" stroke="${c}" stroke-width="1.4"/>`,
+    truck:      (c) => `<rect x="2.5" y="6.5" width="11.5" height="9.5" rx="1.4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M14 9.5h4l3.5 3.5v3H14z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="18" r="2" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="17.5" cy="18" r="2" fill="none" stroke="${c}" stroke-width="1.5"/>`,
+    home:       (c) => `<path d="M3.5 11.2L12 3.8l8.5 7.4V20a1.2 1.2 0 0 1-1.2 1.2h-4.6v-6h-5.4v6H4.7A1.2 1.2 0 0 1 3.5 20z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    translate:  (c) => `<path d="M3.5 6h8M7.4 4v2c0 3.2-1.8 5.6-4 7M5.2 9.2c1 2 2.8 3.4 5 4" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><path d="M12 20.5l4-9.5 4 9.5M13.6 17.4h4.8" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    shuffle:    (c) => `<path d="M3 7h4l9 10h5M3 17h4l2.2-2.4M14.2 9.4L16 7h5" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+    merge:      (c) => `<path d="M4 4.5c0 5 8 5 8 10s-8 5-8 5M20 4.5c0 5-8 5-8 10s8 5 8 5" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><path d="M12 14.5V21" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+    sparkles:   (c) => `<path d="M10 3l1.7 4.6L16.3 9.3 11.7 11 10 15.6 8.3 11 3.7 9.3 8.3 7.6z" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><path d="M17.6 13.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9zM18.4 3.2l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/>`,
+    dna:        (c) => `<path d="M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><path d="M9.4 7.6h5.2M8.6 12h6.8M9.4 16.4h5.2" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`,
+    magnet:     (c) => `<path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 8.4h4M15 8.4h4" stroke="${c}" stroke-width="1.5"/>`,
+    sliders:    (c) => `<path d="M4 7h16M4 12h16M4 17h16" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="2.2" fill="#ffffff" stroke="${c}" stroke-width="1.6"/><circle cx="15.5" cy="12" r="2.2" fill="#ffffff" stroke="${c}" stroke-width="1.6"/><circle cx="8" cy="17" r="2.2" fill="#ffffff" stroke="${c}" stroke-width="1.6"/>`,
+    users:      (c) => `<circle cx="9" cy="8.4" r="3.4" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M2.8 19.6c0-3.4 2.8-5.8 6.2-5.8s6.2 2.4 6.2 5.8" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><path d="M15.6 5.6a3.2 3.2 0 0 1 0 6M17 13.9c2.4.5 4.2 2.5 4.2 5.4" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    send:       (c) => `<path d="M21 3L3 10.4l6.8 2.8L12.6 20z" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.8 13.2L21 3" stroke="${c}" stroke-width="1.5"/>`,
+    copy:       (c) => `<rect x="8.5" y="8.5" width="12" height="12" rx="2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M15.5 5.5v-1a1.5 1.5 0 0 0-1.5-1.5H5a1.5 1.5 0 0 0-1.5 1.5V13A1.5 1.5 0 0 0 5 14.5h1" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+    clipboard:  (c) => `<rect x="5" y="4.6" width="14" height="16.4" rx="2" fill="none" stroke="${c}" stroke-width="1.6"/><rect x="8.6" y="2.6" width="6.8" height="4" rx="1.4" fill="#ffffff" stroke="${c}" stroke-width="1.5"/><path d="M8.6 11.5h6.8M8.6 15.4h4.6" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`,
   };
+
+  // ===== Bundled Brand Marks (Simple Icons, CC0-1.0) for the `logo` primitive =====
+  const LOGOS = /* __LOGOS__ */ {};
 
   // ===== Rich Multi-Colour Vector Illustrations (24×24 coordinate space) =====
   // Each illustration is a flat set of native shapes (no nested groups, gradients, filters or
@@ -441,6 +497,7 @@
     step_badge:  { color: "#2563eb", accent: "#f59e0b", fill: "#dbeafe" },
     molecule:    { color: "#2563eb", accent: "#f97316", fill: "#dbeafe" },
     code_window: { color: "#334155", accent: "#f59e0b", fill: "#ffffff" },
+    ui_window:   { color: "#2563eb", accent: "#f59e0b", fill: "#ffffff" },
     doc_stack:   { color: "#3b82f6", accent: "#f59e0b", fill: "#ffffff" },
     pcap_stack:  { color: "#3b82f6", accent: "#f59e0b", fill: "#ffffff" },
     packet_dots: { color: "#16a34a", accent: "#dc2626", fill: "#ffffff" },
@@ -980,6 +1037,36 @@
       rows.forEach((r, i) => {
         s += `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="1.15" rx="0.55" fill="${i === 2 ? a : c}" fill-opacity="${i === 2 ? 0.9 : 0.55}"/>`;
       });
+      return s;
+    },
+    ui_window: (c, a, f, sw) => {
+      // Browser / app window: title bar with traffic lights, URL pill, sidebar, hero media card,
+      // text lines, a primary button and a pointer — the "real screenshot" stand-in for UI papers.
+      const ol = "#1e293b", bar = lighten(c, 0.72);
+      let s = `<rect x="1.6" y="2.6" width="20.8" height="18.8" rx="2" fill="${f}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="1.6" y="2.6" width="20.8" height="4" rx="2" fill="${bar}" stroke="${ol}" stroke-width="${sw}"/>` +
+        `<rect x="1.6" y="4.7" width="20.8" height="1.9" fill="${bar}"/>` +
+        `<circle cx="3.9" cy="4.6" r="0.82" fill="${a}"/><circle cx="6.1" cy="4.6" r="0.82" fill="${lighten(a, 0.35)}"/><circle cx="8.3" cy="4.6" r="0.82" fill="${lighten(c, 0.4)}"/>` +
+        `<rect x="10.2" y="3.35" width="10.4" height="2.5" rx="1.25" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.55}"/>` +
+        `<circle cx="11.7" cy="4.6" r="0.45" fill="${c}" fill-opacity="0.7"/>` +
+        `<rect x="12.6" y="4.25" width="6.6" height="0.7" rx="0.35" fill="${c}" fill-opacity="0.4"/>` +
+        `<rect x="2.9" y="7.6" width="4.5" height="12.6" rx="0.8" fill="${lighten(c, 0.86)}" stroke="${ol}" stroke-width="${sw * 0.6}"/>` +
+        `<rect x="3.6" y="9.2" width="3.1" height="0.9" rx="0.45" fill="${a}" fill-opacity="0.9"/>` +
+        `<rect x="3.6" y="11.1" width="3.1" height="0.9" rx="0.45" fill="${c}" fill-opacity="0.45"/>` +
+        `<rect x="3.6" y="13" width="2.3" height="0.9" rx="0.45" fill="${c}" fill-opacity="0.45"/>` +
+        `<rect x="3.6" y="14.9" width="2.8" height="0.9" rx="0.45" fill="${c}" fill-opacity="0.45"/>` +
+        `<rect x="8.5" y="7.6" width="6.4" height="5.5" rx="0.8" fill="${lighten(c, 0.55)}" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<circle cx="10.3" cy="9.4" r="0.85" fill="${a}"/>` +
+        `<path d="M 8.9 12.3 L 11 10.3 L 12.7 12 L 13.8 11 L 14.7 12.3 Z" fill="${lighten(c, 0.2)}" stroke="${ol}" stroke-width="${sw * 0.45}" stroke-linejoin="round"/>` +
+        `<rect x="15.4" y="7.6" width="5.4" height="5.5" rx="0.8" fill="#ffffff" stroke="${ol}" stroke-width="${sw * 0.7}"/>` +
+        `<rect x="16.2" y="8.7" width="3.8" height="0.9" rx="0.45" fill="${c}" fill-opacity="0.55"/>` +
+        `<rect x="16.2" y="10.4" width="2.9" height="0.8" rx="0.4" fill="${c}" fill-opacity="0.35"/>` +
+        `<rect x="16.2" y="11.9" width="3.4" height="0.8" rx="0.4" fill="${c}" fill-opacity="0.35"/>` +
+        `<rect x="8.5" y="14" width="12.3" height="1" rx="0.5" fill="${c}" fill-opacity="0.4"/>` +
+        `<rect x="8.5" y="15.8" width="9.6" height="1" rx="0.5" fill="${c}" fill-opacity="0.34"/>` +
+        `<rect x="8.5" y="17.6" width="6.2" height="1" rx="0.5" fill="${c}" fill-opacity="0.28"/>` +
+        `<rect x="8.5" y="19" width="4.4" height="1.9" rx="0.95" fill="${a}" stroke="${ol}" stroke-width="${sw * 0.5}"/>` +
+        `<polygon points="15.6,15.2 15.6,18.72 16.59,17.84 17.25,19.38 17.8,19.16 17.14,17.62 18.24,17.62" fill="${ol}" stroke="#ffffff" stroke-width="${sw * 0.45}" stroke-linejoin="round"/>`;
       return s;
     },
     doc_stack: (c, a, f, sw) => {
@@ -2064,6 +2151,10 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const w = Math.max(0, items.reduce((acc, t) => acc + swatch + lgap + measureW(t, lsz, FONT_SANS, "400") + litem, -litem));
       return { l: lx, r: lx + w, t: ly, b: ly + lsz, cx: lx + w / 2, cy: ly + lsz / 2, w, h: lsz };
     }
+    if (it.type === "logo") {
+      const lx = num(a.x), ly = num(a.y), lsz = num(a.size, num(a.w, num(a.h, 24)));
+      return { l: lx, r: lx + lsz, t: ly, b: ly + lsz, cx: lx + lsz / 2, cy: ly + lsz / 2, w: lsz, h: lsz };
+    }
     if (it.type === "code") {
       const x = num(a.x), y = num(a.y), w = num(a.w, 260), h = num(a.h, 0);
       const csz = num(a.size, 11), lh = csz * 1.32, pad = num(a.pad, 9);
@@ -2958,6 +3049,48 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
 
     const layers = { back: [], mid: [], front: [] };
     let gradIdx = 0;
+    // Surface patterns (`pattern=hatch|hatch45|cross|dots|grid|stripes|noise`) drawn as a tiled
+    // `<pattern>` overlay on rect/panel/zone/poly. PPTX export keeps the flat fill and records a
+    // `pattern` approximation.
+    const patternIds = new Map();
+    const patternMark = (a, theme) => {
+      const p = String(a.pattern || "").toLowerCase();
+      if (!p || p === "none") return null;
+      const gap = Math.max(2.5, num(a.pattern_gap, 7)), psw = Math.max(0.4, num(a.pattern_sw, 0.8));
+      const col = resolveColor(a.pattern_color, theme, "#111827");
+      const op = num(a.pattern_opacity, 0.5);
+      const ang = num(a.pattern_angle, 0);
+      const key = [p, gap, psw, col, ang].join("|");
+      let id = patternIds.get(key);
+      if (!id) {
+        id = `pt_${patternIds.size}`;
+        patternIds.set(key, id);
+        const g = gap, h = gap / 2;
+        let inner = "";
+        if (p === "hatch") inner = `<path d="M 0 ${f2(h)} L ${f2(g)} ${f2(h)}" fill="none" stroke="${col}" stroke-width="${psw}" data-prim="pattern"/>`;
+        else if (p === "hatch45" || p === "diag") inner = `<path d="M 0 ${f2(g)} L ${f2(g)} 0" fill="none" stroke="${col}" stroke-width="${psw}" data-prim="pattern"/>`;
+        else if (p === "cross") inner = `<path d="M 0 ${f2(h)} L ${f2(g)} ${f2(h)} M ${f2(h)} 0 L ${f2(h)} ${f2(g)}" fill="none" stroke="${col}" stroke-width="${psw}" data-prim="pattern"/>`;
+        else if (p === "dots") inner = `<circle cx="${f2(h)}" cy="${f2(h)}" r="${f2(Math.max(0.6, psw * 0.95))}" fill="${col}" data-prim="pattern"/>`;
+        else if (p === "grid") inner = `<path d="M ${f2(g)} 0 L 0 0 L 0 ${f2(g)}" fill="none" stroke="${col}" stroke-width="${psw}" data-prim="pattern"/>`;
+        else if (p === "stripes") inner = `<path d="M 0 ${f2(g)} L ${f2(g)} 0" fill="none" stroke="${col}" stroke-width="${f2(Math.max(psw, g * 0.36))}" data-prim="pattern"/>`;
+        else if (p === "noise") {
+          const pts = [[0.14, 0.22], [0.62, 0.12], [0.84, 0.46], [0.34, 0.58], [0.08, 0.82], [0.72, 0.78], [0.46, 0.94]];
+          inner = pts.map(([u, v], i) => `<circle cx="${f2(u * g)}" cy="${f2(v * g)}" r="${f2(Math.max(0.45, psw * (i % 2 ? 0.7 : 0.95)))}" fill="${col}" data-prim="pattern"/>`).join("");
+        } else return null;
+        defs += `<pattern id="${id}" width="${f2(g)}" height="${f2(g)}" patternUnits="userSpaceOnUse"${ang ? ` patternTransform="rotate(${ang})"` : ""}>${inner}</pattern>`;
+      }
+      return { attr: `url(#${id})`, op };
+    };
+    const patternOverlay = (a, theme, x, y, w, h, rx) => {
+      const pm = patternMark(a, theme);
+      if (!pm) return "";
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ""} fill="${pm.attr}" opacity="${pm.op}" pointer-events="none" data-prim="pattern"/>`;
+    };
+    const patternPoly = (a, theme, pts) => {
+      const pm = patternMark(a, theme);
+      if (!pm) return "";
+      return `<polygon points="${esc(pts)}" fill="${pm.attr}" opacity="${pm.op}" pointer-events="none" data-prim="pattern"/>`;
+    };
     // Obstacles for `line ... route=ortho`: opaque solid shapes (not panels/zones, not huge
     // containers). The router inflates them by the clearance and searches a sparse grid built
     // from the endpoints and the inflated obstacle edges.
@@ -3044,6 +3177,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const dash = (a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "") + (a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "");
           const zbox = `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" rx="${num(a.rx, tok("zone.rx", 12))}" fill="${resolveColor(a.fill, theme, tokColor("zone.fill", "bg"))}" stroke="${resolveColor(a.stroke, theme, tokColor("zone.stroke", "muted"))}" stroke-width="${num(a.sw, tok("zone.sw", 1.4))}"${dash} data-prim="zone"/>`;
           s = withShadow(zbox, a, zx, zy, zx + zw, zy + zh);
+          s += patternOverlay(a, theme, zx, zy, zw, zh, num(a.rx, tok("zone.rx", 12)));
           break;
         }
         case "banner": {
@@ -3119,6 +3253,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const rbox = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, num(doc.canvas.rect_rx, tok("rect.rx", 8)))}" fill="${fillAttr}" stroke="${resolveColor(a.stroke, theme, tokColor("rect.stroke", "ink"))}" stroke-width="${num(a.sw, tok("rect.sw", 1.3))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : ""}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""}${a.semantic ? ` data-semantic="${esc(a.semantic)}"` : ""} data-prim="rect"/>`;
           s = hasBlur(a) ? `<g filter="url(#${blurFilter(a.blur)})">${rbox}</g>` : rbox;
           s = withShadow(s, a, x, y, x + w, y + h);
+          s += patternOverlay(a, theme, x, y, w, h, num(a.rx, num(doc.canvas.rect_rx, tok("rect.rx", 8))));
           if (a.label) {
             const cx = x + w / 2, cy = y + h / 2, rot = num(a.rot, 0);
             if (rot !== 0) {
@@ -3156,6 +3291,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const dash = a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : "";
           const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fl}"${st !== "none" ? ` stroke="${st}" stroke-width="${sw}"` : ""}${dash}${a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : ""} data-prim="panel"/>`;
           let ps = paper && !a.shadow ? box : withShadow(box, a, x, y, x + w, y + h);
+          ps += patternOverlay(a, theme, x, y, w, h, rx);
           if (a.title) {
             const tsz = num(a.title_size, num(a.size, 13.5)), pad = num(a.pad, 12), center = a.title_align === "center";
             const tstyle = String(a.title_style || tok("panel.title_style", "bar")).toLowerCase();
@@ -3205,6 +3341,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           if (pn.length) {
             const xs = pn.map(p => p[0]), ys = pn.map(p => p[1]);
             ps = withShadow(ps, a, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+            ps += patternPoly(a, theme, a.pts);
           }
           s = ps;
           break;
@@ -3367,7 +3504,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const glyph = style === "duotone" ? tile(lighten(baseCol, 0.82)) + fn(baseCol, accent)
               : style === "filled" ? tile(baseCol) + fn("#ffffff", accent || "#ffffff")
               : fn(baseCol, accent);
-            s = `<g transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${boostSw(glyph)}</g>`;
+            s = `<g data-prim="icon" transform="translate(${num(a.x)}, ${num(a.y)}) scale(${(sz / 24).toFixed(3)})">${boostSw(glyph)}</g>`;
           }
           break;
         }
@@ -3430,11 +3567,13 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const src = String(a.src || "");
           const uri = (window._semagramMedia && window._semagramMedia[src]) || (src.startsWith("data:") ? src : src);
           const ash = shadowSpec(a.shadow);
+          const frameOn = /^(1|true|yes)$/i.test(String(a.frame ?? "0"));
+          const clipMode = String(a.clip || (frameOn ? "round" : "")).toLowerCase();
           if (uri && (uri.startsWith("data:") || uri.endsWith(".png") || uri.endsWith(".jpg") || uri.endsWith(".jpeg") || uri.endsWith(".webp") || uri.endsWith(".svg"))) {
-            const cid = a.clip === "round" || a.clip === "circle" ? `cp_${Math.round(x)}_${Math.round(y)}_${Math.round(w)}` : "";
-            const clipDef = a.clip === "circle"
+            const cid = clipMode === "round" || clipMode === "circle" ? `cp_${Math.round(x)}_${Math.round(y)}_${Math.round(w)}` : "";
+            const clipDef = clipMode === "circle"
               ? `<clipPath id="${cid}"><ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/2}" ry="${h/2}"/></clipPath>`
-              : a.clip === "round"
+              : clipMode === "round"
               ? `<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${num(a.rx, 10)}"/></clipPath>`
               : "";
             const cp = cid ? ` clip-path="url(#${cid})"` : "";
@@ -3443,7 +3582,14 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
             const slotSem = { photo_sample: "asset_thumbnail", teaser_sample: "asset_thumbnail", data_bitmap: "asset_data", logo: "asset_logo", icon: "asset_logo", illustration: "asset_logo" };
             const sem = a.semantic ? (slotSem[String(a.semantic)] || String(a.semantic)) : "";
             const img = `<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${sem ? ` data-semantic="${esc(sem)}"` : ""}${cp}${aOp}${aBlur}/>`;
-            s = `${clipDef}${ash ? `<g filter="url(#${shadowFilter(ash, x, y, x + w, y + h)})">${img}</g>` : img}`;
+            let out = `${clipDef}${ash ? `<g filter="url(#${shadowFilter(ash, x, y, x + w, y + h)})">${img}</g>` : img}`;
+            if (frameOn) out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${clipMode === "round" ? num(a.rx, 10) : 0}" fill="none" stroke="${resolveColor(a.frame_color, theme, tokColor("asset.frame_color", "#1e293b"))}" stroke-width="${num(a.frame_sw, tok("asset.frame_sw", 1.2))}" data-prim="asset_frame"/>`;
+            const cap = a.caption || a.label;
+            if (cap) {
+              const csz = num(a.caption_size, tok("text.size", 12)), ccol = resolveColor(a.caption_color, theme, "#334155");
+              out += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h + csz + 4).toFixed(1)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${csz}" fill="${ccol}">${esc(cap)}</text>`;
+            }
+            s = out;
           } else {
             missingAtoms.add(`asset:${a.name || src || "missing"}`);
             s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fef3c7" stroke="#d97706" stroke-dasharray="4,3"/>` +
@@ -3451,11 +3597,65 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           }
           break;
         }
+        case "logo": {
+          // Bundled vector brand mark (Simple Icons path, 24×24). style=mono paints the mark in the
+          // brand colour; style=tile|filled puts a white mark on a rounded brand-colour tile.
+          const nm = String(a.name || a.brand || a.kind || "").toLowerCase().replace(/\s+/g, "");
+          const def = LOGOS[nm];
+          const lx = num(a.x), ly = num(a.y), lsz = num(a.size, num(a.w, num(a.h, 24)));
+          const lstyle = String(a.style || "mono").toLowerCase();
+          const brand = def ? def.color : "#64748b";
+          const onTile = lstyle === "tile" || lstyle === "filled";
+          const lcol = a.color ? resolveColor(a.color, theme, brand) : (onTile ? "#ffffff" : brand);
+          const lrx = num(a.rx, onTile ? lsz * 0.22 : lsz * 0.12);
+          const ltf = a.tile_fill ? resolveColor(a.tile_fill, theme, brand) : brand;
+          let lbody;
+          if (def) {
+            if (onTile) {
+              const inset = lsz * 0.19;
+              lbody = `<rect x="${lx}" y="${ly}" width="${lsz}" height="${lsz}" rx="${lrx.toFixed(1)}" fill="${ltf}"/>` +
+                `<g transform="translate(${(lx + inset).toFixed(2)}, ${(ly + inset).toFixed(2)}) scale(${((lsz - inset * 2) / 24).toFixed(4)})"><path d="${def.d}" fill="${lcol}"/></g>`;
+            } else {
+              lbody = `<g transform="translate(${lx}, ${ly}) scale(${(lsz / 24).toFixed(4)})"><path d="${def.d}" fill="${lcol}"/></g>`;
+            }
+          } else {
+            errors.push(`L${it.line}: unknown logo ${nm || "(empty)"}`);
+            lbody = `<rect x="${lx}" y="${ly}" width="${lsz}" height="${lsz}" rx="${lrx.toFixed(1)}" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="3,2"/>` +
+              `<text x="${(lx + lsz / 2).toFixed(1)}" y="${(ly + lsz * 0.66).toFixed(1)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${(lsz * 0.42).toFixed(1)}" font-weight="700" fill="#475569">${esc((nm || "?").slice(0, 1).toUpperCase())}</text>`;
+          }
+          if (a.label) {
+            const lbsz = num(a.label_size, tok("text.size", 12)), lbc = resolveColor(a.label_color, theme, tokColor("text.color", "ink"));
+            const lgap = num(a.label_gap, 3);
+            lbody += `<text x="${(lx + lsz / 2).toFixed(1)}" y="${(ly + lsz + lbsz + lgap).toFixed(1)}" text-anchor="middle" font-family="${textFont(a)}" font-size="${lbsz}" fill="${lbc}">${esc(a.label)}</text>`;
+          }
+          s = withShadow(`<g data-prim="logo" data-brand="${esc(nm)}">${lbody}</g>`, a, lx, ly, lx + lsz, ly + lsz);
+          break;
+        }
         case "photo": {
           const x = num(a.x), y = num(a.y), w = num(a.w, 120), h = num(a.h, 90);
-          const uri = window._semagramMedia[a.src] || (a.src && a.src.startsWith("data:") ? a.src : "");
-          if (uri) s = `<image href="${uri}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
-          else s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#e2e8f0" stroke="${theme.muted}" stroke-dasharray="4,3"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="11" fill="${theme.muted}">点击顶栏「插图」</text>`;
+          const uri = (window._semagramMedia && window._semagramMedia[a.src]) || (a.src && a.src.startsWith("data:") ? a.src : "");
+          if (uri) {
+            const fit = a.fit === "meet" ? "xMidYMid meet" : a.fit === "stretch" ? "none" : "xMidYMid slice";
+            const clipMode = String(a.clip || "").toLowerCase();
+            const frameOn = /^(1|true|yes)$/i.test(String(a.frame ?? "0"));
+            const rx = num(a.rx, 10);
+            const cid = clipMode === "round" || clipMode === "circle" ? `ph_${Math.round(x)}_${Math.round(y)}_${Math.round(w)}_${Math.round(h)}` : "";
+            const clipDef = clipMode === "circle"
+              ? `<clipPath id="${cid}"><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}"/></clipPath>`
+              : clipMode === "round"
+              ? `<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/></clipPath>`
+              : "";
+            const slotSem = { photo_sample: "asset_thumbnail", teaser_sample: "asset_thumbnail", data_bitmap: "asset_data", logo: "asset_logo", icon: "asset_logo", illustration: "asset_logo" };
+            const sem = a.semantic ? (slotSem[String(a.semantic)] || String(a.semantic)) : "";
+            let out = `${clipDef}<image href="${esc(uri)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"${cid ? ` clip-path="url(#${cid})"` : ""}${sem ? ` data-semantic="${esc(sem)}"` : ""}/>`;
+            if (frameOn) out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${clipMode === "round" ? rx : 0}" fill="none" stroke="${resolveColor(a.frame_color, theme, tokColor("asset.frame_color", "#1e293b"))}" stroke-width="${num(a.frame_sw, tok("asset.frame_sw", 1.2))}" data-prim="photo_frame"/>`;
+            const cap = a.caption || a.label;
+            if (cap) {
+              const csz = num(a.caption_size, tok("text.size", 12)), ccol = resolveColor(a.caption_color, theme, "#334155");
+              out += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h + csz + 4).toFixed(1)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${csz}" fill="${ccol}">${esc(cap)}</text>`;
+            }
+            s = withShadow(out, a, x, y, x + w, y + h);
+          } else s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#e2e8f0" stroke="${theme.muted}" stroke-dasharray="4,3"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="11" fill="${theme.muted}">点击顶栏「插图」</text>`;
           break;
         }
         case "radar": {
@@ -4991,7 +5191,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const rest = out.slice(0, dm.index) + out.slice(dm.index + dm[0].length);
       const refs = new Set([...rest.matchAll(/(?:url\(#|(?:xlink:)?href="#)([^)"]+)/g)].map((x) => x[1]));
       const kept = [];
-      const re = /<(filter|marker|linearGradient|radialGradient|clipPath)\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g;
+      const re = /<(filter|marker|linearGradient|radialGradient|clipPath|pattern)\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g;
       let mm;
       while ((mm = re.exec(dm[1]))) if (refs.has(mm[2])) kept.push(mm[0]);
       out = out.replace(dm[0], kept.length ? `<defs>${kept.join("")}</defs>` : "");
@@ -5336,6 +5536,7 @@ end`,
         else if(blurred) approximations.push('blur');
       }
       if(it.type==='path' && /[aA]/.test(it.attrs.d||''))approximations.push('arc to cubic');
+      if(it.attrs.pattern && it.attrs.pattern!=='none') approximations.push('pattern');
       const row = {line:it.line, type:it.type || 'edge', id:it.id || null,approximations,svgFragment:!!fragments.get(it),
         shapeIds:Array.from({length:spId-first},(_,i)=>first+i)};
       trace.push(row);
@@ -5361,6 +5562,7 @@ end`,
       const start=shapes.length;
       for (const [index,p] of parts.entries()) {
         const a=p.a, name=`${base}_${index}`, sw=num(a['stroke-width'],1)*p.k;
+        if (a['data-prim']==='pattern') continue;
         const stroke=a.stroke || 'none', fill=a.fill || 'none';
         if (p.commands) {
           const pts=p.commands.flatMap(c=>c[1]);
@@ -5404,7 +5606,7 @@ end`,
         const off=`x="${x}" y="${y}"`,ext=`cx="${cx}" cy="${cy}"`;
         shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${spId++}" name="${xesc(base)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off ${off}/><a:ext ${ext}/><a:chOff ${off}/><a:chExt ${ext}/></a:xfrm></p:grpSpPr>${children}</p:grpSp>`);
     }
-    const shared=new Set(['icon','illustration','block_arrow','brace','legend','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge','dot_row','chip_row','code','table','zoom_callout','status_badge']);
+    const shared=new Set(['icon','illustration','logo','block_arrow','brace','legend','path','line','box3d','heatmap','scatter','hop_graph','edge','rsi_atom','slab','vec','module','banner','bars','grouped_bars','curve','timeline','radar','boxplot','bubble','donut','pie','tokens','badge','dot_row','chip_row','code','table','zoom_callout','status_badge']);
     const drawItem=it=>{
       const a = it.attrs;
       const first=spId, before=shapes.length;

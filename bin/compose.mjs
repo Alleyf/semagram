@@ -23,6 +23,7 @@ export function itemBox(it){
     if(it.type==='line'&&finite(a.x1)&&finite(a.y1)&&finite(a.x2)&&finite(a.y2))return [Math.min(n('x1'),n('x2')),Math.min(n('y1'),n('y2')),Math.max(n('x1'),n('x2')),Math.max(n('y1'),n('y2'))];
     if(finite(a.w)&&finite(a.h))return box(n('x'),n('y'),n('w'),n('h'));
     if(it.type==='icon'&&finite(a.size))return box(n('x'),n('y'),n('size')*1.2,n('size')*1.2);
+    if(it.type==='logo'){const s=finite(a.size)?n('size'):finite(a.w)?n('w'):finite(a.h)?n('h'):24;return box(n('x'),n('y'),s,s);}
     if(it.type==='illustration'){const s=finite(a.size)?n('size'):finite(a.w)?n('w'):finite(a.h)?n('h'):96;return box(n('x'),n('y'),finite(a.w)?n('w'):s,finite(a.h)?n('h'):s);}
     if(it.type==='brace'){
       if(finite(a.x1)&&finite(a.x2)){const d=Math.max(4,n('depth')||n('size')||12);return [Math.min(n('x1'),n('x2')),n('y')-d,Math.max(n('x1'),n('x2')),n('y')+d];}

@@ -1776,4 +1776,102 @@ illustration id=rg kind=render_grid n=3 x=380 y=40 size=110`;
   const legacyArrows = compile(`canvas w=300 h=120 bg=#ffffff\nline id=l x1=20 y1=60 x2=200 y2=60 arrow=end`);
   assert.ok(legacyArrows.svg.includes('markerWidth="6"') && legacyArrows.svg.includes('marker-end="url(#arr_111827)"'), "legacy arrowheads must stay at size 6");
 }
+// round 38: media richness — bundled brand logos, tiled surface patterns, framed/captioned
+// bitmaps, the ui_window illustration, the expanded icon set and the icon data-prim marker.
+{
+  const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+  const engine = loadEngine();
+  const compile = (src) => engine.compile(src, engine.themes.original);
+  const nodeFrag = (svg, id) => {
+    const i = svg.indexOf(`id="node_${id}"`);
+    if (i < 0) return "";
+    const start = svg.lastIndexOf("<g", i);
+    let depth = 0;
+    const re = /<\/?g\b/g;
+    re.lastIndex = start;
+    let m;
+    while ((m = re.exec(svg))) {
+      if (m[0] === "<g") depth++;
+      else if (--depth === 0) return svg.slice(start, m.index + 4);
+    }
+    return "";
+  };
+
+  const logoSrc = `canvas w=600 h=260 bg=#ffffff figure=method
+logo id=lg_mono name=pytorch x=40 y=40 size=48
+logo id=lg_tile name=python x=120 y=40 size=48 style=tile
+logo id=lg_lab name=arxiv x=200 y=40 size=40 style=filled color=#ffffff tile_fill=#b31b1b label="arXiv" label_size=16`;
+  const lg = compile(logoSrc);
+  assert.equal(lg.errors.length, 0, lg.errors.join("; "));
+  const mono = nodeFrag(lg.svg, "lg_mono");
+  assert.ok(mono.includes('data-prim="logo"') && mono.includes('data-brand="pytorch"'), "logo must carry data-prim/data-brand markers");
+  assert.ok(mono.includes('fill="#EE4C2C"'), "logo style=mono must paint the bundled brand colour");
+  assert.ok(!mono.includes("<rect "), "logo style=mono must not draw a tile");
+  const tile = nodeFrag(lg.svg, "lg_tile");
+  assert.ok(tile.includes('fill="#3776AB"') && tile.includes('rx="10.6"'), "logo style=tile must draw a rounded brand-colour tile (rx = 0.22*size)");
+  assert.ok(tile.includes('fill="#ffffff"'), "logo style=tile must draw a white mark on the tile");
+  const lab = nodeFrag(lg.svg, "lg_lab");
+  assert.ok(lab.includes('fill="#b31b1b"') && lab.includes(">arXiv<"), "logo style=filled must honour tile_fill= and render label=");
+  const badLogo = compile("canvas w=200 h=100 bg=#ffffff\nlogo name=nope x=10 y=10 size=32");
+  assert.ok(badLogo.errors.some((e) => /unknown logo nope/.test(e)), "unknown logo must be a compile error, not a silent fallback");
+  const lgPptx = engine.exportNativePptx(logoSrc, engine.themes.original);
+  assert.equal((lgPptx.issues || []).length, 0, "logo must export native PPTX shapes: " + JSON.stringify((lgPptx.issues || []).slice(0, 2)));
+  const lgTrace = new Map(lgPptx.trace.map((r) => [r.id, r]));
+  assert.ok(lgTrace.get("lg_mono").shapeIds.length >= 1, "logo must export at least one native shape");
+
+  const patSrc = `canvas w=600 h=320 bg=#ffffff figure=method
+rect id=pr x=40 y=40 w=120 h=70 rx=8 fill=#eff6ff stroke=#2563eb pattern=hatch pattern_color=#2563eb
+panel id=pp x=200 y=40 w=140 h=80 fill=#fef3c7 stroke=#b45309 pattern=dots
+zone id=pz x=380 y=40 w=160 h=80 fill=#ecfdf5 stroke=#059669 pattern=cross
+poly id=py pts="40,260 160,160 260,260" fill=#fde68a stroke=#b45309 pattern=hatch45
+rect id=pn x=300 y=160 w=120 h=70 fill=#f1f5f9 stroke=#475569 pattern=unknown`;
+  const pr = compile(patSrc);
+  assert.equal(pr.errors.length, 0, pr.errors.join("; "));
+  const patIds = [...pr.svg.matchAll(/<pattern id="(pt_\d+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(patIds).size, 4, "four distinct pattern kinds must emit four <pattern> defs (tidySvg must keep them)");
+  for (const id of patIds) assert.ok(pr.svg.includes(`fill="url(#${id})"`), `pattern def ${id} must be referenced by an overlay`);
+  assert.ok((pr.svg.match(/data-prim="pattern"/g) || []).length >= 8, "pattern overlays and their tile shapes must be marked data-prim=pattern");
+  assert.ok(!nodeFrag(pr.svg, "pn").includes("url(#pt_"), "an unknown pattern name must draw no overlay");
+  const patPptx = engine.exportNativePptx(patSrc, engine.themes.original);
+  assert.equal((patPptx.issues || []).length, 0, "pattern fills must still export PPTX without issues: " + JSON.stringify((patPptx.issues || []).slice(0, 2)));
+  const patTrace = new Map(patPptx.trace.map((r) => [r.id, r]));
+  assert.ok(patTrace.get("pr").approximations.includes("pattern"), "pattern fill must be recorded as a PPTX approximation");
+
+  const PNG1 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  const assetSrc = `canvas w=420 h=220 bg=#ffffff figure=method
+asset id=as1 x=40 y=40 w=120 h=90 semantic=photo_sample frame=1 rx=8 caption="sample" caption_size=16 src="${PNG1}"
+photo id=ph1 x=220 y=40 w=120 h=90 clip=round frame=1 caption="shot" caption_size=16 src="${PNG1}"`;
+  const as = compile(assetSrc);
+  assert.equal(as.errors.length, 0, as.errors.join("; "));
+  const asF = nodeFrag(as.svg, "as1");
+  assert.ok(asF.includes('data-prim="asset_frame"'), "asset frame=1 must stroke a border around the bitmap");
+  assert.ok(asF.includes('rx="8"') && asF.includes("<clipPath"), "asset frame=1 must clip to rounded corners using rx=");
+  assert.ok(asF.includes(">sample<"), "asset caption= must render below the bitmap");
+  const phF = nodeFrag(as.svg, "ph1");
+  assert.ok(phF.includes('data-prim="photo_frame"') && phF.includes("<clipPath") && phF.includes(">shot<"), "photo must support clip=round, frame=1 and caption=");
+
+  const uiSrc = `canvas w=420 h=220 bg=#ffffff figure=method
+illustration id=ui kind=ui_window x=30 y=30 size=120
+icon id=i1 kind=globe x=200 y=30 size=28
+icon id=i3 kind=rocket x=280 y=30 size=28`;
+  const ui = compile(uiSrc);
+  assert.equal(ui.errors.length, 0, ui.errors.join("; "));
+  const uiF = nodeFrag(ui.svg, "ui");
+  assert.ok(uiF.includes('data-kind="ui_window"') && (uiF.match(/<rect /g) || []).length >= 8, "ui_window must draw window chrome, sidebar and content cards");
+  assert.ok(uiF.includes("<polygon"), "ui_window must draw the pointer arrow");
+  const i1 = nodeFrag(ui.svg, "i1");
+  assert.ok(i1.includes('data-prim="icon"') && i1.includes("M3 12h18"), "new globe icon must render as a marked icon group");
+  assert.ok((nodeFrag(ui.svg, "i3").match(/<path |<circle |<line |<rect |<polygon /g) || []).length >= 3, "rocket icon must draw several shapes");
+  const uiPptx = engine.exportNativePptx(uiSrc, engine.themes.original);
+  assert.equal((uiPptx.issues || []).length, 0, "ui_window and the expanded icons must export native PPTX shapes: " + JSON.stringify((uiPptx.issues || []).slice(0, 2)));
+
+  const anchorSrc = `canvas w=300 h=200 bg=#ffffff
+logo id=lg name=pytorch x=20 y=30 size=40
+rect id=rx x=lg.r y=40 w=40 h=20 fill=#eff6ff stroke=#2563eb sw=1.2`;
+  const an = compile(anchorSrc);
+  assert.equal(an.errors.length, 0, an.errors.join("; "));
+  assert.ok(/<rect[^>]*x="60"/.test(an.svg), "logo must expose its bbox to anchor references (lg.r = 60)");
+  const { itemBox } = await import(pathToFileURL(path.join(root, "bin", "compose.mjs")).href);
+  assert.deepEqual(itemBox({ type: "logo", attrs: { x: "10", y: "20", size: "32" } }), [10, 20, 42, 52], "compose must measure a logo box as size x size");
+}
 console.log("tooling tests OK");

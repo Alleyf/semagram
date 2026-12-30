@@ -456,6 +456,36 @@
       "rasterized": true,
       "file": "assets/cache/6ae29d5cc4d098a46883e5f49587906bd9142f845988d836062e42b153338d52.png",
       "mime": "image/png"
+    },
+    {
+      "id": "r38_sd3_feat",
+      "semantic": "data_bitmap",
+      "provider": "python",
+      "query_or_prompt": "python:feature_map seed=23 256x256",
+      "source_url": null,
+      "seed": 23,
+      "license": "generated",
+      "width": 256,
+      "height": 256,
+      "sha256": "74bc2c3797c042378426c24c981e06b6716d8740527b072981e49de8e30388ad",
+      "is_synthetic": true,
+      "file": "assets/cache/74bc2c3797c042378426c24c981e06b6716d8740527b072981e49de8e30388ad.png",
+      "mime": "image/png"
+    },
+    {
+      "id": "r38_sd3_noise",
+      "semantic": "data_bitmap",
+      "provider": "python",
+      "query_or_prompt": "python:noise_map seed=11 256x256",
+      "source_url": null,
+      "seed": 11,
+      "license": "generated",
+      "width": 256,
+      "height": 256,
+      "sha256": "90c5eca2d21d075156000933a446ba11a4f5e28cf526e3e2067866a1fbdeeb36",
+      "is_synthetic": true,
+      "file": "assets/cache/90c5eca2d21d075156000933a446ba11a4f5e28cf526e3e2067866a1fbdeeb36.png",
+      "mime": "image/png"
     }
   ]
 }

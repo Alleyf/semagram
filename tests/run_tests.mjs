@@ -476,7 +476,7 @@ const iconNames = ["cloud","recycle","trophy","question","pencil","thumbs_up","t
 const iconDsl = `canvas w=400 h=200 bg=#ffffff\n` + iconNames.map((n, i) => `icon kind=${n} x=${(i % 8) * 48 + 10} y=${Math.floor(i / 8) * 48 + 10} size=24`).join("\n");
 const iconRes = Semagram.compile(iconDsl, Semagram.themes.original);
 assert.equal(iconRes.errors.length, 0, `icon compile errors: ${iconRes.errors.join("; ")}`);
-assert.equal((iconRes.svg.match(/<g transform="translate\(/g) || []).length >= iconNames.length, true, "every icon must emit a glyph group");
+assert.equal((iconRes.svg.match(/<g data-prim="icon" transform="translate\(/g) || []).length >= iconNames.length, true, "every icon must emit a marked glyph group (data-prim=icon)");
 assert.ok(!iconRes.svg.includes("undefined"), "no icon may emit undefined geometry");
 
 // 31. canvas-level blur and arrow_color

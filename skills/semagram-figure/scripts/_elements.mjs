@@ -225,6 +225,10 @@ export function dslElements(doc) {
       const w = num("w") || 44, h = num("h") || 22, gap = num("gap") || 6;
       box = { x: num("x") || 0, y: num("y") || 0, w: items.length * w + Math.max(0, items.length - 1) * gap, h };
       label = items.join(" ");
+    } else if (type === "logo") {
+      const sz = num("size") || num("w") || num("h") || 24;
+      box = { x: num("x") || 0, y: num("y") || 0, w: sz, h: sz };
+      label = a.name || a.brand || a.kind || "";
     } else if (["rect", "panel", "wave", "block_arrow", "image", "box"].includes(type)) {
       box = { x: num("x") || 0, y: num("y") || 0, w: num("w") || 0, h: num("h") || 0 };
     } else if (Number.isFinite(num("x")) && Number.isFinite(num("y"))) {

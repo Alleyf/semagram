@@ -426,6 +426,9 @@ export function dslAtoms(engine, source, theme) {
       kind = "image"; const x = num(a, "x", 0), y = num(a, "y", 0), w = num(a, "w", 0), h = num(a, "h", 0); box = [x, y, x + w, y + h];
     } else if (type === "icon") {
       const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", 16); box = [x, y, x + s * 1.2, y + s * 1.2]; fill = resolve(a.color, null);
+    } else if (type === "logo") {
+      const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", num(a, "w", num(a, "h", 24)));
+      box = [x, y, x + s, y + s]; fill = resolve(a.color, null);
     } else if (type === "illustration") {
       const x = num(a, "x", 0), y = num(a, "y", 0), s = num(a, "size", num(a, "w", num(a, "h", 96)));
       box = [x, y, x + num(a, "w", s), y + num(a, "h", s)]; fill = resolve(a.color, null);

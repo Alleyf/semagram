@@ -10,20 +10,20 @@ import { loadElements } from "./_elements.mjs";
 
 // Mechanism micro-visuals only: containers (panel) and generic labels (icon/math) are counted
 // separately, so a wall of panels + icons can no longer pass as "mechanism detail".
-const RICH_DSL = new Set(["heatmap", "curve", "bars", "grouped_bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "illustration", "wave", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack", "tokens", "dot_row", "chip_row"]);
+const RICH_DSL = new Set(["heatmap", "curve", "bars", "grouped_bars", "scatter", "boxplot", "radar", "vec", "vec_col", "slab", "box3d", "op", "illustration", "wave", "hop_graph", "module", "rsi_atom", "timeline", "bubble", "stack", "tokens", "dot_row", "chip_row", "logo"]);
 const CONTAINER_DSL = new Set(["panel"]);
 const LABEL_DSL = new Set(["icon", "math"]);
 const DATA_ATOMS = new Set(["bars", "grouped_bars", "heatmap", "curve", "scatter", "boxplot", "radar"]);
 // Concrete artifacts: paper-specific examples, illustrations, 3D blocks, real data and formulas.
 const CONCRETE_GROUPS = {
-  asset: ["asset"],
+  asset: ["asset", "logo"],
   illustration: ["illustration"],
   threeD: ["box3d", "slab"],
   data: ["heatmap", "curve", "bars", "grouped_bars", "scatter", "boxplot", "radar"],
   tokens: ["tokens", "chip_row", "dot_row"],
   math: ["math"],
 };
-const TEXTURE_DSL = new Set(["asset", "illustration", "box3d", "slab"]);
+const TEXTURE_DSL = new Set(["asset", "logo", "illustration", "box3d", "slab"]);
 
 function countBlocks(blocks, stats) {
   for (const b of blocks || []) {

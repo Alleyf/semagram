@@ -17,7 +17,7 @@ import { loadSkeletons as loadRefSkeletons, fitPanels as refFitPanels, normalize
 // #475569 is the STYLE_GUIDE weak-text token (dark slate ink), not a gray annotation.
 const GRAY_EXEMPT = new Set(["#475569"]);
 // Internal stroke widths of composite atoms are not author-chosen line weights.
-const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module", "illustration", "icon", "timeline"]);
+const INTERNAL_PRIMS = new Set(["curve", "vec", "bars", "heatmap", "boxplot", "radar", "hop_graph", "vec_col", "slab", "module", "illustration", "icon", "timeline", "pattern"]);
 
 const hex2rgb = (h) => {
   const n = parseInt(String(h).replace("#", ""), 16);
@@ -322,19 +322,21 @@ export function auditStyle(file, svgPath) {
   if (panels >= 2 && stepBadges < 2) warnings.push(`stepBadges=${stepBadges}: 多面板流程/框架图少于 2 个编号徽章；用 ① / illustration kind=step_badge 标出阶段顺序，数据子图用 (a)(b)(c) 子图标签`);
 
   const assets = lines.filter((l) => /^asset\b/.test(l.trim())).length;
+  const logos = lines.filter((l) => /^logo\b/.test(l.trim())).length;
   const customIllustrations = lines.filter((l) => /^illustration\b/.test(l.trim())).length;
   const icons = lines.filter((l) => /^icon\b/.test(l.trim())).length;
   const threeD = lines.filter((l) => /^(box3d|slab)\b/.test(l.trim())).length;
   m.assets = assets;
+  m.logos = logos;
   m.customIllustrations = customIllustrations;
   m.icons = icons;
   m.threeD = threeD;
   // Data figures are charts by nature (ablation / benchmark plots): their concrete objects are the
   // measured data itself, so a decorative illustration would be wrong there.
-  if (figureKind !== "data" && assets + customIllustrations + threeD < 1) warnings.push(`artifacts=0: 缺少示例输入/输出或手绘插图/3D 块；每图至少 1 个论文具体对象（asset / illustration / box3d / slab）`);
-  const genericIcons = icons + customIllustrations + assets > 0 ? icons / (icons + customIllustrations + assets) : 0;
+  if (figureKind !== "data" && assets + logos + customIllustrations + threeD < 1) warnings.push(`artifacts=0: 缺少示例输入/输出或手绘插图/3D 块；每图至少 1 个论文具体对象（asset / logo / illustration / box3d / slab）`);
+  const genericIcons = icons + customIllustrations + assets + logos > 0 ? icons / (icons + customIllustrations + assets + logos) : 0;
   m.genericIcons = Number(genericIcons.toFixed(2));
-  if (icons >= 4 && genericIcons > 0.7) warnings.push(`genericIcons=${m.genericIcons}: 通用图标占比过高（${icons} 图标 vs ${customIllustrations} 插图 / ${assets} 贴图）；用论文定制插图或真实示例替代通用图标`);
+  if (icons >= 4 && genericIcons > 0.7) warnings.push(`genericIcons=${m.genericIcons}: 通用图标占比过高（${icons} 图标 vs ${customIllustrations} 插图 / ${assets} 贴图 / ${logos} 品牌标）；用论文定制插图、品牌标或真实示例替代通用图标`);
 
   const placeholderTokens = textLines.filter((l) => {
     const t = (/text="([^"]*)"/.exec(l) || [])[1] || "";
@@ -1103,7 +1105,7 @@ export function auditStyle(file, svgPath) {
   m.minTextScale = minTextScale;
   if (medPctW < minTextScale) warnings.push(`textScale=${medPctW}%W: 中位字号小于 ${minTextScale}%W（顶会原图均值 1.87%W）；放大字号、减少小字，用图形而不是小字表达机制`);
 
-  const mediaKinds = new Set(["photo_frame", "render_grid", "chart", "matrix", "point_cloud", "waveform", "quadrant", "radial", "stack_cards", "pcap_stack", "packet_dots", "code_window", "doc_stack", "molecule"]);
+  const mediaKinds = new Set(["photo_frame", "render_grid", "chart", "matrix", "point_cloud", "waveform", "quadrant", "radial", "stack_cards", "pcap_stack", "packet_dots", "code_window", "doc_stack", "molecule", "ui_window"]);
   let mediaArtifacts = 0;
   for (const l of lines) {
     const t = l.trim();
