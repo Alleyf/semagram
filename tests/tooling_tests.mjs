@@ -2083,8 +2083,13 @@ math x=24 y=164 size=18 expr="\\prod_{k=1}^{K} p(\\pi_k \\mid \\mathcal{D}), \\q
   assert.equal(frozen, table, "default layout must keep the frozen width table");
   process.env.SEMAGRAM_STRICT_LAYOUT = "1";
   const strict = estimateTextWidth(text, font);
-  assert.ok(Math.abs(strict - systemWidth(text, font, () => 0)) < 0.01, "strict layout must measure with the installed font");
-  assert.ok(strict >= table - 0.01, "the frozen table must not over-measure Arial");
+  const installed = systemWidth(text, font, () => 0);
+  if (installed > 0) {
+    assert.ok(Math.abs(strict - installed) < 0.01, "strict layout must measure with the installed font");
+    assert.ok(strict >= table - 0.01, "the frozen table must not over-measure Arial");
+  } else {
+    assert.equal(strict, table, "without a font file strict layout falls back to the table");
+  }
   delete process.env.SEMAGRAM_STRICT_LAYOUT;
   const chord = samplePath("M 10 0 A 10 10 0 0 1 20 10");
   assert.equal(chord.length, 2, "frozen layout keeps the arc chord");
@@ -2097,7 +2102,11 @@ math x=24 y=164 size=18 expr="\\prod_{k=1}^{K} p(\\pi_k \\mid \\mathcal{D}), \\q
   const frozenGate = gate({ SEMAGRAM_STRICT_LAYOUT: "" });
   assert.equal(frozenGate.status, 0, "F02 passes the frozen gate: " + frozenGate.stdout);
   const strictGate = gate({ SEMAGRAM_STRICT_LAYOUT: "1" });
-  assert.notEqual(strictGate.status, 0, "strict layout must flag F02's tight labels");
-  assert.ok(/overflow=1/.test(strictGate.stdout) && /textOverlap=1/.test(strictGate.stdout), "strict gate reports the overflow and overlap: " + strictGate.stdout);
+  if (installed > 0) {
+    assert.notEqual(strictGate.status, 0, "strict layout must flag F02's tight labels");
+    assert.ok(/overflow=1/.test(strictGate.stdout) && /textOverlap=1/.test(strictGate.stdout), "strict gate reports the overflow and overlap: " + strictGate.stdout);
+  } else {
+    assert.equal(strictGate.status, 0, "without a font file strict layout keeps the frozen gate result");
+  }
 }
 console.log("tooling tests OK");
