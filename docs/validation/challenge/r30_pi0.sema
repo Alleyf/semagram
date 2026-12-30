@@ -48,10 +48,10 @@ text x=966 y=222 size=16 align=middle color=#334155 text="3B · shared weights"
 rect x=1080 y=140 w=100 h=84 rx=6 fill=#e2e8f0 stroke=#cbd5e1 sw=0.8
 text x=1130 y=172 size=20 align=middle color=#111827 text="KV cache"
 text x=1130 y=198 size=16 align=middle color=#334155 text="cached"
-line x1=492 y1=198 x2=520 y2=198 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=624 y1=182 x2=644 y2=182 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=860 y1=182 x2=876 y2=182 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1066 y1=182 x2=1080 y2=182 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=492 y1=198 x2=520 y2=198 stroke=#334155 sw=1.6 arrow=end
+line x1=624 y1=182 x2=644 y2=182 stroke=#334155 sw=1.6 arrow=end
+line x1=860 y1=182 x2=876 y2=182 stroke=#334155 sw=1.6 arrow=end
+line x1=1066 y1=182 x2=1080 y2=182 stroke=#334155 sw=1.6 arrow=end
 
 # ---- bottom track: action expert stream ----
 illustration kind=step_badge n=2 x=340 y=336 size=24 r=10 color=#1d4ed8
@@ -89,11 +89,11 @@ vec x=1096 y=420 n=6 cw=16 ch=18 dir=v colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" 
 icon kind=robot x=1120 y=436 size=40 color=#334155 style=line
 text x=1140 y=504 size=20 align=middle color=#111827 text="robot"
 
-line x1=500 y1=520 x2=520 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=820 y1=520 x2=840 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1080 y1=520 x2=1096 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=300 y1=180 x2=320 y2=180 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=300 y1=520 x2=320 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=500 y1=520 x2=520 y2=520 stroke=#334155 sw=1.6 arrow=end
+line x1=820 y1=520 x2=840 y2=520 stroke=#334155 sw=1.6 arrow=end
+line x1=1080 y1=520 x2=1096 y2=520 stroke=#334155 sw=1.6 arrow=end
+line x1=300 y1=180 x2=320 y2=180 stroke=#334155 sw=1.6 arrow=end
+line x1=300 y1=520 x2=320 y2=520 stroke=#334155 sw=1.6 arrow=end
 
 # ---- prefix attention bridge (top KV -> action expert) ----
-path d="M 1130 224 L 1130 352 L 660 352 L 660 392" stroke=#1d4ed8 sw=1.6 dash="5,3" arrow=end arrow_size=5 arrow_units=px label="prefix attention" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 1130 224 L 1130 352 L 660 352 L 660 392" stroke=#1d4ed8 sw=1.6 dash="5,3" arrow=end label="prefix attention" label_size=16 label_color=#334155 label_bg=#ffffff

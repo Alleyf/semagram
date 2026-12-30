@@ -37,7 +37,7 @@ const DEFAULT_TONES = ["blue", "yellow", "green"];
 const INK = "#111827", MUTED = "#475569", WIRE = "#334155", HAIR = "#cbd5e1", CARD_STROKE = "#94a3b8";
 
 // Round 43: media glyph tier — each panel header carries one semantic line-drawn glyph (document,
-// chart, dialogue, database, clock, gear, robot …) anchored to its title at 1.75x the title size, so a
+// chart, dialogue, database, clock, gear, robot …) anchored to its title at 1.8x the title size, so a
 // generated figure shows concrete paper objects instead of numbered badges alone (style-audit's
 // mediaGlyphs / mediaScale gates).
 const MEDIA_ICON_RULES = [
@@ -201,7 +201,7 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
     {
       const titleLen = String(spec.title || "Panel").length;
       const tw = Math.ceil(titleLen * titleSize * 0.62);
-      const isz = Math.round(titleSize * 1.75);
+      const isz = Math.ceil(titleSize * 1.8);
       const iconX = x + w - 12 - isz;
       if (x + 52 + tw + 12 <= iconX) {
         const gap = Math.max(8, Math.round(iconX - (x + 52 + tw * 1.04)));
@@ -331,11 +331,11 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
   const wire = (pts) => {
     if (pts.length === 2) {
       const [p, q] = pts;
-      if (Math.abs(p[1] - q[1]) <= 1) return `line x1=${p[0]} y1=${p[1]} x2=${q[0]} y2=${q[1]} stroke=${WIRE} sw=1.2 arrow=end arrow_size=5 arrow_units=px`;
-      if (Math.abs(p[0] - q[0]) <= 1) return `line x1=${p[0]} y1=${p[1]} x2=${q[0]} y2=${q[1]} stroke=${WIRE} sw=1.2 arrow=end arrow_size=5 arrow_units=px`;
+      if (Math.abs(p[1] - q[1]) <= 1) return `line x1=${p[0]} y1=${p[1]} x2=${q[0]} y2=${q[1]} stroke=${WIRE} sw=1.6 arrow=end`;
+      if (Math.abs(p[0] - q[0]) <= 1) return `line x1=${p[0]} y1=${p[1]} x2=${q[0]} y2=${q[1]} stroke=${WIRE} sw=1.6 arrow=end`;
     }
     const d = pts.map((p, i) => `${i ? "L" : "M"} ${p[0]} ${p[1]}`).join(" ");
-    return `path d="${d}" arrow=end arrow_size=5 arrow_units=px stroke=${WIRE} sw=1.2`;
+    return `path d="${d}" arrow=end stroke=${WIRE} sw=1.6`;
   };
   // Orthogonal route between an anchor on A and an anchor on B, travelling along the gutters.
   const route = (A, B, exitSide, entrySide, offA = 0, offB = 0) => {
@@ -399,13 +399,13 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
         if (b.x >= a.x + a.w - 2 && oy >= 0.3 * Math.min(a.h, b.h)) {
           const y = Math.round((Math.max(a.y, b.y) + Math.min(a.y + a.h, b.y + b.h)) / 2);
           const between = boxes.some((c) => c !== a && c !== b && c.x >= a.x + a.w - 2 && c.x + c.w <= b.x + 2 && y >= c.y - 2 && y <= c.y + c.h + 2);
-          if (!between) out.push(`line x1=${a.x + a.w} y1=${y} x2=${b.x} y2=${y} stroke=${WIRE} sw=1.2 arrow=end arrow_size=5 arrow_units=px`);
+          if (!between) out.push(`line x1=${a.x + a.w} y1=${y} x2=${b.x} y2=${y} stroke=${WIRE} sw=1.6 arrow=end`);
         }
         // b sits below a
         if (b.y >= a.y + a.h - 2 && ox >= 0.3 * Math.min(a.w, b.w)) {
           const x = Math.round((Math.max(a.x, b.x) + Math.min(a.x + a.w, b.x + b.w)) / 2);
           const between = boxes.some((c) => c !== a && c !== b && c.y >= a.y + a.h - 2 && c.y + c.h <= b.y + 2 && x >= c.x - 2 && x <= c.x + c.w + 2);
-          if (!between) out.push(`line x1=${x} y1=${a.y + a.h} x2=${x} y2=${b.y} stroke=${WIRE} sw=1.2 arrow=end arrow_size=5 arrow_units=px`);
+          if (!between) out.push(`line x1=${x} y1=${a.y + a.h} x2=${x} y2=${b.y} stroke=${WIRE} sw=1.6 arrow=end`);
         }
       }
     }
@@ -413,7 +413,7 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
   if (topoKind === "closed-loop" && boxes.length >= 2) {
     const a = boxes[0], b = boxes[boxes.length - 1];
     const yb = ch - 12;
-    out.push(`path d="M ${midX(b)} ${b.y + b.h} L ${midX(b)} ${yb} L ${midX(a)} ${yb} L ${midX(a)} ${a.y + a.h + 4}" arrow=end arrow_size=5 arrow_units=px stroke=${WIRE} sw=1.2`);
+    out.push(`path d="M ${midX(b)} ${b.y + b.h} L ${midX(b)} ${yb} L ${midX(a)} ${yb} L ${midX(a)} ${a.y + a.h + 4}" arrow=end stroke=${WIRE} sw=1.6`);
   }
   if (topoKind === "zoom-multiscale" && boxes.length >= 2) {
     const a = boxes[0], b = boxes[boxes.length - 1];

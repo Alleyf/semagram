@@ -1,0 +1,217 @@
+# figure-type: architecture
+# topology: dual-line-dataflow — 左面板 EchoTree 在一次 MLLM 调用内解码、右面板 EchoWait 在两次调用之间等待与提前推理，两条并行轨道经 action（左→右）与 recycled drafts（右→左）两条跨面板箭头相连
+# evidence: modules=Intra-task Retrieval|Cross-task GRU Drafter|Hybrid Draft Tree|Target CUA Verifies Tree|Adaptive Stabilization|Speculative Early Inference|Draft Recycling; examples=the|Save|OK|dialog|0.5 s|1.5 s; numbers=15-node budget|16-position pass|64 matches|81M|2 layers|4-token chain|0.5 s|2,000 pixels|len ≤ 32; abbr=GRU=gated recurrent unit|CUA=computer-use agent|MLLM=multimodal large language model
+# reference: HD03 — HD03 为 NeurIPS 2026 architecture 参考图（2 栏 2 面板，aspect 1.39，blue/green 色系，左宽右窄）；左大面板承载一次 MLLM 调用内的 EchoTree（检索 + GRU 草稿 → 混合草稿树 → 目标 MLLM 单次验证），右侧窄面板承载调用间的 EchoWait（自适应稳定化 → 提前推理 → 草稿回收），与参考图左主右辅的构成一致
+
+canvas w=1240 h=860 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ================= outer panels (HD03 skeleton) =================
+rect x=12 y=48 w=744 h=764 rx=8 fill=#eef5fd stroke=#cbd5e1 sw=0.8
+rect x=832 y=48 w=396 h=764 rx=8 fill=#eef8ee stroke=#cbd5e1 sw=0.8
+
+# ================= LEFT: EchoTree (within each MLLM call) =================
+illustration kind=step_badge n=1 x=32 y=68 size=24 color=#1d4ed8
+text id=t_et x=64 y=88 size=24 weight=700 color=#111827 text="EchoTree"
+icon kind=doc_bars ref=t_et pos=right gap=8 media=1 color=#1d4ed8
+text x=64 y=124 size=20 color=#475569 text="within each MLLM call"
+
+# ---- A1: intra-task retrieval (index of past responses)
+rect x=32 y=132 w=340 h=180 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=database media=1 x=44 y=140 size=40 color=#1d4ed8
+text id=t_a1 x=92 y=160 size=20 weight=700 color=#111827 text="Intra-task Retrieval"
+text x=92 y=184 size=20 color=#475569 text="past responses"
+poly pts="300,184 300,144 332,140 332,180" fill=#ffffff stroke=#1e293b sw=1.2
+poly pts="308,192 308,152 340,148 340,188" fill=#ffffff stroke=#1e293b sw=1.2
+poly pts="316,200 316,160 348,156 348,196" fill=#ffffff stroke=#1e293b sw=1.2
+rect x=304 y=156 w=16 h=4 fill=#cbd5e1
+rect x=304 y=164 w=12 h=4 fill=#cbd5e1
+rect x=312 y=164 w=16 h=4 fill=#cbd5e1
+rect x=312 y=172 w=12 h=4 fill=#cbd5e1
+rect x=322 y=172 w=16 h=4 fill=#cbd5e1
+rect x=322 y=180 w=12 h=4 fill=#cbd5e1
+tokens x=44 y=208 items="the,Save,button,in,the" w=60 h=28 gap=4 colors="#fde68a,#dbeafe,#dbeafe,#dbeafe,#dbeafe" stroke=#111827 sw=0.8 size=16 color=#111827
+text x=44 y=260 size=20 color=#475569 text="anchor = last token"
+text x=44 y=284 size=20 color=#475569 text="64 matches · len ≤ 32"
+text x=44 y=304 size=20 color=#111827 text="prefix tree → 15 nodes"
+
+# ---- A2: cross-task GRU drafter
+rect x=396 y=132 w=340 h=180 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=cpu media=1 x=408 y=140 size=40 color=#b45309
+text id=t_a2 x=456 y=160 size=20 weight=700 color=#111827 text="Cross-task GRU Drafter"
+text x=456 y=184 size=20 color=#475569 text="gated recurrent unit"
+rect x=408 y=196 w=128 h=88 rx=4 fill=#fff6df stroke=#d97706 sw=0.8
+rect x=412 y=204 w=120 h=32 rx=3 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=472 y=228 size=20 align=middle color=#111827 text="GRU-1"
+rect x=412 y=244 w=120 h=32 rx=3 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=472 y=268 size=20 align=middle color=#111827 text="GRU-2"
+text x=544 y=208 size=20 color=#475569 text="2 layers · 81M"
+text x=544 y=232 size=20 color=#475569 text="reads 64 tokens"
+text x=544 y=256 size=20 color=#111827 text="→ 4-token chain"
+text x=544 y=280 size=20 color=#111827 text="+ 64 ranked first"
+
+# ---- draft sources -> hybrid draft tree
+line x1=204 y1=312 x2=204 y2=336 stroke=#334155 sw=1.6 arrow=end
+line x1=564 y1=312 x2=564 y2=336 stroke=#334155 sw=1.6 arrow=end
+
+# ---- B: hybrid draft tree (15-node budget, 4 priority stages)
+rect x=32 y=336 w=704 h=232 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=t_b x=44 y=364 size=20 weight=700 color=#111827 text="Hybrid Draft Tree"
+icon kind=graph ref=t_b pos=right gap=8 media=1 color=#1d4ed8
+text x=728 y=364 size=20 align=end color=#475569 text="15-node budget"
+text x=44 y=400 size=20 color=#111827 text="1  first 8 intra nodes"
+text x=44 y=424 size=20 color=#111827 text="2  GRU 4-token chain"
+text x=44 y=448 size=20 color=#111827 text="3  rest of intra nodes"
+text x=44 y=472 size=20 color=#111827 text="4  GRU ranked firsts"
+legend x=44 y=488 items="anchor,intra-task,GRU" colors="#e2e8f0,#dbeafe,#fde68a" shape=swatch size=16 swatch=14 gap=6 item_gap=12
+text x=44 y=532 size=20 color=#475569 text="merge shared prefixes"
+text x=44 y=556 size=20 color=#475569 text="anchor token = root"
+line x1=300 y1=376 x2=300 y2=560 stroke=#cbd5e1 sw=1.2 dash="3,3" linecap=butt
+
+# tree: root + 15 draft nodes (blue = intra-task, amber = GRU)
+text x=344 y=444 size=16 align=middle color=#475569 text="anchor"
+rect x=316 y=452 w=56 h=24 rx=6 fill=#e2e8f0 stroke=#334155 sw=1.2
+text x=344 y=468 size=16 align=middle weight=600 color=#111827 text="the"
+
+rect x=384 y=372 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=412 y=388 size=16 align=middle color=#111827 text="Save"
+rect x=384 y=404 w=56 h=24 rx=6 fill=#fde68a stroke=#b45309 sw=0.8
+text x=412 y=420 size=16 align=middle color=#111827 text="OK"
+rect x=384 y=436 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=412 y=452 size=16 align=middle color=#111827 text="File"
+rect x=384 y=468 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=412 y=484 size=16 align=middle color=#111827 text="Option"
+rect x=384 y=500 w=64 h=24 rx=6 fill=#fde68a stroke=#b45309 sw=0.8
+text x=416 y=516 size=16 align=middle color=#111827 text="Cancel"
+rect x=384 y=532 w=56 h=24 rx=6 fill=#fde68a stroke=#b45309 sw=0.8
+text x=412 y=548 size=16 align=middle color=#111827 text="at"
+
+rect x=452 y=372 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=480 y=388 size=16 align=middle color=#111827 text="button"
+rect x=452 y=404 w=56 h=24 rx=6 fill=#fde68a stroke=#b45309 sw=0.8
+text x=480 y=420 size=16 align=middle color=#111827 text="button"
+rect x=452 y=436 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=480 y=452 size=16 align=middle color=#111827 text="menu"
+rect x=452 y=468 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=480 y=484 size=16 align=middle color=#111827 text="As"
+
+rect x=520 y=372 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=548 y=388 size=16 align=middle color=#111827 text="in"
+rect x=520 y=404 w=56 h=24 rx=6 fill=#fde68a stroke=#b45309 sw=0.8
+text x=548 y=420 size=16 align=middle color=#111827 text="."
+
+rect x=588 y=372 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=616 y=388 size=16 align=middle color=#111827 text="the"
+rect x=588 y=404 w=64 h=24 rx=6 fill=#fde68a stroke=#b45309 sw=0.8
+text x=620 y=420 size=16 align=middle color=#111827 text="newline"
+
+rect x=656 y=372 w=56 h=24 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8
+text x=684 y=388 size=16 align=middle color=#111827 text="dialog"
+
+# tree edges
+line x1=372 y1=464 x2=384 y2=384 stroke=#64748b sw=1.2
+line x1=372 y1=464 x2=384 y2=416 stroke=#64748b sw=1.2
+line x1=372 y1=464 x2=384 y2=448 stroke=#64748b sw=1.2
+line x1=372 y1=464 x2=384 y2=480 stroke=#64748b sw=1.2
+line x1=372 y1=464 x2=384 y2=512 stroke=#64748b sw=1.2
+line x1=372 y1=464 x2=384 y2=544 stroke=#64748b sw=1.2
+line x1=440 y1=384 x2=452 y2=384 stroke=#64748b sw=1.2
+line x1=508 y1=384 x2=520 y2=384 stroke=#64748b sw=1.2
+line x1=576 y1=384 x2=588 y2=384 stroke=#64748b sw=1.2
+line x1=644 y1=384 x2=656 y2=384 stroke=#64748b sw=1.2
+line x1=440 y1=416 x2=452 y2=416 stroke=#64748b sw=1.2
+line x1=508 y1=416 x2=520 y2=416 stroke=#64748b sw=1.2
+line x1=576 y1=416 x2=588 y2=416 stroke=#64748b sw=1.2
+line x1=440 y1=448 x2=452 y2=448 stroke=#64748b sw=1.2
+line x1=440 y1=480 x2=452 y2=480 stroke=#64748b sw=1.2
+
+# ---- hybrid tree -> target CUA verification
+line x1=384 y1=568 x2=384 y2=592 stroke=#334155 sw=1.6 arrow=end
+
+# ---- C: target CUA verifies the tree in one pass
+rect x=32 y=592 w=704 h=200 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=t_c x=44 y=624 size=20 weight=700 color=#111827 text="Target CUA Verifies Tree"
+icon kind=target ref=t_c pos=right gap=8 media=1 color=#1d4ed8
+text x=728 y=624 size=20 align=end color=#475569 text="one 16-position pass"
+
+rect x=44 y=636 w=364 h=144 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+text x=56 y=660 size=20 weight=700 color=#111827 text="Target CUA (MLLM)"
+text x=396 y=660 size=20 align=end color=#475569 text="tree verify"
+rect x=56 y=668 w=108 h=32 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=110 y=692 size=20 align=middle color=#111827 text="Tree attn"
+rect x=172 y=668 w=108 h=32 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=226 y=692 size=20 align=middle color=#111827 text="FFN layers"
+rect x=288 y=668 w=108 h=32 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=342 y=692 size=20 align=middle color=#111827 text="KV cache"
+rect x=56 y=708 w=340 h=32 rx=4 fill=#eef5fd stroke=#cbd5e1 sw=0.8
+text x=226 y=732 size=20 align=middle color=#111827 text="accept longest prefix"
+vec x=56 y=748 n=16 cw=12 ch=16 dir=h colors="#0f766e,#0f766e,#0f766e,#0f766e,#0f766e,#0f766e,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe" sw=0.8
+text x=260 y=764 size=20 color=#475569 text="root + 15 drafts"
+
+tokens x=420 y=644 items="Save,button,in,the,dialog" w=60 h=28 gap=2 colors="#dbeafe" stroke=#1d4ed8 sw=0.8 size=16 color=#111827
+text x=420 y=704 size=20 weight=700 color=#111827 text="5 tokens, 1 pass"
+text x=420 y=728 size=20 color=#475569 text="vs 5 sequential passes"
+icon kind=check x=420 y=740 size=18 color=#0f766e
+text x=444 y=756 size=20 weight=600 color=#0f766e text="lossless: unchanged"
+
+# ================= RIGHT: EchoWait (between MLLM calls) =================
+illustration kind=step_badge n=2 x=848 y=68 size=24 color=#0f766e
+text id=t_ew x=880 y=88 size=24 weight=700 color=#111827 text="EchoWait"
+text x=880 y=124 size=20 color=#475569 text="between MLLM calls"
+
+# ---- W1: adaptive visual stabilization
+rect x=848 y=132 w=364 h=244 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=clock media=1 cx=1180 cy=156 size=40 color=#0f766e
+text id=t_w1 x=912 y=164 size=20 weight=700 color=#111827 text="Adaptive Stabilization"
+text x=860 y=188 size=20 color=#475569 text="poll every 0.5 s"
+illustration kind=ui_window x=856 y=200 size=56 color=#0f766e accent=#f59e0b
+line x1=916 y1=228 x2=952 y2=228 stroke=#334155 sw=1.6 arrow=end
+illustration kind=ui_window x=956 y=200 size=56 color=#0f766e accent=#f59e0b
+line x1=1016 y1=228 x2=1052 y2=228 stroke=#334155 sw=1.6 arrow=end
+illustration kind=ui_window x=1056 y=200 size=56 color=#0f766e accent=#f59e0b
+text x=1120 y=232 size=20 weight=600 color=#0f766e text="released"
+text x=884 y=280 size=20 align=middle color=#111827 text="0.5 s"
+text x=984 y=280 size=20 align=middle color=#111827 text="1.0 s"
+text x=1084 y=280 size=20 align=middle color=#111827 text="1.5 s"
+text x=1120 y=280 size=20 color=#0f766e text="stable"
+text x=936 y=304 size=20 align=middle color=#b45309 text="changed"
+text x=1036 y=304 size=20 align=middle color=#b45309 text="changed"
+text x=860 y=340 size=20 color=#111827 text="≤ 2,000 pixels differ"
+text x=860 y=364 size=20 color=#475569 text="changed: re-poll screen"
+
+# ---- W2: speculative early inference
+rect x=848 y=388 w=364 h=248 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=lightning media=1 x=860 y=396 size=40 color=#0f766e
+text id=t_w2 x=908 y=418 size=20 weight=700 color=#111827 text="Speculative Early Inference"
+rect x=856 y=432 w=336 h=80 rx=4 fill=#f0faf4 stroke=#cbd5e1 sw=0.8
+text x=868 y=454 size=20 weight=600 color=#111827 text="prefix → KV cache"
+vec x=868 y=462 n=8 cw=16 ch=16 dir=h colors="#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#2563eb,#3b82f6,#60a5fa,#93c5fd" sw=0.8
+text x=1012 y=474 size=20 color=#0f766e text="prefilled early"
+text x=868 y=500 size=20 color=#475569 text="history + screenshots"
+line x1=860 y1=524 x2=1200 y2=524 stroke=#cbd5e1 sw=1.2 dash="3,3" linecap=butt
+text x=856 y=548 size=20 color=#111827 text="each poll starts a trial"
+icon kind=check x=856 y=560 size=18 color=#0f766e
+text x=880 y=576 size=20 color=#111827 text="identical: keep trial"
+icon kind=cross x=856 y=586 size=18 color=#be123c
+text x=880 y=602 size=20 color=#111827 text="changed: cancel, restart"
+text x=856 y=624 size=20 color=#475569 text="keep only if identical to released"
+
+# ---- W3: draft recycling
+rect x=848 y=648 w=364 h=144 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=recycle media=1 x=860 y=648 size=40 color=#b45309
+text id=t_w3 x=908 y=670 size=20 weight=700 color=#111827 text="Draft Recycling"
+text x=860 y=708 size=20 color=#111827 text="canceled trial → drafts"
+tokens x=860 y=712 items="Save,button,in,the" w=60 h=26 gap=2 colors="#fde68a,#fde68a,#fde68a,#fde68a" stroke=#b45309 sw=0.8 size=16 color=#111827
+text x=860 y=764 size=20 color=#475569 text="matches: reuse as chain"
+text x=860 y=784 size=20 color=#475569 text="diverged: keep in index"
+
+# ================= cross-panel links (dual-track) =================
+# left -> right: verified action triggers EchoWait after the call
+path d="M 736 690 L 772 690 L 772 156 L 848 156" fill=none stroke=#334155 sw=1.6 arrow=end
+text x=780 y=144 size=16 color=#475569 text="action"
+# right -> left: canceled trial tokens recycled as EchoTree drafts
+path d="M 848 728 L 792 728 L 792 488 L 736 488" fill=none stroke=#b45309 sw=1.6 arrow=end
+
+# ================= legend + abbreviation footnote =================
+legend x=24 y=820 items="intra-task draft,GRU draft,accepted prefix,canceled trial" colors="#1d4ed8,#b45309,#0f766e,#be123c" shape=swatch size=16 swatch=14 gap=6 item_gap=16
+text x=24 y=852 size=16 color=#475569 text="MLLM: multimodal large language model · CUA: computer-use agent · GRU: gated recurrent unit"

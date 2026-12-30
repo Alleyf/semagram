@@ -20,8 +20,8 @@ rect x=56 y=250 w=198 h=36 rx=8 fill=#eaf2ff stroke=#111827 sw=1.2
 text x=155 y=274 size=20 align=middle color=#111827 text="Transformer Layers"
 rect x=56 y=360 w=198 h=36 rx=8 fill=#eaf2ff stroke=#111827 sw=1.2
 text x=155 y=384 size=20 align=middle color=#111827 text="Embedding"
-line x1=155 y1=358 x2=155 y2=288 stroke=#111827 sw=1.2 arrow=end
-line x1=155 y1=248 x2=155 y2=178 stroke=#111827 sw=1.2 arrow=end
+line x1=155 y1=358 x2=155 y2=288 stroke=#111827 sw=1.6 arrow=end
+line x1=155 y1=248 x2=155 y2=178 stroke=#111827 sw=1.6 arrow=end
 
 rect x=296 y=160 w=260 h=420 rx=16 fill=#fde2ef stroke=#111827 sw=1.2
 illustration kind=step_badge n=2 x=300 y=170 size=24 color=#be185d
@@ -47,10 +47,10 @@ text x=710 y=360 size=20 align=middle color=#111827 text="difficult, is, '"
 rect x=598 y=402 w=224 h=36 rx=8 fill=#fdf4e3 stroke=#111827 sw=1.2
 text x=710 y=426 size=20 align=middle color=#111827 text="not, difficult, a"
 
-line x1=270 y1=270 x2=294 y2=270 stroke=#111827 sw=1.2 arrow=end
-line x1=556 y1=222 x2=580 y2=222 stroke=#111827 sw=1.2 arrow=end
-line x1=556 y1=288 x2=580 y2=288 stroke=#111827 sw=1.2 arrow=end
-line x1=556 y1=354 x2=580 y2=354 stroke=#111827 sw=1.2 arrow=end
+line x1=270 y1=270 x2=294 y2=270 stroke=#111827 sw=1.6 arrow=end
+line x1=556 y1=222 x2=580 y2=222 stroke=#111827 sw=1.6 arrow=end
+line x1=556 y1=288 x2=580 y2=288 stroke=#111827 sw=1.6 arrow=end
+line x1=556 y1=354 x2=580 y2=354 stroke=#111827 sw=1.6 arrow=end
 
 rect x=40 y=690 w=220 h=120 rx=16 fill=#eaf2fd stroke=#111827 sw=1.2
 text x=56 y=724 size=20 weight=700 color=#111827 text="Input"
@@ -62,12 +62,12 @@ text x=306 y=782 size=16 color=#111827 text="It' difficult a ✗ …"
 rect x=550 y=690 w=240 h=120 rx=16 fill=#fdf4e3 stroke=#111827 sw=1.2
 text x=566 y=724 size=20 weight=700 color=#111827 text="Single step"
 text x=566 y=770 size=24 italic=1 color=#111827 text="It is difficult"
-line x1=150 y1=688 x2=150 y2=594 stroke=#111827 sw=1.2 arrow=end
-line x1=260 y1=750 x2=288 y2=750 stroke=#111827 sw=1.2 arrow=end
-line x1=520 y1=750 x2=548 y2=750 stroke=#111827 sw=1.2 arrow=end
-path d="M 830 582 L 830 660 L 405 660 L 405 688" fill=none stroke=#111827 sw=1.2 arrow=end
+line x1=150 y1=688 x2=150 y2=594 stroke=#111827 sw=1.6 arrow=end
+line x1=260 y1=750 x2=288 y2=750 stroke=#111827 sw=1.6 arrow=end
+line x1=520 y1=750 x2=548 y2=750 stroke=#111827 sw=1.6 arrow=end
+path d="M 830 582 L 830 660 L 405 660 L 405 688" fill=none stroke=#111827 sw=1.6 arrow=end
 
-path d="M 800 582 L 860 582 L 860 660 L 916 660" fill=none stroke=#111827 sw=1.2 arrow=end
+path d="M 800 582 L 860 582 L 860 660 L 916 660" fill=none stroke=#111827 sw=1.6 arrow=end
 
 # ---- inset panel: typical acceptance detail ----
 rect x=918 y=535 w=316 h=348 rx=16 fill=#f7fafc stroke=#cbd5e1 sw=0.8

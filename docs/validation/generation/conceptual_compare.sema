@@ -16,7 +16,7 @@ canvas w=1336 h=820 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 panel x=24 y=12 w=1288 h=112 style=paper fill=#ffffff stroke=#cbd5e1 sw=0.8 rx=0
 text x=44 y=60 size=20 weight=700 color=#111827 text="Example input"
 chip_row x=200 y=76 items="The,cat,sat,on,the,mat,it,saw" w=48 h=32 gap=4 rx=4 colors="#f1f5f9,#fecdd3,#f1f5f9,#f1f5f9,#f1f5f9,#f1f5f9,#f1f5f9,#fbbf24" stroke=#475569 sw=0.8 size=16 color=#111827 weight=600
-path d="M 588 76 C 588 40, 276 40, 276 76" fill=none stroke=#be123c sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 588 76 C 588 40, 276 40, 276 76" fill=none stroke=#be123c sw=1.6 arrow=end
 text x=432 y=42 size=20 weight=600 align=middle color=#be123c text="long-range link"
 text x=740 y=56 size=20 weight=600 color=#111827 text="query token: saw"
 text x=740 y=88 size=20 color=#334155 text="target: cat"
@@ -24,9 +24,9 @@ text x=1000 y=56 size=20 weight=600 color=#111827 text="gap = 6 tokens"
 text x=1000 y=88 size=20 color=#334155 text="w = 3 · k = 3"
 
 # ================= flow arrows: example -> three mechanisms =================
-line x1=216 y1=126 x2=216 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=620 y1=126 x2=620 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1072 y1=126 x2=1072 y2=142 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=216 y1=126 x2=216 y2=142 stroke=#334155 sw=1.6 arrow=end
+line x1=620 y1=126 x2=620 y2=142 stroke=#334155 sw=1.6 arrow=end
+line x1=1072 y1=126 x2=1072 y2=142 stroke=#334155 sw=1.6 arrow=end
 
 # ================= (a) Sliding window — white column, thin light frame =================
 rect x=24 y=144 w=384 h=600 rx=0 fill=#f1f5f9 stroke=#b45309 sw=0.8
@@ -79,8 +79,8 @@ text x=848 y=696 size=24 weight=700 color=#0f766e text="Finds 'cat'"
 text x=848 y=724 size=20 color=#334155 text="long-range · low cost"
 
 # ================= cross-panel flow arrows =================
-line x1=408 y1=462 x2=428 y2=462 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=812 y1=462 x2=832 y2=462 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=408 y1=462 x2=428 y2=462 stroke=#334155 sw=1.6 arrow=end
+line x1=812 y1=462 x2=832 y2=462 stroke=#334155 sw=1.6 arrow=end
 
 # ================= dashed separator + legend =================
 line x1=24 y1=760 x2=1312 y2=760 stroke=#94a3b8 sw=0.8 dash="4,3" linecap=butt

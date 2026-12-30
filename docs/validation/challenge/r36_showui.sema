@@ -25,12 +25,12 @@ rect x=284 y=142 w=164 h=96 rx=2 fill=#f0faf4 stroke=#94a3b8 sw=0.8
 text x=296 y=168 size=20 weight=700 color=#111827 text="Patch Embed"
 rect x=296 y=180 w=140 h=40 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
 text x=304 y=206 size=16 color=#111827 text="14×14 · 2×2"
-line x1=448 y1=190 x2=472 y2=190 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=448 y1=190 x2=472 y2=190 stroke=#334155 sw=1.6 arrow=end
 rect x=472 y=142 w=164 h=96 rx=2 fill=#f0faf4 stroke=#94a3b8 sw=0.8
 text x=484 y=168 size=20 weight=700 color=#111827 text="ViT Blocks"
 rect x=484 y=180 w=140 h=40 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
 text x=492 y=206 size=16 color=#111827 text="patch tokens"
-line x1=636 y1=190 x2=660 y2=190 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=636 y1=190 x2=660 y2=190 stroke=#334155 sw=1.6 arrow=end
 rect x=660 y=142 w=144 h=96 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
 text x=672 y=168 size=20 weight=700 color=#111827 text="5184 → 1296"
 rect x=672 y=180 w=120 h=40 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
@@ -46,11 +46,11 @@ rect x=60 y=280 w=86 h=40 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
 text x=66 y=306 size=16 color=#111827 text="self-attn"
 rect x=152 y=280 w=84 h=40 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
 text x=158 y=306 size=16 color=#111827 text="keep pos"
-line x1=146 y1=300 x2=152 y2=300 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=148 y1=340 x2=148 y2=352 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=146 y1=300 x2=152 y2=300 stroke=#334155 sw=1.6 arrow=end
+line x1=148 y1=340 x2=148 y2=352 stroke=#334155 sw=1.6 arrow=end
 rect x=48 y=354 w=200 h=44 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
 text x=60 y=382 size=20 weight=700 color=#111827 text="MLP"
-line x1=148 y1=398 x2=148 y2=410 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=148 y1=398 x2=148 y2=410 stroke=#334155 sw=1.6 arrow=end
 rect x=48 y=412 w=200 h=44 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
 text x=60 y=440 size=20 weight=700 color=#111827 text="Query + README"
 text x=48 y=490 size=20 color=#475569 text="action guide"
@@ -69,9 +69,9 @@ rect x=970 y=386 w=100 h=40 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
 text x=978 y=412 size=16 color=#111827 text="click"
 rect x=1080 y=386 w=100 h=40 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
 text x=1088 y=412 size=16 color=#111827 text="type"
-line x1=960 y1=406 x2=970 y2=406 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1070 y1=406 x2=1080 y2=406 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1020 y1=446 x2=1020 y2=458 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=960 y1=406 x2=970 y2=406 stroke=#334155 sw=1.6 arrow=end
+line x1=1070 y1=406 x2=1080 y2=406 stroke=#334155 sw=1.6 arrow=end
+line x1=1020 y1=446 x2=1020 y2=458 stroke=#334155 sw=1.6 arrow=end
 rect x=848 y=460 w=344 h=44 rx=2 fill=#f0faf4 stroke=#94a3b8 sw=0.8
 text x=860 y=488 size=20 weight=700 color=#111827 text="Position [x,y]"
 text x=848 y=532 size=20 color=#475569 text="75.1% grounding"
@@ -86,10 +86,10 @@ text x=600 y=452 size=20 color=#475569 text="1296 → 986"
 text x=600 y=480 size=20 color=#475569 text="no extra parameters"
 
 # data-flow connectors: screenshot → vision encoder → LLM / connected graph → VLA
-line x1=832 y1=158 x2=820 y2=158 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=268 y1=238 x2=264 y2=238 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=544 y1=300 x2=544 y2=316 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=264 y1=520 x2=268 y2=520 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=820 y1=422 x2=832 y2=422 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-path d="M 148 672 L 148 690 L 1020 690 L 1020 552" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=832 y1=158 x2=820 y2=158 stroke=#334155 sw=1.6 arrow=end
+line x1=268 y1=238 x2=264 y2=238 stroke=#334155 sw=1.6 arrow=end
+line x1=544 y1=300 x2=544 y2=316 stroke=#334155 sw=1.6 arrow=end
+line x1=264 y1=520 x2=268 y2=520 stroke=#334155 sw=1.6 arrow=end
+line x1=820 y1=422 x2=832 y2=422 stroke=#334155 sw=1.6 arrow=end
+path d="M 148 672 L 148 690 L 1020 690 L 1020 552" arrow=end stroke=#334155 sw=1.6
 line x1=838 y1=32 x2=838 y2=672 stroke=#cbd5e1 sw=0.8 dash="3,3"

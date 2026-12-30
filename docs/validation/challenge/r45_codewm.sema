@@ -1,0 +1,159 @@
+# figure-type: pipeline
+# topology: closed-loop — 神经符号发现代理的采样-回归-认证迭代闭环，且认证闭式回流替换世界代码循环
+# evidence: modules=mine loop|continuum oracle|invariant map|kNN sufficiency|active minimax sampling|symbolic regression|interval pole certification|symbolic memory|certified closed form; examples=Ozone horizon|260 ALU|76 ALU|35.2 dB|126.9 dB; numbers=3,183|37,443|23.3×|76.74 dB|100%; abbr=ALU=arithmetic logic unit
+# reference: P01 — pipeline 类参考图 P01（NeurIPS 2024，3 栏 3 面板，aspect 1.76，tones blue）：左窄中宽右结果的三栏阶梯式流水线骨架，与「挖掘循环 → 神经符号发现代理 → 认证闭式回流世界」三阶段数据流同构，蓝色粉彩面板与紧凑标签层级贴合。
+
+canvas w=1240 h=704 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- title block (top-left, above the staggered input column) ----
+text x=40 y=104 size=20 weight=700 color=#0f172a text="Discovering efficient"
+text x=40 y=128 size=20 weight=700 color=#0f172a text="formulas from code"
+text x=40 y=152 size=20 weight=700 color=#0f172a text="world models"
+
+# ---- panel A (left, narrow): Mine loop & continuum oracle ----
+rect x=32 y=176 w=232 h=496 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+illustration x=44 y=186 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=ptA x=74 y=210 size=24 weight=700 color=#1d4ed8 text="Mine loop → k*"
+
+rect x=44 y=222 w=208 h=96 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=code x=52 y=222 size=40 media=1 color=#1d4ed8
+text id=tA1 x=100 y=246 size=20 weight=700 color=#0f172a text="Mined worlds"
+text x=56 y=282 size=20 color=#0f172a text="3,183 repos"
+text x=56 y=304 size=20 color=#0f172a text="37,443 loops"
+
+rect x=44 y=326 w=208 h=110 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=refresh x=52 y=326 size=40 media=1 color=#b45309
+text id=tA2 x=100 y=350 size=20 weight=700 color=#0f172a text="Original loop"
+text x=56 y=386 size=20 color=#0f172a text="12-step ozone loop"
+text x=56 y=408 size=20 color=#0f172a text="260 ALU · 35.2 dB"
+
+rect x=44 y=444 w=208 h=112 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=target x=52 y=444 size=40 media=1 color=#0f766e
+text id=tA3 x=100 y=468 size=20 weight=700 color=#0f172a text="Oracle k*"
+text x=56 y=502 size=20 color=#0f172a text="Continuum oracle"
+text x=56 y=524 size=20 color=#0f172a text="converged solver"
+text x=56 y=546 size=20 color=#0f172a text="Dormand–Prince 8"
+
+rect x=44 y=564 w=208 h=100 rx=4 fill=#fff7ed stroke=#f59e0b sw=1.2 dash="4,3"
+text x=56 y=584 size=20 weight=700 color=#0f172a text="Continuum target"
+text x=56 y=608 size=16 color=#475569 text="PSNR measured vs k*"
+text x=56 y=630 size=16 color=#475569 text="not the finite loop"
+text x=56 y=652 size=16 color=#475569 text="arithmetic logic unit"
+
+# ---- panel B (center, wide): Neuro-symbolic discovery agent ----
+rect x=268 y=88 w=552 h=440 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+illustration x=280 y=98 size=24 kind=step_badge n=2 color=#1d4ed8
+text id=ptB x=310 y=122 size=24 weight=700 color=#1d4ed8 text="Neuro-symbolic discovery"
+text x=640 y=122 size=16 color=#475569 text="loop t = 1..T"
+
+# B1 invariant map
+rect x=280 y=140 w=252 h=104 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=scale x=290 y=150 size=40 media=1 color=#1d4ed8
+text id=tB1 x=336 y=168 size=20 weight=700 color=#0f172a text="Invariant map Φ"
+text x=336 y=192 size=20 color=#0f172a text="Buckingham-Π ratios"
+text x=336 y=216 size=20 color=#0f172a text="Lie scaling · chords"
+
+# B2 kNN sufficiency
+rect x=548 y=140 w=260 h=104 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=search x=556 y=150 size=40 media=1 color=#1d4ed8
+text id=tB2 x=604 y=168 size=20 weight=700 color=#0f172a text="kNN sufficiency test"
+text x=604 y=192 size=20 color=#0f172a text="sufficiency ceiling"
+math x=560 y=232 size=16 color=#1d4ed8 expr="\mathrm{PSNR}_{\mathrm{ceil}}(\Phi) \ge \tau_{\mathrm{ceil}}"
+
+# B3 active minimax sampling
+rect x=280 y=256 w=256 h=112 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+text id=tB3 x=290 y=282 size=20 weight=700 color=#0f172a text="Active minimax sampling"
+text x=292 y=306 size=20 color=#0f172a text="acquisition a(x)"
+text x=292 y=330 size=20 color=#0f172a text="curved boundaries"
+text x=292 y=354 size=20 color=#0f172a text="append points to S"
+wave x=464 y=296 w=64 h=44 frame=0 color=#0ea5e9 wave_sw=1.6 cycles=1.5 amp=0.75 area=1 area_opacity=0.16
+
+# B4 symbolic regression
+rect x=550 y=256 w=258 h=112 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=brain x=556 y=266 size=40 media=1 color=#1d4ed8
+text id=tB4 x=602 y=284 size=20 weight=700 color=#0f172a text="Symbolic regression"
+text x=602 y=308 size=20 color=#0f172a text="rational grammar"
+text x=602 y=332 size=20 color=#0f172a text="trust-region polish"
+text x=602 y=356 size=20 color=#0f172a text="vs oracle k*"
+
+# B5 interval pole certification
+rect x=280 y=380 w=308 h=92 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=shield x=290 y=388 size=40 media=1 color=#0f766e
+text id=tB5 x=336 y=406 size=20 weight=700 color=#0f172a text="Interval pole certification"
+text x=336 y=428 size=20 color=#0f172a text="float32 parity check"
+math x=292 y=458 size=16 color=#0f766e expr="0 \notin q^{\sharp}(I_b),\ \inf r^{\sharp}(I_b) \ge 0"
+
+# B6 Pareto frontier
+rect x=600 y=380 w=208 h=92 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=filter x=606 y=388 size=40 media=1 color=#1d4ed8
+text id=tB6 x=652 y=406 size=20 weight=700 color=#0f172a text="Pareto frontier"
+text x=652 y=434 size=16 color=#0f172a text="max PSNR − λ·ALU"
+text x=652 y=456 size=16 color=#0f172a text="certified f*"
+
+# memory interface labels (inside panel B bottom padding)
+text x=286 y=502 size=16 color=#0f766e text="retrieve motifs"
+text x=438 y=502 size=16 color=#0f766e text="store templates"
+
+# ---- symbolic memory zone (below panel B) ----
+rect x=280 y=544 w=528 h=116 rx=4 fill=#e3f5ee stroke=#0f766e sw=1.2 dash="5,3"
+illustration x=292 y=556 size=56 kind=database color=#0f766e accent=#f59e0b
+text id=tM x=360 y=576 size=20 weight=700 color=#0f766e text="Symbolic memory M"
+text x=360 y=602 size=20 color=#0f172a text="retrieve symmetry motifs"
+text x=590 y=602 size=20 color=#0f766e text="→ propose Φ, Ψ"
+text x=360 y=626 size=20 color=#0f172a text="store certified forms"
+text x=548 y=626 size=20 color=#0f766e text="pole-free, 32-bit"
+text x=360 y=648 size=16 color=#475569 text="constants stripped"
+text x=502 y=648 size=16 color=#475569 text="zero-leakage transfer"
+
+# ---- panel C (right): Certified closed form in world ----
+rect x=832 y=32 w=376 h=516 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+illustration x=844 y=74 size=24 kind=step_badge n=3 color=#0f766e
+text id=ptC x=874 y=100 size=24 weight=700 color=#0f766e text="Certified closed form"
+icon kind=check x=1150 y=70 size=40 media=1 color=#0f766e
+
+rect x=844 y=112 w=352 h=104 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=lightning x=852 y=120 size=40 media=1 color=#0f766e
+text id=tC1 x=900 y=138 size=20 weight=700 color=#0f172a text="Closed form f*"
+text x=900 y=160 size=20 color=#0f172a text="Ψ(x, g(Φ(x)))"
+text x=900 y=182 size=20 color=#0f172a text="0 loops · 76 ALU"
+text x=900 y=202 size=20 color=#0f172a text="126.9 dB on ozone"
+
+rect x=844 y=232 w=352 h=156 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=tC2 x=856 y=256 size=20 weight=700 color=#0f172a text="Ozone horizon"
+text x=1004 y=256 size=16 color=#475569 text="ALU cost"
+bars x=856 y=266 w=220 h=108 values="260,76" labels="loop,ours" colors="#b45309,#0f766e" value_labels=1 label_size=16 label_color=#0f172a value_color=#0f766e
+illustration x=1090 y=266 size=72 kind=render_grid color=#1d4ed8 accent=#f97316
+text x=1090 y=356 size=16 color=#475569 text="live world"
+
+rect x=844 y=404 w=352 h=124 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=tC3 x=856 y=428 size=20 weight=700 color=#0f172a text="32 kernels · 8 domains"
+rect x=856 y=440 w=102 h=60 rx=4 fill=#e6f7f1 stroke=#0f766e sw=0.8
+text x=864 y=468 size=24 weight=700 color=#0f766e text="23.3×"
+text x=864 y=488 size=16 color=#475569 text="fewer ALU"
+rect x=966 y=440 w=112 h=60 rx=4 fill=#e6f7f1 stroke=#0f766e sw=0.8
+text x=974 y=468 size=24 weight=700 color=#0f766e text="76.74 dB"
+text x=974 y=488 size=16 color=#475569 text="mean PSNR"
+rect x=1086 y=440 w=98 h=60 rx=4 fill=#e6f7f1 stroke=#0f766e sw=0.8
+text x=1094 y=468 size=24 weight=700 color=#0f766e text="100%"
+text x=1094 y=488 size=16 color=#475569 text="pole-safe"
+text x=856 y=518 size=16 color=#475569 text="no banding · no drift"
+
+# ---- stage connectors ----
+line x1=252 y1=340 x2=282 y2=340 stroke=#334155 sw=1.6 arrow=end
+line x1=532 y1=192 x2=552 y2=192 stroke=#334155 sw=1.6 arrow=end
+line x1=678 y1=244 x2=678 y2=258 stroke=#334155 sw=1.6 arrow=end
+line x1=536 y1=308 x2=552 y2=308 stroke=#334155 sw=1.6 arrow=end
+line x1=550 y1=344 x2=534 y2=344 stroke=#334155 sw=1.2 dash="6,4" arrow=end
+line x1=564 y1=368 x2=564 y2=382 stroke=#334155 sw=1.6 arrow=end
+line x1=588 y1=426 x2=602 y2=426 stroke=#334155 sw=1.6 arrow=end
+line x1=806 y1=426 x2=836 y2=426 stroke=#334155 sw=1.6 arrow=end
+line x1=1020 y1=216 x2=1020 y2=232 stroke=#334155 sw=1.6 arrow=end
+line x1=1020 y1=388 x2=1020 y2=404 stroke=#334155 sw=1.6 arrow=end
+
+# memory read / write (dashed)
+line x1=330 y1=544 x2=330 y2=524 stroke=#0f766e sw=1.2 dash="6,4" arrow=end
+line x1=430 y1=472 x2=430 y2=550 stroke=#0f766e sw=1.2 dash="6,4" arrow=end
+
+# closed-loop return: certified closed form replaces the runtime loop in the world
+path d="M 1000 548 L 1000 688 L 148 688 L 148 672" arrow=end stroke=#0f766e sw=1.2 dash="7,5" label="certified f* replaces the runtime loop" label_bg=#ffffff label_color=#0f766e label_size=16 label_offset=8

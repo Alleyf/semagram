@@ -36,8 +36,8 @@ text x=56 y=312 size=16 color=#111827 text="Because it is blue"
 zoom_callout x=572 y=200 w=176 h=48 tx=24 ty=396 tw=616 th=280 label="Zoom: gradient of the loss" label_size=16 label_color=#475569 stroke=#b45309 sw=1.2 fill=#fffdf7
 
 # ===== cross-panel flow arrows + dashed separator =====
-line x1=324 y1=230 x2=348 y2=230 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=768 y1=230 x2=792 y2=230 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=324 y1=230 x2=348 y2=230 stroke=#334155 sw=1.6 arrow=end
+line x1=768 y1=230 x2=792 y2=230 stroke=#334155 sw=1.6 arrow=end
 line x1=24 y1=372 x2=1216 y2=372 stroke=#94a3b8 sw=0.8 dash="3,3" linecap=butt
 
 # ===== panel 2: monolithic objective =====
@@ -53,11 +53,11 @@ math x=660 y=222 size=16 align=middle color=#111827 expr="\mathcal{L}_{OR}"
 text x=660 y=240 size=16 align=middle color=#475569 text="odds-ratio penalty"
 rect x=372 y=268 w=376 h=52 rx=8 fill=#fff6df stroke=#b45309 sw=1.2
 math x=560 y=300 size=16 align=middle color=#111827 expr="\mathcal{L}_{ORPO} = \mathbb{E}[\mathcal{L}_{SFT} + \lambda \mathcal{L}_{OR}]"
-line x1=446 y1=176 x2=446 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=446 y1=176 x2=446 y2=200 stroke=#334155 sw=1.6 arrow=end
 line x1=520 y1=144 x2=660 y2=144 stroke=#334155 sw=1.2
-line x1=660 y1=144 x2=660 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=460 y1=248 x2=460 y2=268 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=660 y1=248 x2=660 y2=268 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=660 y1=144 x2=660 y2=200 stroke=#334155 sw=1.6 arrow=end
+line x1=460 y1=248 x2=460 y2=268 stroke=#334155 sw=1.6 arrow=end
+line x1=660 y1=248 x2=660 y2=268 stroke=#334155 sw=1.6 arrow=end
 
 # ===== panel 3: odds-ratio penalty =====
 math x=812 y=124 size=16 color=#111827 expr="\mathrm{odds}(y|x) = \frac{P(y|x)}{1 - P(y|x)}"

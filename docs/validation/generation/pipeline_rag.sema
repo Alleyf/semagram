@@ -41,9 +41,9 @@ text x=44 y=184 size=20 weight=700 color=#111827 text="persistent"
 text x=44 y=208 size=20 weight=700 color=#111827 text="fever in"
 text x=44 y=232 size=20 weight=700 color=#111827 text="adults?"
 
-line x1=116 y1=252 x2=116 y2=268 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=116 y1=252 x2=116 y2=268 stroke=#1e293b sw=1.6 arrow=end
 box3d x=44 y=280 w=128 h=40 depth=8 fill=#dbeafe top=#eff6ff side=#bfdbfe stroke=#334155 sw=0.8 label="Dense encoder" label_size=16 label_color=#111827 shadow=0
-line x1=116 y1=324 x2=116 y2=348 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=116 y1=324 x2=116 y2=348 stroke=#1e293b sw=1.6 arrow=end
 vec x=44 y=352 n=6 cw=22 ch=28 dir=h colors="#dbeafe,#dbeafe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8"
 text x=44 y=404 size=16 color=#475569 text="Query vector"
 math x=44 y=444 size=20 color=#111827 expr="q = E(Q)"
@@ -64,9 +64,9 @@ math x=332 y=536 size=20 color=#111827 expr="p_i = E(d_i)"
 text x=540 y=152 size=20 weight=600 color=#111827 text="Cross-encoder"
 math x=540 y=188 size=20 color=#111827 expr="s_i = f_\theta(q, p_i)"
 chip_row x=540 y=212 items="q,[SEP],d" w=56 h=26 gap=2 rx=4 colors="#dbeafe,#e2e8f0,#fde8cc" size=16 color=#111827 stroke=none
-line x1=634 y1=240 x2=634 y2=254 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=634 y1=240 x2=634 y2=254 stroke=#1e293b sw=1.6 arrow=end
 box3d x=570 y=266 w=128 h=40 depth=8 fill=#fde8cc top=#fff7ed side=#f6c66a stroke=#334155 sw=0.8 label="Cross-encoder" label_size=16 label_color=#111827 shadow=0
-line x1=634 y1=310 x2=634 y2=334 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=634 y1=310 x2=634 y2=334 stroke=#1e293b sw=1.6 arrow=end
 math x=634 y=360 size=20 align=middle color=#111827 expr="\mathrm{top}_2(s)"
 heatmap x=574 y=384 w=128 h=144 cols=3 rows=3 gap=2 rx=0 pad=20 vmin=0 vmax=1 colors="#fff7ed,#fed7aa,#fb923c,#b45309" xlabels="dengue,fever,viral" ylabels="fever,adult,cause" label_size=12 label_color=#475569 label_pad=4 values="0.22,0.48,0.18, 0.26,0.16,0.38, 0.14,0.20,0.52"
 text x=540 y=548 size=16 color=#475569 text="token interaction"
@@ -99,9 +99,9 @@ math x=716 y=524 size=20 color=#111827 expr="C = \mathrm{top}_2(r)"
 # ================= stage 4: Generate =================
 text x=1004 y=152 size=20 weight=600 color=#111827 text="Context"
 chip_row x=1004 y=164 items="[1] WHO,[2] NEJM" w=88 h=28 gap=8 rx=4 colors="#e6f7f7,#e6f7f7" size=16 color=#0f766e stroke=none
-line x1=1096 y1=200 x2=1096 y2=216 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=1096 y1=200 x2=1096 y2=216 stroke=#1e293b sw=1.6 arrow=end
 box3d x=1020 y=228 w=168 h=44 depth=8 fill=#f1eefb top=#faf8ff side=#e4def7 stroke=#334155 sw=0.8 label="Generator" label_size=16 label_color=#111827 shadow=0
-line x1=1096 y1=276 x2=1096 y2=300 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=1096 y1=276 x2=1096 y2=300 stroke=#1e293b sw=1.6 arrow=end
 rect x=1004 y=304 w=200 h=224 rx=4 fill=#f0fdfa stroke=#334155 sw=0.8
 text x=1020 y=332 size=20 weight=600 color=#0f766e text="Grounded answer"
 text x=1020 y=364 size=20 weight=600 color=#111827 text="Persistent"
@@ -114,9 +114,9 @@ text x=1020 y=508 size=20 weight=600 color=#111827 text="{#0f766e:[1][2]}"
 math x=1004 y=548 size=20 color=#111827 expr="y = G(q, C)"
 
 # ================= cross-stage data-flow arrows =================
-line x1=188 y1=340 x2=232 y2=340 stroke=#1e293b sw=1.2 arrow=end arrow_size=7 arrow_units=px label="q" label_size=16 label_color=#111827 label_pos=above label_offset=8
-line x1=476 y1=340 x2=520 y2=340 stroke=#1e293b sw=1.2 arrow=end arrow_size=7 arrow_units=px label="top-k" label_size=16 label_color=#111827 label_pos=above label_offset=8
-line x1=956 y1=340 x2=1000 y2=340 stroke=#1e293b sw=1.2 arrow=end arrow_size=7 arrow_units=px label="ctx" label_size=16 label_color=#111827 label_pos=above label_offset=8
+line x1=188 y1=340 x2=232 y2=340 stroke=#1e293b sw=1.6 arrow=end label="q" label_size=16 label_color=#111827 label_pos=above label_offset=8
+line x1=476 y1=340 x2=520 y2=340 stroke=#1e293b sw=1.6 arrow=end label="top-k" label_size=16 label_color=#111827 label_pos=above label_offset=8
+line x1=956 y1=340 x2=1000 y2=340 stroke=#1e293b sw=1.6 arrow=end label="ctx" label_size=16 label_color=#111827 label_pos=above label_offset=8
 
 # ================= legend =================
 rect x=28 y=636 w=16 h=16 rx=0 fill=#60a5fa stroke=none

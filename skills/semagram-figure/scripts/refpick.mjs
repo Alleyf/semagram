@@ -12,6 +12,7 @@ import { buildBrief, extractPdfText } from "./paper_brief.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(here, "..");
 const catalogPath = path.join(skillDir, "references", "venue-catalog.json");
+const skeletonsPath = path.join(skillDir, "references", "venue-skeletons.json");
 const STOP = new Set("a an the of for with and or in on to via from by using towards toward is are was were be been being as at under into over its their this that these those do does did how what which when where who why can could may might will would should we our it not no more most than then also such only both each any all some other new proposed propose method methods model models approach approaches paper work results show shows shown based use used uses using into across within without between among through".split(" "));
 const SYN = {
   llm: ["language", "agent"], mllm: ["multimodal", "language"], vlm: ["vision", "language", "multimodal"],
@@ -70,6 +71,11 @@ export function pickReferences(brief, catalog, { k = 3, pattern = null, root = n
   for (let i = 0; i + 1 < qWords.length; i++) qBigrams.add(qWords[i] + " " + qWords[i + 1]);
   const rec = new Set(brief.recommendedPatterns || []);
   const patternGuess = pattern || brief.patternGuess || "framework";
+  // An explicit --pattern is a hard filter: when the caller says the figure is an architecture,
+  // a taxonomy skeleton whose tags happen to match the topic must not outrank every architecture
+  // case (Round 44 blind runs kept getting taxonomy/teaser skeletons for architecture papers).
+  const explicitPattern = pattern ? String(pattern).toLowerCase() : null;
+  const explicitPool = explicitPattern ? cases.filter((c) => String(c.pattern).toLowerCase() === explicitPattern).length : 0;
 
   const scored = docs.map((d) => {
     let score = 0;
@@ -85,6 +91,7 @@ export function pickReferences(brief, catalog, { k = 3, pattern = null, root = n
     let patternReason = "";
     if (d.c.pattern === patternGuess) { score += 3.2; patternReason = `pattern=${d.c.pattern}（与建议图型一致）`; }
     else if (rec.has(d.c.pattern)) { score += 1.4; patternReason = `pattern=${d.c.pattern}（备选图型）`; }
+    if (explicitPattern && explicitPool >= 3 && String(d.c.pattern).toLowerCase() !== explicitPattern) score *= 0.25;
     if (d.c.year) score += Math.min(0.5, Math.max(0, (d.c.year - 2020) * 0.05));
     matched.sort((a, b) => b.weight - a.weight);
     const reasons = [];
@@ -94,11 +101,34 @@ export function pickReferences(brief, catalog, { k = 3, pattern = null, root = n
   }).sort((a, b) => b.rawScore - a.rawScore || (b.year || 0) - (a.year || 0));
   const max = scored[0]?.rawScore || 1;
   const guidance = catalog.patterns || {};
-  return scored.slice(0, Math.max(1, k)).map((r, i) => ({
+  // Skeleton diversity: three different papers kept landing on the same 2-column reference because
+  // the top-k list was filled with near-identical skeletons (same pattern, same column/panel layout,
+  // same leading tone). Prefer one candidate per skeleton signature, then backfill with the rest.
+  let skelById = {};
+  try {
+    const sj = JSON.parse(fs.readFileSync(skeletonsPath, "utf8"));
+    for (const sk of sj.skeletons || []) skelById[sk.id] = sk;
+  } catch (_) { skelById = {}; }
+  const skelSig = (r) => {
+    const sk = skelById[r.id];
+    if (!sk) return r.pattern || "";
+    return `${r.pattern}|c${sk.columns || 0}|p${(sk.panels || []).length}|t${(sk.tones || [])[0] || "-"}`;
+  };
+  const limit = Math.max(1, k);
+  const picked = [], used = new Set(), rest = [];
+  for (const r of scored) {
+    if (picked.length >= limit) { rest.push(r); continue; }
+    const sig = skelSig(r);
+    if (used.has(sig)) { rest.push(r); continue; }
+    used.add(sig); picked.push(r);
+  }
+  for (const r of rest) { if (picked.length >= limit) break; picked.push(r); }
+  return picked.slice(0, limit).map((r, i) => ({
     rank: i + 1, id: r.id, venue: r.venue, year: r.year, pattern: r.pattern, title: r.title,
     score: Number(r.rawScore.toFixed(2)), match: Number((r.rawScore / max).toFixed(3)),
     matched: r.matched, reasons: r.reasons,
     size: r.size, preview: r.preview, image: r.image, image_url: r.image_url, paper: r.paper, pdf: r.pdf,
+    skeleton: skelById[r.id] ? { columns: skelById[r.id].columns, panels: (skelById[r.id].panels || []).length, aspect: skelById[r.id].aspect, tones: skelById[r.id].tones || [] } : null,
     designGuide: guidance[r.pattern] || "",
     alternatives: visualEncodings(typeof brief==='string'?brief:JSON.stringify(brief)),
   }));

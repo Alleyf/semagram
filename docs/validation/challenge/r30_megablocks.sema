@@ -41,11 +41,11 @@ vec x=1036 y=132 n=6 cw=16 ch=22 colors="#dbeafe,#93c5fd,#3b82f6,#1d4ed8" sw=0.8
 text x=1036 y=178 size=20 color=#334155 text="512 tokens"
 text x=1036 y=204 size=20 color=#475569 text="same order"
 
-line x1=180 y1=155 x2=200 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=380 y1=155 x2=400 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=560 y1=155 x2=580 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=800 y1=155 x2=820 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1000 y1=155 x2=1020 y2=155 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=180 y1=155 x2=200 y2=155 stroke=#334155 sw=1.6 arrow=end
+line x1=380 y1=155 x2=400 y2=155 stroke=#334155 sw=1.6 arrow=end
+line x1=560 y1=155 x2=580 y2=155 stroke=#334155 sw=1.6 arrow=end
+line x1=800 y1=155 x2=820 y2=155 stroke=#334155 sw=1.6 arrow=end
+line x1=1000 y1=155 x2=1020 y2=155 stroke=#334155 sw=1.6 arrow=end
 
 # ---- zoom callout: expert compute -> block-sparse detail ----
 zoom_callout x=580 y=80 w=220 h=150 tx=40 ty=280 tw=1160 th=460 stroke=#1d4ed8 sw=1.2 rx=8 fill=#f8fafc
