@@ -2378,6 +2378,92 @@ text x=40 y=200 size=16 text="${caption}"`;
       assert.ok(!res.warnings.some((w) => /^(iconSemantic|sceneSemantic)=/.test(w)), `${name} must stay semantically clean: ${res.warnings.join(" | ")}`);
     }
   }
+
+  // round 49: broad scene library + self-expanding ensure / grow loop (RSI)
+  {
+    const sp = await import(pathToFileURL(path.join(root, "bin", "scenepick.mjs")).href);
+    const ab = await import(pathToFileURL(path.join(root, "bin", "asset-backfill.mjs")).href);
+    const repoManifest = path.join(root, "assets", "cache", "manifest.json");
+    const cli = (args, env = {}) => spawnSync(process.execPath, [path.join(root, "bin", "scenepick.mjs"), ...args], { cwd: root, encoding: "utf8", timeout: 60000, env: { ...process.env, ...env } });
+
+    const stOut = cli(["stats", "--json"]);
+    assert.equal(stOut.status, 0, stOut.stderr);
+    const st = JSON.parse(stOut.stdout);
+    assert.ok(st.total >= 60, `the scene library must be broad (got ${st.total})`);
+    assert.ok(st.slots >= 60, `the taxonomy must name the scenes papers draw (got ${st.slots})`);
+    assert.ok(st.coverage >= 0.8, `the library must cover most taxonomy slots (got ${st.coverage})`);
+    for (const cat of ["home", "work", "science", "industry", "urban", "nature", "retail", "robotics", "panorama"]) {
+      assert.ok(st.byCategory[cat] && st.byCategory[cat].covered >= 1, `${cat} must have at least one sedimented scene`);
+    }
+    assert.ok(Array.isArray(st.gaps), "stats must list the remaining gaps");
+    const repoEntries = JSON.parse(fs.readFileSync(repoManifest, "utf8")).entries.filter((e) => e.semantic === "photo_sample");
+    assert.ok(repoEntries.length >= 60, `manifest must ship the expanded scene library (got ${repoEntries.length})`);
+    for (const e of repoEntries) {
+      assert.ok(Array.isArray(e.tags) && e.tags.length >= 1, `${e.id} must carry searchable tags`);
+      assert.ok(e.license && e.sha256 && e.source_url, `${e.id} must carry license, sha256 and source url`);
+      assert.ok(!/^cc[ -]by(-sa)?[ -]?\d.*(nc|nd)/i.test(e.license), `${e.id} must not use a non-commercial license`);
+    }
+
+    // ensure answers a covered query from the library without touching the network or the repo log
+    const rsiCache = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-scene-rsi-"));
+    const hitOut = cli(["ensure", "--query", "kitchen interior", "--offline", "--json", "--manifest", repoManifest, "--cache-dir", rsiCache]);
+    assert.equal(hitOut.status, 0, hitOut.stderr);
+    const hitJson = JSON.parse(hitOut.stdout);
+    assert.equal(hitJson.source, "library", "a covered query must be served from the library");
+    assert.equal(hitJson.fit.coverage, 1, "a library hit must cover the query tightly");
+    assert.ok(/kitchen/.test(hitJson.entry.id), `the kitchen hit must be a kitchen (got ${hitJson.entry.id})`);
+    const gapOut = cli(["ensure", "--query", "zzqx nonexistent scene", "--offline", "--json", "--manifest", repoManifest, "--cache-dir", rsiCache]);
+    assert.equal(gapOut.status, 2, "an uncovered query with --offline must report a gap");
+    assert.equal(JSON.parse(gapOut.stdout).gap, true);
+
+    // matching units: strict stem coverage, never prefix luck
+    assert.equal(sp.titleCoverage("Greenhouse interior with tomato plants", "greenhouse interior plants"), 1, "a covering title scores 1");
+    assert.equal(sp.titleCoverage("Random office desk", "greenhouse interior plants"), 0, "an unrelated title scores 0");
+    assert.equal(sp.semanticFit({ tags: ["kitchen", "indoor"], title: "Kitchen.jpg" }, "kitchen interior").coverage, 1, "interior is a stopword: kitchen alone covers it");
+    assert.equal(sp.semanticFit({ tags: ["indoor", "room"], title: "Some room.jpg" }, "kitchen interior").coverage, 0, "a generic room must not cover a kitchen query");
+    assert.ok(sp.semanticFit({ tags: ["robot", "arm"], title: "Robot arm handles an assay plate.jpg" }, "robotic hand").coverage < 1, "prefix luck (hand/handles) must not count as coverage");
+    assert.ok(sp.contentTokens("kitchen interior").includes("kitchen") && !sp.contentTokens("kitchen interior").includes("interior"), "generic scene words are stopwords");
+    assert.ok(sp.tagsForQuery("greenhouse interior plants").includes("greenhouse"), "a query inherits its taxonomy tags");
+
+    // RSI loop with a stubbed Commons: miss -> fetch -> sediment -> next call is a library hit
+    const rsiLoopCache = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-scene-loop-"));
+    const rsiManifest = path.join(rsiLoopCache, "manifest.json");
+    fs.writeFileSync(rsiManifest, JSON.stringify({ version: 1, entries: [] }, null, 1));
+    const kitchenEntry = repoEntries.find((e) => e.id === "scene_kitchen_modern");
+    const imgBuf = fs.readFileSync(path.join(root, "assets", "cache", `${kitchenEntry.sha256}.${kitchenEntry.source_format || "jpg"}`));
+    const realFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async (url) => {
+      if (!String(url).startsWith("http://stub.local/")) throw new Error(`unexpected network call in test: ${url}`);
+      return { ok: true, arrayBuffer: async () => imgBuf };
+    };
+    try {
+      const stubCommons = async () => {
+        calls++;
+        return [{ title: "File:Greenhouse interior with tomato plants.jpg", thumburl: "http://stub.local/greenhouse.jpg", page_url: "https://commons.wikimedia.org/wiki/File:Greenhouse_interior_with_tomato_plants.jpg", license: "CC BY-SA 4.0", author: "Test Author", width: 640, height: 427, titleFit: 1 }];
+      };
+      const first = await sp.ensureScene("greenhouse interior plants", { cacheDir: rsiLoopCache, manifestFile: rsiManifest, fetchCommons: stubCommons });
+      assert.equal(first.source, "fetched", "an uncovered query must go online and sediment the result");
+      assert.equal(calls, 1, "the stub Commons must be asked once");
+      assert.ok(first.entry.tags.includes("greenhouse") && first.entry.tags.includes("plants"), `sedimented entry must carry query + taxonomy tags (got ${JSON.stringify(first.entry.tags)})`);
+      assert.equal(first.entry.acquired_by, "scenepick-ensure", "the acquisition must be attributed");
+      assert.equal(first.entry.acquired_for, "greenhouse interior plants");
+      assert.equal(first.entry.width, kitchenEntry.width, "manifest width must be read back from the downloaded bytes");
+      assert.equal(first.entry.height, kitchenEntry.height, "manifest height must be read back from the downloaded bytes");
+      assert.ok(fs.existsSync(path.join(rsiLoopCache, `${first.entry.sha256}.jpg`)), "the photo must land in the cache");
+      assert.equal(ab.verifyManifest({ cacheDir: rsiLoopCache, manifestFile: rsiManifest }).ok, true, "a sedimented entry must verify");
+      const second = await sp.ensureScene("greenhouse interior plants", { cacheDir: rsiLoopCache, manifestFile: rsiManifest, fetchCommons: stubCommons });
+      assert.equal(second.source, "library", "the same query must hit the library after sedimentation");
+      assert.equal(calls, 1, "a library hit must not call the network again");
+      const log = fs.readFileSync(path.join(rsiLoopCache, "scenepick_log.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(log.map((l) => l.action), ["fetched", "hit"], "ensure must log the fetch and the later hit");
+      const dry = await sp.growScenes({ cacheDir: rsiLoopCache, manifestFile: rsiManifest, dryRun: true, queries: ["a b", "c d", "e f"], max: 3 });
+      assert.equal(dry.attempted, 3, "grow --dry-run must plan the queries without fetching");
+      assert.ok(dry.results.every((r) => r.source === "dry-run"), "dry-run must not touch the manifest");
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

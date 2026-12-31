@@ -103,7 +103,7 @@ Semagram 的两条主线：**照着论文原图复刻**（像素级对齐、可�
 
 > 原图版权归原作者与会议所有，此处仅作版式与内容对照；盲评时 Critic 只看到匿名 A/B 两张图与论文 Abstract + Method，不知道哪张是原图。
 
-> **场景示例位图**：`assets/cache/manifest.json` 沉淀了 20 张 Wikimedia Commons 自由授权场景照片（厨房 / 客厅 / 办公室 / 实验室 / 机房 / 街景 / 航拍 / 森林 / 火山 / 全景…），`node bin/scenepick.mjs search --query "kitchen interior"` 本地检索，`fetch` 可在线检索并自动下载 + 记录 license / author / source_url。门禁要求场景位图有描边框、sha256 溯源、CC BY 署名，最短边 ≥64px 且占画布 ≥0.6%（示例图比图标大一档，不缩成小缩略图）。
+> **场景示例位图**：`assets/cache/manifest.json` 沉淀了 89 张 Wikimedia Commons 自由授权场景照片，覆盖 88 个论文场景槽位中的 86 个（另有按需在线沉淀的槽位外场景，如 wind tunnel）（家居 8 / 办公 8 / 科学 6 / 工业 12 / 城市 19 / 自然 14 / 零售 4 / 机器人 10 / 全景 7：厨房、客厅、卧室、教室、会议室、机房、医院病房、显微镜、仓库、产线、工地、公路、地铁、机场、森林、山、海滩、沙漠、温室、机器人手臂 / 人形 / 四足无人机 / 仓储机器人、全景厨房 / 街景 / 森林 / 客厅…）。`node bin/scenepick.mjs stats` 看槽位覆盖与缺口；`search --query "kitchen interior"` 本地检索；`ensure --query "greenhouse interior plants"` 是自扩展入口（库外场景同样适用：`ensure --query "wind tunnel"` 会在线检索并沉淀）（本地有语义贴合的条目就直接返回，没有就去 Wikimedia Commons 在线检索、只收标题覆盖查询词的候选、下载入库并自动打标签 + 记录 `acquired_by/acquired_for/acquired_at`，下次同样查询就是本地命中）；`grow --taxonomy` 按缺口批量补库；`fetch` 可指定标题入库。门禁要求场景位图有描边框、sha256 溯源、CC BY 署名，最短边 ≥64px 且占画布 ≥0.6%（示例图比图标大一档，不缩成小缩略图），图内还要写出场景名（Round 48 `sceneSemantic`）。
 
 ---
 

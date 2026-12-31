@@ -55,7 +55,7 @@ export function readManifest(manifestFile) {
 export function writeManifest(manifest, manifestFile) {
   fs.mkdirSync(path.dirname(manifestFile), { recursive: true });
   const sorted = [...manifest.entries].sort((a, b) => String(a.id).localeCompare(String(b.id)));
-  fs.writeFileSync(manifestFile, JSON.stringify({ version: 1, entries: sorted }, null, 2) + "\n");
+  fs.writeFileSync(manifestFile, JSON.stringify({ version: 1, entries: sorted }, null, 1) + "\n");
 }
 
 export function parseAttrs(line) {
