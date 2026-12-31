@@ -2464,6 +2464,73 @@ text x=40 y=200 size=16 text="${caption}"`;
       globalThis.fetch = realFetch;
     }
   }
+
+  // round 50: a glyph is judged by the label it sits beside, not by its card's whole vocabulary
+  {
+    const semIcon = (body) => `canvas w=760 h=320 bg=#ffffff figure=method
+# topology: branch-converge — 语义上下文检查
+# evidence: modules=A|B; examples=x; numbers=1
+rect x=24 y=24 w=712 h=220 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+${body}`;
+    const far = path.join(tmp, "semfar.sema");
+    fs.writeFileSync(far, semIcon(`icon kind=flask x=48 y=60 size=36 color=#1d4ed8
+text x=96 y=84 size=20 text="Persistent state"
+text x=470 y=84 size=20 text="chemistry experiment log"`));
+    const farRes = auditStyle(far);
+    assert.equal(farRes.iconSemantic, 1, `a card's far-away vocabulary must not excuse a flask beside "Persistent state" (got ${farRes.iconSemantic})`);
+    const near = path.join(tmp, "semnear.sema");
+    fs.writeFileSync(near, semIcon(`icon kind=flask x=48 y=60 size=36 color=#1d4ed8
+text x=96 y=84 size=20 text="chemistry experiment log"`));
+    assert.equal(auditStyle(near).iconSemantic, 0, "a flask beside its own label must pass");
+    const corner = path.join(tmp, "semcorner.sema");
+    fs.writeFileSync(corner, semIcon(`icon kind=cpu x=640 y=40 size=36 color=#1d4ed8
+text x=48 y=84 size=20 text="Mixed-projection transformer"`));
+    assert.equal(auditStyle(corner).iconSemantic, 0, `a corner glyph may read the card it titles (got ${auditStyle(corner).iconSemantic})`);
+    const loose = path.join(tmp, "semloose.sema");
+    fs.writeFileSync(loose, `canvas w=760 h=320 bg=#ffffff figure=method
+# topology: branch-converge — 孤立图元检查
+# evidence: modules=A|B; examples=x; numbers=1
+rect x=24 y=24 w=712 h=220 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=cube x=48 y=60 size=36 color=#1d4ed8`);
+    const looseRes = auditStyle(loose);
+    assert.equal(looseRes.iconSemantic, 1, "an unlabelled icon inside an empty card must be flagged");
+    assert.ok(looseRes.warnings.some((w) => w.includes("孤立装饰图元")), "unlabelled glyphs must be named as decoration: " + looseRes.warnings.join(" | "));
+    const farAnchor = path.join(tmp, "semfaranchor.sema");
+    fs.writeFileSync(farAnchor, `canvas w=760 h=320 bg=#ffffff figure=method
+# topology: branch-converge — 远端锚点检查
+# evidence: modules=A|B; examples=x; numbers=1
+text id=tt x=40 y=260 size=20 text="chemistry experiment"
+icon kind=flask ref=tt pos=right gap=400 size=36 color=#1d4ed8`);
+    const faRes = auditStyle(farAnchor);
+    assert.equal(faRes.iconAnchorGap, 1, `a 400px ref= gap must be reported (got ${faRes.iconAnchorGap})`);
+    assert.ok(faRes.warnings.some((w) => w.startsWith("iconAnchorGap=1")), "far anchors must warn: " + faRes.warnings.join(" | "));
+    assert.equal(faRes.iconSemantic, 1, "a far anchor must not rescue the glyph's semantics");
+    for (const name of ["r50_surgduo", "r50_codedrive", "r50_lookback"]) {
+      const res = auditStyle(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.equal(res.iconSemantic, 0, `${name} must have no icon semantic mismatch (got ${res.iconSemantic}: ${res.warnings.join(" | ")})`);
+      assert.equal(res.iconAnchorGap, 0, `${name} must keep every ref= anchor local (got ${res.iconAnchorGap})`);
+      assert.equal(res.sceneSemantic, 0, `${name} scene photos must match the figure text`);
+      assert.ok(!res.warnings.some((w) => /^(iconSemantic|iconAnchorGap|sceneSemantic)=/.test(w)), `${name} must stay semantically clean: ${res.warnings.join(" | ")}`);
+    }
+  }
+
+  // round 50: online scene acquisition rejects specimen / pathology photos that merely cover the query words
+  {
+    const sp = await import(pathToFileURL(path.join(root, "bin", "scenepick.mjs")).href);
+    assert.equal(sp.isRejectedSceneTitle("File:Gross pathology of minimally invasive colorectal surgery of tubulovillous adenoma.jpg"), true, "a gross pathology specimen is not a surgery scene");
+    assert.equal(sp.isRejectedSceneTitle("File:Oral surgery operating room.jpg"), false, "an operating-room photo must stay eligible");
+    assert.equal(sp.isRejectedSceneCategory("Category:Histology of the stomach"), true, "histology categories are not scenes");
+    assert.equal(sp.isRejectedSceneCategory("Category:Operating rooms"), false, "operating-room categories stay eligible");
+    const pathologyTitle = "File:Gross pathology of minimally invasive colorectal surgery of tubulovillous adenoma.jpg";
+    const filtered = await sp.fetchCommonsScenes("minimally invasive surgery", { titles: [pathologyTitle] });
+    assert.deepEqual(filtered, [], "fetchCommonsScenes must drop a rejected title before asking Commons");
+    const manifestRaw = JSON.parse(fs.readFileSync(path.join(root, "assets", "cache", "manifest.json"), "utf8"));
+    const entries = (Array.isArray(manifestRaw) ? manifestRaw : manifestRaw.entries || []);
+    assert.ok(!entries.some((e) => /pathology|specimen|histolog/i.test(String(e.id || "") + " " + String(e.title || ""))), "the shipped scene library must not carry a specimen photo");
+    for (const e of entries.filter((x) => x.semantic === "photo_sample" && x.provider === "wikimedia-commons")) {
+      assert.equal(sp.isRejectedSceneTitle(e.title || ""), false, `${e.id} must not match the rejection list`);
+    }
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

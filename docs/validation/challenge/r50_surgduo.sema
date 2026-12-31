@@ -1,0 +1,159 @@
+# figure-type: architecture
+# topology: dual-line-dataflow — 状态世界模型与视频世界模型两条并行轨道在每个配对块交换特征，跨窗口反馈回边闭合
+# evidence: modules=State world model|Video world model|Hybrid state|Joint attention|Gated state conditioning|Cross-window feedback|State rollouts; examples=operating room|step 0|steps 1–49; numbers=160 channels|9 × 16|64 components|50 Euler steps|12 frames|6 windows|7.2 s|1.2 s|LoRA rank 64; illustrative=Masks M|Depth D; abbr=JEPA=Joint-Embedding Predictive Architecture|AJ=Average Jaccard|LPIPS=Perceptual error|SA=Self-attention|JA=Joint attention
+# reference: HD03 — architecture 类参考图 HD03（NeurIPS 2026，2 栏 2 面板，aspect 1.39，tones blue/green）；内容关键词匹配：generation, architecture, token
+
+canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- outer panels (geometry from refgen / HD03 skeleton) ----
+rect x=32 y=32 w=748 h=404 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+rect x=852 y=216 w=356 h=480 rx=4 fill=#f4fbf6 stroke=#cbd5e1 sw=1.2
+rect x=32 y=456 w=748 h=404 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+
+# ==== Panel 1: State world model (state space) ====
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=28 weight=700 color=#1d4ed8 text="State world model"
+asset x=48 y=92 w=160 h=104 semantic=photo_sample src="assets/cache/342412ebfb03a577a5f5ab41be773def77e65ecb142f0acba0bca47a52b009fb.jpg" frame=1 rx=2 fit=cover clip=round
+text x=48 y=216 size=20 color=#475569 text="Operating room"
+text x=48 y=250 size=20 weight=700 color=#111827 text="Console actions"
+text x=48 y=270 size=16 color=#475569 text="12 × 28 channels"
+vec x=48 y=296 n=12 cw=12 ch=20 dir=h colors="#93c5fd,#bfdbfe,#93c5fd,#dbeafe,#93c5fd,#bfdbfe,#93c5fd,#dbeafe,#93c5fd,#bfdbfe,#93c5fd,#dbeafe"
+text x=48 y=286 size=16 color=#475569 text="Hands · jaws · scope"
+text x=48 y=348 size=20 weight=700 color=#111827 text="Context"
+math x=48 y=374 size=16 align=start color=#111827 expr="c_k = (\hat{z}_{k-1}[T], \hat{s}_{k-1}[T])"
+text x=48 y=396 size=16 color=#475569 text="from window k−1"
+text id=t_hyb x=224 y=104 size=20 weight=700 color=#111827 text="Hybrid state"
+heatmap x=224 y=118 w=104 h=56 cols=6 rows=4 values="0.05,0.05,0.9,0.9,0.05,0.05;0.05,0.05,0.9,0.9,0.05,0.05;0.8,0.8,0.05,0.05,0.05,0.05;0.8,0.8,0.05,0.05,0.05,0.05" vmin=0 vmax=1 colors="#f1f7ff,#93c5fd,#1d4ed8" gap=2 rx=1.5
+heatmap x=340 y=118 w=104 h=56 cols=6 rows=4 values="0.15,0.2,0.25,0.3,0.35,0.4;0.25,0.3,0.35,0.4,0.45,0.5;0.45,0.5,0.55,0.6,0.65,0.7;0.65,0.7,0.75,0.8,0.85,0.9" vmin=0 vmax=1 colors="#f1f7ff,#93c5fd,#1d4ed8" gap=2 rx=1.5
+text x=224 y=192 size=20 color=#475569 text="Masks M"
+text x=340 y=192 size=20 color=#475569 text="Scene depth D"
+vec x=224 y=204 n=12 cw=8 ch=24 dir=h colors="#ede9fe,#ddd6fe,#c4b5fd,#a78bfa,#8b5cf6,#a78bfa,#c4b5fd,#ddd6fe,#ede9fe,#c4b5fd,#a78bfa,#8b5cf6"
+text x=340 y=218 size=20 color=#475569 text="V-JEPA Φ"
+text x=340 y=240 size=20 color=#475569 text="64 components"
+text x=224 y=260 size=12 weight=700 color=#475569 text="Joint-Embedding Predictive Architecture"
+math x=224 y=292 size=20 align=start color=#111827 expr="s = [E(M); E(D); \Phi]"
+text x=224 y=314 size=20 weight=700 color=#111827 text="160 channels · 9 × 16"
+text x=224 y=336 size=20 color=#475569 text="T = 3 · 18 × 32 grid"
+text id=t_reg x=224 y=360 size=20 weight=700 color=#111827 text="State regression"
+text x=224 y=390 size=20 color=#475569 text="one pass, weighted MSE"
+text x=224 y=412 size=20 color=#475569 text="instrument-cell weights"
+rect x=484 y=92 w=180 h=150 rx=6 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+text x=496 y=116 size=20 weight=700 color=#111827 text="State block × 30"
+rect x=496 y=126 w=160 h=34 rx=2 fill=#fde68a stroke=#b45309 sw=0.8
+text x=508 y=148 size=20 color=#111827 text="Joint attention"
+rect x=496 y=170 w=160 h=34 rx=2 fill=#dbeafe stroke=#cbd5e1 sw=0.8
+text x=508 y=192 size=20 color=#111827 text="Feed-forward"
+line x1=576 y1=160 x2=576 y2=170 arrow=end stroke=#1d4ed8 sw=1.6
+rect x=684 y=190 w=80 h=44 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+math x=724 y=220 size=24 align=middle color=#111827 expr="\hat{s}_k"
+text x=700 y=264 size=20 color=#475569 text="tokens"
+line x1=664 y1=212 x2=684 y2=212 arrow=end stroke=#1d4ed8 sw=1.6
+rect x=684 y=330 w=80 h=48 rx=4 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+text x=724 y=352 size=20 weight=700 align=middle color=#111827 text="MSE"
+text x=724 y=370 size=12 align=middle color=#475569 text="vs s*"
+line x1=692 y1=234 x2=692 y2=330 arrow=end stroke=#1d4ed8 sw=1.6
+rect x=484 y=328 w=184 h=48 rx=4 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+icon kind=snowflake ref=t_fr pos=left gap=6 color=#475569
+text id=t_fr x=512 y=350 size=20 weight=700 color=#111827 text="Frozen targets"
+text x=512 y=368 size=12 color=#475569 text="Seg. · Depth · V-JEPA"
+path d="M 668 352 L 674 352 L 674 316 L 700 316 L 700 330" arrow=end stroke=#1d4ed8 sw=1.6
+
+# ==== Panel 3: Video world model (video space) ====
+illustration x=48 y=466 size=24 kind=step_badge n=2 color=#0e7a52
+text id=pt3 x=84 y=496 size=24 weight=700 color=#111827 text="Video world model"
+text x=48 y=524 size=20 weight=700 color=#111827 text="Fixed state"
+rect x=48 y=540 w=160 h=44 rx=4 fill=#fef3c7 stroke=#b45309 sw=0.8
+text x=58 y=568 size=20 color=#111827 text="held at step 0"
+text x=48 y=612 size=20 weight=700 color=#111827 text="Context"
+text x=48 y=636 size=20 color=#475569 text="latent + state"
+text x=48 y=658 size=20 color=#475569 text="from window k−1"
+text x=48 y=690 size=20 weight=700 color=#111827 text="Actions"
+text x=48 y=714 size=20 color=#475569 text="modulate blocks"
+text x=48 y=744 size=20 weight=700 color=#111827 text="Noise"
+icon kind=droplet x=48 y=752 size=40 media=1 color=#0e7a52
+text x=96 y=776 size=20 color=#475569 text="Gaussian noise"
+rect x=232 y=520 w=240 h=236 rx=6 fill=#e6f6ec stroke=#0e7a52 sw=1.2
+text x=244 y=544 size=20 weight=700 color=#111827 text="Video block × 30"
+rect x=244 y=556 w=216 h=30 rx=2 fill=#d1fae5 stroke=#cbd5e1 sw=0.8
+text x=256 y=576 size=20 color=#111827 text="Self-attention"
+rect x=244 y=594 w=216 h=30 rx=2 fill=#fde68a stroke=#b45309 sw=0.8
+text x=256 y=614 size=20 color=#111827 text="Joint attention"
+text x=406 y=614 size=12 color=#475569 text="state KV"
+circle cx=352 cy=646 r=12 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=352 y=651 size=16 weight=700 align=middle color=#111827 text="g"
+text x=372 y=651 size=16 color=#475569 text="g(σs)"
+rect x=244 y=664 w=216 h=30 rx=2 fill=#d1fae5 stroke=#cbd5e1 sw=0.8
+text x=256 y=684 size=20 color=#111827 text="Feed-forward"
+rect x=244 y=702 w=216 h=30 rx=2 fill=#d1fae5 stroke=#cbd5e1 sw=0.8
+text x=256 y=722 size=20 color=#111827 text="Action modulation"
+line x1=352 y1=586 x2=352 y2=594 arrow=end stroke=#0e7a52 sw=1.2
+line x1=352 y1=624 x2=352 y2=634 arrow=end stroke=#0e7a52 sw=1.6
+line x1=352 y1=658 x2=352 y2=664 arrow=end stroke=#0e7a52 sw=1.6
+line x1=352 y1=694 x2=352 y2=702 arrow=end stroke=#0e7a52 sw=1.2
+path d="M 244 571 L 238 571 L 238 646 L 340 646" arrow=end stroke=#0e7a52 sw=1.2 dash="4,3"
+text x=256 y=778 size=16 weight=700 color=#111827 text="LoRA rank 64 · action adapters"
+text x=496 y=544 size=20 weight=700 color=#111827 text="Flow matching"
+text x=496 y=568 size=20 color=#475569 text="velocity vθ"
+text x=496 y=592 size=20 color=#475569 text="50 Euler steps"
+rect x=496 y=604 w=72 h=28 rx=4 fill=#fde68a stroke=#b45309 sw=0.8
+text x=532 y=624 size=12 weight=700 align=middle color=#111827 text="step 0"
+rect x=572 y=604 w=192 h=28 rx=4 fill=#d1fae5 stroke=#0e7a52 sw=0.8
+text x=668 y=624 size=12 weight=700 align=middle color=#111827 text="steps 1–49, state fixed"
+line x1=660 y1=632 x2=660 y2=652 arrow=end stroke=#0e7a52 sw=1.6
+rect x=496 y=656 w=268 h=72 rx=6 fill=#e6f6ec stroke=#0e7a52 sw=1.2
+text x=510 y=684 size=20 weight=700 color=#111827 text="Generated window"
+text x=510 y=708 size=20 color=#475569 text="12 frames · 10 Hz"
+illustration x=700 y=668 size=52 kind=render_grid n=6
+line x1=472 y1=618 x2=496 y2=618 arrow=end stroke=#0e7a52 sw=1.6
+legend x=48 y=824 items="State space,Video space,Coupling,Hidden Φ,Frozen" colors="#1d4ed8,#0e7a52,#b45309,#8b5cf6,#64748b" shape=swatch size=16 swatch=16 gap=14 item_gap=18 stroke=none
+
+# ==== Panel 2: Co-evolution & training ====
+illustration x=868 y=226 size=24 kind=step_badge n=3 color=#0e7a52
+text id=pt2 x=904 y=256 size=24 weight=700 color=#111827 text="Co-evolution & training"
+text x=868 y=296 size=20 weight=700 color=#111827 text="6 windows × 1.2 s = 7.2 s"
+icon kind=refresh x=1150 y=384 size=36 media=1 color=#0e7a52
+chip_row x=876 y=308 items="k=1,k=2,k=3,k=4,k=5,k=6" w=48 h=28 gap=4 rx=4 size=16 colors="#fef3c7,#fde68a,#fef3c7,#fde68a,#fef3c7,#fde68a" stroke=#b45309 sw=0.8
+path d="M 1160 336 L 1160 352 L 900 352 L 900 340" arrow=end stroke=#b45309 sw=1.2 dash="6,4"
+math x=868 y=384 size=16 align=start color=#111827 expr="c_{k+1} = (\hat{z}_k[T], \hat{s}_k[T])"
+text x=868 y=408 size=20 color=#475569 text="Cross-window feedback"
+text x=868 y=440 size=20 weight=700 color=#111827 text="Training"
+text x=958 y=440 size=20 color=#475569 text="χ ~ Bernoulli(0.5)"
+rect x=868 y=452 w=156 h=68 rx=6 fill=#fef3c7 stroke=#cbd5e1 sw=0.8
+text x=880 y=478 size=20 weight=700 color=#111827 text="Regress state"
+text x=880 y=502 size=20 color=#475569 text="weighted MSE"
+rect x=1036 y=452 w=156 h=68 rx=6 fill=#e6f6ec stroke=#cbd5e1 sw=0.8
+text x=1048 y=478 size=20 weight=700 color=#111827 text="Generate"
+text x=1048 y=502 size=20 color=#475569 text="flow matching"
+icon kind=flame x=1152 y=430 size=40 media=1 color=#b45309
+text x=868 y=608 size=20 weight=700 color=#111827 text="State rollouts × 5 windows"
+text x=868 y=632 size=20 color=#475569 text="state-only, no video"
+illustration x=868 y=648 size=44 kind=render_grid n=5
+text x=920 y=678 size=16 color=#475569 text="5 rollouts (e.g.)"
+
+# ==== Zoom callout: joint attention detail (top-right) ====
+zoom_callout x=496 y=126 w=160 h=34 tx=852 ty=32 tw=356 th=172 stroke=#b45309 sw=1.2 fill=#fef3c7 rx=6
+text id=zt x=868 y=62 size=20 weight=700 color=#b45309 text="Joint attention"
+icon kind=merge ref=zt pos=right gap=8 media=1 color=#b45309
+text x=1064 y=64 size=16 color=#475569 text="9 × 16 grid"
+text x=868 y=94 size=16 weight=700 color=#1d4ed8 text="State tokens Xω"
+vec x=1004 y=82 n=8 cw=22 ch=14 dir=h colors="#93c5fd,#bfdbfe,#93c5fd,#dbeafe,#93c5fd,#bfdbfe,#93c5fd,#dbeafe"
+text x=868 y=140 size=16 weight=700 color=#111827 text="Video tokens Xθ"
+vec x=1004 y=128 n=8 cw=22 ch=14 dir=h colors="#6ee7b7,#a7f3d0,#6ee7b7,#d1fae5,#6ee7b7,#a7f3d0,#6ee7b7,#d1fae5"
+line x1=1004 y1=98 x2=1004 y2=126 arrow=end stroke=#b45309 sw=1.6
+line x1=1140 y1=126 x2=1140 y2=98 arrow=end stroke=#1d4ed8 sw=1.6
+circle cx=1004 cy=112 r=12 fill=#fef3c7 stroke=#b45309 sw=1.2
+text x=1004 y=118 size=16 weight=700 align=middle color=#111827 text="g"
+text x=1020 y=120 size=12 color=#475569 text="state KV"
+text x=1080 y=120 size=12 color=#475569 text="video KV"
+math x=864 y=172 size=12 align=start color=#111827 expr="y_\theta = \mathrm{SA}(X_\theta) + g_l(\sigma_s) \odot [\mathrm{JA}(X_\theta) - \mathrm{SA}(X_\theta)]"
+text x=868 y=198 size=12 color=#475569 text="Gated state conditioning"
+
+
+# ==== Scene credits ====
+text x=32 y=884 size=16 color=#475569 text="Scene: operating room (Ptrump16, CC BY-SA 4.0), Wikimedia Commons"
+
+# ==== Cross-panel data flow ====
+path d="M 120 436 L 120 456" arrow=end stroke=#1d4ed8 sw=1.6
+path d="M 764 690 L 812 690 L 812 440 L 852 440" arrow=end stroke=#0e7a52 sw=1.6
+path d="M 764 712 L 800 712 L 800 446 L 16 446 L 16 366 L 32 366" arrow=end stroke=#b45309 sw=1.2 dash="6,4"

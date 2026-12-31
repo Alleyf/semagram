@@ -29,8 +29,12 @@ const ROOT = path.resolve(here, "..");
 const UA = "SemagramSceneBot/0.1 (https://github.com/Alleyf/semagram; figure tooling)";
 const ALLOWED_LICENSE = /^(cc0|public domain|pd|cc[ -]by(-sa)?[ -]?\d(\.\d)?|cc[ -]by(-sa)?)$/i;
 const REJECT_LICENSE = /\b(nc|nd|non-?commercial|no-?deriv)\b/i;
-const REJECT_TITLE = /(painting|drawing|engraving|woodcut|lithograph|etching|poster|stamp|coat[_ ]of[_ ]arms|logo|icon|diagram|map|chart|graph|sketch|illustration|cartoon|portrait|sculpture|manuscript|book|cover|screenshot|flag|fresco|mosaic|mural|statue|banknote|coin|seal|walters|museum|gallery|palace|castle|church|cathedral|abbey|manor|chateau|château|art project|billboard|plaque|notice|traffic[_ ]sign|road[_ ]sign|highway[_ ]sign|post[_ ]office|doors?|signs?|1[5-9]\d\d)\b/i;
-const REJECT_CATEGORY = /(paintings?|oil on canvas|oil paintings?|watercolou?rs?|drawings?|engravings?|prints|etchings?|sculptures?|artworks?|illustrations?|diagrams?|maps|posters?|manuscripts?|illuminated)/i;
+const REJECT_TITLE = /(painting|drawing|engraving|woodcut|lithograph|etching|poster|stamp|coat[_ ]of[_ ]arms|logo|icon|diagram|map|chart|graph|sketch|illustration|cartoon|portrait|sculpture|manuscript|book|cover|screenshot|flag|fresco|mosaic|mural|statue|banknote|coin|seal|walters|museum|gallery|palace|castle|church|cathedral|abbey|manor|chateau|château|art project|billboard|plaque|notice|traffic[_ ]sign|road[_ ]sign|highway[_ ]sign|post[_ ]office|doors?|signs?|1[5-9]\d\d|gross[_ ]pathology|pathology|specimens?|histolog\w*|micrographs?|biops(y|ies)|autops(y|ies)|radiograph\w*|x[_ -]?rays?|tomograph\w*|ultrasound|sonograph\w*|tissue[_ ]sections?|petri[_ ]dish\w*|cell[_ ]cultures?|electrophoresis|chromatograph\w*|western[_ ]blot|blots?|h[&]e[_ ]stains?|stained[_ ]tissue|whole[_ ]mount)\b/i;
+const REJECT_CATEGORY = /(paintings?|oil on canvas|oil paintings?|watercolou?rs?|drawings?|engravings?|prints|etchings?|sculptures?|artworks?|illustrations?|diagrams?|maps|posters?|manuscripts?|illuminated|pathology|histology|specimens?|micrographs?|microscopy|radiology|x-ray|medical imaging|tissue sections?|biopsy)/i;
+// Round 50: a title can cover every query word and still be a different kind of picture — a
+// gross pathology specimen filed under "minimally invasive surgery" is not a surgery scene.
+export const isRejectedSceneTitle = (title) => REJECT_TITLE.test(String(title || ""));
+export const isRejectedSceneCategory = (cat) => REJECT_CATEGORY.test(String(cat || ""));
 const SCENE_SEMANTICS = new Set(["photo_sample", "teaser_sample"]);
 const STOPWORDS = new Set(["interior", "exterior", "view", "photo", "photograph", "scene", "image", "picture", "shot", "with", "the", "a", "an", "of", "in", "on", "at", "and", "or", "for", "from", "high", "resolution", "quality", "file", "jpeg", "jpg", "png", "wide", "angle", "close", "up", "top", "front"]);
 // Wikimedia serves thumbnails in buckets (330 / 500 / 960); 500 keeps each cache file ~60–100 KB so
@@ -243,14 +247,14 @@ export async function fetchCommonsScenes(query, opts = {}) {
   const minTitleFit = opts.minTitleFit !== undefined ? Number(opts.minTitleFit) : 1;
   let titles = [];
   if (opts.titles && opts.titles.length) {
-    titles = opts.titles.filter((t) => !REJECT_TITLE.test(t));
+    titles = opts.titles.filter((t) => !isRejectedSceneTitle(t));
   } else {
     const seen = new Set();
     for (const q of [`${query} filemime:image/jpeg incategory:"Quality images"`, `${query} filemime:image/jpeg`]) {
       let search;
       try { search = await commonsJson({ action: "query", list: "search", srsearch: q, srnamespace: "6", srlimit: String(Math.min(40, k * 6)) }); } catch { continue; }
       for (const s of search.query?.search || []) {
-        if (REJECT_TITLE.test(s.title)) continue;
+        if (isRejectedSceneTitle(s.title)) continue;
         if (titleCoverage(s.title.replace(/^File:/, ""), query) < minTitleFit) continue;
         seen.add(s.title);
         if (seen.size >= k * 3) break;
@@ -271,7 +275,7 @@ export async function fetchCommonsScenes(query, opts = {}) {
     // A photograph of a painting or drawing carries a painterly category even when its title looks
     // like a scene ("Paris Street; Rainy Day"): drop anything filed under artworks.
     const cats = (p.categories || []).map((c) => String(c.title || ""));
-    if (cats.some((c) => REJECT_CATEGORY.test(c))) continue;
+    if (cats.some((c) => isRejectedSceneCategory(c))) continue;
     const lic = String(em.LicenseShortName?.value || "").trim();
     if (!lic || !ALLOWED_LICENSE.test(lic) || REJECT_LICENSE.test(lic)) continue;
     if (!/^image\/jpeg$/.test(String(ii.mime || ""))) continue;

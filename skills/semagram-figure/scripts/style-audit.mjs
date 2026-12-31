@@ -449,6 +449,10 @@ export function auditStyle(file, svgPath) {
   // the source in draw order and reports every media glyph whose box a later opaque shape covers.
   {
     const SPECIAL_ICONS = new Set(["db", "gpu", "server", "lock", "clock", "chart"]);
+    // Round 50: a glyph is judged against the label it sits beside, not the card's whole vocabulary.
+    const SEM_NEAR = 56;
+    const SEM_ANCHOR_MAX = 96;
+    const SEM_CARD_RADIUS = 160;
     const textBox = new Map(); // id -> { x, y, size, w, align }
     for (const l of lines) {
       const t = l.trim();
@@ -559,6 +563,10 @@ export function auditStyle(file, svgPath) {
   // sit on top of a label slip through; compare their boxes directly.
   {
     const SPECIAL_ICONS = new Set(["db", "gpu", "server", "lock", "clock", "chart"]);
+    // Round 50: a glyph is judged against the label it sits beside, not the card's whole vocabulary.
+    const SEM_NEAR = 56;
+    const SEM_ANCHOR_MAX = 96;
+    const SEM_CARD_RADIUS = 160;
     const texts = [];
     for (const l of lines) {
       const t = l.trim();
@@ -627,6 +635,10 @@ export function auditStyle(file, svgPath) {
   //     (kitchen, street, panorama, office ...) must appear in the figure text, caption or legend.
   {
     const SPECIAL_ICONS = new Set(["db", "gpu", "server", "lock", "clock", "chart"]);
+    // Round 50: a glyph is judged against the label it sits beside, not the card's whole vocabulary.
+    const SEM_NEAR = 56;
+    const SEM_ANCHOR_MAX = 96;
+    const SEM_CARD_RADIUS = 160;
     const texts = [];
     for (const l of lines) {
       const t = l.trim();
@@ -654,16 +666,8 @@ export function auditStyle(file, svgPath) {
       if (!(w > 0 && h > 0)) continue;
       cards.push({ x0: x, y0: y, x1: x + w, y1: y + h, area: w * h, label: String(attrOf(t, "label") || "") });
     }
-    const cardTexts = (box) => {
-      const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
-      const encl = cards.filter((c) => cx >= c.x0 && cx <= c.x1 && cy >= c.y0 && cy <= c.y1).sort((a, b) => a.area - b.area)[0];
-      if (!encl) return [];
-      return [encl.label, ...texts.filter((n) => {
-        const nx = (n.x0 + n.x1) / 2, ny = (n.y0 + n.y1) / 2;
-        return nx >= encl.x0 && nx <= encl.x1 && ny >= encl.y0 && ny <= encl.y1 && boxGap(box, n) <= 280;
-      }).map((n) => n.txt)].filter(Boolean);
-    };
     const glyphs = [];
+    const anchorFar = [];
     for (const l of lines) {
       const t = l.trim();
       if (/^icon\b/.test(t)) {
@@ -675,15 +679,29 @@ export function auditStyle(file, svgPath) {
         const ref = attrOf(t, "ref");
         if (ref) {
           const tn = texts.find((n) => n.id === String(ref));
-          if (tn) glyphs.push({ label: "icon " + nm, kind: nm, table, role, box: tn, anchored: tn.txt });
-          continue;
+          if (tn) {
+            const sz = Number(attrOf(t, "size") || 0) || 20;
+            const gap = Number(attrOf(t, "gap") || 0) || 6;
+            const pos = String(attrOf(t, "pos") || "left");
+            const cy0 = (tn.y0 + tn.y1) / 2 - sz / 2, cx0 = (tn.x0 + tn.x1) / 2 - sz / 2;
+            const ib = pos === "right" ? { x0: tn.x1 + gap, x1: tn.x1 + gap + sz, y0: cy0, y1: cy0 + sz }
+              : pos === "left" ? { x0: tn.x0 - gap - sz, x1: tn.x0 - gap, y0: cy0, y1: cy0 + sz }
+              : pos === "top" ? { x0: cx0, x1: cx0 + sz, y0: tn.y0 - gap - sz, y1: tn.y0 - gap }
+              : { x0: cx0, x1: cx0 + sz, y0: tn.y1 + gap, y1: tn.y1 + gap + sz };
+            // Round 50: an anchor farther than SEM_ANCHOR_MAX is not "beside the label it draws" —
+            // it is an icon parked somewhere else with a remote ref used to borrow its vocabulary.
+            const far = gap > SEM_ANCHOR_MAX;
+            if (far) anchorFar.push(`icon ${nm} ref=${ref} gap=${gap}px`);
+            glyphs.push({ label: "icon " + nm, kind: nm, table, role, icon: true, box: ib, anchored: far ? undefined : tn.txt });
+            continue;
+          }
         }
         const sz = Number(attrOf(t, "size") || 0) || Number(attrOf(t, "r") || 0) * 1.8;
         if (!(sz > 0)) continue;
         let cx, cy;
         if (SPECIAL_ICONS.has(nm)) { cx = Number(attrOf(t, "cx") || attrOf(t, "x") || 0); cy = Number(attrOf(t, "cy") || attrOf(t, "y") || 0); }
         else { cx = Number(attrOf(t, "x") || 0) + sz / 2; cy = Number(attrOf(t, "y") || 0) + sz / 2; }
-        glyphs.push({ label: "icon " + nm, kind: nm, table, role, box: { x0: cx - sz / 2, x1: cx + sz / 2, y0: cy - sz / 2, y1: cy + sz / 2 } });
+        glyphs.push({ label: "icon " + nm, kind: nm, table, role, icon: true, box: { x0: cx - sz / 2, x1: cx + sz / 2, y0: cy - sz / 2, y1: cy + sz / 2 } });
       } else if (/^illustration\b/.test(t)) {
         const kind = String(attrOf(t, "kind") || "robot");
         if (GENERIC_KINDS.has(kind) || !ILLUSTRATION_SEMANTICS[kind]) continue;
@@ -696,20 +714,54 @@ export function auditStyle(file, svgPath) {
     }
     let checked = 0, mismatched = 0, skippedCJK = 0;
     const samples = [];
-    const figureBlob = [...texts.map((n) => n.txt), ...lines.filter((l) => /^(legend|caption)\b/.test(l.trim())).map((l) => l), ...(raw.match(/^#.*$/gm) || [])].join(" ");
+    // Round 50: the label a glyph actually sits beside decides what it means. For icons, the
+    // nearest label(s) within SEM_NEAR px (or a ref= anchor that is really next to the glyph, see
+    // SEM_ANCHOR_MAX) are the whole context; the enclosing card's body text is never borrowed —
+    // before this, any icon anywhere in a text-rich card matched some word 250px away, so critics
+    // kept finding decorative icons in figures whose iconSemantic was 0. Role badges (frozen
+    // snowflake, trainable flame, fast lightning ...) annotate a module attribute, so the figure's
+    // legend / caption lines count for them too. Illustrations stay on the old, wider context:
+    // a render_grid / matrix / doc_row *is* the content it renders, not a label claim.
+    const legendLines = lines.filter((l) => /^(legend|caption)\b/.test(l.trim()));
+    const headerLines = raw.match(/^#\s*(evidence|topology|figure-type)\b.*$/gm) || [];
+    const enclosingCard = (box) => {
+      const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+      return cards.filter((c) => cx >= c.x0 && cx <= c.x1 && cy >= c.y0 && cy <= c.y1).sort((a, b) => a.area - b.area)[0];
+    };
+    const cardTexts = (box) => {
+      const encl = enclosingCard(box);
+      if (!encl) return [];
+      return [encl.label, ...texts.filter((n) => {
+        const nx = (n.x0 + n.x1) / 2, ny = (n.y0 + n.y1) / 2;
+        return nx >= encl.x0 && nx <= encl.x1 && ny >= encl.y0 && ny <= encl.y1 && boxGap(box, n) <= SEM_CARD_RADIUS;
+      }).map((n) => n.txt)].filter(Boolean);
+    };
     for (const g of glyphs) {
+      const local = texts.map((n) => ({ n, gap: boxGap(g.box, n) })).filter((x) => x.gap <= SEM_NEAR).sort((a, b) => a.gap - b.gap).slice(0, 2).map((x) => x.n.txt);
       let context;
-      if (g.anchored) context = [g.anchored, ...cardTexts(g.box)];
-      else {
-        const near = texts.map((n) => ({ n, gap: boxGap(g.box, n) })).filter((x) => x.gap <= 80).sort((a, b) => a.gap - b.gap).slice(0, 2).map((x) => x.n.txt);
-        context = [...near, ...cardTexts(g.box)];
+      if (g.icon) {
+        if (g.anchored) context = [g.anchored, ...local];
+        else if (local.length) context = local;
+        else {
+          const encl = enclosingCard(g.box);
+          const inside = encl ? texts.filter((n) => {
+            const nx = (n.x0 + n.x1) / 2, ny = (n.y0 + n.y1) / 2;
+            return nx >= encl.x0 && nx <= encl.x1 && ny >= encl.y0 && ny <= encl.y1;
+          }).map((n) => ({ n, gap: boxGap(g.box, n) })).sort((a, b) => a.gap - b.gap).slice(0, 3).map((x) => x.n.txt) : [];
+          context = [encl && encl.label, ...inside].filter(Boolean);
+        }
+        if (g.role) context = [...context, ...legendLines, ...headerLines];
+      } else {
+        const near80 = texts.map((n) => ({ n, gap: boxGap(g.box, n) })).filter((x) => x.gap <= 80).sort((a, b) => a.gap - b.gap).slice(0, 2).map((x) => x.n.txt);
+        context = g.anchored ? [g.anchored, ...near80] : [...near80, ...cardTexts(g.box)];
       }
-      // Role badges (frozen snowflake, trainable flame, fast lightning ...) annotate a module's
-      // attribute; a figure may carry that vocabulary only in its legend or evidence header, so
-      // the whole figure text counts for them.
-      if (g.role) context.push(figureBlob);
       context = context.filter(Boolean);
-      if (!context.length) continue;
+      if (!context.length) {
+        checked++;
+        mismatched++;
+        if (samples.length < 4) samples.push(`${g.label} 周围 ${SEM_NEAR}px 内没有任何标签（孤立装饰图元）`);
+        continue;
+      }
       const blob = context.join(" ");
       if (/[\u4e00-\u9fff]/.test(blob) && !/[a-z]{3,}/i.test(blob)) { skippedCJK++; continue; }
       checked++;
@@ -723,7 +775,9 @@ export function auditStyle(file, svgPath) {
     m.iconSemanticChecked = checked;
     m.iconSemanticSkippedCJK = skippedCJK;
     m.iconSemantic = mismatched;
-    if (nonLegacy && mismatched > 0) warnings.push(`iconSemantic=${mismatched}: 图标/插图与所在标签/卡片语义不符（${samples.join("；")}）；图元要画它标注的概念（"Persistent state" 配 database、训练/优化配 gear、冻结配 snowflake、时延配 hourglass），装饰性图元换成语义匹配的 kind 或删掉`);
+    m.iconAnchorGap = anchorFar.length;
+    if (nonLegacy && mismatched > 0) warnings.push(`iconSemantic=${mismatched}: 图标/插图与紧邻标签语义不符（${samples.join("；")}）；图元要画它标注的概念（"Persistent state" 配 database、训练/优化配 gear、冻结配 snowflake、时延配 hourglass），并放在它所标注的文字旁（≤${SEM_NEAR}px）；装饰性图元换成语义匹配的 kind 或删掉`);
+    if (nonLegacy && anchorFar.length > 0) warnings.push(`iconAnchorGap=${anchorFar.length}: 图标的 ref 锚点离图元超过 ${SEM_ANCHOR_MAX}px（${anchorFar.slice(0, 4).join("；")}）；ref= 只能锚到图标紧挨着的那条标签，不能借远处标签的词表，把图标移到它所标注的文字旁或改用局部标签`);
 
     // Scene example photos and logos: the subject named by the manifest tags (kitchen, street,
     // panorama, office ...) must be present in the figure text — a caption beside the photo, a

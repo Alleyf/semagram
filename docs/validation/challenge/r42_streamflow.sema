@@ -1,6 +1,6 @@
 # figure-type: architecture
 # topology: dual-line-dataflow — 左侧声学提取流与右侧身份条件流按 chunk 并行，两条支路经 e_k 条件总线与历史缓冲反馈耦合
-# evidence: modules=Right-aligned STFT|U-shaped Transformer|Causal iSTFT|Bounded causal history|Identity adaptation|ECAPA-TDNN|Role & residual heads|Tangent-space update; examples=16 kHz|510-sample|128-sample hop|N = 8|1.024 s; numbers=128 frames|8 enc|8 dec|Middle|192-d|578|0.1|0.5 s; illustrative=0.72,0.18,0.10; abbr=~
+# evidence: modules=Right-aligned STFT|U-shaped Transformer|Causal iSTFT|Bounded causal history|Identity adaptation|Frozen ECAPA-TDNN|Role & residual heads|Tangent-space update; examples=16 kHz|510-sample|128-sample hop|N = 8|1.024 s; numbers=128 frames|8 enc|8 dec|Middle|192-d|578|0.1|0.5 s; illustrative=0.72,0.18,0.10; abbr=~
 # reference: HD03 — architecture 类参考图 HD03（NeurIPS 2026，2 栏 2 面板，aspect 1.39，tones blue/green）；左侧宽面板放声学提取主流程，右侧窄面板放角色感知身份自适应细节，与参考图左主右详的面板构成一致
 
 canvas w=1240 h=752 bg=#ffffff font=arial snap=4 figure=method
@@ -174,7 +174,7 @@ illustration kind=waveform x=836 y=542 w=132 h=20 color=#0f766e accent=#99f6e4 b
 line x1=976 y1=548 x2=988 y2=548 stroke=#334155 sw=1.6 arrow=end
 
 rect x=988 y=520 w=220 h=56 rx=4 fill=#e9f8ee stroke=#0f766e sw=1.2
-text id=t_ecapa x=1018 y=540 size=20 weight=700 color=#111827 text="ECAPA-TDNN"
+text id=t_ecapa x=1018 y=540 size=20 weight=700 color=#111827 text="Frozen ECAPA-TDNN"
 icon kind=snowflake ref=t_ecapa pos=left gap=6 color=#0f766e
 text x=1018 y=560 size=16 color=#475569 text="192-d · shared"
 

@@ -1,0 +1,177 @@
+# figure-type: architecture
+# topology: branch-converge — V-JEPA 2 特征同时送入 Look Back 历史分支与 Look Ahead 预测分支，经门控残差汇聚到策略；世界模型三条路径经混合边际汇聚
+# evidence: modules=V-JEPA 2|Look Back|Latent world model|Look Ahead|Weighted sum|CROSSCREDIT|Policy; examples=Drill handover at 10 s|Workshop tools scene|4 replies per turn; numbers=0.05|10 s; illustrative=attention (e.g.)|M (e.g.)
+# reference: HD03 — NeurIPS 2026 双栏架构骨架（左列上下两面板 + 右列主面板），蓝/绿双色系贴合双读者与信用分配两阶段
+# photo: Workshop tools scene — Wilfredo Rodríguez (Wilfredor) / CC BY-SA 4.0 (Wikimedia Commons)
+
+canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf tokens.sw=1.2
+
+# ---- panel (a): Look Back ----
+rect x=32 y=32 w=748 h=404 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=24 weight=700 color=#111827 text="(a) Look Back"
+
+# observed video example (real workshop tools scene)
+asset x=52 y=88 w=200 h=184 semantic=photo_sample src="assets/cache/a1340d2cd73d37c0c7b57e0700ae1b296af0f924d41dc4ecf7b0887e864d7101.jpg" frame=1 rx=2 fit=cover clip=round
+text id=t_scene x=52 y=292 size=16 color=#111827 text="Workshop tools scene"
+text id=t_credit x=52 y=312 size=16 color=#475569 text="Photo: W. Rodríguez"
+text x=52 y=332 size=16 color=#475569 text="CC BY-SA 4.0 · Wikimedia"
+text id=t_eg x=52 y=352 size=16 color=#475569 text="e.g. drill at 10 s"
+poly pts="56,400 56,376 100,372 100,396" fill=#dbeafe stroke=#94a3b8 sw=0.8
+poly pts="64,400 64,376 108,372 108,396" fill=#bfdbfe stroke=#94a3b8 sw=0.8
+poly pts="72,400 72,376 116,372 116,396" fill=#93c5fd stroke=#94a3b8 sw=0.8
+text x=124 y=388 size=16 color=#475569 text="video prefix"
+path d="M 116 396 L 262 396 L 262 122 L 272 122" arrow=end stroke=#334155 sw=1.6
+
+# encoder
+rect x=272 y=88 w=208 h=68 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+icon kind=video x=280 y=96 size=36 media=1 color=#1d4ed8
+text id=t_video x=324 y=114 size=20 color=#111827 text="Observed video"
+math x=324 y=144 size=16 align=start color=#475569 expr="X \leq t"
+line x1=480 y1=120 x2=496 y2=120 stroke=#334155 sw=1.6 arrow=end
+rect x=500 y=88 w=154 h=68 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+icon kind=snowflake x=508 y=94 size=36 media=1 color=#1d4ed8
+text x=552 y=112 size=20 weight=700 color=#111827 text="V-JEPA 2"
+text x=504 y=146 size=20 color=#475569 text="frozen ViT"
+line x1=654 y1=120 x2=744 y2=120 stroke=#334155 sw=1.6 arrow=end
+math x=664 y=112 size=16 align=start color=#475569 expr="x_{1:N_t}"
+dot cx=744 cy=120 r=3 fill=#1d4ed8
+
+# two branches from the shared features
+line x1=744 y1=124 x2=744 y2=192 stroke=#334155 sw=1.6 arrow=end
+path d="M 744 120 L 796 120 L 796 286 L 868 286" arrow=end stroke=#334155 sw=1.6
+
+# Look Back module
+rect x=272 y=192 w=492 h=232 rx=6 fill=#eaf4ff stroke=#1e293b sw=1.2
+text x=286 y=218 size=20 weight=700 color=#111827 text="Look Back"
+text x=398 y=218 size=20 color=#475569 text="history branch"
+rect x=286 y=232 w=224 h=88 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=298 y=254 size=20 weight=700 color=#111827 text="History attention"
+tokens x=298 y=262 items="hand,mark,board" w=62 h=26 gap=6 size=16 colors="#eaf4ff"
+text x=298 y=310 size=20 color=#475569 text="hand → mark"
+rect x=526 y=232 w=224 h=88 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=538 y=254 size=20 weight=700 color=#111827 text="Gate & residual"
+text x=538 y=282 size=16 italic=1 color=#475569 text="gate g · η"
+circle cx=718 cy=284 r=12 fill=#ffffff stroke=#1d4ed8 sw=1.2
+text x=718 y=290 size=20 align=middle color=#111827 text="+"
+line x1=626 y1=284 x2=704 y2=284 stroke=#334155 sw=1.6 arrow=end
+text x=538 y=310 size=20 color=#475569 text="self (b⁰) + history"
+math x=286 y=348 size=16 expr="b_r = b_r^0 + \eta^b g_r^b W^b \sum_s \beta_{rs} v_s^b"
+vec x=286 y=370 n=8 cw=18 ch=18 dir=h colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" stroke=#94a3b8
+text x=444 y=384 size=16 italic=1 color=#475569 text="b"
+text x=478 y=384 size=20 color=#475569 text="region tokens"
+
+# ---- panel (b): Look Ahead ----
+rect x=852 y=216 w=356 h=480 rx=4 fill=#f4fbf6 stroke=#cbd5e1 sw=1.2
+illustration x=868 y=226 size=24 kind=step_badge n=2 color=#0f766e
+text id=pt1 x=904 y=256 size=24 weight=700 color=#0f766e text="(b) Look Ahead"
+
+# latent world model: 3 paths x 3 horizons
+rect x=868 y=268 w=324 h=140 rx=6 fill=#dcf5e5 stroke=#94a3b8 sw=0.8
+text x=880 y=292 size=20 weight=700 color=#111827 text="Latent world model"
+text x=940 y=310 size=20 color=#475569 text="+1 s"
+text x=1030 y=310 size=20 color=#475569 text="+2 s"
+text x=1120 y=310 size=20 color=#475569 text="+4 s"
+rect x=904 y=316 w=284 h=90 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=880 y=335 size=16 color=#111827 text="π1"
+rect x=912 y=320 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=924 y=337 size=20 color=#111827 text="µ, ρ"
+rect x=1002 y=320 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=1014 y=337 size=20 color=#111827 text="µ, ρ"
+rect x=1092 y=320 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=1104 y=337 size=20 color=#111827 text="µ, ρ"
+text x=880 y=363 size=16 color=#111827 text="π2"
+rect x=912 y=348 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=924 y=365 size=20 color=#111827 text="µ, ρ"
+rect x=1002 y=348 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=1014 y=365 size=20 color=#111827 text="µ, ρ"
+rect x=1092 y=348 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=1104 y=365 size=20 color=#111827 text="µ, ρ"
+text x=880 y=391 size=16 color=#111827 text="π3"
+rect x=912 y=376 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=924 y=393 size=20 color=#111827 text="µ, ρ"
+rect x=1002 y=376 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=1014 y=393 size=20 color=#111827 text="µ, ρ"
+rect x=1092 y=376 w=88 h=24 rx=4 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+text x=1104 y=393 size=20 color=#111827 text="µ, ρ"
+
+# Look Ahead reader over 9 slots
+rect x=868 y=412 w=324 h=256 rx=6 fill=#d8f3e3 stroke=#1e293b sw=1.2
+text x=880 y=436 size=20 weight=700 color=#111827 text="Look Ahead"
+text x=880 y=462 size=20 color=#475569 text="prior + local match"
+heatmap x=904 y=466 w=144 h=88 cols=3 rows=3 values="0.46,0.18,0.08;0.10,0.36,0.18;0.06,0.12,0.30" vmin=0 vmax=1 colors="#f0faf4,#86efac,#0f766e" xlabels="+1s,+2s,+4s" ylabels="π1,π2,π3" label_size=16 pad=18
+text x=1056 y=492 size=16 italic=1 color=#475569 text="log πk"
+text x=1056 y=512 size=20 color=#475569 text="path prior"
+text x=1056 y=544 size=16 italic=1 color=#475569 text="q · κ"
+text x=1056 y=564 size=20 color=#475569 text="local match"
+text x=1056 y=588 size=20 color=#475569 text="slot values v"
+text id=t_att x=1056 y=470 size=16 color=#475569 text="attention (e.g.)"
+rect x=880 y=580 w=170 h=26 rx=4 fill=#d8f3e3 stroke=#0f766e sw=0.8
+text x=890 y=598 size=16 weight=700 color=#111827 text="weighted sum δr"
+circle cx=1096 cy=618 r=12 fill=#ffffff stroke=#0f766e sw=1.2
+text x=1096 y=624 size=20 align=middle color=#0f766e text="+"
+path d="M 976 554 L 976 580" arrow=end stroke=#334155 sw=1.6
+path d="M 1050 593 L 1096 593 L 1096 606" arrow=end stroke=#334155 sw=1.6
+line x1=1108 y1=618 x2=1140 y2=618 stroke=#334155 sw=1.6 arrow=end
+text x=1146 y=624 size=16 italic=1 color=#111827 text="b′r"
+text x=1146 y=646 size=16 color=#475569 text="Policy"
+math x=880 y=644 size=16 expr="b'_r = b_r + \lambda g_r \delta_r"
+text x=1040 y=662 size=16 color=#475569 text="cap λ‖b‖"
+
+# ---- panel (c): CROSSCREDIT ----
+rect x=32 y=456 w=748 h=404 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+illustration x=48 y=466 size=24 kind=step_badge n=3 color=#1d4ed8
+text id=pt2 x=84 y=496 size=24 weight=700 color=#111827 text="(c) CROSSCREDIT"
+
+# sampled replies at adjacent turns
+rect x=48 y=512 w=196 h=168 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=60 y=536 size=20 weight=700 color=#111827 text="Policy"
+text x=60 y=560 size=16 color=#475569 text="4 replies per turn"
+text x=60 y=582 size=20 color=#111827 text="turn t"
+tokens x=60 y=590 items="1,2,3,4" w=34 h=24 gap=6 size=16 colors="#ffffff"
+text x=60 y=636 size=20 color=#111827 text="turn t+1"
+tokens x=60 y=644 items="1,2,3,4" w=34 h=24 gap=6 size=16 colors="#ffffff"
+line x1=244 y1=590 x2=270 y2=590 stroke=#334155 sw=1.6 arrow=end
+
+# 4x4 score matrix with marked cell M23
+text x=272 y=520 size=16 weight=700 color=#111827 text="score matrix M"
+text x=412 y=520 size=16 weight=700 color=#be123c text="M23"
+heatmap x=282 y=528 w=148 h=136 cols=4 rows=4 values="0.20,0.35,0.55,0.30;0.45,0.70,0.85,0.50;0.25,0.40,0.60,0.35;0.15,0.30,0.50,0.25" vmin=0 vmax=1 colors="#f1f7ff,#93c5fd,#1d4ed8" xlabels="1,2,3,4" ylabels="1,2,3,4" label_size=16 pad=20
+rect x=355 y=555 w=40 h=32 rx=2 fill=none stroke=#be123c sw=1.6
+text id=t_M x=282 y=684 size=16 color=#475569 text="M (e.g.)"
+text x=350 y=684 size=16 color=#475569 text="row t, col t+1"
+
+# credit operator and result
+math x=470 y=548 size=16 expr="A_t = C(M\mathbf{1}/n)"
+math x=470 y=578 size=16 expr="A_{t+1} = C(M^T \mathbf{1}/n)"
+text x=470 y=606 size=20 color=#111827 text="C: mean over other rows"
+text x=470 y=632 size=20 color=#475569 text="24 matchings averaged"
+
+# separator between credit mechanism and worked example
+line x1=48 y1=696 x2=764 y2=696 stroke=#cbd5e1 sw=0.8 dash="3,3"
+
+# worked example: drill handover at 10 s (Table 1)
+rect x=48 y=704 w=396 h=140 rx=6 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=60 y=726 size=20 weight=700 color=#111827 text="Drill handover at 10 s"
+heatmap x=132 y=736 w=128 h=96 cols=2 rows=2 values="0,0.10;0,0.20" vmin=0 vmax=0.2 colors="#ffffff,#bfdbfe,#1d4ed8" xlabels="Wait,Prepare" ylabels="Wait,Prepare" label_size=12 pad=26 cell_labels=1 cell_label_size=12
+math x=272 y=782 size=16 expr="A_8^P = \frac{0.20 - 0.10}{2} = 0.05"
+text x=272 y=818 size=20 color=#475569 text="drill at 8 s / 9 s"
+
+
+# data-flow connectors
+line x1=100 y1=680 x2=100 y2=704 stroke=#334155 sw=1.6 arrow=end
+path d="M 764 340 L 804 340 L 804 618 L 1084 618" arrow=end stroke=#334155 sw=1.6
+line x1=852 y1=620 x2=780 y2=620 stroke=#334155 sw=1.6 arrow=end
+path d="M 780 800 L 816 800 L 816 716 L 1100 716 L 1100 668" arrow=end stroke=#b45309 sw=1.6 dash="6,4"
+line x1=816 y1=40 x2=816 y2=852 stroke=#cbd5e1 sw=0.8 dash="3,3"
+
+# legend (top-right gutter area)
+text x=868 y=52 size=20 weight=700 color=#111827 text="Legend"
+legend x=868 y=64 items="frozen encoder,trainable reader" shape=icon icons="snowflake,flame" colors="#1d4ed8,#b45309" dir=col size=20 swatch=20 lh=1.6
+
+# reader update labels (bottom-right gutter area)
+icon kind=flame x=864 y=732 size=36 media=1 color=#b45309
+text x=908 y=756 size=20 weight=700 color=#111827 text="Update reader θ"
+icon kind=snowflake x=864 y=780 size=36 media=1 color=#1d4ed8
+text x=908 y=804 size=20 color=#111827 text="frozen world model"

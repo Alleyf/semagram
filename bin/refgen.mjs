@@ -52,6 +52,7 @@ const MEDIA_ICON_RULES = [
   [/stop|halt|abort|terminat/i, "stop_octagon"],
   [/train|gradient|update|optim|learn/i, "gear"],
   [/dataset|corpus|document|paper|text|input|data/i, "file_text"],
+  [/model|backbone|encoder|decoder|transformer|network|module|architecture|head|llm|vlm|vit|vae|planner|critic|diffusion/i, "cpu"],
 ];
 export function mediaIconFor(spec) {
   const extra = Array.isArray(spec.extra) ? spec.extra : spec.extra ? [spec.extra] : [];
