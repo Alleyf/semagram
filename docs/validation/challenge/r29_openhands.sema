@@ -13,25 +13,25 @@ rect x=48 y=72 w=160 h=64 rx=8 fill=#dbeafe stroke=#1e293b sw=1.2
 rect x=64 y=92 w=24 h=24 rx=4 fill=none stroke=#475569 sw=0.8
 asset id=r29_oh_user x=64 y=92 w=24 h=24 semantic=icon query="iconify:lucide:user" color="#1d4ed8" src="assets/cache/46cd7c4a56b1315b2fbfb326c264ff4a59411253691b8e9aec505aa096dbfa0e.png"
 text x=100 y=112 size=20 weight=600 color=#111827 text="User"
-line x1=208 y1=96 x2=280 y2=96 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=280 y1=124 x2=208 y2=124 stroke=#334155 sw=1.2 dash="4,3" arrow=end arrow_size=6 arrow_units=px
+line x1=208 y1=96 x2=280 y2=96 stroke=#334155 sw=1.6 arrow=end
+line x1=280 y1=124 x2=208 y2=124 stroke=#334155 sw=1.2 dash="4,3" arrow=end
 
 rect x=280 y=64 w=280 h=80 rx=8 fill=#fef3c7 stroke=#b45309 sw=1.2
 rect x=296 y=90 w=28 h=28 rx=4 fill=none stroke=#475569 sw=0.8
 asset id=r29_oh_agent x=296 y=90 w=28 h=28 semantic=icon query="iconify:lucide:bot" color="#b45309" src="assets/cache/bd2bd2b90b9439711b2608f0fa767972aa12dc619f4f9e7677e1f5e5ed8b0fa7.png"
 text x=336 y=108 size=20 weight=600 color=#111827 text="CodeActAgent"
 text x=336 y=132 size=16 color=#475569 text="plans from events"
-line x1=560 y1=104 x2=620 y2=104 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=560 y1=104 x2=620 y2=104 stroke=#334155 sw=1.6 arrow=end
 
 rect x=620 y=64 w=486 h=80 rx=8 fill=#e0f2fe stroke=#1e293b sw=1.2
 text x=636 y=92 size=20 weight=600 color=#111827 text="Action"
 tokens x=636 y=104 items="IPythonRunCellAction,CmdRunAction,BrowserInteractiveAction" w=146 h=28 gap=8 rx=6 fill=#ffffff stroke=#1e293b sw=0.8 size=12 color=#111827
 
 # ===== action execution -> sandboxed runtime -> observation (right column) =====
-line x1=900 y1=144 x2=900 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=900 y1=144 x2=900 y2=200 stroke=#334155 sw=1.6 arrow=end
 rect x=700 y=200 w=480 h=64 rx=8 fill=#e0f2fe stroke=#1e293b sw=1.2
 text x=716 y=238 size=20 weight=600 color=#111827 text="Action Execution API"
-line x1=940 y1=264 x2=940 y2=300 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=940 y1=264 x2=940 y2=300 stroke=#334155 sw=1.6 arrow=end
 
 panel style=paper x=700 y=300 w=480 h=190 fill=#eefaf8 stroke=#0f766e sw=1.2
 illustration kind=step_badge n=3 x=716 y=316 size=24 r=8 color=#0f766e
@@ -53,13 +53,13 @@ text x=760 y=440 size=20 color=#111827 text="Chromium"
 chip_row x=932 y=412 items="HTML,DOM,tabs" w=72 h=28 gap=6 rx=6 colors="#e0f2fe,#e0f2fe,#e0f2fe" stroke=#1e293b sw=0.8 size=16 color=#111827
 text x=932 y=460 size=16 color=#475569 text="browser observations"
 
-line x1=940 y1=490 x2=940 y2=540 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=940 y1=490 x2=940 y2=540 stroke=#334155 sw=1.6 arrow=end
 rect x=700 y=540 w=480 h=64 rx=8 fill=#e0f2fe stroke=#1e293b sw=1.2
 text x=716 y=578 size=20 weight=600 color=#111827 text="Observation"
 text x=880 y=578 size=16 color=#475569 text="stdout · DOM"
 
 # ===== observation -> event stream -> agent (feedback edge closes the loop) =====
-line x1=700 y1=572 x2=600 y2=572 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=700 y1=572 x2=600 y2=572 stroke=#334155 sw=1.6 arrow=end
 panel style=paper x=280 y=440 w=320 h=150 fill=#fff6df stroke=#b45309 sw=1.2
 illustration kind=step_badge n=2 x=296 y=452 size=24 r=8 color=#b45309
 text x=328 y=470 size=20 weight=600 color=#111827 text="Event stream"
@@ -67,21 +67,21 @@ text x=296 y=494 size=16 color=#475569 text="chronological log"
 text x=500 y=494 size=16 color=#475569 text="cost · meta"
 timeline x=296 y=512 w=272 bar_h=14 size=16 desc_size=16 segments="Message|user|#fef3c7;Action|run|#dbeafe;Observation|result|#dcfce7"
 text x=296 y=580 size=16 color=#475569 text="one event per step"
-path d="M 580 440 L 580 180 L 520 180 L 520 144" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+path d="M 580 440 L 580 180 L 520 180 L 520 144" fill=none stroke=#334155 sw=1.6 arrow=end
 text x=592 y=340 size=16 color=#475569 text="agent loop"
 
 # ===== delegation sub-loop: agent -> delegate -> browsing agent -> agent =====
-line x1=400 y1=144 x2=400 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=400 y1=144 x2=400 y2=200 stroke=#334155 sw=1.6 arrow=end
 rect x=300 y=200 w=260 h=56 rx=8 fill=#dcfce7 stroke=#1e293b sw=1.2
 text x=316 y=232 size=20 weight=600 color=#111827 text="AgentDelegateAction"
 text x=316 y=280 size=16 color=#475569 text="subtask hand-off"
-line x1=480 y1=256 x2=480 y2=300 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=480 y1=256 x2=480 y2=300 stroke=#334155 sw=1.6 arrow=end
 rect x=300 y=300 w=260 h=56 rx=8 fill=#dcfce7 stroke=#1e293b sw=1.2
 text x=316 y=332 size=20 weight=600 color=#111827 text="BrowsingAgent"
 rect x=300 y=380 w=260 h=44 rx=8 fill=#e0f2fe stroke=#1e293b sw=1.2
 text x=316 y=408 size=20 weight=600 color=#111827 text="AgentSkills library"
-line x1=430 y1=380 x2=430 y2=356 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-path d="M 300 328 L 280 328 L 280 180 L 340 180 L 340 144" fill=none stroke=#334155 sw=1.2 dash="4,3" arrow=end arrow_size=6 arrow_units=px
+line x1=430 y1=380 x2=430 y2=356 stroke=#334155 sw=1.6 arrow=end
+path d="M 300 328 L 280 328 L 280 180 L 340 180 L 340 144" fill=none stroke=#334155 sw=1.2 dash="4,3" arrow=end
 
 # ===== user interface (left column): CLI / Web / IDE =====
 panel style=paper x=48 y=220 w=200 h=200 fill=#eaf2fd
@@ -99,5 +99,5 @@ rect x=64 y=360 w=176 h=40 rx=6 fill=#e0f2fe stroke=#1e293b sw=1.2
 rect x=74 y=368 w=24 h=24 rx=4 fill=none stroke=#475569 sw=0.8
 asset id=r29_oh_ide x=74 y=368 w=24 h=24 semantic=icon query="iconify:lucide:code" color="#1d4ed8" src="assets/cache/35f4d56acca639e88f41ada25cf690d06f10631266719ad76e80b8dca2d01da2.png"
 text x=108 y=386 size=20 color=#111827 text="IDE plugins"
-line x1=144 y1=220 x2=144 y2=136 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-path d="M 144 420 L 144 470 L 280 470" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=144 y1=220 x2=144 y2=136 stroke=#334155 sw=1.6 arrow=end
+path d="M 144 420 L 144 470 L 280 470" fill=none stroke=#334155 sw=1.6 arrow=end

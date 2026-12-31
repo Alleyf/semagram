@@ -57,18 +57,18 @@ rect x=120 y=156 w=16 h=14 fill=#ffffff stroke=#1e293b sw=0.8
 rect x=140 y=156 w=16 h=14 fill=#bfdbfe stroke=#1e293b sw=0.8
 rect x=160 y=156 w=16 h=14 fill=#ffffff stroke=#1e293b sw=0.8
 rect x=180 y=156 w=16 h=14 fill=#bfdbfe stroke=#1e293b sw=0.8
-line x1=140 y1=180 x2=140 y2=196 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=140 y1=180 x2=140 y2=196 stroke=#1e293b sw=1.6 arrow=end
 text x=40 y=216 size=20 weight=700 color=#111827 text="Session split"
 text x=40 y=238 size=20 color=#475569 text="IP · port · protocol"
 chip_row x=36 y=248 items="src → dst,dst → src" w=96 h=28 gap=6 rx=6 colors="#eaf4ff,#fde9b8" stroke=#1e293b sw=0.8 size=16 color=#111827 weight=600
-line x1=140 y1=280 x2=140 y2=296 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=140 y1=280 x2=140 y2=296 stroke=#1e293b sw=1.6 arrow=end
 text x=40 y=316 size=20 weight=700 color=#111827 text="Byte → hex"
 chip_row x=36 y=328 items="5056,C05A,7508,A814" w=56 h=28 gap=4 rx=6 colors="#eaf4ff,#bfdbfe,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=16 color=#111827 weight=600
-line x1=140 y1=360 x2=140 y2=376 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=140 y1=360 x2=140 y2=376 stroke=#1e293b sw=1.6 arrow=end
 text x=40 y=396 size=20 weight=700 color=#111827 text="WordPiece"
 text x=256 y=396 size=20 align=end color=#475569 text="65,536"
 chip_row x=36 y=408 items="[CLS],5056,C05A,[SEP]" w=56 h=28 gap=4 rx=6 colors="#bfdbfe,#eaf4ff,#eaf4ff,#bfdbfe" stroke=#1e293b sw=0.8 size=16 color=#111827 weight=600
-line x1=140 y1=440 x2=140 y2=456 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=140 y1=440 x2=140 y2=456 stroke=#1e293b sw=1.6 arrow=end
 text x=40 y=476 size=20 color=#475569 text="max 512 tokens"
 text x=40 y=500 size=20 color=#475569 text="first 3 packets"
 
@@ -87,16 +87,16 @@ line x1=742 y1=174 x2=752 y2=174 stroke=#1e293b sw=0.8
 line x1=742 y1=210 x2=752 y2=210 stroke=#1e293b sw=0.8
 line x1=742 y1=246 x2=752 y2=246 stroke=#1e293b sw=0.8
 op cx=764 cy=210 r=12 sym="+" fill=#ffffff stroke=#1e293b sw=0.8 size=20 color=#111827
-line x1=430 y1=264 x2=430 y2=288 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=430 y1=264 x2=430 y2=288 stroke=#1e293b sw=1.6 arrow=end
 slab x=340 y=292 w=190 h=56 n=6 cap=12 tilt=0.22 colors="#eaf4ff,#dbeafe,#bfdbfe,#93c5fd,#3b82f6,#1d4ed8" stroke=#1e293b sw=0.8
 text x=548 y=316 size=20 weight=700 color=#111827 text="12-layer Transformer"
 text x=548 y=340 size=20 color=#475569 text="multi-head attention"
 text x=548 y=362 size=20 color=#475569 text="12 heads · 768-d"
-line x1=430 y1=352 x2=430 y2=384 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=430 y1=352 x2=430 y2=384 stroke=#1e293b sw=1.6 arrow=end
 text x=316 y=404 size=16 weight=600 color=#111827 text="Hidden"
 chip_row x=376 y=388 items="h[CLS],h5056,hC05A,h7508,hA814,h[SEP]" w=64 h=28 gap=2 rx=6 colors="#dbeafe" stroke=#1e293b sw=0.8 size=16 color=#111827 weight=600
-line x1=424 y1=420 x2=424 y2=436 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=660 y1=420 x2=660 y2=436 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=424 y1=420 x2=424 y2=436 stroke=#1e293b sw=1.6 arrow=end
+line x1=660 y1=420 x2=660 y2=436 stroke=#1e293b sw=1.6 arrow=end
 rect x=316 y=440 w=224 h=92 rx=6 fill=#fde9b8 stroke=#1e293b sw=0.8
 text x=324 y=464 size=20 weight=700 color=#111827 text="MUM"
 text x=532 y=464 size=20 align=end color=#475569 text="15% mask"
@@ -118,38 +118,38 @@ dot_row x=936 y=160 n=4 r=6 gap=14 colors="#be123c" stroke=#1e293b sw=0.8
 math x=1000 y=160 size=20 color=#111827 expr="S_{mal}"
 rect x=860 y=180 w=168 h=28 rx=6 fill=#ffffff stroke=#1e293b sw=0.8
 text x=944 y=200 size=20 align=middle weight=600 color=#111827 text="FAISS · cos ≥ 0.9"
-path d="M1044 124 L1052 124 L1052 196 L1032 196" fill=none stroke=#1e293b sw=0.8 arrow=end arrow_size=5 arrow_units=px
+path d="M1044 124 L1052 124 L1052 196 L1032 196" fill=none stroke=#1e293b sw=1.6 arrow=end
 line x1=1044 y1=160 x2=1052 y2=160 stroke=#1e293b sw=0.8
-line x1=944 y1=208 x2=944 y2=224 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=944 y1=208 x2=944 y2=224 stroke=#1e293b sw=1.6 arrow=end
 math x=856 y=224 size=20 color=#475569 expr="S_{benmal}"
 dot_row x=900 y=240 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#be123c,#be123c,#be123c" stroke=#1e293b sw=0.8
 math x=828 y=240 size=20 color=#111827 expr="z_0"
-line x1=944 y1=252 x2=944 y2=272 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=944 y1=252 x2=944 y2=272 stroke=#1e293b sw=1.6 arrow=end
 math x=828 y=288 size=20 color=#111827 expr="z_{t-1}"
 dot_row x=900 y=288 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#be123c,#3b82f6,#be123c,#3b82f6" stroke=#1e293b sw=0.8
-line x1=944 y1=300 x2=944 y2=320 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=944 y1=300 x2=944 y2=320 stroke=#1e293b sw=1.6 arrow=end
 math x=828 y=336 size=20 color=#111827 expr="z_t"
 dot_row x=900 y=336 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#be123c,#3b82f6,#3b82f6" stroke=#1e293b sw=0.8
 rect x=944 y=320 w=64 h=32 rx=4 fill=none stroke=#b45309 sw=0.8 dash="3,3"
-line x1=944 y1=348 x2=944 y2=368 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=944 y1=348 x2=944 y2=368 stroke=#1e293b sw=1.6 arrow=end
 math x=828 y=384 size=20 color=#111827 expr="z_T"
 dot_row x=900 y=384 n=8 r=6 gap=14 colors="#059669,#059669,#059669,#059669,#3b82f6,#3b82f6,#3b82f6,#3b82f6" stroke=#1e293b sw=0.8
 line x1=1004 y1=240 x2=1062 y2=240 stroke=#1e293b sw=0.8
 line x1=1004 y1=384 x2=1062 y2=384 stroke=#1e293b sw=0.8
-line x1=1030 y1=240 x2=1030 y2=384 stroke=#b45309 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=1062 y1=384 x2=1062 y2=240 stroke=#1d4ed8 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=1030 y1=240 x2=1030 y2=384 stroke=#b45309 sw=1.6 arrow=end
+line x1=1062 y1=384 x2=1062 y2=240 stroke=#1d4ed8 sw=1.6 arrow=end
 text x=1062 y=226 size=20 align=middle weight=600 color=#1d4ed8 text="reverse"
 text x=1030 y=410 size=20 align=middle weight=600 color=#b45309 text="forward"
-line x1=944 y1=396 x2=944 y2=416 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=944 y1=396 x2=944 y2=416 stroke=#1e293b sw=1.6 arrow=end
 math x=828 y=436 size=20 color=#b45309 expr="q(z_t \mid z_{t-1})"
 math x=828 y=468 size=20 color=#1d4ed8 expr="p_\theta(z_{t-1} \mid z_t)"
 text x=828 y=496 size=20 weight=600 color=#111827 text="adversarial packet"
 text x=828 y=520 size=20 weight=700 color=#111827 text="evades NIDS"
 
 # ---------- cross-panel flow arrows ----------
-line x1=284 y1=300 x2=300 y2=300 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=788 y1=300 x2=812 y2=300 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=976 y1=540 x2=976 y2=556 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=284 y1=300 x2=300 y2=300 stroke=#1e293b sw=1.6 arrow=end
+line x1=788 y1=300 x2=812 y2=300 stroke=#1e293b sw=1.6 arrow=end
+line x1=976 y1=540 x2=976 y2=556 stroke=#1e293b sw=1.6 arrow=end
 
 # ---------- bottom strip: Targeted Noising mechanism ----------
 zone x=24 y=552 w=1112 h=176 rx=4 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"

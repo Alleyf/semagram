@@ -17,13 +17,13 @@ rect id=mlp x=68 y=212 w=220 h=52 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
 text x=80 y=246 text="MLP" size=20 color=#111827
 text x=292 y=124 text="residual" size=20 color=#475569
 op cx=316 cy=170 r=14 sym="+" fill=#ffffff stroke=#334155 sw=1.2 size=16 color=#111827
-line x1=288 y1=170 x2=302 y2=170 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-path d="M 56 136 L 316 136 L 316 156" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
-path d="M 316 184 L 316 202 L 178 202 L 178 212" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
+line x1=288 y1=170 x2=302 y2=170 stroke=#334155 sw=1.6 arrow=end
+path d="M 56 136 L 316 136 L 316 156" arrow=end stroke=#334155 sw=1.6
+path d="M 316 184 L 316 202 L 178 202 L 178 212" arrow=end stroke=#334155 sw=1.6
 vec x=224 y=276 n=4 cw=20 ch=28 labels="h,h,h,h" colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" label_size=16 stroke=#94a3b8 sw=0.8
 text x=68 y=296 text="hidden state" size=20 color=#111827
-path d="M 178 264 L 178 270 L 224 270 L 224 276" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
-line x1=212 y1=336 x2=212 y2=360 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 178 264 L 178 270 L 224 270 L 224 276" arrow=end stroke=#334155 sw=1.6
+line x1=212 y1=336 x2=212 y2=360 stroke=#334155 sw=1.6 arrow=end
 rect id=lm_head x=52 y=360 w=320 h=88 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=6
 text x=64 y=388 text="Original Head" size=20 weight=700 color=#111827
 text x=64 y=416 text="predicts t + 1" size=20 color=#111827
@@ -33,7 +33,7 @@ rect id=linear0 x=196 y=372 w=72 h=32 fill=#eaf2fd stroke=#cbd5e1 sw=0.8 rx=4
 text x=206 y=394 text="Linear" size=16 color=#111827
 rect id=softmax0 x=280 y=372 w=80 h=32 fill=#eaf2fd stroke=#cbd5e1 sw=0.8 rx=4
 text x=290 y=394 text="Softmax" size=16 color=#111827
-line x1=268 y1=388 x2=280 y2=388 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=268 y1=388 x2=280 y2=388 stroke=#334155 sw=1.6 arrow=end
 
 # ---- medusa heads ----
 illustration x=424 y=8 size=24 kind=step_badge n=2 color=#1d4ed8
@@ -49,12 +49,12 @@ rect id=silu x=556 y=236 w=64 h=36 fill=#e6f7f7 stroke=#cbd5e1 sw=0.8 rx=4
 text x=566 y=260 text="SiLU" size=20 color=#111827
 rect id=w2 x=628 y=236 w=88 h=36 fill=#dbeafe stroke=#cbd5e1 sw=0.8 rx=4
 text x=638 y=260 text="Linear" size=20 color=#111827
-line x1=548 y1=254 x2=556 y2=254 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=620 y1=254 x2=628 y2=254 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=716 y1=258 x2=726 y2=258 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=548 y1=254 x2=556 y2=254 stroke=#334155 sw=1.6 arrow=end
+line x1=620 y1=254 x2=628 y2=254 stroke=#334155 sw=1.6 arrow=end
+line x1=716 y1=258 x2=726 y2=258 stroke=#334155 sw=1.6 arrow=end
 op cx=740 cy=258 r=14 sym="+" fill=#ffffff stroke=#334155 sw=1.2 size=16 color=#111827
-path d="M 456 216 L 740 216 L 740 244" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2
-line x1=754 y1=258 x2=764 y2=258 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 456 216 L 740 216 L 740 244" arrow=end stroke=#334155 sw=1.6
+line x1=754 y1=258 x2=764 y2=258 stroke=#334155 sw=1.6 arrow=end
 text x=456 y=306 text="residual + SiLU" size=20 color=#475569
 math x=700 y=306 expr="p^{(k)}" size=16 color=#111827
 math x=444 y=348 expr="z_t^{(k)} = \mathrm{SiLU}(W_1^{(k)} h_t) + h_t" size=16 color=#111827
@@ -105,8 +105,8 @@ text x=48 y=662 text="self-distill: ShareGPT" size=16 color=#111827
 illustration x=280 y=584 size=64 kind=stack_cards n=3 color=#7c3aed accent=#1d4ed8 fill=#ffedd5
 
 # ---- connections ----
-line x1=392 y1=220 x2=424 y2=220 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=784 y1=200 x2=816 y2=200 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=212 y1=512 x2=212 y2=480 stroke=#334155 sw=1.2 dash="4,3" linecap=butt arrow=end arrow_size=5 arrow_units=px
-path d="M 996 604 L 1012 604 L 1012 728 L 16 728 L 16 440 L 32 440" arrow=end arrow_size=5 arrow_units=px stroke=#334155 sw=1.2 dash="6,4" linecap=butt
+line x1=392 y1=220 x2=424 y2=220 stroke=#334155 sw=1.6 arrow=end
+line x1=784 y1=200 x2=816 y2=200 stroke=#334155 sw=1.6 arrow=end
+line x1=212 y1=512 x2=212 y2=480 stroke=#334155 sw=1.2 dash="4,3" linecap=butt arrow=end
+path d="M 996 604 L 1012 604 L 1012 728 L 16 728 L 16 440 L 32 440" arrow=end stroke=#334155 sw=1.2 dash="6,4" linecap=butt
 text x=520 y=716 text="next decoding step" size=16 weight=700 color=#475569

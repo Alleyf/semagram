@@ -18,11 +18,11 @@ text x=756 y=96 size=16 align=end color=#475569 text="readout → generation"
 
 # ---- row 1: query camera -> surfel raster -> depth / index maps -> keyframe votes -> anchored views
 rect x=44 y=136 w=132 h=96 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
-icon kind=camera media=1 x=52 y=142 size=32 color=#1d4ed8
+icon kind=camera media=1 x=52 y=142 size=36 color=#1d4ed8
 math x=92 y=164 size=16 color=#111827 expr="P_q"
 text x=50 y=200 size=20 color=#111827 text="Query camera"
 
-line x1=176 y1=180 x2=192 y2=180 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=176 y1=180 x2=192 y2=180 stroke=#334155 sw=1.6 arrow=end
 
 rect x=192 y=136 w=108 h=96 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 illustration kind=point_cloud x=200 y=140 size=36 color=#1d4ed8 accent=#f59e0b fill=#eef2ff
@@ -31,7 +31,7 @@ text x=240 y=184 size=20 color=#111827 text="raster"
 text x=200 y=202 size=20 color=#475569 text="z-buffer"
 text x=200 y=224 size=20 color=#475569 text="frustum"
 
-line x1=300 y1=180 x2=316 y2=180 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=300 y1=180 x2=316 y2=180 stroke=#334155 sw=1.6 arrow=end
 
 rect x=316 y=136 w=160 h=96 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 heatmap x=324 y=142 w=58 h=44 cols=4 rows=3 gap=2 rx=1.4 pad=0 vmin=0 vmax=1 colors="#eff6ff,#93c5fd,#1d4ed8" values="0.2,0.3,0.5,0.7,0.4,0.6,0.8,0.9,0.5,0.7,0.9,1.0"
@@ -42,7 +42,7 @@ text x=402 y=202 size=16 color=#111827 text="index"
 math x=446 y=202 size=16 color=#111827 expr="J_q"
 text x=324 y=224 size=16 color=#475569 text="e.g. depth, index"
 
-line x1=476 y1=180 x2=492 y2=180 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=476 y1=180 x2=492 y2=180 stroke=#334155 sw=1.6 arrow=end
 
 rect x=492 y=136 w=124 h=96 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text x=500 y=160 size=20 weight=600 color=#111827 text="Surfel-voted"
@@ -51,7 +51,7 @@ illustration kind=render_grid x=500 y=190 size=30 n=2 cols=2 rows=2 color=#1d4ed
 text x=534 y=204 size=16 color=#475569 text="occlusion"
 text x=534 y=224 size=16 color=#475569 text="back-warp"
 
-line x1=616 y1=180 x2=632 y2=180 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=616 y1=180 x2=632 y2=180 stroke=#334155 sw=1.6 arrow=end
 
 rect x=632 y=136 w=124 h=96 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 illustration kind=render_grid x=674 y=142 size=36 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
@@ -65,7 +65,7 @@ text x=96 y=268 size=20 color=#111827 text="Recent history"
 text x=96 y=292 size=16 color=#475569 text="VAE enc · concat"
 tokens x=52 y=300 items="hist,noise,anch" w=44 h=22 gap=4 rx=1.4 colors="#e2e8f0,#e2e8f0,#dbeafe" stroke=#111827 sw=0.8 size=12 color=#111827
 
-line x1=244 y1=288 x2=260 y2=288 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=244 y1=288 x2=260 y2=288 stroke=#334155 sw=1.6 arrow=end
 
 rect x=260 y=244 w=240 h=92 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text id=t_dit x=268 y=266 size=20 weight=700 color=#111827 text="Video DiT"
@@ -79,7 +79,7 @@ text x=322 y=323 size=20 align=middle color=#111827 text="Cam cond"
 rect x=384 y=304 w=108 h=26 rx=6 fill=#eaf2fd stroke=#cbd5e1 sw=0.8
 text x=438 y=323 size=20 align=middle color=#111827 text="FFN"
 
-line x1=500 y1=288 x2=516 y2=288 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=500 y1=288 x2=516 y2=288 stroke=#334155 sw=1.6 arrow=end
 
 rect x=516 y=244 w=240 h=92 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 illustration kind=render_grid x=524 y=252 size=38 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
@@ -90,7 +90,7 @@ text x=640 y=300 size=20 color=#475569 text="DA3 depth"
 text x=570 y=324 size=20 color=#475569 text="to write-back"
 
 # anchored views -> conditioning tokens
-path d="M 694 232 L 694 238 L 210 238 L 210 244" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+path d="M 694 232 L 694 238 L 210 238 L 210 244" fill=none stroke=#334155 sw=1.6 arrow=end
 
 # ================= panel M: surfel-anchored memory (core) =================
 rect x=36 y=360 w=732 h=172 rx=6 fill=#fff6df stroke=#d97706 sw=1.2
@@ -132,31 +132,31 @@ text x=756 y=582 size=20 align=end color=#475569 text="2D match → gate → anc
 rect x=552 y=596 w=204 h=186 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text x=564 y=620 size=20 weight=700 color=#111827 text="2D Association"
 text x=564 y=642 size=16 color=#475569 text="Stage 1 · short-range"
-illustration kind=render_grid x=560 y=650 size=32 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
-line x1=594 y1=666 x2=612 y2=666 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-illustration kind=render_grid x=616 y=650 size=32 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
+illustration kind=render_grid x=560 y=650 size=36 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
+line x1=594 y1=666 x2=612 y2=666 stroke=#334155 sw=1.6 arrow=end
+illustration kind=render_grid x=616 y=650 size=36 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
 math x=656 y=670 size=16 color=#111827 expr="I_{t-1} \to I_t"
 text x=564 y=700 size=16 color=#475569 text="Stage 2 · top-M"
-illustration kind=render_grid x=560 y=708 size=32 n=2 cols=2 rows=2 color=#b45309 accent=#1d4ed8
-line x1=594 y1=724 x2=612 y2=724 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-illustration kind=render_grid x=616 y=708 size=32 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
+illustration kind=render_grid x=560 y=708 size=36 n=2 cols=2 rows=2 color=#b45309 accent=#1d4ed8
+line x1=594 y1=724 x2=612 y2=724 stroke=#334155 sw=1.6 arrow=end
+illustration kind=render_grid x=616 y=708 size=36 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
 math x=656 y=728 size=16 color=#111827 expr="k_i \to I_t"
 text x=564 y=770 size=20 color=#475569 text="2D match, not 3D"
 
-line x1=552 y1=690 x2=538 y2=690 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=552 y1=690 x2=538 y2=690 stroke=#334155 sw=1.6 arrow=end
 
 rect x=396 y=596 w=142 h=186 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text x=408 y=620 size=20 weight=700 color=#111827 text="Ray Gate"
-icon kind=shield media=1 x=498 y=602 size=32 color=#047857
-text x=408 y=642 size=16 color=#475569 text="multi-view rays"
-math x=408 y=674 size=16 color=#111827 expr="r_\perp / t_{ij} \leq \tau_{ray}"
+icon kind=shield media=1 x=498 y=602 size=36 color=#047857
+text x=408 y=662 size=16 color=#475569 text="multi-view rays"
+math x=408 y=688 size=16 color=#111827 expr="r_\perp / t_{ij} \leq \tau_{ray}"
 icon kind=check ref=t_p1 pos=left gap=4 color=#047857
 text id=t_p1 x=424 y=710 size=16 weight=600 color=#111827 text="pass: update"
 icon kind=cross ref=t_f1 pos=left gap=4 color=#be123c
 text id=t_f1 x=424 y=740 size=16 weight=600 color=#be123c text="fail: 2D only"
 text x=408 y=768 size=20 color=#475569 text="freeze rays"
 
-line x1=396 y1=690 x2=382 y2=690 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=396 y1=690 x2=382 y2=690 stroke=#334155 sw=1.6 arrow=end
 
 rect x=230 y=596 w=152 h=186 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text x=242 y=620 size=20 weight=700 color=#111827 text="Triangulate"
@@ -166,7 +166,7 @@ math x=242 y=720 size=16 color=#111827 expr="x_i = A_i^{-1} b_i"
 text x=242 y=748 size=20 color=#475569 text="normal eqs"
 text x=242 y=772 size=20 color=#475569 text="depth prior"
 
-line x1=230 y1=690 x2=216 y2=690 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=230 y1=690 x2=216 y2=690 stroke=#334155 sw=1.6 arrow=end
 
 rect x=44 y=596 w=172 h=186 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text x=56 y=616 size=20 weight=700 color=#111827 text="Keyframe"
@@ -183,13 +183,13 @@ illustration kind=step_badge text="A" x=840 y=104 size=24 color=#047857
 text id=t_r1 x=872 y=124 size=20 weight=700 color=#111827 text="Ray-Consistency Gate"
 
 ellipse cx=1076 cy=178 rx=8 ry=5 rot=-20 fill=#fde68a stroke=#b45309 sw=1.2
-icon kind=camera media=1 x=964 y=274 size=32 color=#94a3b8
+icon kind=camera media=1 x=964 y=274 size=36 color=#94a3b8
 line x1=1000 y1=288 x2=1071 y2=185 stroke=#94a3b8 sw=0.8 dash="5,4" linecap=butt
-icon kind=camera media=1 x=848 y=256 size=32 color=#047857
-line x1=880 y1=270 x2=1100 y2=202 stroke=#047857 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+icon kind=camera media=1 x=848 y=256 size=36 color=#047857
+line x1=880 y1=270 x2=1100 y2=202 stroke=#047857 sw=1.6 arrow=end
 line x1=1076 y1=178 x2=1085 y2=207 stroke=#be123c sw=1.2 dash="4,3" linecap=butt
 math x=1102 y=180 size=16 color=#111827 expr="x_i"
-math x=884 y=302 size=16 color=#111827 expr="o_{ij}"
+math x=884 y=306 size=16 color=#111827 expr="o_{ij}"
 math x=984 y=222 size=16 color=#111827 expr="d_{ij}"
 text x=1012 y=152 size=20 color=#475569 text="surfel"
 text x=1114 y=136 size=20 color=#475569 text="birth ray"
@@ -212,16 +212,16 @@ illustration kind=step_badge text="B" x=840 y=500 size=24 color=#047857
 text id=t_r2 x=872 y=520 size=20 weight=700 color=#111827 text="Two-Stage 2D Association"
 
 text x=840 y=548 size=20 color=#475569 text="Stage 1 · short-range"
-illustration kind=render_grid x=1040 y=530 size=34 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
-line x1=1076 y1=547 x2=1090 y2=547 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-illustration kind=render_grid x=1092 y=530 size=34 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
-math x=1132 y=552 size=16 color=#111827 expr="\Phi_{t-1 \to t}"
+illustration kind=render_grid x=1052 y=530 size=34 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
+line x1=1088 y1=547 x2=1102 y2=547 stroke=#334155 sw=1.6 arrow=end
+illustration kind=render_grid x=1104 y=530 size=34 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
+math x=1146 y=552 size=16 color=#111827 expr="\Phi_{t-1 \to t}"
 
 text x=840 y=592 size=20 color=#475569 text="Stage 2 · top-M"
-illustration kind=render_grid x=1040 y=574 size=34 n=2 cols=2 rows=2 color=#b45309 accent=#1d4ed8
-line x1=1076 y1=591 x2=1090 y2=591 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-illustration kind=render_grid x=1092 y=574 size=34 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
-math x=1132 y=596 size=16 color=#111827 expr="\Phi_{k_i \to t}"
+illustration kind=render_grid x=1052 y=574 size=34 n=2 cols=2 rows=2 color=#b45309 accent=#1d4ed8
+line x1=1088 y1=591 x2=1102 y2=591 stroke=#334155 sw=1.6 arrow=end
+illustration kind=render_grid x=1104 y=574 size=34 n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b
+math x=1146 y=596 size=16 color=#111827 expr="\Phi_{k_i \to t}"
 
 text x=840 y=636 size=20 color=#475569 text="accept match if"
 math x=840 y=664 size=16 color=#111827 expr="\lVert \Phi_{t \to a}(q_i) - p_i^a \rVert_2 \leq \epsilon_{fb}"
@@ -235,11 +235,11 @@ text x=840 y=790 size=20 color=#475569 text="non-keyframes released"
 
 # ================= closed loop arrows =================
 # generated frame -> write-back (right gutter, down)
-path d="M 756 300 L 780 300 L 780 660 L 756 660" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+path d="M 756 300 L 780 300 L 780 660 L 756 660" fill=none stroke=#334155 sw=1.6 arrow=end
 # write-back -> memory (left gutter, up): closed-loop feedback
-path d="M 44 690 L 24 690 L 24 436 L 36 436" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+path d="M 44 690 L 24 690 L 24 436 L 36 436" fill=none stroke=#334155 sw=1.6 arrow=end
 # memory -> readout (left gutter, up)
-path d="M 36 400 L 24 400 L 24 180 L 44 180" fill=none stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+path d="M 36 400 L 24 400 L 24 180 L 44 180" fill=none stroke=#334155 sw=1.6 arrow=end
 # right detail panels feed memory
 line x1=828 y1=436 x2=768 y2=436 stroke=#94a3b8 sw=0.8 dash="5,4" linecap=butt
 line x1=828 y1=496 x2=768 y2=496 stroke=#94a3b8 sw=0.8 dash="5,4" linecap=butt

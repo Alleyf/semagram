@@ -1,0 +1,136 @@
+# figure-type: architecture
+# topology: branch-converge — 学生引导参考 xθr 与无偏分数估计 xr 两条分支在 β 门控凸组合处汇聚为 x̂θr
+# evidence: modules=Student-guided reference|Unbiased score estimate|Reference-batch weights|Staircase β schedule|Consistency loss|Partial freezing; examples=xt = x0 + t·ε|xr = x0 + r·ε; numbers=85.8%|2.02|100k|2 student evals; illustrative=Staircase β schedule; abbr=vrCL=Variance-Reduced Consistency Learning|CD=Consistency Distillation|CT=Consistency Training
+# reference: A02 — NeurIPS 2024 三栏架构骨架（3 个全高面板、橙系平涂），左中右对应前向+学生模型、双参考分支 β 汇聚、损失与更新，契合本文训练流水线
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Forward & student ----
+rect x=32 y=32 w=436 h=616 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+text id=pt0 x=48 y=64 size=24 weight=700 color=#b45309 text="(a) Forward"
+illustration kind=network x=412 y=40 size=40 n=6
+
+rect x=48 y=84 w=404 h=88 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+illustration kind=render_grid x=56 y=94 size=64 n=4
+text id=t0 x=132 y=118 size=20 weight=700 color=#111827 text="x0 ~ D, ε ~ N(0, I)"
+text x=132 y=148 size=20 color=#111827 text="xt = x0 + t·ε"
+
+rect x=48 y=184 w=404 h=296 rx=5 fill=#fff3e0 stroke=#d97706 sw=1.2
+text x=64 y=210 size=20 weight=700 color=#111827 text="Student model fθ(xt, t)"
+text x=300 y=210 size=16 weight=700 color=#b45309 text="Partial freezing"
+
+rect x=64 y=224 w=372 h=40 rx=5 fill=#e6f0ff stroke=#3b82f6 sw=0.8 pattern=dots pattern_color=#93c5fd
+text x=76 y=250 size=20 color=#1d4ed8 text="Conv stem — frozen"
+
+rect x=64 y=272 w=372 h=72 rx=5 fill=#e6f0ff stroke=#3b82f6 sw=1.2 pattern=dots pattern_color=#93c5fd
+icon kind=snowflake x=72 y=286 size=40 media=1 color=#1d4ed8
+text x=120 y=304 size=20 weight=700 color=#1d4ed8 text="Frozen conv backbone"
+text x=120 y=330 size=20 color=#1d4ed8 text="85.8% frozen params"
+chip_row x=340 y=286 items="3×3,3×3" w=40 h=22 gap=4 size=16 colors="#dbeafe" color=#111827
+
+rect x=64 y=352 w=372 h=100 rx=5 fill=#ffe4e6 stroke=#dc2626 sw=1.2 pattern=hatch pattern_color=#fca5a5
+icon kind=flame x=72 y=362 size=40 media=1 color=#b91c1c
+text x=120 y=380 size=20 weight=700 color=#b91c1c text="Trainable head"
+text x=120 y=404 size=16 color=#b91c1c text="AdaGN + projection"
+rect x=120 y=414 w=150 h=30 rx=4 fill=#fff1f2 stroke=#f87171 sw=0.8
+text x=130 y=435 size=16 color=#111827 text="Time embed(t)"
+rect x=280 y=414 w=148 h=30 rx=4 fill=#fff1f2 stroke=#f87171 sw=0.8
+text x=290 y=435 size=16 color=#111827 text="Projection → fθ"
+text x=64 y=470 size=20 weight=700 color=#b45309 text="→ fθ(xt,t) shared by xθr and loss"
+
+rect x=48 y=492 w=404 h=64 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+icon kind=sync x=56 y=504 size=40 media=1 color=#b45309
+text x=108 y=520 size=20 weight=700 color=#111827 text="Init θ ← φ (pretrained)"
+text x=108 y=546 size=20 color=#475569 text="No teacher eval"
+
+rect x=48 y=568 w=404 h=68 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+text x=60 y=590 size=20 weight=700 color=#111827 text="PF-ODE trajectory (t → r → 0)"
+circle cx=96 cy=614 r=13 fill=#ffedd5 stroke=#ea580c sw=1.2
+text x=90 y=619 size=16 color=#111827 text="xt"
+circle cx=226 cy=614 r=13 fill=#ffedd5 stroke=#ea580c sw=1.2
+text x=220 y=619 size=16 color=#111827 text="xr"
+circle cx=356 cy=614 r=13 fill=#ffedd5 stroke=#ea580c sw=1.2
+text x=350 y=619 size=16 color=#111827 text="x0"
+line x1=113 y1=614 x2=211 y2=614 stroke=#334155 sw=1.6 arrow=end
+line x1=243 y1=614 x2=341 y2=614 stroke=#334155 sw=1.6 arrow=end
+
+# ---- panel 2: Dual-ref merge ----
+rect x=484 y=36 w=304 h=620 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+text id=pt1 x=500 y=64 size=24 weight=700 color=#b45309 text="(b) Dual-ref merge"
+icon kind=link x=728 y=40 size=40 media=1 color=#b45309
+
+rect x=500 y=84 w=272 h=112 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+text x=512 y=114 size=20 weight=700 color=#111827 text="Student-guided reference"
+icon kind=brain x=720 y=142 size=40 media=1 color=#b45309
+text id=t1 x=512 y=144 size=20 color=#111827 text="xθr = (r/t)·xt"
+text x=512 y=168 size=20 color=#111827 text="+ (1−r/t)·fθ(xt,t)"
+text x=512 y=190 size=16 color=#475569 text="reuses fθ · stable early"
+
+rect x=500 y=208 w=272 h=120 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+text x=512 y=236 size=16 weight=700 color=#111827 text="Unbiased score estimate"
+illustration kind=doc_stack x=720 y=214 size=40 n=3
+text x=512 y=258 size=20 color=#111827 text="xr = x0 + r·ε"
+text id=t2 x=512 y=280 size=20 color=#111827 text="Reference-batch weights"
+math x=512 y=304 size=16 color=#111827 expr="w_i = p(x_t|x_i) \,/\, \sum_j p(x_t|x_j)"
+
+rect x=500 y=356 w=272 h=96 rx=5 fill=#ffedd5 stroke=#ea580c sw=1.2
+text x=512 y=382 size=20 weight=700 color=#b45309 text="β-gated convex merge"
+math x=512 y=420 size=16 color=#111827 expr="\hat{x}_r^\theta = \beta x_r + (1-\beta)\,x_r^\theta"
+
+rect x=500 y=464 w=272 h=172 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+icon kind=clock x=512 y=472 size=40 media=1 color=#b45309
+text x=560 y=492 size=16 weight=700 color=#111827 text="Staircase β schedule"
+math x=512 y=520 size=16 maxw=248 color=#475569 expr="\beta(k) = \tanh(s \cdot \lfloor k/IK \rfloor),\ IK = K/n"
+line x1=532 y1=532 x2=532 y2=598 stroke=#94a3b8 sw=0.8
+line x1=532 y1=598 x2=752 y2=598 stroke=#94a3b8 sw=0.8
+path d="M 540 590 L 576 590 L 576 574 L 612 574 L 612 556 L 652 556 L 652 544 L 700 544 L 700 538 L 744 538" stroke=#ea580c sw=1.2
+text x=512 y=558 size=16 color=#475569 text="β"
+text x=744 y=620 size=16 color=#475569 text="k"
+text x=512 y=624 size=16 color=#475569 text="early: xθr → late: xr"
+
+# ---- panel 3: Loss & update ----
+rect x=784 y=36 w=424 h=620 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+text id=pt2 x=800 y=64 size=24 weight=700 color=#b45309 text="(c) Loss & update"
+icon kind=target x=1148 y=40 size=40 media=1 color=#b45309
+
+rect x=808 y=88 w=384 h=200 rx=5 fill=#fff3e0 stroke=#d97706 sw=1.2
+text id=t3 x=824 y=118 size=20 weight=700 color=#111827 text="Consistency loss"
+rect x=824 y=132 w=168 h=56 rx=5 fill=#e8edf5 stroke=#94a3b8 sw=0.8
+text x=834 y=156 size=16 color=#111827 text="Prediction fθ(xt,t)"
+text x=834 y=178 size=16 color=#475569 text="online θ"
+rect x=1008 y=132 w=168 h=56 rx=5 fill=#e8edf5 stroke=#94a3b8 sw=0.8 pattern=dots pattern_color=#cbd5e1
+text x=1018 y=156 size=16 color=#111827 text="Target fsg(θ)(x̂θr)"
+text x=1018 y=178 size=16 color=#475569 text="stop-gradient"
+line x1=908 y1=188 x2=908 y2=212 stroke=#334155 sw=1.6 arrow=end
+line x1=1092 y1=188 x2=1092 y2=212 stroke=#334155 sw=1.6 arrow=end
+math x=824 y=244 size=16 color=#111827 expr="\mathcal{L}(\theta) = w(t)\, d(f_\theta(x_t),\, f_{\mathrm{sg}}(\hat{x}_r^\theta))"
+text x=824 y=272 size=16 color=#475569 text="d: metric, sg: stop-grad"
+
+rect x=808 y=300 w=384 h=72 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+icon kind=gear x=818 y=316 size=40 media=1 color=#b45309
+text id=t4 x=868 y=334 size=20 weight=700 color=#111827 text="Optimizer update"
+text x=868 y=360 size=20 color=#111827 text="θ ← θ − η∇θ L(θ)"
+line x1=1000 y1=288 x2=1000 y2=300 stroke=#334155 sw=1.6 arrow=end
+
+rect x=808 y=384 w=384 h=252 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
+illustration kind=chart x=818 y=394 size=40
+text id=t5 x=868 y=414 size=20 weight=700 color=#111827 text="Teacher-free cost"
+text x=868 y=442 size=20 color=#475569 text="2 student evals / step"
+bars x=828 y=462 w=152 h=104 values="3,2" labels="CD, vrCL" colors="#ea580c" label_size=16 label_color=#111827 value_color=#111827 value_labels=1
+text x=1000 y=480 size=20 weight=700 color=#111827 text="2-step FID 2.02"
+text x=1000 y=506 size=16 color=#475569 text="CIFAR-10, 100k iters"
+text x=1000 y=532 size=16 color=#475569 text="CD: 3+ evals / step"
+text x=820 y=604 size=16 weight=700 color=#475569 text="vrCL: Variance-Reduced Consistency Learning"
+text x=820 y=624 size=16 weight=700 color=#475569 text="CD: Consistency Distillation"
+line x1=1000 y1=372 x2=1000 y2=384 stroke=#334155 sw=1.6 arrow=end
+
+# ---- connectors ----
+line x1=452 y1=112 x2=500 y2=112 stroke=#334155 sw=1.6 arrow=end
+path d="M 452 250 L 476 250 L 476 150 L 500 150" stroke=#334155 sw=1.6 arrow=end
+path d="M 500 180 L 492 180 L 492 344 L 520 344 L 520 356" stroke=#334155 sw=1.6 arrow=end
+line x1=636 y1=324 x2=636 y2=356 stroke=#334155 sw=1.6 arrow=end
+line x1=636 y1=464 x2=636 y2=452 stroke=#334155 sw=1.6 arrow=end
+path d="M 772 404 L 794 404 L 794 236 L 808 236" stroke=#334155 sw=1.6 arrow=end
+path d="M 1192 336 L 1200 336 L 1200 676 L 40 676 L 40 300 L 48 300" stroke=#64748b sw=1.2 dash="6,4" arrow=end
+text x=240 y=666 size=16 weight=700 color=#475569 text="θ update → student"

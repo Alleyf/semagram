@@ -412,7 +412,7 @@ export function auditStyle(file, svgPath) {
   m.mediaScale = medIconSize && medTextSize ? Number((medIconSize / medTextSize).toFixed(2)) : 0;
   if (nonLegacy) {
     if (mediaGlyphs < 4) warnings.push(`mediaGlyphs=${mediaGlyphs}: 媒体图元（图标 + 非徽章插图 + 贴图/logo）少于 4 个；顶会方法主图平均 10+ 个（VERSA 原图 18 个），用 icon/illustration 把文档、对话、烧瓶、齿轮、时钟等具体对象画出来`);
-    if (mediaSizes.length >= 2 && medTextSize > 0 && m.mediaScale < 1.6) warnings.push(`mediaScale=${m.mediaScale}: 媒体图元与标签字号比只有 ${m.mediaScale}×（硬线 1.6×，顶会原图实测 1.8–2.3×）；独立媒体图标写 media=1 size=32/36（16px 标签 → 2.0–2.25×、20px 标签 → 1.6–1.8×）或 ref=<text-id> media=1（默认 1.8×）`);
+    if (mediaSizes.length >= 2 && medTextSize > 0 && m.mediaScale < 1.8) warnings.push(`mediaScale=${m.mediaScale}: 媒体图元与标签字号比只有 ${m.mediaScale}×（硬线 1.8×，顶会原图实测 1.8–2.3×）；独立媒体图标写 media=1 size=36（16px 标签 → 2.25×、20px 标签 → 1.8×）或 ref=<text-id> media=1（默认 1.8×）`);
     if (mediaGlyphs >= 4 && mediaSizes.length === 0) warnings.push(`mediaScale=0: 图里 ${mediaGlyphs} 个媒体图元全是行内档，没有任何独立媒体档图元（media=1 图标或非徽章 illustration/asset）；原图媒体图元是标签字号的 1.8–2.3×`);
   }
 
@@ -421,6 +421,15 @@ export function auditStyle(file, svgPath) {
   // the source in draw order and reports every media glyph whose box a later opaque shape covers.
   {
     const SPECIAL_ICONS = new Set(["db", "gpu", "server", "lock", "clock", "chart"]);
+    const textBox = new Map(); // id -> { x, y, size, w, align }
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^text\b/.test(t)) continue;
+      const id = attrOf(t, "id"); if (!id) continue;
+      const sz = Number(attrOf(t, "size") || 16);
+      const txt = (/text="([^"]*)"/.exec(t) || [])[1] || "";
+      textBox.set(id, { x: Number(attrOf(t, "x") || 0), y: Number(attrOf(t, "y") || 0), size: sz, w: txt.length * sz * 0.56, align: String(attrOf(t, "align") || "start") });
+    }
     const boxes = []; // { kind, line, x0, y0, x1, y1, opaque }
     for (const l of lines) {
       const t = l.trim();
@@ -434,8 +443,23 @@ export function auditStyle(file, svgPath) {
         boxes.push({ kind: t.split(/\s+/)[0], x0: x, y0: y, x1: x + w, y1: y + h, opaque, text: t });
       } else if (/^icon\b/.test(t)) {
         const nm = String(attrOf(t, "kind") || attrOf(t, "name") || "cpu");
+        const ref = attrOf(t, "ref");
+        if (ref) {
+          // Ref-anchored glyphs sit on their label's line box; resolve the label box so a card
+          // drawn later can still be caught covering them.
+          const tb = textBox.get(String(ref)); if (!tb) continue;
+          const mediaGlyph = /^(1|true|on)$/i.test(String(attrOf(t, "media") || ""));
+          const sz = attrOf(t, "size") !== undefined ? Number(attrOf(t, "size")) : tb.size * Number(attrOf(t, "icon_scale") || (mediaGlyph ? 1.8 : 1));
+          if (!(sz > 0)) continue;
+          const gap = Number(attrOf(t, "gap") || 6), pos = String(attrOf(t, "pos") || "left").toLowerCase();
+          const left = tb.align === "middle" ? tb.x - tb.w / 2 : tb.align === "end" ? tb.x - tb.w : tb.x;
+          const x0 = (pos === "right" ? left + tb.w + gap : left - gap - sz) + Number(attrOf(t, "dx") || 0);
+          const y0 = tb.y - tb.size * 0.35 - sz / 2 + Number(attrOf(t, "dy") || 0);
+          boxes.push({ kind: "icon", media: true, label: nm + "@" + ref, x0, y0, x1: x0 + sz, y1: y0 + sz, opaque: false, text: t });
+          continue;
+        }
         const sz = Number(attrOf(t, "size") || 0) || (Number(attrOf(t, "r") || 0) * 1.8);
-        if (!(sz > 0) || attrOf(t, "ref")) continue; // ref-anchored glyphs follow their label
+        if (!(sz > 0)) continue;
         let cx, cy;
         if (SPECIAL_ICONS.has(nm)) { cx = Number(attrOf(t, "cx") || attrOf(t, "x") || 0); cy = Number(attrOf(t, "cy") || attrOf(t, "y") || 0); }
         else { cx = Number(attrOf(t, "x") || 0) + sz / 2; cy = Number(attrOf(t, "y") || 0) + sz / 2; }
@@ -470,6 +494,95 @@ export function auditStyle(file, svgPath) {
     }
     m.occludedMedia = occluded;
     if (occluded > 0) warnings.push(`occludedMedia=${occluded}: 媒体图元被后绘的不透明卡片/面板整块盖住（${samples.join("；")}）；把该图元挪到卡片 rect 之后再声明`);
+  }
+
+  // Connector quality (Round 45): module-to-module arrows read as hand-drawn wires when the stroke is
+  // hairline (top-conference originals run 2–3 px at 1240 wide) and the head collapses to a 5–6 px
+  // needle (`arrow_units=px` pins the marker to user units, so a small arrow_size no longer scales
+  // with sw). The audit reports the median arrow stroke, the effective head length in px and how
+  // many colours the connectors use, and warns when they drop below the top-conference band.
+  {
+    const prof = /style\s+[^\n]*profile=topconf/.test(raw) || (/\bfigure=(method|data)\b/.test(first) && !/profile=legacy/.test(raw));
+    const swDefault = prof ? 1.6 : 1.4, arrowDefault = prof ? 9 : 6;
+    const arrows = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(line|path)\b/.test(t) || !/arrow=(end|both)/.test(t)) continue;
+      const sw = Number(attrOf(t, "sw") || swDefault);
+      const asz = Number(attrOf(t, "arrow_size") || arrowDefault);
+      const px = String(attrOf(t, "arrow_units") || "").toLowerCase() === "px";
+      arrows.push({ sw, head: px ? asz : 0.9 * asz * sw, px, stroke: String(attrOf(t, "stroke") || "ink") });
+    }
+    const med = (arr) => arr.length ? [...arr].sort((a, b) => a - b)[Math.floor(arr.length / 2)] : 0;
+    m.connArrows = arrows.length;
+    m.connStroke = med(arrows.map((a) => a.sw));
+    m.arrowHead = Number(med(arrows.map((a) => a.head)).toFixed(1));
+    m.arrowHeadMin = Number((arrows.length ? Math.min(...arrows.map((a) => a.head)) : 0).toFixed(1));
+    m.connColors = new Set(arrows.map((a) => a.stroke)).size;
+    if (nonLegacy && arrows.length >= 3) {
+      if (m.connStroke < 1.5) warnings.push(`connStroke=${m.connStroke}: 模块间箭头线宽中位只有 ${m.connStroke}px（顶会原图在 1240 宽画布上约 2–3px）；把 line/path 的 sw 提到 1.6–2.0，或去掉显式 sw 让 topconf 默认 1.6 生效`);
+      if (m.arrowHead < 10 || m.arrowHeadMin < 7) warnings.push(`arrowHead=${m.arrowHead}px (min ${m.arrowHeadMin}): 箭头头部长度中位不足 10px（原图 12–15px）；去掉 arrow_units=px 让头部随线宽缩放（topconf 默认 sw1.6×arrow9 ≈ 13px），或把 px 档的 arrow_size 提到 ≥10`);
+    }
+  }
+
+  // Icon-over-text (Round 45, from the blind-eval Critic): an icon/illustration box that lands on
+  // the first characters of a label is a dirty edge at print size. qa_gate only compares text boxes
+  // with each other and the contrast pass only looks at filled shapes, so stroke-only glyphs that
+  // sit on top of a label slip through; compare their boxes directly.
+  {
+    const SPECIAL_ICONS = new Set(["db", "gpu", "server", "lock", "clock", "chart"]);
+    const texts = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^text\b/.test(t)) continue;
+      const txt = (/text="([^"]*)"/.exec(t) || [])[1];
+      if (!txt) continue;
+      const sz = Number(attrOf(t, "size") || 16);
+      const w = txt.length * sz * 0.50;
+      const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+      const align = String(attrOf(t, "align") || "start");
+      const x0 = align === "middle" ? x - w / 2 : align === "end" ? x - w : x;
+      texts.push({ txt, x0, x1: x0 + w, y0: y - sz * 0.8, y1: y + sz * 0.2 });
+    }
+    const glyphs = [];
+    for (const l of lines) {
+      const t = l.trim();
+      let box = null, label = "";
+      if (/^icon\b/.test(t)) {
+        if (attrOf(t, "ref")) continue; // anchored glyphs are laid out by the engine beside the run
+        const nm = String(attrOf(t, "kind") || attrOf(t, "name") || "cpu");
+        const sz = Number(attrOf(t, "size") || 0) || Number(attrOf(t, "r") || 0) * 1.8;
+        if (!(sz > 0)) continue;
+        let cx, cy;
+        if (SPECIAL_ICONS.has(nm)) { cx = Number(attrOf(t, "cx") || attrOf(t, "x") || 0); cy = Number(attrOf(t, "cy") || attrOf(t, "y") || 0); }
+        else { cx = Number(attrOf(t, "x") || 0) + sz / 2; cy = Number(attrOf(t, "y") || 0) + sz / 2; }
+        box = [cx - sz / 2, cy - sz / 2, cx + sz / 2, cy + sz / 2]; label = "icon " + nm;
+      } else if (/^illustration\b/.test(t)) {
+        const kind = String(attrOf(t, "kind") || "robot");
+        if (kind === "step_badge") continue;
+        const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+        const sz = Number(attrOf(t, "size") || 0) || Number(attrOf(t, "h") || 0) || 0;
+        const w = Number(attrOf(t, "w") || 0) || sz, h = Number(attrOf(t, "h") || 0) || sz;
+        if (!(w > 0 && h > 0)) continue;
+        box = [x, y, x + w, y + h]; label = "illustration " + kind;
+      }
+      if (box) glyphs.push({ box, label });
+    }
+    let hits = 0;
+    const samples = [];
+    for (const g of glyphs) {
+      for (const tx of texts) {
+        const ox = Math.min(g.box[2], tx.x1) - Math.max(g.box[0], tx.x0);
+        const oy = Math.min(g.box[3], tx.y1) - Math.max(g.box[1], tx.y0);
+        if (ox > 4 && oy > 4) {
+          hits++;
+          if (samples.length < 3) samples.push(`${g.label} 压 "${tx.txt.slice(0, 18)}" (${Math.round(ox)}×${Math.round(oy)}px)`);
+          break;
+        }
+      }
+    }
+    m.iconTextOverlap = hits;
+    if (nonLegacy && hits > 0) warnings.push(`iconTextOverlap=${hits}: 图标/插图压住文字（${samples.join("；")}）；把图元挪到左侧图标栏或给正文留出 ≥6px 间距`);
   }
 
   const placeholderTokens = textLines.filter((l) => {
@@ -2142,7 +2255,7 @@ export function auditStyle(file, svgPath) {
         if (tgt.w < 80 || tgt.h < 60) { zoomViolations++; zoomSamples.push(`目标面板过小（${Math.round(tgt.w)}×${Math.round(tgt.h)}，需 ≥80×60 才放得下细节）`); }
         const ox = Math.min(src.x + src.w, tgt.x + tgt.w) - Math.max(src.x, tgt.x);
         const oy = Math.min(src.y + src.h, tgt.y + tgt.h) - Math.max(src.y, tgt.y);
-        if (ox > 2 && oy > 2) { zoomViolations++; zoomSamples.push("目标面板与源框重叠"); }
+        if (ox > 4 && oy > 4) { zoomViolations++; zoomSamples.push("目标面板与源框重叠"); }
       }
       m.zoomCallouts = zoomGroups.length;
       m.zoomCalloutViolations = zoomViolations;

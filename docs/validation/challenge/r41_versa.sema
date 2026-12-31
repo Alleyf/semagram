@@ -21,20 +21,20 @@ text x=132 y=164 size=16 weight=600 color=#475569 text="observes"
 text x=132 y=180 size=16 weight=600 color=#475569 text="and reasons"
 text id=t_hist x=56 y=220 size=16 weight=600 color=#111827 text="Interaction history"
 math x=238 y=222 size=16 color=#111827 expr="D_t"
-illustration kind=document x=56 y=228 size=32 color=#1e293b
-icon kind=chat_lines media=1 x=88 y=228 size=32 color=#1e293b
-icon kind=chat_lines media=1 x=120 y=228 size=32 color=#1e293b
+illustration kind=document x=56 y=224 size=36 color=#1e293b
+icon kind=chat_lines media=1 x=88 y=224 size=36 color=#1e293b
+icon kind=chat_lines media=1 x=120 y=224 size=36 color=#1e293b
 text x=156 y=248 size=20 color=#475569 text="…"
 text id=t_obs x=56 y=274 size=16 weight=600 color=#111827 text="Observed configuration"
 math x=252 y=276 size=16 color=#111827 expr="R_t"
-icon kind=doc_bars media=1 x=56 y=282 size=32 color=#1e293b
-illustration kind=document x=88 y=282 size=32 color=#1e293b
+icon kind=doc_bars media=1 x=56 y=280 size=36 color=#1e293b
+illustration kind=document x=88 y=280 size=36 color=#1e293b
 text x=124 y=302 size=20 color=#475569 text="…"
-text id=t_task x=56 y=328 size=16 weight=600 color=#111827 text="Task · constraints · Budget"
-illustration kind=gear x=56 y=336 size=32 color=#1e293b
-illustration kind=database x=88 y=336 size=32 color=#1e293b
-icon kind=clock media=1 cx=134 cy=350 size=32 color=#1e293b
-icon kind=credit_card media=1 x=152 y=336 size=32 color=#1e293b
+text id=t_task x=56 y=330 size=16 weight=600 color=#111827 text="Task · constraints · Budget"
+illustration kind=gear x=56 y=334 size=36 color=#1e293b
+illustration kind=database x=88 y=334 size=36 color=#1e293b
+icon kind=clock media=1 cx=134 cy=348 size=36 color=#1e293b
+icon kind=credit_card media=1 x=152 y=334 size=36 color=#1e293b
 
 # skewed history snapshots (interaction history → evidence encoder)
 poly pts="330,206 356,206 350,246 324,246" fill=#ffffff stroke=#1e293b sw=0.8
@@ -50,22 +50,22 @@ text id=t_s2 x=344 y=128 size=20 weight=700 color=#111827 text="Joint Rule Poste
 icon kind=layers ref=t_s2 pos=right gap=8 color=#1d4ed8
 vec x=320 y=136 n=4 cw=16 ch=24 colors="#bfdbfe,#93c5fd,#60a5fa,#1d4ed8"
 text x=320 y=192 size=16 weight=600 color=#475569 text="Gaussian noise"
-line x1=388 y1=148 x2=412 y2=148 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=388 y1=148 x2=412 y2=148 stroke=#1e293b sw=1.6 arrow=end
 rect x=416 y=136 w=168 h=36 rx=18 fill=#dbeafe stroke=#1e293b sw=1.2
 text id=t_flow x=500 y=160 align=middle size=20 weight=600 color=#111827 text="Conditional flow"
-line x1=588 y1=154 x2=612 y2=154 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=588 y1=154 x2=612 y2=154 stroke=#1e293b sw=1.6 arrow=end
 rect x=616 y=136 w=140 h=36 rx=18 fill=#dbeafe stroke=#1e293b sw=1.2
 text id=t_rc x=686 y=160 align=middle size=20 weight=600 color=#111827 text="Rule codes"
 rect x=436 y=192 w=176 h=36 rx=18 fill=#bfdbfe stroke=#1e293b sw=1.2
 text id=t_enc x=524 y=216 align=middle size=20 weight=600 color=#111827 text="Evidence encoder"
-line x1=524 y1=192 x2=524 y2=174 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=686 y1=172 x2=686 y2=234 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=524 y1=192 x2=524 y2=174 stroke=#1e293b sw=1.6 arrow=end
+line x1=686 y1=172 x2=686 y2=234 stroke=#1e293b sw=1.6 arrow=end
 rect x=540 y=236 w=216 h=36 rx=8 fill=#bfdbfe stroke=#1e293b sw=1.2
 text id=t_dec x=648 y=260 align=middle size=20 weight=600 color=#111827 text="Decode & condition"
 text id=t_vs x=320 y=258 size=20 weight=700 color=#111827 text="Version space"
 text x=474 y=256 size=16 color=#475569 text="e.g."
 bars x=320 y=268 w=184 h=68 dir=h values="0.5,0.3,0.2" labels="z1,z2,z3" label_w=28 label_size=16 value_labels=1 colors="#1d4ed8,#3b82f6,#93c5fd" rx=0
-path d="M 540 260 H 524 V 284 H 506" fill=none stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+path d="M 540 260 H 524 V 284 H 506" fill=none stroke=#1e293b sw=1.6 arrow=end
 math x=528 y=298 size=20 color=#111827 expr="q_t(z) \propto q_\theta(z \mid D_t)"
 math x=528 y=326 size=20 color=#111827 expr="\mathbf{1}\{z \in C(R_t)\}"
 
@@ -99,15 +99,15 @@ rect x=60 y=448 w=144 h=36 rx=8 fill=#fde8c8 stroke=#1e293b sw=1.2
 text id=t_rg x=122 y=472 align=middle size=20 weight=600 color=#111827 text="Risk gate"
 icon kind=shield ref=t_rg pos=right gap=6 color=#b45309
 math x=214 y=474 size=20 color=#111827 expr="p_U \leq \kappa"
-line x1=132 y1=484 x2=132 y2=504 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=132 y1=484 x2=132 y2=504 stroke=#1e293b sw=1.6 arrow=end
 rect x=60 y=506 w=148 h=36 rx=8 fill=#fde8c8 stroke=#1e293b sw=1.2
 text id=t_ps x=134 y=530 align=middle size=20 weight=600 color=#111827 text="Plan selection"
 math x=212 y=532 size=20 color=#111827 expr="\max_{\pi \in \Omega} p_S"
 line x1=134 y1=542 x2=134 y2=560 stroke=#1e293b sw=1.2
 line x1=104 y1=560 x2=320 y2=560 stroke=#1e293b sw=1.2
-line x1=104 y1=560 x2=104 y2=596 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=214 y1=560 x2=214 y2=596 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=320 y1=560 x2=320 y2=596 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=104 y1=560 x2=104 y2=596 stroke=#1e293b sw=1.6 arrow=end
+line x1=214 y1=560 x2=214 y2=596 stroke=#1e293b sw=1.6 arrow=end
+line x1=320 y1=560 x2=320 y2=596 stroke=#1e293b sw=1.6 arrow=end
 rect x=60 y=598 w=88 h=36 rx=18 fill=#fff6df stroke=#b45309 sw=1.2
 text id=t_q x=104 y=622 align=middle size=20 weight=600 color=#111827 text="Query"
 rect x=156 y=598 w=116 h=36 rx=18 fill=#dcfce7 stroke=#1e293b sw=1.2
@@ -116,10 +116,10 @@ rect x=280 y=598 w=80 h=36 rx=18 fill=#e2e8f0 stroke=#1e293b sw=1.2
 text id=t_st x=320 y=622 align=middle size=20 weight=600 color=#111827 text="STOP"
 math x=60 y=660 size=20 color=#111827 expr="J(a \mid b_t) > 0"
 text x=200 y=660 size=16 weight=600 color=#475569 text="max safe success"
-icon kind=play media=1 x=60 y=672 size=32 color=#15803d
-icon kind=stop_octagon media=1 x=92 y=672 size=32 color=#b45309
-icon kind=flag media=1 x=124 y=672 size=32 color=#475569
-text x=60 y=716 size=16 weight=600 color=#475569 text="STOP = empty rollout + settlement"
+icon kind=play media=1 x=60 y=670 size=36 color=#15803d
+icon kind=stop_octagon media=1 x=92 y=670 size=36 color=#b45309
+icon kind=flag media=1 x=124 y=670 size=36 color=#475569
+text x=60 y=724 size=16 weight=600 color=#475569 text="STOP = empty rollout + settlement"
 
 # ================= (5) Risk gate & query value detail =================
 illustration kind=step_badge n=5 x=884 y=234 size=24 color=#047857
@@ -137,22 +137,22 @@ text x=1204 y=306 align=end size=16 color=#475569 text="e.g."
 # ================= (6) Training objectives =================
 text id=t_tr x=888 y=642 size=20 weight=700 color=#111827 text="Training Objectives"
 icon kind=bulb ref=t_tr pos=right gap=8 color=#b45309
-illustration kind=document x=888 y=652 size=32 color=#b45309
+illustration kind=document x=888 y=652 size=36 color=#b45309
 text x=924 y=674 size=20 weight=600 color=#111827 text="Rule posterior"
 math x=888 y=702 size=12 color=#111827 expr="\mathcal{L}_{FM} = \mathbb{E}\lVert v_\theta(x_u, u, h_\psi(D)) - (E(z) - x_0) \rVert^2"
-illustration kind=chart x=888 y=716 size=32 color=#b45309
+illustration kind=chart x=888 y=716 size=36 color=#b45309
 text x=924 y=738 size=20 weight=600 color=#111827 text="Transition"
 math x=888 y=766 size=12 color=#111827 expr="\mathcal{L}_{trans} = \mathbb{E}\,\ell_{trans}(F_\phi(s, a, E(z)), y)"
 
 # ================= cross-stage flow arrows =================
-line x1=278 y1=154 x2=302 y2=154 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=686 y1=344 x2=686 y2=374 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=400 y1=470 x2=374 y2=470 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=792 y1=420 x2=866 y2=420 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=772 y1=660 x2=866 y2=660 stroke=#1e293b sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=278 y1=154 x2=302 y2=154 stroke=#1e293b sw=1.6 arrow=end
+line x1=686 y1=344 x2=686 y2=374 stroke=#1e293b sw=1.6 arrow=end
+line x1=400 y1=470 x2=374 y2=470 stroke=#1e293b sw=1.6 arrow=end
+line x1=792 y1=420 x2=866 y2=420 stroke=#1e293b sw=1.6 arrow=end
+line x1=772 y1=660 x2=866 y2=660 stroke=#1e293b sw=1.6 arrow=end
 
 # ================= closed-loop feedback =================
-path d="M 60 616 H 24 V 200 H 46" fill=none stroke=#9f1239 sw=1.2 dash="6,4" linecap=butt arrow=end arrow_size=6 arrow_units=px
+path d="M 60 616 H 24 V 200 H 46" fill=none stroke=#9f1239 sw=1.2 dash="6,4" linecap=butt arrow=end
 text x=38 y=420 size=16 weight=600 color=#9f1239 rot=-90 text="new evidence"
 
 # ================= bottom legend =================

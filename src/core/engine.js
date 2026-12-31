@@ -20,6 +20,8 @@
     "ellipse.fill": "query", "ellipse.sw": 0.8,
     "line.stroke": "ink", "line.sw": 1.4,
     "path.stroke": "ink", "path.sw": 1.4,
+    "path.join": "miter", "path.round": 0,
+    "arrow.head": 3.6,
     "edge.color": "ink", "edge.sw": 1.35,
     "arrow.size": 6,
     "text.font": "math", "text.size": 12.5, "text.color": "ink",
@@ -68,8 +70,10 @@
       "circle.fill": "bg", "circle.stroke": "#94a3b8", "circle.sw": 0.8,
       "dot.fill": "#2563eb", "dot.stroke": "#ffffff", "dot.sw": 0.8,
       "ellipse.fill": "#7c3aed", "ellipse.sw": 0.8,
-      "line.stroke": "#334155", "line.sw": 1.2,
-      "path.stroke": "#334155", "path.sw": 1.2,
+      "line.stroke": "#334155", "line.sw": 1.6,
+      "path.stroke": "#334155", "path.sw": 1.6,
+      "path.join": "round", "path.round": 6,
+      "arrow.head": 4.2,
       "edge.color": "#334155", "edge.sw": 1.2,
       "arrow.size": 9,
       "text.font": "sans", "text.size": 16, "text.color": "ink",
@@ -427,6 +431,42 @@
     return rgbHex(hue2(p, q, h + 1 / 3) * 255, hue2(p, q, h) * 255, hue2(p, q, h - 1 / 3) * 255);
   };
   // Midpoint + tangent of an SVG path (for line/path label= placement).
+  // Orthogonal connectors with 90-degree elbows read as "wires", not hand-routed arrows, until the
+  // corners are rounded. `path.round=<px>` (topconf default 6) turns every interior corner of an
+  // M/L/H/V polyline into a quadratic fillet; curved paths are left untouched.
+  const roundOrthoPath = (d, r) => {
+    if (!(r > 0)) return null;
+    const toks = String(d || "").match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)/g) || [];
+    const pts = [];
+    let i = 0, cmd = null, cx = 0, cy = 0;
+    while (i < toks.length) {
+      if (/^[A-Za-z]$/.test(toks[i])) cmd = toks[i++];
+      if (cmd === "M" || cmd === "L") { if (i + 2 > toks.length) return null; cx = Number(toks[i++]); cy = Number(toks[i++]); pts.push([cx, cy]); if (cmd === "M") cmd = "L"; }
+      else if (cmd === "H") { if (i + 1 > toks.length) return null; cx = Number(toks[i++]); pts.push([cx, cy]); }
+      else if (cmd === "V") { if (i + 1 > toks.length) return null; cy = Number(toks[i++]); pts.push([cx, cy]); }
+      else return null;
+    }
+    if (pts.length < 3) return null;
+    const p = [pts[0]];
+    for (let k = 1; k < pts.length; k++) if (Math.hypot(pts[k][0] - p[p.length - 1][0], pts[k][1] - p[p.length - 1][1]) > 1e-6) p.push(pts[k]);
+    if (p.length < 3) return null;
+    const fx = (v) => String(Math.round(v * 100) / 100);
+    let out = `M ${fx(p[0][0])} ${fx(p[0][1])}`;
+    for (let k = 1; k < p.length - 1; k++) {
+      const a = p[k - 1], b = p[k], c = p[k + 1];
+      const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+      const l1 = Math.hypot(v1[0], v1[1]), l2 = Math.hypot(v2[0], v2[1]);
+      if (!l1 || !l2) { out += ` L ${fx(b[0])} ${fx(b[1])}`; continue; }
+      const bend = Math.abs(v1[0] * v2[1] - v1[1] * v2[0]) / (l1 * l2);
+      if (bend < 0.1) { out += ` L ${fx(b[0])} ${fx(b[1])}`; continue; }
+      const rr = Math.min(r, l1 / 2, l2 / 2);
+      const p1 = [b[0] + (v1[0] / l1) * rr, b[1] + (v1[1] / l1) * rr];
+      const p2 = [b[0] + (v2[0] / l2) * rr, b[1] + (v2[1] / l2) * rr];
+      out += ` L ${fx(p1[0])} ${fx(p1[1])} Q ${fx(b[0])} ${fx(b[1])} ${fx(p2[0])} ${fx(p2[1])}`;
+    }
+    out += ` L ${fx(p[p.length - 1][0])} ${fx(p[p.length - 1][1])}`;
+    return out;
+  };
   const pathMidpoint = (d) => {
     let cmds;
     try { cmds = nativePath(String(d || "")); } catch (_) { return null; }
@@ -3320,7 +3360,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
       const id = (sz === 6 && wd === 1 && !px ? base : wd === 1 ? `${base}_${String(sz).replace(/\./g, "_")}` : `${base}_${String(sz).replace(/\./g, "_")}_${String(wd).replace(/\./g, "_")}`) + (px ? "_px" : "");
       if (!arrowMarkers.has(id)) {
         arrowMarkers.add(id);
-        const half = 3.6 * wd;
+        const half = num(tok("arrow.head", 3.6), 3.6) * wd;
         // Default markerUnits scales the head with stroke-width; arrow_units=px pins it to
         // user units so arrow_size is an absolute pixel size independent of sw.
         defs += `<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="${sz}" markerHeight="${sz}"${px ? ` markerUnits="userSpaceOnUse"` : ""} orient="auto-start-reverse"><path d="M 0 ${(5 - half).toFixed(2)} L 9 5 L 0 ${(5 + half).toFixed(2)} z" fill="${c}"/></marker>`;
@@ -4824,14 +4864,18 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
           const mk = a.arrow === "end" ? ` marker-end="url(#${mid})"` : a.arrow === "both" ? ` marker-start="url(#${mid})" marker-end="url(#${mid})"` : "";
           const doff = a.dashoffset !== undefined ? ` stroke-dashoffset="${num(a.dashoffset)}"` : "";
           const cap = a.linecap ? esc(a.linecap) : "round";
-          const dNums = String(a.d || "").match(/-?\d+(?:\.\d+)?/g) || [];
+          const join = a.linejoin ? String(a.linejoin).toLowerCase() : String(tok("path.join", "miter")).toLowerCase();
+          const roundR = a.round !== undefined ? num(a.round, 0) : num(tok("path.round", 0), 0);
+          const dOut = roundR > 0 ? (roundOrthoPath(a.d, roundR) || a.d) : a.d;
+          const dNums = String(dOut || "").match(/-?\d+(?:\.\d+)?/g) || [];
           const dXs = dNums.filter((_, i) => i % 2 === 0).map(Number), dYs = dNums.filter((_, i) => i % 2 === 1).map(Number);
           const blur = hasBlur(a) ? ` filter="url(#${blurFilterBox(a.blur, dXs.length ? Math.min(...dXs) : 0, dYs.length ? Math.min(...dYs) : 0, dXs.length ? Math.max(...dXs) : 0, dYs.length ? Math.max(...dYs) : 0)})"` : "";
           const op = a.opacity !== undefined ? ` opacity="${num(a.opacity)}"` : "";
           const ovl = /^(1|true|yes)$/i.test(String(a.overlay ?? "")) ? ` data-overlay="1"` : "";
-          s = `<path d="${esc(a.d)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, tok("path.sw", 1.4))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${blur}${op}${ovl} data-prim="path"/>`;
+          const joinAttr = join && join !== "miter" ? ` stroke-linejoin="${esc(join)}"` : "";
+          s = `<path d="${esc(dOut)}" fill="${a.fill ? resolveColor(a.fill, theme) : "none"}" stroke="${st}" stroke-width="${num(a.sw, tok("path.sw", 1.4))}"${a.dash ? ` stroke-dasharray="${esc(a.dash)}"` : ""}${doff}${mk} stroke-linecap="${cap}"${joinAttr}${blur}${op}${ovl} data-prim="path"/>`;
           if (a.label) {
-            const pm = pathMidpoint(a.d);
+            const pm = pathMidpoint(dOut);
             if (pm) s += arrowLabelSvg(a, pm.x, pm.y, pm.dx, pm.dy);
           }
           break;

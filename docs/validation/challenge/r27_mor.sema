@@ -22,16 +22,16 @@ text x=868 y=58 size=24 weight=700 color=#111827 text="Token-Choice"
 # ================= panel 1: recursive stack =================
 text x=48 y=120 size=20 weight=600 color=#111827 text="Input tokens"
 chip_row x=88 y=128 items="The,cat,sat,on,a,mat" w=44 h=24 gap=4 rx=4 colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe,#dbeafe" stroke=#94a3b8 sw=0.8 size=16 color=#111827 weight=600
-line x1=232 y1=152 x2=232 y2=168 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=232 y1=152 x2=232 y2=168 stroke=#334155 sw=1.6 arrow=end
 rect x=160 y=168 w=144 h=28 rx=4 fill=#fff6df stroke=#b45309 sw=0.8
 text x=232 y=188 size=20 weight=600 align=middle color=#111827 text="Token router"
-line x1=232 y1=196 x2=232 y2=208 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=232 y1=196 x2=232 y2=208 stroke=#334155 sw=1.6 arrow=end
 rect x=144 y=208 w=176 h=32 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=0.8
 text x=232 y=232 size=20 weight=600 align=middle color=#111827 text="step 1"
-line x1=232 y1=240 x2=232 y2=256 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=232 y1=240 x2=232 y2=256 stroke=#334155 sw=1.6 arrow=end
 rect x=144 y=256 w=176 h=32 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=0.8
 text x=232 y=280 size=20 weight=600 align=middle color=#111827 text="step 2"
-line x1=232 y1=288 x2=232 y2=304 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=232 y1=288 x2=232 y2=304 stroke=#334155 sw=1.6 arrow=end
 rect x=144 y=304 w=176 h=32 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=0.8
 text x=232 y=328 size=20 weight=600 align=middle color=#111827 text="step 3"
 math x=48 y=232 size=16 color=#475569 expr="j = 1"
@@ -72,9 +72,9 @@ text x=1052 y=280 size=16 color=#475569 text="balancing loss"
 text x=1052 y=312 size=16 weight=600 color=#1d4ed8 text="no leakage"
 
 # ================= cross-panel flow arrows =================
-line x1=232 y1=376 x2=232 y2=400 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=640 y1=376 x2=640 y2=400 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=1028 y1=376 x2=1028 y2=400 stroke=#334155 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=232 y1=376 x2=232 y2=400 stroke=#334155 sw=1.6 arrow=end
+line x1=640 y1=376 x2=640 y2=400 stroke=#334155 sw=1.6 arrow=end
+line x1=1028 y1=376 x2=1028 y2=400 stroke=#334155 sw=1.6 arrow=end
 
 # ================= bottom band: KV caching strategies =================
 zone x=32 y=400 w=1176 h=352 rx=4 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"

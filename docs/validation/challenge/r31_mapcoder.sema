@@ -46,13 +46,13 @@ text x=980 y=228 size=20 color=#334155 text="up to t times"
 text x=980 y=272 size=16 color=#475569 text="no extra test cases"
 
 # forward arrows between agents
-line x1=284 y1=176 x2=324 y2=176 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=644 y1=176 x2=684 y2=176 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=924 y1=176 x2=964 y2=176 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=284 y1=176 x2=324 y2=176 stroke=#334155 sw=1.6 arrow=end
+line x1=644 y1=176 x2=684 y2=176 stroke=#334155 sw=1.6 arrow=end
+line x1=924 y1=176 x2=964 y2=176 stroke=#334155 sw=1.6 arrow=end
 
 # ===== closed-loop feedback arrows =====
-path d="M 1100 296 L 1100 316 L 804 316 L 804 296" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="retry ≤ t" label_size=16 label_color=#334155 label_bg=#ffffff
-path d="M 1160 296 L 1160 340 L 484 340 L 484 296" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="next plan (k)" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 1100 296 L 1100 316 L 804 316 L 804 296" stroke=#334155 sw=1.6 arrow=end label="retry ≤ t" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 1160 296 L 1160 340 L 484 340 L 484 296" stroke=#334155 sw=1.6 arrow=end label="next plan (k)" label_size=16 label_color=#334155 label_bg=#ffffff
 
 # ===== bottom-left zone: dynamic agent traversal =====
 zone x=24 y=352 w=656 h=404 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
@@ -65,14 +65,14 @@ rect x=460 y=420 w=160 h=48 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
 text x=540 y=450 size=20 weight=600 align=middle color=#111827 text="Debugging"
 rect x=460 y=620 w=160 h=48 rx=6 fill=#e6f7f7 stroke=#0f766e sw=1.2
 text x=540 y=650 size=20 weight=600 align=middle color=#111827 text="final code"
-line x1=184 y1=444 x2=252 y2=444 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=392 y1=444 x2=460 y2=444 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=184 y1=444 x2=252 y2=444 stroke=#334155 sw=1.6 arrow=end
+line x1=392 y1=444 x2=460 y2=444 stroke=#334155 sw=1.6 arrow=end
 text x=182 y=412 size=16 color=#334155 text="top plan"
 text x=408 y=412 size=16 color=#334155 text="fail"
-path d="M 500 468 L 500 500 L 322 500 L 322 468" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 500 468 L 500 500 L 322 500 L 322 468" stroke=#334155 sw=1.6 arrow=end
 text x=396 y=488 size=16 color=#334155 text="retry ≤ t"
-path d="M 540 468 L 540 540 L 114 540 L 114 468" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="next plan (k)" label_size=16 label_color=#334155 label_bg=#ffffff
-path d="M 620 444 L 640 444 L 640 644 L 620 644" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="pass" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 540 468 L 540 540 L 114 540 L 114 468" stroke=#334155 sw=1.6 arrow=end label="next plan (k)" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 620 444 L 640 444 L 640 644 L 620 644" stroke=#334155 sw=1.6 arrow=end label="pass" label_size=16 label_color=#334155 label_bg=#ffffff
 text x=44 y=700 size=20 color=#334155 text="k similar problems"
 text x=280 y=700 size=20 color=#334155 text="t debug attempts"
 text x=500 y=700 size=20 color=#334155 text="sample I/O"

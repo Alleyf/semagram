@@ -37,19 +37,19 @@ rect x=884 y=692 w=136 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
 rect x=1036 y=692 w=164 h=30 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
 
 # ================= flow arrows =================
-path d="M 130 364 V 444 H 236" fill=none stroke=#334155 sw=1.2 arrow=end
-line x1=410 y1=364 x2=496 y2=384 stroke=#334155 sw=1.2 arrow=end
-line x1=640 y1=364 x2=528 y2=384 stroke=#334155 sw=1.2 arrow=end
-line x1=300 y1=496 x2=300 y2=508 stroke=#334155 sw=1.2 arrow=end
-line x1=340 y1=576 x2=360 y2=576 stroke=#334155 sw=1.2 arrow=end
-line x1=572 y1=576 x2=592 y2=576 stroke=#334155 sw=1.2 arrow=end
+path d="M 130 364 V 444 H 236" fill=none stroke=#334155 sw=1.6 arrow=end
+line x1=410 y1=364 x2=496 y2=384 stroke=#334155 sw=1.6 arrow=end
+line x1=640 y1=364 x2=528 y2=384 stroke=#334155 sw=1.6 arrow=end
+line x1=300 y1=496 x2=300 y2=508 stroke=#334155 sw=1.6 arrow=end
+line x1=340 y1=576 x2=360 y2=576 stroke=#334155 sw=1.6 arrow=end
+line x1=572 y1=576 x2=592 y2=576 stroke=#334155 sw=1.6 arrow=end
 path d="M 684 644 V 668 H 28 V 374 H 320 V 364" fill=none stroke=#b45309 sw=1.2 dash="6,4" linecap=butt arrow=end
-path d="M 776 220 H 850 V 332 H 884" fill=none stroke=#334155 sw=1.2 arrow=end
-line x1=1048 y1=592 x2=1048 y2=608 stroke=#334155 sw=1.2 arrow=end
-line x1=978 y1=669 x2=994 y2=669 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1089 y1=669 x2=1105 y2=669 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1153 y1=684 x2=1153 y2=692 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=1020 y1=707 x2=1035 y2=707 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+path d="M 776 220 H 850 V 332 H 884" fill=none stroke=#334155 sw=1.6 arrow=end
+line x1=1048 y1=592 x2=1048 y2=608 stroke=#334155 sw=1.6 arrow=end
+line x1=978 y1=669 x2=994 y2=669 stroke=#334155 sw=1.6 arrow=end
+line x1=1089 y1=669 x2=1105 y2=669 stroke=#334155 sw=1.6 arrow=end
+line x1=1153 y1=684 x2=1153 y2=692 stroke=#334155 sw=1.6 arrow=end
+line x1=1020 y1=707 x2=1035 y2=707 stroke=#334155 sw=1.6 arrow=end
 
 # ================= left panel header =================
 illustration kind=step_badge n=1 x=40 y=98 size=24 color=#93c5fd

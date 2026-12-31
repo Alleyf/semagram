@@ -49,9 +49,9 @@ math x=920 y=260 size=16 color=#111827 expr="v_k \in [0, 1]"
 text x=1020 y=260 size=16 color=#475569 text="MATH-SHEPHERD"
 
 # top-track arrows
-line x1=264 y1=166 x2=304 y2=166 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=564 y1=166 x2=604 y2=166 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=864 y1=166 x2=904 y2=166 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=264 y1=166 x2=304 y2=166 stroke=#334155 sw=1.6 arrow=end
+line x1=564 y1=166 x2=604 y2=166 stroke=#334155 sw=1.6 arrow=end
+line x1=864 y1=166 x2=904 y2=166 stroke=#334155 sw=1.6 arrow=end
 
 # ===== bottom track: mutual self-training (three zones) =====
 zone x=24 y=360 w=324 h=396 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
@@ -81,8 +81,8 @@ rect x=384 y=448 w=160 h=72 rx=6 fill=#eaf4ff stroke=#1e293b sw=1.2
 text x=464 y=492 size=20 weight=600 align=middle color=#111827 text="Policy π"
 rect x=696 y=448 w=160 h=72 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
 text x=776 y=492 size=20 weight=600 align=middle color=#111827 text="PRM Vθ"
-line x1=544 y1=472 x2=696 y2=472 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="traces" label_size=16 label_color=#334155 label_bg=#ffffff
-line x1=696 y1=496 x2=544 y2=496 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="value guidance" label_size=16 label_color=#334155 label_bg=#ffffff
+line x1=544 y1=472 x2=696 y2=472 stroke=#334155 sw=1.6 arrow=end label="traces" label_size=16 label_color=#334155 label_bg=#ffffff
+line x1=696 y1=496 x2=544 y2=496 stroke=#334155 sw=1.6 arrow=end label="value guidance" label_size=16 label_color=#334155 label_bg=#ffffff
 math x=384 y=560 size=16 color=#111827 expr="D_V"
 text x=420 y=560 size=20 color=#334155 text="value pairs"
 math x=384 y=592 size=16 color=#111827 expr="D_G"

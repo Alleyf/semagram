@@ -17,7 +17,7 @@ text x=56 y=204 size=20 weight=700 color=#111827 text="Prefill"
 text x=56 y=228 size=16 color=#475569 text="adaptive storage"
 
 text id=t_dlg x=24 y=260 size=20 weight=600 color=#475569 text="Input dialogue"
-icon kind=chat_lines media=1 ref=t_dlg pos=right gap=8 size=32 color=#1e293b
+icon kind=chat_lines media=1 ref=t_dlg pos=right gap=8 size=36 color=#1e293b
 rect x=24 y=268 w=212 h=140 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text x=32 y=292 size=16 color=#111827 text="I saw a lake. <store>"
 text x=32 y=316 size=16 color=#111827 text="I took photos. <store>"
@@ -26,7 +26,7 @@ text x=32 y=364 size=16 color=#111827 text="on July 15. <store>"
 text x=32 y=388 size=16 color=#475569 text="Nice! <store>"
 
 text id=t_gate x=24 y=432 size=20 weight=600 color=#475569 text="Storage gate"
-icon kind=filter media=1 ref=t_gate pos=right gap=8 size=32 color=#1d4ed8
+icon kind=filter media=1 ref=t_gate pos=right gap=8 size=36 color=#1d4ed8
 math x=24 y=460 size=16 color=#111827 expr="p_i = p_{\theta}(\mathrm{store} \mid x_{ \leq s_i - 1})"
 text x=236 y=488 size=12 align=end color=#475569 text="e.g."
 line x1=152 y1=470 x2=152 y2=580 stroke=#dc2626 sw=1.2 dash="4,3"
@@ -59,9 +59,9 @@ text x=312 y=362 size=20 color=#111827 text="park on July 15."
 
 heatmap x=560 y=196 w=240 h=196 cols=4 rows=3 gap=2 rx=1.5 pad=24 vmin=0 vmax=1 colors="#eff6ff,#93c5fd,#1d4ed8" xlabels="l1,l2,l3,l4" label_size=16 label_color=#475569 values="0.18,0.42,0.55,0.36, 0.62,0.28,0.44,0.71, 0.35,0.66,0.82,0.58"
 
-line x1=528 y1=222 x2=556 y2=222 stroke=#475569 sw=1.2 arrow=end
-line x1=528 y1=282 x2=556 y2=282 stroke=#475569 sw=1.2 arrow=end
-line x1=528 y1=342 x2=556 y2=342 stroke=#475569 sw=1.2 arrow=end
+line x1=528 y1=222 x2=556 y2=222 stroke=#475569 sw=1.6 arrow=end
+line x1=528 y1=282 x2=556 y2=282 stroke=#475569 sw=1.6 arrow=end
+line x1=528 y1=342 x2=556 y2=342 stroke=#475569 sw=1.6 arrow=end
 
 math x=272 y=432 size=20 color=#111827 expr="\mathcal{M} = \{(m_i, u_i) \mid p_i > \tau\}"
 math x=272 y=472 size=20 color=#111827 expr="m_i^{(l)} = h_{s_i}^{(l)},\ l \in \mathcal{L}_{\mathrm{mem}}"
@@ -75,7 +75,7 @@ text x=876 y=68 size=20 color=#475569 text="autonomous recall"
 
 rect x=844 y=84 w=360 h=52 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text x=856 y=116 size=20 weight=700 color=#111827 text="When did I visit the park?"
-line x1=1024 y1=136 x2=1024 y2=150 stroke=#334155 sw=1.2 arrow=end
+line x1=1024 y1=136 x2=1024 y2=150 stroke=#334155 sw=1.6 arrow=end
 chip_row x=844 y=152 items="<recall>,top-k" w=96 h=30 gap=8 rx=4 colors="#dbeafe,#e0f2fe" stroke=#1d4ed8 sw=0.8 size=16 color=#111827 weight=600
 text x=1056 y=173 size=20 color=#475569 text="new entries"
 
@@ -83,7 +83,7 @@ text x=844 y=202 size=20 weight=600 color=#1d4ed8 text="Latent recall"
 bars x=844 y=212 w=176 h=76 dir=h values="0.14,0.22,0.64" labels="u1,u2,u3" label_w=36 label_size=16 value_labels=0 colors="#bfdbfe,#93c5fd,#1d4ed8"
 text x=1040 y=202 size=20 weight=600 color=#1d4ed8 text="Working memory"
 slab x=1040 y=212 w=88 h=60 n=3 cap=12 tilt=0.22 colors="#d1fae5,#6ee7b7,#0f766e" stroke=#475569 sw=0.8
-line x1=1022 y1=250 x2=1038 y2=250 stroke=#334155 sw=1.2 arrow=end
+line x1=1022 y1=250 x2=1038 y2=250 stroke=#334155 sw=1.6 arrow=end
 text x=1040 y=298 size=20 weight=700 color=#111827 text="W"
 text x=1068 y=298 size=20 color=#475569 text="top-k entries"
 math x=844 y=326 size=20 color=#111827 expr="\beta_j^{(l)} = \mathrm{softmax}\left(\frac{K_{\mathcal{M}}^{(l)} q_{r_j}^{(l)}}{\sqrt{d}}\right)"
@@ -98,15 +98,15 @@ text x=1010 y=408 size=16 color=#475569 text="<recall>: KV + M"
 
 math x=844 y=444 size=16 color=#111827 expr="\tilde{K}^{(l)} = [K_{\le t}^{(l)};\, K_{\mathcal{W}}^{(l)}]"
 text id=t_vb x=844 y=474 size=20 weight=600 color=#b45309 text="Verbatim retrieval"
-icon kind=file_text media=1 ref=t_vb pos=right gap=8 size=32 color=#b45309
+icon kind=file_text media=1 ref=t_vb pos=right gap=8 size=36 color=#b45309
 math x=844 y=500 size=16 color=#111827 expr="S(i) = \sum_{r=1}^{R} \sum_{l \in \mathcal{L}_{\mathrm{mem}}} \frac{\gamma^{r-1}}{\kappa + \mathrm{rank}_r^{(l)}(i)}"
 rect x=844 y=512 w=360 h=44 rx=4 fill=#fffaf0 stroke=#d97706 sw=0.8
 text x=856 y=540 size=20 weight=700 color=#b45309 text="u3 · I visited the park on July 15."
 
 # ================= cross-panel data flow =================
-line x1=236 y1=300 x2=268 y2=300 stroke=#334155 sw=1.2 arrow=end
-line x1=804 y1=282 x2=840 y2=282 stroke=#334155 sw=1.2 arrow=end
-line x1=760 y1=532 x2=840 y2=532 stroke=#334155 sw=1.2 arrow=end label="verbatim" label_size=16 label_color=#b45309 label_pos=above label_offset=4
+line x1=236 y1=300 x2=268 y2=300 stroke=#334155 sw=1.6 arrow=end
+line x1=804 y1=282 x2=840 y2=282 stroke=#334155 sw=1.6 arrow=end
+line x1=760 y1=532 x2=840 y2=532 stroke=#334155 sw=1.6 arrow=end label="verbatim" label_size=16 label_color=#b45309 label_pos=above label_offset=4
 
 path d="M 560 552 V 612 H 1024 V 572" fill=none stroke=#475569 sw=1.2 dash="6,4" linecap=butt arrow=end label="clear KV cache" label_bg=#ffffff label_stroke=#94a3b8 label_sw=0.8 label_rx=4 label_color=#475569 label_size=16
 

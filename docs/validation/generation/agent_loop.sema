@@ -59,8 +59,8 @@ text x=480 y=408 size=28 weight=700 color=#9f1239 text="Critic"
 text x=472 y=436 size=20 align=middle color=#475569 text="Round 1"
 text x=584 y=436 size=20 align=middle color=#475569 text="Round 2"
 text x=696 y=436 size=20 align=middle color=#475569 text="Round 3"
-line x1=480 y1=456 x2=576 y2=456 stroke=#475569 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=592 y1=456 x2=688 y2=456 stroke=#475569 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=480 y1=456 x2=576 y2=456 stroke=#475569 sw=1.6 arrow=end
+line x1=592 y1=456 x2=688 y2=456 stroke=#475569 sw=1.6 arrow=end
 circle cx=472 cy=456 r=8 fill=#ffffff stroke=#9f1239 sw=0.8
 circle cx=584 cy=456 r=8 fill=#ffffff stroke=#9f1239 sw=0.8
 circle cx=696 cy=456 r=8 fill=#ffffff stroke=#9f1239 sw=0.8
@@ -94,13 +94,13 @@ text x=56 y=512 size=20 weight=600 color=#475569 text="next plan"
 chip_row x=56 y=520 items="edit,test,done" w=72 h=28 gap=8 rx=6 colors="#dbeafe,#dbeafe,#fde8c8" stroke=#475569 sw=0.8 size=20 color=#111827 weight=600
 
 # ---------- cross-panel flow arrows ----------
-line x1=328 y1=176 x2=352 y2=176 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=664 y1=176 x2=688 y2=176 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=904 y1=288 x2=904 y2=368 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=416 y1=464 x2=392 y2=464 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=328 y1=176 x2=352 y2=176 stroke=#475569 sw=1.6 arrow=end
+line x1=664 y1=176 x2=688 y2=176 stroke=#475569 sw=1.6 arrow=end
+line x1=904 y1=288 x2=904 y2=368 stroke=#475569 sw=1.6 arrow=end
+line x1=416 y1=464 x2=392 y2=464 stroke=#475569 sw=1.6 arrow=end
 
 # ---------- feedback loop: Feedback & revision -> Planner (outer track, dashed) ----------
-path d="M 40 464 H 24 V 176 H 40" fill=none stroke=#9f1239 sw=1.2 dash="6,4" arrow=end arrow_size=6 arrow_units=px linecap=butt label="feedback" label_bg=#ffffff label_stroke=#9f1239 label_sw=0.8 label_rx=4 label_color=#9f1239 label_size=16 label_pos=right label_offset=8
+path d="M 40 464 H 24 V 176 H 40" fill=none stroke=#9f1239 sw=1.2 dash="6,4" arrow=end linecap=butt label="feedback" label_bg=#ffffff label_stroke=#9f1239 label_sw=0.8 label_rx=4 label_color=#9f1239 label_size=16 label_pos=right label_offset=8
 
 # ---------- bottom legend ----------
 line x1=40 y1=620 x2=1120 y2=620 stroke=#cbd5e1 sw=0.8 dash="4,4" linecap=butt

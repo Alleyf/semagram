@@ -12,9 +12,9 @@
 canvas w=1200 h=760 bg=#ffffff font=arial rect_rx=0 snap=4 figure=method
 
 # ---------- legend (top-left, short noun labels) ----------
-line x1=24 y1=30 x2=56 y2=30 stroke=#be123c sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=24 y1=30 x2=56 y2=30 stroke=#be123c sw=1.6 arrow=end
 text x=64 y=36 size=20 color=#334155 text="failed trial"
-line x1=200 y1=30 x2=232 y2=30 stroke=#0f766e sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=200 y1=30 x2=232 y2=30 stroke=#0f766e sw=1.6 arrow=end
 text x=240 y=36 size=20 color=#334155 text="correct path"
 rect x=376 y=24 w=16 h=16 rx=4 fill=#1d4ed8 stroke=none
 text x=400 y=36 size=20 color=#334155 text="task knowledge"
@@ -132,19 +132,19 @@ heatmap x=860 y=296 w=96 h=36 cols=8 rows=3 values="0.0,0.1,0.9,0.1,0.2,0.0,0.1,
 box3d x=1000 y=288 w=64 h=40 depth=8 fill=#dbeafe top=#bfdbfe side=#93c5fd stroke=#475569 sw=0.8 label="B" label_size=20 label_color=#111827 shadow=0
 
 # data-flow arrows inside the WKM panel
-line x1=812 y1=156 x2=682 y2=164 stroke=#1d4ed8 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=824 y1=192 x2=824 y2=334 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
-line x1=908 y1=272 x2=908 y2=292 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=812 y1=156 x2=682 y2=164 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=824 y1=192 x2=824 y2=334 stroke=#475569 sw=1.6 arrow=end
+line x1=908 y1=272 x2=908 y2=292 stroke=#475569 sw=1.6 arrow=end
 text x=916 y=286 size=16 color=#334155 text="query"
-line x1=960 y1=314 x2=996 y2=314 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=960 y1=314 x2=996 y2=314 stroke=#475569 sw=1.6 arrow=end
 text x=964 y=306 size=16 color=#334155 text="kNN"
-line x1=1032 y1=328 x2=1032 y2=334 stroke=#475569 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1032 y1=328 x2=1032 y2=334 stroke=#475569 sw=1.6 arrow=end
 
 # knowledge-guided action selection
 math x=556 y=356 size=16 color=#111827 expr="a_{t+1} = \argmax_{\alpha}[\gamma p_{\mathrm{agent}} + (1-\gamma) p_{\mathrm{know}}]"
 
 # cross-panel transition: add WKM
-line x1=496 y1=200 x2=536 y2=200 stroke=#475569 sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=496 y1=200 x2=536 y2=200 stroke=#475569 sw=1.6 arrow=end
 text x=516 y=188 size=16 weight=700 align=middle color=#111827 text="WKM"
 
 # ---------- dashed stage separator ----------
@@ -160,8 +160,8 @@ chip_row x=156 y=572 items="go to countertop 1,go to countertop 2" w=184 h=44 ga
 text x=552 y=600 size=20 color=#be123c text="✗"
 
 # panel (b) -> expert path
-line x1=1000 y1=372 x2=1000 y2=496 stroke=#0f766e sw=1.2 arrow=end arrow_size=6 arrow_units=px
+line x1=1000 y1=372 x2=1000 y2=496 stroke=#0f766e sw=1.6 arrow=end
 
 # outer-track dashed feedback loop: sampled trajectory -> task knowledge synthesis
-path d="M 534 594 L 544 594 L 544 624 L 1140 624 L 1140 156 L 1096 156" fill=none stroke=#475569 sw=1.2 dash="5,4" linecap=butt arrow=end arrow_size=6 arrow_units=px
+path d="M 534 594 L 544 594 L 544 624 L 1140 624 L 1140 156 L 1096 156" fill=none stroke=#475569 sw=1.2 dash="5,4" linecap=butt arrow=end
 text x=900 y=648 size=16 color=#334155 text="knowledge synthesis"

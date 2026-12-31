@@ -32,7 +32,7 @@ text x=828 y=66 size=24 weight=700 color=#111827 text="Flow matching"
 rect x=800 y=88 w=176 h=72 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
 math x=888 y=120 size=16 align=middle color=#111827 expr="v_\theta(x_t, t, c)"
 text x=888 y=146 size=16 align=middle color=#475569 text="predict velocity"
-line x1=976 y1=124 x2=1004 y2=124 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=976 y1=124 x2=1004 y2=124 stroke=#334155 sw=1.6 arrow=end
 rect x=1004 y=88 w=204 h=72 rx=6 fill=#e6f7f7 stroke=#0f766e sw=1.2
 text x=1106 y=120 size=20 weight=600 align=middle color=#111827 text="VAE decoder"
 text x=1106 y=146 size=16 align=middle color=#475569 text="latent → image"
@@ -44,8 +44,8 @@ illustration kind=render_grid x=1132 y=176 size=64 n=2 color=#0f766e accent=#f59
 text x=1164 y=260 size=16 align=middle color=#475569 text="output image"
 
 # cross-panel arrows
-line x1=388 y1=148 x2=408 y2=148 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=760 y1=148 x2=780 y2=148 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=388 y1=148 x2=408 y2=148 stroke=#334155 sw=1.6 arrow=end
+line x1=760 y1=148 x2=780 y2=148 stroke=#334155 sw=1.6 arrow=end
 
 # ===== zoom callout: transformer attention -> mask + token detail =====
 zoom_callout x=444 y=104 w=268 h=88 tx=24 ty=344 tw=676 th=412 stroke=#b45309 sw=1.2 rx=8 fill=#fffdf7 label="Zoom: attention mask" label_size=16 label_color=#475569

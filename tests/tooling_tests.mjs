@@ -2016,8 +2016,8 @@ icon kind=snowflake ref=t1 pos=left gap=8
 text id=t2 x=40 y=90 size=16 text="row"
 icon kind=tick ref=t2 pos=right gap=8
 icon kind=file_text ref=t1 pos=right gap=8 media=1
-icon kind=database media=1 x=40 y=130 size=32
-icon kind=clock media=1 x=90 y=130 size=32
+icon kind=database media=1 x=40 y=130 size=36
+icon kind=clock media=1 x=90 y=130 size=36
 illustration kind=step_badge n=1 x=20 y=200 size=24 color=#1d4ed8`);
   const mediaRes = auditStyle(mediaOk);
   assert.equal(mediaRes.iconScaleViolations, 0, "media=1 must default to 1.8x the label size, inside the 1.4–2.6 band");
@@ -2025,7 +2025,7 @@ illustration kind=step_badge n=1 x=20 y=200 size=24 color=#1d4ed8`);
   assert.equal(mediaRes.mediaGlyphs, 5, `media glyphs must include inline and media icons (got ${mediaRes.mediaGlyphs})`);
   assert.deepEqual(mediaRes.iconSizes, [16, 20, 24], `media glyphs must stay out of the inline level budget (got ${mediaRes.iconSizes.join("/")})`);
   assert.equal(mediaRes.iconLevels, 3, "three inline levels must stay within budget next to media glyphs");
-  assert.equal(mediaRes.mediaScale, 1.6, `mediaScale must compare the median media glyph with the median label (got ${mediaRes.mediaScale})`);
+  assert.equal(mediaRes.mediaScale, 1.8, `mediaScale must compare the median media glyph with the median label (got ${mediaRes.mediaScale})`);
   assert.ok(!mediaRes.warnings.some((w) => /^(icon(Levels|Scale)|media(Glyphs|Scale))=/.test(w)), "a clean media tier must not warn: " + mediaRes.warnings.join(" | "));
   const mediaSmall = path.join(tmp, "mediasmall.sema");
   fs.writeFileSync(mediaSmall, `canvas w=400 h=200 bg=#ffffff figure=method
@@ -2044,7 +2044,7 @@ text id=t1 x=40 y=40 size=16 text="row"
 icon kind=tick ref=t1 pos=right gap=8`);
   assert.ok(!auditStyle(legacyMedia).warnings.some((w) => w.startsWith("mediaGlyphs=")), "legacy figures must not be forced into the media tier");
 
-  // round 44: the media tier is held to the paper band (1.6x floor, 1.8x original), a figure with
+  // round 44: the media tier is held to the paper band (1.8x floor since round 45), a figure with
   // glyphs but no sized media tier is flagged, and a glyph painted over by a later opaque card is caught
   const floor16 = path.join(tmp, "floor16.sema");
   fs.writeFileSync(floor16, `canvas w=500 h=240 bg=#ffffff figure=method
@@ -2055,7 +2055,7 @@ icon kind=doc_bars media=1 x=140 y=100 size=28
 icon kind=clock media=1 cx=200 cy=100 size=28`);
   const floorRes = auditStyle(floor16);
   assert.equal(floorRes.mediaScale, 1.4, `a 28px media tier over 20px labels is 1.4x (got ${floorRes.mediaScale})`);
-  assert.ok(floorRes.warnings.some((w) => w.startsWith("mediaScale=")), "a media tier at 1.4x must be flagged against the 1.6x floor");
+  assert.ok(floorRes.warnings.some((w) => w.startsWith("mediaScale=")), "a media tier at 1.4x must be flagged against the 1.8x floor");
   const threeOnly = path.join(tmp, "threeonly.sema");
   fs.writeFileSync(threeOnly, `canvas w=400 h=200 bg=#ffffff figure=method
 text id=t1 x=40 y=40 size=16 text="row"
@@ -2089,6 +2089,105 @@ rect x=60 y=30 w=180 h=120 rx=6 fill=#e9f8ee stroke=#047857 sw=1.2
 icon kind=clock media=1 cx=120 cy=60 size=32 color=#047857
 text x=70 y=170 size=16 text="label"`);
   assert.equal(auditStyle(uncovered).occludedMedia, 0, "declaring the glyph after its card keeps it visible");
+
+  // round 45: connector quality — topconf wires are 1.6px with rounded elbows and a wider head,
+  // legacy stays byte-stable, the audit measures stroke/head/colour, and a ref-anchored glyph can
+  // also be caught behind a later card
+  {
+    const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+    const engine = loadEngine();
+    const compile = (src) => engine.compile(src, engine.themes.original);
+    const top = compile(`canvas w=400 h=200 bg=#ffffff figure=method
+line id=l1 x1=20 y1=40 x2=200 y2=40 arrow=end
+path id=p1 d="M 40 120 L 160 120 L 160 170 L 260 170" stroke=#334155 arrow=end`);
+    assert.equal(top.errors.length, 0, top.errors.join("; "));
+    const topLine = (/<line [^>]*data-prim="line"[^>]*>/.exec(top.svg) || [""])[0];
+    assert.ok(topLine.includes('stroke-width="1.6"'), "topconf lines must default to the 1.6px emphasis stroke");
+    assert.ok(topLine.includes('marker-end="url(#arr_334155_9)"'), "topconf keeps the size-9 marker");
+    const topPath = (/<path [^>]*data-prim="path"[^>]*>/.exec(top.svg) || [""])[0];
+    assert.ok(topPath.includes(" Q 160 120 160 126 ") && topPath.includes(" Q 160 170 166 170 "), "topconf orthogonal paths round their elbows with quadratic fillets: " + topPath);
+    assert.ok(topPath.includes('stroke-linejoin="round"'), "topconf paths join with round corners");
+    assert.ok(/<marker id="arr_334155_9"[^>]*><path d="M 0 0\.80 L 9 5 L 0 9\.20 z"/.test(top.svg), "topconf arrowheads widen to the 4.2 half-width band");
+    const legacy = compile(`canvas w=400 h=200 bg=#ffffff
+line id=l1 x1=20 y1=40 x2=200 y2=40 arrow=end
+path id=p1 d="M 40 120 L 160 120 L 160 170 L 260 170" stroke=#111827 arrow=end`);
+    const legacyPath = (/<path [^>]*data-prim="path"[^>]*>/.exec(legacy.svg) || [""])[0];
+    assert.ok(legacyPath.includes('d="M 40 120 L 160 120 L 160 170 L 260 170"') && !legacyPath.includes(" Q "), "legacy paths keep sharp elbows (byte-stable replicas)");
+    assert.ok(legacyPath.includes('stroke-width="1.4"') && !legacyPath.includes("stroke-linejoin"), "legacy connectors keep their 1.4px stroke and default join");
+    assert.ok(legacy.svg.includes('M 0 1.40 L 9 5 L 0 8.60 z'), "legacy arrowheads keep the narrow 3.6 half-width");
+
+    const thin = path.join(tmp, "thinline.sema");
+    fs.writeFileSync(thin, `canvas w=500 h=220 bg=#ffffff figure=method
+# topology: dual-line-dataflow — 两阶段数据流
+# evidence: modules=A|B; examples=x
+# figure-type: architecture
+# reference: HD03 — 参考图 HD03 两栏骨架
+rect x=40 y=40 w=120 h=60 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+rect x=260 y=40 w=120 h=60 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+line x1=160 y1=70 x2=260 y2=70 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=320 y1=70 x2=420 y2=70 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=40 y1=160 x2=140 y2=160 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px`);
+    const thinRes = auditStyle(thin);
+    assert.equal(thinRes.connStroke, 1.2, `audit must read the median arrow stroke (got ${thinRes.connStroke})`);
+    assert.equal(thinRes.arrowHead, 5, `audit must resolve px-pinned heads (got ${thinRes.arrowHead})`);
+    assert.ok(thinRes.warnings.some((w) => w.startsWith("connStroke=")), "hairline connectors must be flagged: " + thinRes.warnings.join(" | "));
+    assert.ok(thinRes.warnings.some((w) => w.startsWith("arrowHead=")), "needle arrowheads must be flagged: " + thinRes.warnings.join(" | "));
+
+    const bold = path.join(tmp, "boldline.sema");
+    fs.writeFileSync(bold, `canvas w=500 h=220 bg=#ffffff figure=method
+rect x=40 y=40 w=120 h=60 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+rect x=260 y=40 w=120 h=60 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=0.8
+line x1=160 y1=70 x2=260 y2=70 stroke=#334155 sw=1.6 arrow=end
+path d="M 320 70 L 420 70 L 420 140" stroke=#334155 sw=1.6 arrow=end`);
+    const boldRes = auditStyle(bold);
+    assert.equal(boldRes.connStroke, 1.6, `topconf stroke reads 1.6px (got ${boldRes.connStroke})`);
+    assert.equal(boldRes.arrowHead, 13, `stroke-scaled head 0.9*9*1.6 = 13px (got ${boldRes.arrowHead})`);
+    assert.ok(!boldRes.warnings.some((w) => /^(connStroke|arrowHead)=/.test(w)), "1.6px wires with a 13px head must pass: " + boldRes.warnings.join(" | "));
+
+    const refCovered = path.join(tmp, "refcovered.sema");
+    fs.writeFileSync(refCovered, `canvas w=420 h=220 bg=#ffffff figure=method
+text id=t1 x=40 y=60 size=20 text="Header"
+icon kind=clock ref=t1 pos=right gap=8 media=1 color=#047857
+rect x=20 y=20 w=300 h=80 rx=6 fill=#e9f8ee stroke=#047857 sw=0.8
+text x=40 y=170 size=16 text="tail"`);
+    assert.equal(auditStyle(refCovered).occludedMedia, 1, "a ref-anchored glyph painted over by a later card must be caught");
+    const refVisible = path.join(tmp, "refvisible.sema");
+    fs.writeFileSync(refVisible, `canvas w=420 h=220 bg=#ffffff figure=method
+rect x=20 y=20 w=300 h=80 rx=6 fill=#e9f8ee stroke=#047857 sw=0.8
+text id=t1 x=40 y=60 size=20 text="Header"
+icon kind=clock ref=t1 pos=right gap=8 media=1 color=#047857
+text x=40 y=170 size=16 text="tail"`);
+    assert.equal(auditStyle(refVisible).occludedMedia, 0, "a ref-anchored glyph drawn after its card stays visible");
+
+    const glyphOnText = path.join(tmp, "glyphontext.sema");
+    fs.writeFileSync(glyphOnText, `canvas w=420 h=220 bg=#ffffff figure=method
+rect x=20 y=20 w=240 h=110 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=code x=28 y=28 size=40 media=1 color=#1d4ed8
+text x=76 y=44 size=20 weight=700 text="Mined worlds"
+text x=32 y=58 size=20 text="3,183 repos"
+text x=32 y=80 size=16 text="tail"`);
+    const glyphRes = auditStyle(glyphOnText);
+    assert.equal(glyphRes.iconTextOverlap, 1, `a glyph sitting on the first characters of a label must be counted (got ${glyphRes.iconTextOverlap})`);
+    assert.ok(glyphRes.warnings.some((w) => w.startsWith("iconTextOverlap=1")), "icon-over-text must be flagged: " + glyphRes.warnings.join(" | "));
+    const glyphClear = path.join(tmp, "glyphclear.sema");
+    fs.writeFileSync(glyphClear, `canvas w=420 h=220 bg=#ffffff figure=method
+rect x=20 y=20 w=240 h=110 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+icon kind=code x=28 y=20 size=40 media=1 color=#1d4ed8
+text x=76 y=40 size=20 weight=700 text="Mined worlds"
+text x=32 y=94 size=20 text="3,183 repos"
+text x=32 y=116 size=16 text="tail"`);
+    const glyphClearRes = auditStyle(glyphClear);
+    assert.equal(glyphClearRes.iconTextOverlap, 0, `a glyph on the title row with body lines below it is clean (got ${glyphClearRes.iconTextOverlap})`);
+    assert.ok(!glyphClearRes.warnings.some((w) => w.startsWith("iconTextOverlap=")), "clear icon/text separation must pass: " + glyphClearRes.warnings.join(" | "));
+
+    const rp = spawnSync(process.execPath, [path.join(S, "refpick.mjs"), "--text", "Speculative decoding with multiple decoding heads on a frozen LLM backbone and a candidate tree", "--pattern", "architecture", "--k", "4", "--json"], { cwd: root, encoding: "utf8", timeout: 60000 });
+    assert.equal(rp.status, 0, rp.stderr);
+    const rpicks = JSON.parse(rp.stdout).picks;
+    assert.equal(rpicks.length, 4);
+    assert.ok(rpicks.every((x) => x.pattern === "architecture"), "an explicit --pattern must filter out other figure patterns: " + rpicks.map((x) => x.id + ":" + x.pattern).join(","));
+    const sigs = rpicks.map((x) => x.skeleton ? `${x.pattern}|c${x.skeleton.columns}|p${x.skeleton.panels}|t${(x.skeleton.tones || [])[0] || "-"}` : x.id);
+    assert.equal(new Set(sigs).size, sigs.length, "the candidate list must not repeat one skeleton: " + sigs.join(","));
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

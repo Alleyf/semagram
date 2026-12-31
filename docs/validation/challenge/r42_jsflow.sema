@@ -32,9 +32,9 @@ chip_row x=532 y=166 items="CLIP,DINOv2,DINOv1" w=72 h=28 gap=6 rx=6 colors="#e9
 text x=532 y=214 size=20 color=#475569 text="global class tokens"
 text x=532 y=240 size=20 color=#475569 text="K = 3 views"
 
-line x1=208 y1=198 x2=224 y2=198 stroke=#334155 sw=1.2 arrow=end
-line x1=520 y1=198 x2=504 y2=198 stroke=#334155 sw=1.2 arrow=end
-line x1=300 y1=264 x2=300 y2=280 stroke=#334155 sw=1.2 arrow=end
+line x1=208 y1=198 x2=224 y2=198 stroke=#334155 sw=1.6 arrow=end
+line x1=520 y1=198 x2=504 y2=198 stroke=#334155 sw=1.6 arrow=end
+line x1=300 y1=264 x2=300 y2=280 stroke=#334155 sw=1.6 arrow=end
 
 # ---- row B: shared backbone, REPA alignment, asynchronous semantic transport ----
 rect x=32 y=280 w=360 h=172 rx=4 fill=#ffffff stroke=#1d4ed8 sw=1.2
@@ -43,11 +43,11 @@ icon kind=layers ref=t_bb pos=right gap=8 color=#1d4ed8
 text x=44 y=328 size=20 color=#475569 text="backbone · DiT blocks"
 rect x=44 y=340 w=336 h=60 rx=4 fill=#f8fafc stroke=#cbd5e1 sw=0.8
 rect x=60 y=350 w=68 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="Patchify" label_size=16 label_color=#111827
-line x1=128 y1=370 x2=140 y2=370 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=128 y1=370 x2=140 y2=370 stroke=#334155 sw=1.6 arrow=end
 rect x=140 y=350 w=72 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="Self-attn" label_size=16 label_color=#111827
-line x1=212 y1=370 x2=224 y2=370 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=212 y1=370 x2=224 y2=370 stroke=#334155 sw=1.6 arrow=end
 rect x=224 y=350 w=56 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="MLP" label_size=16 label_color=#111827
-line x1=280 y1=370 x2=292 y2=370 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=280 y1=370 x2=292 y2=370 stroke=#334155 sw=1.6 arrow=end
 rect x=292 y=350 w=76 h=40 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=0.8 label="AdaLN(t)" label_size=16 label_color=#111827
 text x=44 y=422 size=20 color=#475569 text="time-conditioned"
 text x=44 y=444 size=20 color=#475569 text="outputs features"
@@ -74,10 +74,10 @@ rect x=720 y=382 w=32 h=12 rx=2 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
 math x=608 y=416 size=16 color=#111827 expr="\beta(t) = 1"
 math x=608 y=438 size=16 color=#111827 expr="t \geq t_c"
 
-line x1=392 y1=400 x2=408 y2=400 stroke=#334155 sw=1.2 arrow=end
-line x1=160 y1=452 x2=160 y2=468 stroke=#334155 sw=1.2 arrow=end
-line x1=372 y1=452 x2=372 y2=468 stroke=#334155 sw=1.2 arrow=end
-line x1=680 y1=280 x2=680 y2=264 stroke=#334155 sw=1.2 arrow=end
+line x1=392 y1=400 x2=408 y2=400 stroke=#334155 sw=1.6 arrow=end
+line x1=160 y1=452 x2=160 y2=468 stroke=#334155 sw=1.6 arrow=end
+line x1=372 y1=452 x2=372 y2=468 stroke=#334155 sw=1.6 arrow=end
+line x1=680 y1=280 x2=680 y2=264 stroke=#334155 sw=1.6 arrow=end
 
 # ---- row C: velocity heads and joint objective ----
 rect x=32 y=468 w=308 h=160 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
@@ -99,11 +99,11 @@ rect x=32 y=644 w=740 h=48 rx=6 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
 text x=48 y=674 size=20 weight=700 color=#111827 text="Joint objective"
 math x=220 y=674 size=16 color=#111827 expr="\mathcal{L} = \mathcal{L}_{\mathrm{img}} + \lambda_C \mathcal{L}_C + \lambda_{\mathrm{REPA}} \mathcal{L}_{\mathrm{REPA}}"
 
-line x1=180 y1=628 x2=180 y2=644 stroke=#334155 sw=1.2 arrow=end
-line x1=560 y1=628 x2=560 y2=644 stroke=#334155 sw=1.2 arrow=end
+line x1=180 y1=628 x2=180 y2=644 stroke=#334155 sw=1.6 arrow=end
+line x1=560 y1=628 x2=560 y2=644 stroke=#334155 sw=1.6 arrow=end
 
 # ---- detached feature path to the gradient-decoupled branch ----
-path d="M 388 452 L 388 460 L 848 460 L 848 282 L 880 282" fill=none stroke=#334155 sw=1.2 arrow=end
+path d="M 388 452 L 388 460 L 848 460 L 848 282 L 880 282" fill=none stroke=#334155 sw=1.6 arrow=end
 
 # ================= right panel: gradient-decoupled semantic branch (JsFlow†) =================
 rect x=868 y=168 w=360 h=544 rx=8 fill=#f2faf4 stroke=#cbd5e1 sw=0.8
@@ -119,19 +119,19 @@ text x=896 y=302 size=20 color=#475569 text="detached (stop-grad)"
 math x=1200 y=278 align=end size=16 color=#111827 expr="h_t"
 vec x=1144 y=288 n=4 cw=10 ch=20 colors="#c9f0da,#86efac,#4ade80,#22c55e"
 
-line x1=1048 y1=316 x2=1048 y2=332 stroke=#334155 sw=1.2 arrow=end
+line x1=1048 y1=316 x2=1048 y2=332 stroke=#334155 sw=1.6 arrow=end
 
 rect x=880 y=332 w=336 h=124 rx=4 fill=#f2faf4 stroke=#0f766e sw=1.2
 text id=t_sb x=896 y=358 size=20 weight=700 color=#111827 text="Semantic branch"
 icon kind=flame ref=t_sb pos=right gap=8 color=#dc2626
 rect x=896 y=370 w=88 h=40 rx=6 fill=#ffffff stroke=#cbd5e1 sw=0.8 label="Norm" label_size=16 label_color=#111827
-line x1=984 y1=390 x2=1000 y2=390 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=984 y1=390 x2=1000 y2=390 stroke=#334155 sw=1.6 arrow=end
 rect x=1000 y=370 w=88 h=40 rx=6 fill=#ffffff stroke=#cbd5e1 sw=0.8 label="MLP" label_size=16 label_color=#111827
-line x1=1088 y1=390 x2=1104 y2=390 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1088 y1=390 x2=1104 y2=390 stroke=#334155 sw=1.6 arrow=end
 rect x=1104 y=370 w=96 h=40 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8 label="Linear" label_size=16 label_color=#111827
 text x=896 y=440 size=20 color=#475569 text="detached semantic head"
 
-line x1=1048 y1=456 x2=1048 y2=472 stroke=#334155 sw=1.2 arrow=end
+line x1=1048 y1=456 x2=1048 y2=472 stroke=#334155 sw=1.6 arrow=end
 
 rect x=880 y=472 w=336 h=72 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 math x=896 y=500 size=16 color=#111827 expr="v_\theta^C = g_\phi(\mathrm{sg}[h_t])"
@@ -143,12 +143,12 @@ rect x=880 y=560 w=336 h=136 rx=4 fill=#ffffff stroke=#0f766e sw=0.8 dash="4,4"
 text x=896 y=584 size=20 weight=700 color=#111827 text="Velocity ambiguity"
 math x=896 y=612 size=16 color=#111827 expr="\Delta \mathcal{L}_{\mathrm{img}}^{*} = V_X(t) - V_Z(t) \geq 0"
 circle cx=920 cy=650 r=10 fill=#dbeafe stroke=#1d4ed8 sw=0.8
-line x1=930 y1=650 x2=976 y2=638 stroke=#64748b sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=930 y1=650 x2=982 y2=650 stroke=#64748b sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=930 y1=650 x2=976 y2=662 stroke=#64748b sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=930 y1=650 x2=976 y2=638 stroke=#64748b sw=1.6 arrow=end
+line x1=930 y1=650 x2=982 y2=650 stroke=#64748b sw=1.6 arrow=end
+line x1=930 y1=650 x2=976 y2=662 stroke=#64748b sw=1.6 arrow=end
 text x=944 y=684 align=middle size=16 color=#475569 text="image only"
 circle cx=1072 cy=650 r=10 fill=#c9f0da stroke=#0f766e sw=0.8
-line x1=1082 y1=650 x2=1132 y2=650 stroke=#0f766e sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=1082 y1=650 x2=1132 y2=650 stroke=#0f766e sw=1.6 arrow=end
 text x=1096 y=684 align=middle size=16 color=#475569 text="+ semantics"
 
 # ================= bottom legend and benchmark scale =================

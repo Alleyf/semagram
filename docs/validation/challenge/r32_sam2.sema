@@ -49,16 +49,16 @@ text x=1040 y=266 size=16 align=middle color=#334155 text="mask + frame"
 text x=1040 y=288 size=16 align=middle color=#334155 text="conv fusion"
 
 # loop arrows
-line x1=512 y1=144 x2=532 y2=144 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=748 y1=144 x2=768 y2=144 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=944 y1=144 x2=964 y2=144 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-path d="M 1052 176 L 1052 200 L 1040 200 L 1040 216" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=948 y1=256 x2=832 y2=256 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-path d="M 812 296 L 812 306 L 520 306 L 520 196 L 642 196 L 642 176" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=512 y1=144 x2=532 y2=144 stroke=#334155 sw=1.6 arrow=end
+line x1=748 y1=144 x2=768 y2=144 stroke=#334155 sw=1.6 arrow=end
+line x1=944 y1=144 x2=964 y2=144 stroke=#334155 sw=1.6 arrow=end
+path d="M 1052 176 L 1052 200 L 1040 200 L 1040 216" stroke=#334155 sw=1.6 arrow=end
+line x1=948 y1=256 x2=832 y2=256 stroke=#334155 sw=1.6 arrow=end
+path d="M 812 296 L 812 306 L 520 306 L 520 196 L 642 196 L 642 176" stroke=#334155 sw=1.6 arrow=end
 
 # frame embedding + skip connection from image encoder
-path d="M 300 144 L 320 144 L 320 104 L 642 104 L 642 112" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="frame embedding" label_size=16 label_color=#334155 label_bg=#ffffff
-path d="M 300 88 L 850 88 L 850 112" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="skip connection" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 300 144 L 320 144 L 320 104 L 642 104 L 642 112" stroke=#334155 sw=1.6 arrow=end label="frame embedding" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 300 88 L 850 88 L 850 112" stroke=#334155 sw=1.6 arrow=end label="skip connection" label_size=16 label_color=#334155 label_bg=#ffffff
 
 # ===== bottom zone: data engine + SA-V dataset =====
 zone x=20 y=348 w=1200 h=408 fill=none stroke=#94a3b8 sw=0.8 rx=8 dash="4,3"
@@ -93,8 +93,8 @@ text x=720 y=528 size=20 color=#334155 text="8.4x faster"
 text x=720 y=556 size=20 color=#334155 text="197.0K masklets"
 
 # phase arrows
-line x1=340 y1=460 x2=380 y2=460 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
-line x1=680 y1=460 x2=720 y2=460 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px
+line x1=340 y1=460 x2=380 y2=460 stroke=#334155 sw=1.6 arrow=end
+line x1=680 y1=460 x2=720 y2=460 stroke=#334155 sw=1.6 arrow=end
 
 # annotation time bars (paper numbers)
 text x=40 y=580 size=16 color=#475569 text="annotation time (s)"
@@ -115,8 +115,8 @@ text x=640 y=742 size=20 color=#334155 text="PVS task"
 text x=760 y=742 size=20 color=#334155 text="promptable-visual-segmentation"
 
 # data engine feedback loop: SA-V -> re-train SAM 2
-path d="M 1124 612 L 1180 612 L 1180 388 L 734 388 L 734 396" stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="re-train in the loop" label_size=16 label_color=#334155 label_bg=#ffffff
+path d="M 1124 612 L 1180 612 L 1180 388 L 734 388 L 734 396" stroke=#334155 sw=1.6 arrow=end label="re-train in the loop" label_size=16 label_color=#334155 label_bg=#ffffff
 
 # row-to-row arrows: model <-> data engine
-line x1=1030 y1=316 x2=1030 y2=348 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="SAM 2 in the loop" label_size=16 label_color=#334155 label_bg=#ffffff
-line x1=340 y1=348 x2=340 y2=316 stroke=#334155 sw=1.2 arrow=end arrow_size=5 arrow_units=px label="SA-V training data" label_size=16 label_color=#334155 label_bg=#ffffff
+line x1=1030 y1=316 x2=1030 y2=348 stroke=#334155 sw=1.6 arrow=end label="SAM 2 in the loop" label_size=16 label_color=#334155 label_bg=#ffffff
+line x1=340 y1=348 x2=340 y2=316 stroke=#334155 sw=1.6 arrow=end label="SA-V training data" label_size=16 label_color=#334155 label_bg=#ffffff
