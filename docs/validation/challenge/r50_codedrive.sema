@@ -1,0 +1,142 @@
+# figure-type: architecture
+# topology: closed-loop — 几何反馈回路把投影残差回灌到视角选择与 2D 观测，驱动 3D 场景代码迭代收敛
+# evidence: modules=Scene Coding Agent|Geometric solver|World renderer|Counterfactual edits|Geometric feedback; examples=Driving log|driving road|Proxy video|Generated video; numbers=~
+# reference: HD03 — NeurIPS 2026 architecture 参考图（2 栏 2 面板、aspect 1.39、blue/green 色系）贴合两阶段 场景编码 → 世界渲染 版式
+
+canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Scene Coding Agent (Stage 1: Real -> Code) ----
+rect x=32 y=32 w=748 h=828 rx=4 fill=#f5f9ff stroke=#d9e1ea sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text x=84 y=72 size=28 weight=700 color=#1d4ed8 text="Scene Coding Agent"
+text x=84 y=100 size=16 color=#475569 text="Real → Code"
+
+# driving log scene photo + log card
+asset x=48 y=112 w=184 h=138 src="assets/cache/76e2c11eb94f48b2a2e6a399f4d6ab111c0a00120c2d8f35266f131c5587da50.jpg" semantic=photo_sample frame=1 rx=2 fit=cover clip=round
+text x=140 y=276 align=middle size=16 color=#475569 text="Driving log: road video"
+rect x=248 y=112 w=216 h=168 rx=4 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+icon kind=camera media=1 size=40 x=260 y=124 color=#1d4ed8
+text x=304 y=152 size=20 color=#111827 text="Camera poses"
+icon kind=map media=1 size=40 x=260 y=170 color=#1d4ed8
+text x=304 y=198 size=20 color=#111827 text="HD map & tracks"
+icon kind=video media=1 size=40 x=260 y=216 color=#1d4ed8
+text x=304 y=244 size=20 color=#111827 text="Recorded video"
+
+# MLLM scene construction agent
+rect x=488 y=112 w=276 h=172 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+icon kind=robot media=1 size=40 x=712 y=114 color=#1d4ed8
+text x=500 y=140 size=20 weight=700 color=#111827 text="MLLM scene agent"
+rect x=500 y=156 w=240 h=36 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=512 y=182 size=20 color=#111827 text="Keyframe inspection"
+rect x=500 y=196 w=240 h=36 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=512 y=222 size=20 color=#111827 text="2D class observations"
+rect x=500 y=236 w=240 h=36 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=512 y=262 size=20 color=#111827 text="3D asset library"
+
+# executable scene code
+rect x=48 y=304 w=592 h=124 rx=6 fill=#fff6df stroke=#cbd5e1 sw=1.2
+text id=t_code x=64 y=334 size=20 weight=700 color=#111827 text="Executable scene code"
+icon kind=code ref=t_code pos=right gap=10 media=1 size=40 color=#b45309
+text x=352 y=334 size=16 color=#475569 text="asset ID + params"
+tokens x=64 y=350 items="truck,sedan,tree,bldg,lane,sign" w=56 h=32 gap=6 size=16 colors="#ffffff" sw=1.2 stroke=#1e293b
+chip_row x=64 y=390 items="pos,size,yaw,color,traj" w=56 h=28 gap=6 size=16 colors="#eaf4ff"
+text x=444 y=370 size=16 color=#475569 text="geometry · appearance"
+text x=444 y=404 size=16 color=#475569 text="motion · editable attrs"
+
+# geometric solver
+rect x=48 y=448 w=356 h=304 rx=6 fill=#e9f8ee stroke=#94a3b8 sw=1.2
+illustration x=340 y=452 size=44 kind=point_cloud
+text x=64 y=480 size=20 weight=700 color=#111827 text="Geometric solver"
+rect x=64 y=492 w=324 h=40 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=76 y=520 size=20 color=#111827 text="Back-project 2D"
+text x=228 y=520 size=16 color=#475569 text="VGGT-Omega depth"
+rect x=64 y=540 w=324 h=40 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=76 y=568 size=20 color=#111827 text="Discrete sampling"
+text x=244 y=568 size=16 color=#475569 text="Eq. 4 IoU gain"
+rect x=64 y=588 w=324 h=40 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=76 y=616 size=20 color=#111827 text="Soft refinement"
+text x=220 y=616 size=16 color=#475569 text="sigmoid SoftBox"
+text x=64 y=664 size=20 color=#475569 text="Physical feasibility"
+text x=64 y=692 size=20 color=#475569 text="lanes · swept regions"
+math x=64 y=728 size=16 color=#111827 expr="\mathrm{IoU}_{\mathrm{multi}}(S, O) = \frac{\sum_{t} |M^{t}_{\mathrm{obs}} \cap M^{t}_{\mathrm{proj}}(S)|}{\sum_{t} |M^{t}_{\mathrm{obs}} \cup M^{t}_{\mathrm{proj}}(S)|}"
+
+# geometric feedback loop
+rect x=424 y=448 w=276 h=220 rx=6 fill=#fff6df stroke=#cbd5e1 sw=1.2
+icon kind=refresh media=1 size=40 x=640 y=452 color=#b45309
+text x=440 y=480 size=20 weight=700 color=#111827 text="Geometric feedback"
+text x=440 y=516 size=20 color=#111827 text="Project 3D → frames"
+text x=440 y=548 size=20 color=#111827 text="Residual selects views"
+text x=440 y=580 size=20 color=#111827 text="New 2D observations"
+text x=440 y=612 size=20 color=#111827 text="Iterative until stable"
+math x=440 y=648 size=16 color=#111827 expr="E^{t}_{\mathrm{res}} = \frac{1}{|K|} \sum_{c \in K} (1 - \mathrm{IoU}_{t,c})"
+
+# final world state
+rect x=428 y=684 w=336 h=96 rx=6 fill=#f1f5f9 stroke=#cbd5e1 sw=1.2
+text x=444 y=712 size=20 weight=700 color=#111827 text="Final world state"
+text x=444 y=740 size=16 color=#475569 text="code + camera poses"
+text x=444 y=764 size=16 color=#475569 text="editable, re-renderable"
+
+# legend + reported gains (paper numbers)
+line x1=64 y1=820 x2=104 y2=820 stroke=#334155 sw=1.6
+text x=112 y=826 size=16 color=#475569 text="data flow"
+line x1=212 y1=820 x2=252 y2=820 stroke=#334155 sw=1.6 dash="6,4"
+text x=260 y=826 size=16 color=#475569 text="feedback loop"
+text x=48 y=852 size=16 color=#475569 text="Scene: driving road (J. Sullivan, public domain), Wikimedia Commons"
+
+# ---- panel 2: World Renderer (Stage 2: Code -> Real) ----
+rect x=852 y=216 w=356 h=480 rx=4 fill=#f4fbf6 stroke=#d9e1ea sw=1.2
+illustration x=868 y=224 size=24 kind=step_badge n=2 color=#0f766e
+text x=904 y=254 size=24 weight=700 color=#0f766e text="World Renderer"
+text x=904 y=278 size=16 color=#475569 text="Code → Real"
+
+# world state -> proxy video
+rect x=868 y=290 w=324 h=44 rx=4 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+text x=880 y=318 size=20 weight=700 color=#111827 text="World state"
+math x=1012 y=318 size=16 color=#111827 expr="W = (S_{\mathrm{final}}, \mathrm{Camera})"
+rect x=868 y=354 w=132 h=64 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=880 y=382 size=20 weight=700 color=#111827 text="Blender"
+text x=880 y=404 size=16 color=#475569 text="renderer"
+illustration x=1016 y=352 size=80 kind=render_grid n=4
+text x=1108 y=382 size=16 color=#475569 text="Proxy video"
+text x=1108 y=404 size=16 color=#475569 text="no textures"
+
+# world renderer (fine-tuned video model)
+rect x=868 y=438 w=324 h=184 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+text x=880 y=466 size=20 weight=700 color=#111827 text="World renderer model"
+rect x=880 y=476 w=300 h=36 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=892 y=502 size=20 weight=700 color=#111827 text="Video encoder · proxy, real"
+rect x=880 y=516 w=300 h=36 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=892 y=542 size=20 weight=700 color=#111827 text="Velocity net · flow training"
+rect x=880 y=556 w=300 h=36 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text x=892 y=582 size=20 weight=700 color=#111827 text="Conditioning · frame + text"
+math x=880 y=614 size=12 color=#111827 expr="L_{\mathrm{video}} = \mathbb{E}\left[\lVert v_{\phi}(z_s, s, z_{\mathrm{proxy}}, c_{\mathrm{ref}}) - (z_{\mathrm{real}} - \epsilon) \rVert^{2}_{2}\right]"
+rect x=868 y=642 w=324 h=44 rx=6 fill=#e9f8ee stroke=#cbd5e1 sw=1.2
+text x=880 y=670 size=20 weight=700 color=#111827 text="Generated video"
+illustration x=1124 y=646 size=36 kind=render_grid n=2
+
+# counterfactual edits (shared renderer): W' replaces W and re-enters the render chain
+rect x=852 y=716 w=356 h=144 rx=4 fill=#fff6df stroke=#d9e1ea sw=1.2
+text id=t_cf x=868 y=748 size=20 weight=700 color=#111827 text="Counterfactual edits"
+icon kind=pencil ref=t_cf pos=right gap=10 media=1 size=40 color=#b45309
+math x=868 y=784 size=16 color=#111827 expr="W' = \mathrm{Edit}(W, u)"
+text x=868 y=810 size=16 color=#475569 text="viewpoint · lane change"
+text x=868 y=834 size=16 color=#475569 text="cut-in · no retraining"
+
+
+# ---- data-flow connectors ----
+line x1=464 y1=198 x2=488 y2=198 stroke=#334155 sw=1.6 arrow=end
+line x1=626 y1=284 x2=626 y2=304 stroke=#334155 sw=1.6 arrow=end
+line x1=356 y1=280 x2=356 y2=304 stroke=#334155 sw=1.6 arrow=end
+line x1=228 y1=428 x2=228 y2=448 stroke=#334155 sw=1.6 arrow=end
+line x1=100 y1=448 x2=100 y2=428 stroke=#334155 sw=1.6 arrow=end
+line x1=560 y1=428 x2=560 y2=448 stroke=#334155 sw=1.6 arrow=end
+path d="M 700 580 L 748 580 L 748 284" arrow=end stroke=#334155 sw=1.6 dash="6,4"
+line x1=404 y1=712 x2=428 y2=712 stroke=#334155 sw=1.6 arrow=end
+path d="M 764 740 L 792 740 L 792 312 L 868 312" arrow=end stroke=#334155 sw=1.6
+path d="M 868 318 L 828 318 L 828 780 L 852 780" arrow=end stroke=#334155 sw=1.6
+path d="M 1208 780 L 1224 780 L 1224 312 L 1192 312" arrow=end stroke=#334155 sw=1.6
+line x1=920 y1=334 x2=920 y2=354 stroke=#334155 sw=1.6 arrow=end
+line x1=1000 y1=386 x2=1024 y2=386 stroke=#334155 sw=1.6 arrow=end
+line x1=1056 y1=418 x2=1056 y2=438 stroke=#334155 sw=1.6 arrow=end
+line x1=1030 y1=622 x2=1030 y2=642 stroke=#334155 sw=1.6 arrow=end

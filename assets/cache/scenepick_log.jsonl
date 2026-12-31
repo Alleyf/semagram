@@ -98,3 +98,17 @@
 {"ts":"2026-12-31T06:51:16.432Z","query":"wet street","action":"miss","reason":"no freely licensed candidate"}
 {"ts":"2026-12-31T06:51:25.048Z","query":"office panorama","action":"fetched","id":"scene_moscow_6_2026_prosecutor_general_s_office_of_the","added":["scene_moscow_6_2026_prosecutor_general_s_office_of_the"]}
 {"ts":"2026-12-31T06:56:50.125Z","query":"wind tunnel","action":"fetched","id":"scene_r52_wind_tunnel_control_room","added":["scene_r52_wind_tunnel_control_room","scene_r52_wind_tunnel_working_section"]}
+{"ts":"2026-12-31T07:48:13.781Z","query":"driving road","action":"hit","id":"scene_driving_road","coverage":1}
+{"ts":"2026-12-31T07:56:51.994Z","query":"driving road","action":"hit","id":"scene_driving_road","coverage":1}
+{"ts":"2026-12-31T07:57:26.836Z","query":"highway traffic","action":"hit","id":"scene_west_yellowstone_mt_usa_targhee_pass_highway_202","coverage":1}
+{"ts":"2026-12-31T07:57:26.914Z","query":"self driving car","action":"hit","id":"scene_waymo_self_driving_car_side_view_gk","coverage":1}
+{"ts":"2026-12-31T07:57:46.316Z","query":"workshop tools","action":"hit","id":"scene_electrician_at_the_eletrotecnica_bene_workshop_s","coverage":1}
+{"ts":"2026-12-31T08:07:00.279Z","query":"robotic surgery","action":"hit","id":"scene_robotic_spinal_surgery","coverage":1}
+{"ts":"2026-12-31T08:08:10.533Z","query":"laparoscopic surgery","action":"miss","reason":"no freely licensed candidate"}
+{"ts":"2026-12-31T08:08:15.240Z","query":"endoscopic surgery","action":"miss","reason":"no freely licensed candidate"}
+{"ts":"2026-12-31T08:08:15.339Z","query":"surgery operating room","action":"hit","id":"scene_oral_surgery_operating_room","coverage":1}
+{"ts":"2026-12-31T08:10:44.282Z","query":"workshop tools","action":"hit","id":"scene_electrician_at_the_eletrotecnica_bene_workshop_s","coverage":1}
+{"ts":"2026-12-31T08:18:40.641Z","query":"da Vinci surgical system","action":"miss","reason":"no freely licensed candidate"}
+{"ts":"2026-12-31T08:18:58.350Z","query":"minimally invasive surgery","action":"fetched","id":"scene_gross_pathology_of_minimally_invasive_colorectal","added":["scene_gross_pathology_of_minimally_invasive_colorectal"]}
+{"ts":"2026-12-31T08:19:07.389Z","query":"surgeon console","action":"miss","reason":"no freely licensed candidate"}
+{"ts":"2026-12-31T09:09:30.836Z","query":"surgery operating room","action":"hit","id":"scene_oral_surgery_operating_room","coverage":1}

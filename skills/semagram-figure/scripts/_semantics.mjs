@@ -117,7 +117,7 @@ export const ROLE_SEMANTICS = {
   warn: ["warn", "warning", "alert", "risk", "error", "hazard", "fail", "collapse", "overflow", "violate", "unsafe", "caution", "danger", "toxic", "mass", "loss", "degrad", "skew","violation",],
   target: ["target", "goal", "objective", "oracle", "label", "ground", "desired", "reference", "credit", "reward", "precision", "aim", "optimum", "optimal", "offline", "verify", "verifier", "frontier"],
   pin: ["anchor", "anchored", "pin", "fix", "point", "location", "position", "keyframe", "landmark", "coordinate", "reference", "ground", "shared"],
-  recycle: ["recycle", "reuse", "loop", "rollback", "re-entry", "refresh", "repeat", "feedback", "recur", "draft", "cancel", "restart", "recycle"],
+  recycle: ["recycle", "reuse", "replay", "loop", "rollback", "re-entry", "refresh", "repeat", "feedback", "recur", "draft", "cancel", "restart", "recycle"],
   scissors: ["cut", "prune", "trim", "split", "crop", "clip", "compress", "reduce", "shorten", "truncate", "select", "prefix", "suffix", "chunk"],
   wrench: ["fix", "repair", "tune", "adjust", "calibrate", "configure", "debug", "patch", "modify", "optimizer", "update", "tool"],
   rocket: ["launch", "deploy", "boost", "fast", "speed", "scale", "accelerate", "ship", "efficient", "bootstrap", "init", "start"],

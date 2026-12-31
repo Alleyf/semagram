@@ -35,7 +35,7 @@ illustration x=48 y=42 size=24 kind=step_badge n=1 color=#be123c
 illustration x=48 y=462 size=24 kind=step_badge n=2 color=#b45309
 illustration x=920 y=538 size=24 kind=step_badge n=3 color=#1d4ed8
 icon kind=video x=844 y=40 size=44 media=1 color=#be123c
-icon kind=camera x=56 y=96 size=44 media=1 color=#be123c
+icon kind=cpu x=56 y=96 size=44 media=1 color=#be123c
 icon kind=scale x=56 y=276 size=44 media=1 color=#be123c
 icon kind=database x=660 y=96 size=44 media=1 color=#be123c
 icon kind=q_bubble x=840 y=458 size=44 media=1 color=#b45309
