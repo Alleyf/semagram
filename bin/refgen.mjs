@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pickReferences } from "../skills/semagram-figure/scripts/refpick.mjs";
 import { CATALOG_PATH, SKELETON_PATH, loadSkeletons, fitPanels, normalizePanels, layoutIoU } from "../skills/semagram-figure/scripts/ref_skeleton.mjs";
+import { keywordHit, ICON_SEMANTICS } from "../skills/semagram-figure/scripts/_semantics.mjs";
 
 export { CATALOG_PATH, SKELETON_PATH, loadSkeletons, fitPanels };
 
@@ -55,10 +56,20 @@ const MEDIA_ICON_RULES = [
   [/model|backbone|encoder|decoder|transformer|network|module|architecture|head|llm|vlm|vit|vae|planner|critic|diffusion/i, "cpu"],
 ];
 export function mediaIconFor(spec) {
+  const title = spec.title || "";
   const extra = Array.isArray(spec.extra) ? spec.extra : spec.extra ? [spec.extra] : [];
-  const text = [spec.title || "", ...(spec.items || []).map((it) => (typeof it === "string" ? it : `${it.title || ""} ${(it.sub || []).join(" ")}`)), ...extra].join(" ");
-  for (const [re, kind] of MEDIA_ICON_RULES) if (re.test(text)) return kind;
-  return "cube";
+  const text = [title, ...(spec.items || []).map((it) => (typeof it === "string" ? it : `${it.title || ""} ${(it.sub || []).join(" ")}`)), ...extra].join(" ");
+  // Round 51: the glyph is anchored beside the panel title, so its kind has to name the title's
+  // concept — a `grid` glyph beside "Candidate Tree" borrowed the word "token" from the evidence
+  // header and was flagged once anchored icons stopped reading the header vocabulary.
+  const byRule = (t) => { for (const [re, kind] of MEDIA_ICON_RULES) if (re.test(t)) return kind; return null; };
+  const fits = (kind) => keywordHit(kind, title, ICON_SEMANTICS);
+  const fromTitle = byRule(title);
+  if (fromTitle && fits(fromTitle)) return fromTitle;
+  for (const [, kind] of MEDIA_ICON_RULES) if (fits(kind)) return kind;
+  const fromBody = byRule(text);
+  if (fromBody && fits(fromBody)) return fromBody;
+  return fromTitle || fromBody || "cube";
 }
 
 const snap4 = (v) => Math.round(v / 4) * 4;

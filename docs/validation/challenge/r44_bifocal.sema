@@ -141,7 +141,6 @@ math x=1046 y=356 size=16 color=#1e293b expr="W_K = W_V = I_d"
 text x=896 y=380 size=16 color=#475569 text="far KV 0 B stored"
 
 text id=t_res x=896 y=424 size=20 weight=700 color=#1e293b text="Near residual"
-icon kind=sliders media=1 ref=t_res pos=right gap=8 color=#b45309
 math x=896 y=450 size=16 color=#1e293b expr="K_{\mathrm{near}} = K_{\mathrm{sh}} + \alpha_K \odot \Delta K_{\mathrm{priv}}"
 math x=896 y=474 size=16 color=#1e293b expr="V_{\mathrm{near}} = V_{\mathrm{sh}} + \alpha_V \odot \Delta V_{\mathrm{priv}}"
 math x=896 y=498 size=16 color=#1e293b expr="\alpha_K = \alpha_V = 0\ \mathrm{init}"
@@ -153,7 +152,7 @@ text x=896 y=570 size=16 color=#1e293b text="1.23% (4B) · 4.19% (8B)"
 
 # ================= lower-right panel: fused Triton kernel =================
 text id=t_ker x=884 y=644 size=20 weight=700 color=#b45309 text="Fused Triton kernel"
-icon kind=lightning media=1 ref=t_ker pos=right gap=8 color=#b45309
+icon kind=chip media=1 ref=t_ker pos=right gap=8 color=#b45309
 text x=900 y=674 size=16 color=#1e293b text="far gather"
 text x=1008 y=674 size=16 color=#1e293b text="key fusion"
 math x=1128 y=674 size=16 color=#1e293b expr="\mathrm{late}\ W_V"

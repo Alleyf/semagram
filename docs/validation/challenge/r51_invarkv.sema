@@ -1,0 +1,185 @@
+# figure-type: architecture
+# topology: zoom-multiscale — 缓存淘汰与融合核的关键创新藏在模块内部细节里，用 zoom_callout 从 4-bit 池呼出缓存布局放大面板，主面板保留完整两层流程
+# evidence: modules=4-bit evicting cache|Fused attention kernel|Serving engine|Schedule invariance|Verify drafts; examples=Qwen3-VL-4B-Thinking|AIME 2024/2025|Batch X|Batch Y|Resume 1,281; numbers=1,024|512|32|64|128|256|0.8|0.18|0.46; illustrative=~; abbr=~
+# reference: HD03 — 2 栏 2 面板、大左主面板 + 右下细节面板的架构骨架与蓝/绿粉彩色系，正好对应 InvariKV 总览 + 缓存布局放大
+
+canvas w=1240 h=892 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: InvariKV overview ----
+rect x=32 y=32 w=748 h=828 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+# ---- panel 2: Cache layout detail ----
+rect x=852 y=216 w=356 h=480 rx=4 fill=#f4fbf6 stroke=#cbd5e1 sw=1.2
+
+# ---- nested bands inside panel 1 ----
+rect x=48 y=96 w=716 h=234 rx=6 fill=#f3f8ff stroke=#cbd5e1 sw=0.8
+rect x=48 y=350 w=716 h=232 rx=6 fill=#e4f5ea stroke=#cbd5e1 sw=0.8
+rect x=48 y=602 w=716 h=244 rx=6 fill=#f1f8ff stroke=#cbd5e1 sw=0.8
+
+# ---- nested cards ----
+rect x=64 y=640 w=316 h=160 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=392 y=640 w=356 h=160 rx=6 fill=#e4f5ea stroke=#94a3b8 sw=0.8
+
+# ---- panel 1 content ----
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=tA x=84 y=72 size=24 weight=700 color=#111827 text="InvariKV overview"
+
+# band A1: many schedules, one token sequence
+text id=tA1 x=64 y=128 size=20 weight=700 color=#111827 text="Many schedules, one token sequence"
+text x=748 y=128 size=16 weight=700 color=#334155 align=end text="Step 1 · Step 2 · Retry · Step k · k+1"
+text x=64 y=148 size=16 color=#475569 text="Qwen3-VL-4B-Thinking"
+text x=236 y=148 size=16 color=#475569 text="AIME 2024/2025"
+text x=748 y=148 size=20 weight=700 color=#111827 align=end text="Committed tokens"
+text x=64 y=176 size=20 color=#111827 text="Batch X · 4 tokens/step"
+text x=64 y=204 size=20 color=#111827 text="Batch Y · 1 token/step"
+text x=64 y=232 size=20 weight=700 color=#334155 text="Same r, seed → same chains"
+line x1=304 y1=172 x2=324 y2=184 stroke=#334155 sw=1.6
+line x1=304 y1=200 x2=324 y2=184 stroke=#334155 sw=1.6
+line x1=324 y1=184 x2=340 y2=184 stroke=#334155 sw=1.6 arrow=end
+line x1=340 y1=156 x2=340 y2=248 stroke=#334155 sw=1.6
+tokens x=348 y=156 w=60 h=30 gap=4 size=16 items="I,like,green,tea,...,it" fill=#fff6df stroke=#111827 sw=1.2
+text x=378 y=204 size=20 color=#334155 align=middle text="1,246"
+text x=442 y=204 size=20 color=#334155 align=middle text="1,247"
+text x=506 y=204 size=20 color=#334155 align=middle text="1,248"
+text x=570 y=204 size=20 color=#334155 align=middle text="1,249"
+text x=698 y=204 size=20 color=#334155 align=middle text="1,279"
+tokens x=348 y=216 w=60 h=30 gap=4 size=16 items="keeps,me,warm,at,night" fill=#fff6df stroke=#111827 sw=1.2
+text x=378 y=262 size=20 color=#334155 align=middle text="1,280"
+text x=442 y=262 size=20 color=#334155 align=middle text="1,281"
+text x=506 y=262 size=20 color=#334155 align=middle text="1,282"
+text x=570 y=262 size=20 color=#334155 align=middle text="1,283"
+text x=634 y=262 size=20 color=#334155 align=middle text="1,284"
+rect x=348 y=276 w=54 h=24 rx=4 fill=#fff6df stroke=#111827 sw=1.2
+rect x=406 y=276 w=54 h=24 rx=4 fill=#fff6df stroke=#111827 sw=1.2
+rect x=464 y=276 w=54 h=24 rx=4 fill=#e2e8f0 stroke=#111827 sw=1.2
+rect x=522 y=276 w=54 h=24 rx=4 fill=#e2e8f0 stroke=#111827 sw=1.2
+text x=375 y=294 size=16 color=#111827 align=middle text="1,279"
+text x=433 y=294 size=16 color=#111827 align=middle text="1,280"
+text x=491 y=294 size=16 color=#111827 align=middle text="PAD"
+text x=549 y=294 size=16 color=#111827 align=middle text="PAD"
+line x1=580 y1=288 x2=608 y2=288 stroke=#334155 sw=1.6 arrow=end
+text x=616 y=296 size=20 weight=700 color=#111827 text="Resume 1,281"
+text x=64 y=264 size=20 weight=700 color=#111827 text="Drafts"
+tokens x=64 y=272 w=68 h=24 gap=2 size=16 items="I,want,coffee,Unused" item_colors="#c9f0da,#fff6df,#fecaca,#e2e8f0" stroke=#111827 sw=1.2
+text x=64 y=316 size=16 weight=700 color=#334155 text="Accept · Correct · No vote"
+text x=344 y=320 size=16 color=#475569 text="1,248 Vote only"
+text x=480 y=320 size=16 weight=700 color=#334155 text="1,280 Vote + Refresh · stop"
+
+# band A2: 4-bit evicting cache + position-anchored update schedule (R2)
+text id=tA2 x=64 y=384 size=20 weight=700 color=#111827 text="4-bit evicting cache"
+icon kind=database ref=tA2 pos=right gap=10 media=1 size=36 color=#0f766e
+text x=748 y=384 size=20 weight=700 color=#0f766e align=end text="Schedule invariance"
+tokens x=256 y=416 w=32 h=30 gap=4 size=12 items="32,64,96,128,160,192,224,256" fill=#fff6df stroke=#111827 sw=1.2
+text x=64 y=468 size=20 color=#111827 text="Vote ×32 (R1)"
+text x=64 y=492 size=20 color=#111827 text="Page mean ×64"
+text x=64 y=516 size=20 color=#111827 text="Pack ×128 · R3 cut"
+text x=64 y=540 size=20 color=#111827 text="Refresh ×256 (R2)"
+line x1=252 y1=464 x2=544 y2=464 stroke=#cbd5e1 sw=0.8 overlay=1
+line x1=252 y1=488 x2=544 y2=488 stroke=#cbd5e1 sw=0.8 overlay=1
+line x1=252 y1=512 x2=544 y2=512 stroke=#cbd5e1 sw=0.8 overlay=1
+line x1=252 y1=536 x2=544 y2=536 stroke=#cbd5e1 sw=0.8 overlay=1
+line x1=272 y1=446 x2=272 y2=464 stroke=#64748b sw=1.2 overlay=1
+line x1=308 y1=446 x2=308 y2=488 stroke=#64748b sw=1.2 overlay=1
+line x1=344 y1=446 x2=344 y2=464 stroke=#64748b sw=1.2 overlay=1
+line x1=380 y1=446 x2=380 y2=512 stroke=#64748b sw=1.2 overlay=1
+line x1=416 y1=446 x2=416 y2=464 stroke=#64748b sw=1.2 overlay=1
+line x1=452 y1=446 x2=452 y2=488 stroke=#64748b sw=1.2 overlay=1
+line x1=488 y1=446 x2=488 y2=464 stroke=#64748b sw=1.2 overlay=1
+line x1=524 y1=446 x2=524 y2=536 stroke=#64748b sw=1.2 overlay=1
+circle cx=272 cy=464 r=5 fill=#0f766e
+circle cx=308 cy=464 r=5 fill=#0f766e
+circle cx=344 cy=464 r=5 fill=#0f766e
+circle cx=380 cy=464 r=5 fill=#0f766e
+circle cx=416 cy=464 r=5 fill=#0f766e
+circle cx=452 cy=464 r=5 fill=#0f766e
+circle cx=488 cy=464 r=5 fill=#0f766e
+circle cx=524 cy=464 r=5 fill=#0f766e
+poly pts="308,482 314,488 308,494 302,488" fill=#1d4ed8 stroke=#1d4ed8 sw=0.8
+poly pts="380,482 386,488 380,494 374,488" fill=#1d4ed8 stroke=#1d4ed8 sw=0.8
+poly pts="452,482 458,488 452,494 446,488" fill=#1d4ed8 stroke=#1d4ed8 sw=0.8
+poly pts="524,482 530,488 524,494 518,488" fill=#1d4ed8 stroke=#1d4ed8 sw=0.8
+rect x=376 y=508 w=8 h=8 fill=#b45309
+rect x=520 y=508 w=8 h=8 fill=#b45309
+circle cx=524 cy=536 r=6 fill=#dc2626
+rect x=548 y=432 w=200 h=56 rx=4 fill=#dcf3e5 stroke=#94a3b8 sw=0.8
+text x=560 y=456 size=20 weight=700 color=#111827 text="4-bit pool"
+text x=560 y=480 size=16 color=#334155 text="units of 1,024 tokens"
+text x=548 y=520 size=20 color=#111827 text="Votes in kernel"
+text x=548 y=544 size=20 color=#111827 text="Accepted positions"
+text x=548 y=568 size=16 color=#111827 text="Evicted never return"
+
+# band A3: serving engine, kernel and verification
+text id=tA3 x=64 y=632 size=20 weight=700 color=#111827 text="Serving engine · kernel"
+illustration x=304 y=606 size=28 kind=server color=#1d4ed8
+text x=356 y=632 size=20 weight=700 color=#0f766e text="R4: fixed shapes"
+text id=tK x=80 y=672 size=20 weight=700 color=#111827 text="Fused attention kernel"
+icon kind=chip ref=tK pos=right gap=8 media=1 size=36 color=#1d4ed8
+illustration x=80 y=688 size=52 kind=matrix n=4
+text x=148 y=704 size=20 color=#111827 text="4 heads × 4 positions"
+text x=148 y=728 size=20 color=#111827 text="16 rows per KV head"
+text x=148 y=752 size=20 color=#111827 text="1 KV read · 4 positions"
+text x=80 y=774 size=20 weight=700 color=#334155 text="tiles keyed by position (R4)"
+text x=80 y=792 size=20 weight=700 color=#334155 text="splits: min(16, pool/4096)"
+text id=tE x=408 y=672 size=20 weight=700 color=#111827 text="Verify drafts · batching"
+icon kind=shield ref=tE pos=right gap=8 media=1 size=36 color=#0f766e
+text x=408 y=698 size=20 color=#111827 text="Drafter: up to 3 tokens"
+text x=408 y=720 size=20 color=#111827 text="suffix match ≤ 32"
+text x=748 y=720 size=20 color=#111827 align=end text="no draft model"
+math x=408 y=744 size=20 expr="\hat{x}_p = \mathrm{Sample}(\ell_p, u(\mathrm{seed}, r, p))"
+text x=408 y=768 size=20 weight=700 color=#111827 text="Fixed shape B × 4 padded (R4)"
+text x=408 y=790 size=16 color=#475569 text="Host checks drafts"
+text x=748 y=790 size=16 color=#475569 align=end text="keyed uniforms (R5)"
+text x=64 y=820 size=16 weight=700 color=#334155 text="Sampling by position (R5)"
+text x=292 y=820 size=16 color=#111827 text="Serial"
+text x=388 y=820 size=16 color=#111827 text="0.18 0.81 0.37 0.62 0.56"
+text x=572 y=820 size=16 color=#111827 text="0.24 0.74 0.13 0.92 0.46"
+text x=292 y=840 size=16 color=#111827 text="Speculative"
+text x=388 y=840 size=16 color=#111827 text="0.18 0.81 0.37 0.62 0.56"
+text x=572 y=840 size=16 color=#111827 text="0.24 0.74 0.13 0.92 0.46"
+
+# band-to-band arrows
+line x1=404 y1=330 x2=404 y2=350 stroke=#334155 sw=1.6 arrow=end
+line x1=404 y1=582 x2=404 y2=602 stroke=#334155 sw=1.6 arrow=end
+
+# ---- zoom callout: 4-bit pool module -> cache layout detail ----
+zoom_callout x=548 y=432 w=200 h=56 tx=852 ty=216 tw=356 th=480 stroke=#0f766e sw=1.2 fill=#f4fbf6 rx=4
+
+# ---- panel 2: Cache layout detail ----
+illustration x=868 y=232 size=24 kind=step_badge n=2 color=#0f766e
+text id=tB x=904 y=256 size=24 weight=700 color=#0f766e text="Cache layout detail"
+icon kind=database ref=tB pos=right gap=8 media=1 size=36 color=#0f766e
+text id=tH x=868 y=284 size=20 weight=700 color=#111827 text="HBM KV cache for one request"
+rect x=868 y=292 w=324 h=28 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=1030 y=312 size=20 color=#111827 align=middle text="Prompt bf16"
+text x=868 y=340 size=20 color=#334155 text="4-bit pool · 1,024/unit"
+rect x=896 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=920 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=944 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=968 y=348 w=22 h=24 rx=2 fill=#e2e8f0 stroke=#64748b sw=1.2 dash="3,3"
+rect x=992 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=1016 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=1040 y=348 w=22 h=24 rx=2 fill=#e2e8f0 stroke=#64748b sw=1.2 dash="3,3"
+rect x=1064 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=1088 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=1112 y=348 w=22 h=24 rx=2 fill=#c9f0da stroke=#475569 sw=0.8
+rect x=868 y=380 w=324 h=28 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=1030 y=400 size=20 weight=700 color=#111827 align=middle text="Residual 8-bit · 512 tokens"
+text x=868 y=428 size=20 color=#334155 text="per layer and KV head"
+rect x=868 y=436 w=324 h=28 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=1030 y=456 size=20 color=#111827 align=middle text="Window bf16 · last 256"
+line x1=1030 y1=468 x2=1030 y2=488 stroke=#0f766e sw=1.6 arrow=end
+text id=tSM x=868 y=504 size=20 weight=700 color=#111827 text="SM 16 query rows per KV head"
+heatmap x=896 y=516 w=240 h=102 cols=10 rows=4 values="1,1,1,0,1,1,0,1,1,1,1,1,1,0,1,1,0,1,1,1,1,1,1,0,1,1,0,1,1,1,1,1,1,0,1,1,0,1,1,1" gap=2 rx=1.5 pad=0 colors="#f1f5f9,#c9f0da" cell_stroke="#94a3b8" cell_sw=0.8
+rect x=968 y=516 w=22 h=102 rx=2 fill=none stroke=#64748b sw=1.2 dash="3,3"
+rect x=1040 y=516 w=22 h=102 rx=2 fill=none stroke=#64748b sw=1.2 dash="3,3"
+text x=890 y=536 size=20 color=#111827 align=end text="Q1"
+text x=890 y=560 size=20 color=#111827 align=end text="Q2"
+text x=890 y=586 size=20 color=#111827 align=end text="Q3"
+text x=890 y=612 size=20 color=#111827 align=end text="Q4"
+text x=1140 y=536 size=20 color=#111827 text="O1"
+text x=1140 y=560 size=20 color=#111827 text="O2"
+text x=1140 y=586 size=20 color=#111827 text="O3"
+text x=1140 y=612 size=20 color=#111827 text="O4"
+text x=868 y=636 size=16 weight=700 color=#334155 text="4 positions × 4 query heads = 16 rows"
+math x=868 y=664 size=20 expr="k = \max(16, \lceil f m \rceil), f = 0.8"
+text x=868 y=688 size=16 color=#334155 text="shared by layers & heads"
