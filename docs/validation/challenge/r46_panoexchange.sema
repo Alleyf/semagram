@@ -15,10 +15,10 @@ rect x=864 y=64 w=340 h=588 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
 illustration x=48 y=76 size=24 kind=step_badge n=1 color=#b45309
 text id=ta0 x=84 y=100 size=24 weight=700 color=#b45309 text="(a) Panorama Init"
 rect x=52 y=112 w=320 h=84 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
-text id=ta1 x=184 y=150 size=20 weight=700 text="Agent A"
+text id=ta1 x=184 y=150 size=20 weight=700 text="Agent A · street"
 math x=184 y=174 size=16 expr="I_A^0, C_A^0"
 rect x=52 y=206 w=320 h=84 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
-text id=ta2 x=184 y=244 size=20 weight=700 text="Agent B"
+text id=ta2 x=184 y=244 size=20 weight=700 text="Agent B · park"
 math x=184 y=268 size=16 expr="I_B^0, C_B^0"
 line x1=212 y1=196 x2=212 y2=206 stroke=#334155 sw=1.2 arrow=end
 rect x=52 y=302 w=320 h=52 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8

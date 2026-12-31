@@ -50,7 +50,7 @@ rect x=1020 y=332 w=180 h=112 rx=6 fill=#e9f8ee stroke=#a7d8c0 sw=0.8
 illustration x=48 y=42 size=24 kind=step_badge n=1 color=#b45309
 illustration x=48 y=498 size=24 kind=step_badge n=2 color=#1d4ed8
 illustration x=768 y=514 size=24 kind=step_badge n=3 color=#b45309
-icon kind=gear media=1 size=52 x=556 y=44 color=#b45309
+icon kind=cpu media=1 size=52 x=556 y=44 color=#b45309
 icon kind=refresh media=1 size=52 x=556 y=500 color=#1d4ed8
 icon kind=database media=1 size=52 x=1140 y=516 color=#b45309
 icon kind=camera media=1 size=52 x=756 y=60 color=#0f766e
@@ -133,4 +133,4 @@ text x=1032 y=404 size=16 color=#111827 text="& depth agrees"
 text x=752 y=464 size=20 weight=700 color=#475569 text="unsupported pixels masked"
 text x=688 y=344 size=16 align=middle color=#475569 text="render"
 text x=688 y=628 size=16 align=middle color=#475569 text="context"
-text x=32 y=952 size=16 color=#475569 text="Scene photos: CC BY 2.0 / CC BY-SA 4.0 / CC0 · Wikimedia Commons (authors in assets/cache/manifest.json)"
+text x=32 y=952 size=16 color=#475569 text="Scenes: office · kitchen · living room · park panoramas — CC BY 2.0 / CC BY-SA 4.0 / CC0, Wikimedia Commons (authors: manifest.json)"
