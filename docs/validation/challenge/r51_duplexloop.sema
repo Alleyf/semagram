@@ -60,7 +60,7 @@ icon kind=flame ref=h2 pos=right gap=8 media=1 size=40 color=#b45309
 icon kind=layers ref=st2 pos=right gap=8 media=1 size=36 color=#b45309
 icon kind=layers ref=st3 pos=right gap=6 media=1 size=40 color=#0f766e
 icon kind=refresh ref=upd1 pos=right gap=6 media=1 size=36 color=#0f766e
-icon kind=database ref=t4 pos=right gap=8 media=1 size=40 color=#0f766e
+illustration kind=stack_cards x=272 y=631 size=40 color=#0f766e accent=#b45309 fill=#e6f7f7
 
 # ================= wave, tokens, chips =================
 wave x=48 y=166 w=200 h=34 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8 color=#1d4ed8 lw=1.6 pad=8 cycles=3 amp_px=10 frame=1

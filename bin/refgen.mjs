@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pickReferences } from "../skills/semagram-figure/scripts/refpick.mjs";
 import { CATALOG_PATH, SKELETON_PATH, loadSkeletons, fitPanels, normalizePanels, layoutIoU } from "../skills/semagram-figure/scripts/ref_skeleton.mjs";
-import { keywordHit, ICON_SEMANTICS } from "../skills/semagram-figure/scripts/_semantics.mjs";
+import { keywordHit, ICON_SEMANTICS, ILLUSTRATION_SEMANTICS } from "../skills/semagram-figure/scripts/_semantics.mjs";
 
 export { CATALOG_PATH, SKELETON_PATH, loadSkeletons, fitPanels };
 
@@ -70,6 +70,29 @@ export function mediaIconFor(spec) {
   const fromBody = byRule(text);
   if (fromBody && fits(fromBody)) return fromBody;
   return fromTitle || fromBody || "cube";
+}
+
+// Round 52: when a panel names a concrete paper object (memory bank, cache, document stack, audio
+// stream, matrix, tree/graph, robot, rendered frames, point cloud, result chart), the header carries
+// a paper-specific illustration instead of a generic icon. The kind is chosen from the panel title
+// and must match it by keywordHit, so the illustration is a label claim the semantic gate can check.
+const ILLUSTRATION_RULES = [
+  [/audio|speech|waveform|voice|sound|signal/i, "waveform"],
+  [/cache|vault|memory|bank|store|buffer|stack|history|records|slots|pool|replay|experience/i, "stack_cards"],
+  [/document|documents|corpus|papers|prompts|dataset|files|transcript/i, "doc_stack"],
+  [/matrix|heatmap|attention|mask|grid|affinity/i, "matrix"],
+  [/graph|tree|network|topology|node|relation|mesh|swarm|taxonomy|cluster/i, "network"],
+  [/robot|agent|embodied|arm|manipulation|policy|drone|vehicle/i, "robot"],
+  [/frames?|images?|render|views?|panorama|video|screenshots?|pixels?/i, "render_grid"],
+  [/point cloud|gaussian|surfel|3d|geometry|mesh|depth/i, "point_cloud"],
+  [/bars?|curve|plot|chart|benchmark|latency|throughput|speedup|score|metric|gain|cost/i, "chart"],
+];
+export function paperIllustrationFor(spec) {
+  const title = spec.title || "";
+  const byRule = (t) => { for (const [re, kind] of ILLUSTRATION_RULES) if (re.test(t)) return kind; return null; };
+  const fromTitle = byRule(title);
+  if (fromTitle && keywordHit(fromTitle, title, ILLUSTRATION_SEMANTICS)) return fromTitle;
+  return null;
 }
 
 const snap4 = (v) => Math.round(v / 4) * 4;
@@ -217,7 +240,13 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
       const iconX = x + w - 12 - isz;
       if (x + 52 + tw + 12 <= iconX) {
         const gap = Math.max(8, Math.round(iconX - (x + 52 + tw * 1.04)));
-        out.push(`icon kind=${mediaIconFor(spec)} ref=pt${idx} pos=right gap=${gap} media=1 size=${isz} color=${accent}`);
+        const ill = paperIllustrationFor(spec);
+        if (ill) {
+          const iy = Math.round(y + 40 - titleSize * 0.3 - isz / 2);
+          out.push(`illustration kind=${ill} x=${iconX} y=${iy} size=${isz} color=${accent} accent=${accent} fill=${subbg}`);
+        } else {
+          out.push(`icon kind=${mediaIconFor(spec)} ref=pt${idx} pos=right gap=${gap} media=1 size=${isz} color=${accent}`);
+        }
       }
     }
     let cy = y + 54;

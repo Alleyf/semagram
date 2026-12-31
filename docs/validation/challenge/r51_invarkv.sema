@@ -147,7 +147,7 @@ zoom_callout x=548 y=432 w=200 h=56 tx=852 ty=216 tw=356 th=480 stroke=#0f766e s
 # ---- panel 2: Cache layout detail ----
 illustration x=868 y=232 size=24 kind=step_badge n=2 color=#0f766e
 text id=tB x=904 y=256 size=24 weight=700 color=#0f766e text="Cache layout detail"
-icon kind=database ref=tB pos=right gap=8 media=1 size=36 color=#0f766e
+illustration kind=stack_cards x=1128 y=231 size=36 color=#0f766e accent=#b45309 fill=#e6f7f7
 text id=tH x=868 y=284 size=20 weight=700 color=#111827 text="HBM KV cache for one request"
 rect x=868 y=292 w=324 h=28 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
 text x=1030 y=312 size=20 color=#111827 align=middle text="Prompt bf16"

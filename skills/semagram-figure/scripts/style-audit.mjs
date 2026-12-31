@@ -353,7 +353,7 @@ export function auditStyle(file, svgPath) {
   }
   const iconSizes = new Set();
   let iconRefCount = 0, iconScaleBad = 0, iconScaleSample = "";
-  let mediaGlyphs = 0, mediaIconCount = 0;
+  let mediaGlyphs = 0, mediaIconCount = 0, paperGlyphs = 0, iconLines = 0;
   const mediaSizes = [];
   const sceneAssets = [];
   const SCENE_SEMANTICS = new Set(["photo_sample", "teaser_sample"]);
@@ -367,6 +367,7 @@ export function auditStyle(file, svgPath) {
       // draw those at ~1.8x the adjacent label size, while inline chips stay at 1.0x.
       const mediaFlag = /\bmedia=(1|true|on)\b/i.test(t);
       mediaGlyphs++;
+      iconLines++;
       if (mediaFlag) mediaIconCount++;
       if (refm) {
         iconRefCount++;
@@ -395,11 +396,13 @@ export function auditStyle(file, svgPath) {
         if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
       } else {
         mediaGlyphs++;
+        paperGlyphs++;
         if (k === "render_grid") renderGridCount++;
         mediaSizes.push(sm ? Number(sm[1]) : 96);
       }
     } else if (/^(asset|logo)\b/.test(t)) {
       mediaGlyphs++;
+      paperGlyphs++;
       const wm = /\bw=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
       const hm = /\bh=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
       const aw = wm ? Number(wm[1]) : 60, ah = hm ? Number(hm[1]) : aw;
@@ -418,6 +421,11 @@ export function auditStyle(file, svgPath) {
   if (iconScaleBad > 0) warnings.push(`iconScale=${iconScaleBad}: 图标与所属文字字号比超出允许区间（行内 0.75–1.35、媒体 media=1 1.4–2.6，媒体档推荐 1.6–2.25；${iconScaleSample}）；行内写 icon ref=<text-id> 继承字号，独立媒体图元加 media=1`);
   m.mediaGlyphs = mediaGlyphs;
   m.mediaIconCount = mediaIconCount;
+  // Round 52: a numbered step badge is not a paper-specific drawing. A method figure whose media
+  // tier is nothing but generic icons has no configured illustration where the paper has a concrete
+  // object — deleting an illustration to satisfy the icon-semantics gate is not a fix.
+  m.paperGlyphs = paperGlyphs;
+  if (nonLegacy && iconLines >= 3 && paperGlyphs === 0) warnings.push(`paperGlyphs=0: 图里只有 ${iconLines} 个通用图标，没有任何论文定制插图 / 贴图 / 品牌标（step_badge 不算）；该配插图的地方要配插图——cache/vault/memory/bank → stack_cards、文档/语料/记录 → doc_stack、音频/语音 → waveform、矩阵/热图/注意力 → matrix、图/树/网络 → network、机器人/操作 → robot、帧/视图/全景 → render_grid、点云/3D → point_cloud、结果柱/曲线 → chart，或 asset 场景照片 / logo；插图要贴着它所标注的标签放（≤56px），不要塞在卡片角落，也不要删掉插图来过语义门禁`);
   const medIconSize = mediaSizes.length ? [...mediaSizes].sort((a, b) => a - b)[Math.floor(mediaSizes.length / 2)] : 0;
   const medTextSize = textSizeById.size ? [...textSizeById.values()].sort((a, b) => a - b)[Math.floor(textSizeById.size / 2)] : 0;
   m.mediaScale = medIconSize && medTextSize ? Number((medIconSize / medTextSize).toFixed(2)) : 0;
