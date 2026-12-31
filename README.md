@@ -43,6 +43,50 @@ Semagram 把图当作可执行的语义：用 `.sema`（声明式 DSL）或 `.sc
 
 ---
 
+## ✨ 两个核心功能：复刻与生成
+
+Semagram 的两条主线：**照着论文原图复刻**（像素级对齐、可编辑源码）与**只读论文文本盲生成**（只看 Abstract + Method 写出方法主图，再与论文原图做独立盲评）。
+
+### ① 复刻 · benchmark 像素门禁
+
+同一张顶会主图，左为画廊参考、右为 Semagram 复刻（`.scene.json` 源码在 `benchmark/candidates/`）；20 例中 13 例通过像素门禁，指标逐项读自 [`docs/validation/originals/report.json`](docs/validation/originals/report.json)。
+
+<table width="100%">
+<tr>
+<td width="30%" align="center" valign="middle"><a href="docs/gallery/HD05.webp"><img src="docs/gallery/HD05.webp" width="100%" alt="HD05 参考图：NaturalSpeech 3"></a><br><sub>参考 · ICML 2024 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/benchmark/HD05.svg"><img src="docs/assets/benchmark/HD05.webp" width="100%" alt="HD05 复刻：NaturalSpeech 3"></a><br><sub>复刻 · ✅ 像素门禁通过 · 纯矢量 · SSIM 0.945 / IoU 0.975 / MAE 0.019 · 168 节点</sub></td>
+</tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="middle"><a href="docs/gallery/HD02.webp"><img src="docs/gallery/HD02.webp" width="100%" alt="HD02 参考图：Scene-Adaptive VLA"></a><br><sub>参考 · NeurIPS 2026 · Fig. 2</sub></td>
+<td width="75%" align="center" valign="middle"><a href="docs/assets/benchmark/HD02.svg"><img src="docs/assets/benchmark/HD02.webp" width="100%" alt="HD02 复刻：Scene-Adaptive VLA"></a><br><sub>复刻 · ✅ 像素门禁通过 · 混合（83 张位图）· SSIM 0.929 / IoU 0.819 / MAE 0.031 · 1246 节点</sub></td>
+</tr>
+</table>
+
+### ② 生成 · 只看 Abstract + Method 的盲生成
+
+盲生成子代理只看论文 Abstract + Method 文本（看不到原图与 PDF），写出 `.sema` 后必须通过 `style-audit` / strict `qa_gate` / `verify --design --strict --geometry` / PPTX `--check`；再由独立 Critic 匿名 A/B 盲评（4 维 × 10 分）。以下三张是最近几轮盲抽中与论文原图同场评分的方法主图（源码在 `docs/validation/challenge/`，逐轮记录见 [`docs/validation/eval_history.jsonl`](docs/validation/eval_history.jsonl)）：
+
+<table width="100%">
+<tr>
+<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r44_instantwam.webp"><img src="docs/assets/showcase/r44_instantwam.webp" width="100%" alt="InstantWAM 盲生成"></a><br><sub><b>InstantWAM</b> · 闭环机制图 · 盲评 <b>30.25</b> vs 原图 24.25（胜）· <code>r44_instantwam.sema</code></sub></td>
+<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r46_genfusion.webp"><img src="docs/assets/showcase/r46_genfusion.webp" width="100%" alt="GenFusion360 盲生成"></a><br><sub><b>GenFusion360</b> · 双模型闭环 + 8 张 CC 授权场景示例位图 · 盲评 <b>30.75</b> vs 原图 29.50（胜）· <code>r46_genfusion.sema</code></sub></td>
+</tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r45_echocua.webp"><img src="docs/assets/showcase/r45_echocua.webp" width="100%" alt="EchoCUA 盲生成"></a><br><sub><b>EchoCUA</b> · 双轨机制图（调用内草稿树 / 调用间 EchoWait）· 盲评 32.75 vs 原图 35.75 · <code>r45_echocua.sema</code></sub></td>
+<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r46_seumem.webp"><img src="docs/assets/showcase/r46_seumem.webp" width="100%" alt="SEU-Mem 盲生成"></a><br><sub><b>SEU-Mem</b> · 在线写入 / 查询读出 / 离线信用分配 + Streaming Example 时间线 · 盲评 31.25 vs 原图 32.50 · <code>r46_seumem.sema</code></sub></td>
+</tr>
+</table>
+
+> **场景示例位图**：`assets/cache/manifest.json` 沉淀了 20 张 Wikimedia Commons 自由授权场景照片（厨房 / 客厅 / 办公室 / 实验室 / 机房 / 街景 / 航拍 / 森林 / 火山 / 全景…），`node bin/scenepick.mjs search --query "kitchen interior"` 本地检索，`fetch` 可在线检索并自动下载 + 记录 license / author / source_url。门禁要求场景位图有描边框、sha256 溯源、CC BY 署名，最短边 ≥64px 且占画布 ≥0.6%（示例图比图标大一档，不缩成小缩略图）。
+
+---
+
 ## 🎨 自绘示例：统一按图型归类
 
 以下全部由 Semagram 引擎自绘（源码在 `examples/`，产物在 `docs/assets/`）。这里只保留一条分类轴——**图型**（`architecture` / `framework` / `pipeline` / `conceptual` / `taxonomy` / `teaser`，外加引擎自有的 `stat` 统计图与 `mechanism` 机制微图）：标签描述图的**视觉功能**，不是论文的研究领域，定义与配色经验见[六种图型语法](#-六种图型语法)。页首标识同样自绘：一条带语义标记与控制柄的贝塞尔 `S`，源码 `examples/semagram_logo.sema`，`python scripts/gen_logo.py` 可再生浅色 / 深色两套矢量锁版。

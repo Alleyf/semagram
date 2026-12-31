@@ -2265,6 +2265,48 @@ ${chipBody}`);
     assert.equal(dataRes.kpiChips, 1, "data figures still report the count");
     assert.ok(!dataRes.warnings.some((w) => w.startsWith("kpiChips=")), "data figures may show metric cards: " + dataRes.warnings.join(" | "));
   }
+
+  // round 47: scene-example library (scenepick) + scene bitmap tier in style-audit
+  {
+    const sp = spawnSync(process.execPath, [path.join(root, "bin", "scenepick.mjs"), "list", "--json"], { cwd: root, encoding: "utf8", timeout: 60000 });
+    assert.equal(sp.status, 0, sp.stderr);
+    const lib = JSON.parse(sp.stdout);
+    assert.ok(lib.count >= 12, `the scene library must ship a real seed set (got ${lib.count})`);
+    assert.ok(lib.scenes.every((x) => x.license && x.source_url && x.sha256 && x.credit), "every scene entry must carry license, source url, sha256 and a credit line");
+    const sq = spawnSync(process.execPath, [path.join(root, "bin", "scenepick.mjs"), "search", "--query", "kitchen interior", "--k", "3", "--json"], { cwd: root, encoding: "utf8", timeout: 60000 });
+    assert.equal(sq.status, 0, sq.stderr);
+    const hits = JSON.parse(sq.stdout).hits;
+    assert.ok(hits.length >= 1 && hits[0].score > 0, "scenepick search must rank the kitchen scene first: " + JSON.stringify(hits.map((h) => h.id)));
+    assert.ok(/kitchen/.test(hits[0].id), `the top hit for "kitchen interior" must be a kitchen (got ${hits[0].id})`);
+    const mv = spawnSync(process.execPath, [path.join(root, "bin", "asset-backfill.mjs"), "verify"], { cwd: root, encoding: "utf8", timeout: 60000 });
+    assert.equal(mv.status, 0, "asset manifest must verify: " + mv.stdout + mv.stderr);
+
+    const kitchen = lib.scenes.find((x) => x.id === "scene_kitchen_modern");
+    assert.ok(kitchen, "the seed library must include scene_kitchen_modern");
+    const sceneSema = (w, h, credit) => `canvas w=600 h=400 bg=#ffffff figure=method
+# topology: branch-converge — 测试用分支汇聚（场景示例位图）
+# evidence: modules=A|B; examples=x; numbers=1
+asset x=40 y=60 w=${w} h=${h} semantic=photo_sample src="${kitchen.file}" frame=1 frame_sw=0.8 rx=2 fit=cover clip=round
+text x=40 y=240 size=16 text="Input photograph"${credit ? `
+text x=40 y=270 size=16 text="${credit}"` : ""}`;
+    const big = path.join(tmp, "scenebig.sema");
+    fs.writeFileSync(big, sceneSema(160, 104, "Photo: Shixart1985 / CC BY 2.0"));
+    const bigRes = auditStyle(big);
+    assert.equal(bigRes.sceneGlyphs, 1, `a photo_sample asset counts as a scene glyph (got ${bigRes.sceneGlyphs})`);
+    assert.equal(bigRes.sceneSmall, 0, "a 160x104 scene photo is above the 64px floor");
+    assert.ok(bigRes.sceneArea >= 0.006, `a 160x104 photo covers >=0.6% of a 600x400 canvas (got ${bigRes.sceneArea})`);
+    assert.ok(!bigRes.warnings.some((w) => /^(sceneSmall|sceneArea|bitmapWhitelist)=/.test(w)), "a framed, credited CC BY scene photo must pass: " + bigRes.warnings.join(" | "));
+    const small = path.join(tmp, "scenesmall.sema");
+    fs.writeFileSync(small, sceneSema(48, 32, "Photo: Shixart1985 / CC BY 2.0"));
+    const smallRes = auditStyle(small);
+    assert.equal(smallRes.sceneSmall, 1, "a 48x32 scene photo is below the 64px floor");
+    assert.ok(smallRes.warnings.some((w) => w.startsWith("sceneSmall=1")), "tiny scene photos must be flagged: " + smallRes.warnings.join(" | "));
+    const noCredit = path.join(tmp, "scenenocredit.sema");
+    fs.writeFileSync(noCredit, sceneSema(160, 104, ""));
+    const noCreditRes = auditStyle(noCredit);
+    assert.equal(noCreditRes.bitmapCreditMissing, 1, "a CC BY scene photo without attribution must be counted");
+    assert.ok(noCreditRes.warnings.some((w) => w.startsWith("bitmapWhitelist=")), "missing attribution must fail the bitmap whitelist: " + noCreditRes.warnings.join(" | "));
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

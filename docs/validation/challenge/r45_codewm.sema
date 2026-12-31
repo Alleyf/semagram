@@ -123,7 +123,7 @@ rect x=844 y=232 w=352 h=156 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
 text id=tC2 x=856 y=256 size=20 weight=700 color=#0f172a text="Ozone horizon"
 text x=1004 y=256 size=16 color=#475569 text="ALU cost"
 bars x=856 y=266 w=220 h=108 values="260,76" labels="loop,ours" colors="#b45309,#0f766e" value_labels=1 label_size=16 label_color=#0f172a value_color=#0f766e
-illustration x=1090 y=266 size=72 kind=render_grid color=#1d4ed8 accent=#f97316
+asset x=1080 y=260 w=112 h=72 semantic=photo_sample src="assets/cache/bdad87b88edf9a55799529d04bd881227c0f10c48b6065e1e88a8f125e78a6d5.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover clip=round
 text x=1090 y=356 size=16 color=#475569 text="live world"
 
 rect x=844 y=404 w=352 h=124 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8

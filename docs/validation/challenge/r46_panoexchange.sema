@@ -14,38 +14,38 @@ rect x=864 y=64 w=340 h=588 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
 # ---- panel (a): shared panorama initialization ----
 illustration x=48 y=76 size=24 kind=step_badge n=1 color=#b45309
 text id=ta0 x=84 y=100 size=24 weight=700 color=#b45309 text="(a) Panorama Init"
-rect x=52 y=112 w=320 h=52 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
-illustration x=60 y=116 size=44 kind=render_grid n=2
-text id=ta1 x=116 y=132 size=20 weight=700 text="Agent A"
-math x=116 y=152 size=16 expr="I_A^0, C_A^0"
-rect x=52 y=172 w=320 h=52 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
-illustration x=60 y=176 size=44 kind=render_grid n=2
-text id=ta2 x=116 y=192 size=20 weight=700 text="Agent B"
-math x=116 y=212 size=16 expr="I_B^0, C_B^0"
-line x1=212 y1=224 x2=212 y2=246 stroke=#334155 sw=1.2 arrow=end
-rect x=52 y=248 w=320 h=64 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
-icon kind=image x=60 y=256 size=40 media=1 color=#059669
-text id=ta3 x=112 y=272 size=20 weight=700 text="Depth Estimator (DA3)"
-text id=ta4 x=112 y=300 size=20 text="depth + confidence"
-line x1=212 y1=312 x2=212 y2=330 stroke=#334155 sw=1.2 arrow=end
-rect x=52 y=332 w=320 h=64 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
-illustration x=60 y=344 size=44 kind=point_cloud
-text id=ta5 x=112 y=356 size=20 weight=700 text="Back-project + ERP"
-text id=ta6 x=112 y=384 size=20 text="z-buffer, mean center"
-line x1=212 y1=396 x2=212 y2=418 stroke=#334155 sw=1.2 arrow=end
-rect x=52 y=420 w=320 h=60 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
-illustration x=60 y=424 size=44 kind=render_grid n=2
-text id=ta7 x=116 y=444 size=20 weight=700 text="Sparse panorama"
-text id=ta8 x=116 y=468 size=20 text="validity mask"
-line x1=212 y1=480 x2=212 y2=498 stroke=#334155 sw=1.2 arrow=end
-rect x=52 y=500 w=320 h=68 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
-icon kind=video x=60 y=512 size=40 media=1 color=#b45309
-text id=ta9 x=112 y=528 size=20 weight=700 text="Panorama completion"
-text id=ta10 x=112 y=556 size=20 text="Gimbal360 diffusion"
-line x1=212 y1=568 x2=212 y2=586 stroke=#334155 sw=1.2 arrow=end
-rect x=52 y=588 w=320 h=52 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+rect x=52 y=112 w=320 h=84 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=ta1 x=184 y=150 size=20 weight=700 text="Agent A"
+math x=184 y=174 size=16 expr="I_A^0, C_A^0"
+rect x=52 y=206 w=320 h=84 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=ta2 x=184 y=244 size=20 weight=700 text="Agent B"
+math x=184 y=268 size=16 expr="I_B^0, C_B^0"
+line x1=212 y1=196 x2=212 y2=206 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=302 w=320 h=52 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+icon kind=image x=60 y=308 size=40 media=1 color=#059669
+text id=ta3 x=112 y=326 size=20 weight=700 text="Depth Estimator (DA3)"
+text id=ta4 x=112 y=348 size=16 text="depth + confidence"
+line x1=212 y1=354 x2=212 y2=364 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=364 w=320 h=52 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+illustration x=60 y=368 size=44 kind=point_cloud
+text id=ta5 x=112 y=388 size=20 weight=700 text="Back-project + ERP"
+text id=ta6 x=112 y=410 size=16 text="z-buffer, mean center"
+line x1=212 y1=416 x2=212 y2=426 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=426 w=320 h=84 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=ta7 x=184 y=464 size=20 weight=700 text="Sparse panorama"
+text id=ta8 x=184 y=488 size=16 text="validity mask"
+line x1=212 y1=510 x2=212 y2=520 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=520 w=320 h=56 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+icon kind=video x=60 y=528 size=40 media=1 color=#b45309
+text id=ta9 x=112 y=546 size=20 weight=700 text="Panorama completion"
+text id=ta10 x=112 y=566 size=16 text="Gimbal360 diffusion"
+line x1=212 y1=576 x2=212 y2=586 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=586 w=320 h=52 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
 text id=ta11 x=64 y=612 size=20 weight=700 color=#b45309 text="Shared panorama"
 math x=252 y=612 size=20 expr="I_P^0"
+asset x=60 y=118 w=112 h=72 semantic=photo_sample src="assets/cache/45a1f4425c17d31f51468287e5387781d8e4c311c36df2f234ea5780f52bb12a.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover clip=round
+asset x=60 y=212 w=112 h=72 semantic=photo_sample src="assets/cache/0d2c94cc7ed13e49221a53a56de5022e07044c169538d0d6379a79ac4fbceed2.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover clip=round
+asset x=60 y=432 w=112 h=72 semantic=photo_sample src="assets/cache/88d1ca265fe59b6edb3dea59a7115dfe767faeb4a5f41e90e033963116a9625a.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover clip=round
 
 # ---- panel (b): joint panoramic and perspective generation ----
 illustration x=428 y=76 size=24 kind=step_badge n=2 color=#1d4ed8
@@ -143,3 +143,4 @@ math x=888 y=550 size=16 expr="\tilde{f}_u = f_u + W_O\left(\sum_{v} \alpha_{u,v
 text id=tc13 x=888 y=580 size=20 text="bidirectional exchange"
 text id=tc14 x=888 y=604 size=20 text="no hit → unchanged"
 text id=tc15 x=888 y=628 size=20 text="panorama from all views"
+text x=36 y=678 size=16 text="Scene photos: CC BY-SA 4.0 · Wikimedia Commons (authors in assets/cache/manifest.json)"
