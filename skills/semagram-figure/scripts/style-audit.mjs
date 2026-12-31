@@ -750,7 +750,12 @@ export function auditStyle(file, svgPath) {
           }).map((n) => ({ n, gap: boxGap(g.box, n) })).sort((a, b) => a.gap - b.gap).slice(0, 3).map((x) => x.n.txt) : [];
           context = [encl && encl.label, ...inside].filter(Boolean);
         }
-        if (g.role) context = [...context, ...legendLines, ...headerLines];
+        // Round 51: only a free-floating role badge may lean on the figure's legend / evidence
+        // vocabulary. An icon anchored with ref=<text-id> is a concept glyph for that label, so it
+        // is judged against the label it sits beside; otherwise a legend word anywhere rescues a
+        // mismatched inline icon (sliders on "Many schedules", lightning on "Drafter", merge on
+        // "fused writes").
+        if (g.role && !g.anchored) context = [...context, ...legendLines, ...headerLines];
       } else {
         const near80 = texts.map((n) => ({ n, gap: boxGap(g.box, n) })).filter((x) => x.gap <= 80).sort((a, b) => a.gap - b.gap).slice(0, 2).map((x) => x.n.txt);
         context = g.anchored ? [g.anchored, ...near80] : [...near80, ...cardTexts(g.box)];

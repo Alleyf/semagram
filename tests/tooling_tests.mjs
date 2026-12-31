@@ -2531,6 +2531,59 @@ icon kind=flask ref=tt pos=right gap=400 size=36 color=#1d4ed8`);
       assert.equal(sp.isRejectedSceneTitle(e.title || ""), false, `${e.id} must not match the rejection list`);
     }
   }
+
+  // round 51: an anchored icon is judged by its own label only, and metaphor words no longer excuse a mismatch
+  {
+    const semIcon = (body, evidence = "modules=A|B; examples=x; numbers=1") => `canvas w=760 h=320 bg=#ffffff figure=method
+# topology: branch-converge — 图元隐喻词检查
+# evidence: ${evidence}
+rect x=24 y=24 w=712 h=220 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+${body}`;
+    const write = (name, src) => { const f = path.join(tmp, name); fs.writeFileSync(f, src); return auditStyle(f); };
+    const fused = write("sem51fused.sema", semIcon(`text id=t1 x=48 y=84 size=20 text="fused clean-KV writes"
+icon kind=merge ref=t1 pos=right gap=8 size=36 color=#0f766e`));
+    assert.equal(fused.iconSemantic, 1, `merge must not stand for kernel fusion via the word \"fused\" (got ${fused.iconSemantic})`);
+    const sched = write("sem51sched.sema", semIcon(`text id=t2 x=48 y=84 size=20 text="Many schedules, one token sequence"
+icon kind=sliders ref=t2 pos=right gap=8 size=36 color=#1d4ed8`));
+    assert.equal(sched.iconSemantic, 1, `sliders must not stand for \"schedules\" (got ${sched.iconSemantic})`);
+    const drafter = write("sem51drafter.sema", semIcon(`text id=t3 x=48 y=84 size=20 text="Drafter: up to 3 tokens"
+icon kind=lightning ref=t3 pos=right gap=8 size=36 color=#b45309`));
+    assert.equal(drafter.iconSemantic, 1, `lightning must not stand for the drafter model (got ${drafter.iconSemantic})`);
+    const anchoredBadge = write("sem51anchor.sema", semIcon(`legend x=40 y=250 items="fast" colors="#b45309" size=16
+text id=t4 x=48 y=84 size=20 text="Drafter: up to 3 tokens"
+icon kind=lightning ref=t4 pos=right gap=8 size=36 color=#b45309`, "modules=A|B; examples=x; numbers=1; fast speedup"));
+    assert.equal(anchoredBadge.iconSemantic, 1, "an anchored icon must not borrow legend / evidence words for its label");
+    const concat = write("sem51concat.sema", semIcon(`text id=t5 x=48 y=84 size=20 text="Concat branches"
+icon kind=merge ref=t5 pos=right gap=8 size=36 color=#0f766e`));
+    assert.equal(concat.iconSemantic, 0, "merge beside a literal concat label must pass");
+    const kernel = write("sem51kernel.sema", semIcon(`text id=t6 x=48 y=84 size=20 text="Fused Triton kernel"
+icon kind=chip ref=t6 pos=right gap=8 size=36 color=#b45309`));
+    assert.equal(kernel.iconSemantic, 0, "chip beside a fused kernel label must pass");
+    const spec = write("sem51spec.sema", semIcon(`text id=t7 x=48 y=84 size=20 text="Speculative Early Inference"
+icon kind=lightning ref=t7 pos=right gap=8 size=36 color=#0f766e`));
+    assert.equal(spec.iconSemantic, 0, "lightning beside a speculative/early label must pass");
+    const badge = write("sem51badge.sema", semIcon(`rect x=40 y=60 w=300 h=60 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8 label="Fast decoder"
+icon kind=lightning x=280 y=72 size=36 color=#b45309`));
+    assert.equal(badge.iconSemantic, 0, "a free-floating role badge may still read its card label");
+    for (const name of ["r44_bifocal", "r50_surgduo", "r51_cdspec", "r51_invarkv", "r51_duplexloop"]) {
+      const res = auditStyle(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.equal(res.iconSemantic, 0, `${name} must have no icon semantic mismatch (got ${res.iconSemantic}: ${res.warnings.join(" | ")})`);
+      assert.equal(res.iconAnchorGap, 0, `${name} must keep every ref= anchor local (got ${res.iconAnchorGap})`);
+    }
+  }
+
+  // round 51: the merge glyph is a left-to-right convergence with an arrowhead, not the ambiguous two-arc Y
+  {
+    const { loadEngine } = await import(pathToFileURL(path.join(root, "bin", "semagram.mjs")).href);
+    const engine = loadEngine();
+    const res = engine.compile(`canvas w=160 h=120 bg=#ffffff font=arial
+icon kind=merge x=40 y=40 size=48 color=#0f766e`, engine.themes.original);
+    assert.equal(res.errors.length, 0, res.errors.join("; "));
+    const prim = /<g[^>]*data-prim="icon"[\s\S]*?<\/g>/.exec(res.svg);
+    assert.ok(prim, "icon kind=merge must emit an icon primitive");
+    assert.ok(/M3\.5 5\.5h4\.2/.test(prim[0]) && /M17\.2 9\.2L20\.5 12/.test(prim[0]), "merge must draw two inputs converging into one arrow: " + prim[0].slice(0, 240));
+    assert.ok(!/M4 4\.5c0 5 8 5 8 10/.test(prim[0]), "the old two-arc Y glyph (read as DNA / sprout / X-Y) must be gone");
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

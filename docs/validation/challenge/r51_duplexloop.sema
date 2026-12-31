@@ -1,0 +1,201 @@
+# figure-type: pipeline
+# topology: timeline — 流式三相位按 t−1 → [t−1, t] → t 顺时针排布：① Deep Listening（t−1 监听，4 loops in δ）→ ② Folded Speaking（[t−1, t] 折叠解码与 A2 录制重叠，y commit 缓冲至 t）→ ③ Fused Replay（t 边界 fused prefill）→ ④ Dual KV cache（full_cache / fold_cache 两行按 t−1、[t−1, t]、t 三列对齐，读路径接回 ②、写回与回边闭合流式循环）
+# evidence: modules=Deep Listening|Folded Speaking|Fused Replay|Fold-LoRA|fold_norm|full_cache|fold_cache; examples=Ouro-1.4B|Ouro-2.6B|Chunk A1|Chunk A2|<SIL>; numbers=4%|~51.3 → 13.5 ms/tok|~3.79×|~105.0 → 26.3 ms/tok|~4.00×|~579 → 251 ms (2.30×)|~1016 → 405 ms (2.51×)|~59.8% → 1.0%|~92–94% (1-loop)|~94–96% (2-loop)|~+1.06 ms|~+2.01 ms; illustrative=~; abbr=RoPE=Rotary Position Embedding|KV=Key-Value|FFN=Feed-Forward Network
+# reference: HD08 — framework 类参考图 HD08（ICLR 2027，2 栏 2 面板，aspect 1.46，tones purple/blue），streaming/memory 框架结构与本文双缓存流式推理同构；refgen 按 3 面板拟合出左大 568x588 + 右列上下 568x376，左大放 Deep Listening、右列放 Folded Speaking 与 Fused Replay，左下空档补 Dual KV cache 面板
+
+canvas w=1240 h=848 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ================= panels (geometry from refgen / HD08 skeleton) =================
+rect x=32 y=32 w=568 h=588 rx=4 fill=#f8f5fe stroke=#94a3b8 sw=1.2
+rect x=640 y=32 w=568 h=376 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+rect x=640 y=440 w=568 h=376 rx=4 fill=#f8f5fe stroke=#94a3b8 sw=1.2
+rect x=32 y=624 w=568 h=192 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+
+# ================= nested model blocks =================
+rect x=288 y=88 w=296 h=228 rx=8 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=916 y=88 w=276 h=208 rx=8 fill=#fff6df stroke=#94a3b8 sw=0.8
+rect x=912 y=520 w=280 h=176 rx=8 fill=#e6f7f7 stroke=#94a3b8 sw=0.8
+rect x=656 y=204 w=244 h=104 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+
+# sub-modules (P1: frozen shared stack)
+rect x=302 y=152 w=128 h=44 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=442 y=152 w=128 h=44 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=302 y=202 w=128 h=44 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=442 y=202 w=128 h=44 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+
+# sub-modules (P2: Fold-LoRA stack)
+rect x=930 y=152 w=248 h=44 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+rect x=930 y=200 w=248 h=44 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+rect x=930 y=248 w=248 h=44 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+
+# sub-modules (P3: fused prefill)
+rect x=926 y=564 w=252 h=34 rx=6 fill=#c8f0f0 stroke=#94a3b8 sw=0.8
+rect x=926 y=604 w=252 h=34 rx=6 fill=#c8f0f0 stroke=#94a3b8 sw=0.8
+rect x=926 y=644 w=252 h=34 rx=6 fill=#c8f0f0 stroke=#94a3b8 sw=0.8
+
+# cache cells (P4: full cache row / fold cache row, three aligned time columns)
+rect x=136 y=692 w=106 h=48 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=250 y=692 w=156 h=48 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=430 y=692 w=162 h=48 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=136 y=762 w=106 h=48 rx=6 fill=#c8f0f0 stroke=#94a3b8 sw=0.8
+rect x=250 y=762 w=156 h=48 rx=6 fill=#c8f0f0 stroke=#94a3b8 sw=0.8
+rect x=430 y=762 w=162 h=48 rx=6 fill=#c8f0f0 stroke=#94a3b8 sw=0.8
+
+# ================= media glyphs (after all rects) =================
+illustration kind=step_badge n=1 x=48 y=42 size=24 color=#1d4ed8
+illustration kind=step_badge n=2 x=656 y=42 size=24 color=#b45309
+illustration kind=step_badge n=3 x=656 y=452 size=24 color=#0f766e
+illustration kind=step_badge n=4 x=48 y=636 size=24 color=#1d4ed8
+illustration kind=waveform x=48 y=104 size=56 bars=16 color=#1d4ed8 accent=#b45309 fill=#eaf4ff
+illustration kind=waveform x=656 y=92 size=56 bars=16 color=#b45309 accent=#1d4ed8 fill=#fdecc8
+illustration kind=waveform x=656 y=640 size=48 bars=14 color=#0f766e accent=#b45309 fill=#e6f7f7
+illustration kind=doc_stack x=656 y=524 size=56 color=#0f766e accent=#b45309 fill=#e6f7f7
+icon kind=snowflake ref=h1 pos=left gap=8 media=1 size=40 color=#1d4ed8
+icon kind=layers ref=st1 pos=right gap=6 media=1 size=40 color=#1d4ed8
+icon kind=cpu ref=hd1 pos=right gap=6 media=1 size=36 color=#1d4ed8
+icon kind=copy ref=cp1 pos=right gap=6 media=1 size=36 color=#0f766e
+icon kind=hourglass ref=ea1 pos=right gap=6 media=1 size=36 color=#0f766e
+icon kind=flame ref=h2 pos=right gap=8 media=1 size=40 color=#b45309
+icon kind=layers ref=st2 pos=right gap=8 media=1 size=36 color=#b45309
+icon kind=layers ref=st3 pos=right gap=6 media=1 size=40 color=#0f766e
+icon kind=refresh ref=upd1 pos=right gap=6 media=1 size=36 color=#0f766e
+icon kind=database ref=t4 pos=right gap=8 media=1 size=40 color=#0f766e
+
+# ================= wave, tokens, chips =================
+wave x=48 y=166 w=200 h=34 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8 color=#1d4ed8 lw=1.6 pad=8 cycles=3 amp_px=10 frame=1
+tokens x=48 y=372 items="<SIL>,y1" w=68 h=32 gap=8 rx=4 size=20 color=#111827 stroke=#94a3b8 sw=0.8 colors="#eaf4ff,#eaf4ff"
+tokens x=656 y=152 items="y1,y2,…,yT" w=36 h=30 gap=4 rx=4 size=20 color=#111827 stroke=#94a3b8 sw=0.8 colors="#fdecc8,#fdecc8,#fdecc8,#fdecc8"
+tokens x=668 y=262 items="y2,y3,…,yT" w=32 h=28 gap=4 rx=4 size=16 color=#111827 stroke=#94a3b8 sw=0.8 colors="#fdecc8,#fdecc8,#fdecc8,#fdecc8"
+tokens x=912 y=738 items="<SIL>,y'1" w=68 h=32 gap=8 rx=4 size=20 color=#111827 stroke=#94a3b8 sw=0.8 colors="#e6f7f7,#e6f7f7"
+chip_row x=48 y=534 items="Loop 1,Loop 2,Loop 3,Loop 4" w=76 h=32 gap=52 rx=6 colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe" size=20 color=#111827 stroke=#94a3b8 sw=0.8
+
+# ================= text: P1 Deep Listening =================
+text id=t1 x=84 y=68 size=24 weight=700 color=#111827 text="Deep Listening"
+text id=h1 x=360 y=68 size=20 weight=700 color=#111827 text="Frozen Mfull"
+text x=84 y=96 size=16 color=#475569 text="K = 4 loops in δ"
+text x=584 y=68 size=20 weight=700 align=end color=#111827 text="t−1"
+text x=48 y=22 size=16 weight=700 color=#475569 text="next round · cache hand-off"
+text id=a1 x=112 y=124 size=20 weight=700 color=#111827 text="Chunk A1"
+text x=112 y=148 size=16 color=#475569 text="speech · 1.0 s"
+text x=48 y=224 size=20 weight=700 color=#111827 text="Chunk A1 arrives"
+text x=48 y=252 size=20 color=#475569 text="Ouro-1.4B · Ouro-2.6B"
+text x=48 y=280 size=20 color=#475569 text="24 / 48 layers"
+text id=st1 x=302 y=116 size=20 weight=700 color=#111827 text="Shared Stack"
+text x=302 y=144 size=16 color=#475569 text="L layers · frozen"
+text x=366 y=179 size=20 weight=700 align=middle color=#111827 text="Attention"
+text x=506 y=179 size=20 weight=700 align=middle color=#111827 text="MLP"
+text x=366 y=229 size=20 weight=700 align=middle color=#111827 text="RoPE"
+text x=506 y=229 size=20 weight=700 align=middle color=#111827 text="Residual"
+text x=302 y=274 size=16 color=#475569 text="reused across 4 loops"
+text x=302 y=306 size=20 color=#475569 text="output read at loop 4"
+text id=hd1 x=48 y=356 size=20 weight=700 color=#111827 text="Loop-4 Head"
+text x=48 y=430 size=20 color=#475569 text="or y1 starts reply"
+text id=cp1 x=48 y=466 size=20 weight=700 color=#0f766e text="Copy deep KV"
+text x=48 y=494 size=16 color=#475569 text="(K(4), V(4)) → fold cache"
+text id=ea1 x=300 y=466 size=20 weight=700 color=#0f766e text="Early audio"
+text x=300 y=494 size=16 color=#475569 text="first audio at t−1+δ"
+text x=48 y=524 size=20 weight=700 color=#111827 text="4 loop passes in δ"
+text x=524 y=558 size=20 weight=700 color=#0f766e text="K = 4"
+text x=48 y=594 size=20 color=#475569 text="parallel over chunk"
+
+# ================= text: P2 Folded Speaking =================
+text id=t2 x=692 y=68 size=24 weight=700 color=#b45309 text="Folded Speaking"
+text id=h2 x=900 y=68 size=20 weight=700 color=#b45309 text="Fold-LoRA adapter"
+text x=720 y=96 size=16 color=#475569 text="Mfold · K = 1"
+text id=a2 x=720 y=118 size=20 weight=700 color=#111827 text="Chunk A2"
+text x=720 y=142 size=20 color=#475569 text="speech · [t−1, t]"
+text x=668 y=228 size=20 weight=700 color=#111827 text="y commit buffer"
+text x=668 y=250 size=16 color=#475569 text="buffers y2…yT until t"
+text x=656 y=336 size=20 color=#475569 text="A2 recording in parallel"
+text x=656 y=360 size=16 color=#475569 text="1 pass/token after y1"
+text id=st2 x=930 y=120 size=20 weight=700 color=#111827 text="Folded Stack + LoRA"
+text x=930 y=144 size=20 color=#475569 text="~4% trainable params"
+text x=1054 y=172 size=20 weight=700 align=middle color=#111827 text="Query + ΔW"
+text x=1054 y=190 size=16 align=middle color=#475569 text="before RoPE"
+text x=1054 y=220 size=20 weight=700 align=middle color=#111827 text="FFN + LoRA"
+text x=1054 y=238 size=16 align=middle color=#475569 text="all L layers"
+text x=1054 y=268 size=20 weight=700 align=middle color=#111827 text="fold-norm"
+text x=1054 y=286 size=16 align=middle color=#475569 text="terminal norm"
+math x=916 y=322 size=16 color=#111827 expr="(R_n \tilde{q}_n)^T k^{(4)}_{rope(m)} = \tilde{q}_n^T R_{m-n} k^{(4)}_m"
+text x=916 y=346 size=20 color=#475569 text="Adapt query before RoPE"
+math x=916 y=370 size=16 color=#111827 expr="\mathcal{L} = KL(\mathrm{softmax}(\ell_{full}) \,\|\, \mathrm{softmax}(\ell_{fold}))"
+math x=916 y=394 size=16 color=#111827 expr="+ 0.2\,\mathrm{CE}(y_{gt}, \ell_{fold})"
+
+# ================= text: P3 Fused Replay =================
+text id=t3 x=692 y=478 size=24 weight=700 color=#0f766e text="Fused Replay"
+text id=h3 x=884 y=478 size=20 weight=700 color=#0f766e text="Deep Listening (Fused)"
+text x=692 y=506 size=20 color=#475569 text="K = 4 · parallel prefill"
+text x=1192 y=506 size=16 weight=700 align=end color=#111827 text="boundary t · Chunk A2 arrives"
+text id=yc1 x=720 y=544 size=20 weight=700 color=#111827 text="y commit"
+text x=720 y=568 size=20 color=#475569 text="reply records"
+text x=656 y=602 size=20 color=#475569 text="Fused prefill input"
+text x=656 y=628 size=20 weight=700 color=#111827 text="[y commit, A2]"
+text id=ch3 x=712 y=658 size=20 weight=700 color=#111827 text="Chunk A2"
+text x=712 y=682 size=20 color=#475569 text="speech · [t−1, t]"
+text id=upd1 x=656 y=712 size=20 weight=700 color=#111827 text="Update KV"
+text x=656 y=738 size=16 color=#475569 text="native (K(1), V(1))"
+text x=656 y=762 size=16 weight=700 color=#0f766e text="Restore & Write 1–4"
+text x=656 y=784 size=16 weight=700 color=#0f766e text="Sync K(1), K(4)"
+text x=656 y=804 size=16 weight=700 color=#0f766e text="Append deep A2 (K(4), V(4))"
+text id=st3 x=926 y=548 size=20 weight=700 color=#111827 text="Frozen Mfull · K = 4"
+text x=1052 y=586 size=20 weight=700 align=middle color=#111827 text="Reply 1–4 · native"
+text x=1052 y=626 size=20 weight=700 align=middle color=#111827 text="Audio 1–4 · deep A2"
+text x=1052 y=666 size=20 weight=700 align=middle color=#111827 text="Prefill · K = 4 pass"
+text id=hd3 x=912 y=722 size=20 weight=700 color=#111827 text="Loop-4 head"
+text x=1192 y=754 size=20 align=end color=#475569 text="clear y commit"
+text x=912 y=786 size=16 weight=700 color=#0f766e text="next chunk A3 [t, t+1]"
+text x=912 y=806 size=16 color=#475569 text="next round → listen"
+
+# ================= text: P4 Dual KV cache =================
+text id=t4 x=84 y=658 size=24 weight=700 color=#111827 text="Dual KV cache"
+text x=584 y=658 size=16 align=end color=#475569 text="read / write per phase"
+text x=189 y=684 size=16 weight=700 align=middle color=#111827 text="t−1"
+text x=328 y=684 size=16 weight=700 align=middle color=#111827 text="[t−1, t]"
+text x=511 y=684 size=16 weight=700 align=middle color=#111827 text="t"
+text x=126 y=712 size=20 weight=700 align=end color=#111827 text="full cache"
+text x=126 y=734 size=16 align=end color=#475569 text="4 slots · K=4"
+text x=189 y=720 size=16 weight=700 align=middle color=#111827 text="A1 (1–4)"
+text x=328 y=710 size=16 weight=700 align=middle color=#111827 text="A1 (1–4)"
+text x=328 y=729 size=16 align=middle color=#475569 text="Deferred · no replay"
+text x=511 y=710 size=16 weight=700 align=middle color=#111827 text="A1 · Reply (1–4)"
+text x=511 y=729 size=16 weight=700 align=middle color=#111827 text="A2 (1–4)"
+text x=126 y=782 size=20 weight=700 align=end color=#111827 text="fold cache"
+text x=126 y=804 size=16 align=end color=#475569 text="1 slot · K=1"
+text x=189 y=780 size=16 weight=700 align=middle color=#111827 text="Deep A1"
+text x=189 y=799 size=16 align=middle color=#475569 text="(K(4),V(4))"
+text x=328 y=780 size=16 weight=700 align=middle color=#111827 text="1-Loop Reply"
+text x=328 y=799 size=16 align=middle color=#475569 text="A1 · approx."
+text x=511 y=780 size=16 weight=700 align=middle color=#111827 text="Reply (K(1),V(1))"
+text x=511 y=799 size=16 align=middle color=#475569 text="Deep A2 (K(4),V(4))"
+text x=195 y=756 size=16 color=#0f766e text="copy"
+text x=386 y=756 size=16 align=middle color=#0f766e text="replace approx. at t"
+text x=474 y=756 size=16 color=#0f766e text="append deep A2"
+
+# ================= connector labels =================
+text x=420 y=380 size=20 weight=700 color=#111827 text="emit y1 at t−1+δ"
+text x=656 y=428 size=16 weight=700 color=#b45309 text="y commit at t"
+text x=932 y=428 size=20 color=#475569 text="at t"
+text x=720 y=836 size=16 weight=700 color=#0f766e text="read KV (K(4),V(4))"
+
+# ================= arrows and back-edges =================
+line x1=256 y1=183 x2=288 y2=183 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=192 y1=388 x2=640 y2=388 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=812 y1=165 x2=916 y2=165 stroke=#b45309 sw=1.6 arrow=end
+line x1=700 y1=182 x2=700 y2=204 stroke=#b45309 sw=1.6 arrow=end
+line x1=924 y1=408 x2=924 y2=440 stroke=#334155 sw=1.6 arrow=end
+line x1=800 y1=620 x2=912 y2=620 stroke=#0f766e sw=1.6 arrow=end
+line x1=124 y1=550 x2=176 y2=550 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=252 y1=550 x2=304 y2=550 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=380 y1=550 x2=432 y2=550 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=189 y1=740 x2=189 y2=762 stroke=#0f766e sw=1.6 arrow=end
+line x1=406 y1=786 x2=430 y2=786 stroke=#0f766e sw=1.6 arrow=end
+line x1=462 y1=740 x2=462 y2=762 stroke=#0f766e sw=1.6 arrow=end
+path d="M 700 816 L 700 830 L 560 830 L 560 816" arrow=end stroke=#0f766e sw=1.6 round=10
+path d="M 32 752 L 14 752 L 14 16 L 40 16 L 40 32" arrow=end stroke=#334155 sw=1.6 dash="6,4" round=10
+path d="M 656 232 L 648 232 L 648 612 L 654 612" arrow=end stroke=#b45309 sw=1.6 round=10
+path d="M 540 810 L 540 842 L 1224 842 L 1224 190 L 1192 190" arrow=end stroke=#0f766e sw=1.6 round=10
+
+# ================= legend and footer =================
+legend x=48 y=828 items="Frozen Mfull,Trainable Fold-LoRA,Deep KV cache" icons="snowflake,flame,database" colors="#1d4ed8,#b45309,#0f766e" shape=icon size=16 swatch=16
+text x=1192 y=24 size=16 weight=700 align=end color=#475569 text="KV = Key-Value · RoPE = Rotary Position Embedding"

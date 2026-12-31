@@ -1,0 +1,187 @@
+# figure-type: pipeline
+# topology: timeline — 跨块投机解码的核心是时间上的并发与提前执行：左栏两条泳道按 packed pass 对齐 Native serial 与 CD-Spec cascade，右栏展开四项机制
+# evidence: modules=Packed block-causal pass|Mid-flight hot-swap|Dormant Vault|Auto-Roofline depth gate|CD-Spec cascade; examples=Lafa-8B|Sigma-8B|LLaCO-8B|readout x → y; numbers=1.50-4.94×|60-63%|47-52%|11-38%|16 passes|7 passes|4.94|1.50; illustrative=R = 4 evals|Gain|Cost|block-tree mask
+# reference: F01 — framework 类参考图 F01（NeurIPS 2024，2 栏 2 面板，左栏动机时间线、右栏方法机制），2 栏左右分工与本图左时间线右四项机制一致
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- Panel 1: CD-Spec Timeline (left, blue) ----
+rect x=32 y=32 w=496 h=624 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+
+# ---- Panel 2: CD-Spec Mechanisms (right, yellow) ----
+rect x=540 y=32 w=668 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+
+# mechanism cards (nested in panel 2; 32px gaps for full-length connectors)
+rect x=568 y=84 w=624 h=156 rx=6 fill=#fffbe6 stroke=#94a3b8 sw=0.8
+rect x=568 y=272 w=300 h=176 rx=6 fill=#fffbe6 stroke=#94a3b8 sw=0.8
+rect x=896 y=272 w=296 h=176 rx=6 fill=#fffbe6 stroke=#94a3b8 sw=0.8
+rect x=568 y=480 w=624 h=160 rx=6 fill=#fffbe6 stroke=#94a3b8 sw=0.8
+
+# panel 1: native serial cells (4 blocks x 4 evals = 16 passes)
+rect x=84 y=140 w=104 h=36 rx=2 fill=#e2e8f0 stroke=#94a3b8 sw=0.8
+rect x=192 y=140 w=104 h=36 rx=2 fill=#e2e8f0 stroke=#94a3b8 sw=0.8
+rect x=300 y=140 w=104 h=36 rx=2 fill=#e2e8f0 stroke=#94a3b8 sw=0.8
+rect x=408 y=140 w=104 h=36 rx=2 fill=#e2e8f0 stroke=#94a3b8 sw=0.8
+
+# panel 1: cascade grid (B0..B3 rows x passes 1..7; teal=speculative, amber=commit, blue=clean-KV)
+rect x=84 y=268 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=132 y=268 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=180 y=268 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=228 y=268 w=44 h=40 rx=2 fill=#f59e0b stroke=#b45309 sw=0.8
+rect x=276 y=268 w=44 h=40 rx=2 fill=#1d4ed8 stroke=#1e3a8a sw=0.8
+rect x=324 y=268 w=44 h=40 rx=2 fill=#1d4ed8 stroke=#1e3a8a sw=0.8
+rect x=372 y=268 w=44 h=40 rx=2 fill=#1d4ed8 stroke=#1e3a8a sw=0.8
+rect x=132 y=324 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=180 y=324 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=228 y=324 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=276 y=324 w=44 h=40 rx=2 fill=#f59e0b stroke=#b45309 sw=0.8
+rect x=324 y=324 w=44 h=40 rx=2 fill=#1d4ed8 stroke=#1e3a8a sw=0.8
+rect x=372 y=324 w=44 h=40 rx=2 fill=#1d4ed8 stroke=#1e3a8a sw=0.8
+rect x=180 y=380 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=228 y=380 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=276 y=380 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=324 y=380 w=44 h=40 rx=2 fill=#f59e0b stroke=#b45309 sw=0.8
+rect x=372 y=380 w=44 h=40 rx=2 fill=#1d4ed8 stroke=#1e3a8a sw=0.8
+rect x=228 y=436 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=276 y=436 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=324 y=436 w=44 h=40 rx=2 fill=#99f6e4 stroke=#0f766e sw=0.8
+rect x=372 y=436 w=44 h=40 rx=2 fill=#f59e0b stroke=#b45309 sw=0.8
+
+# card A: packed pass block cells (root m + speculative drafts m+1..m+3)
+rect x=584 y=120 w=88 h=40 rx=4 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+rect x=680 y=120 w=88 h=40 rx=4 fill=#99f6e4 stroke=#0f766e sw=1.2
+rect x=776 y=120 w=88 h=40 rx=4 fill=#99f6e4 stroke=#0f766e sw=1.2
+rect x=872 y=120 w=88 h=40 rx=4 fill=#99f6e4 stroke=#0f766e sw=1.2
+
+# card B: hot-swap trajectories (m and m+1)
+tokens x=634 y=322 w=48 h=28 gap=6 size=16 sw=1.2 colors="#99f6e4,#99f6e4,#99f6e4,#f59e0b" items="x,y,y,y✓"
+tokens x=634 y=364 w=48 h=28 gap=6 size=16 sw=1.2 colors="#e2e8f0,#fed7aa,#99f6e4,#f59e0b" items="–,x×,u1,u2✓"
+
+# card C: readout tokens and restored trajectory
+tokens x=1060 y=330 w=30 h=26 gap=4 size=16 sw=1.2 colors="#dbeafe,#dbeafe,#dbeafe" items="x,y,x"
+tokens x=958 y=362 w=44 h=28 gap=5 size=16 sw=1.2 colors="#e2e8f0,#99f6e4,#fed7aa,#f59e0b" items="–,u1,x×,u2✓"
+rect x=1007 y=418 w=83 h=26 rx=4 fill=#f3e8ff stroke=#a855f7 sw=1.2
+
+# data atoms: decode speedup, block-tree attention mask, Auto-Roofline gain vs cost
+bars x=52 y=522 w=464 h=122 dir=h values="2.32,3.19,4.94,2.79,1.50,1.56" labels="Lafa-7B T4,Lafa-7B T8,Lafa-8B T32,LLaCO-8B T8,Sigma-8B T8,Sigma-8B T16" colors="#0f766e" label_size=16 label_w=140 value_labels=1
+heatmap x=1016 y=114 w=144 h=96 cols=4 rows=4 values="1,0,0,0,1,1,0,0,1,1,1,0,1,1,1,1" vmin=0 vmax=1 colors="#ffffff,#99f6e4,#0f766e" gap=2 rx=1.5 xlabels="m,m+1,m+2,m+3" ylabels="m,m+1,m+2,m+3" label_size=12 pad=24
+grouped_bars x=952 y=522 w=224 h=112 series="Gain:0.92,0.61,0.24:#0f766e;Cost:0.35,0.62,0.98:#f59e0b" groups="m+1,m+2,m+3" legend=1 grid=1 ylabel="relative" label_size=16 yticks=3
+
+# illustrations and media icons (drawn after the cards)
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+illustration x=568 y=44 size=24 kind=step_badge n=2 color=#b45309
+icon kind=hourglass ref=pt0 pos=right gap=16 media=1 size=54 color=#1d4ed8
+icon kind=refresh ref=tB2 pos=right gap=8 media=1 size=32 color=#b45309
+icon kind=database ref=tC2 pos=right gap=8 media=1 size=32 color=#b45309
+icon kind=filter ref=tD pos=right gap=8 media=1 size=38 color=#b45309
+
+# panel 1 legend
+legend x=52 y=94 items="speculative,commit,clean-KV,stale,vault" colors="#99f6e4,#f59e0b,#1d4ed8,#fed7aa,#a855f7" size=16 swatch=14 gap=6 item_gap=14 stroke=#64748b sw=0.8
+
+# packed-pass brace
+brace x1=584 x2=960 y=190 side=bottom depth=8 sw=1.2 label="one packed pass" label_size=16
+
+# connectors: lanes, clean-KV handoffs, card flow, gate feedback
+line x1=84 y1=188 x2=512 y2=188 stroke=#64748b sw=1.6 arrow=end
+line x1=84 y1=490 x2=384 y2=490 stroke=#0f766e sw=1.6 arrow=end
+line x1=394 y1=476 x2=394 y2=522 stroke=#0f766e sw=1.6 arrow=end
+line x1=106 y1=308 x2=154 y2=324 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=154 y1=364 x2=202 y2=380 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=202 y1=420 x2=250 y2=436 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=528 y1=140 x2=568 y2=140 stroke=#0f766e sw=1.6 arrow=end
+line x1=700 y1=240 x2=700 y2=272 stroke=#0f766e sw=1.6 arrow=end
+line x1=700 y1=448 x2=700 y2=480 stroke=#0f766e sw=1.6 arrow=end
+line x1=868 y1=356 x2=896 y2=356 stroke=#a855f7 sw=1.6 arrow=end
+line x1=1100 y1=272 x2=1100 y2=240 stroke=#a855f7 sw=1.6 arrow=end
+line x1=658 y1=350 x2=712 y2=364 stroke=#b45309 sw=1.6 dash="5,4" arrow=end
+line x1=712 y1=350 x2=766 y2=364 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=1029 y1=390 x2=1029 y2=418 stroke=#a855f7 sw=1.6 dash="5,4" arrow=end
+line x1=1085 y1=418 x2=1127 y2=390 stroke=#a855f7 sw=1.6 arrow=end
+line x1=892 y1=540 x2=952 y2=540 stroke=#b45309 sw=1.6 arrow=end
+path d="M 568 580 L 554 580 L 554 456 L 416 456" stroke=#b45309 sw=1.6 dash="6,4" arrow=end
+
+# ---- text and math ----
+text id=pt0 x=84 y=72 size=28 weight=700 color=#1d4ed8 text="CD-Spec Timeline"
+text x=52 y=132 size=20 weight=700 color=#111827 text="Native serial · 16 passes"
+text x=136 y=165 size=20 weight=700 color=#111827 align=middle text="B0"
+text x=244 y=165 size=20 weight=700 color=#111827 align=middle text="B1"
+text x=352 y=165 size=20 weight=700 color=#111827 align=middle text="B2"
+text x=460 y=165 size=20 weight=700 color=#111827 align=middle text="B3"
+text x=52 y=208 size=16 color=#475569 text="4 blocks × 4 evals = 16 serial passes"
+text x=52 y=234 size=20 weight=700 color=#0f766e text="CD-Spec cascade · 7 passes"
+text x=352 y=234 size=16 color=#475569 text="e.g., R = 4 evals"
+text x=106 y=258 size=20 color=#475569 align=middle text="1"
+text x=154 y=258 size=20 color=#475569 align=middle text="2"
+text x=202 y=258 size=20 color=#475569 align=middle text="3"
+text x=250 y=258 size=20 color=#475569 align=middle text="4"
+text x=298 y=258 size=20 color=#475569 align=middle text="5"
+text x=346 y=258 size=20 color=#475569 align=middle text="6"
+text x=394 y=258 size=20 color=#475569 align=middle text="7"
+text x=52 y=294 size=20 weight=700 color=#111827 text="B0"
+text x=52 y=350 size=20 weight=700 color=#111827 text="B1"
+text x=52 y=406 size=20 weight=700 color=#111827 text="B2"
+text x=52 y=462 size=20 weight=700 color=#111827 text="B3"
+text x=106 y=295 size=20 weight=700 color=#111827 align=middle text="u1"
+text x=154 y=295 size=20 weight=700 color=#111827 align=middle text="u2"
+text x=202 y=295 size=20 weight=700 color=#111827 align=middle text="u3"
+text x=250 y=294 size=16 weight=700 color=#111827 align=middle text="u4✓"
+text x=154 y=351 size=20 weight=700 color=#111827 align=middle text="u1"
+text x=202 y=351 size=20 weight=700 color=#111827 align=middle text="u2"
+text x=250 y=351 size=20 weight=700 color=#111827 align=middle text="u3"
+text x=298 y=350 size=16 weight=700 color=#111827 align=middle text="u4✓"
+text x=202 y=407 size=20 weight=700 color=#111827 align=middle text="u1"
+text x=250 y=407 size=20 weight=700 color=#111827 align=middle text="u2"
+text x=298 y=407 size=20 weight=700 color=#111827 align=middle text="u3"
+text x=346 y=406 size=16 weight=700 color=#111827 align=middle text="u4✓"
+text x=250 y=463 size=20 weight=700 color=#111827 align=middle text="u1"
+text x=298 y=463 size=20 weight=700 color=#111827 align=middle text="u2"
+text x=346 y=463 size=20 weight=700 color=#111827 align=middle text="u3"
+text x=394 y=462 size=16 weight=700 color=#111827 align=middle text="u4✓"
+text x=422 y=298 size=16 weight=700 color=#0f766e text="readout"
+text x=422 y=316 size=16 weight=700 color=#0f766e text="agreement"
+text x=422 y=340 size=16 color=#111827 text="60-63% (B=4)"
+text x=422 y=358 size=16 color=#111827 text="47-52% (B=32)"
+text x=424 y=436 size=16 color=#475569 text="depth cap d"
+text x=52 y=514 size=20 weight=700 color=#111827 text="Lossless speedup (×) · 1.50-4.94×"
+
+text id=pt1 x=604 y=72 size=24 weight=700 color=#111827 text="CD-Spec Mechanisms"
+
+text id=tA x=584 y=108 size=20 weight=700 color=#111827 text="Packed block-causal pass"
+text x=1016 y=106 size=16 color=#475569 text="block-tree mask"
+text x=628 y=147 size=20 weight=700 color=#111827 align=middle text="m"
+text x=724 y=147 size=20 weight=700 color=#111827 align=middle text="m+1"
+text x=820 y=147 size=20 weight=700 color=#111827 align=middle text="m+2"
+text x=916 y=147 size=20 weight=700 color=#111827 align=middle text="m+3"
+text x=628 y=180 size=16 color=#475569 align=middle text="root"
+math x=724 y=180 size=16 align=middle expr="g_m"
+math x=820 y=180 size=16 align=middle expr="g_{m+1}"
+math x=916 y=180 size=16 align=middle expr="g_{m+2}"
+text x=584 y=232 size=16 weight=700 color=#111827 text="fused clean-KV writes"
+math x=800 y=232 size=16 align=start expr="y_m = g_m \Rightarrow \;\mathrm{exact}"
+
+text id=tB x=584 y=292 size=20 weight=700 color=#111827 text="Mid-flight hot-swap"
+text x=584 y=316 size=16 color=#111827 text="readout x → y"
+text x=584 y=343 size=20 weight=700 color=#111827 text="m"
+text x=584 y=385 size=20 weight=700 color=#111827 text="m+1"
+text x=584 y=414 size=16 color=#111827 text="detach stale x-draft (×)"
+text id=tB2 x=584 y=434 size=16 color=#111827 text="updated prefix → KV(y)"
+
+text id=tC x=912 y=290 size=20 weight=700 color=#111827 text="Dormant Vault"
+text x=1064 y=290 size=16 color=#475569 text="revisit 11-38%"
+text id=tC2 x=912 y=316 size=16 weight=700 color=#111827 text="KV cache · capacity T"
+text x=912 y=342 size=16 color=#111827 text="readout x → y → x"
+text x=912 y=383 size=20 weight=700 color=#111827 text="m+1"
+text x=950 y=406 size=16 color=#111827 text="store"
+text x=1134 y=406 size=16 color=#111827 text="restore"
+text x=1048 y=436 size=16 weight=700 color=#111827 align=middle text="Vault"
+
+text id=tD x=584 y=510 size=20 weight=700 color=#111827 text="Auto-Roofline depth gate"
+math x=584 y=542 size=16 align=start expr="q_{surv} = \prod_{j=m}^{k} \tilde{p}_j(\hat{y}_j)"
+math x=584 y=570 size=16 align=start expr="q_{surv} (u^* + h) > \Delta c_{init}(u^*) + (h - 1) \Delta c_{step}"
+text x=584 y=598 size=16 color=#111827 text="admits hop k+1"
+text id=tD2 x=720 y=598 size=16 color=#111827 text="profiled step latency"
+text x=584 y=624 size=16 color=#111827 text="truncates m+3"
+text x=952 y=506 size=16 color=#475569 text="e.g., Gain vs cost by depth"
+text x=712 y=470 size=16 color=#475569 text="readout → gate"
+text x=1112 y=262 size=16 color=#475569 text="reuse"
