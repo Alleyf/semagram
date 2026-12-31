@@ -67,21 +67,41 @@ Semagram 的两条主线：**照着论文原图复刻**（像素级对齐、可�
 
 ### ② 生成 · 只看 Abstract + Method 的盲生成
 
-盲生成子代理只看论文 Abstract + Method 文本（看不到原图与 PDF），写出 `.sema` 后必须通过 `style-audit` / strict `qa_gate` / `verify --design --strict --geometry` / PPTX `--check`；再由独立 Critic 匿名 A/B 盲评（4 维 × 10 分）。以下三张是最近几轮盲抽中与论文原图同场评分的方法主图（源码在 `docs/validation/challenge/`，逐轮记录见 [`docs/validation/eval_history.jsonl`](docs/validation/eval_history.jsonl)）：
+盲生成子代理只看论文 Abstract + Method 文本（看不到原图与 PDF），写出 `.sema` 后必须通过 `style-audit` / strict `qa_gate` / `verify --design --strict --geometry` / PPTX `--check`；再由独立 Critic 匿名 A/B 盲评（4 维 × 10 分）。下面每组左为论文原图（300 DPI 封存）、右为盲生成结果，分数来自最近几轮盲抽的独立盲评（源码在 `docs/validation/challenge/`，逐轮记录见 [`docs/validation/eval_history.jsonl`](docs/validation/eval_history.jsonl)）。
 
 <table width="100%">
 <tr>
-<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r44_instantwam.webp"><img src="docs/assets/showcase/r44_instantwam.webp" width="100%" alt="InstantWAM 盲生成"></a><br><sub><b>InstantWAM</b> · 闭环机制图 · 盲评 <b>30.25</b> vs 原图 24.25（胜）· <code>r44_instantwam.sema</code></sub></td>
-<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r46_genfusion.webp"><img src="docs/assets/showcase/r46_genfusion.webp" width="100%" alt="GenFusion360 盲生成"></a><br><sub><b>GenFusion360</b> · 双模型闭环 + 8 张 CC 授权场景示例位图 · 盲评 <b>30.75</b> vs 原图 29.50（胜）· <code>r46_genfusion.sema</code></sub></td>
+<td width="30%" align="center" valign="middle"><a href="docs/assets/showcase/r44_instantwam_orig.webp"><img src="docs/assets/showcase/r44_instantwam_orig.webp" width="100%" alt="InstantWAM 论文原图"></a><br><sub>原图 · arXiv 2612.46840 · Fig. 1</sub></td>
+<td width="70%" align="center" valign="middle"><a href="docs/assets/showcase/r44_instantwam.webp"><img src="docs/assets/showcase/r44_instantwam.webp" width="100%" alt="InstantWAM 盲生成"></a><br><sub>盲生成 · 闭环机制图 · 盲评 <b>30.25</b> vs 原图 24.25（胜）</sub></td>
 </tr>
+<tr><td colspan="2"><sub><b>InstantWAM: One-Step World-Action Model Replanning with Persistent Future State</b> · 源码 <code>docs/validation/challenge/r44_instantwam.sema</code></sub></td></tr>
 </table>
 
 <table width="100%">
 <tr>
-<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r45_echocua.webp"><img src="docs/assets/showcase/r45_echocua.webp" width="100%" alt="EchoCUA 盲生成"></a><br><sub><b>EchoCUA</b> · 双轨机制图（调用内草稿树 / 调用间 EchoWait）· 盲评 32.75 vs 原图 35.75 · <code>r45_echocua.sema</code></sub></td>
-<td width="50%" align="center" valign="middle"><a href="docs/assets/showcase/r46_seumem.webp"><img src="docs/assets/showcase/r46_seumem.webp" width="100%" alt="SEU-Mem 盲生成"></a><br><sub><b>SEU-Mem</b> · 在线写入 / 查询读出 / 离线信用分配 + Streaming Example 时间线 · 盲评 31.25 vs 原图 32.50 · <code>r46_seumem.sema</code></sub></td>
+<td width="35%" align="center" valign="middle"><a href="docs/assets/showcase/r46_genfusion_orig.webp"><img src="docs/assets/showcase/r46_genfusion_orig.webp" width="100%" alt="GenFusion360 论文原图"></a><br><sub>原图 · arXiv 2612.47188 · Fig. 1</sub></td>
+<td width="65%" align="center" valign="middle"><a href="docs/assets/showcase/r46_genfusion.webp"><img src="docs/assets/showcase/r46_genfusion.webp" width="100%" alt="GenFusion360 盲生成"></a><br><sub>盲生成 · 双模型闭环 + 8 张 CC 授权场景示例位图 · 盲评 <b>30.75</b> vs 原图 29.50（胜）</sub></td>
 </tr>
+<tr><td colspan="2"><sub><b>Imagine a World with an Evolving Panoramic Memory (GenFusion360)</b> · 源码 <code>docs/validation/challenge/r46_genfusion.sema</code></sub></td></tr>
 </table>
+
+<table width="100%">
+<tr>
+<td width="35%" align="center" valign="middle"><a href="docs/assets/showcase/r45_echocua_orig.webp"><img src="docs/assets/showcase/r45_echocua_orig.webp" width="100%" alt="EchoCUA 论文原图"></a><br><sub>原图 · arXiv 2612.47105 · Fig. 2</sub></td>
+<td width="65%" align="center" valign="middle"><a href="docs/assets/showcase/r45_echocua.webp"><img src="docs/assets/showcase/r45_echocua.webp" width="100%" alt="EchoCUA 盲生成"></a><br><sub>盲生成 · 双轨机制图（调用内草稿树 / 调用间 EchoWait）· 盲评 32.75 vs 原图 35.75</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>EchoCUA: Accelerating Computer-Use Agents with Lossless Speculation on Tokens and Screenshots</b> · 源码 <code>docs/validation/challenge/r45_echocua.sema</code></sub></td></tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="35%" align="center" valign="middle"><a href="docs/assets/showcase/r46_seumem_orig.webp"><img src="docs/assets/showcase/r46_seumem_orig.webp" width="100%" alt="SEU-Mem 论文原图"></a><br><sub>原图 · arXiv 2612.47016 · Fig. 2</sub></td>
+<td width="65%" align="center" valign="middle"><a href="docs/assets/showcase/r46_seumem.webp"><img src="docs/assets/showcase/r46_seumem.webp" width="100%" alt="SEU-Mem 盲生成"></a><br><sub>盲生成 · 在线写入 / 查询读出 / 离线信用分配 + Streaming Example 时间线 · 盲评 31.25 vs 原图 32.50</sub></td>
+</tr>
+<tr><td colspan="2"><sub><b>Bounded Visual-Token Memory for Streaming VLMs: Structural Priors, Granularity, and Readout Dilution (SEU-Mem)</b> · 源码 <code>docs/validation/challenge/r46_seumem.sema</code></sub></td></tr>
+</table>
+
+> 原图版权归原作者与会议所有，此处仅作版式与内容对照；盲评时 Critic 只看到匿名 A/B 两张图与论文 Abstract + Method，不知道哪张是原图。
 
 > **场景示例位图**：`assets/cache/manifest.json` 沉淀了 20 张 Wikimedia Commons 自由授权场景照片（厨房 / 客厅 / 办公室 / 实验室 / 机房 / 街景 / 航拍 / 森林 / 火山 / 全景…），`node bin/scenepick.mjs search --query "kitchen interior"` 本地检索，`fetch` 可在线检索并自动下载 + 记录 license / author / source_url。门禁要求场景位图有描边框、sha256 溯源、CC BY 署名，最短边 ≥64px 且占画布 ≥0.6%（示例图比图标大一档，不缩成小缩略图）。
 
