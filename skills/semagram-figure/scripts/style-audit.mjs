@@ -354,6 +354,9 @@ export function auditStyle(file, svgPath) {
   let iconRefCount = 0, iconScaleBad = 0, iconScaleSample = "";
   let mediaGlyphs = 0, mediaIconCount = 0;
   const mediaSizes = [];
+  const sceneAssets = [];
+  const SCENE_SEMANTICS = new Set(["photo_sample", "teaser_sample"]);
+  let renderGridCount = 0;
   const nonLegacy = /figure=/.test(first) && !/^#\s*reference:\s*legacy\b/im.test(raw);
   for (const l of lines) {
     const t = l.trim();
@@ -391,12 +394,19 @@ export function auditStyle(file, svgPath) {
         if (sm) iconSizes.add(Math.round(Number(sm[1]) * 10) / 10);
       } else {
         mediaGlyphs++;
+        if (k === "render_grid") renderGridCount++;
         mediaSizes.push(sm ? Number(sm[1]) : 96);
       }
     } else if (/^(asset|logo)\b/.test(t)) {
       mediaGlyphs++;
-      const sm = /\bw=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
-      mediaSizes.push(sm ? Number(sm[1]) : 60);
+      const wm = /\bw=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
+      const hm = /\bh=([\d.]+)/.exec(t) || /\bsize=([\d.]+)/.exec(t);
+      const aw = wm ? Number(wm[1]) : 60, ah = hm ? Number(hm[1]) : aw;
+      const sem = String(attrOf(t, "semantic") || "");
+      // Round 47: a scene example photo (photo_sample / teaser_sample, or any sticker wider than 80px)
+      // is not part of the icon tier — it has its own floor (sceneArea / sceneSmall).
+      if (SCENE_SEMANTICS.has(sem) || aw >= 80) sceneAssets.push({ w: aw, h: ah, semantic: sem, line: t });
+      else mediaSizes.push(aw);
     }
   }
   m.iconLevels = iconSizes.size;
@@ -414,6 +424,23 @@ export function auditStyle(file, svgPath) {
     if (mediaGlyphs < 4) warnings.push(`mediaGlyphs=${mediaGlyphs}: 媒体图元（图标 + 非徽章插图 + 贴图/logo）少于 4 个；顶会方法主图平均 10+ 个（VERSA 原图 18 个），用 icon/illustration 把文档、对话、烧瓶、齿轮、时钟等具体对象画出来`);
     if (mediaSizes.length >= 2 && medTextSize > 0 && m.mediaScale < 1.8) warnings.push(`mediaScale=${m.mediaScale}: 媒体图元与标签字号比只有 ${m.mediaScale}×（硬线 1.8×，顶会原图实测 1.8–2.3×）；独立媒体图标写 media=1 size=36（16px 标签 → 2.25×、20px 标签 → 1.8×）或 ref=<text-id> media=1（默认 1.8×）`);
     if (mediaGlyphs >= 4 && mediaSizes.length === 0) warnings.push(`mediaScale=0: 图里 ${mediaGlyphs} 个媒体图元全是行内档，没有任何独立媒体档图元（media=1 图标或非徽章 illustration/asset）；原图媒体图元是标签字号的 1.8–2.3×`);
+  }
+  // Round 47: scene-example photos (asset semantic=photo_sample) are a separate tier from the icon
+  // tier. A paper scene (kitchen, robot arm, street, panorama) should be a real, licensed photograph
+  // and it reads better a little larger — the floors are min side 72px and 2% of the canvas.
+  {
+    const sceneGlyphs = sceneAssets.length;
+    const sceneAreas = sceneAssets.map((a) => (a.w * a.h) / (cw * ch)).sort((x, y) => x - y);
+    const sceneArea = sceneAreas.length ? Number(sceneAreas[Math.floor(sceneAreas.length / 2)].toFixed(4)) : 0;
+    const sceneSmall = sceneAssets.filter((a) => Math.min(a.w, a.h) < 64).length;
+    m.sceneGlyphs = sceneGlyphs;
+    m.sceneArea = sceneArea;
+    m.sceneSmall = sceneSmall;
+    m.renderGridCount = renderGridCount;
+    if (nonLegacy) {
+      if (sceneSmall > 0) warnings.push(`sceneSmall=${sceneSmall}: 场景示例位图太小（最短边 < 64px）；示例图是论文机制的运行样本，应比图标大一档（≥ 160px 宽或 ≥ 2% 画布面积），用 node bin/scenepick.mjs search/fetch --query "..." 取公开授权照片`);
+      if (sceneGlyphs > 0 && sceneArea < 0.006) warnings.push(`sceneArea=${sceneArea}: 场景示例位图占画布 ${Math.round(sceneArea * 1000) / 10}%（<0.6%）；示例图不要缩成小缩略图，主示例图建议 ≥160px 宽（≈1.5% 画布）`);
+    }
   }
 
   // Occluded media glyphs: a glyph emitted before the opaque card/panel it sits on is painted over
@@ -2183,7 +2210,7 @@ export function auditStyle(file, svgPath) {
       const ALLOWED_BITMAP_SEMANTICS = new Set(["asset_thumbnail", "asset_data", "asset_logo"]);
       const SLOT_TO_OUTPUT = { photo_sample: "asset_thumbnail", teaser_sample: "asset_thumbnail", data_bitmap: "asset_data", logo: "asset_logo", icon: "asset_logo", illustration: "asset_logo" };
       let bitmapUnmarked = 0, bitmapLowRes = 0, bitmapUnframed = 0, bitmapTooLarge = 0, bitmapDistorted = 0;
-      let bitmapUnprovenanced = 0, bitmapSemanticMismatch = 0, bitmapSyntheticUnlabeled = 0;
+      let bitmapUnprovenanced = 0, bitmapSemanticMismatch = 0, bitmapSyntheticUnlabeled = 0, bitmapCreditMissing = 0;
       const bitmapSamples = [];
       const repoRoot = findRoot();
       const manifestPath = process.env.SEMAGRAM_ASSET_MANIFEST || path.join(repoRoot, "assets", "cache", "manifest.json");
@@ -2268,12 +2295,19 @@ export function auditStyle(file, svgPath) {
         if (entry.is_synthetic === true && !/synthetic|placeholder|illustrative|generated|示意|合成/i.test(textBlob)) {
           bitmapSyntheticUnlabeled++; bitmapSamples.push("合成/生成位图缺少 synthetic / placeholder 标注");
         }
+        if (entry.provider === "wikimedia-commons" && !/^(cc0|public domain|pd)\b/i.test(String(entry.license || ""))) {
+          const lic = String(entry.license || "").trim();
+          const authorWord = String(entry.author || "").split(/[\s,;/]+/).find((w) => w.length >= 4 && !/^(the|and|for|with|from|wiki|commons)$/i.test(w)) || "";
+          const credited = (lic && raw.toLowerCase().includes(lic.toLowerCase())) || (authorWord && raw.toLowerCase().includes(authorWord.toLowerCase()));
+          if (!credited) { bitmapCreditMissing++; bitmapSamples.push(`场景示例位图 ${entry.id || ""} 缺少署名（${lic} / ${authorWord || "author"}）；在 caption 里写 "Photo: ${authorWord || "author"} / ${lic}"`); }
+        }
       }
       m.bitmapUnmarked = bitmapUnmarked; m.bitmapLowRes = bitmapLowRes; m.bitmapUnframed = bitmapUnframed;
       m.bitmapTooLarge = bitmapTooLarge; m.bitmapDistorted = bitmapDistorted;
       m.bitmapUnprovenanced = bitmapUnprovenanced; m.bitmapSemanticMismatch = bitmapSemanticMismatch;
       m.bitmapSyntheticUnlabeled = bitmapSyntheticUnlabeled;
-      m.bitmapWhitelist = bitmapUnmarked + bitmapLowRes + bitmapUnframed + bitmapTooLarge + bitmapDistorted + bitmapUnprovenanced + bitmapSemanticMismatch + bitmapSyntheticUnlabeled;
+      m.bitmapCreditMissing = bitmapCreditMissing;
+      m.bitmapWhitelist = bitmapUnmarked + bitmapLowRes + bitmapUnframed + bitmapTooLarge + bitmapDistorted + bitmapUnprovenanced + bitmapSemanticMismatch + bitmapSyntheticUnlabeled + bitmapCreditMissing;
       if (m.bitmapWhitelist > 0 && /figure=/.test(first)) warnings.push(`bitmapWhitelist=${m.bitmapWhitelist}: 位图使用不合规（如 ${bitmapSamples[0]}）；只有真实证据可嵌入位图，须标 data-semantic="asset_thumbnail|asset_data|asset_logo"、配细边框、不放大、不超画布 25%，并在 assets/cache/manifest.json 有 sha256 溯源（合成/检索位图须显式标注 synthetic/placeholder）；UI 框/图标/坐标轴/热力图/箭头/文字必须纯矢量`);
 
       // 8f) high-order primitives (round 28): a zoom callout must actually magnify (>=1.5x the
