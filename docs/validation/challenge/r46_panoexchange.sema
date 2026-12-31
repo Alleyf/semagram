@@ -1,0 +1,145 @@
+# figure-type: architecture
+# topology: zoom-multiscale — (c) 面板用 zoom_callout 放大 DiT 内的 PanoExchange Attention 关键创新，主流程为两阶段数据流
+# evidence: modules=Depth Estimator (DA3)|Panorama completion|Shared Perspective DiT|Pano DiT|PanoExchange Attention|Shared VAE Encoder|VAE Decoder|Geometry-guided matching; examples=Agent A|Agent B|3×3 neighbors|Gimbal360 diffusion; numbers=14 layers|3×3 neighbors; illustrative=attention weights
+# reference: A02 — 3 栏 3 面板架构骨架（aspect 2.48→1.8、orange 色系、正文 1.15%W）对应 (a) 全景初始化 / (b) 联合生成 / (c) 注意力放大 的三段结构
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panels ----
+rect x=36 y=64 w=352 h=588 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+rect x=416 y=64 w=420 h=588 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+rect x=864 y=64 w=340 h=588 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+
+# ---- panel (a): shared panorama initialization ----
+illustration x=48 y=76 size=24 kind=step_badge n=1 color=#b45309
+text id=ta0 x=84 y=100 size=24 weight=700 color=#b45309 text="(a) Panorama Init"
+rect x=52 y=112 w=320 h=52 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+illustration x=60 y=116 size=44 kind=render_grid n=2
+text id=ta1 x=116 y=132 size=20 weight=700 text="Agent A"
+math x=116 y=152 size=16 expr="I_A^0, C_A^0"
+rect x=52 y=172 w=320 h=52 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+illustration x=60 y=176 size=44 kind=render_grid n=2
+text id=ta2 x=116 y=192 size=20 weight=700 text="Agent B"
+math x=116 y=212 size=16 expr="I_B^0, C_B^0"
+line x1=212 y1=224 x2=212 y2=246 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=248 w=320 h=64 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+icon kind=image x=60 y=256 size=40 media=1 color=#059669
+text id=ta3 x=112 y=272 size=20 weight=700 text="Depth Estimator (DA3)"
+text id=ta4 x=112 y=300 size=20 text="depth + confidence"
+line x1=212 y1=312 x2=212 y2=330 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=332 w=320 h=64 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+illustration x=60 y=344 size=44 kind=point_cloud
+text id=ta5 x=112 y=356 size=20 weight=700 text="Back-project + ERP"
+text id=ta6 x=112 y=384 size=20 text="z-buffer, mean center"
+line x1=212 y1=396 x2=212 y2=418 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=420 w=320 h=60 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+illustration x=60 y=424 size=44 kind=render_grid n=2
+text id=ta7 x=116 y=444 size=20 weight=700 text="Sparse panorama"
+text id=ta8 x=116 y=468 size=20 text="validity mask"
+line x1=212 y1=480 x2=212 y2=498 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=500 w=320 h=68 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+icon kind=video x=60 y=512 size=40 media=1 color=#b45309
+text id=ta9 x=112 y=528 size=20 weight=700 text="Panorama completion"
+text id=ta10 x=112 y=556 size=20 text="Gimbal360 diffusion"
+line x1=212 y1=568 x2=212 y2=586 stroke=#334155 sw=1.2 arrow=end
+rect x=52 y=588 w=320 h=52 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+text id=ta11 x=64 y=612 size=20 weight=700 color=#b45309 text="Shared panorama"
+math x=252 y=612 size=20 expr="I_P^0"
+
+# ---- panel (b): joint panoramic and perspective generation ----
+illustration x=428 y=76 size=24 kind=step_badge n=2 color=#1d4ed8
+text id=tb0 x=464 y=100 size=24 weight=700 color=#1d4ed8 text="(b) Joint Generation"
+icon kind=video ref=tb0 pos=right gap=8 size=40 media=1 color=#1d4ed8
+rect x=432 y=112 w=180 h=52 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=tb1 x=440 y=132 size=20 weight=700 color=#b45309 text="Panorama"
+math x=440 y=152 size=16 expr="I_P^0"
+rect x=620 y=112 w=192 h=52 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=tb2 x=628 y=132 size=20 weight=700 text="Agents + poses"
+text id=tb3 x=628 y=154 size=20 text="text prompt y"
+line x1=626 y1=164 x2=626 y2=182 stroke=#334155 sw=1.6 arrow=end
+rect x=432 y=184 w=380 h=64 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=tb4 x=440 y=204 size=20 weight=700 color=#1d4ed8 text="Shared VAE Encoder"
+rect x=440 y=212 w=104 h=32 rx=6 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=tb5 x=446 y=234 size=20 text="Patchify"
+rect x=552 y=212 w=104 h=32 rx=6 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=tb6 x=558 y=234 size=20 text="latent z"
+rect x=664 y=212 w=104 h=32 rx=6 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=tb7 x=670 y=234 size=20 text="shared z"
+line x1=626 y1=248 x2=626 y2=262 stroke=#334155 sw=1.6 arrow=end
+rect x=432 y=264 w=380 h=52 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=tb8 x=440 y=290 size=20 weight=700 text="Noised latent"
+math x=600 y=292 size=20 expr="z_t \oplus \epsilon"
+tokens x=692 y=276 items="zP,zA,zB" w=32 h=28 gap=6 rx=2 size=16 sw=0.8 colors="#fff6df,#eaf4ff,#eaf4ff" color=#111827
+line x1=700 y1=316 x2=700 y2=350 stroke=#334155 sw=1.6 arrow=end
+rect x=428 y=324 w=392 h=176 rx=8 fill=none stroke=#94a3b8 sw=0.8 dash="3,3"
+text id=tb10 x=440 y=344 size=20 text="×M steps, 14 layers"
+rect x=432 y=352 w=380 h=60 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=tb11 x=440 y=372 size=20 weight=700 color=#1d4ed8 text="Shared Perspective DiT"
+rect x=440 y=380 w=92 h=28 rx=6 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=tb12 x=446 y=398 size=16 text="Self-Attn"
+rect x=540 y=380 w=80 h=28 rx=6 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=tb13 x=566 y=398 size=16 text="MLP"
+rect x=628 y=380 w=176 h=28 rx=6 fill=#f3ecfd stroke=#6d28d9 sw=0.8
+text id=tb14 x=638 y=398 size=16 text="PanoExchange Attn"
+line x1=490 y1=412 x2=490 y2=436 stroke=#6d28d9 sw=1.6 arrow=both
+text id=tb15 x=650 y=428 size=20 align=middle text="feature exchange"
+rect x=432 y=436 w=380 h=60 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=tb16 x=440 y=456 size=20 weight=700 color=#b45309 text="Pano DiT"
+rect x=440 y=464 w=92 h=28 rx=6 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text id=tb17 x=446 y=482 size=16 text="Self-Attn"
+rect x=540 y=464 w=80 h=28 rx=6 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text id=tb18 x=566 y=482 size=16 text="MLP"
+rect x=628 y=464 w=176 h=28 rx=6 fill=#f3ecfd stroke=#6d28d9 sw=0.8
+text id=tb19 x=638 y=482 size=16 text="PanoExchange Attn"
+path d="M 812 468 L 828 468 L 828 292 L 818 292" stroke=#6d28d9 sw=1.2 dash="6,4" arrow=end
+line x1=626 y1=496 x2=626 y2=514 stroke=#334155 sw=1.6 arrow=end
+rect x=432 y=516 w=380 h=56 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=tb20 x=440 y=538 size=20 weight=700 color=#1d4ed8 text="VAE Decoder"
+rect x=572 y=522 w=104 h=32 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=tb21 x=582 y=544 size=20 text="upsample"
+rect x=684 y=522 w=128 h=32 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=tb22 x=694 y=544 size=20 text="RGB frames"
+line x1=626 y1=572 x2=626 y2=586 stroke=#334155 sw=1.6 arrow=end
+rect x=432 y=588 w=180 h=52 rx=6 fill=#fff6df stroke=#b45309 sw=1.2
+text id=tb23 x=440 y=608 size=20 weight=700 color=#b45309 text="Panorama video"
+math x=440 y=628 size=16 expr="I_P^{0:T}"
+rect x=620 y=588 w=192 h=52 rx=6 fill=#eaf4ff stroke=#1d4ed8 sw=1.2
+text id=tb24 x=628 y=608 size=20 weight=700 color=#1d4ed8 text="Agent videos"
+math x=628 y=628 size=16 expr="I_i^{0:T}"
+
+# ---- zoom from the PanoExchange Attention block in (b) to panel (c) ----
+zoom_callout x=624 y=376 w=184 h=32 tx=864 ty=64 tw=340 th=588 stroke=#6d28d9 sw=1.2 fill=#fffaf0 rx=4 cone=0
+
+# ---- stage transition (a) -> (b): shared panorama state ----
+path d="M 372 600 L 404 600 L 404 138 L 428 138" stroke=#b45309 sw=1.6 arrow=end
+
+# ---- panel (c): PanoExchange Attention ----
+illustration x=876 y=76 size=24 kind=step_badge n=3 color=#6d28d9
+text id=tc0 x=912 y=100 size=24 weight=700 color=#6d28d9 text="(c) Exchange Attn"
+text id=tc1 x=880 y=128 size=20 weight=700 color=#6d28d9 text="PanoExchange Attention"
+rect x=880 y=140 w=308 h=140 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text id=tc2 x=888 y=164 size=20 weight=700 text="Geometry-guided matching"
+heatmap x=888 y=180 w=72 h=72 cols=4 rows=4 values="0.9,0.2,0.1,0.1;0.2,0.8,0.3,0.1;0.1,0.3,0.7,0.2;0.1,0.1,0.2,0.6" vmin=0 vmax=1 colors="#eaf4ff,#93c5fd,#1d4ed8" pad=0 gap=1 rx=1
+heatmap x=1068 y=172 w=80 h=80 cols=4 rows=4 values="0.1,0.2,0.1,0.2;0.2,0.9,0.6,0.2;0.1,0.6,0.8,0.3;0.1,0.2,0.3,0.7" vmin=0 vmax=1 colors="#fff6df,#fdba74,#b45309" pad=0 gap=1 rx=1
+text id=tc3 x=966 y=198 size=16 text="nearest hit"
+text id=tc4 x=966 y=222 size=16 text="ERP project"
+line x1=966 y1=242 x2=1062 y2=242 stroke=#334155 sw=1.6 arrow=end
+text id=tc5 x=924 y=272 size=20 align=middle text="Agent"
+text id=tc6 x=1108 y=272 size=20 align=middle text="Panorama"
+rect x=880 y=304 w=308 h=168 rx=2 fill=#f3ecfd stroke=#94a3b8 sw=0.8
+text id=tc7 x=888 y=326 size=20 weight=700 color=#6d28d9 text="Local cross-attention"
+heatmap x=888 y=340 w=96 h=96 cols=3 rows=3 values="0.06,0.18,0.05;0.22,0.31,0.09;0.04,0.03,0.02" vmin=0 vmax=0.35 colors="#f3ecfd,#c4b5fd,#6d28d9" pad=0 gap=2 rx=1
+text id=tc8 x=996 y=358 size=20 weight=700 text="3×3 neighbors"
+text id=tc9 x=996 y=384 size=16 text="bilinear, seam wrap"
+text id=tc10 x=996 y=408 size=20 text="geometry bias b"
+text id=tc11 x=996 y=432 size=16 text="attention weights"
+math x=888 y=460 size=16 expr="\alpha_{u,v} = \mathrm{softmax}_v\left( q_u^T k_v / \sqrt{d} + b_{u,v} \right)"
+line x1=1034 y1=280 x2=1034 y2=302 stroke=#334155 sw=1.6 arrow=end
+line x1=1034 y1=472 x2=1034 y2=494 stroke=#334155 sw=1.6 arrow=end
+rect x=880 y=496 w=308 h=144 rx=2 fill=#f3ecfd stroke=#94a3b8 sw=0.8
+text id=tc12 x=888 y=518 size=20 weight=700 color=#6d28d9 text="Residual update"
+math x=888 y=550 size=16 expr="\tilde{f}_u = f_u + W_O\left(\sum_{v} \alpha_{u,v} W_V h_v\right)"
+text id=tc13 x=888 y=580 size=20 text="bidirectional exchange"
+text id=tc14 x=888 y=604 size=20 text="no hit → unchanged"
+text id=tc15 x=888 y=628 size=20 text="panorama from all views"

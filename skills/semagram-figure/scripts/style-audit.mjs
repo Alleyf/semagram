@@ -612,15 +612,15 @@ export function auditStyle(file, svgPath) {
   //     branch-converge / running-example / closed-loop / zoom-multiscale (data: subplot-grid).
   //     The gates reject the cross-paper "universal three-column" template and decorative
   //     filler (numbered dot rows, generic yellow slabs, capability badges, orphan formulas).
-  const TOPOLOGY_ARCHETYPES = ["dual-line-dataflow", "branch-converge", "running-example", "closed-loop", "zoom-multiscale", "subplot-grid"];
+  const TOPOLOGY_ARCHETYPES = ["dual-line-dataflow", "branch-converge", "running-example", "closed-loop", "zoom-multiscale", "timeline", "subplot-grid"];
   const topoM = /^#\s*topology:\s*([a-z-]+)\s*(?:[—–\-|:]\s*(.+))?$/im.exec(raw);
   const topoKind = topoM ? topoM[1].toLowerCase() : "";
   const topoReason = topoM && topoM[2] ? topoM[2].trim() : "";
   m.topology = topoKind || "none";
   const isGenerated = /figure=/.test(first);
   if (isGenerated) {
-    if (!topoM) warnings.push(`topologyPlan=missing: 生成图缺少拓扑原型声明；写 .sema 前先在头部注释写 "# topology: <原型> — <理由>"（原型：dual-line-dataflow / branch-converge / running-example / closed-loop / zoom-multiscale；数据图用 subplot-grid）`);
-    else if (!TOPOLOGY_ARCHETYPES.includes(topoKind)) warnings.push(`topologyPlan=${topoKind}: 未知拓扑原型；可选 dual-line-dataflow / branch-converge / running-example / closed-loop / zoom-multiscale（数据图 subplot-grid）`);
+    if (!topoM) warnings.push(`topologyPlan=missing: 生成图缺少拓扑原型声明；写 .sema 前先在头部注释写 "# topology: <原型> — <理由>"（原型：dual-line-dataflow / branch-converge / running-example / closed-loop / zoom-multiscale / timeline；数据图用 subplot-grid）`);
+    else if (!TOPOLOGY_ARCHETYPES.includes(topoKind)) warnings.push(`topologyPlan=${topoKind}: 未知拓扑原型；可选 dual-line-dataflow / branch-converge / running-example / closed-loop / zoom-multiscale / timeline（数据图 subplot-grid）`);
     else if (topoReason.length < 12) warnings.push(`topologyPlan=reason: 拓扑原型 "${topoKind}" 缺少选择理由（≥12 字，说明为什么该原型最贴合论文机制）`);
   }
 
@@ -669,6 +669,53 @@ export function auditStyle(file, svgPath) {
   const inContainer = (x, y) => containers.some((b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4);
   const panelBottom = panelsBox.length ? Math.max(...panelsBox.map((p) => p.y + p.h)) : 0;
 
+  // KPI chips (Round 46, from the blind-eval Critic): a row of >=3 compact metric cards inside a
+  // method figure reads as a marketing dashboard ("宣传胶囊") and repeats numbers already in the
+  // flow. Detect small filled cards that each hold a big metric text (x / % / dB / ms / K / M / B)
+  // over a small caption, grouped into rows.
+  {
+    const cards = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(rect|panel|zone)\b/.test(t) || !/\bfill=#/.test(t)) continue;
+      const b = dslBox(t);
+      if (!b) continue;
+      if (b.w > cw * 0.22 || b.h > ch * 0.14 || b.w * b.h > cw * ch * 0.035) continue;
+      cards.push(b);
+    }
+    const txs = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^text\b/.test(t)) continue;
+      const txt = (/text="([^"]*)"/.exec(t) || [])[1];
+      if (!txt) continue;
+      const sz = Number(attrOf(t, "size") || 16);
+      const w = txt.length * sz * 0.5;
+      const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+      const align = String(attrOf(t, "align") || "start");
+      const x0 = align === "middle" ? x - w / 2 : align === "end" ? x - w : x;
+      txs.push({ txt, sz, x0, x1: x0 + w, y0: y - sz * 0.8, y1: y + sz * 0.2 });
+    }
+    const METRIC = /^[~≈]?\d[\d.,]*\s*(?:×|x|%|dB|ms|s|K|M|B|ALU|NFE|FPS|tokens?)(?![A-Za-z])/i;
+    const chips = [];
+    for (const c of cards) {
+      const inside = txs.filter((tx) => tx.x0 >= c.x - 4 && tx.x1 <= c.x + c.w + 8 && tx.y0 >= c.y - 4 && tx.y1 <= c.y + c.h + 4);
+      if (inside.length < 2) continue;
+      const big = inside.some((tx) => tx.sz >= 20 && METRIC.test(tx.txt.trim()));
+      const small = inside.some((tx) => tx.sz <= 16 && tx.txt.trim().length >= 3 && !METRIC.test(tx.txt.trim()));
+      if (big && small) chips.push(c);
+    }
+    const rows = [];
+    for (const c of chips) {
+      const r = rows.find((q) => Math.abs(q.y - c.y) <= 12);
+      if (r) { r.n++; r.xs.push(c.x); } else rows.push({ y: c.y, n: 1, xs: [c.x] });
+    }
+    const rows3 = rows.filter((r) => r.n >= 3 && Math.max(...r.xs) - Math.min(...r.xs) >= cw * 0.08).length;
+    m.kpiChips = rows3;
+    if (nonLegacy && rows3 > 0 && figureKind !== "data") warnings.push(`kpiChips=${rows3}: 方法主图里有 ${rows3} 排 ≥3 个「大数字 + 小说明」的 KPI 芯片（读感像宣传胶囊，且与流程里的数值重复）；把结果证据画成带坐标轴/图例的 data 面板，或删掉芯片把数字放回对应模块`);
+  }
+
+
   // 7f-1) topology fit: the declared archetype must be visible in the layout, not just a comment.
   if (isGenerated && TOPOLOGY_ARCHETYPES.includes(topoKind)) {
     const arrowSegs = segs.filter((s) => s.arrow);
@@ -712,8 +759,19 @@ export function auditStyle(file, svgPath) {
       fit = Object.values(byVal).some((ys) => Math.max(...ys) - Math.min(...ys) >= ch * 0.18);
       fitWhy = "需要贯穿 ≥2 个阶段的具体运行示例（同一示例值在相距 ≥18%H 的位置重复出现）";
     } else if (topoKind === "closed-loop") {
-      fit = arrowSegs.some((s) => s.x2 < s.x1 - cw * 0.12 || s.y2 < s.y1 - ch * 0.12);
-      fitWhy = "需要可见的反馈回路：一条箭头从后段回到前段（终点在起点左侧 ≥12%W 或上方 ≥12%H）";
+      fit = arrowSegs.some((s) => s.x2 <= s.x1 - cw * 0.25 || s.y2 <= s.y1 - ch * 0.25);
+      fitWhy = "需要一条长程回边闭合回路：终点在起点左侧 ≥25%W 或上方 ≥25%H（模块之间的小回箭头不算闭环；Round 46 起把 12% 提到 25%，否则声明了 T 轮迭代却没有回到上游的回边也能通过）";
+    } else if (topoKind === "timeline") {
+      const laneRows = new Set();
+      for (const s of arrowSegs) {
+        if (Math.abs(s.y2 - s.y1) <= 6 && Math.abs(s.x2 - s.x1) >= cw * 0.04) laneRows.add(Math.round(s.y1 / 36));
+      }
+      const phaseXs = new Set();
+      for (const s of arrowSegs) {
+        if (Math.abs(s.y2 - s.y1) <= 6) { phaseXs.add(Math.round(s.x1 / 48)); phaseXs.add(Math.round(s.x2 / 48)); }
+      }
+      fit = laneRows.size >= 2 && phaseXs.size >= 4;
+      fitWhy = "时间轴原型需要 ≥2 条并行泳道（不同行的长水平箭头）与 ≥3 个时间相位（同一行里水平排列的事件/模块）";
     } else if (topoKind === "zoom-multiscale") {
       fit = lines.some((l) => /^zoom_callout\b/.test(l.trim()));
       fitWhy = "需要 ≥1 个 zoom_callout 局部放大呼出（源框 + 放大目标面板 + 两条发散连线）";

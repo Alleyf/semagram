@@ -1349,8 +1349,8 @@ line x1=40 y1=100 x2=360 y2=100 stroke=#334155 sw=1.5
 {
   const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
   const tp = await import(pathToFileURL(path.join(root, "bin", "topology-plan.mjs")).href);
-  assert.equal(tp.TOPOLOGIES.length, 6, "topology planner must expose 5 method archetypes + subplot-grid");
-  for (const id of ["dual-line-dataflow", "branch-converge", "running-example", "closed-loop", "zoom-multiscale", "subplot-grid"]) {
+  assert.equal(tp.TOPOLOGIES.length, 7, "topology planner must expose 6 method archetypes + subplot-grid");
+  for (const id of ["dual-line-dataflow", "branch-converge", "running-example", "closed-loop", "zoom-multiscale", "timeline", "subplot-grid"]) {
     assert.ok(tp.TOPOLOGIES.some((t) => t.id === id), `missing topology archetype ${id}`);
   }
   const td = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-topo-"));
@@ -2187,6 +2187,83 @@ text x=32 y=116 size=16 text="tail"`);
     assert.ok(rpicks.every((x) => x.pattern === "architecture"), "an explicit --pattern must filter out other figure patterns: " + rpicks.map((x) => x.id + ":" + x.pattern).join(","));
     const sigs = rpicks.map((x) => x.skeleton ? `${x.pattern}|c${x.skeleton.columns}|p${x.skeleton.panels}|t${(x.skeleton.tones || [])[0] || "-"}` : x.id);
     assert.equal(new Set(sigs).size, sigs.length, "the candidate list must not repeat one skeleton: " + sigs.join(","));
+  }
+
+  // round 46: narrative skeleton — timeline archetype, closed-loop long-range return edge, KPI chips
+  {
+    const closedLocal = path.join(tmp, "closedlocal.sema");
+    fs.writeFileSync(closedLocal, `canvas w=1000 h=600 bg=#ffffff figure=method
+# topology: closed-loop — 迭代优化闭环（只有模块间小回箭头）
+# evidence: modules=A|B|C; examples=x; numbers=1|2
+rect x=40 y=40 w=200 h=100 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+rect x=400 y=40 w=200 h=100 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+rect x=760 y=40 w=200 h=100 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+line x1=240 y1=90 x2=400 y2=90 stroke=#334155 sw=1.6 arrow=end
+line x1=600 y1=90 x2=760 y2=90 stroke=#334155 sw=1.6 arrow=end
+line x1=480 y1=140 x2=480 y2=220 stroke=#334155 sw=1.6 arrow=end
+line x1=480 y1=220 x2=430 y2=220 stroke=#334155 sw=1.6 arrow=end
+line x1=430 y1=220 x2=430 y2=150 stroke=#334155 sw=1.6 arrow=end`);
+    const localRes = auditStyle(closedLocal);
+    assert.equal(localRes.topologyFit, 0, "a closed-loop with only a short local back arrow must fail topologyFit");
+    assert.ok(localRes.warnings.some((w) => w.startsWith("topologyFit=0")), "short back arrows must be flagged: " + localRes.warnings.join(" | "));
+    const closedLong = path.join(tmp, "closedlong.sema");
+    fs.writeFileSync(closedLong, `canvas w=1000 h=600 bg=#ffffff figure=method
+# topology: closed-loop — 迭代优化闭环（长程回边）
+# evidence: modules=A|B|C; examples=x; numbers=1|2
+rect x=40 y=40 w=200 h=100 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+rect x=400 y=40 w=200 h=100 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+rect x=760 y=40 w=200 h=100 rx=6 fill=#eaf4ff stroke=#cbd5e1 sw=0.8
+line x1=240 y1=90 x2=400 y2=90 stroke=#334155 sw=1.6 arrow=end
+line x1=600 y1=90 x2=760 y2=90 stroke=#334155 sw=1.6 arrow=end
+path d="M 860 140 L 860 320 L 40 320 L 40 140" stroke=#334155 sw=1.6 arrow=end`);
+    assert.equal(auditStyle(closedLong).topologyFit, 1, "a long return edge closes the loop");
+
+    const laneSema = (rows) => `canvas w=1000 h=600 bg=#ffffff figure=method
+# topology: timeline — 双泳道时间轴（并发与等待重叠）
+# evidence: modules=A|B; examples=x; numbers=1
+${rows}`;
+    const twoLanes = path.join(tmp, "twolanes.sema");
+    fs.writeFileSync(twoLanes, laneSema(`line x1=60 y1=150 x2=280 y2=150 stroke=#334155 sw=1.6 arrow=end
+line x1=320 y1=150 x2=560 y2=150 stroke=#334155 sw=1.6 arrow=end
+line x1=60 y1=300 x2=280 y2=300 stroke=#334155 sw=1.6 arrow=end
+line x1=320 y1=300 x2=560 y2=300 stroke=#334155 sw=1.6 arrow=end`));
+    const twoRes = auditStyle(twoLanes);
+    assert.equal(twoRes.topologyFit, 1, "two lanes with three phases realise the timeline archetype: " + twoRes.warnings.join(" | "));
+    assert.ok(!twoRes.warnings.some((w) => w.startsWith("topologyPlan=")), "timeline must be a known archetype: " + twoRes.warnings.join(" | "));
+    const oneLane = path.join(tmp, "onelane.sema");
+    fs.writeFileSync(oneLane, laneSema(`line x1=60 y1=150 x2=280 y2=150 stroke=#334155 sw=1.6 arrow=end
+line x1=320 y1=150 x2=560 y2=150 stroke=#334155 sw=1.6 arrow=end
+line x1=600 y1=150 x2=820 y2=150 stroke=#334155 sw=1.6 arrow=end`));
+    const oneRes = auditStyle(oneLane);
+    assert.equal(oneRes.topologyFit, 0, "a single row of arrows is not a timeline");
+    assert.ok(oneRes.warnings.some((w) => w.startsWith("topologyFit=0")), "single-lane timeline must be flagged: " + oneRes.warnings.join(" | "));
+
+    const chipBody = `rect x=60 y=300 w=100 h=60 rx=4 fill=#e6f7f1 stroke=#0f766e sw=0.8
+text x=68 y=328 size=24 weight=700 color=#0f766e text="23.3×"
+text x=68 y=348 size=16 color=#475569 text="fewer ALU"
+rect x=170 y=300 w=110 h=60 rx=4 fill=#e6f7f1 stroke=#0f766e sw=0.8
+text x=178 y=328 size=24 weight=700 color=#0f766e text="76.74 dB"
+text x=178 y=348 size=16 color=#475569 text="mean PSNR"
+rect x=290 y=300 w=100 h=60 rx=4 fill=#e6f7f1 stroke=#0f766e sw=0.8
+text x=298 y=328 size=24 weight=700 color=#0f766e text="100%"
+text x=298 y=348 size=16 color=#475569 text="pole-safe"`;
+    const chipsMethod = path.join(tmp, "chipsmethod.sema");
+    fs.writeFileSync(chipsMethod, `canvas w=1000 h=600 bg=#ffffff figure=method
+# topology: dual-line-dataflow — 测试用双线数据流
+# evidence: modules=A|B; examples=x; numbers=23.3×|76.74 dB|100%
+line x1=60 y1=100 x2=300 y2=100 stroke=#334155 sw=1.6 arrow=end
+line x1=60 y1=180 x2=300 y2=180 stroke=#334155 sw=1.6 arrow=end
+${chipBody}`);
+    const chipRes = auditStyle(chipsMethod);
+    assert.equal(chipRes.kpiChips, 1, `a row of three metric chips must be counted (got ${chipRes.kpiChips})`);
+    assert.ok(chipRes.warnings.some((w) => w.startsWith("kpiChips=1")), "KPI chips in a method figure must be flagged: " + chipRes.warnings.join(" | "));
+    const chipsData = path.join(tmp, "chipsdata.sema");
+    fs.writeFileSync(chipsData, `canvas w=1000 h=600 bg=#ffffff figure=data
+# topology: subplot-grid — 数据子图网格
+${chipBody}`);
+    const dataRes = auditStyle(chipsData);
+    assert.equal(dataRes.kpiChips, 1, "data figures still report the count");
+    assert.ok(!dataRes.warnings.some((w) => w.startsWith("kpiChips=")), "data figures may show metric cards: " + dataRes.warnings.join(" | "));
   }
 }
 

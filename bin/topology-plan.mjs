@@ -62,6 +62,13 @@ export const TOPOLOGIES = [
     example: "需要 zoom_callout 原语的图（如注意力内部 / 解码器细节）",
   },
   {
+    id: "timeline",
+    name: "泳道时间轴（并发 / 等待 / 提前执行）",
+    when: "方法的核心是时间上的并发、等待、提前执行或调度（如 agent 调用与界面等待重叠、多阶段并行、投机解码与验证交错）；读者需要从图上读出「谁和谁在时间上重叠、省了多少时间」",
+    signature: "≥2 条并行泳道（不同行的长水平箭头）+ ≥3 个时间相位（同一行里水平排列的事件/模块）",
+    example: "r45_echocua 的 Default vs EchoCUA 双泳道（EchoWait 与 MLLM 调用重叠）",
+  },
+  {
     id: "subplot-grid",
     name: "数据子图网格（仅 figure=data）",
     when: "数据图（消融/基准/统计）：多个对齐的数据子图 + 汇总表，不画流程箭头",

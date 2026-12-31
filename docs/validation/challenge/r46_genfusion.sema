@@ -1,0 +1,138 @@
+# figure-type: architecture
+# topology: closed-loop — 重构模型 R 与扩散模型 Dθ 经全景记忆 C_t 形成跨轮闭环：观测重建 → 掩码渲染引导 → 联合生成与记忆替换 → 记忆回到下一轮重建
+# evidence: modules=Evolving memory|Reconstruction R|Diffusion model Dθ|Global Gaussian head|Observation-supported; examples=captured or edited; numbers=6 panoramas|37.5%
+# reference: HD05 — ICML 2024 两栏架构主图（aspect 1.31，橙/蓝双色系，大左栏 + 右下栏骨架），贴合本文「重建/生成双模型 + 全景记忆」的主次面板比例与冷暖语义
+
+canvas w=1240 h=948 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panels (reference skeleton HD05, 3-panel fit) ----
+rect x=32 y=32 w=592 h=428 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+rect x=32 y=488 w=592 h=428 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+rect x=752 y=504 w=456 h=396 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+
+# ---- panel 1 inner containers & chips: Reconstruction R ----
+rect x=48 y=108 w=560 h=112 rx=4 fill=#fffbf4 stroke=#e5c98f sw=0.8
+rect x=64 y=152 w=200 h=52 rx=2 fill=#fdecc8 stroke=#cbd5e1 sw=0.8
+rect x=276 y=152 w=196 h=52 rx=2 fill=#fdecc8 stroke=#cbd5e1 sw=0.8
+rect x=48 y=240 w=560 h=200 rx=4 fill=#fffbf4 stroke=#e5c98f sw=0.8
+rect x=64 y=280 w=168 h=44 rx=2 fill=#fff6df stroke=#cbd5e1 sw=0.8
+rect x=244 y=280 w=168 h=44 rx=2 fill=#fff6df stroke=#cbd5e1 sw=0.8
+rect x=424 y=280 w=168 h=44 rx=2 fill=#fff6df stroke=#cbd5e1 sw=0.8
+rect x=64 y=332 w=256 h=44 rx=2 fill=#fff6df stroke=#cbd5e1 sw=0.8
+rect x=332 y=332 w=260 h=44 rx=2 fill=#fff6df stroke=#cbd5e1 sw=0.8
+rect x=64 y=384 w=528 h=44 rx=2 fill=#fff6df stroke=#cbd5e1 sw=0.8
+
+# ---- panel 2 inner containers & chips: Diffusion model Dθ ----
+rect x=48 y=556 w=560 h=96 rx=4 fill=#f7fbff stroke=#bfdbfe sw=0.8
+rect x=64 y=596 w=256 h=44 rx=2 fill=#dbeafe stroke=#cbd5e1 sw=0.8
+rect x=332 y=596 w=260 h=44 rx=2 fill=#dbeafe stroke=#cbd5e1 sw=0.8
+rect x=48 y=672 w=560 h=152 rx=4 fill=#f7fbff stroke=#bfdbfe sw=0.8
+rect x=64 y=714 w=236 h=44 rx=2 fill=#dbeafe stroke=#cbd5e1 sw=0.8
+rect x=312 y=714 w=280 h=44 rx=2 fill=#dbeafe stroke=#cbd5e1 sw=0.8
+rect x=48 y=864 w=560 h=40 rx=4 fill=#dbeafe stroke=#93c5fd sw=0.8
+
+# ---- panel 3 inner cards: Evolving memory ----
+rect x=768 y=588 w=132 h=88 rx=2 fill=#fff6df stroke=#b45309 sw=1.2
+rect x=914 y=588 w=132 h=88 rx=2 fill=#fff6df stroke=#b45309 sw=1.2
+rect x=1060 y=588 w=132 h=88 rx=2 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+rect x=808 y=692 w=384 h=64 rx=4 fill=#fff6df stroke=#e5c98f sw=0.8
+rect x=768 y=772 w=100 h=84 rx=2 fill=#f1f5f9 stroke=#cbd5e1 sw=0.8
+rect x=876 y=772 w=100 h=84 rx=2 fill=#fff6df stroke=#b45309 sw=1.2
+rect x=984 y=772 w=100 h=84 rx=2 fill=#fff6df stroke=#b45309 sw=1.2
+rect x=1092 y=772 w=100 h=84 rx=2 fill=#e9f8ee stroke=#0f766e sw=1.2
+
+# ---- upper-right observation / output cards ----
+rect x=752 y=332 w=128 h=100 rx=6 fill=#eef6ff stroke=#bfdbfe sw=0.8
+rect x=888 y=332 w=128 h=100 rx=6 fill=#eef6ff stroke=#bfdbfe sw=0.8
+rect x=1020 y=332 w=180 h=100 rx=6 fill=#e9f8ee stroke=#a7d8c0 sw=0.8
+
+# ---- media glyphs, illustrations & micro visuals ----
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#b45309
+illustration x=48 y=498 size=24 kind=step_badge n=2 color=#1d4ed8
+illustration x=768 y=514 size=24 kind=step_badge n=3 color=#b45309
+icon kind=gear media=1 size=52 x=556 y=44 color=#b45309
+icon kind=refresh media=1 size=52 x=556 y=500 color=#1d4ed8
+icon kind=database media=1 size=52 x=1140 y=516 color=#b45309
+icon kind=camera media=1 size=52 x=756 y=60 color=#0f766e
+icon kind=eye media=1 size=52 x=756 y=260 color=#1d4ed8
+box3d x=484 y=160 w=96 h=40 depth=8 fill=#dbeafe top=#eaf4ff side=#bfdbfe stroke=#1e293b sw=1.2 shadow=0 label="3D frame" label_size=16
+vec x=64 y=766 n=4 cw=60 ch=44 sw=0.8 label_size=16 labels="ray,flag,img,conf" colors="#dbeafe,#bfdbfe,#dbeafe,#bfdbfe"
+op cx=824 cy=720 r=16 sym="∪" size=20 fill=#fff6df stroke=#b45309 sw=1.2
+illustration x=756 y=120 size=64 kind=render_grid
+illustration x=1060 y=68 size=112 kind=point_cloud
+illustration x=788 y=340 size=56 kind=render_grid
+illustration x=924 y=340 size=56 kind=matrix n=4
+illustration x=810 y=596 size=48 kind=render_grid
+illustration x=956 y=596 size=48 kind=render_grid
+illustration x=1102 y=596 size=48 kind=render_grid
+illustration x=794 y=780 size=48 kind=render_grid
+illustration x=902 y=780 size=48 kind=render_grid
+illustration x=1010 y=780 size=48 kind=render_grid
+illustration x=1118 y=780 size=48 kind=render_grid
+
+# ---- data-flow connectors ----
+line x1=328 y1=220 x2=328 y2=240 stroke=#334155 sw=1.6 arrow=end
+line x1=328 y1=652 x2=328 y2=672 stroke=#334155 sw=1.6 arrow=end
+line x1=328 y1=824 x2=328 y2=864 stroke=#334155 sw=1.6 arrow=end
+line x1=752 y1=140 x2=608 y2=140 stroke=#0f766e sw=1.6 arrow=end
+path d="M 624 48 L 1116 48 L 1116 68" arrow=end stroke=#0f766e sw=1.6
+line x1=624 y1=356 x2=752 y2=356 stroke=#0f766e sw=1.6 arrow=end
+path d="M 1110 432 L 1110 472 L 690 472 L 690 604 L 608 604" arrow=end stroke=#1d4ed8 sw=1.6
+line x1=752 y1=640 x2=608 y2=640 stroke=#b45309 sw=1.6 arrow=end
+path d="M 608 882 L 690 882 L 690 720 L 808 720" arrow=end stroke=#1d4ed8 sw=1.6
+path d="M 980 900 L 980 932 L 16 932 L 16 88 L 32 88" arrow=end stroke=#b45309 sw=1.2 dash="6,4"
+
+# ---- panel 1 texts ----
+text id=t1 x=84 y=72 size=28 weight=700 color=#b45309 text="Reconstruction R"
+text id=a1 x=64 y=140 size=24 weight=700 color=#111827 text="Mixed-projection transformer"
+text x=76 y=188 size=24 color=#111827 text="per-pixel rays"
+text x=288 y=188 size=24 color=#111827 text="radial distances"
+text id=b1 x=64 y=268 size=24 weight=700 color=#111827 text="Global Gaussian head"
+text x=76 y=312 size=24 color=#111827 text="fused points"
+text x=256 y=312 size=24 color=#111827 text="3D anchors"
+text x=436 y=312 size=24 color=#111827 text="4 Gaussians"
+text x=76 y=364 size=24 color=#111827 text="visible-view pooling"
+text x=344 y=364 size=24 color=#111827 text="RoPE cross-attention"
+text x=76 y=416 size=24 weight=700 color=#111827 text="local attention over 16 neighbors"
+
+# ---- panel 2 texts ----
+text id=t2 x=84 y=528 size=28 weight=700 color=#1d4ed8 text="Diffusion model Dθ"
+text id=a2 x=64 y=582 size=24 weight=700 color=#111827 text="Source, camera & render conditioning"
+text x=76 y=628 size=24 color=#111827 text="VAE latents"
+text x=344 y=628 size=24 color=#111827 text="Plücker rays + flag"
+text id=b2 x=64 y=700 size=24 weight=700 color=#111827 text="Joint target denoising"
+text x=76 y=744 size=24 color=#111827 text="clean source latents"
+text x=324 y=744 size=24 color=#111827 text="jointly denoised targets"
+text x=316 y=796 size=20 color=#111827 text="concatenated channels"
+math x=64 y=888 size=16 expr="\hat{V}_t = D_\theta(S_t; \Pi_t, F_t)"
+text x=320 y=890 size=20 weight=700 color=#111827 text="revised + new panoramas"
+
+# ---- panel 3 texts ----
+text id=t3 x=804 y=544 size=28 weight=700 color=#b45309 text="Evolving memory"
+math x=768 y=576 size=16 expr="C_t = \{(P_{t,k}, \pi_{t,k})\}"
+text x=834 y=668 size=24 align=middle color=#111827 text="selected"
+text x=980 y=668 size=24 align=middle color=#111827 text="selected"
+text x=1126 y=668 size=24 align=middle color=#111827 text="retained"
+math x=848 y=730 size=16 expr="C_{t+1} = (C_t \setminus C_t^{\mathrm{sel}}) \cup \hat{V}_t"
+text x=818 y=848 size=20 align=middle color=#111827 text="retained"
+text x=926 y=848 size=20 align=middle color=#111827 text="revised"
+text x=1034 y=848 size=20 align=middle color=#111827 text="revised"
+text x=1142 y=848 size=20 align=middle color=#111827 text="added"
+text x=768 y=884 size=16 weight=700 color=#475569 text="6 panoramas ≈ 32 views · 37.5% tokens"
+text x=1188 y=884 size=16 weight=700 align=end color=#b45309 text="next round"
+
+# ---- upper-right texts ----
+text id=u1 x=820 y=88 size=24 weight=700 color=#111827 text="Input photographs"
+text x=756 y=206 size=20 color=#475569 text="captured or edited"
+text id=u2 x=1116 y=212 size=24 weight=700 align=middle color=#111827 text="Gaussian scene"
+text x=1116 y=236 size=20 align=middle color=#475569 text="explorable 3D"
+text id=u3 x=820 y=288 size=24 weight=700 color=#1d4ed8 text="Observation-supported"
+text x=820 y=316 size=20 color=#475569 text="at target cameras"
+text x=816 y=420 size=20 align=middle color=#111827 text="masked color"
+text x=952 y=420 size=20 align=middle color=#111827 text="confidence"
+text x=1032 y=376 size=16 color=#111827 text="visible in ≥ 1 photo"
+text x=1032 y=404 size=16 color=#111827 text="& depth agrees"
+text x=752 y=456 size=20 weight=700 color=#475569 text="unsupported pixels masked"
+text x=688 y=344 size=16 align=middle color=#475569 text="render"
+text x=688 y=628 size=16 align=middle color=#475569 text="context"
