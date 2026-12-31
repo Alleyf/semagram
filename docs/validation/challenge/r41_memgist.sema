@@ -41,7 +41,7 @@ text x=24 y=680 size=20 color=#475569 text="mask <store> tokens"
 # ================= stage 2: Hybrid Memory Bank (core) =================
 illustration kind=step_badge n=2 x=268 y=92 size=24 color=#1d4ed8
 text id=t_bank x=300 y=116 size=24 weight=700 color=#1d4ed8 text="Hybrid Memory Bank"
-icon kind=database media=1 ref=t_bank pos=right gap=10 size=36 color=#1d4ed8
+illustration kind=stack_cards x=584 y=91 size=36 color=#1d4ed8 accent=#b45309 fill=#eaf4ff
 text x=300 y=140 size=20 color=#475569 text="latent + verbatim pairs"
 
 text x=276 y=172 size=20 weight=600 color=#b45309 text="Verbatim (off-GPU)"

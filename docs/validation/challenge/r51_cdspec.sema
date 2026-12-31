@@ -73,7 +73,7 @@ illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
 illustration x=568 y=44 size=24 kind=step_badge n=2 color=#b45309
 icon kind=hourglass ref=pt0 pos=right gap=16 media=1 size=54 color=#1d4ed8
 icon kind=refresh ref=tB2 pos=right gap=8 media=1 size=32 color=#b45309
-icon kind=database ref=tC2 pos=right gap=8 media=1 size=32 color=#b45309
+illustration kind=stack_cards x=1088 y=295 size=32 color=#b45309 accent=#0f766e fill=#fef3c7
 icon kind=filter ref=tD pos=right gap=8 media=1 size=38 color=#b45309
 
 # panel 1 legend

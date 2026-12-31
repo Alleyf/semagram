@@ -2584,6 +2584,45 @@ icon kind=merge x=40 y=40 size=48 color=#0f766e`, engine.themes.original);
     assert.ok(/M3\.5 5\.5h4\.2/.test(prim[0]) && /M17\.2 9\.2L20\.5 12/.test(prim[0]), "merge must draw two inputs converging into one arrow: " + prim[0].slice(0, 240));
     assert.ok(!/M4 4\.5c0 5 8 5 8 10/.test(prim[0]), "the old two-arc Y glyph (read as DNA / sprout / X-Y) must be gone");
   }
+
+  // round 52: a method figure whose media tier is only generic icons has no illustration configured where the paper has a concrete object
+  {
+    const sem52 = (body) => `canvas w=760 h=320 bg=#ffffff figure=method
+# topology: branch-converge — 插图配置检查
+# evidence: modules=A|B; examples=x; numbers=1
+rect x=24 y=24 w=712 h=220 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+${body}`;
+    const write52 = (name, src) => { const f = path.join(tmp, name); fs.writeFileSync(f, src); return auditStyle(f); };
+    const iconsOnly = write52("paper52icons.sema", sem52(`text id=t1 x=48 y=84 size=20 text="KV cache"
+icon kind=database ref=t1 pos=right gap=8 size=36 color=#0f766e
+text id=t2 x=48 y=140 size=20 text="Storage gate"
+icon kind=filter ref=t2 pos=right gap=8 size=36 color=#1d4ed8
+text id=t3 x=48 y=196 size=20 text="Fast decoder"
+icon kind=lightning ref=t3 pos=right gap=8 size=36 color=#b45309`));
+    assert.equal(iconsOnly.paperGlyphs, 0, `three generic icons and no illustration must count paperGlyphs=0 (got ${iconsOnly.paperGlyphs})`);
+    assert.ok(iconsOnly.warnings.some((w) => w.startsWith("paperGlyphs=0")), "a figure with only generic icons must be told to configure an illustration: " + iconsOnly.warnings.join(" | "));
+    const withIll = write52("paper52illus.sema", sem52(`text id=t1 x=48 y=84 size=20 text="KV cache"
+icon kind=database ref=t1 pos=right gap=8 size=36 color=#0f766e
+text id=t2 x=48 y=140 size=20 text="Storage gate"
+icon kind=filter ref=t2 pos=right gap=8 size=36 color=#1d4ed8
+text id=t3 x=48 y=196 size=20 text="Fast decoder"
+icon kind=lightning ref=t3 pos=right gap=8 size=36 color=#b45309
+illustration kind=stack_cards x=150 y=72 size=36 color=#0f766e accent=#b45309 fill=#e6f7f7`));
+    assert.equal(withIll.paperGlyphs, 1, `a matching illustration beside its label must count paperGlyphs=1 (got ${withIll.paperGlyphs})`);
+    assert.ok(!withIll.warnings.some((w) => w.startsWith("paperGlyphs=")), "an illustration configured beside its label clears the paperGlyphs warning: " + withIll.warnings.join(" | "));
+    assert.equal(withIll.iconSemantic, 0, `the illustration must match its label (got ${withIll.iconSemantic})`);
+    for (const name of ["r41_memgist", "r51_cdspec", "r51_invarkv", "r51_duplexloop"]) {
+      const res = auditStyle(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.ok(res.paperGlyphs >= 1, `${name} must configure at least one paper-specific illustration / asset (got ${res.paperGlyphs})`);
+      assert.ok(!res.warnings.some((w) => w.startsWith("paperGlyphs=")), `${name} must not warn about missing illustrations: ${res.warnings.join(" | ")}`);
+      assert.equal(res.iconSemantic, 0, `${name} illustrations must match the label they sit beside (got ${res.iconSemantic})`);
+    }
+    const rg = await import(pathToFileURL(path.join(root, "bin", "refgen.mjs")).href);
+    assert.equal(rg.paperIllustrationFor({ title: "KV Cache" }), "stack_cards", "a cache panel must get a stack_cards illustration");
+    assert.equal(rg.paperIllustrationFor({ title: "Candidate Tree" }), "network", "a candidate-tree panel must get a network illustration");
+    assert.equal(rg.paperIllustrationFor({ title: "Audio Stream" }), "waveform", "an audio panel must get a waveform illustration");
+    assert.equal(rg.paperIllustrationFor({ title: "LLM Backbone" }), null, "a plain model panel keeps its icon (no illustration rule matches its title)");
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)
