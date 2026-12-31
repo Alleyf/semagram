@@ -100,7 +100,7 @@ text x=764 y=466 size=16 align=end color=#475569 text="≤ 528 + 496 + γ slots"
 # ================= drafter =================
 illustration kind=step_badge n=3 x=52 y=516 size=24 color=#fcd34d
 text id=t_dr x=84 y=532 size=20 weight=700 color=#1e293b text="Nd-layer drafter"
-icon kind=gear media=1 ref=t_dr pos=right gap=8 color=#b45309
+icon kind=cpu media=1 ref=t_dr pos=right gap=8 color=#b45309
 text x=64 y=567 size=20 color=#1e293b text="attention"
 text x=228 y=567 size=20 color=#1e293b text="MLP"
 text x=64 y=603 size=20 color=#1e293b text="Markov head"

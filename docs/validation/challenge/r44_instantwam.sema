@@ -18,7 +18,7 @@ text x=80 y=68 size=24 weight=700 color=#111827 text="Bootstrap once"
 text x=776 y=68 size=16 align=end color=#475569 text="K NFEs once"
 
 rect x=48 y=88 w=176 h=112 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
-icon kind=flask media=1 size=36 x=60 y=98 color=#1d4ed8
+icon kind=droplet media=1 size=36 x=60 y=98 color=#1d4ed8
 text id=t_noise x=60 y=152 size=20 weight=600 color=#111827 text="Gaussian noise"
 vec x=60 y=160 n=5 cw=20 ch=22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6" sw=0.8
 
@@ -162,7 +162,7 @@ text id=t_prior x=852 y=566 size=20 weight=600 color=#111827 text="temporal prio
 vec x=852 y=576 n=8 cw=18 ch=22 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8,#93c5fd,#bfdbfe" sw=0.8
 text x=852 y=628 size=20 weight=600 color=#111827 text="noise ε"
 vec x=852 y=638 n=8 cw=18 ch=22 colors="#fef3c7,#fde68a,#fcd34d,#fbbf24,#f59e0b,#d97706,#fbbf24,#fde68a" sw=0.8
-icon kind=flask media=1 size=36 x=1028 y=620 color=#b45309
+icon kind=hourglass media=1 size=36 x=1028 y=620 color=#b45309
 math x=1068 y=646 size=16 color=#475569 expr="\epsilon \sim \mathcal{N}(0, I)"
 
 illustration kind=gear x=852 y=716 size=40 color=#1d4ed8

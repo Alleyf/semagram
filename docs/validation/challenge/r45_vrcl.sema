@@ -15,6 +15,7 @@ rect x=48 y=84 w=404 h=88 rx=5 fill=#fffaf4 stroke=#94a3b8 sw=0.8
 illustration kind=render_grid x=56 y=94 size=64 n=4
 text id=t0 x=132 y=118 size=20 weight=700 color=#111827 text="x0 ~ D, ε ~ N(0, I)"
 text x=132 y=148 size=20 color=#111827 text="xt = x0 + t·ε"
+text x=132 y=168 size=16 color=#475569 text="noisy samples"
 
 rect x=48 y=184 w=404 h=296 rx=5 fill=#fff3e0 stroke=#d97706 sw=1.2
 text x=64 y=210 size=20 weight=700 color=#111827 text="Student model fθ(xt, t)"

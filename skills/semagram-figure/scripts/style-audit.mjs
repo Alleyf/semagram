@@ -13,6 +13,7 @@ import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { findRoot } from "./_lib.mjs";
 import { loadSkeletons as loadRefSkeletons, fitPanels as refFitPanels, normalizePanels as refNormalizePanels, layoutIoU as refLayoutIoU, toneOf as refToneOf } from "./ref_skeleton.mjs";
+import { ICON_SEMANTICS, ILLUSTRATION_SEMANTICS, ROLE_SEMANTICS, GENERIC_KINDS, keywordHit, tokenizeText, stemToken } from "./_semantics.mjs";
 
 // #475569 is the STYLE_GUIDE weak-text token (dark slate ink), not a gray annotation.
 const GRAY_EXEMPT = new Set(["#475569"]);
@@ -610,6 +611,163 @@ export function auditStyle(file, svgPath) {
     }
     m.iconTextOverlap = hits;
     if (nonLegacy && hits > 0) warnings.push(`iconTextOverlap=${hits}: 图标/插图压住文字（${samples.join("；")}）；把图元挪到左侧图标栏或给正文留出 ≥6px 间距`);
+  }
+
+  // Glyph semantics (Round 48, user ask): an icon / illustration / example photo is a claim about the
+  // concept it sits beside. A `flask` next to "Persistent state" or a `kitchen` photo beside a
+  // panorama pipeline is decoration, not a figure. Every glyph kind carries the vocabulary a paper
+  // would use for the thing it draws (_semantics.mjs):
+  //   - concept glyphs (database, robot, document, point_cloud ...) must share a keyword with their
+  //     local context: the label they anchor to (icon ref=) or the nearest labels plus the texts of
+  //     the card they sit in;
+  //   - role badges (gear = trainable, snowflake = frozen, lightning = fast, warn, merge ...) annotate
+  //     a module's attribute; the word for that attribute often lives in the legend or evidence
+  //     header rather than the label, so the whole figure text counts for them as well;
+  //   - scene photos and logos are checked through their manifest tags: the subject the tags name
+  //     (kitchen, street, panorama, office ...) must appear in the figure text, caption or legend.
+  {
+    const SPECIAL_ICONS = new Set(["db", "gpu", "server", "lock", "clock", "chart"]);
+    const texts = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^text\b/.test(t)) continue;
+      const txt = (/text="([^"]*)"/.exec(t) || [])[1];
+      if (!txt) continue;
+      const sz = Number(attrOf(t, "size") || 16);
+      const w = txt.length * sz * 0.50;
+      const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+      const align = String(attrOf(t, "align") || "start");
+      const x0 = align === "middle" ? x - w / 2 : align === "end" ? x - w : x;
+      texts.push({ id: String(attrOf(t, "id") || ""), txt, x0, x1: x0 + w, y0: y - sz * 0.8, y1: y + sz * 0.2 });
+    }
+    const boxGap = (a, b) => {
+      const dx = Math.max(0, Math.max(a.x0 - b.x1, b.x0 - a.x1));
+      const dy = Math.max(0, Math.max(a.y0 - b.y1, b.y0 - a.y1));
+      return Math.hypot(dx, dy);
+    };
+    const cards = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(rect|panel|zone)\b/.test(t)) continue;
+      const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+      const w = Number(attrOf(t, "w") || 0), h = Number(attrOf(t, "h") || 0);
+      if (!(w > 0 && h > 0)) continue;
+      cards.push({ x0: x, y0: y, x1: x + w, y1: y + h, area: w * h, label: String(attrOf(t, "label") || "") });
+    }
+    const cardTexts = (box) => {
+      const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+      const encl = cards.filter((c) => cx >= c.x0 && cx <= c.x1 && cy >= c.y0 && cy <= c.y1).sort((a, b) => a.area - b.area)[0];
+      if (!encl) return [];
+      return [encl.label, ...texts.filter((n) => {
+        const nx = (n.x0 + n.x1) / 2, ny = (n.y0 + n.y1) / 2;
+        return nx >= encl.x0 && nx <= encl.x1 && ny >= encl.y0 && ny <= encl.y1 && boxGap(box, n) <= 280;
+      }).map((n) => n.txt)].filter(Boolean);
+    };
+    const glyphs = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (/^icon\b/.test(t)) {
+        const nm = String(attrOf(t, "kind") || attrOf(t, "name") || "cpu");
+        if (GENERIC_KINDS.has(nm)) continue;
+        const role = !!ROLE_SEMANTICS[nm];
+        if (!role && !ICON_SEMANTICS[nm]) continue;
+        const table = role ? ROLE_SEMANTICS : ICON_SEMANTICS;
+        const ref = attrOf(t, "ref");
+        if (ref) {
+          const tn = texts.find((n) => n.id === String(ref));
+          if (tn) glyphs.push({ label: "icon " + nm, kind: nm, table, role, box: tn, anchored: tn.txt });
+          continue;
+        }
+        const sz = Number(attrOf(t, "size") || 0) || Number(attrOf(t, "r") || 0) * 1.8;
+        if (!(sz > 0)) continue;
+        let cx, cy;
+        if (SPECIAL_ICONS.has(nm)) { cx = Number(attrOf(t, "cx") || attrOf(t, "x") || 0); cy = Number(attrOf(t, "cy") || attrOf(t, "y") || 0); }
+        else { cx = Number(attrOf(t, "x") || 0) + sz / 2; cy = Number(attrOf(t, "y") || 0) + sz / 2; }
+        glyphs.push({ label: "icon " + nm, kind: nm, table, role, box: { x0: cx - sz / 2, x1: cx + sz / 2, y0: cy - sz / 2, y1: cy + sz / 2 } });
+      } else if (/^illustration\b/.test(t)) {
+        const kind = String(attrOf(t, "kind") || "robot");
+        if (GENERIC_KINDS.has(kind) || !ILLUSTRATION_SEMANTICS[kind]) continue;
+        const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+        const sz = Number(attrOf(t, "size") || 0) || Number(attrOf(t, "h") || 0) || 0;
+        const w = Number(attrOf(t, "w") || 0) || sz, h = Number(attrOf(t, "h") || 0) || sz;
+        if (!(w > 0 && h > 0)) continue;
+        glyphs.push({ label: "illustration " + kind, kind, table: ILLUSTRATION_SEMANTICS, role: false, box: { x0: x, x1: x + w, y0: y, y1: y + h } });
+      }
+    }
+    let checked = 0, mismatched = 0, skippedCJK = 0;
+    const samples = [];
+    const figureBlob = [...texts.map((n) => n.txt), ...lines.filter((l) => /^(legend|caption)\b/.test(l.trim())).map((l) => l), ...(raw.match(/^#.*$/gm) || [])].join(" ");
+    for (const g of glyphs) {
+      let context;
+      if (g.anchored) context = [g.anchored, ...cardTexts(g.box)];
+      else {
+        const near = texts.map((n) => ({ n, gap: boxGap(g.box, n) })).filter((x) => x.gap <= 80).sort((a, b) => a.gap - b.gap).slice(0, 2).map((x) => x.n.txt);
+        context = [...near, ...cardTexts(g.box)];
+      }
+      // Role badges (frozen snowflake, trainable flame, fast lightning ...) annotate a module's
+      // attribute; a figure may carry that vocabulary only in its legend or evidence header, so
+      // the whole figure text counts for them.
+      if (g.role) context.push(figureBlob);
+      context = context.filter(Boolean);
+      if (!context.length) continue;
+      const blob = context.join(" ");
+      if (/[\u4e00-\u9fff]/.test(blob) && !/[a-z]{3,}/i.test(blob)) { skippedCJK++; continue; }
+      checked++;
+      if (!context.some((c) => keywordHit(g.kind, c, g.table))) {
+        mismatched++;
+        const nearTxt = g.anchored || context[0];
+        const msg = `${g.label} 旁是 "${String(nearTxt).slice(0, 26)}"`;
+        if (samples.length < 4) samples.push(msg);
+      }
+    }
+    m.iconSemanticChecked = checked;
+    m.iconSemanticSkippedCJK = skippedCJK;
+    m.iconSemantic = mismatched;
+    if (nonLegacy && mismatched > 0) warnings.push(`iconSemantic=${mismatched}: 图标/插图与所在标签/卡片语义不符（${samples.join("；")}）；图元要画它标注的概念（"Persistent state" 配 database、训练/优化配 gear、冻结配 snowflake、时延配 hourglass），装饰性图元换成语义匹配的 kind 或删掉`);
+
+    // Scene example photos and logos: the subject named by the manifest tags (kitchen, street,
+    // panorama, office ...) must be present in the figure text — a caption beside the photo, a
+    // scene legend or the evidence header — so the photo is an instance of the paper's scene and
+    // not a stock decoration.
+    {
+      const repoRoot = findRoot();
+      const manifestPath = process.env.SEMAGRAM_ASSET_MANIFEST || path.join(repoRoot, "assets", "cache", "manifest.json");
+      let entries = [];
+      try {
+        const rawManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+        entries = Array.isArray(rawManifest) ? rawManifest : Array.isArray(rawManifest.entries) ? rawManifest.entries : [];
+      } catch { entries = []; }
+      const figureText = [...texts.map((n) => n.txt), ...lines.filter((l) => /^caption\b/.test(l.trim())).map((l) => l)].join(" ") + " " + (raw.match(/^#.*$/gm) || []).join(" ");
+      const figToks = new Set(tokenizeText(figureText).map(stemToken));
+      const hitTag = (tag, toks) => {
+        const stems = tokenizeText(tag).map(stemToken);
+        return stems.some((k) => toks.has(k) || [...toks].some((t) => t.length >= 5 && k.length >= 5 && (t.startsWith(k) || k.startsWith(t))));
+      };
+      let sChecked = 0, sMismatch = 0;
+      const sSamples = [];
+      for (const l of lines) {
+        const t = l.trim();
+        if (!/^(asset|logo)\b/.test(t)) continue;
+        const src = attrOf(t, "src") || "";
+        const sha = (/assets\/cache\/([0-9a-f]{16,})\./i.exec(src) || [])[1];
+        const entry = sha ? entries.find((e) => String(e.sha256 || "").startsWith(sha.slice(0, 16))) : null;
+        const tags = entry && Array.isArray(entry.tags) ? entry.tags : [];
+        if (!entry || !tags.length) continue;
+        const x = Number(attrOf(t, "x") || 0), y = Number(attrOf(t, "y") || 0);
+        const w = Number(attrOf(t, "w") || 0) || Number(attrOf(t, "size") || 0), h = Number(attrOf(t, "h") || 0) || Number(attrOf(t, "size") || 0);
+        const box = { x0: x, x1: x + w, y0: y, y1: y + h };
+        const near = texts.map((n) => ({ n, gap: boxGap(box, n) })).filter((z) => z.gap <= 90).sort((a, b) => a.gap - b.gap).slice(0, 2).map((z) => z.n.txt);
+        sChecked++;
+        if (!tags.some((tg) => hitTag(tg, figToks))) {
+          sMismatch++;
+          const smsg = `${entry.id || sha.slice(0, 8)}（tags: ${tags.slice(0, 4).join("/")}）旁是 "${String(near[0] || "全图文字").slice(0, 24)}"`;
+          if (sSamples.length < 4) sSamples.push(smsg);
+        }
+      }
+      m.sceneSemanticChecked = sChecked;
+      m.sceneSemantic = sMismatch;
+      if (nonLegacy && sMismatch > 0) warnings.push(`sceneSemantic=${sMismatch}: 场景示例位图/品牌标与图内文字语义不符（${sSamples.join("；")}）；示例照片要对应论文场景（kitchen / street / lab / robot arm），并在 caption 里写出场景名（如 "Kitchen scene"、"Street driving"），或用 node bin/scenepick.mjs search --query "<场景词>" 换一张匹配的照片`);
+    }
   }
 
   const placeholderTokens = textLines.filter((l) => {

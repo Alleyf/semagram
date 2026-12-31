@@ -2307,6 +2307,77 @@ text x=40 y=270 size=16 text="${credit}"` : ""}`;
     assert.equal(noCreditRes.bitmapCreditMissing, 1, "a CC BY scene photo without attribution must be counted");
     assert.ok(noCreditRes.warnings.some((w) => w.startsWith("bitmapWhitelist=")), "missing attribution must fail the bitmap whitelist: " + noCreditRes.warnings.join(" | "));
   }
+
+  // round 48: semantic relevance of icons / illustrations / example photos
+  {
+    const sem = await import(pathToFileURL(path.join(S, "_semantics.mjs")).href);
+    assert.ok(sem.keywordHit("database", "Persistent state"), "database must match its canonical label");
+    assert.ok(!sem.keywordHit("flask", "Persistent state"), "a flask must not match a memory label");
+    assert.ok(sem.keywordHit("database", "KV cache overwrite in place"), "database vocabulary must cover cache / ring wording");
+    assert.ok(!sem.keywordHit("snowflake", "Gradient update"), "a snowflake must not match a training label");
+    assert.ok(sem.keywordHit("refresh", "Flow re-entry at σ"), "hyphenated keywords must match their words");
+    assert.ok(sem.keywordHit("lightning", "few-step sampling"), "compound keywords must match as adjacent words");
+    assert.ok(!sem.keywordHit("snowflake", "Learning rate"), "a snowflake must not match an optimisation label");
+    assert.ok(!sem.keywordHit("flask", "KV cache"), "chemistry glyphs must not match systems labels");
+
+    const glyphSema = (iconKind, label, header = "") => `canvas w=600 h=400 bg=#ffffff figure=method
+# topology: branch-converge — 语义检查用单卡片
+# evidence: modules=A|B; examples=x; numbers=1
+${header}rect x=40 y=40 w=300 h=120 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+icon kind=${iconKind} x=56 y=64 size=36 color=#1d4ed8
+text x=104 y=88 size=20 text="${label}"`;
+    const mismatch = path.join(tmp, "sembad.sema");
+    fs.writeFileSync(mismatch, glyphSema("flask", "Persistent state"));
+    const badRes = auditStyle(mismatch);
+    assert.equal(badRes.iconSemantic, 1, `a flask beside "Persistent state" must be a semantic mismatch (got ${badRes.iconSemantic})`);
+    assert.ok(badRes.warnings.some((w) => w.startsWith("iconSemantic=1")), "semantic mismatch must warn: " + badRes.warnings.join(" | "));
+    const matched = path.join(tmp, "sembok.sema");
+    fs.writeFileSync(matched, glyphSema("database", "Persistent state"));
+    const okRes = auditStyle(matched);
+    assert.equal(okRes.iconSemantic, 0, `database beside "Persistent state" must pass (got ${okRes.iconSemantic})`);
+    assert.ok(!okRes.warnings.some((w) => w.startsWith("iconSemantic=")), "matching glyph must stay quiet: " + okRes.warnings.join(" | "));
+    const cjk = path.join(tmp, "semcjk.sema");
+    fs.writeFileSync(cjk, glyphSema("flask", "持久化状态"));
+    const cjkRes = auditStyle(cjk);
+    assert.equal(cjkRes.iconSemanticSkippedCJK, 1, "a Chinese-only label is skipped instead of guessed");
+    assert.equal(cjkRes.iconSemantic, 0, "skipped glyphs are not mismatches");
+    const roleOk = path.join(tmp, "semroleok.sema");
+    fs.writeFileSync(roleOk, glyphSema("snowflake", "ECAPA-TDNN", `# evidence: frozen backbone\n`));
+    assert.equal(auditStyle(roleOk).iconSemantic, 0, "a snowflake beside a frozen backbone must pass through the figure vocabulary");
+    const roleBad = path.join(tmp, "semrolebad.sema");
+    fs.writeFileSync(roleBad, glyphSema("snowflake", "Learning rate"));
+    assert.equal(auditStyle(roleBad).iconSemantic, 1, "a snowflake with no frozen/static vocabulary anywhere must be flagged");
+    const illusBad = path.join(tmp, "semillusbad.sema");
+    fs.writeFileSync(illusBad, glyphSema("molecule", "KV cache").replace("icon kind=molecule", "illustration kind=molecule"));
+    assert.equal(auditStyle(illusBad).iconSemantic, 1, "a molecule illustration beside a KV cache must be flagged");
+
+    const manifestRaw = JSON.parse(fs.readFileSync(path.join(root, "assets", "cache", "manifest.json"), "utf8"));
+    const kitchenEntry = (Array.isArray(manifestRaw) ? manifestRaw : manifestRaw.entries || []).find((e) => e.id === "scene_kitchen_modern");
+    assert.ok(kitchenEntry && kitchenEntry.sha256, "the manifest must keep the kitchen scene entry with its sha256");
+    const kitchenFile = kitchenEntry.file || `assets/cache/${kitchenEntry.sha256}.jpg`;
+    const sceneSema2 = (caption) => `canvas w=600 h=400 bg=#ffffff figure=method
+# topology: branch-converge — 场景位图语义检查
+# evidence: modules=A|B; examples=x; numbers=1
+asset x=40 y=60 w=160 h=104 semantic=photo_sample src="${kitchenFile}" frame=1 frame_sw=0.8 rx=2 fit=cover clip=round
+text x=40 y=200 size=16 text="${caption}"`;
+    const sceneOk = path.join(tmp, "sceneok.sema");
+    fs.writeFileSync(sceneOk, sceneSema2("Kitchen scene: masked color"));
+    const sOk = auditStyle(sceneOk);
+    assert.equal(sOk.sceneSemanticChecked, 1, "the kitchen photo is checked against its manifest tags");
+    assert.equal(sOk.sceneSemantic, 0, "a kitchen photo beside a kitchen caption must pass");
+    const sceneBad = path.join(tmp, "scenebad.sema");
+    fs.writeFileSync(sceneBad, sceneSema2("masked color"));
+    const sBad = auditStyle(sceneBad);
+    assert.equal(sBad.sceneSemantic, 1, "a kitchen photo in a figure that never names the scene must be flagged");
+    assert.ok(sBad.warnings.some((w) => w.startsWith("sceneSemantic=1")), "scene mismatch must warn: " + sBad.warnings.join(" | "));
+
+    for (const [name, expectIcon, expectScene] of [["r44_instantwam", 0, 0], ["r45_codewm", 0, 0], ["r46_genfusion", 0, 0], ["r46_panoexchange", 0, 0]]) {
+      const res = auditStyle(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.equal(res.iconSemantic, expectIcon, `${name} must have no semantic icon mismatch (got ${res.iconSemantic})`);
+      assert.equal(res.sceneSemantic, expectScene, `${name} scene photos must match the figure text (got ${res.sceneSemantic})`);
+      assert.ok(!res.warnings.some((w) => /^(iconSemantic|sceneSemantic)=/.test(w)), `${name} must stay semantically clean: ${res.warnings.join(" | ")}`);
+    }
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)
