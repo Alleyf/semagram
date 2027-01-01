@@ -93,19 +93,19 @@ function svgStrokes(svg) {
     if (tag === "line") {
       const x1 = Number((/\bx1="([-\d.]+)"/.exec(attrs) || [])[1]), y1 = Number((/\by1="([-\d.]+)"/.exec(attrs) || [])[1]);
       const x2 = Number((/\bx2="([-\d.]+)"/.exec(attrs) || [])[1]), y2 = Number((/\by2="([-\d.]+)"/.exec(attrs) || [])[1]);
-      if ([x1, y1, x2, y2].every(Number.isFinite)) out.push({ tag: "line", segs: [[[x1, y1], [x2, y2]]], at: m.index, overlay });
+      if ([x1, y1, x2, y2].every(Number.isFinite)) out.push({ tag: "line", segs: [[[x1, y1], [x2, y2]]], at: m.index, overlay, marker: /marker-end=/.test(attrs) });
     } else if (tag === "path") {
       if (/fill="(?!none)/.test(attrs) && !/fill="none"/.test(attrs)) continue;
       const d = (/ d="([^"]+)"/.exec(attrs) || [])[1];
       if (!d) continue;
       const pts = samplePath(d), segs = [];
       for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]);
-      if (segs.length) out.push({ tag: "path", segs, at: m.index, overlay });
+      if (segs.length) out.push({ tag: "path", segs, at: m.index, overlay, marker: /marker-end=/.test(attrs) });
     } else if (tag === "polyline") {
       const pts = String((/points="([^"]+)"/.exec(attrs) || [])[1] || "").trim().split(/\s+/).map((p) => p.split(",").map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite));
       const segs = [];
       for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]);
-      if (segs.length) out.push({ tag: "polyline", segs, at: m.index, overlay });
+      if (segs.length) out.push({ tag: "polyline", segs, at: m.index, overlay, marker: /marker-end=/.test(attrs) });
     }
   }
   return out;
@@ -285,6 +285,63 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     if (m[2].includes("\\") && !verbatim.has(m[2])) residue.push({ kind: "mathLeak", text: m[2].slice(0, 30) });
   }
 
+  // 5b) arrow gap (Round 54): an arrow that stops short of the module it points at — the tip sits
+  //     8–48px away from the nearest shape inside the pointing cone — is a dangling connector, not
+  //     a wire. Legacy figures (round 36 replicas and the benchmark hand replicas, which carry no
+  //     `figure=`) stay exempt, the same contract scope style-audit uses for its modern gates.
+  const arrowGap = [];
+  const canvasLine = (src.match(/^canvas\b.*$/m) || [""])[0];
+  const legacyFigure = /^#\s*reference:\s*legacy\b/im.test(src) || !/\bfigure=/.test(canvasLine);
+  if (!legacyFigure && cw && ch) {
+    const insideBox = (p, b) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
+    const borderDist = (p, b) => (insideBox(p, b)
+      ? Math.min(p[0] - b[0], b[2] - p[0], p[1] - b[1], b[3] - p[1])
+      : Math.hypot(Math.max(b[0] - p[0], 0, p[0] - b[2]), Math.max(b[1] - p[1], 0, p[1] - b[3])));
+    const nearestOnBox = (p, b) => {
+      const cx = Math.max(b[0], Math.min(p[0], b[2])), cy = Math.max(b[1], Math.min(p[1], b[3]));
+      if (cx !== p[0] || cy !== p[1]) return [cx, cy];
+      const ds = [p[0] - b[0], b[2] - p[0], p[1] - b[1], b[3] - p[1]];
+      const k = ds.indexOf(Math.min(...ds));
+      return k === 0 ? [b[0], p[1]] : k === 1 ? [b[2], p[1]] : k === 2 ? [p[0], b[1]] : [p[0], b[3]];
+    };
+    const segDist = (p, a, b) => {
+      const vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy;
+      let t = L2 > 0 ? ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p[0] - (a[0] + t * vx), p[1] - (a[1] + t * vy));
+    };
+    const targets = atoms.filter((a) => (a.kind === "shape" || a.kind === "image") && a.box).map((a) => ({ ...a, box: area(a.box) === 0 && a.anchor ? [a.anchor[0] - 14, a.anchor[1] - 14, a.anchor[0] + 14, a.anchor[1] + 14] : a.box }))
+      .filter((a) => area(a.box) < cw * ch * 0.5);
+    const connectors = strokes.filter((s) => !s.overlay);
+    for (const s of connectors) {
+      if (!s.marker || !s.segs.length) continue;
+      const first = s.segs[0], last = s.segs[s.segs.length - 1];
+      const ends = [
+        { p: last[1], dir: [last[1][0] - last[0][0], last[1][1] - last[0][1]], end: "head" },
+        { p: first[0], dir: [first[0][0] - first[1][0], first[0][1] - first[1][1]], end: "tail" },
+      ];
+      for (const e of ends) {
+        const p = e.p;
+        const len = Math.hypot(e.dir[0], e.dir[1]);
+        if (len < 1e-6) continue;
+        const u = [e.dir[0] / len, e.dir[1] / len];
+        if (targets.some((sh) => borderDist(p, sh.box) <= 4 || (area(sh.box) < cw * ch * 0.08 && insideBox(p, sh.box)))) continue;
+        if (texts.some((t) => borderDist(p, t.box) <= 8 || insideBox(p, t.box))) continue;
+        if (connectors.some((o) => o !== s && o.segs.some(([a, b]) => segDist(p, a, b) <= 4))) continue;
+        let best = Infinity, bestSh = null, bestQ = null;
+        for (const sh of targets) {
+          const q = nearestOnBox(p, sh.box);
+          const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+          if (d < best) { best = d; bestSh = sh; bestQ = q; }
+        }
+        if (!bestSh || best < 8 || best > 48) continue;
+        const cos = ((bestQ[0] - p[0]) / best) * u[0] + ((bestQ[1] - p[1]) / best) * u[1];
+        if (cos < 0.55) continue;
+        arrowGap.push({ end: e.end, at: [Math.round(p[0]), Math.round(p[1])], gap: Math.round(best), to: bestSh.id || bestSh.type });
+      }
+    }
+  }
+
   // 6) element count
   const byType = {};
   for (const a of atoms) byType[a.type] = (byType[a.type] || 0) + 1;
@@ -297,12 +354,13 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     textOverlap: textOverlap.length,
     textLineCross: textLineCross.length,
     arrowThroughNode: arrowThroughNode.length,
+    arrowGap: arrowGap.length,
     codeResidue: residue.length,
     primitives,
     maxType,
     svgKB: Math.round(svgBytes / 1024),
   };
-  const pass = counts.overflow === 0 && counts.textOverlap === 0 && counts.textLineCross === 0 && counts.arrowThroughNode === 0 && counts.codeResidue === 0 && primitives <= 1500 && maxType <= 800 && svgBytes <= 1536 * 1024;
+  const pass = counts.overflow === 0 && counts.textOverlap === 0 && counts.textLineCross === 0 && counts.arrowThroughNode === 0 && counts.arrowGap === 0 && counts.codeResidue === 0 && primitives <= 1500 && maxType <= 800 && svgBytes <= 1536 * 1024;
   return {
     input: path.relative(root, path.resolve(input)).split(String.fromCharCode(92)).join("/"),
     pass,
@@ -312,6 +370,7 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
       textOverlap: textOverlap.slice(0, 12),
       textLineCross: textLineCross.slice(0, 12),
       arrowThroughNode: arrowThroughNode.slice(0, 12),
+      arrowGap: arrowGap.slice(0, 12),
       codeResidue: residue.slice(0, 12),
       geometryObstacles: geo.obstacles?.count || 0,
     },
@@ -352,6 +411,7 @@ function main() {
         textOverlap: measured.reduce((s, c) => s + c.counts.textOverlap, 0),
         textLineCross: measured.reduce((s, c) => s + c.counts.textLineCross, 0),
         arrowThroughNode: measured.reduce((s, c) => s + c.counts.arrowThroughNode, 0),
+        arrowGap: measured.reduce((s, c) => s + (c.counts.arrowGap || 0), 0),
         codeResidue: measured.reduce((s, c) => s + c.counts.codeResidue, 0),
       },
       cases: measured,
@@ -365,9 +425,9 @@ function main() {
     if (typeof opts.out === "string") { fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true }); fs.writeFileSync(path.resolve(opts.out), JSON.stringify(report, null, 2) + "\n", "utf8"); }
     if (opts.json) console.log(JSON.stringify(report, null, 2));
     else {
-      console.log(`qa gate [${opts.set}]: ${report.pass}/${report.measured} pass  overflow=${report.totals.overflow} textOverlap=${report.totals.textOverlap} textLineCross=${report.totals.textLineCross} arrowThroughNode=${report.totals.arrowThroughNode} codeResidue=${report.totals.codeResidue}`);
+      console.log(`qa gate [${opts.set}]: ${report.pass}/${report.measured} pass  overflow=${report.totals.overflow} textOverlap=${report.totals.textOverlap} textLineCross=${report.totals.textLineCross} arrowThroughNode=${report.totals.arrowThroughNode} arrowGap=${report.totals.arrowGap} codeResidue=${report.totals.codeResidue}`);
       for (const c of measured) {
-        const bad = Object.entries(c.counts).filter(([k, v]) => ["overflow", "textOverlap", "textLineCross", "arrowThroughNode", "codeResidue"].includes(k) && v > 0).map(([k, v]) => `${k}=${v}`);
+        const bad = Object.entries(c.counts).filter(([k, v]) => ["overflow", "textOverlap", "textLineCross", "arrowThroughNode", "arrowGap", "codeResidue"].includes(k) && v > 0).map(([k, v]) => `${k}=${v}`);
         console.log(`  ${c.pass ? "ok  " : "FAIL"} ${c.id}  prims=${c.counts.primitives} svg=${c.counts.svgKB}KB${bad.length ? "  [" + bad.join(" ") + "]" : ""}`);
       }
     }
@@ -379,7 +439,7 @@ function main() {
   if (opts.json) console.log(JSON.stringify(rep, null, 2));
   else {
     console.log(`${rep.input}: ${rep.pass ? "PASS" : "FAIL"}`);
-    console.log(`  overflow=${rep.counts.overflow} textOverlap=${rep.counts.textOverlap} textLineCross=${rep.counts.textLineCross} arrowThroughNode=${rep.counts.arrowThroughNode} codeResidue=${rep.counts.codeResidue} primitives=${rep.counts.primitives} svg=${rep.counts.svgKB}KB`);
+    console.log(`  overflow=${rep.counts.overflow} textOverlap=${rep.counts.textOverlap} textLineCross=${rep.counts.textLineCross} arrowThroughNode=${rep.counts.arrowThroughNode} arrowGap=${rep.counts.arrowGap} codeResidue=${rep.counts.codeResidue} primitives=${rep.counts.primitives} svg=${rep.counts.svgKB}KB`);
     for (const [k, v] of Object.entries(rep.details)) if (Array.isArray(v) && v.length) console.log(`  ${k}: ${JSON.stringify(v.slice(0, 5))}`);
   }
   if (!rep.pass) process.exitCode = 1;

@@ -179,7 +179,7 @@ text x=932 y=428 size=20 color=#475569 text="at t"
 text x=720 y=836 size=16 weight=700 color=#0f766e text="read KV (K(4),V(4))"
 
 # ================= arrows and back-edges =================
-line x1=256 y1=183 x2=288 y2=183 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=250 y1=183 x2=288 y2=183 stroke=#1d4ed8 sw=1.6 arrow=end
 line x1=192 y1=388 x2=640 y2=388 stroke=#1d4ed8 sw=1.6 arrow=end
 line x1=812 y1=165 x2=916 y2=165 stroke=#b45309 sw=1.6 arrow=end
 line x1=700 y1=182 x2=700 y2=204 stroke=#b45309 sw=1.6 arrow=end

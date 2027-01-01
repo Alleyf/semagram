@@ -1,0 +1,194 @@
+# figure-type: architecture
+# topology: branch-converge — 共享控制与三路注意力专家从同一查询同源分叉，经路由器给出的三个门 g1/g2/g3 缩放后汇聚到融合输出 O^(l)，并在底部运行示例里按任务阶段选择线索
+# evidence: modules=Shared world predictor|Compressed history|Mixture of experts|Action-conditioned router|Shared control; examples=Put Back Object|RMBench|RoboTwin 2.0|PiPER; numbers=85.56|83.00|14.11|83.12%|51/60; illustrative=24 layers|97 tokens / group|3×16 details; abbr=JEPA=Joint-Embedding Predictive Architecture|KV=Key-Value
+# reference: F01 — framework 双栏骨架（左记忆/预测器、右路由解码器）贴合 TideWAM 可复用视觉记忆 + 动态路由的两段式框架，蓝/黄面板与 20px 正文基准沿用参考图
+
+canvas w=1240 h=880 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Reusable memory (shared world predictor + persistent cache) ----
+rect x=32 y=32 w=496 h=620 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=28 weight=700 color=#1d4ed8 text="Reusable memory"
+
+illustration x=48 y=100 size=48 kind=render_grid n=2 cols=2 rows=2 color=#1d4ed8 accent=#f59e0b fill=#ffffff
+text x=124 y=112 size=20 weight=700 color=#111827 text="Compressed history"
+rect x=124 y=122 w=110 h=30 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=134 y=144 size=20 color=#111827 text="New views"
+text id=t_vj x=124 y=180 size=20 color=#111827 text="Frozen V-JEPA"
+icon kind=snowflake ref=t_vj pos=right gap=8 media=1 color=#1d4ed8
+text x=340 y=104 size=20 color=#475569 text="3×16 details"
+text x=340 y=128 size=20 color=#475569 text="97 tokens / group"
+poly pts="456,172 456,144 490,138 490,166" fill=#ffffff stroke=#1e293b sw=1.2 shadow=1
+poly pts="470,174 470,146 504,140 504,168" fill=#ffffff stroke=#1e293b sw=1.2 shadow=1
+poly pts="484,176 484,148 518,142 518,170" fill=#ffffff stroke=#1e293b sw=1.2 shadow=1
+
+line x1=72 y1=148 x2=72 y2=192 stroke=#334155 sw=1.6 arrow=end
+
+rect x=48 y=192 w=464 h=124 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=60 y=216 size=20 weight=700 color=#111827 text="Shared world predictor"
+rect x=60 y=228 w=120 h=36 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=70 y=252 size=20 color=#111827 text="Self-attn"
+rect x=196 y=228 w=150 h=36 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=206 y=252 size=20 color=#111827 text="Cross-attn"
+rect x=362 y=228 w=138 h=36 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=372 y=252 size=20 color=#111827 text="FFN"
+line x1=180 y1=246 x2=196 y2=246 stroke=#334155 sw=1.6 arrow=end
+line x1=346 y1=246 x2=362 y2=246 stroke=#334155 sw=1.6 arrow=end
+text x=60 y=292 size=20 color=#111827 text="24 layers"
+text x=180 y=292 size=20 color=#111827 text="Instruction L + state P"
+
+line x1=78 y1=316 x2=78 y2=326 stroke=#334155 sw=1.6 arrow=end
+
+illustration x=48 y=328 size=44 kind=stack_cards color=#1d4ed8 accent=#f59e0b fill=#eaf4ff
+text id=t_cache x=124 y=352 size=20 weight=700 color=#111827 text="Persistent KV cache"
+text x=124 y=376 size=20 color=#111827 text="Append new KVs"
+text id=t_fc x=124 y=404 size=20 color=#111827 text="Fresh forecast KVs"
+math x=124 y=444 size=16 expr="C_i^{(l)} = Concat(C_{i-1}^{(l)}, K_i^{(l)}, V_i^{(l)})"
+rect x=380 y=340 w=128 h=32 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=388 y=362 size=20 color=#111827 text="History KVs"
+rect x=380 y=392 w=128 h=32 rx=6 fill=#e6f7f7 stroke=#94a3b8 sw=0.8
+text x=388 y=414 size=20 color=#111827 text="Forecast KVs"
+
+text x=48 y=500 size=20 weight=700 color=#111827 text="Asymmetric mask"
+heatmap x=132 y=512 w=248 h=104 cols=4 rows=4 values="1,0,0,0;1,1,0,0;1,1,1,0;1,1,1,1" vmin=0 vmax=1 colors="#ffffff,#dbeafe,#60a5fa" xlabels="Anchor,Detail,Current,Future" ylabels="Anchor,Detail,Current,Future" label_size=16 label_color=#475569 label_pad=20 rx=0 gap=2 cell_stroke=#cbd5e1 cell_sw=0.8
+text x=392 y=544 size=16 color=#475569 text="Obs → Future"
+text x=392 y=564 size=16 color=#475569 text="blocked"
+text x=392 y=600 size=16 color=#475569 text="Future → Obs"
+text x=392 y=620 size=16 color=#475569 text="allowed"
+
+# ---- panel 2: Routed attention (mixture of experts + router + flow matching) ----
+rect x=540 y=32 w=668 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=72 size=24 weight=700 color=#111827 text="Routed attention"
+
+rect x=552 y=88 w=644 h=318 rx=6 fill=#fef3d6 stroke=#94a3b8 sw=0.8
+text x=568 y=126 size=20 weight=700 color=#111827 text="Action decoder layer"
+math x=812 y=122 size=16 expr="O^{(l)} = O_{s}^{(l)} + \sum_{i=1}^{3} g_i^{(l)} O_i^{(l)}"
+text x=1100 y=126 size=16 color=#475569 text="Layer l"
+
+rect x=568 y=140 w=612 h=36 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text id=router x=580 y=164 size=20 weight=700 color=#111827 text="Action-conditioned router"
+text x=860 y=164 size=16 color=#475569 text="Pool(X), c, τ → σ"
+
+text x=568 y=198 size=20 weight=700 color=#111827 text="Mixture of experts"
+
+rect x=568 y=206 w=150 h=46 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text id=exp1 x=578 y=226 size=20 weight=700 color=#111827 text="Reference"
+text x=578 y=246 size=20 color=#475569 text="anchors only"
+rect x=568 y=258 w=150 h=46 rx=2 fill=#e6f7f7 stroke=#94a3b8 sw=0.8
+text id=exp2 x=578 y=278 size=20 weight=700 color=#111827 text="Episodic"
+text x=578 y=298 size=16 color=#475569 text="anchors + details"
+rect x=568 y=310 w=150 h=46 rx=2 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text id=exp3 x=578 y=330 size=20 weight=700 color=#111827 text="Foresight"
+text x=578 y=350 size=20 color=#475569 text="forecast KVs"
+
+rect x=760 y=215 w=64 h=28 rx=6 fill=#ffffff stroke=#1e293b sw=1.2
+text x=774 y=235 size=16 color=#111827 text="× g1"
+rect x=830 y=267 w=64 h=28 rx=6 fill=#ffffff stroke=#1e293b sw=1.2
+text x=844 y=287 size=16 color=#111827 text="× g2"
+rect x=900 y=319 w=64 h=28 rx=6 fill=#ffffff stroke=#1e293b sw=1.2
+text x=914 y=339 size=16 color=#111827 text="× g3"
+
+line x1=718 y1=229 x2=760 y2=229 arrow=end stroke=#334155 sw=1.6
+line x1=718 y1=281 x2=830 y2=281 arrow=end stroke=#334155 sw=1.6
+line x1=718 y1=333 x2=900 y2=333 arrow=end stroke=#334155 sw=1.6
+
+line x1=792 y1=176 x2=792 y2=215 arrow=end stroke=#334155 sw=1.6
+line x1=862 y1=176 x2=862 y2=267 arrow=end stroke=#334155 sw=1.6
+line x1=932 y1=176 x2=932 y2=319 arrow=end stroke=#334155 sw=1.6
+
+op sym="+" cx=1030 cy=281 r=14 fill=#ffffff stroke=#94a3b8 sw=1.2 size=16 color=#111827
+rect x=1060 y=257 w=110 h=48 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=1072 y=287 size=20 color=#111827 text="Fused"
+line x1=824 y1=229 x2=1000 y2=229 stroke=#334155 sw=1.6
+line x1=1000 y1=229 x2=1000 y2=269 stroke=#334155 sw=1.6
+line x1=1000 y1=269 x2=1019 y2=269 arrow=end stroke=#334155 sw=1.6
+line x1=894 y1=281 x2=1016 y2=281 arrow=end stroke=#334155 sw=1.6
+line x1=964 y1=333 x2=1000 y2=333 stroke=#334155 sw=1.6
+line x1=1000 y1=333 x2=1000 y2=293 stroke=#334155 sw=1.6
+line x1=1000 y1=293 x2=1019 y2=293 arrow=end stroke=#334155 sw=1.6
+line x1=1044 y1=281 x2=1060 y2=281 arrow=end stroke=#334155 sw=1.6
+
+text x=568 y=376 size=16 weight=700 color=#111827 text="Past commands"
+tokens x=568 y=384 items="a1,a2,a3" w=30 h=24 gap=4 size=16 sw=1.2 stroke=#111827 colors="#dbeafe" rx=2
+text x=704 y=376 size=16 weight=700 color=#111827 text="Current obs"
+vec x=704 y=384 n=4 dir=h cw=12 ch=14 colors="#dbeafe,#93c5fd,#60a5fa,#2563eb" stroke=#111827 sw=1.2
+line x1=666 y1=396 x2=704 y2=396 arrow=end stroke=#334155 sw=1.6
+line x1=752 y1=391 x2=840 y2=391 arrow=end stroke=#334155 sw=1.6
+rect x=840 y=360 w=180 h=48 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text id=shared x=852 y=384 size=20 weight=700 color=#111827 text="Shared control"
+text x=852 y=402 size=16 color=#475569 text="obs + commands"
+line x1=930 y1=360 x2=930 y2=322 stroke=#334155 sw=1.6
+line x1=930 y1=322 x2=1030 y2=322 stroke=#334155 sw=1.6
+line x1=1030 y1=322 x2=1030 y2=295 arrow=end stroke=#334155 sw=1.6
+
+rect x=540 y=416 w=668 h=132 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=568 y=442 size=20 weight=700 color=#111827 text="Flow matching"
+text x=740 y=442 size=16 color=#475569 text="τ from 0 to 1"
+rect x=568 y=458 w=120 h=44 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=578 y=486 size=20 color=#111827 text="Noisy chunk"
+line x1=688 y1=480 x2=720 y2=480 arrow=end stroke=#334155 sw=1.6
+rect x=720 y=458 w=110 h=44 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=730 y=486 size=20 color=#111827 text="Euler step"
+line x1=830 y1=480 x2=860 y2=480 arrow=end stroke=#334155 sw=1.6
+rect x=860 y=458 w=120 h=44 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=870 y=486 size=20 color=#111827 text="Action chunk"
+rect x=1020 y=458 w=130 h=44 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=1032 y=486 size=20 color=#111827 text="Velocity v"
+line x1=1115 y1=305 x2=1115 y2=458 arrow=end stroke=#334155 sw=1.6
+line x1=1020 y1=480 x2=990 y2=480 stroke=#334155 sw=1.6
+line x1=990 y1=480 x2=990 y2=512 stroke=#334155 sw=1.6
+line x1=990 y1=512 x2=775 y2=512 stroke=#334155 sw=1.6
+line x1=775 y1=512 x2=775 y2=502 arrow=end stroke=#334155 sw=1.6
+path d="M 735 502 L 735 528 L 628 528 L 628 502" arrow=end stroke=#334155 sw=1.2 dash="6,4"
+line x1=920 y1=502 x2=920 y2=556 arrow=end stroke=#334155 sw=1.2 dash="6,4" label="rollout" label_size=16
+
+rect x=540 y=556 w=668 h=88 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=560 y=578 size=20 weight=700 color=#111827 text="RMBench success (%)"
+bars dir=h x=560 y=584 w=380 h=56 values="85.56,83.00,14.11" labels="TideWAM,MemoryWAM,V-JEPA Policy" colors="#1d4ed8,#94a3b8,#be123c" label_size=16 label_w=150 value_labels=1
+text x=1000 y=580 size=16 weight=700 color=#111827 text="RoboTwin 2.0"
+text x=1000 y=604 size=20 weight=700 color=#1d4ed8 text="83.12%"
+text x=1000 y=626 size=16 weight=700 color=#111827 text="PiPER 51/60"
+
+# ---- panel 3: Put Back Object running example ----
+rect x=32 y=664 w=1176 h=184 rx=4 fill=#ffffff stroke=#94a3b8 sw=1.2
+illustration x=48 y=674 size=24 kind=step_badge n=3 color=#1d4ed8
+text x=84 y=702 size=24 weight=700 color=#111827 text="Put Back Object"
+text x=84 y=728 size=16 color=#475569 text="stage-dependent cues"
+asset x=48 y=744 w=160 h=76 semantic=photo_sample src="assets/cache/fed645ebf7fc3972bddaef9f79ab31811390194d15b4bdd5227e7729fac8a007.jpg" frame=1 rx=2 fit=cover clip=round
+text x=48 y=838 size=16 color=#475569 text="First view: kitchen"
+asset x=224 y=744 w=160 h=76 semantic=photo_sample src="assets/cache/d6097835cc185cf2c32c3773ca1d7b2085c26ceaaf63617ca4ab3cd9aa3d12d1.jpg" frame=1 rx=2 fit=cover clip=round
+text x=224 y=838 size=16 color=#475569 text="Return: robot arm"
+text x=420 y=702 size=20 weight=700 color=#111827 text="Which plate should I put the cake back on?"
+rect x=420 y=716 w=170 h=28 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=430 y=736 size=16 color=#111827 text="Recall first view"
+text x=606 y=736 size=16 color=#475569 text="→ Reference"
+rect x=420 y=752 w=210 h=28 rx=6 fill=#e6f7f7 stroke=#94a3b8 sw=0.8
+text x=430 y=772 size=16 color=#111827 text="Compare recent views"
+text x=646 y=772 size=16 color=#475569 text="→ Episodic"
+rect x=420 y=788 w=210 h=28 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=430 y=808 size=16 color=#111827 text="Check press, return cake"
+text x=646 y=808 size=16 color=#475569 text="→ Foresight"
+text x=420 y=838 size=16 color=#475569 text="cue → expert"
+
+text x=840 y=716 size=20 weight=700 color=#111827 text="Executed commands"
+text x=840 y=744 size=16 color=#475569 text="current obs + commands"
+text x=840 y=768 size=16 color=#475569 text="→ Shared control"
+text x=840 y=808 size=16 color=#475569 text="Scenes: kitchen · arm"
+text x=840 y=830 size=16 color=#475569 text="CC BY-SA 4.0"
+text x=980 y=830 size=16 color=#475569 text="Public domain"
+
+# ---- connectors across the gutter ----
+line x1=508 y1=356 x2=534 y2=356 stroke=#334155 sw=1.6
+line x1=534 y1=356 x2=534 y2=225 stroke=#334155 sw=1.6
+line x1=534 y1=225 x2=568 y2=225 arrow=end stroke=#334155 sw=1.6
+line x1=534 y1=356 x2=534 y2=283 stroke=#334155 sw=1.6
+line x1=534 y1=283 x2=568 y2=283 arrow=end stroke=#334155 sw=1.6
+line x1=508 y1=408 x2=546 y2=408 stroke=#334155 sw=1.6
+line x1=546 y1=408 x2=546 y2=341 stroke=#334155 sw=1.6
+line x1=546 y1=341 x2=568 y2=341 arrow=end stroke=#334155 sw=1.6
+
+# ---- running example wired back into the memory panel ----
+line x1=420 y1=730 x2=400 y2=730 stroke=#334155 sw=1.6
+line x1=400 y1=730 x2=400 y2=652 arrow=end stroke=#334155 sw=1.6
