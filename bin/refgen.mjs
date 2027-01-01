@@ -230,25 +230,23 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
     const titleColor = emph ? accent : INK;
     if (String(spec.title || "").length > 18) warnings.push(`panel ${idx + 1} title >18 chars may trip the in-figure subtitle check: "${spec.title}"`);
     out.push(panelText(spec, idx));
+    const pStart = out.length;
     out.push(`rect x=${x} y=${y} w=${w} h=${h} rx=4 fill=${pbg} stroke=${HAIR} sw=1.2`);
     out.push(`illustration x=${x + 16} y=${y + 10} size=24 kind=step_badge n=${idx + 1} color=${accent}`);
     out.push(`text id=pt${idx} x=${x + 52} y=${y + 40} size=${titleSize} weight=700 color=${titleColor} text="${esc(spec.title || "Panel")}"`);
+    const headerIll = paperIllustrationFor(spec);
     {
       const titleLen = String(spec.title || "Panel").length;
       const tw = Math.ceil(titleLen * titleSize * 0.62);
       const isz = Math.ceil(titleSize * 1.8);
       const iconX = x + w - 12 - isz;
-      if (x + 52 + tw + 12 <= iconX) {
-        const gap = Math.max(8, Math.round(iconX - (x + 52 + tw * 1.04)));
-        const ill = paperIllustrationFor(spec);
-        if (ill) {
-          const iy = Math.round(y + 40 - titleSize * 0.3 - isz / 2);
-          out.push(`illustration kind=${ill} x=${iconX} y=${iy} size=${isz} color=${accent} accent=${accent} fill=${subbg}`);
-        } else {
-          out.push(`icon kind=${mediaIconFor(spec)} ref=pt${idx} pos=right gap=${gap} media=1 size=${isz} color=${accent}`);
-        }
+      if (headerIll && x + 52 + tw + 12 <= iconX) {
+        const iy = Math.round(y + 40 - titleSize * 0.3 - isz / 2);
+        out.push(`illustration kind=${headerIll} x=${iconX} y=${iy} size=${isz} color=${accent} accent=${accent} fill=${subbg}`);
       }
     }
+    let labelSeq = 0;
+    const labelId = () => `lb${idx}_${labelSeq++}`;
     let cy = y + 54;
     const ix = x + 16, iw = w - 32;
     const bottom = y + h - 12;
@@ -256,13 +254,13 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
     const emitCard = (cx, yy, cwid, item) => {
       if (typeof item === "string") {
         out.push(`rect x=${cx} y=${yy} w=${cwid} h=${cardH} rx=2 fill=${cbg} stroke=${CARD_STROKE} sw=0.8`);
-        out.push(`text x=${cx + 12} y=${yy + Math.round(cardH * 0.64)} size=${bodySize} color=${INK} text="${esc(item)}"`);
+        out.push(`text id=${labelId()} x=${cx + 12} y=${yy + Math.round(cardH * 0.64)} size=${bodySize} color=${INK} text="${esc(item)}"`);
         return cardH;
       }
       const subs = item.sub || [];
       const chh = subs.length ? cardH + 42 : cardH;
       out.push(`rect x=${cx} y=${yy} w=${cwid} h=${chh} rx=2 fill=${cbg} stroke=${CARD_STROKE} sw=0.8`);
-      out.push(`text x=${cx + 12} y=${yy + Math.round(cardH * 0.64)} size=${bodySize} weight=700 color=${INK} text="${esc(item.title)}"`);
+      out.push(`text id=${labelId()} x=${cx + 12} y=${yy + Math.round(cardH * 0.64)} size=${bodySize} weight=700 color=${INK} text="${esc(item.title)}"`);
       if (subs.length) {
         const gap = 6;
         const sw2 = Math.floor((cwid - 24 - gap * (subs.length - 1)) / subs.length);
@@ -325,19 +323,68 @@ export function buildSkeletonSema(content, skeleton, reference, { canvasWidth = 
       const items = spec.items || [];
       const maxLines = Math.max(1, Math.floor((bottom - cy) / 30));
       items.slice(0, maxLines).forEach((it, k) => {
-        out.push(`text x=${ix} y=${cy + 20 + k * 30} size=20 color=${MUTED} text="${esc(it)}"`);
+        out.push(`text id=${labelId()} x=${ix} y=${cy + 20 + k * 30} size=20 color=${MUTED} text="${esc(it)}"`);
       });
       cy += Math.min(items.length, maxLines) * 30;
     }
     if (spec.extra) {
       const lines = Array.isArray(spec.extra) ? spec.extra : [spec.extra];
       const maxExtra = Math.max(0, Math.floor((bottom - cy) / 28));
-      lines.slice(0, maxExtra).forEach((it, k) => out.push(`text x=${ix} y=${cy + 18 + k * 28} size=20 color=${MUTED} text="${esc(it)}"`));
+      lines.slice(0, maxExtra).forEach((it, k) => out.push(`text id=${labelId()} x=${ix} y=${cy + 18 + k * 28} size=20 color=${MUTED} text="${esc(it)}"`));
     }
     if (spec.illustration) {
       const il = spec.illustration;
       out.push(`illustration x=${il.x ?? ix} y=${il.y ?? Math.max(cy, bottom - 72)} size=${il.size ?? 56} kind=${il.kind || "matrix"}${il.labels ? ` labels="${esc(il.labels)}"` : ""}${il.n ? ` n=${il.n}` : ""}`);
       if (il.kind && ["matrix", "chart", "waveform", "point_cloud", "quadrant", "radial", "stack_cards", "render_grid", "photo_frame"].includes(il.kind)) mediaKinds.push(il.kind);
+    }
+    // Round 56: a media glyph names a concrete object, so it sits beside the label that names it —
+    // never on the panel heading (style-audit placeholderGlyphs counts a heading glyph as
+    // decoration). Pick the first in-panel label whose words match the glyph kind and whose row
+    // still has room for it; if none does, the panel goes without a glyph.
+    if (!headerIll && !spec.illustration) {
+      const glyphKind = mediaIconFor(spec);
+      const isz0 = Math.ceil(titleSize * 1.8);
+      const boxes = [], labels = [];
+      for (let k = pStart; k < out.length; k++) {
+        const t = out[k].trim();
+        const num = (name, dflt = 0) => {
+          const m = new RegExp(`(?:^|\\s)${name}=(-?[\\d.]+)`).exec(t);
+          return m ? Number(m[1]) : dflt;
+        };
+        if (/^(rect|heatmap|bars|tokens)\b/.test(t)) {
+          boxes.push({ x0: num("x"), y0: num("y"), x1: num("x") + num("w"), y1: num("y") + num("h") });
+        } else if (/^illustration\b/.test(t)) {
+          const sz = num("size", 24);
+          boxes.push({ x0: num("x"), y0: num("y"), x1: num("x") + sz, y1: num("y") + sz });
+        } else if (/^text\b/.test(t)) {
+          const sz = num("size", 16), tx = num("x"), ty = num("y");
+          const txt = (/text="([^"]*)"/.exec(t) || [])[1] || "";
+          const box = { x0: tx, y0: ty - sz * 0.8, x1: tx + txt.length * sz * 0.5, y1: ty + sz * 0.2, txt };
+          boxes.push(box);
+          const id = (/id=([\w-]+)/.exec(t) || [])[1];
+          if (id && id !== `pt${idx}`) labels.push({ ...box, id, sz });
+        }
+      }
+      const free = (b, self) => boxes.every((o) => {
+        if (o === self) return true;
+        const ox = Math.min(b.x1, o.x1) - Math.max(b.x0, o.x0);
+        const oy = Math.min(b.y1, o.y1) - Math.max(b.y0, o.y0);
+        if (ox <= 0 || oy <= 0) return true;
+        return o.x0 <= b.x0 && o.x1 >= b.x1 && o.y0 <= b.y0 && o.y1 >= b.y1;
+      });
+      let placed = false;
+      for (const lab of labels) {
+        if (!keywordHit(glyphKind, lab.txt, ICON_SEMANTICS)) continue;
+        for (let sz = isz0; sz >= Math.ceil(lab.sz * 1.4) && !placed; sz -= 4) {
+          const mid = (lab.y0 + lab.y1) / 2;
+          const b = { x0: lab.x1 + 10, x1: lab.x1 + 10 + sz, y0: mid - sz / 2, y1: mid + sz / 2 };
+          if (b.x0 < x + 8 || b.x1 > x + w - 8 || b.y0 < y + 8 || b.y1 > y + h - 8) continue;
+          if (!free(b, lab)) continue;
+          out.push(`icon kind=${glyphKind} ref=${lab.id} pos=right gap=8 media=1 size=${sz} color=${accent}`);
+          placed = true;
+        }
+        if (placed) break;
+      }
     }
   };
   contentPanels.forEach((spec, i) => { if (boxes[i]) drawPanel(boxes[i], spec, i); });

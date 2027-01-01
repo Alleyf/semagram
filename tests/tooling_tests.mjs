@@ -2756,6 +2756,53 @@ line x1=20 y1=140 x2=120 y2=140 arrow=end stroke=#334155 sw=1.6
     }
   }
 }
+// round 56: placeholder glyphs — an icon hanging off a panel heading, and a flat colour strip standing in
+// for a rendered map, are decoration rather than mechanism; style-audit must count both.
+{
+  const { auditStyle } = await import(pathToFileURL(path.join(S, "style-audit.mjs")).href);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-placeholder-"));
+  const write = (name, src) => { const f = path.join(tmp, name); fs.writeFileSync(f, src); return auditStyle(f); };
+  const sem56 = (body) => `canvas w=760 h=460 bg=#ffffff figure=method
+# topology: branch-converge — 占位图元检查
+# evidence: modules=A|B; examples=x; numbers=1
+rect x=24 y=24 w=712 h=380 rx=4 fill=#ffffff stroke=#cbd5e1 sw=0.8
+${body}`;
+  const titled = write("r56title.sema", sem56(`text id=t1 x=48 y=70 size=22 weight=700 text="Policy network"
+icon kind=target ref=t1 pos=right gap=8 size=28 color=#1d4ed8`));
+  assert.equal(titled.titleIcons, 1, `an icon anchored to a panel heading must count titleIcons=1 (got ${titled.titleIcons})`);
+  assert.equal(titled.placeholderGlyphs, 1, `the heading icon must count placeholderGlyphs=1 (got ${titled.placeholderGlyphs})`);
+  assert.ok(titled.warnings.some((w) => w.startsWith("placeholderGlyphs=1")), "a heading icon must raise the placeholderGlyphs warning: " + titled.warnings.join(" | "));
+  const badge = write("r56badge.sema", sem56(`text id=t2 x=48 y=70 size=22 weight=700 text="Frozen encoder"
+icon kind=snowflake ref=t2 pos=right gap=8 size=28 color=#0f766e`));
+  assert.equal(badge.titleIcons, 0, `a snowflake badge on a Frozen heading is a role badge, not decoration (got ${badge.titleIcons})`);
+  assert.equal(badge.placeholderGlyphs, 0, `a role badge must not count placeholderGlyphs (got ${badge.placeholderGlyphs})`);
+  const cardIcon = write("r56card.sema", sem56(`text id=t3 x=48 y=70 size=22 weight=700 text="Policy network"
+rect x=48 y=110 w=300 h=90 rx=4 fill=#f8fafc stroke=#cbd5e1 sw=0.8
+text id=t4 x=64 y=164 size=20 text="Target frame"
+icon kind=target ref=t4 pos=right gap=8 size=28 color=#1d4ed8`));
+  assert.equal(cardIcon.titleIcons, 0, `an icon anchored to a card label inside the panel is not a heading icon (got ${cardIcon.titleIcons})`);
+  const strip = write("r56strip.sema", sem56(`vec x=60 y=100 w=110 h=24 n=5 dir=h colors="#1d4ed8,#60a5fa,#f97316,#facc15,#16a34a"
+text x=60 y=142 size=16 text="color"`));
+  assert.equal(strip.placeholderStrips, 1, `a multi-colour vec strip sitting above a bare "color" label is a placeholder map (got ${strip.placeholderStrips})`);
+  assert.equal(strip.placeholderGlyphs, 1, `the strip must count placeholderGlyphs=1 (got ${strip.placeholderGlyphs})`);
+  assert.ok(strip.warnings.some((w) => w.startsWith("placeholderGlyphs=1")), "a placeholder strip must raise the placeholderGlyphs warning: " + strip.warnings.join(" | "));
+  const named = write("r56strip2.sema", sem56(`vec x=60 y=100 w=110 h=24 n=5 dir=h colors="#1d4ed8,#60a5fa,#f97316,#facc15,#16a34a"
+text x=60 y=142 size=16 text="RGB texture"`));
+  assert.equal(named.placeholderStrips, 0, `a strip above a specific label is not standing in for a rendered map (got ${named.placeholderStrips})`);
+  const flat = write("r56strip3.sema", sem56(`vec x=60 y=100 w=110 h=24 n=5 dir=h colors="#1d4ed8,#60a5fa"
+text x=60 y=142 size=16 text="color"`));
+  assert.equal(flat.placeholderStrips, 0, `a two-colour strip is a gradient, not a stand-in map (got ${flat.placeholderStrips})`);
+  for (const name of ["r56_purge", "r56_worldrw", "r56_tandem"]) {
+    const res = auditStyle(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+    assert.equal(res.placeholderGlyphs, 0, `${name} must carry no placeholder glyph (got ${res.placeholderGlyphs}: ${res.warnings.join(" | ")})`);
+    assert.equal(res.warnings.length, 0, `${name} must pass style-audit clean: ${res.warnings.join(" | ")}`);
+  }
+  for (const name of ["r45_echocua", "r46_panoexchange", "r55_decodlm", "r55_paperglass", "r55_vac"]) {
+    const res = auditStyle(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+    assert.equal(res.placeholderGlyphs, 0, `${name} must carry no placeholder glyph (got ${res.placeholderGlyphs}: ${res.warnings.join(" | ")})`);
+    assert.ok(!res.warnings.some((w) => w.startsWith("placeholderGlyphs=")), `${name} must not warn about placeholder glyphs: ${res.warnings.join(" | ")}`);
+  }
+}
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)
 {

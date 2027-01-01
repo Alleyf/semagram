@@ -13,7 +13,6 @@ rect x=832 y=48 w=396 h=764 rx=8 fill=#eef8ee stroke=#cbd5e1 sw=0.8
 # ================= LEFT: EchoTree (within each MLLM call) =================
 illustration kind=step_badge n=1 x=32 y=68 size=24 color=#1d4ed8
 text id=t_et x=64 y=88 size=24 weight=700 color=#111827 text="EchoTree"
-icon kind=doc_bars ref=t_et pos=right gap=8 media=1 color=#1d4ed8
 text x=64 y=124 size=20 color=#475569 text="within each MLLM call"
 
 # ---- A1: intra-task retrieval (index of past responses)

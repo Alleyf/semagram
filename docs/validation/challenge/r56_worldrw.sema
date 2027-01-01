@@ -1,0 +1,162 @@
+# figure-type: architecture
+# topology: closed-loop — 生成器读场景 S_{k-1} 生成段 X_k，更新器把 X_k 写回并修订成 S_k，S_k 再供下一段读取，读-写-回读构成闭环
+# evidence: modules=DiT generator G|Scene updater U|3D Gaussian scene|Point transformer|Frozen encoder; numbers=4 recent frames|2 overlapping keyframes; illustrative=depth|mask; abbr=DiT=Diffusion Transformer
+# reference: A02 — A02 是三栏 architecture 骨架（左宽-中窄-右宽，NeurIPS 2024 扩散模型适配图），面板比例贴合「生成器 / 更新器 / 场景记忆」三段不等宽模块与回环数据流
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: DiT generator G ----
+rect x=32 y=32 w=436 h=616 rx=4 fill=#fffaf0 stroke=#dce2ea sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#b45309
+text id=pt0 x=84 y=72 size=24 weight=700 color=#b45309 text="DiT generator G"
+
+rect x=48 y=90 w=404 h=142 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=60 y=118 size=20 weight=700 color=#111827 text="Scene condition"
+math x=240 y=118 size=16 color=#111827 expr="Φ_k = (a_t, D_t, m_t)"
+asset x=60 y=128 w=96 h=64 semantic=photo_sample src="assets/cache/2440a4d46df6c1612f41a3f4f9776e0911384868e3b8d25400fbe3cc5c475003.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+heatmap x=196 y=128 w=96 h=64 cols=8 rows=6 values="0.15,0.20,0.26,0.34,0.42,0.55,0.66,0.78;0.18,0.24,0.30,0.38,0.48,0.60,0.72,0.84;0.12,0.16,0.22,0.28,0.36,0.46,0.58,0.70;0.10,0.14,0.18,0.24,0.30,0.38,0.48,0.60;0.08,0.11,0.14,0.18,0.24,0.30,0.38,0.48;0.06,0.08,0.10,0.13,0.17,0.22,0.28,0.36" vmin=0 vmax=1 colors="#eaf4ff,#60a5fa,#1d4ed8" pad=0 gap=1 rx=1
+heatmap x=332 y=128 w=96 h=64 cols=8 rows=6 values="1,1,1,0,0,0,0,0;1,1,1,1,0,0,0,0;0,1,1,1,1,0,0,0;0,0,1,1,1,1,0,0;0,0,0,1,1,1,1,0;0,0,0,0,1,1,1,1" vmin=0 vmax=1 colors="#ffffff,#86efac" pad=0 gap=1 rx=1
+text x=60 y=216 size=20 color=#111827 text="color"
+text x=196 y=216 size=20 color=#111827 text="depth"
+text x=332 y=216 size=20 color=#111827 text="mask"
+
+rect x=48 y=242 w=404 h=104 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=60 y=268 size=20 weight=700 color=#111827 text="Context frames"
+math x=230 y=268 size=16 color=#111827 expr="C_k"
+tokens x=60 y=278 w=58 h=32 gap=3 size=16 sw=1.2 stroke=#1e293b rx=4 items="recent,recent,recent,recent" item_colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" color=#111827
+text x=308 y=300 size=20 color=#111827 text="4 recent frames"
+tokens x=60 y=310 w=78 h=32 gap=4 size=16 sw=1.2 stroke=#1e293b rx=4 items="keyframe,keyframe" item_colors="#fdecc8,#fcd34d" color=#111827
+text x=228 y=332 size=20 color=#111827 text="2 overlapping keyframes"
+
+rect x=48 y=356 w=404 h=66 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=60 y=382 size=20 weight=700 color=#111827 text="Latent conditioning"
+math x=60 y=412 size=20 color=#111827 expr="h_τ = [ E(C_k), z_τ + P(E(Φ_k)) ]"
+
+rect x=48 y=434 w=150 h=152 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=58 y=460 size=20 weight=700 color=#111827 text="Video VAE"
+rect x=58 y=466 w=130 h=34 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=68 y=488 size=20 color=#111827 text="encoder E"
+text x=68 y=524 size=16 color=#111827 text="latents z_τ"
+rect x=58 y=536 w=130 h=34 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=68 y=558 size=20 color=#111827 text="decoder D"
+
+rect x=214 y=434 w=238 h=152 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=224 y=460 size=20 weight=700 color=#111827 text="DiT denoiser"
+rect x=224 y=466 w=218 h=32 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=232 y=487 size=20 color=#111827 text="camera, text tokens"
+rect x=224 y=504 w=218 h=32 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=232 y=525 size=20 color=#111827 text="attention + MLP"
+rect x=224 y=542 w=218 h=32 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=232 y=563 size=20 color=#111827 text="× N denoising blocks"
+
+rect x=48 y=596 w=404 h=44 rx=2 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=60 y=624 size=20 color=#111827 text="segment"
+math x=150 y=624 size=20 color=#111827 expr="X_k"
+text x=206 y=624 size=20 color=#111827 text="generated frames"
+
+# ---- panel 2: Scene updater U ----
+rect x=484 y=36 w=292 h=620 rx=4 fill=#fffaf0 stroke=#dce2ea sw=1.2
+illustration x=500 y=46 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=536 y=76 size=24 weight=700 color=#111827 text="Scene updater U"
+
+rect x=500 y=90 w=260 h=86 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=512 y=114 size=20 weight=700 color=#111827 text="Update views"
+rect x=512 y=124 w=74 h=46 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=549 y=141 size=16 align=middle color=#111827 text="new"
+math x=549 y=163 size=16 align=middle color=#111827 expr="V_k"
+rect x=593 y=124 w=74 h=46 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=630 y=141 size=16 align=middle color=#111827 text="co-visible"
+math x=630 y=163 size=16 align=middle color=#111827 expr="N_k"
+rect x=674 y=124 w=74 h=46 rx=4 fill=#fdeef2 stroke=#94a3b8 sw=0.8
+text x=711 y=141 size=16 align=middle color=#111827 text="overlap"
+math x=711 y=163 size=16 align=middle color=#111827 expr="O_k"
+
+rect x=500 y=192 w=260 h=80 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text id=t_enc x=512 y=216 size=20 weight=700 color=#111827 text="Frozen encoder"
+icon kind=snowflake ref=t_enc pos=right gap=8 media=1 size=36 color=#111827
+vec x=512 y=228 n=6 cw=16 ch=20 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#93c5fd,#bfdbfe"
+text x=616 y=244 size=20 color=#111827 text="pixel features"
+text x=512 y=262 size=20 color=#111827 text="ReSplat encoder, frozen"
+
+rect x=500 y=288 w=260 h=136 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=512 y=314 size=20 weight=700 color=#111827 text="Scene tokens"
+math x=512 y=350 size=16 color=#111827 expr="q_j = f_j + E_s(s_j) + E_c(c_j) + E_e(e_j)"
+tokens x=512 y=362 w=48 h=30 gap=13 size=16 sw=1.2 stroke=#1e293b rx=4 items="f,s,c,e" item_colors="#dbeafe,#fdecc8,#e9f8ee,#fdeef2" color=#111827
+text x=536 y=414 size=16 align=middle color=#111827 text="feat"
+text x=597 y=414 size=16 align=middle color=#111827 text="Gauss"
+text x=658 y=414 size=16 align=middle color=#111827 text="render"
+text x=719 y=414 size=16 align=middle color=#111827 text="conflict"
+
+rect x=500 y=440 w=260 h=190 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=512 y=464 size=20 weight=700 color=#111827 text="Point transformer"
+rect x=512 y=474 w=236 h=30 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=520 y=495 size=20 color=#111827 text="3D kNN attention"
+rect x=512 y=510 w=236 h=30 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=520 y=531 size=20 color=#111827 text="multi-view attention"
+rect x=512 y=560 w=116 h=62 rx=6 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=570 y=584 size=16 align=middle color=#111827 text="Gaussian head"
+text x=570 y=608 size=16 align=middle color=#111827 text="new views"
+rect x=632 y=560 w=116 h=62 rx=6 fill=#fdeef2 stroke=#94a3b8 sw=0.8
+text x=690 y=584 size=16 align=middle color=#111827 text="Residual head"
+text x=690 y=608 size=16 align=middle color=#111827 text="overlap views"
+
+# ---- panel 3: 3D Gaussian scene ----
+rect x=788 y=36 w=420 h=620 rx=4 fill=#fffaf0 stroke=#dce2ea sw=1.2
+illustration x=804 y=46 size=24 kind=step_badge n=3 color=#b45309
+text id=pt2 x=840 y=76 size=24 weight=700 color=#111827 text="3D Gaussian scene"
+math x=1072 y=76 size=24 color=#111827 expr="S"
+
+rect x=804 y=96 w=388 h=118 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+asset x=816 y=108 w=84 h=64 semantic=photo_sample src="assets/cache/2440a4d46df6c1612f41a3f4f9776e0911384868e3b8d25400fbe3cc5c475003.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+asset x=906 y=108 w=84 h=64 semantic=photo_sample src="assets/cache/2440a4d46df6c1612f41a3f4f9776e0911384868e3b8d25400fbe3cc5c475003.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=1004 y=136 size=20 weight=700 color=#111827 text="Keyframe views"
+text x=1004 y=164 size=20 color=#111827 text="image + camera pose"
+text x=1004 y=192 size=20 color=#111827 text="Gaussian grid"
+
+rect x=804 y=228 w=388 h=196 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=816 y=254 size=20 weight=700 color=#111827 text="One Gaussian scene"
+asset x=816 y=266 w=176 h=110 semantic=photo_sample src="assets/cache/2440a4d46df6c1612f41a3f4f9776e0911384868e3b8d25400fbe3cc5c475003.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=816 y=398 size=20 color=#111827 text="garden scene"
+text x=816 y=416 size=16 color=#111827 text="Photo: AlixSaz / CC BY-SA 4.0"
+text x=1004 y=300 size=20 color=#111827 text="pixel-aligned"
+text x=1004 y=328 size=20 color=#111827 text="3D Gaussians"
+text x=1004 y=356 size=20 color=#111827 text="front surface"
+text x=1004 y=384 size=20 color=#111827 text="dense 3D prior"
+
+rect x=804 y=438 w=388 h=198 rx=2 fill=#fff9f1 stroke=#94a3b8 sw=0.8
+text x=816 y=466 size=20 weight=700 color=#111827 text="Revisit & 3D output"
+rect x=812 y=480 w=88 h=40 rx=4 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+math x=856 y=506 size=20 align=middle color=#111827 expr="S_k"
+text x=920 y=494 size=20 color=#111827 text="next cameras"
+text x=920 y=518 size=20 color=#111827 text="explorable 3D"
+text x=920 y=542 size=20 color=#111827 text="native 3D output"
+rect x=1104 y=480 w=80 h=40 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=1144 y=506 size=20 align=middle color=#111827 text="read"
+asset x=812 y=552 w=88 h=64 semantic=photo_sample src="assets/cache/2440a4d46df6c1612f41a3f4f9776e0911384868e3b8d25400fbe3cc5c475003.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+asset x=904 y=552 w=88 h=64 semantic=photo_sample src="assets/cache/2440a4d46df6c1612f41a3f4f9776e0911384868e3b8d25400fbe3cc5c475003.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+asset x=996 y=552 w=88 h=64 semantic=photo_sample src="assets/cache/2440a4d46df6c1612f41a3f4f9776e0911384868e3b8d25400fbe3cc5c475003.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=820 y=630 size=20 color=#111827 text="t=160"
+text x=912 y=630 size=20 color=#111827 text="t=232"
+text x=1004 y=630 size=20 color=#111827 text="t=288"
+
+# ---- data-flow connectors ----
+line x1=250 y1=422 x2=250 y2=434 stroke=#334155 sw=1.6 arrow=end
+line x1=188 y1=483 x2=214 y2=483 stroke=#334155 sw=1.6 arrow=end
+line x1=214 y1=553 x2=188 y2=553 stroke=#334155 sw=1.6 arrow=end
+line x1=123 y1=570 x2=123 y2=596 stroke=#334155 sw=1.6 arrow=end
+path d="M 452 618 L 476 618 L 476 150 L 500 150" arrow=end stroke=#334155 sw=1.6
+path d="M 452 140 L 480 140 L 480 232 L 500 232" arrow=end stroke=#334155 sw=1.6
+path d="M 452 292 L 474 292 L 474 208 L 500 208" arrow=end stroke=#334155 sw=1.6
+line x1=630 y1=176 x2=630 y2=192 stroke=#334155 sw=1.6 arrow=end
+line x1=630 y1=272 x2=630 y2=288 stroke=#334155 sw=1.6 arrow=end
+line x1=630 y1=424 x2=630 y2=440 stroke=#334155 sw=1.6 arrow=end
+line x1=570 y1=540 x2=570 y2=560 stroke=#334155 sw=1.6 arrow=end
+line x1=690 y1=540 x2=690 y2=560 stroke=#334155 sw=1.6 arrow=end
+path d="M 570 560 L 570 548 L 780 548 L 780 500 L 812 500" arrow=end stroke=#334155 sw=1.6
+line x1=690 y1=560 x2=690 y2=548 stroke=#334155 sw=1.6
+line x1=900 y1=438 x2=900 y2=424 stroke=#334155 sw=1.6 arrow=end
+line x1=900 y1=228 x2=900 y2=214 stroke=#334155 sw=1.6 arrow=end
+path d="M 856 480 L 856 474 L 1144 474 L 1144 480" arrow=end stroke=#334155 sw=1.6
+path d="M 1144 520 L 1144 672 L 24 672 L 24 138 L 48 138" arrow=end stroke=#334155 sw=1.2 dash="6,4"
+text x=700 y=664 size=16 color=#475569 text="read updated scene"

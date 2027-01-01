@@ -1,0 +1,183 @@
+# figure-type: architecture
+# topology: closed-loop — 触觉策略先给出参考动作块，MLLM 以目标与置信度引导重生成，机器人执行后新观测与触觉反馈回到策略形成闭环
+# evidence: modules=Goal-conditioned execution|Tactile-aware execution policy|General-purpose MLLM|Action Expert|Tactile Expert|Tactile feedback; examples=Move the chip to the white plate.|a = [0.12, -0.03, 0.08]|Wrist view 1|L/L|L/R|R/L|R/R; numbers=4|24; illustrative=Pose|Gripper; abbr=MLLM=Multimodal Large Language Model|MoT=Mixture-of-Transformers
+# reference: F01 — 两栏双面板 framework 骨架（左协调、右执行架构）贴合 TANDEM 的 MLLM 引导 + 触觉精修双机制叙事
+# style: topconf
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ===================== Panel A: Goal Coordination =====================
+rect x=32 y=32 w=496 h=624 rx=4 fill=#f5f9ff stroke=#d9e0ea sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=24 weight=700 color=#1d4ed8 text="Goal Coordination"
+
+# --- A1 Observations + tactile feedback (real camera frames + tactile arrays) ---
+rect x=48 y=90 w=464 h=214 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_obs x=60 y=116 size=20 weight=700 text="Observations"
+asset x=56 y=124 w=84 h=64 semantic=photo_sample src="assets/cache/d6097835cc185cf2c32c3773ca1d7b2085c26ceaaf63617ca4ab3cd9aa3d12d1.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+asset x=148 y=124 w=84 h=64 semantic=photo_sample src="assets/cache/13372aebf55f8de4a56d8806e5a6e3f82e9eda5d075092f653f7dab6d230fa93.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+asset x=240 y=124 w=84 h=64 semantic=photo_sample src="assets/cache/d6097835cc185cf2c32c3773ca1d7b2085c26ceaaf63617ca4ab3cd9aa3d12d1.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=56 y=206 size=16 text="Wrist view 1"
+text x=148 y=206 size=16 text="Wrist view 2"
+text x=240 y=206 size=16 text="Global"
+text x=56 y=228 size=16 text="Photo: NearEMPTiness / CC BY-SA 4.0"
+text id=t_tac x=60 y=256 size=20 weight=700 text="Tactile feedback"
+heatmap x=56 y=262 w=40 h=40 cols=8 rows=8 values="0.2,0.3,0.4,0.5,0.6,0.5,0.4,0.3;0.3,0.5,0.7,0.8,0.9,0.8,0.6,0.4;0.2,0.4,0.6,0.7,0.8,0.7,0.5,0.3;0.1,0.2,0.4,0.5,0.6,0.5,0.3,0.2;0.1,0.2,0.3,0.4,0.4,0.3,0.2,0.1;0.2,0.3,0.4,0.5,0.5,0.4,0.3,0.2;0.3,0.4,0.5,0.6,0.6,0.5,0.4,0.3;0.2,0.3,0.4,0.4,0.4,0.3,0.3,0.2" vmin=0 vmax=1 colors="#ffffff,#fde68a,#f59e0b" pad=0 gap=1 rx=1
+heatmap x=148 y=262 w=40 h=40 cols=8 rows=8 values="0.1,0.2,0.3,0.4,0.4,0.3,0.2,0.1;0.2,0.4,0.6,0.7,0.8,0.6,0.4,0.2;0.3,0.6,0.8,0.9,0.9,0.8,0.6,0.3;0.2,0.5,0.7,0.8,0.8,0.7,0.5,0.2;0.1,0.3,0.5,0.6,0.6,0.5,0.3,0.1;0.2,0.3,0.4,0.5,0.5,0.4,0.3,0.2;0.3,0.4,0.5,0.5,0.5,0.5,0.4,0.3;0.2,0.2,0.3,0.3,0.3,0.3,0.2,0.2" vmin=0 vmax=1 colors="#ffffff,#fde68a,#f59e0b" pad=0 gap=1 rx=1
+heatmap x=240 y=262 w=40 h=40 cols=8 rows=8 values="0.2,0.2,0.3,0.3,0.3,0.3,0.2,0.2;0.3,0.4,0.5,0.5,0.5,0.5,0.4,0.3;0.4,0.6,0.8,0.8,0.8,0.8,0.6,0.4;0.3,0.5,0.7,0.9,0.9,0.7,0.5,0.3;0.2,0.4,0.6,0.7,0.7,0.6,0.4,0.2;0.2,0.3,0.4,0.5,0.5,0.4,0.3,0.2;0.1,0.2,0.3,0.3,0.3,0.3,0.2,0.1;0.1,0.1,0.2,0.2,0.2,0.2,0.1,0.1" vmin=0 vmax=1 colors="#ffffff,#fde68a,#f59e0b" pad=0 gap=1 rx=1
+heatmap x=332 y=262 w=40 h=40 cols=8 rows=8 values="0.1,0.2,0.2,0.3,0.3,0.2,0.2,0.1;0.2,0.3,0.4,0.5,0.5,0.4,0.3,0.2;0.3,0.5,0.6,0.7,0.7,0.6,0.5,0.3;0.4,0.6,0.8,0.9,0.9,0.8,0.6,0.4;0.3,0.5,0.7,0.8,0.8,0.7,0.5,0.3;0.2,0.4,0.5,0.6,0.6,0.5,0.4,0.2;0.2,0.3,0.4,0.4,0.4,0.4,0.3,0.2;0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.1" vmin=0 vmax=1 colors="#ffffff,#fde68a,#f59e0b" pad=0 gap=1 rx=1
+text x=100 y=288 size=16 text="L/L"
+text x=192 y=288 size=16 text="L/R"
+text x=284 y=288 size=16 text="R/L"
+text x=376 y=288 size=16 text="R/R"
+
+# --- A2 Tactile-aware execution policy ---
+rect x=48 y=312 w=464 h=84 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
+text id=t_pol x=64 y=334 size=20 weight=700 text="Tactile-aware execution policy"
+rect x=64 y=340 w=140 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=74 y=360 size=20 text="Action Expert"
+rect x=212 y=340 w=140 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=222 y=360 size=20 text="Tactile Expert"
+text x=360 y=356 size=16 weight=700 text="Reference chunk"
+text x=360 y=378 size=16 text="downsampled path"
+text x=64 y=388 size=20 text="a = [0.12, -0.03, 0.08]"
+
+# --- A3 General-purpose MLLM ---
+rect x=48 y=404 w=464 h=104 rx=4 fill=#fffaf0 stroke=#1e293b sw=1.2
+text id=t_mllm x=64 y=428 size=20 weight=700 text="General-purpose MLLM"
+text x=304 y=428 size=16 text="Reviews proposal"
+rect x=64 y=436 w=144 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=74 y=456 size=16 text="Scene reasoning"
+rect x=220 y=436 w=116 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=230 y=456 size=16 text="Mode select"
+rect x=348 y=436 w=148 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=358 y=456 size=16 text="Goal + confidence"
+text x=64 y=480 size=16 weight=700 text="Multimodal Large Language Model"
+text x=64 y=502 size=16 weight=700 text="Instruction: Move the chip to the white plate."
+
+# --- A4 Goal-conditioned execution ---
+rect x=48 y=516 w=464 h=62 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
+text id=t_goal x=64 y=540 size=20 weight=700 text="Goal-conditioned execution"
+math x=64 y=568 size=16 expr="e_t = (1 - \alpha_t) \odot e_t^{base} + \alpha_t \odot e_t^{goal}"
+bars x=340 y=520 w=164 h=50 dir=v values="0.9,0.8" labels="Pose,Gripper" colors="#fcd34d,#fbbf24" label_size=16 value_labels=1
+
+# --- A5 Robot execution ---
+rect x=48 y=584 w=464 h=68 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+asset x=56 y=586 w=104 h=64 semantic=photo_sample src="assets/cache/d6097835cc185cf2c32c3773ca1d7b2085c26ceaaf63617ca4ab3cd9aa3d12d1.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text id=t_exec x=172 y=610 size=20 weight=700 text="Robot execution"
+text x=172 y=634 size=16 text="x, y, z · gripper"
+illustration x=352 y=596 size=44 kind=robot color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+
+# --- Panel A flow arrows ---
+line x1=280 y1=304 x2=280 y2=312 stroke=#334155 sw=1.6 arrow=end
+line x1=280 y1=396 x2=280 y2=404 stroke=#334155 sw=1.6 arrow=end
+line x1=280 y1=508 x2=280 y2=516 stroke=#334155 sw=1.6 arrow=end
+line x1=280 y1=578 x2=280 y2=584 stroke=#334155 sw=1.6 arrow=end
+path d="M 48 620 L 40 620 L 40 140 L 48 140" stroke=#334155 sw=1.2 dash="6,4" arrow=end
+
+# ===================== Panel B: Action-Tactile MoT =====================
+rect x=540 y=32 w=668 h=620 rx=4 fill=#fffaf0 stroke=#d9e0ea sw=1.2
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=72 size=24 weight=700 text="Action-Tactile MoT"
+text x=592 y=94 size=16 color=#475569 text="Mixture-of-Transformers"
+
+# --- Row 1: outputs (top) ---
+rect x=556 y=100 w=280 h=74 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=568 y=126 size=20 weight=700 text="Action chunk"
+text x=568 y=152 size=20 weight=700 text="a = [0.12, -0.03, 0.08]"
+rect x=904 y=100 w=288 h=74 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=916 y=126 size=20 weight=700 text="Contact changes"
+text x=916 y=150 size=20 text="4 sensors × 24 steps"
+math x=916 y=168 size=16 expr="d_{t,k}^{j} = f_{t+k}^{j} - f_t^{j}"
+
+# --- Row 2: Action Expert ---
+rect x=556 y=182 w=288 h=258 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
+text id=t_ae x=572 y=206 size=20 weight=700 text="Action Expert"
+rect x=584 y=214 w=240 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=598 y=236 size=20 weight=700 text="MLP"
+rect x=584 y=252 w=240 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=598 y=274 size=20 text="Tactile Cross-Attention"
+rect x=584 y=290 w=240 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=598 y=312 size=20 text="VLM Cross-Attention"
+rect x=584 y=328 w=240 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=598 y=350 size=20 text="Self-Attention"
+rect x=584 y=366 w=124 h=28 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=646 y=386 size=20 align=middle text="Noisy action"
+rect x=716 y=366 w=108 h=28 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=770 y=386 size=20 align=middle text="AdaLN"
+rect x=584 y=400 w=144 h=28 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=656 y=420 size=20 align=middle text="Tactile tokens"
+
+# --- Row 2: Tactile Expert ---
+rect x=900 y=182 w=292 h=258 rx=4 fill=#fff6df stroke=#1e293b sw=1.2
+text id=t_te x=916 y=206 size=20 weight=700 text="Tactile Expert"
+rect x=940 y=214 w=200 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=954 y=236 size=20 weight=700 text="MLP"
+rect x=940 y=252 w=200 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=954 y=274 size=20 text="Cross-Attention"
+rect x=940 y=290 w=200 h=30 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=954 y=312 size=20 text="Self-Attention"
+rect x=940 y=366 w=136 h=28 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=1008 y=386 size=20 align=middle text="Noisy tactile"
+rect x=940 y=400 w=200 h=28 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=1040 y=420 size=20 align=middle text="AdaLN (goal + λ)"
+
+# --- Panel B internal arrows ---
+line x1=646 y1=366 x2=646 y2=358 stroke=#334155 sw=1.6 arrow=end
+line x1=770 y1=366 x2=770 y2=358 stroke=#334155 sw=1.6 arrow=end
+path d="M 728 414 L 830 414 L 830 282 L 824 282" stroke=#334155 sw=1.6 arrow=end
+line x1=1008 y1=366 x2=1008 y2=320 stroke=#334155 sw=1.6 arrow=end
+path d="M 940 414 L 928 414 L 928 305 L 940 305" stroke=#334155 sw=1.6 arrow=end
+line x1=940 y1=262 x2=824 y2=262 stroke=#334155 sw=1.6 arrow=end
+line x1=824 y1=272 x2=940 y2=272 stroke=#334155 sw=1.6 arrow=end
+text x=872 y=302 size=16 align=middle color=#475569 text="x-attn"
+line x1=740 y1=214 x2=740 y2=174 stroke=#334155 sw=1.6 arrow=end
+line x1=1100 y1=214 x2=1100 y2=174 stroke=#334155 sw=1.6 arrow=end
+path d="M 700 448 L 700 444 L 548 444 L 548 305 L 584 305" stroke=#334155 sw=1.6 arrow=end
+
+# --- Row 3: encoders + goal gating chain ---
+rect x=556 y=448 w=144 h=100 rx=4 fill=#fff6df stroke=#1e293b sw=1.2
+text id=t_vlm x=568 y=472 size=20 weight=700 text="VLM"
+text x=568 y=496 size=20 text="Instruction"
+text x=568 y=520 size=20 text="Images + views"
+rect x=716 y=448 w=184 h=100 rx=4 fill=#eaf4ff stroke=#1e293b sw=1.2
+text id=t_tenc x=728 y=470 size=20 weight=700 text="Tactile Encoder"
+heatmap x=728 y=478 w=36 h=36 cols=8 rows=8 values="0.3,0.5,0.7,0.8,0.8,0.7,0.5,0.3;0.4,0.6,0.8,0.9,0.9,0.8,0.6,0.4;0.3,0.5,0.7,0.8,0.8,0.7,0.5,0.3;0.2,0.4,0.6,0.7,0.7,0.6,0.4,0.2;0.2,0.3,0.5,0.6,0.6,0.5,0.3,0.2;0.3,0.4,0.6,0.7,0.7,0.6,0.4,0.3;0.2,0.3,0.5,0.6,0.6,0.5,0.3,0.2;0.1,0.2,0.3,0.4,0.4,0.3,0.2,0.1" vmin=0 vmax=1 colors="#ffffff,#a5b4fc,#4f46e5" pad=0 gap=1 rx=1
+heatmap x=768 y=478 w=36 h=36 cols=8 rows=8 values="0.1,0.2,0.3,0.4,0.4,0.3,0.2,0.1;0.2,0.3,0.5,0.6,0.6,0.5,0.3,0.2;0.3,0.5,0.7,0.8,0.8,0.7,0.5,0.3;0.4,0.6,0.8,0.9,0.9,0.8,0.6,0.4;0.3,0.5,0.7,0.8,0.8,0.7,0.5,0.3;0.2,0.4,0.6,0.7,0.7,0.6,0.4,0.2;0.2,0.3,0.4,0.5,0.5,0.4,0.3,0.2;0.1,0.2,0.3,0.3,0.3,0.3,0.2,0.1" vmin=0 vmax=1 colors="#ffffff,#a5b4fc,#4f46e5" pad=0 gap=1 rx=1
+rect x=812 y=478 w=76 h=28 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=850 y=498 size=16 align=middle text="VAE"
+rect x=812 y=512 w=76 h=28 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=850 y=532 size=16 align=middle text="CNN"
+text x=728 y=540 size=16 text="difference images"
+rect x=912 y=448 w=280 h=100 rx=4 fill=#fff6df stroke=#1e293b sw=1.2
+text id=t_gmlp x=924 y=470 size=20 weight=700 text="Goal + confidence"
+rect x=924 y=478 w=52 h=26 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=950 y=496 size=16 align=middle text="Goal"
+rect x=982 y=478 w=44 h=26 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=1004 y=496 size=16 align=middle text="MLP"
+op sym="⊗" cx=1042 cy=491 rx=12 ry=12 fill=#ffffff stroke=#1e293b sw=1.2 size=16 color=#1e293b
+rect x=1064 y=478 w=44 h=26 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=1086 y=496 size=16 align=middle text="MLP"
+rect x=1116 y=478 w=64 h=26 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=1148 y=496 size=16 align=middle text="Conf."
+rect x=924 y=514 w=124 h=26 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=986 y=532 size=16 align=middle text="Goal Embedding"
+text x=1058 y=532 size=16 text="λ time step"
+line x1=976 y1=491 x2=982 y2=491 stroke=#334155 sw=1.6 arrow=end
+line x1=1026 y1=491 x2=1030 y2=491 stroke=#334155 sw=1.6 arrow=end
+line x1=1064 y1=491 x2=1054 y2=491 stroke=#334155 sw=1.6 arrow=end
+line x1=1116 y1=491 x2=1108 y2=491 stroke=#334155 sw=1.6 arrow=end
+line x1=1042 y1=503 x2=1042 y2=514 stroke=#334155 sw=1.6 arrow=end
+path d="M 912 540 L 906 540 L 906 442 L 770 442 L 770 394" stroke=#334155 sw=1.6 arrow=end
+line x1=1040 y1=448 x2=1040 y2=428 stroke=#334155 sw=1.6 arrow=end
+path d="M 800 448 L 800 438 L 656 438 L 656 428" stroke=#334155 sw=1.6 arrow=end
+
+# --- Legend ---
+legend x=556 y=620 items="Action branch,Tactile branch,Feedback loop" colors="#eaf4ff,#fff6df,#334155" shape=swatch size=16 swatch=16 gap=8 item_gap=28 stroke=#1e293b sw=1.2
+
+# ===================== cross-panel connectors =====================
+path d="M 512 360 L 532 360 L 532 137 L 556 137" stroke=#334155 sw=1.6 arrow=end
+path d="M 512 450 L 532 450 L 532 446 L 1000 446 L 1000 448" stroke=#334155 sw=1.6 arrow=end
+path d="M 512 262 L 536 262 L 536 596 L 790 596 L 790 548" stroke=#334155 sw=1.6 arrow=end
+line x1=534 y1=40 x2=534 y2=648 stroke=#d9e0ea sw=0.8 dash="3,3"
