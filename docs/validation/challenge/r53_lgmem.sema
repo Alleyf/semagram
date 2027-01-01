@@ -1,0 +1,144 @@
+# figure-type: pipeline
+# topology: closed-loop — 检索与有状态反思交替迭代：检索→证据池→充分性判定→(No)追问→refined query 回边到 Stage 1
+# evidence: modules=Graph Construction|Anchor-Sentence-Segment Graph|Propagation & Filtering|Stateful Reflection|Evidence Pool|Score Aggregation; examples=LongMemEval-S|BEAM; numbers=2.54%|97.95%|9.84|8.39|13.33%; illustrative=0.9|0.8|0.7|0.6|0.4|0.3|0.5|Seattle|May 12|Jun 03; abbr=LGMem=Lightweight Graph Memory|NER=Named Entity Recognition
+# reference: F01 — framework 双栏双面板骨架（左记忆构建、右反思引导检索），蓝/黄双色系对应构建与访问
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Graph Construction ----
+rect x=32 y=32 w=496 h=624 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=24 weight=700 color=#1d4ed8 text="Graph Construction"
+illustration kind=network x=340 y=40 size=44 color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+text x=84 y=104 size=16 weight=700 color=#475569 text="LGMem: Lightweight Graph Memory"
+
+# A. dialogue records -> sessions (incremental ingestion, no LLM calls)
+illustration kind=doc_stack x=48 y=120 size=44 color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+text id=t1 x=100 y=140 size=20 weight=700 color=#111827 text="Dialogue records"
+text x=100 y=166 size=16 weight=700 color=#1d4ed8 text="No LLM calls"
+rect x=48 y=180 w=464 h=44 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=60 y=210 size=20 color=#475569 text="May 12"
+tokens x=136 y=186 w=184 h=32 items="Moved to Seattle" size=16 gap=6 colors=#ffffff stroke=#94a3b8 sw=0.8 rx=4 color=#111827
+rect x=48 y=232 w=464 h=44 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=60 y=262 size=20 color=#475569 text="Jun 03"
+tokens x=136 y=238 w=184 h=32 items="Sister in Seattle" size=16 gap=6 colors=#ffffff stroke=#94a3b8 sw=0.8 rx=4 color=#111827
+line x1=280 y1=276 x2=280 y2=292 stroke=#1d4ed8 sw=1.6 arrow=end
+
+# B. anchor extraction (NER + TextRank, no LLM)
+text id=t2 x=48 y=316 size=20 weight=700 color=#111827 text="Extract anchors"
+text x=48 y=342 size=20 color=#475569 text="NER / TextRank"
+text x=48 y=374 size=20 color=#475569 text="Entity"
+tokens x=124 y=354 w=96 h=30 items="Seattle" size=16 gap=6 colors=#dbeafe stroke=#94a3b8 sw=0.8 rx=4 color=#1d4ed8
+text x=48 y=414 size=20 color=#475569 text="Keyword"
+tokens x=140 y=394 w=84 h=30 items="moved,sister" size=16 gap=6 colors=#dbeafe stroke=#94a3b8 sw=0.8 rx=4 color=#1d4ed8
+line x1=160 y1=432 x2=160 y2=444 stroke=#1d4ed8 sw=1.6 arrow=end
+
+# C. anchor-sentence-segment graph (relation-free, shared anchors connect dispersed evidence)
+rect x=48 y=444 w=464 h=196 rx=4 fill=#f8fbff stroke=#94a3b8 sw=0.8 dash="3,3"
+text id=t3 x=60 y=468 size=16 weight=700 color=#111827 text="Anchor-Sentence-Segment Graph"
+text x=120 y=492 size=20 align=middle color=#111827 text="Seattle"
+text x=248 y=492 size=20 align=middle color=#111827 text="moved"
+text x=376 y=492 size=20 align=middle color=#111827 text="sister"
+circle cx=120 cy=508 r=8 fill=#93c5fd stroke=#1e293b sw=1.2
+circle cx=248 cy=508 r=8 fill=#fdba74 stroke=#1e293b sw=1.2
+circle cx=376 cy=508 r=8 fill=#fdba74 stroke=#1e293b sw=1.2
+line x1=120 y1=516 x2=120 y2=532 stroke=#1e293b sw=1.2
+line x1=126 y1=514 x2=290 y2=532 stroke=#1e293b sw=1.2
+line x1=248 y1=516 x2=248 y2=532 stroke=#1e293b sw=1.2
+line x1=376 y1=516 x2=376 y2=532 stroke=#1e293b sw=1.2
+rect x=56 y=532 w=180 h=32 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=64 y=556 size=20 color=#111827 text="Moved to Seattle"
+rect x=272 y=532 w=200 h=32 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=280 y=556 size=20 color=#111827 text="Sister in Seattle"
+line x1=146 y1=564 x2=146 y2=588 stroke=#1e293b sw=1.2
+line x1=372 y1=564 x2=372 y2=588 stroke=#1e293b sw=1.2
+rect x=56 y=588 w=180 h=32 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=64 y=612 size=20 color=#111827 text="May 12 segment"
+rect x=272 y=588 w=200 h=32 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=280 y=612 size=20 color=#111827 text="Jun 03 segment"
+
+# ---- panel 2: Guided Retrieval ----
+rect x=540 y=32 w=668 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=72 size=24 weight=700 color=#b45309 text="Guided Retrieval"
+illustration kind=magnifier x=812 y=40 size=48 color=#b45309 accent=#b45309 fill=#fff6df
+
+# Stage 1: propagation-based retrieval
+rect x=548 y=92 w=644 h=252 rx=6 fill=none stroke=#b45309 sw=0.8 dash="4,3"
+text x=560 y=120 size=20 weight=700 color=#111827 text="Stage 1 · Propagation Retrieval"
+tokens x=556 y=128 w=200 h=30 items="Where did I move?" size=16 gap=6 colors=#fff6df stroke=#94a3b8 sw=0.8 rx=4 color=#111827
+text x=556 y=190 size=20 weight=700 color=#111827 text="Query anchors"
+tokens x=556 y=198 w=96 h=30 items="Seattle" size=16 gap=6 colors=#dbeafe stroke=#94a3b8 sw=0.8 rx=4 color=#1d4ed8
+tokens x=660 y=198 w=84 h=30 items="moved" size=16 gap=6 colors=#dbeafe stroke=#94a3b8 sw=0.8 rx=4 color=#1d4ed8
+text x=556 y=256 size=20 weight=700 color=#111827 text="Anchor activation"
+heatmap x=610 y=264 w=176 h=56 cols=3 rows=2 values="0.4,0.9,0.0,0.8,0.6,0.3" vmin=0 vmax=1 colors="#fff6df,#fdba74,#b45309" xlabels="Seattle,moved,sister" ylabels="query,hop 1" label_size=16 pad=20 gap=2 rx=2
+text x=880 y=120 size=20 weight=700 color=#111827 text="Local Propagation"
+text x=900 y=142 size=20 align=middle color=#b45309 text="0.9"
+text x=972 y=142 size=20 align=middle color=#b45309 text="0.8"
+text x=1044 y=142 size=20 align=middle color=#b45309 text="0.7"
+op cx=900 cy=166 r=14 sym="1" size=16 fill=#fff6df stroke=#1e293b sw=1.2 color=#111827
+op cx=972 cy=166 r=14 sym="2" size=16 fill=#fff6df stroke=#1e293b sw=1.2 color=#111827
+op cx=1044 cy=166 r=14 sym="L" size=16 fill=#fff6df stroke=#1e293b sw=1.2 color=#111827
+line x1=914 y1=166 x2=958 y2=166 stroke=#0f766e sw=1.6 arrow=end
+line x1=986 y1=166 x2=1030 y2=166 stroke=#0f766e sw=1.6 arrow=end
+text x=900 y=200 size=20 align=middle color=#475569 text="hop 1"
+text x=972 y=200 size=20 align=middle color=#475569 text="hop 2"
+text x=1044 y=200 size=20 align=middle color=#475569 text="hop L"
+text x=880 y=232 size=20 weight=700 color=#111827 text="Propagation & Filtering"
+text x=880 y=256 size=20 color=#475569 text="stop below θp = 0.5"
+vec x=880 y=264 n=6 cw=16 ch=18 colors="#b45309,#b45309,#b45309,#fdba74,#fdba74,#fdba74"
+text x=984 y=282 size=20 color=#475569 text="kept / stopped"
+text x=880 y=312 size=20 weight=700 color=#111827 text="Score Aggregation"
+text x=1066 y=312 size=20 color=#475569 text="0.6 · 0.8 · 0.7"
+math x=880 y=334 size=16 align=start expr="\mathrm{score}(d_k) = e^{g(d_k)} + \lambda_d \mathrm{sim} + \lambda_r ho"
+
+# Stage 2: stateful reflection and iterative query refinement
+rect x=548 y=356 w=644 h=256 rx=6 fill=none stroke=#b45309 sw=0.8 dash="4,3"
+text x=560 y=384 size=20 weight=700 color=#111827 text="Stage 2 · Stateful Reflective Reasoning"
+illustration kind=brain x=968 y=362 size=44 color=#b45309 accent=#b45309 fill=#fff6df
+
+# Evidence pool fed by Stage 1 retrieval
+text x=556 y=412 size=20 weight=700 color=#111827 text="Evidence Pool"
+illustration kind=database x=556 y=420 size=40 color=#b45309 accent=#b45309 fill=#fff6df
+tokens x=604 y=426 w=70 h=30 items="May 12,Jun 03" size=16 gap=8 colors=#fff6df stroke=#94a3b8 sw=0.8 rx=4 color=#111827
+
+# Stateful reflection over the pool
+rect x=760 y=400 w=268 h=132 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=770 y=424 size=20 weight=700 color=#111827 text="Stateful Reflection"
+text x=770 y=448 size=20 color=#111827 text="draft · known fact"
+text x=770 y=472 size=20 color=#111827 text="temporal · missing info"
+text x=770 y=496 size=20 color=#b45309 text="irrelevant → blocked"
+text x=770 y=520 size=20 color=#475569 text="B(r) blocked set"
+line x1=748 y1=448 x2=760 y2=448 stroke=#b45309 sw=1.6 arrow=end
+
+# Query state feeds sufficiency check
+text x=1032 y=412 size=20 weight=700 color=#111827 text="Query State"
+chip_row x=1032 y=420 w=76 h=26 items="draft,facts" size=16 gap=6 colors="#fff6df,#fdecc8" stroke=#94a3b8 sw=0.8 rx=6
+chip_row x=1032 y=452 w=76 h=26 items="temporal,gaps" size=16 gap=6 colors="#fff6df,#fdecc8" stroke=#94a3b8 sw=0.8 rx=6
+
+# sufficiency decision
+text x=940 y=546 size=20 weight=700 color=#111827 text="Sufficient?"
+op cx=1106 cy=540 r=14 sym="?" size=16 fill=#fff6df stroke=#1e293b sw=1.2 color=#111827
+path d="M 1028 520 L 1064 520 L 1064 540 L 1076 540" arrow=end stroke=#0f766e sw=1.6
+path d="M 1106 478 L 1106 526" arrow=end stroke=#0f766e sw=1.6
+
+# Yes -> final answer
+path d="M 1120 540 L 1160 540 L 1160 596" arrow=end stroke=#0f766e sw=1.6
+text x=1130 y=532 size=20 color=#475569 text="Yes"
+tokens x=1036 y=600 w=150 h=30 items="Final Answer" size=16 gap=6 colors=#fff6df stroke=#94a3b8 sw=0.8 rx=4 color=#111827
+
+# No -> follow-up query -> refined query back to Stage 1
+path d="M 1106 554 L 1106 586 L 926 586" arrow=end stroke=#b45309 sw=1.6
+text x=1110 y=572 size=20 color=#b45309 text="No"
+text x=752 y=562 size=20 weight=700 color=#111827 text="Follow-up Query"
+tokens x=752 y=570 w=174 h=30 items="When did she move?" size=16 gap=6 colors=#fff6df stroke=#94a3b8 sw=0.8 rx=4 color=#111827
+text x=616 y=578 size=20 color=#b45309 text="Refined Query"
+path d="M 752 586 L 534 586 L 534 350 L 560 350 L 560 344" arrow=end stroke=#b45309 sw=1.6 dash="5,3"
+
+# paper results kept as caption lines
+text x=556 y=626 size=20 weight=700 color=#111827 text="LongMemEval-S +2.54% QA · 97.95% fewer tokens"
+text x=556 y=644 size=16 weight=700 color=#111827 text="BEAM +9.84 / 8.39 / 13.33% · tokens −84.49 / −72.57 / −28.20%"
+
+# ---- cross-panel flow: graph memory feeds Stage 1 retrieval ----
+path d="M 512 470 L 520 470 L 520 140 L 548 140" arrow=end stroke=#1d4ed8 sw=1.6

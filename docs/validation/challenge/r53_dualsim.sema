@@ -1,0 +1,126 @@
+# figure-type: architecture
+# topology: dual-line-dataflow — 视频轨（sim-video + mask → hybrid source → Video Expert → V̂）与状态轨（sim-state → state source → State Expert → q̂）在 flow time τ 上并行推进，每层交换 H_V / H_S
+# evidence: modules=Physics Simulator|Robot Kinematics|Multi-View Rendering|Kinematic Seeding|Video-State Mixture-of-Transformers|Shared Flow; examples=Head|Wrist L|Wrist R; numbers=44.99|38.40; illustrative=e.g. T = 4 steps|e.g. α = 0.8|robot mask M|Noise samples|Sim-State|nDTW|flow time τ; abbr=GE-Sim=GE-Sim 2.0 baseline
+# reference: F01 — NeurIPS 2024 双栏双面板骨架（左物理模拟器、右生成模拟器），蓝/黄双色系对应视频轨与状态轨
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Physics Simulator ----
+rect x=32 y=32 w=496 h=624 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=24 weight=700 color=#1d4ed8 text="Physics Simulator"
+
+# Robot Kinematics: action sequence -> kinematic simulation -> proprioception state
+rect x=48 y=92 w=464 h=216 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+illustration kind=robot x=60 y=106 size=44 color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+text id=t_kin x=112 y=130 size=20 weight=700 color=#111827 text="Robot Kinematics"
+tokens x=112 y=140 w=46 h=32 items="a1,a2,a3,a4" gap=6 rx=3 colors="#dbeafe,#bfdbfe,#93c5fd,#bfdbfe" size=16 sw=1.2
+text x=326 y=168 size=20 color=#475569 text="e.g. T = 4 steps"
+text id=t_state x=60 y=228 size=20 weight=700 color=#111827 text="Sim-State"
+wave x=60 y=240 w=420 h=52 frame=0 color=#0f766e wave_sw=1.2 cycles=1.6 amp=0.7
+
+# Multi-View Rendering: camera views, binary robot mask, noise samples
+rect x=48 y=324 w=464 h=316 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_mv x=60 y=352 size=20 weight=700 color=#111827 text="Multi-View Rendering"
+icon kind=camera x=272 y=334 size=36 media=1 color=#1d4ed8
+icon kind=video x=60 y=376 size=32 media=1 color=#1d4ed8
+text id=t_sv2 x=100 y=400 size=20 weight=700 color=#111827 text="Sim-Video"
+tokens x=60 y=410 w=118 h=34 items="Head,Wrist L,Wrist R" gap=6 rx=3 colors="#dbeafe,#bfdbfe,#93c5fd" size=16 sw=1.2
+text x=60 y=500 size=20 color=#475569 text="robot mask M"
+heatmap x=196 y=466 w=150 h=100 cols=5 rows=5 values="0,0,1,0,0;0,1,1,1,0;1,1,1,1,1;0,1,0,1,0;0,1,0,1,0" vmin=0 vmax=1 colors="#fdeef2,#be123c" gap=2 rx=1.5
+icon kind=droplet x=60 y=566 size=36 media=1 color=#1d4ed8
+text x=104 y=594 size=20 color=#475569 text="Noise samples"
+heatmap x=250 y=556 w=200 h=64 cols=8 rows=3 colors="#f1f5f9,#cbd5e1,#64748b" gap=2 rx=1.5
+line x1=280 y1=308 x2=280 y2=324 stroke=#334155 sw=1.6 arrow=end
+
+# ---- panel 2: Generative Simulator ----
+rect x=540 y=32 w=668 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=556 y=68 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=100 size=24 weight=700 color=#b45309 text="Generative Simulator"
+
+# Kinematic Seeding: mask-gated noisy video source + noisy state source
+rect x=552 y=116 w=640 h=176 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_seed x=564 y=142 size=20 weight=700 color=#111827 text="Kinematic Seeding"
+text x=1000 y=142 size=20 color=#475569 text="e.g. α = 0.8"
+text id=t_hv x=564 y=174 size=20 weight=700 color=#111827 text="Hybrid Video Source"
+vec x=564 y=182 n=8 cw=26 ch=28 colors="#93c5fd,#93c5fd,#93c5fd,#93c5fd,#fecaca,#fecaca,#fecaca,#fecaca" label_size=16
+legend x=564 y=222 items="masked signal,noise" colors="#93c5fd,#fecaca" size=16 swatch=14 gap=6 item_gap=12 stroke=#64748b sw=0.8
+math x=564 y=254 size=16 align=start expr="z_{src} = M \odot (\alpha \tilde{z} + (1-\alpha)\epsilon_V) + (1-M) \odot \epsilon_V"
+text id=t_ss x=820 y=174 size=20 weight=700 color=#111827 text="State Source"
+vec x=820 y=182 n=8 cw=24 ch=28 colors="#86efac,#86efac,#86efac,#86efac,#dcfce7,#dcfce7,#dcfce7,#dcfce7" label_size=16
+legend x=820 y=222 items="clean,noisy" colors="#86efac,#dcfce7" size=16 swatch=14 gap=6 item_gap=12 stroke=#64748b sw=0.8
+math x=564 y=280 size=16 align=start expr="q_{src} = \alpha \tilde{q} + (1-\alpha)\epsilon_S"
+
+# Video-State Mixture-of-Transformers: two experts exchanging features every layer
+rect x=552 y=304 w=640 h=216 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_mot x=564 y=330 size=20 weight=700 color=#111827 text="Video-State Mixture-of-Transformers"
+icon kind=cpu x=930 y=312 size=36 media=1 color=#1d4ed8
+icon kind=hourglass x=992 y=312 size=32 media=1 color=#b45309
+text x=1030 y=330 size=20 color=#475569 text="flow time τ"
+text x=1154 y=330 size=20 weight=700 color=#b45309 text="×L"
+
+rect x=564 y=340 w=288 h=132 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=576 y=362 size=20 weight=700 color=#111827 text="Video Expert"
+rect x=576 y=368 w=120 h=34 rx=2 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=584 y=390 size=16 color=#111827 text="Self-Attn"
+rect x=708 y=368 w=132 h=34 rx=2 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=716 y=390 size=16 color=#111827 text="Cross-Attn"
+rect x=708 y=414 w=132 h=34 rx=2 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=716 y=436 size=16 color=#111827 text="FFN"
+rect x=576 y=414 w=120 h=34 rx=2 fill=#dbeafe stroke=#1e293b sw=1.2
+text x=584 y=436 size=16 color=#111827 text="Video Head"
+line x1=696 y1=385 x2=708 y2=385 stroke=#1e293b sw=1.6 arrow=end
+line x1=774 y1=402 x2=774 y2=414 stroke=#1e293b sw=1.6 arrow=end
+line x1=708 y1=431 x2=696 y2=431 stroke=#1e293b sw=1.6 arrow=end
+
+rect x=904 y=340 w=288 h=132 rx=4 fill=#e8f7ee stroke=#94a3b8 sw=0.8
+text x=916 y=362 size=20 weight=700 color=#111827 text="State Expert"
+rect x=916 y=368 w=120 h=34 rx=2 fill=#c9f0da stroke=#1e293b sw=1.2
+text x=924 y=390 size=16 color=#111827 text="Self-Attn"
+rect x=1048 y=368 w=132 h=34 rx=2 fill=#c9f0da stroke=#1e293b sw=1.2
+text x=1056 y=390 size=16 color=#111827 text="Cross-Attn"
+rect x=1048 y=414 w=132 h=34 rx=2 fill=#c9f0da stroke=#1e293b sw=1.2
+text x=1056 y=436 size=16 color=#111827 text="FFN"
+rect x=916 y=414 w=120 h=34 rx=2 fill=#c9f0da stroke=#1e293b sw=1.2
+text x=924 y=436 size=16 color=#111827 text="State Head"
+line x1=1036 y1=385 x2=1048 y2=385 stroke=#1e293b sw=1.6 arrow=end
+line x1=1114 y1=402 x2=1114 y2=414 stroke=#1e293b sw=1.6 arrow=end
+line x1=1048 y1=431 x2=1036 y2=431 stroke=#1e293b sw=1.6 arrow=end
+
+# cross-modal feature exchange between the two experts
+line x1=852 y1=385 x2=900 y2=385 stroke=#1e293b sw=1.6 arrow=end
+line x1=904 y1=431 x2=856 y2=431 stroke=#1e293b sw=1.6 arrow=end
+math x=858 y=377 size=16 align=start expr="H_V"
+math x=858 y=455 size=16 align=start expr="H_S"
+
+# context conditioning enters both experts
+text x=564 y=502 size=20 color=#475569 text="condition c"
+tokens x=690 y=482 w=76 h=26 items="O≤0,q≤0,A" gap=6 rx=3 colors="#e2e8f0,#f1f5f9,#e2e8f0" size=16 sw=1.2
+line x1=750 y1=482 x2=750 y2=450 stroke=#334155 sw=1.6 arrow=end
+path d="M 920 495 L 1114 495 L 1114 450" arrow=end stroke=#334155 sw=1.6
+
+# Shared Flow: flow-time axis, predicted outputs, real nDTW comparison
+rect x=552 y=532 w=640 h=108 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_sf x=564 y=560 size=20 weight=700 color=#111827 text="Shared Flow"
+tokens x=700 y=548 w=56 h=28 items="τ=0,τ=0.5,τ=1" gap=6 rx=3 colors="#fdecc8,#fdf0c4,#fdecc8" size=16 sw=1.2
+line x1=700 y1=586 x2=872 y2=586 stroke=#334155 sw=1.6 arrow=end
+text x=564 y=616 size=20 color=#475569 text="Video"
+math x=628 y=614 size=16 expr="\hat{V}"
+text x=700 y=616 size=20 color=#475569 text="State"
+math x=766 y=614 size=16 expr="\hat{q}"
+text x=980 y=552 size=20 weight=700 color=#111827 text="nDTW"
+bars x=980 y=562 w=200 h=54 values="38.40,44.99" labels="GE-Sim*,Dual-Sim" colors="#94a3b8,#1d4ed8" label_size=16 value_labels=1
+text x=980 y=634 size=16 color=#475569 text="* fine-tuned by authors"
+
+# ---- data-flow connectors ----
+line x1=700 y1=292 x2=700 y2=304 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=1000 y1=292 x2=1000 y2=304 stroke=#0f766e sw=1.6 arrow=end
+line x1=700 y1=520 x2=700 y2=532 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=1000 y1=520 x2=1000 y2=532 stroke=#0f766e sw=1.6 arrow=end
+path d="M 512 410 L 537 410 L 537 150 L 552 150" arrow=end stroke=#1d4ed8 sw=1.6
+path d="M 512 258 L 531 258 L 531 208 L 552 208" arrow=end stroke=#0f766e sw=1.6
+
+# iterative flow-time integration: predicted outputs feed the next MoT call
+path d="M 760 640 L 760 658 L 1200 658 L 1200 400 L 1192 400" arrow=end stroke=#b45309 sw=1.6 dash="5,3"
+text x=790 y=678 size=20 weight=700 color=#b45309 text="iterate over flow time τ"
