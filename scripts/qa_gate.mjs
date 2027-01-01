@@ -294,6 +294,7 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   //     Legacy figures (round 36 replicas and the benchmark hand replicas, which carry no
   //     `figure=`) stay exempt, the same contract scope style-audit uses for its modern gates.
   const arrowGap = [];
+  const flowMissing = [];
   const canvasLine = (src.match(/^canvas\b.*$/m) || [""])[0];
   const legacyFigure = /^#\s*reference:\s*legacy\b/im.test(src) || !/\bfigure=/.test(canvasLine);
   if (!legacyFigure && cw && ch) {
@@ -352,6 +353,51 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
         arrowGap.push({ end: e.end, at: [Math.round(p[0]), Math.round(p[1])], gap: Math.round(best), to: bestSh.id || bestSh.type, via: onFrame ? "frame" : "none" });
       }
     }
+
+    // Round 57: the declared data flow has to be drawn. `# flow: A -> B -> C; D -> E` names the
+    // method's module chain(s); every declared edge must be carried by a wire whose tail lands on
+    // module A and whose head lands on module B. Figures that declare no `# flow:` keep the old
+    // contract (the `# evidence: modules=` list alone), so historical figures stay untouched.
+    const flowDecl = /^#\s*flow:\s*(.+)$/mi.exec(src);
+    if (flowDecl) {
+      const normFlow = (v) => String(v).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const holderOf = (name) => {
+        const n = normFlow(name);
+        const hits = texts.filter((t) => {
+          const tt = normFlow(t.text);
+          return tt === n || tt.includes(n) || (n.includes(tt) && tt.length >= 4);
+        });
+        if (!hits.length) return null;
+        const boxes = [];
+        for (const t of hits) {
+          boxes.push(t.box);
+          const c = [(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2];
+          const hs = shapes.filter((sh) => insideBox(c, sh.box) && area(sh.box) >= cw * ch * 0.004).sort((a, b) => area(a.box) - area(b.box));
+          if (hs[0]) boxes.push(hs[0].box);
+        }
+        return boxes;
+      };
+      const onAny = (p, boxes) => boxes.some((b) => borderDist(p, b) <= 6 || insideBox(p, b));
+      const chains = flowDecl[1].split(";").map((v) => v.trim()).filter(Boolean);
+      const edges = [];
+      for (const ch of chains) {
+        const parts = ch.split(/->|→/).map((v) => v.trim()).filter(Boolean);
+        for (let i = 0; i + 1 < parts.length; i++) edges.push([parts[i], parts[i + 1]]);
+      }
+      for (const [a, b] of edges) {
+        const A = holderOf(a), B = holderOf(b);
+        if (!A || !B) {
+          flowMissing.push({ edge: `${a} -> ${b}`, why: !A ? `no label for "${a}"` : `no label for "${b}"` });
+          continue;
+        }
+        const ok = connectors.some((s) => {
+          if (!s.marker || !s.segs.length) return false;
+          const first = s.segs[0], last = s.segs[s.segs.length - 1];
+          return onAny(first[0], A) && onAny(last[1], B);
+        });
+        if (!ok) flowMissing.push({ edge: `${a} -> ${b}`, why: "no wire runs from A to B" });
+      }
+    }
   }
 
   // 6) element count
@@ -367,12 +413,13 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     textLineCross: textLineCross.length,
     arrowThroughNode: arrowThroughNode.length,
     arrowGap: arrowGap.length,
+    flowMissing: flowMissing.length,
     codeResidue: residue.length,
     primitives,
     maxType,
     svgKB: Math.round(svgBytes / 1024),
   };
-  const pass = counts.overflow === 0 && counts.textOverlap === 0 && counts.textLineCross === 0 && counts.arrowThroughNode === 0 && counts.arrowGap === 0 && counts.codeResidue === 0 && primitives <= 1500 && maxType <= 800 && svgBytes <= 1536 * 1024;
+  const pass = counts.overflow === 0 && counts.textOverlap === 0 && counts.textLineCross === 0 && counts.arrowThroughNode === 0 && counts.arrowGap === 0 && counts.flowMissing === 0 && counts.codeResidue === 0 && primitives <= 1500 && maxType <= 800 && svgBytes <= 1536 * 1024;
   return {
     input: path.relative(root, path.resolve(input)).split(String.fromCharCode(92)).join("/"),
     pass,
@@ -383,6 +430,7 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
       textLineCross: textLineCross.slice(0, 12),
       arrowThroughNode: arrowThroughNode.slice(0, 12),
       arrowGap: arrowGap.slice(0, 12),
+      flowMissing: flowMissing.slice(0, 12),
       codeResidue: residue.slice(0, 12),
       geometryObstacles: geo.obstacles?.count || 0,
     },
@@ -424,6 +472,7 @@ function main() {
         textLineCross: measured.reduce((s, c) => s + c.counts.textLineCross, 0),
         arrowThroughNode: measured.reduce((s, c) => s + c.counts.arrowThroughNode, 0),
         arrowGap: measured.reduce((s, c) => s + (c.counts.arrowGap || 0), 0),
+        flowMissing: measured.reduce((s, c) => s + (c.counts.flowMissing || 0), 0),
         codeResidue: measured.reduce((s, c) => s + c.counts.codeResidue, 0),
       },
       cases: measured,
@@ -437,7 +486,7 @@ function main() {
     if (typeof opts.out === "string") { fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true }); fs.writeFileSync(path.resolve(opts.out), JSON.stringify(report, null, 2) + "\n", "utf8"); }
     if (opts.json) console.log(JSON.stringify(report, null, 2));
     else {
-      console.log(`qa gate [${opts.set}]: ${report.pass}/${report.measured} pass  overflow=${report.totals.overflow} textOverlap=${report.totals.textOverlap} textLineCross=${report.totals.textLineCross} arrowThroughNode=${report.totals.arrowThroughNode} arrowGap=${report.totals.arrowGap} codeResidue=${report.totals.codeResidue}`);
+      console.log(`qa gate [${opts.set}]: ${report.pass}/${report.measured} pass  overflow=${report.totals.overflow} textOverlap=${report.totals.textOverlap} textLineCross=${report.totals.textLineCross} arrowThroughNode=${report.totals.arrowThroughNode} arrowGap=${report.totals.arrowGap} flowMissing=${report.totals.flowMissing} codeResidue=${report.totals.codeResidue}`);
       for (const c of measured) {
         const bad = Object.entries(c.counts).filter(([k, v]) => ["overflow", "textOverlap", "textLineCross", "arrowThroughNode", "arrowGap", "codeResidue"].includes(k) && v > 0).map(([k, v]) => `${k}=${v}`);
         console.log(`  ${c.pass ? "ok  " : "FAIL"} ${c.id}  prims=${c.counts.primitives} svg=${c.counts.svgKB}KB${bad.length ? "  [" + bad.join(" ") + "]" : ""}`);
@@ -451,7 +500,7 @@ function main() {
   if (opts.json) console.log(JSON.stringify(rep, null, 2));
   else {
     console.log(`${rep.input}: ${rep.pass ? "PASS" : "FAIL"}`);
-    console.log(`  overflow=${rep.counts.overflow} textOverlap=${rep.counts.textOverlap} textLineCross=${rep.counts.textLineCross} arrowThroughNode=${rep.counts.arrowThroughNode} arrowGap=${rep.counts.arrowGap} codeResidue=${rep.counts.codeResidue} primitives=${rep.counts.primitives} svg=${rep.counts.svgKB}KB`);
+    console.log(`  overflow=${rep.counts.overflow} textOverlap=${rep.counts.textOverlap} textLineCross=${rep.counts.textLineCross} arrowThroughNode=${rep.counts.arrowThroughNode} arrowGap=${rep.counts.arrowGap} flowMissing=${rep.counts.flowMissing} codeResidue=${rep.counts.codeResidue} primitives=${rep.counts.primitives} svg=${rep.counts.svgKB}KB`);
     for (const [k, v] of Object.entries(rep.details)) if (Array.isArray(v) && v.length) console.log(`  ${k}: ${JSON.stringify(v.slice(0, 5))}`);
   }
   if (!rep.pass) process.exitCode = 1;

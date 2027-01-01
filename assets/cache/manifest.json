@@ -2794,6 +2794,75 @@
    "acquired_by": "scenepick-grow",
    "acquired_for": "quadcopter",
    "acquired_at": "2026-12-31"
+  },
+  {
+   "id": "r57_twin_views",
+   "semantic": "photo_sample",
+   "provider": "python",
+   "query_or_prompt": "python:twinrecon four unposed input views of one object (2x2 grid), sphere-traced mug render",
+   "source_url": "https://github.com/Alleyf/semagram/blob/main/scripts/make_synthetic_renders.py",
+   "seed": null,
+   "license": "generated",
+   "width": 512,
+   "height": 320,
+   "sha256": "1f96cc8c6ea403149b20cb2f4b131d4b8446b115139a95aef910b225412aa466",
+   "is_synthetic": true,
+   "file": "assets/cache/1f96cc8c6ea403149b20cb2f4b131d4b8446b115139a95aef910b225412aa466.png",
+   "tags": [
+    "object",
+    "views",
+    "input",
+    "multi-view"
+   ],
+   "author": "Round 57 renderer (scripts/make_synthetic_renders.py, numpy sphere tracing)",
+   "credit": "Synthetic render: scripts/make_synthetic_renders.py (semagram, round 57)",
+   "note": "synthetic object-centric render produced for the TwinRecon challenge figure (round 57)"
+  },
+  {
+   "id": "r57_twin_pointmap",
+   "semantic": "data_bitmap",
+   "provider": "python",
+   "query_or_prompt": "python:twinrecon canonical pointmap renderings (pseudo-color XYZ) for two views of the same mug",
+   "source_url": "https://github.com/Alleyf/semagram/blob/main/scripts/make_synthetic_renders.py",
+   "seed": null,
+   "license": "generated",
+   "width": 480,
+   "height": 288,
+   "sha256": "9684a75f204d368c67eb3aa5e344d21ed2e862a960ef450760b7ecbacb3cce39",
+   "is_synthetic": true,
+   "file": "assets/cache/9684a75f204d368c67eb3aa5e344d21ed2e862a960ef450760b7ecbacb3cce39.png",
+   "tags": [
+    "pointmap",
+    "canonical",
+    "maps",
+    "pointmaps"
+   ],
+   "author": "Round 57 renderer (scripts/make_synthetic_renders.py, numpy sphere tracing)",
+   "credit": "Synthetic render: scripts/make_synthetic_renders.py (semagram, round 57)",
+   "note": "synthetic object-centric render produced for the TwinRecon challenge figure (round 57)"
+  },
+  {
+   "id": "r57_twin_shape",
+   "semantic": "photo_sample",
+   "provider": "python",
+   "query_or_prompt": "python:twinrecon shaded canonical 3D shape render of the same mug",
+   "source_url": "https://github.com/Alleyf/semagram/blob/main/scripts/make_synthetic_renders.py",
+   "seed": null,
+   "license": "generated",
+   "width": 480,
+   "height": 384,
+   "sha256": "4be5e47a371d45fa529ed67c301f600bc507eb2d2e1d894ca6fd4fc84898f149",
+   "is_synthetic": true,
+   "file": "assets/cache/4be5e47a371d45fa529ed67c301f600bc507eb2d2e1d894ca6fd4fc84898f149.png",
+   "tags": [
+    "shape",
+    "3d",
+    "mesh",
+    "canonical"
+   ],
+   "author": "Round 57 renderer (scripts/make_synthetic_renders.py, numpy sphere tracing)",
+   "credit": "Synthetic render: scripts/make_synthetic_renders.py (semagram, round 57)",
+   "note": "synthetic object-centric render produced for the TwinRecon challenge figure (round 57)"
   }
  ]
 }

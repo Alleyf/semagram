@@ -1,0 +1,212 @@
+# figure-type: architecture
+# topology: closed-loop — 写流（Write）把流写入超图存储，召回（Recall）跨模态取回整单元，保守合并（Write Back）把新单元写回存储
+# flow: Omni-Modal Streams -> Omni Encoder ; Omni Encoder -> Super-Hypergraph Store ; Super-Hypergraph Store -> Probes ; Probes -> Joint Score ; Joint Score -> Top-k₂ Episodes ; Top-k₂ Episodes -> Top-k₁ Units ; Top-k₁ Units -> Sufficiency Gate ; Sufficiency Gate -> Whole Unit Delivery ; Whole Unit Delivery -> New Unit ; New Unit -> Top-3 Live Units ; Top-3 Live Units -> Repeat ; Repeat -> Super-Hypergraph Store
+# style: profile=topconf — 顶会方法主图档（标题 24px / 正文 16–20px / 线宽 0.8–1.6 / 圆角 2–6 / 蓝·黄·青绿低饱和色系）
+# evidence: modules=Omni-Native Memory|Cross-Modal Recall|Conservative Consolidation; examples=Where was Alex sitting?; numbers=0.61|0.60|0.36|26.4
+# reference: F01 — framework 类参考图 F01（NeurIPS 2024，2 栏 2 面板，aspect 2.43，tones blue/yellow）：agent 长期记忆框架的左流右列骨架与本图“超图存储→跨模态召回/保守合并”三段机制贴合，左栏宽面板承载写流与超图、右栏上下两面板承载召回与合并
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Omni-Native Memory ----
+rect x=32 y=32 w=496 h=616 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=24 weight=700 color=#1d4ed8 text="Omni-Native Memory"
+
+# streams card
+rect x=48 y=88 w=464 h=104 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=64 y=112 size=20 weight=700 color=#111827 text="Omni-Modal Streams"
+rect x=60 y=122 w=140 h=40 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=s1 x=100 y=148 size=16 color=#111827 text="Conversation"
+icon kind=chat ref=s1 pos=left gap=6 media=1 size=30 color=#1d4ed8
+rect x=208 y=122 w=140 h=40 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+illustration x=214 y=126 size=32 kind=doc_stack color=#1d4ed8 accent=#b45309 fill=#ffffff
+text id=s2 x=254 y=148 size=16 color=#111827 text="Document"
+rect x=356 y=122 w=140 h=40 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+text id=s3 x=398 y=148 size=16 color=#111827 text="Recording"
+icon kind=mic ref=s3 pos=left gap=6 media=1 size=30 color=#1d4ed8
+text x=64 y=180 size=20 weight=700 color=#475569 text="One stream = one episode"
+
+# unit + encoder card
+rect x=48 y=228 w=464 h=128 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=64 y=254 size=20 weight=700 color=#111827 text="Unit = Text + Files"
+tokens x=64 y=266 w=64 h=32 gap=8 size=16 sw=1.2 items="Text,Image,Audio,Video" colors="#eaf4ff,#fff6df,#e9f8ee,#fdeef2"
+text x=64 y=334 size=20 color=#475569 text="Caption / Transcript"
+text x=352 y=254 size=20 weight=700 color=#111827 text="Omni Encoder"
+vec x=352 y=266 n=4 cw=30 ch=32 colors="#dbeafe,#93c5fd,#60a5fa,#1d4ed8" stroke=#111827
+math x=352 y=324 size=16 color=#475569 expr="z = \phi(m)"
+text x=352 y=348 size=16 weight=700 color=#0f766e text="No extra LLM call"
+
+# store card: an episode hyperedge nests unit hyperedges, and a media node embeds the medium
+rect x=48 y=392 w=464 h=248 rx=4 fill=#f1f5f9 stroke=#1e293b sw=1.2
+text x=64 y=418 size=20 weight=700 color=#111827 text="Super-Hypergraph Store"
+illustration x=336 y=396 size=36 kind=database color=#1d4ed8 accent=#f59e0b fill=#eaf4ff
+math x=64 y=440 size=16 color=#111827 expr="\bar{z}_e = \mathrm{norm}(\mathrm{norm}(z^{\circ}_e) + \mathrm{norm}(\sum_{v \in e_{med}} z_v))"
+rect x=64 y=470 w=432 h=137 rx=6 fill=#f8fafc stroke=#0f766e sw=1.2 dash="6,4"
+text x=76 y=490 size=20 weight=700 color=#0f766e text="Episode Hyperedge"
+rect x=76 y=498 w=408 h=33 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+dot cx=88 cy=515 r=5 fill=#1d4ed8 stroke=#1e293b sw=0.8
+text x=100 y=519 size=20 weight=700 color=#111827 text="Unit 1"
+rect x=168 y=510 w=10 h=10 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=184 y=510 w=10 h=10 fill=#93c5fd stroke=#1e293b sw=0.8
+text id=u1i x=236 y=519 size=16 color=#111827 text="image"
+icon kind=image ref=u1i pos=left gap=4 media=1 size=30 color=#1d4ed8
+text id=u1a x=320 y=519 size=16 color=#111827 text="audio"
+icon kind=mic ref=u1a pos=left gap=4 media=1 size=30 color=#1d4ed8
+text id=u1v x=404 y=519 size=16 color=#111827 text="video"
+icon kind=video ref=u1v pos=left gap=4 media=1 size=30 color=#1d4ed8
+rect x=76 y=533 w=408 h=33 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+dot cx=88 cy=547 r=5 fill=#1d4ed8 stroke=#1e293b sw=0.8
+text x=100 y=551 size=20 weight=700 color=#111827 text="Unit 2"
+rect x=168 y=542 w=10 h=10 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=184 y=542 w=10 h=10 fill=#93c5fd stroke=#1e293b sw=0.8
+text id=u2i x=236 y=551 size=16 color=#111827 text="image"
+icon kind=image ref=u2i pos=left gap=4 media=1 size=30 color=#1d4ed8
+text id=u2a x=320 y=551 size=16 color=#111827 text="audio"
+icon kind=mic ref=u2a pos=left gap=4 media=1 size=30 color=#1d4ed8
+text id=u2v x=404 y=551 size=16 color=#111827 text="video"
+icon kind=video ref=u2v pos=left gap=4 media=1 size=30 color=#1d4ed8
+rect x=76 y=568 w=408 h=33 rx=6 fill=#fff6df stroke=#94a3b8 sw=0.8
+dot cx=88 cy=579 r=5 fill=#1d4ed8 stroke=#1e293b sw=0.8
+text x=100 y=583 size=20 weight=700 color=#111827 text="Unit 3"
+rect x=168 y=574 w=10 h=10 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=184 y=574 w=10 h=10 fill=#93c5fd stroke=#1e293b sw=0.8
+text id=u3i x=236 y=583 size=16 color=#111827 text="image"
+icon kind=image ref=u3i pos=left gap=4 media=1 size=30 color=#1d4ed8
+text id=u3a x=320 y=583 size=16 color=#111827 text="audio"
+icon kind=mic ref=u3a pos=left gap=4 media=1 size=30 color=#1d4ed8
+text id=u3v x=404 y=583 size=16 color=#111827 text="video"
+icon kind=video ref=u3v pos=left gap=4 media=1 size=30 color=#1d4ed8
+text x=64 y=632 size=20 weight=700 color=#475569 text="Legend"
+dot cx=150 cy=626 r=4 fill=#1d4ed8 stroke=#1e293b sw=0.8
+text x=162 y=632 size=20 color=#475569 text="unit node"
+rect x=258 y=621 w=10 h=10 fill=#93c5fd stroke=#1e293b sw=0.8
+text x=274 y=632 size=20 color=#475569 text="passage node"
+
+# panel 1 internal arrows: write path
+line x1=280 y1=192 x2=280 y2=228 stroke=#334155 sw=1.6 arrow=end
+line x1=456 y1=356 x2=456 y2=392 stroke=#334155 sw=1.6 arrow=end
+text x=464 y=380 size=16 weight=700 color=#1d4ed8 text="Write"
+
+# ---- panel 2: Cross-Modal Recall ----
+rect x=540 y=32 w=668 h=356 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=72 size=24 weight=700 color=#111827 text="Cross-Modal Recall"
+
+# query card (external input)
+rect x=556 y=84 w=204 h=80 rx=4 fill=#fdeef2 stroke=#94a3b8 sw=0.8
+text id=q1 x=568 y=108 size=16 weight=700 color=#111827 text="Query (Text + Files)"
+text x=568 y=140 size=16 color=#111827 text="Where was Alex sitting?"
+
+# probes card
+rect x=776 y=84 w=150 h=80 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=788 y=110 size=20 weight=700 color=#111827 text="Probes"
+text id=tp x=822 y=134 size=16 color=#111827 text="Text probe"
+icon kind=scroll ref=tp pos=left gap=4 media=1 size=30 color=#1d4ed8
+text id=ip x=822 y=156 size=16 color=#111827 text="Image probe"
+icon kind=image ref=ip pos=left gap=4 media=1 size=30 color=#1d4ed8
+
+# joint score card: text part + media bonus (fused similarity above median) + temporal prior
+rect x=942 y=84 w=250 h=224 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=954 y=110 size=20 weight=700 color=#111827 text="Joint Score"
+math x=954 y=140 size=16 color=#111827 expr="s(e) = s^{txt}_q(e) + \beta_q(e)"
+text id=tpr x=954 y=168 size=16 color=#111827 text="Temporal prior"
+icon kind=hourglass ref=tpr pos=right gap=4 media=1 size=30 color=#1d4ed8
+text x=954 y=198 size=20 weight=700 color=#111827 text="Media Bonus"
+bars x=954 y=208 w=222 h=78 values="0.61,0.60,0.36" labels="Text,Audio,Image" colors="#1d4ed8,#0f766e,#f59e0b" label_size=16 value_labels=1
+text x=954 y=300 size=16 color=#475569 text="Fused similarity, above median"
+
+# episodes -> units narrowing
+rect x=720 y=196 w=188 h=112 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=732 y=220 size=20 weight=700 color=#111827 text="Top-k₂ Episodes"
+math x=732 y=248 size=16 color=#111827 expr="g(E_S) = \eta\cos(z_q, \bar{z}_{E_S})"
+text x=732 y=276 size=20 color=#475569 text="Candidates"
+text x=732 y=300 size=20 color=#475569 text="η summary + best"
+
+rect x=556 y=196 w=148 h=112 rx=4 fill=#f1f5f9 stroke=#94a3b8 sw=0.8
+text x=568 y=220 size=20 weight=700 color=#111827 text="Top-k₁ Units"
+math x=568 y=248 size=16 color=#111827 expr="s'(e) = \hat{s}(e) + \delta"
+text x=568 y=276 size=20 color=#475569 text="one-hop δ"
+text x=568 y=300 size=20 color=#475569 text="floor θ"
+
+# sufficiency-gated delivery
+rect x=720 y=324 w=188 h=52 rx=4 fill=#f1f5f9 stroke=#94a3b8 sw=0.8
+text x=732 y=346 size=20 weight=700 color=#111827 text="Sufficiency Gate"
+text x=732 y=368 size=16 color=#475569 text="Send nothing below θ"
+rect x=924 y=324 w=268 h=52 rx=4 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=936 y=346 size=20 weight=700 color=#111827 text="Whole Unit Delivery"
+text x=936 y=368 size=16 color=#111827 text="Notes + raw media → frozen LLM"
+
+# panel 2 arrows
+line x1=760 y1=124 x2=776 y2=124 stroke=#334155 sw=1.6 arrow=end
+line x1=926 y1=124 x2=942 y2=124 stroke=#334155 sw=1.6 arrow=end
+line x1=942 y1=252 x2=908 y2=252 stroke=#334155 sw=1.6 arrow=end
+line x1=720 y1=252 x2=704 y2=252 stroke=#334155 sw=1.6 arrow=end
+path d="M 630 308 L 630 316 L 814 316 L 814 324" arrow=end stroke=#334155 sw=1.6
+line x1=908 y1=350 x2=924 y2=350 stroke=#334155 sw=1.6 arrow=end
+
+# ---- panel 3: Conservative Consolidation ----
+rect x=540 y=396 w=668 h=252 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=556 y=406 size=24 kind=step_badge n=3 color=#1d4ed8
+text id=pt2 x=592 y=436 size=24 weight=700 color=#111827 text="Conservative Consolidation"
+
+# three write rules
+rect x=556 y=456 w=204 h=36 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=568 y=481 size=20 weight=700 color=#111827 text="Repeat"
+text x=748 y=481 size=16 color=#1d4ed8 align=end text="merge"
+rect x=556 y=496 w=204 h=36 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=568 y=521 size=20 weight=700 color=#111827 text="Revise"
+text x=748 y=521 size=16 color=#111827 align=end text="supersede"
+rect x=556 y=536 w=204 h=36 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=568 y=561 size=20 weight=700 color=#111827 text="New Fact"
+text x=748 y=561 size=16 color=#0f766e align=end text="insert"
+
+# top-3 live units
+rect x=776 y=452 w=184 h=120 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=788 y=478 size=20 weight=700 color=#111827 text="Top-3 Live Units"
+rect x=788 y=488 w=48 h=44 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+dot cx=800 cy=510 r=4 fill=#1d4ed8 stroke=#1e293b sw=0.8
+rect x=814 y=506 w=8 h=8 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=826 y=506 w=8 h=8 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=844 y=488 w=48 h=44 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+dot cx=856 cy=510 r=4 fill=#1d4ed8 stroke=#1e293b sw=0.8
+rect x=870 y=506 w=8 h=8 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=882 y=506 w=8 h=8 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=900 y=488 w=48 h=44 rx=2 fill=#ffffff stroke=#cbd5e1 sw=0.8
+dot cx=912 cy=510 r=4 fill=#1d4ed8 stroke=#1e293b sw=0.8
+rect x=926 y=506 w=8 h=8 fill=#93c5fd stroke=#1e293b sw=0.8
+rect x=938 y=506 w=8 h=8 fill=#93c5fd stroke=#1e293b sw=0.8
+text x=788 y=556 size=20 color=#475569 text="Cosine top-3"
+
+# new unit
+rect x=976 y=452 w=216 h=120 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=988 y=478 size=20 weight=700 color=#111827 text="New Unit"
+illustration x=1120 y=462 size=36 kind=file_stack color=#1d4ed8 accent=#b45309 fill=#ffffff
+text x=988 y=504 size=20 color=#111827 text="Text + Files"
+text x=988 y=532 size=20 color=#475569 text="image · audio · video"
+text x=988 y=562 size=16 weight=700 color=#1d4ed8 text="+1 write"
+
+# bottom strip
+rect x=556 y=584 w=636 h=52 rx=4 fill=#f1f5f9 stroke=#1e293b sw=1.2
+text x=568 y=616 size=20 weight=700 color=#111827 text="Never Deletes"
+text x=708 y=616 size=16 color=#475569 text="Kept as history"
+poly pts="822,628 822,600 844,594 844,622" fill=#ffffff stroke=#1e293b sw=1.2
+poly pts="834,630 834,602 856,596 856,624" fill=#ffffff stroke=#1e293b sw=1.2
+poly pts="846,632 846,604 868,598 868,626" fill=#ffffff stroke=#1e293b sw=1.2
+text x=878 y=616 size=16 color=#475569 text="Append-only −26.4 R@5"
+text x=1180 y=616 size=20 weight=700 color=#0f766e align=end text="No LLM call"
+
+# panel 3 arrows
+line x1=976 y1=510 x2=960 y2=510 stroke=#334155 sw=1.6 arrow=end
+line x1=776 y1=474 x2=760 y2=474 stroke=#334155 sw=1.6 arrow=end
+line x1=776 y1=514 x2=760 y2=514 stroke=#334155 sw=1.6 arrow=end
+line x1=776 y1=554 x2=760 y2=554 stroke=#334155 sw=1.6 arrow=end
+
+# cross-panel flow: delivery -> new unit (write back), store -> probes (recall read path), rules -> store (write back loop)
+line x1=1058 y1=376 x2=1058 y2=452 stroke=#334155 sw=1.6 arrow=end
+path d="M 512 440 L 534 440 L 534 172 L 846 172 L 846 164" arrow=end stroke=#334155 sw=1.6
+text x=600 y=190 size=16 weight=700 color=#1d4ed8 text="Recall"
+path d="M 556 474 L 534 474 L 534 676 L 300 676 L 300 640" arrow=end stroke=#334155 sw=1.2 dash="6,4"
+path d="M 556 514 L 534 514" stroke=#334155 sw=1.2 dash="6,4"
+path d="M 556 554 L 534 554" stroke=#334155 sw=1.2 dash="6,4"
+text x=417 y=668 size=16 weight=700 color=#1d4ed8 align=middle halo=#ffffff halo_width=4 text="Write Back"

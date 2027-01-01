@@ -1,0 +1,182 @@
+# figure-type: architecture
+# topology: dual-line-dataflow — 几何 VecSet 潜变量与逐视图点图潜变量两条并行轨道，经共享自注意力双向耦合后各自解码并汇入 PnP 位姿恢复
+# flow: Input views -> Multi-View Conditioning ; Multi-View Conditioning -> Modality-Specific Conditioning ; Modality-Specific Conditioning -> Cross-Attn ; Modality-Specific Conditioning -> Pixel-Align ; Geometry VAE -> Shared Self-Attention ; Pointmap VAE -> Shared Self-Attention ; Shared Self-Attention -> Geometry Branch ; Shared Self-Attention -> Pointmap Branch ; Geometry Branch -> Geometry Decoder ; Pointmap Branch -> Pointmap Decoder ; Pointmap Decoder -> Dense 2D-3D Matches ; Dense 2D-3D Matches -> PnP Pose Solver
+# evidence: modules=Geometry VAE|Pointmap VAE|Shared Self-Attention|Multi-View Conditioning|PnP Pose Solver; examples=Flux VAE|VGGT|DINOv2; numbers=N views|M tokens|[-1, 1]; illustrative=attention weights
+# reference: A02 — A02 是 NeurIPS 2024 三栏扩散模型架构图（左编码器 → 中扩散去噪主干 → 右解码），与 TwinRecon 的双 VAE 编码 → 双分支 DiT 联合去噪 → 解码与 PnP 位姿恢复三段数据流同构
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panels (A02 fitted geometry) ----
+rect x=32 y=32 w=436 h=616 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+rect x=484 y=36 w=304 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+rect x=784 y=36 w=424 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+
+# ---- step badges + panel titles ----
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#b45309
+text id=pt0 x=84 y=72 size=24 weight=700 color=#111827 text="Dual VAE Encoding"
+illustration x=500 y=46 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=536 y=76 size=28 weight=700 color=#b45309 text="Dual-Branch DiT"
+illustration x=800 y=46 size=24 kind=step_badge n=3 color=#b45309
+text id=pt2 x=836 y=76 size=24 weight=700 color=#111827 text="Decode & Pose"
+
+# ---- panel 1 cards ----
+rect x=48 y=86 w=404 h=146 rx=2 fill=#fffdf7 stroke=#cbd5e1 sw=1.2
+rect x=48 y=240 w=404 h=144 rx=4 fill=#eaf4ff stroke=#cbd5e1 sw=1.2
+rect x=192 y=306 w=104 h=44 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=48 y=390 w=404 h=144 rx=4 fill=#e6f7f7 stroke=#cbd5e1 sw=1.2
+rect x=228 y=470 w=100 h=44 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=48 y=538 w=404 h=106 rx=2 fill=#fffdf7 stroke=#cbd5e1 sw=1.2
+rect x=60 y=564 w=120 h=40 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=192 y=564 w=120 h=40 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=60 y=618 w=200 h=24 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+
+# ---- panel 2 cards ----
+rect x=499 y=127 w=280 h=128 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+rect x=502 y=130 w=280 h=128 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+rect x=505 y=133 w=280 h=128 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+rect x=496 y=124 w=280 h=128 rx=4 fill=#fdecc8 stroke=#cbd5e1 sw=1.2
+rect x=496 y=268 w=134 h=188 rx=4 fill=#eaf4ff stroke=#cbd5e1 sw=1.2
+rect x=504 y=326 w=120 h=50 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=504 y=400 w=80 h=32 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=642 y=268 w=134 h=188 rx=4 fill=#e6f7f7 stroke=#cbd5e1 sw=1.2
+rect x=650 y=326 w=120 h=50 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=650 y=400 w=80 h=32 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=496 y=552 w=280 h=52 rx=4 fill=#fff6df stroke=#cbd5e1 sw=1.2
+
+# ---- panel 3 cards ----
+rect x=800 y=88 w=392 h=144 rx=2 fill=#fffdf7 stroke=#cbd5e1 sw=1.2
+rect x=816 y=126 w=120 h=48 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=800 y=244 w=392 h=144 rx=2 fill=#fffdf7 stroke=#cbd5e1 sw=1.2
+rect x=816 y=308 w=120 h=44 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=800 y=400 w=392 h=100 rx=2 fill=#fffdf7 stroke=#cbd5e1 sw=1.2
+rect x=800 y=508 w=392 h=136 rx=4 fill=#fdecc8 stroke=#cbd5e1 sw=1.2
+rect x=816 y=546 w=120 h=48 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=952 y=546 w=120 h=48 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=1088 y=546 w=64 h=48 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+
+# ---- object-centric sample renders (same mug across input views, pointmaps and 3D shape) ----
+asset x=64 y=118 w=160 h=100 semantic=photo_sample src="assets/cache/1f96cc8c6ea403149b20cb2f4b131d4b8446b115139a95aef910b225412aa466.png" frame=1 rx=2 fit=cover clip=round
+asset x=60 y=274 w=120 h=96 semantic=photo_sample src="assets/cache/4be5e47a371d45fa529ed67c301f600bc507eb2d2e1d894ca6fd4fc84898f149.png" frame=1 rx=2 fit=cover clip=round
+asset x=60 y=418 w=156 h=94 semantic=data_bitmap src="assets/cache/9684a75f204d368c67eb3aa5e344d21ed2e862a960ef450760b7ecbacb3cce39.png" frame=1 rx=2 fit=cover clip=round
+asset x=950 y=122 w=120 h=96 semantic=photo_sample src="assets/cache/4be5e47a371d45fa529ed67c301f600bc507eb2d2e1d894ca6fd4fc84898f149.png" frame=1 rx=2 fit=cover clip=round
+asset x=950 y=300 w=120 h=72 semantic=data_bitmap src="assets/cache/9684a75f204d368c67eb3aa5e344d21ed2e862a960ef450760b7ecbacb3cce39.png" frame=1 rx=2 fit=cover clip=round
+
+# ---- token rows and attention heatmap ----
+tokens x=310 y=314 w=30 h=28 gap=4 size=16 items="g1,g2,g3" colors="#bfdbfe,#93c5fd,#60a5fa" stroke=#1e293b sw=1.2
+tokens x=336 y=476 w=30 h=28 gap=4 size=16 items="v1,v2,v3" colors="#ccfbf1,#99f6e4,#5eead4" stroke=#1e293b sw=1.2
+tokens x=508 y=160 w=40 h=28 gap=6 size=16 items="e(t),geo,pm" colors="#fde3b8,#bfdbfe,#99f6e4" stroke=#1e293b sw=1.2
+tokens x=816 y=438 w=84 h=28 gap=8 size=16 items="pixel p,3D x" colors="#bfdbfe,#99f6e4" stroke=#1e293b sw=1.2
+rect x=663 y=195 w=98 h=36 rx=1 fill=none stroke=#94a3b8 sw=0.8
+heatmap x=664 y=196 w=96 h=50 cols=3 rows=3 values="0.82,0.18,0.24;0.21,0.76,0.19;0.15,0.22,0.71" vmin=0 vmax=1 colors="#fff6df,#fcd9a0,#b45309" xlabels="v1,v2,v3" ylabels="g1,g2,g3" label_size=12 pad=16 cell_stroke=#ffffff cell_sw=0.8
+
+# ---- media icon ----
+icon kind=camera ref=lb_pose pos=left gap=6 media=1 size=38 color=#b45309
+
+line x1=56 y1=536 x2=444 y2=536 stroke=#cbd5e1 sw=0.8 dash="3,3"
+line x1=808 y1=394 x2=1184 y2=394 stroke=#cbd5e1 sw=0.8 dash="3,3"
+
+# ---- panel 1 wires ----
+path d="M 48 200 L 40 200 L 40 600 L 48 600" arrow=end stroke=#334155 sw=1.6
+line x1=180 y1=328 x2=192 y2=328 stroke=#334155 sw=1.6 arrow=end
+line x1=296 y1=328 x2=310 y2=328 stroke=#334155 sw=1.6 arrow=end
+line x1=216 y1=490 x2=228 y2=490 stroke=#334155 sw=1.6 arrow=end
+line x1=328 y1=490 x2=336 y2=490 stroke=#334155 sw=1.6 arrow=end
+line x1=120 y1=604 x2=120 y2=618 stroke=#334155 sw=1.6 arrow=end
+line x1=252 y1=604 x2=252 y2=618 stroke=#334155 sw=1.6 arrow=end
+
+# ---- panel 2 wires ----
+line x1=564 y1=252 x2=564 y2=268 stroke=#334155 sw=1.6 arrow=end
+path d="M 634 252 L 634 300 L 642 300" arrow=end stroke=#334155 sw=1.6
+line x1=610 y1=552 x2=610 y2=376 stroke=#334155 sw=1.6 arrow=end
+line x1=756 y1=552 x2=756 y2=376 stroke=#334155 sw=1.6 arrow=end
+line x1=540 y1=376 x2=540 y2=400 stroke=#334155 sw=1.6 arrow=end
+line x1=686 y1=376 x2=686 y2=400 stroke=#334155 sw=1.6 arrow=end
+line x1=540 y1=432 x2=540 y2=440 stroke=#334155 sw=1.6 arrow=end
+line x1=686 y1=432 x2=686 y2=440 stroke=#334155 sw=1.6 arrow=end
+
+# ---- panel 3 wires ----
+line x1=936 y1=150 x2=950 y2=150 stroke=#334155 sw=1.6 arrow=end
+line x1=936 y1=330 x2=950 y2=330 stroke=#334155 sw=1.6 arrow=end
+line x1=900 y1=388 x2=900 y2=400 stroke=#334155 sw=1.6 arrow=end
+line x1=996 y1=500 x2=996 y2=508 stroke=#334155 sw=1.6 arrow=end
+line x1=936 y1=570 x2=952 y2=570 stroke=#334155 sw=1.6 arrow=end
+line x1=1072 y1=570 x2=1088 y2=570 stroke=#334155 sw=1.6 arrow=end
+
+# ---- cross-panel wires ----
+path d="M 412 328 L 476 328 L 476 170 L 496 170" arrow=end stroke=#334155 sw=1.6
+path d="M 438 490 L 482 490 L 482 200 L 496 200" arrow=end stroke=#334155 sw=1.6
+path d="M 452 600 L 472 600 L 472 578 L 496 578" arrow=end stroke=#334155 sw=1.6
+path d="M 630 440 L 638 440 L 638 260 L 792 260 L 792 160 L 800 160" arrow=end stroke=#334155 sw=1.6
+path d="M 776 440 L 796 440 L 796 300 L 800 300" arrow=end stroke=#334155 sw=1.6
+
+# ---- panel 1 texts ----
+text id=lb_in x=64 y=110 size=20 weight=700 color=#111827 text="Input views"
+text x=240 y=140 size=20 color=#475569 text="N views"
+text x=240 y=164 size=20 color=#475569 text="sparse, unposed"
+text x=240 y=188 size=20 color=#475569 text="synthetic sample"
+text id=lb_gv x=64 y=264 size=20 weight=700 color=#111827 text="Geometry VAE"
+text id=lb_shape x=192 y=296 size=20 weight=700 color=#111827 text="3D shape"
+text x=292 y=296 size=20 color=#475569 text="[-1, 1]"
+text id=lb_vs1 x=247 y=328 size=16 weight=700 align=middle color=#111827 text="VecSet"
+text x=247 y=346 size=16 align=middle color=#111827 text="Encoder"
+text x=356 y=300 size=20 color=#475569 text="M tokens"
+math x=310 y=370 size=16 expr="z_{geo} \in R^{M \times d}"
+text id=lb_pv x=64 y=414 size=20 weight=700 color=#111827 text="Pointmap VAE"
+text id=lb_pm x=232 y=438 size=20 weight=700 color=#111827 text="View maps"
+text x=232 y=460 size=20 color=#475569 text="RGB → XYZ"
+text id=lb_fv1 x=278 y=488 size=16 weight=700 align=middle color=#111827 text="Flux VAE"
+text x=278 y=506 size=16 align=middle color=#111827 text="Encoder"
+text x=440 y=460 size=20 align=end color=#475569 text="per-view"
+math x=232 y=528 size=16 expr="z_{pm,v} \in R^{h \times w \times d}"
+text id=lb_cond x=64 y=556 size=20 weight=700 color=#111827 text="Multi-View Conditioning"
+text id=lb_vggt x=120 y=581 size=20 weight=700 align=middle color=#111827 text="VGGT"
+text x=120 y=598 size=16 align=middle color=#475569 text="cross-view"
+text id=lb_dino x=252 y=581 size=20 weight=700 align=middle color=#111827 text="DINOv2"
+text x=252 y=598 size=16 align=middle color=#475569 text="per-view"
+text id=lb_cnet x=160 y=634 size=16 weight=700 align=middle color=#111827 text="Condition Net"
+math x=272 y=634 size=16 expr="c = (c_{1}, ..., c_{N})"
+
+# ---- panel 2 texts ----
+text id=lb_attn x=508 y=148 size=20 weight=700 color=#111827 text="Shared Self-Attention"
+text x=764 y=148 size=20 weight=700 align=end color=#b45309 text="×L"
+text x=508 y=206 size=16 color=#475569 text="joint tokens"
+text x=650 y=180 size=20 color=#475569 text="⊕ concat"
+text x=508 y=226 size=16 color=#475569 text="flatten pm"
+text x=508 y=246 size=16 color=#475569 text="attention weights"
+text id=lb_gb x=508 y=292 size=20 weight=700 color=#111827 text="Geometry"
+text x=508 y=316 size=20 weight=700 color=#111827 text="Branch"
+text id=lb_ca x=564 y=346 size=16 weight=700 align=middle color=#111827 text="Cross-Attn"
+text x=564 y=366 size=16 align=middle color=#475569 text="key/value c"
+text id=lb_ffn1 x=544 y=420 size=20 weight=700 align=middle color=#111827 text="FFN"
+text id=lb_pb x=654 y=292 size=20 weight=700 color=#111827 text="Pointmap"
+text x=654 y=316 size=20 weight=700 color=#111827 text="Branch"
+text id=lb_pa x=710 y=346 size=16 weight=700 align=middle color=#111827 text="Pixel-Align"
+text x=710 y=366 size=16 align=middle color=#475569 text="view features"
+text id=lb_ffn2 x=690 y=420 size=20 weight=700 align=middle color=#111827 text="FFN"
+text id=lb_mod x=508 y=576 size=16 weight=700 color=#111827 text="Modality-Specific Conditioning"
+math x=508 y=598 size=16 expr="c_{1}, ..., c_{N}"
+math x=540 y=450 size=16 align=middle expr="v_{geo}"
+math x=686 y=450 size=16 align=middle expr="v_{pm}"
+
+# ---- panel 3 texts ----
+text id=lb_gd x=816 y=114 size=20 weight=700 color=#111827 text="Geometry Decoder"
+text id=lb_dg x=876 y=156 size=20 weight=700 align=middle color=#111827 text="Decoder"
+text id=lb_o3d x=1082 y=148 size=20 weight=700 color=#111827 text="3D shape"
+math x=1082 y=176 size=16 expr="\hat{S} \in S_{can}"
+text id=lb_pd x=816 y=270 size=20 weight=700 color=#111827 text="Pointmap Decoder"
+math x=816 y=296 size=16 expr="\hat{M}_{v} \in R^{H \times W \times 3}"
+text id=lb_dp x=876 y=336 size=20 weight=700 align=middle color=#111827 text="Decoder"
+text id=lb_pmaps x=1082 y=326 size=20 weight=700 color=#111827 text="per-view"
+math x=1082 y=352 size=16 expr="\hat{M}_{v}"
+text id=lb_dm x=816 y=426 size=20 weight=700 color=#111827 text="Dense 2D-3D Matches"
+math x=1016 y=456 size=16 expr="\hat{M}_{v}(p)"
+text x=816 y=488 size=20 color=#475569 text="pixel ↔ 3D point"
+text id=lb_pnp x=816 y=534 size=20 weight=700 color=#111827 text="PnP Pose Solver"
+text id=lb_ransac x=876 y=568 size=20 weight=700 align=middle color=#111827 text="RANSAC"
+text x=876 y=588 size=20 align=middle color=#475569 text="init"
+text id=lb_lm x=1012 y=568 size=20 weight=700 align=middle color=#111827 text="LM refine"
+text x=1012 y=588 size=20 align=middle color=#475569 text="inliers"
+math x=1120 y=576 size=16 align=middle expr="\hat{T}_{v}"
+text x=816 y=624 size=16 color=#475569 text="robust reprojection loss"
+text id=lb_pose x=1120 y=624 size=20 weight=700 align=middle color=#111827 text="camera pose"

@@ -2965,4 +2965,57 @@ math x=24 y=164 size=18 expr="\\prod_{k=1}^{K} p(\\pi_k \\mid \\mathcal{D}), \\q
     assert.equal(png.readUInt32BE(20), 20);
   } else assert.equal(png, null, "missing rasteriser must report null, not throw");
 }
+// round 57: the declared data flow has to be drawn — `# flow: A -> B -> C` names the method's module
+// chain and qa_gate checks that every declared edge is carried by a wire from A to B.
+{
+  const { qaOf } = await import(pathToFileURL(path.join(root, "scripts", "qa_gate.mjs")).href);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-flow-"));
+  const write = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
+  const boxes = `rect x=20 y=30 w=120 h=60 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=32 y=66 size=20 color=#111827 text="Alpha"
+rect x=300 y=30 w=120 h=60 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=312 y=66 size=20 color=#111827 text="Beta"
+rect x=300 y=120 w=120 h=60 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=312 y=156 size=20 color=#111827 text="Gamma"`;
+  const wireAB = `line x1=140 y1=60 x2=300 y2=60 arrow=end stroke=#334155 sw=1.6`;
+  const wireBG = `line x1=360 y1=90 x2=360 y2=120 arrow=end stroke=#334155 sw=1.6`;
+  const flowFig = (name, flow, wires, pre = "") => write(name, `canvas w=460 h=210 bg=#ffffff font=arial snap=4 figure=method
+${pre}${flow ? `# flow: ${flow}\n` : ""}${boxes}
+${wires}
+`);
+  const drawn = qaOf(flowFig("flow-ok.sema", "Alpha -> Beta", wireAB));
+  assert.equal(drawn.counts.flowMissing, 0, `a declared edge carried by a wire is clean (got ${JSON.stringify(drawn.details.flowMissing)})`);
+  assert.equal(drawn.pass, true, "a fully wired flow declaration passes the gate");
+  const undrawn = qaOf(flowFig("flow-missing.sema", "Alpha -> Beta", ""));
+  assert.equal(undrawn.counts.flowMissing, 1, `a declared edge with no wire must be reported (got ${undrawn.counts.flowMissing})`);
+  assert.equal(undrawn.details.flowMissing[0].edge, "Alpha -> Beta", "the reported item names the missing edge");
+  assert.equal(undrawn.pass, false, "an undrawn declared edge must fail the gate");
+  const wrongTarget = qaOf(flowFig("flow-wrong.sema", "Alpha -> Beta", `line x1=140 y1=60 x2=140 y2=120 arrow=end stroke=#334155 sw=1.6`));
+  assert.equal(wrongTarget.counts.flowMissing, 1, `a wire that runs from Alpha to the wrong module does not carry Alpha -> Beta (got ${wrongTarget.counts.flowMissing})`);
+  assert.equal(wrongTarget.pass, false, "a wire landing on the wrong module must fail the gate");
+  const undeclared = qaOf(flowFig("flow-none.sema", "", ""));
+  assert.equal(undeclared.counts.flowMissing, 0, "a figure without `# flow:` keeps the old contract");
+  assert.equal(undeclared.pass, true, "a figure without `# flow:` is exempt from the flow gate");
+  const unknown = qaOf(flowFig("flow-unknown.sema", "Alpha -> Delta", wireAB));
+  assert.equal(unknown.counts.flowMissing, 1, `an edge naming a module with no label must be reported (got ${unknown.counts.flowMissing})`);
+  assert.ok(/no label/.test(unknown.details.flowMissing[0].why), "the report says which endpoint has no label: " + JSON.stringify(unknown.details.flowMissing));
+  const chainOk = qaOf(flowFig("flow-chain.sema", "Alpha -> Beta -> Gamma", `${wireAB}\n${wireBG}`));
+  assert.equal(chainOk.counts.flowMissing, 0, `a two-hop chain drawn by two wires is clean (got ${JSON.stringify(chainOk.details.flowMissing)})`);
+  assert.equal(chainOk.pass, true, "a fully drawn chain passes the gate");
+  const chainHalf = qaOf(flowFig("flow-chain-half.sema", "Alpha -> Beta -> Gamma", wireAB));
+  assert.equal(chainHalf.counts.flowMissing, 1, `a chain with its second hop missing reports one edge (got ${chainHalf.counts.flowMissing})`);
+  assert.equal(chainHalf.details.flowMissing[0].edge, "Beta -> Gamma", "the missing hop is the second edge");
+  const legacy = qaOf(flowFig("flow-legacy.sema", "Alpha -> Beta", "", "# reference: legacy\n"));
+  assert.equal(legacy.counts.flowMissing, 0, "an explicit `# reference: legacy` figure stays exempt from the flow gate");
+  for (const name of ["r57_dchord", "r57_supermem", "r57_twinrecon"]) {
+    const res = qaOf(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+    assert.equal(res.counts.flowMissing, 0, `${name} must draw every declared data-flow edge (got ${JSON.stringify(res.details.flowMissing)})`);
+    assert.equal(res.pass, true, `${name} must pass the QA gate: ${JSON.stringify(res.details)}`);
+  }
+  for (const name of ["r56_purge", "r55_decodlm", "r50_lookback", "r41_versa"]) {
+    const res = qaOf(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+    assert.equal(res.counts.flowMissing, 0, `${name} declares no flow edges and stays exempt (got ${JSON.stringify(res.details.flowMissing)})`);
+    assert.equal(res.pass, true, `${name} must keep passing the QA gate: ${JSON.stringify(res.details)}`);
+  }
+}
 console.log("tooling tests OK");
