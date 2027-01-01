@@ -415,13 +415,13 @@
         "items": []
       },
       "whitespace": {
-        "coverage": 0.593,
-        "whitespace": 0.407
+        "coverage": 0.587,
+        "whitespace": 0.413
       },
       "alignment": {
         "gridStep": 4,
         "tolerance": 0.5,
-        "withinTolerance": 0.648,
+        "withinTolerance": 0.636,
         "medianDeviation": 0,
         "maxDeviation": 2,
         "sharedLines": 12,
@@ -6566,8 +6566,8 @@
         "items": []
       },
       "whitespace": {
-        "coverage": 0.583,
-        "whitespace": 0.417
+        "coverage": 0.58,
+        "whitespace": 0.42
       },
       "alignment": {
         "gridStep": 4,

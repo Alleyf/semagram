@@ -477,7 +477,7 @@ export function dslAtoms(engine, source, theme) {
       box = [x, y, x + num(a, "w", s), y + num(a, "h", s)]; fill = resolve(a.color, null);
     } else if (type === "vec") {
       const x = num(a, "x", 0), y = num(a, "y", 0), n = num(a, "n", 1), cw = num(a, "cw", 12), ch = num(a, "ch", 12);
-      box = [x, y, x + (a.dir === "h" ? n * cw : cw), y + (a.dir === "h" ? ch : n * ch)]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
+      box = [x, y, x + ((a.dir || "h") === "h" ? n * cw : cw), y + ((a.dir || "h") === "h" ? ch : n * ch)]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);
     } else if (type === "vec_col") {
       const x = num(a, "x", 0), y = num(a, "y", 0), n = num(a, "n", 1), r = num(a, "r", 5), gap = num(a, "gap", 14);
       box = [x - r, y - r, x + r, y + (n - 1) * gap + r]; fill = resolve(a.fill, null); stroke = resolve(a.stroke, null);

@@ -3177,7 +3177,7 @@ text x=hid.cx y=268 size=11 align=middle color=muted text="拖任意带 id 节�
         const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
         return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
       }
-      if (t === "vec") { const n = num(a.n, 1), cw = num(a.cw, 12), ch = num(a.ch, 12); return [num(a.x), num(a.y), num(a.x) + (a.dir === "h" ? n * cw : cw), num(a.y) + (a.dir === "h" ? ch : n * ch)]; }
+      if (t === "vec") { const n = num(a.n, 1), cw = num(a.cw, 12), ch = num(a.ch, 12); return [num(a.x), num(a.y), num(a.x) + ((a.dir || "h") === "h" ? n * cw : cw), num(a.y) + ((a.dir || "h") === "h" ? ch : n * ch)]; }
       if (t === "illustration") { const s = num(a.size, num(a.w, num(a.h, 96))); return [num(a.x), num(a.y), num(a.x) + num(a.w, s), num(a.y) + num(a.h, s)]; }
       if (t === "vec_col") { const r = num(a.r, 5), gap = num(a.gap, 14), n = num(a.n, 1); return [num(a.x) - r, num(a.y) - r, num(a.x) + r, num(a.y) + (n - 1) * gap + r]; }
       if (a.x !== undefined && a.y !== undefined && a.w !== undefined && a.h !== undefined) { const x = num(a.x), y = num(a.y); return [x, y, x + num(a.w), y + num(a.h)]; }

@@ -285,9 +285,13 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     if (m[2].includes("\\") && !verbatim.has(m[2])) residue.push({ kind: "mathLeak", text: m[2].slice(0, 30) });
   }
 
-  // 5b) arrow gap (Round 54): an arrow that stops short of the module it points at — the tip sits
-  //     8–48px away from the nearest shape inside the pointing cone — is a dangling connector, not
-  //     a wire. Legacy figures (round 36 replicas and the benchmark hand replicas, which carry no
+  // 5b) arrow gap (Round 54, tightened in Round 55): an arrow that stops short of the module it
+  //     points at — the tip sits 8–48px away from the nearest module inside the pointing cone —
+  //     is a dangling connector, not a wire. Round 55 adds the panel-stub case: a panel/zone frame
+  //     is not a module, so an endpoint that lands only on a container frame is measured against
+  //     the nearest module-level element (a leaf card, a glyph, a label or another wire) instead;
+  //     a frame landing 24–96px from every module is pointing at the frame, not at a module.
+  //     Legacy figures (round 36 replicas and the benchmark hand replicas, which carry no
   //     `figure=`) stay exempt, the same contract scope style-audit uses for its modern gates.
   const arrowGap = [];
   const canvasLine = (src.match(/^canvas\b.*$/m) || [""])[0];
@@ -310,8 +314,14 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
       t = Math.max(0, Math.min(1, t));
       return Math.hypot(p[0] - (a[0] + t * vx), p[1] - (a[1] + t * vy));
     };
-    const targets = atoms.filter((a) => (a.kind === "shape" || a.kind === "image") && a.box).map((a) => ({ ...a, box: area(a.box) === 0 && a.anchor ? [a.anchor[0] - 14, a.anchor[1] - 14, a.anchor[0] + 14, a.anchor[1] + 14] : a.box }))
-      .filter((a) => area(a.box) < cw * ch * 0.5);
+    const shapes = atoms.filter((a) => (a.kind === "shape" || a.kind === "image") && a.box).map((a) => ({ ...a, box: area(a.box) === 0 && a.anchor ? [a.anchor[0] - 14, a.anchor[1] - 14, a.anchor[0] + 14, a.anchor[1] + 14] : a.box }))
+      .filter((a) => area(a.box) < cw * ch * 0.98);
+    const allShapes = shapes.filter((a) => area(a.box) < cw * ch * 0.5);
+    const boxHas = (outer, inner) => inner[0] >= outer[0] - 1 && inner[1] >= outer[1] - 1 && inner[2] <= outer[2] + 1 && inner[3] <= outer[3] + 1 && area(inner) < area(outer) * 0.92;
+    const isCard = (a) => a.kind === "shape" && area(a.box) >= cw * ch * 0.004 && texts.some((t) => insideBox([(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2], a.box));
+    const containers = new Set(shapes.filter((a) => a.kind === "shape" && (a.type === "panel" || a.type === "zone" || (area(a.box) >= cw * ch * 0.06 && shapes.some((o) => o !== a && o.kind === "shape" && isCard(o) && boxHas(a.box, o.box))))));
+    const targets = allShapes.filter((a) => !containers.has(a));
+    const frames = [...containers];
     const connectors = strokes.filter((s) => !s.overlay);
     for (const s of connectors) {
       if (!s.marker || !s.segs.length) continue;
@@ -328,16 +338,18 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
         if (targets.some((sh) => borderDist(p, sh.box) <= 4 || (area(sh.box) < cw * ch * 0.08 && insideBox(p, sh.box)))) continue;
         if (texts.some((t) => borderDist(p, t.box) <= 8 || insideBox(p, t.box))) continue;
         if (connectors.some((o) => o !== s && o.segs.some(([a, b]) => segDist(p, a, b) <= 4))) continue;
+        const onFrame = frames.some((f) => borderDist(p, f.box) <= 4);
         let best = Infinity, bestSh = null, bestQ = null;
         for (const sh of targets) {
           const q = nearestOnBox(p, sh.box);
           const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
           if (d < best) { best = d; bestSh = sh; bestQ = q; }
         }
-        if (!bestSh || best < 8 || best > 48) continue;
+        const lo = onFrame ? 24 : 8, hi = onFrame ? 96 : 48;
+        if (!bestSh || best < lo || best > hi) continue;
         const cos = ((bestQ[0] - p[0]) / best) * u[0] + ((bestQ[1] - p[1]) / best) * u[1];
         if (cos < 0.55) continue;
-        arrowGap.push({ end: e.end, at: [Math.round(p[0]), Math.round(p[1])], gap: Math.round(best), to: bestSh.id || bestSh.type });
+        arrowGap.push({ end: e.end, at: [Math.round(p[0]), Math.round(p[1])], gap: Math.round(best), to: bestSh.id || bestSh.type, via: onFrame ? "frame" : "none" });
       }
     }
   }

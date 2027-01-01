@@ -67,7 +67,7 @@ line x1=260 y1=750 x2=288 y2=750 stroke=#111827 sw=1.6 arrow=end
 line x1=520 y1=750 x2=548 y2=750 stroke=#111827 sw=1.6 arrow=end
 path d="M 830 582 L 830 660 L 405 660 L 405 688" fill=none stroke=#111827 sw=1.6 arrow=end
 
-path d="M 800 582 L 860 582 L 860 660 L 916 660" fill=none stroke=#111827 sw=1.6 arrow=end
+path d="M 800 582 L 860 582 L 860 660 L 958 660" fill=none stroke=#111827 sw=1.6 arrow=end
 
 # ---- inset panel: typical acceptance detail ----
 rect x=918 y=535 w=316 h=348 rx=16 fill=#f7fafc stroke=#cbd5e1 sw=0.8
