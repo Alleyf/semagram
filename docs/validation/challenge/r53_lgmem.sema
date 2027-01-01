@@ -120,7 +120,7 @@ chip_row x=1032 y=452 w=76 h=26 items="temporal,gaps" size=16 gap=6 colors="#fff
 # sufficiency decision
 text x=940 y=546 size=20 weight=700 color=#111827 text="Sufficient?"
 op cx=1106 cy=540 r=14 sym="?" size=16 fill=#fff6df stroke=#1e293b sw=1.2 color=#111827
-path d="M 1028 520 L 1064 520 L 1064 540 L 1076 540" arrow=end stroke=#0f766e sw=1.6
+path d="M 1028 520 L 1064 520 L 1064 540 L 1092 540" arrow=end stroke=#0f766e sw=1.6
 path d="M 1106 478 L 1106 526" arrow=end stroke=#0f766e sw=1.6
 
 # Yes -> final answer

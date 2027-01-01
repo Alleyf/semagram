@@ -1,0 +1,145 @@
+# figure-type: pipeline
+# topology: closed-loop — 投机解码按 token 循环：验证、接受与 tape-and-fold 提交后把 S_{t+3} 与 y_{t+3} 回流为下一轮 anchor，长程回边从右下提交阶段回到右上验证阶段
+# evidence: modules=Load-Time Repack|Block Verifier|Tape-and-Fold Commit|Draft Source; examples=anchor + 3 drafts|accept a = 2; numbers=16-byte|128×128|1..64 rows|1 + 8 of 256; illustrative=causal mask; abbr=GGUF=GPT-Generated Unified Format|GDN=Gated DeltaNet|MoE=Mixture-of-Experts|RNG=Random Number Generator|KV=Key-Value cache
+# reference: F01 — framework 两栏骨架：左栏纵向输入/变换、右栏上下两阶段，贴合 repack → verify → commit 三段流水线与回流
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel A: Load-Time Repack (left column) ----
+rect x=32 y=32 w=480 h=620 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=44 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=ptA x=84 y=72 size=24 weight=700 color=#111827 text="Load-Time Repack"
+illustration x=48 y=100 size=44 kind=doc_stack color=#1d4ed8
+text id=gguf x=104 y=120 size=20 weight=700 color=#111827 text="GGUF weights"
+text x=104 y=146 size=20 color=#475569 text="Q4_K, Q5_K, Q6_K, Q8_0"
+text x=104 y=168 size=20 color=#475569 text="IQ4_XS mixed blocks"
+line x1=150 y1=182 x2=150 y2=206 stroke=#334155 sw=1.6 arrow=end
+text x=166 y=200 size=16 color=#475569 text="repack once"
+text id=repack x=48 y=232 size=20 weight=700 color=#111827 text="Repack into INT8 tiles"
+rect x=48 y=244 w=32 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=84 y=244 w=32 h=28 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=120 y=244 w=32 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=156 y=244 w=32 h=28 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=192 y=244 w=32 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=228 y=244 w=32 h=28 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=264 y=244 w=32 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=300 y=244 w=32 h=28 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=48 y=300 size=20 color=#475569 text="16-byte lane tiles"
+vec x=48 y=312 n=8 cw=10 ch=20 dir=h colors="#fdecc8,#f59e0b"
+text x=142 y=328 size=20 color=#475569 text="separate scales"
+icon kind=chip x=48 y=352 size=38 media=1 color=#1d4ed8
+text id=tc x=98 y=372 size=20 weight=700 color=#111827 text="GPU tensor cores"
+text x=98 y=396 size=20 color=#475569 text="mma.m16n8k32 INT8"
+line x1=150 y1=418 x2=150 y2=442 stroke=#334155 sw=1.6 arrow=end
+text x=166 y=436 size=16 color=#475569 text="on-the-fly activations"
+text id=oneread x=48 y=470 size=20 weight=700 color=#111827 text="One weight read per block"
+slab x=48 y=486 w=56 h=58 n=4 tilt=0.25 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa" stroke=#1e293b sw=1.2
+rect x=124 y=488 w=150 h=12 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=124 y=506 w=150 h=12 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+rect x=124 y=524 w=150 h=12 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+rect x=124 y=542 w=150 h=12 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=288 y=504 size=20 weight=700 color=#111827 text="1 + k rows"
+text x=288 y=528 size=20 color=#475569 text="anchor + drafts"
+text x=288 y=552 size=20 color=#475569 text="shared weight read"
+line x1=150 y1=558 x2=150 y2=596 stroke=#334155 sw=1.6 arrow=end
+text x=48 y=622 size=16 color=#475569 text="one captured graph"
+
+# ---- panel B: Block Verifier (top-right) ----
+rect x=540 y=32 w=644 h=304 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=556 y=44 size=24 kind=step_badge n=2 color=#1d4ed8
+text id=ptB x=592 y=72 size=28 weight=700 color=#111827 text="Block Verifier"
+rect x=552 y=88 w=220 h=84 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+illustration x=560 y=98 size=36 kind=magnifier color=#b45309
+text id=draftsrc x=604 y=116 size=20 weight=700 color=#111827 text="Draft Source"
+text x=604 y=140 size=16 color=#475569 text="suffix lookup"
+text x=604 y=162 size=16 color=#475569 text="or DFlash block"
+text x=810 y=100 size=16 weight=700 color=#111827 text="Verify inputs (anchor + 3 drafts)"
+rect x=810 y=108 w=84 h=36 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+math x=852 y=134 size=16 expr="x_{t}" align=middle
+rect x=902 y=108 w=84 h=36 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+math x=944 y=134 size=16 expr="\hat{x}_{t+1}" align=middle
+rect x=994 y=108 w=84 h=36 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+math x=1036 y=134 size=16 expr="\hat{x}_{t+2}" align=middle
+rect x=1086 y=108 w=84 h=36 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+math x=1128 y=134 size=16 expr="\hat{x}_{t+3}" align=middle
+line x1=772 y1=130 x2=806 y2=130 arrow=end stroke=#334155 sw=1.6 label="k drafts" label_size=16 label_pos=below
+path d="M 852 144 L 852 182 L 662 182 L 662 172" arrow=end stroke=#334155 sw=1.6 label="hidden taps" label_size=16 label_pos=above
+line x1=552 y1=198 x2=1172 y2=198 stroke=#94a3b8 sw=0.8 dash="3,3"
+text x=596 y=222 size=20 weight=700 color=#111827 text="causal mask"
+heatmap x=596 y=230 w=120 h=80 cols=4 rows=4 values="1,0,0,0;1,1,0,0;1,1,1,0;1,1,1,1" vmin=0 vmax=1 colors="#fff6df,#bfdbfe,#1d4ed8" xlabels="t,t+1,t+2,t+3" ylabels="anc,p1,p2,p3" label_size=16 label_color=#475569 label_pad=20 gap=2 rx=1.5
+text x=760 y=222 size=20 weight=700 color=#111827 text="Row-invariant reductions"
+text x=760 y=250 size=20 color=#111827 text="fixed-K split"
+text x=940 y=250 size=20 color=#111827 text="fixed warp order"
+text x=760 y=274 size=20 color=#111827 text="MoE 1 + 8 of 256 experts"
+text x=760 y=298 size=20 color=#111827 text="(seed, pos) RNG"
+text x=760 y=322 size=20 color=#111827 text="bit-identical 1..64 rows"
+
+# ---- panel C: Tape-and-Fold Commit (bottom-right) ----
+rect x=540 y=348 w=644 h=304 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=556 y=360 size=24 kind=step_badge n=3 color=#1d4ed8
+text id=ptC x=592 y=388 size=24 weight=700 color=#111827 text="Tape-and-Fold Commit"
+text x=556 y=414 size=20 weight=700 color=#111827 text="Anchor-delayed state"
+rect x=556 y=424 w=90 h=48 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=601 y=444 size=20 weight=700 color=#111827 align=middle text="anchor"
+text x=601 y=464 size=16 color=#475569 align=middle text="commit"
+rect x=652 y=424 w=90 h=48 rx=4 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=697 y=444 size=20 weight=700 color=#111827 align=middle text="draft 1"
+text x=697 y=464 size=16 color=#0f766e align=middle text="accept"
+rect x=748 y=424 w=90 h=48 rx=4 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text x=793 y=444 size=20 weight=700 color=#111827 align=middle text="draft 2"
+text x=793 y=464 size=16 color=#0f766e align=middle text="accept"
+rect x=844 y=424 w=90 h=48 rx=4 fill=#fdeef2 stroke=#be123c sw=1.2 dash="4,3"
+text x=889 y=444 size=20 weight=700 color=#111827 align=middle text="draft 3"
+text x=889 y=464 size=16 color=#be123c align=middle text="reject"
+rect x=940 y=424 w=90 h=48 rx=4 fill=#fde68a stroke=#94a3b8 sw=0.8
+text x=985 y=444 size=20 weight=700 color=#111827 align=middle text="target y"
+text x=985 y=464 size=16 color=#475569 align=middle text="emit"
+text x=1044 y=444 size=16 weight=700 color=#111827 text="accept a = 2"
+text x=1044 y=466 size=16 color=#475569 text="emit a + 1"
+# record: tape logs every row, committed state untouched
+text id=record x=556 y=500 size=20 weight=700 color=#111827 text="Record all four rows"
+math x=556 y=522 size=16 align=start expr="\mathrm{leave}\ S_t\ \mathrm{unchanged}"
+rect x=556 y=532 w=200 h=64 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+rect x=564 y=540 w=84 h=10 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+rect x=564 y=554 w=84 h=10 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+rect x=564 y=568 w=84 h=10 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+rect x=564 y=582 w=84 h=10 rx=2 fill=#fdeef2 stroke=#be123c sw=0.8
+text x=656 y=550 size=16 color=#111827 text="anchor"
+text x=656 y=564 size=16 color=#111827 text="draft 1"
+text x=656 y=578 size=16 color=#111827 text="draft 2"
+text x=656 y=592 size=16 color=#111827 text="draft 3"
+text x=556 y=620 size=16 color=#475569 text="Scratch tape buffer:"
+text x=556 y=640 size=16 color=#475569 text="conv inputs + deltas"
+# fold: replay only anchor + a accepted rows into the recurrent state
+rect x=780 y=484 w=200 h=120 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=fold x=792 y=508 size=20 weight=700 color=#111827 text="Fold replay"
+rect x=792 y=528 w=72 h=32 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+math x=828 y=550 size=16 expr="S_{t}" align=middle
+line x1=864 y1=544 x2=888 y2=544 arrow=end stroke=#334155 sw=1.6
+rect x=888 y=528 w=80 h=32 rx=4 fill=#e6f7f7 stroke=#94a3b8 sw=0.8
+math x=928 y=550 size=16 expr="S_{t+3}" align=middle
+text x=792 y=580 size=16 color=#111827 text="apply a+1 rows"
+math x=792 y=600 size=16 align=start expr="\mathrm{discard}\ \hat{x}_{t+3}"
+line x1=756 y1=548 x2=792 y2=548 arrow=end stroke=#334155 sw=1.6
+line x1=980 y1=544 x2=996 y2=544 arrow=end stroke=#334155 sw=1.6
+# hybrid state: attention KV rewinds its pointer; GDN state comes back through the fold
+rect x=996 y=484 w=176 h=120 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=hyb x=1008 y=508 size=20 weight=700 color=#111827 text="Hybrid state"
+icon kind=database x=1008 y=516 size=38 media=1 color=#0f766e
+text x=1052 y=534 size=16 weight=700 color=#111827 text="KV cache"
+text x=1052 y=554 size=16 color=#475569 text="rewind length"
+illustration x=1008 y=560 size=38 kind=matrix color=#0f766e
+text x=1052 y=580 size=16 weight=700 color=#111827 text="128×128 matrix"
+text x=1052 y=600 size=16 color=#475569 text="GDN state"
+# next cycle: the fold output becomes the next anchor
+rect x=780 y=612 w=392 h=32 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=792 y=634 size=20 weight=700 color=#111827 text="next anchor"
+math x=940 y=632 size=16 expr="y_{t+3}" align=start
+text x=1024 y=634 size=16 color=#475569 text="next cycle"
+line x1=952 y1=560 x2=952 y2=612 arrow=end stroke=#334155 sw=1.6
+
+# ---- stage connectors + closed-loop feedback edge ----
+line x1=512 y1=180 x2=540 y2=180 arrow=end stroke=#334155 sw=1.6
+line x1=940 y1=336 x2=940 y2=348 arrow=end stroke=#334155 sw=1.6
+path d="M 1172 628 L 1208 628 L 1208 126 L 1170 126" arrow=end stroke=#1d4ed8 sw=1.2 dash="6,4"

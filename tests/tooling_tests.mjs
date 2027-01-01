@@ -2688,6 +2688,36 @@ illustration kind=stack_cards x=150 y=72 size=36 color=#0f766e accent=#b45309 fi
       assert.equal(res.warnings.length, 0, `${name} must audit clean: ${res.warnings.join(" | ")}`);
     }
   }
+
+  // round 54: an arrow whose tip stops short of the module it points at is a dangling connector
+  {
+    const { qaOf } = await import(pathToFileURL(path.join(root, "scripts", "qa_gate.mjs")).href);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-gap-"));
+    const write = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
+    const gapFigure = (gap, header) => write(`gap${gap}${header.includes("legacy") ? "-legacy" : ""}.sema`, `canvas w=400 h=200 bg=#ffffff font=arial snap=4 figure=method
+${header}rect x=20 y=20 w=120 h=60 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=32 y=54 size=20 color=#111827 text="Encoder"
+rect x=260 y=20 w=120 h=60 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=272 y=54 size=20 color=#111827 text="Decoder"
+line x1=140 y1=50 x2=${260 - gap} y2=50 arrow=end stroke=#334155 sw=1.6
+`);
+    const dangling = qaOf(gapFigure(20, ""));
+    assert.equal(dangling.counts.arrowGap, 1, `an arrow that stops 20px short of its module must be reported (got ${dangling.counts.arrowGap})`);
+    assert.equal(dangling.pass, false, "an arrow that stops short of its module must fail the gate");
+    assert.equal(dangling.details.arrowGap[0].gap, 20, "the reported gap is the distance to the target border");
+    const landed = qaOf(gapFigure(0, ""));
+    assert.equal(landed.counts.arrowGap, 0, "an arrow that lands on the module border is clean");
+    assert.equal(landed.pass, true, "the landed arrow passes the gate");
+    const legacyRef = qaOf(gapFigure(20, "# reference: legacy\n"));
+    assert.equal(legacyRef.counts.arrowGap, 0, "an explicit `# reference: legacy` figure keeps its grandfathered wiring");
+    const noFigure = write("no-figure.sema", fs.readFileSync(gapFigure(20, ""), "utf8").replace(" figure=method", ""));
+    assert.equal(qaOf(noFigure).counts.arrowGap, 0, "a figure without `figure=` stays exempt from the wiring gate");
+    for (const name of ["r50_lookback", "r51_duplexloop", "r53_lgmem", "r54_blockfit", "r54_gguflash", "r54_tidewam"]) {
+      const res = qaOf(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.equal(res.counts.arrowGap, 0, `${name} must wire every arrow to a module (got ${JSON.stringify(res.details.arrowGap)})`);
+      assert.equal(res.pass, true, `${name} must pass the QA gate: ${JSON.stringify(res.details)}`);
+    }
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

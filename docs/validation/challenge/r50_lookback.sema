@@ -132,7 +132,7 @@ text x=60 y=582 size=20 color=#111827 text="turn t"
 tokens x=60 y=590 items="1,2,3,4" w=34 h=24 gap=6 size=16 colors="#ffffff"
 text x=60 y=636 size=20 color=#111827 text="turn t+1"
 tokens x=60 y=644 items="1,2,3,4" w=34 h=24 gap=6 size=16 colors="#ffffff"
-line x1=244 y1=590 x2=270 y2=590 stroke=#334155 sw=1.6 arrow=end
+line x1=244 y1=590 x2=280 y2=590 stroke=#334155 sw=1.6 arrow=end
 
 # 4x4 score matrix with marked cell M23
 text x=272 y=520 size=16 weight=700 color=#111827 text="score matrix M"

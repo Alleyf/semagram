@@ -1,0 +1,161 @@
+# figure-type: pipeline
+# topology: dual-line-dataflow — 全注意力与稀疏路由两条并行轨道在探针处汇合出残差，驱动三阶段摘要拟合与量化写回
+# evidence: modules=Fixed Block Routing|Route-Aware Probe Fitting|Quantized Update|History Correction; examples=Probe 1: b2 exact|Wan2.2 T2V video; numbers=19.96%|0.952 dB|0.217 dB|1.169 dB|5/48|8-step|2/3|5/12; illustrative=Probe weights W; abbr=INT8=8-bit integer
+# reference: P01 — pipeline 类参考图 P01（NeurIPS 2024，3 栏 3 面板，aspect 1.76，tones blue）与 BlockFit 三阶段拟合流程同构：阶段面板 + 双线数据流
+
+canvas w=1240 h=704 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Block Routing (stage 1) ----
+rect x=32 y=176 w=232 h=496 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=186 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt2 x=84 y=216 size=24 weight=700 text="Block Routing"
+text x=44 y=250 size=20 weight=700 text="Fixed Block Routing"
+text id=reord x=44 y=282 size=20 text="Reordered tokens"
+tokens x=44 y=292 w=28 h=24 gap=4 size=12 sw=1.2 items="q1,q2,q3,q4,k,v" colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe,#ccfbf1,#ccfbf1"
+text id=kv x=44 y=348 size=20 weight=700 text="KV tiles b1-b4"
+heatmap x=68 y=356 w=168 h=120 cols=4 rows=4 values="0.12,0.95,0.10,0.14,0.95,0.12,0.18,0.10,0.10,0.18,0.95,0.14,0.14,0.10,0.18,0.95" vmin=0 vmax=1 colors="#eaf4ff,#93c5fd,#1d4ed8" xlabels="b1,b2,b3,b4" ylabels="q1,q2,q3,q4" label_size=16 label_color=#475569 label_pad=6 gap=2 rx=1.5
+text x=44 y=506 size=16 color=#475569 text="N×N routing, probes rotate"
+legend x=44 y=524 dir=col items="Exact tile,Compressed tile" colors="#1d4ed8,#93c5fd" size=16 swatch=14 lh=1.5
+text x=44 y=606 size=20 weight=700 text="Routed tiles only"
+text x=44 y=632 size=16 color=#475569 text="probes rotate per step"
+
+# ---- panel 2: Route-Aware Probe Fitting (stage 2, core) ----
+rect x=268 y=88 w=552 h=440 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=284 y=98 size=24 kind=step_badge n=2 color=#1d4ed8
+text id=pt1 x=320 y=128 size=28 weight=700 color=#1d4ed8 text="Route-Aware Probe Fitting"
+math x=544 y=150 size=16 align=middle expr="S = Q_p K^{T} / \sqrt{d}"
+# dual attention tracks: full attention (all keys) vs routed attention (exact + summaries)
+rect x=284 y=166 w=246 h=86 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=fullY x=296 y=190 size=20 weight=700 text="Full attention Y"
+icon kind=eye ref=fullY pos=right gap=8 media=1 size=38 color=#1d4ed8
+heatmap x=296 y=200 w=108 h=36 cols=6 rows=3 values="0.5,0.3,0.4,0.6,0.2,0.5;0.4,0.6,0.3,0.5,0.5,0.2;0.3,0.5,0.6,0.4,0.3,0.6" vmin=0 vmax=1 colors="#eaf4ff,#93c5fd,#1d4ed8" gap=1 rx=1
+math x=416 y=220 size=16 align=start expr="Y = \mathrm{softmax}(S) V"
+text x=416 y=240 size=16 color=#475569 text="all keys"
+rect x=548 y=166 w=256 h=86 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=routedO x=560 y=190 size=20 weight=700 text="Routed attention O"
+heatmap x=560 y=200 w=88 h=36 cols=4 rows=3 values="0.5,0,0.4,0;0,0.5,0.3,0.4;0.4,0.3,0,0.5" vmin=0 vmax=1 colors="#fff6df,#c4b5fd,#7c3aed" gap=1 rx=1
+math x=660 y=220 size=16 align=start expr="O = E + W U"
+text x=660 y=240 size=16 color=#475569 text="masked summaries"
+line x1=540 y1=166 x2=540 y2=252 dash="3,3" stroke=#94a3b8 sw=0.8
+line x1=408 y1=156 x2=408 y2=166 arrow=end stroke=#334155 sw=1.6
+line x1=676 y1=156 x2=676 y2=166 arrow=end stroke=#334155 sw=1.6
+# residual strip where both tracks converge; joint fit objective on the second line
+rect x=284 y=262 w=520 h=66 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=joint x=296 y=286 size=20 weight=700 text="Joint fit U and s"
+math x=500 y=286 size=16 expr="R = Y - E - W U"
+text x=604 y=286 size=16 color=#475569 text="probe output error"
+math x=296 y=312 size=16 expr="\hat{Y}_i(s, \Delta U) = \frac{E_i + s[W(U + \Delta U)]_i}{1 + (s - 1)m_i}"
+line x1=408 y1=252 x2=408 y2=262 arrow=end stroke=#334155 sw=1.6
+line x1=676 y1=252 x2=676 y2=262 arrow=end stroke=#334155 sw=1.6
+# route-aware weights: which probes read each block summary
+text id=wlabel x=284 y=356 size=20 weight=700 text="Probe weights W"
+heatmap x=312 y=364 w=144 h=84 cols=4 rows=4 values="0.14,0,0.10,0.08,0,0.12,0.08,0.10,0.10,0.08,0,0.12,0.08,0.10,0.12,0" vmin=0 vmax=0.15 colors="#fff7ed,#f59e0b,#b45309" xlabels="b1,b2,b3,b4" ylabels="q1,q2,q3,q4" label_size=16 label_color=#475569 label_pad=6 gap=2 rx=1.5
+text x=284 y=470 size=20 weight=700 text="Probe 1: b2 exact"
+text x=284 y=492 size=20 color=#475569 text="W12 = 0: no U2 gradient"
+# shared factorization + closed-form solution
+rect x=492 y=336 w=312 h=98 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=gauss x=504 y=358 size=20 weight=700 text="Gram matrix G (cached)"
+math x=504 y=380 size=16 align=start expr="G = W W^{T} + \lambda I"
+math x=504 y=402 size=16 align=start expr="u^{*} = \mathrm{clip}_{[0,1]}\left(\frac{D^{T} P R}{D^{T} P D + \gamma}\right)"
+math x=504 y=426 size=16 align=start expr="\Delta B = W G^{-1}(R - u D)"
+line x1=544 y1=328 x2=544 y2=336 arrow=end stroke=#334155 sw=1.6
+line x1=492 y1=390 x2=456 y2=390 arrow=end stroke=#334155 sw=1.6
+# two candidate directions + selection
+rect x=492 y=444 w=150 h=32 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=504 y=466 size=16 text="Increase s+, ΔU+"
+rect x=654 y=444 w=150 h=32 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=666 y=466 size=16 text="Decrease s-, ΔU-"
+line x1=567 y1=434 x2=567 y2=444 arrow=end stroke=#334155 sw=1.2
+line x1=729 y1=434 x2=729 y2=444 arrow=end stroke=#334155 sw=1.2
+rect x=492 y=486 w=312 h=30 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text x=648 y=506 size=16 weight=700 align=middle text="Keep pair with lower probe error"
+line x1=567 y1=476 x2=567 y2=486 arrow=end stroke=#334155 sw=1.2
+line x1=729 y1=476 x2=729 y2=486 arrow=end stroke=#334155 sw=1.2
+line x1=804 y1=500 x2=832 y2=500 arrow=end stroke=#334155 sw=1.6
+
+# ---- panel 3: Quantized Update (stage 3) ----
+rect x=832 y=32 w=376 h=516 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=848 y=42 size=24 kind=step_badge n=3 color=#1d4ed8
+text id=pt0 x=884 y=72 size=24 weight=700 text="Quantized Update"
+text x=848 y=112 size=20 weight=700 text="Candidate summaries"
+rect x=848 y=122 w=140 h=34 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=860 y=144 size=16 text="c + log s"
+rect x=1000 y=122 w=140 h=34 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=1012 y=144 size=16 text="U + ΔU"
+line x1=1070 y1=156 x2=1070 y2=172 arrow=end stroke=#334155 sw=1.6
+rect x=1000 y=172 w=192 h=70 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=int8 x=1012 y=192 size=20 weight=700 text="INT8 round-trip"
+vec x=1012 y=198 n=6 cw=14 ch=14 dir=h colors="#f59e0b,#f59e0b,#f59e0b,#f59e0b,#f59e0b,#f59e0b"
+line x1=1104 y1=205 x2=1124 y2=205 arrow=end stroke=#334155 sw=1.2
+vec x=1130 y=198 n=4 cw=14 ch=14 dir=h colors="#1d4ed8,#1d4ed8,#1d4ed8,#1d4ed8"
+text x=1012 y=232 size=16 color=#475569 text="decoded Uq"
+rect x=848 y=252 w=344 h=86 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=softm x=860 y=276 size=20 weight=700 text="Shared softmax"
+op cx=1164 cy=272 r=14 sym="σ" size=16 fill=#ffffff stroke=#1e293b sw=1.2 color=#111827
+math x=860 y=304 size=16 align=start expr="\hat{Y} = \frac{E + s W U^{q}}{1 + (s - 1) m}"
+text x=860 y=328 size=16 color=#475569 text="recomputed with Uq"
+line x1=918 y1=156 x2=918 y2=252 arrow=end stroke=#334155 sw=1.6
+line x1=1096 y1=242 x2=1096 y2=252 arrow=end stroke=#334155 sw=1.6
+line x1=1020 y1=338 x2=1020 y2=354 arrow=end stroke=#334155 sw=1.6
+rect x=848 y=354 w=344 h=52 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=lowq x=860 y=386 size=20 weight=700 text="Lower probe error?"
+icon kind=warn ref=lowq pos=right gap=8 media=1 size=38 color=#1d4ed8
+line x1=910 y1=406 x2=910 y2=424 arrow=end stroke=#334155 sw=1.6 label="Yes" label_size=16
+line x1=1110 y1=406 x2=1110 y2=424 arrow=end stroke=#334155 sw=1.6 label="No" label_size=16
+rect x=848 y=424 w=168 h=78 rx=2 fill=#ccfbf1 stroke=#94a3b8 sw=0.8
+text id=write x=860 y=448 size=20 weight=700 text="Write back"
+icon kind=upload ref=write pos=right gap=8 media=1 size=38 color=#1d4ed8
+text x=860 y=472 size=20 text="Uq and c + log s"
+text x=860 y=494 size=16 weight=700 color=#0f766e text="+0.952 dB"
+rect x=1024 y=424 w=168 h=78 rx=2 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text x=1036 y=448 size=20 weight=700 text="Keep original"
+text x=1036 y=478 size=20 color=#475569 text="c, U unchanged"
+line x1=932 y1=502 x2=932 y2=514 arrow=end stroke=#334155 sw=1.6
+line x1=1108 y1=502 x2=1108 y2=514 arrow=end stroke=#334155 sw=1.6
+rect x=880 y=514 w=280 h=30 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=1020 y=534 size=20 weight=700 align=middle text="Sparse attention output"
+
+# ---- History Correction (section 3.3) ----
+rect x=268 y=556 w=532 h=136 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+text x=292 y=590 size=20 weight=700 text="History Correction"
+poly pts="292,638 292,604 316,598 316,632" fill=#eaf4ff stroke=#1e293b sw=1.2
+poly pts="302,636 302,602 326,596 326,630" fill=#eaf4ff stroke=#1e293b sw=1.2
+poly pts="312,634 312,600 336,594 336,628" fill=#eaf4ff stroke=#1e293b sw=1.2
+text id=hist x=348 y=620 size=20 text="Latent history"
+rect x=292 y=642 w=44 h=28 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=314 y=661 size=16 align=middle text="δ1"
+rect x=344 y=642 w=44 h=28 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=366 y=661 size=16 align=middle text="δ2"
+rect x=396 y=642 w=44 h=28 rx=6 fill=#fdecc8 stroke=#94a3b8 sw=0.8
+text x=418 y=661 size=16 align=middle text="δ3"
+rect x=448 y=642 w=44 h=28 rx=6 fill=#fda4af stroke=#94a3b8 sw=0.8
+text x=470 y=661 size=16 align=middle text="δ4"
+rect x=500 y=642 w=44 h=28 rx=6 fill=#fda4af stroke=#94a3b8 sw=0.8
+text x=522 y=661 size=16 align=middle text="δ5"
+text x=314 y=688 size=16 align=middle text="2/3"
+text x=366 y=688 size=16 align=middle text="3/8"
+text x=418 y=688 size=16 align=middle text="1/8"
+text x=470 y=688 size=16 align=middle text="-1/12"
+text x=522 y=688 size=16 align=middle text="-1/4"
+text id=sched x=580 y=590 size=20 weight=700 text="8-step schedule"
+icon kind=hourglass ref=sched pos=right gap=8 media=1 size=38 color=#1d4ed8
+text x=580 y=616 size=16 text="levels 15/16, 25/28,"
+text x=580 y=638 size=16 text="5/6, 3/4, 5/8, 5/12"
+text x=580 y=660 size=20 text="mean w = 5/48"
+text x=580 y=684 size=20 weight=700 color=#0f766e text="+0.217 dB"
+
+# ---- results strip (Wan2.2 text-to-video scenes) ----
+rect x=832 y=568 w=376 h=124 rx=4 fill=#f0fdfa stroke=#94a3b8 sw=1.2
+illustration kind=render_grid x=848 y=582 size=44 n=2
+text id=wan x=902 y=598 size=20 weight=700 text="Wan2.2 T2V video"
+text x=902 y=620 size=16 color=#475569 text="19.96% exact block pairs"
+text x=848 y=652 size=20 weight=700 color=#1d4ed8 text="Total +1.169 dB PSNR"
+text x=848 y=676 size=20 color=#475569 text="higher PSNR & SSIM"
+illustration kind=chart x=1112 y=608 size=50 color=#1d4ed8 accent=#b45309
+
+# ---- stage connectors (dual-line dataflow across panels) ----
+path d="M 150 176 L 150 70 L 276 70 L 276 144" arrow=end stroke=#334155 sw=1.6 label="S, W" label_size=16 label_pos=above
+path d="M 700 100 L 832 100" arrow=end stroke=#334155 sw=1.6
+line x1=1020 y1=548 x2=1020 y2=568 arrow=end stroke=#334155 sw=1.6
+line x1=800 y1=628 x2=832 y2=628 arrow=end stroke=#334155 sw=1.6
