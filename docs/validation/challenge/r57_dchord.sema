@@ -1,0 +1,106 @@
+# figure-type: architecture
+# topology: dual-line-dataflow — 两条并行解码轨道：左 panel (a) token-level 基线（DFlash，draft/verify 两行 + 动机数据）与右 panel (b) pair-level DChord（PairDraft→PSM 注入→PairCut 验证 5 行），逐阶段对齐比较
+# flow: Schema S -> Pair State Machine ; Pair State Machine -> Decoding State Encoder ; Decoding State Encoder -> Diffusion Drafter ; Diffusion Drafter -> Pair-level draft ; Pair-level draft -> Schema-key injection ; Schema-key injection -> PairCut verification ; PairCut verification -> Commit ; Commit -> Pair State Machine
+# evidence: modules=Pair State Machine|Decoding State Encoder|Diffusion Drafter|PairCut; examples=dark blue|true; numbers=76.97%|82.04%; illustrative=K1|V1|E; abbr=PSM=Pair State Machine|DSE=Decoding State Encoder|END=end marker
+# reference: F01 — F01（NeurIPS 2024 framework，2 栏不等宽 2 面板，aspect 2.43，tones blue/yellow，body 1.35%W）：左窄右宽的双栏数据流骨架贴合 DChord「左 token-level 动机、右 pair-level 方法链」的叙事；refgen 按其骨架给出 panel 矩形（496×624 / 668×620）与 blue/yellow 色系
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel frames (from refgen skeleton F01) ----
+rect x=32 y=32 w=496 h=624 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+rect x=540 y=32 w=668 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+
+# ---- panel (a) motivation card ----
+
+# ---- panel (b) module cards ----
+rect x=556 y=110 w=300 h=94 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+rect x=884 y=110 w=308 h=94 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+rect x=556 y=216 w=252 h=122 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+rect x=832 y=216 w=256 h=122 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+rect x=556 y=352 w=636 h=88 rx=2 fill=#fef3c7 stroke=#94a3b8 sw=1.2
+rect x=568 y=398 w=128 h=36 rx=2 fill=#fffbeb stroke=#94a3b8 sw=0.8
+rect x=704 y=398 w=128 h=36 rx=2 fill=#fffbeb stroke=#94a3b8 sw=0.8
+rect x=840 y=398 w=128 h=36 rx=2 fill=#fffbeb stroke=#94a3b8 sw=0.8
+rect x=556 y=454 w=288 h=82 rx=2 fill=#fef3c7 stroke=#94a3b8 sw=1.2
+rect x=860 y=454 w=332 h=82 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+rect x=556 y=548 w=472 h=76 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=1.2
+rect x=1044 y=548 w=148 h=76 rx=2 fill=#e9f8ee stroke=#94a3b8 sw=1.2
+
+# ---- mechanism micro-visuals ----
+tokens id=tk1 x=67 y=162 w=48 h=32 gap=6 size=16 rx=2 sw=1.2 stroke=#111827 items="K1,K1,V1,V1,K2,K2,K2,V2" item_colors="#dbeafe,#dbeafe,#fde68a,#fde68a,#dbeafe,#dbeafe,#dbeafe,#fde68a"
+tokens id=tk2 x=67 y=250 w=48 h=32 gap=6 size=16 rx=2 sw=1.2 stroke=#111827 items="K1,K1,V1,V1,K2,K2,K2,V2" item_colors="#dbeafe,#dbeafe,#fde68a,#fde68a,#fecdd3,#e2e8f0,#e2e8f0,#e2e8f0"
+legend id=leg1 x=48 y=620 items="schema-key,schema-value" colors="#dbeafe,#fde68a" size=16 swatch=16 sw=1.2
+legend id=leg2 x=326 y=620 items="END value,pruned" colors="#bbf7d0,#e2e8f0" size=16 swatch=16 sw=1.2
+tokens id=tk_s x=574 y=150 w=48 h=32 gap=6 size=16 rx=2 sw=1.2 stroke=#111827 items="K1,K2,K3,K4" item_colors="#dbeafe,#dbeafe,#dbeafe,#dbeafe"
+tokens id=tk_c x=904 y=150 w=62 h=32 gap=6 size=16 rx=2 sw=1.2 stroke=#111827 items="K1,K1,V1,dark" item_colors="#dbeafe,#dbeafe,#fde68a,#fde68a"
+tokens id=tk_p x=568 y=272 w=60 h=32 gap=4 size=16 rx=2 sw=1.2 stroke=#111827 items="V1,dark" item_colors="#fde68a,#fde68a"
+math id=m_dse x=844 y=272 size=16 color=#111827 expr="z_t = W_{state} r_t"
+vec id=vec_dse x=844 y=282 n=6 cw=14 ch=24 colors="#93c5fd,#1d4ed8,#bfdbfe" stroke=#111827 sw=1.2
+tokens id=tk_pd x=565 y=485 w=32 h=28 gap=2 size=16 rx=2 sw=1.2 stroke=#111827 items="V1,V1,E,V2,E,V3,V3,V3" item_colors="#fde68a,#fde68a,#bbf7d0,#fde68a,#bbf7d0,#fde68a,#fde68a,#fde68a"
+tokens id=tk_inj x=908 y=485 w=32 h=28 gap=2 size=16 rx=2 sw=1.2 stroke=#111827 items="K1,V1,V1,K2,V2,K3,V3" item_colors="#dbeafe,#fde68a,#fde68a,#dbeafe,#fde68a,#dbeafe,#fde68a"
+tokens id=tk_v x=674 y=585 w=32 h=28 gap=2 size=16 rx=2 sw=1.2 stroke=#111827 items="K1,V1,V1,K2,V2,K3,V3" item_colors="#dbeafe,#fde68a,#fde68a,#dbeafe,#fde68a,#dbeafe,#fde68a"
+math id=m_draft x=1000 y=404 size=16 color=#111827 expr="u = s_{0} ⊕ e ⊕ s_{1} ⊕ e ⊕ …"
+
+# ---- texts: panel (a) ----
+text id=pt0 x=84 y=72 size=24 weight=700 color=#1d4ed8 text="Token-level decode"
+text id=ta1 x=48 y=140 size=20 weight=600 color=#111827 text="Token-level draft"
+text id=ca1 x=48 y=208 size=20 color=#111827 text="keys occupy draft slots"
+text id=ta2 x=48 y=240 size=20 weight=600 color=#111827 text="Token-level verify"
+text id=ca2 x=48 y=302 size=20 color=#111827 text="first rejection on a key"
+text id=ca3 x=48 y=328 size=20 color=#111827 text="pruned tail loses values"
+text id=ca4 x=48 y=372 size=16 weight=700 color=#111827 text="76.97% output tokens are keys (Qwen3.5-4B)"
+text id=ca5 x=48 y=400 size=16 weight=700 color=#111827 text="82.04% reject rounds stop at a key"
+text id=ca6 x=48 y=430 size=20 color=#111827 text="capacity spent on keys"
+
+# ---- texts: panel (b) ----
+text id=pt1 x=592 y=72 size=24 weight=700 color=#b45309 text="Pair-level decode"
+text id=sub0 x=592 y=100 size=20 color=#111827 text="PairDraft + PairCut"
+text id=b_schema x=568 y=134 size=20 weight=600 color=#111827 text="Schema S (shared)"
+text id=b_schema_c x=568 y=198 size=16 color=#475569 text="schema document · keys, order"
+text id=b_ctx x=900 y=134 size=20 weight=600 color=#111827 text="Prompt + anchor"
+text id=b_anchor x=900 y=198 size=16 color=#475569 text="anchor = dark · pair 0"
+text id=b_psm x=568 y=240 size=20 weight=600 color=#111827 text="Pair State Machine"
+text id=b_psm_c1 x=568 y=264 size=16 color=#475569 text="schema store + cursor"
+text id=b_psm_c2 x=568 y=326 size=20 color=#111827 text="pair / offset / type"
+text id=b_dse x=844 y=240 size=20 weight=600 color=#111827 text="Decoding State Encoder"
+text id=b_vec x=940 y=300 size=16 color=#475569 text="state vector"
+text id=b_dse_c x=844 y=328 size=16 color=#475569 text="added to mask embeddings"
+text id=b_drafter x=568 y=378 size=20 weight=600 color=#111827 text="Diffusion Drafter"
+text id=b_sub1 x=632 y=422 size=16 align=middle color=#111827 text="target context"
+text id=b_sub2 x=768 y=422 size=16 align=middle color=#111827 text="mask + state"
+text id=b_sub3 x=904 y=422 size=16 align=middle color=#111827 text="one-pass draft"
+text id=b_draft_out x=1000 y=376 size=16 weight=600 color=#111827 text="value + end markers"
+text id=b_draft_c x=1000 y=428 size=16 color=#475569 text="e = end marker"
+text id=b_pd x=572 y=476 size=20 weight=600 color=#111827 text="Pair-level draft"
+text id=b_pd_c x=568 y=527 size=16 color=#475569 text="dark blue · END · true"
+text id=b_inject x=844 y=476 size=20 weight=600 color=#111827 text="Schema-key injection"
+text id=b_inject_c x=874 y=527 size=16 color=#475569 text="complete draft → verify"
+text id=b_paircut x=568 y=570 size=20 weight=600 color=#111827 text="PairCut verification"
+text id=b_pc1 x=930 y=595 size=16 color=#111827 text="keys: certain"
+text id=b_pc2 x=930 y=615 size=16 color=#111827 text="values: verify"
+text id=b_commit x=1058 y=569 size=20 weight=600 color=#111827 text="Commit"
+text id=c10_1 x=1058 y=589 size=16 color=#111827 text="+ correction"
+text id=c10_2 x=1058 y=605 size=16 color=#111827 text="+ bonus token"
+text id=c10_3 x=1058 y=621 size=16 color=#111827 text="+ update PSM"
+
+# ---- media glyphs (after all cards) ----
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+icon kind=scroll ref=b_ctx pos=right gap=8 dy=2 media=1 size=40 color=#1d4ed8
+illustration x=216 y=114 size=40 kind=doc_stack color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+illustration x=752 y=246 size=52 kind=database color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+icon kind=cpu ref=b_dse pos=right gap=10 media=1 size=40 color=#1d4ed8
+illustration x=800 y=138 size=44 kind=doc_stack color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+
+# ---- connectors ----
+line x1=680 y1=204 x2=680 y2=216 stroke=#334155 sw=1.6 arrow=end
+line x1=1160 y1=204 x2=1160 y2=352 stroke=#334155 sw=1.6 arrow=end
+line x1=808 y1=268 x2=832 y2=268 stroke=#334155 sw=1.6 arrow=end
+line x1=680 y1=440 x2=680 y2=454 stroke=#334155 sw=1.6 arrow=end
+line x1=960 y1=338 x2=960 y2=352 stroke=#334155 sw=1.6 arrow=end
+line x1=844 y1=494 x2=860 y2=494 stroke=#334155 sw=1.6 arrow=end
+line x1=900 y1=536 x2=900 y2=548 stroke=#334155 sw=1.6 arrow=end
+line x1=1028 y1=586 x2=1044 y2=586 stroke=#334155 sw=1.6 arrow=end
+path d="M 1100 624 L 1100 636 L 548 636 L 548 226 L 556 226" stroke=#1d4ed8 sw=1.6 dash="4,3" arrow=end
+line x1=534 y1=32 x2=534 y2=656 stroke=#94a3b8 sw=0.8 dash="3,3"

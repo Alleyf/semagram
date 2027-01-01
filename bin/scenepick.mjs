@@ -136,7 +136,9 @@ export const SCENE_TAXONOMY = [
 ];
 
 export function sceneEntries(manifest) {
-  return manifest.entries.filter((e) => SCENE_SEMANTICS.has(e.semantic) || e.provider === "wikimedia-commons");
+  // Round 57: a synthetic render (is_synthetic) is a provenance-tracked bitmap, not a scene-library
+  // photograph — it has no source url or license and must never be offered as a scene candidate.
+  return manifest.entries.filter((e) => (SCENE_SEMANTICS.has(e.semantic) || e.provider === "wikimedia-commons") && e.is_synthetic !== true);
 }
 
 const tokens = (s) => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
