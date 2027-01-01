@@ -50,7 +50,6 @@ asset x=60 y=432 w=112 h=72 semantic=photo_sample src="assets/cache/88d1ca265fe5
 # ---- panel (b): joint panoramic and perspective generation ----
 illustration x=428 y=76 size=24 kind=step_badge n=2 color=#1d4ed8
 text id=tb0 x=464 y=100 size=24 weight=700 color=#1d4ed8 text="(b) Joint Generation"
-icon kind=video ref=tb0 pos=right gap=8 size=40 media=1 color=#1d4ed8
 rect x=432 y=112 w=180 h=52 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
 text id=tb1 x=440 y=132 size=20 weight=700 color=#b45309 text="Panorama"
 math x=440 y=152 size=16 expr="I_P^0"

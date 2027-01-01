@@ -2720,6 +2720,91 @@ export function auditStyle(file, svgPath) {
     }
   }
 
+  // 7z) Round 56: placeholder glyphs — a glyph has to carry data or label a concrete object; it may not
+  //     decorate a panel heading or stand in for a rendered map. Two signals:
+  //       titleIcons: an icon anchored (ref=) to a panel heading (the bold/large title in the top band of a
+  //         panel, not inside a card) is decoration unless it is a role badge whose kind matches the heading
+  //         through ROLE_SEMANTICS (frozen / trainable / latency / merge / alert / iterate ...).
+  //       placeholderStrips: a flat colour strip (vec with >=4 cells and >=3 colours) sitting right above a
+  //         label that names a rendered map (color / depth / mask / rgb / render / frame / image) is a
+  //         stand-in for a real rendered map or sample frame, not a mechanism glyph.
+  m.titleIcons = 0;
+  m.placeholderStrips = 0;
+  m.placeholderGlyphs = 0;
+  if (nonLegacy) {
+    const ROLE_BADGE = new Set(["snowflake", "flame", "lock", "key", "hourglass", "lightning", "refresh", "recycle", "sync", "merge", "warn", "bell", "play", "shield"]);
+    const allBoxes = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^(rect|panel|zone)\b/.test(t)) continue;
+      const b = dslBox(t);
+      if (b) allBoxes.push({ ...b, kind: t.split(/\s+/)[0] });
+    }
+    const panels56 = allBoxes.filter((b) => b.kind === "panel" || b.w * b.h >= cw * ch * 0.1);
+    const titleIds = new Map();
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^text\b/.test(t)) continue;
+      const id = attrOf(t, "id");
+      if (!id) continue;
+      const sz = numOf(t, "size", 16), x = numOf(t, "x", 0), y = numOf(t, "y", 0), weight = numOf(t, "weight", 400);
+      const txt = (/text="([^"]*)"/.exec(t) || [])[1] || "";
+      const inP = panels56.find((pp) => x >= pp.x - 4 && x <= pp.x + pp.w + 4 && y >= pp.y - 4 && y <= pp.y + pp.h + 4);
+      if (!inP) continue;
+      const inCard = allBoxes.some((b) => b.w * b.h < inP.w * inP.h * 0.6 && x >= b.x - 2 && x <= b.x + b.w + 2 && y >= b.y - 2 && y <= b.y + b.h + 2);
+      if (inCard) continue;
+      if (y - inP.y <= 64 && (weight >= 700 || sz >= 22)) titleIds.set(id, txt);
+    }
+    const titleHits = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^icon\b/.test(t)) continue;
+      const ref = attrOf(t, "ref");
+      if (!ref || !titleIds.has(ref)) continue;
+      const kind = String(attrOf(t, "kind") || attrOf(t, "name") || "cpu");
+      const heading = titleIds.get(ref);
+      if (ROLE_BADGE.has(kind) && keywordHit(kind, heading, ROLE_SEMANTICS)) continue;
+      titleHits.push(`${kind} ↔ "${heading.slice(0, 18)}"`);
+    }
+    const EXACT_MAP = /^(color|colors|colour|depth|mask|rgb|render|frame|image)$/i;
+    const mapTexts = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^text\b/.test(t)) continue;
+      const txt = ((/text="([^"]*)"/.exec(t) || [])[1] || "").trim();
+      if (!EXACT_MAP.test(txt)) continue;
+      const sz = numOf(t, "size", 16), x = numOf(t, "x", 0), y = numOf(t, "y", 0), align = String(attrOf(t, "align") || "start");
+      const w = txt.length * sz * 0.52;
+      const x0 = align === "middle" ? x - w / 2 : align === "end" ? x - w : x;
+      mapTexts.push({ txt, x0, yc: y - sz * 0.275 });
+    }
+    const stripHits = [];
+    for (const l of lines) {
+      const t = l.trim();
+      if (!/^vec\b/.test(t)) continue;
+      const n = numOf(t, "n", 5);
+      const colors = String(attrOf(t, "colors") || "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean);
+      if (n < 4 || new Set(colors).size < 3) continue;
+      const x = numOf(t, "x", 0), y = numOf(t, "y", 0);
+      const dirH = String(attrOf(t, "dir") || "h") === "h";
+      const cwv = numOf(t, "cw", dirH ? numOf(t, "w", 80) / n : 22);
+      const chv = numOf(t, "ch", dirH ? numOf(t, "h", 20) : numOf(t, "h", 90) / n);
+      const w = dirH ? n * cwv : cwv, h = dirH ? chv : n * chv;
+      const bottom = y + h;
+      const hit = mapTexts.find((tx) => tx.yc - bottom >= 2 && tx.yc - bottom <= 26 && tx.x0 >= x - 30 && tx.x0 <= x + w + 10);
+      if (hit) stripHits.push(`vec(n=${n}) 在 "${hit.txt}" 上方`);
+    }
+    m.titleIcons = titleHits.length;
+    m.placeholderStrips = stripHits.length;
+    m.placeholderGlyphs = titleHits.length + stripHits.length;
+    if (m.placeholderGlyphs > 0) {
+      const parts = [];
+      if (titleHits.length) parts.push(`面板标题旁的装饰图标 ${titleHits.length} 个（${titleHits.slice(0, 4).join("；")}）`);
+      if (stripHits.length) parts.push(`一维纯色 vec 色条冒充渲染图 ${stripHits.length} 个（${stripHits.slice(0, 3).join("；")}）`);
+      warnings.push(`placeholderGlyphs=${m.placeholderGlyphs}: ${parts.join("，")}——图元要承载数据，或贴在它标注的具体对象旁：面板标题旁不要挂装饰/借词图标（角色徽章 snowflake / flame / hourglass / lock / lightning / refresh / recycle / sync / merge / warn / shield 且标题命中该角色词除外，图标应锚到卡片内的对象标签）；color / depth / mask / render / frame / image 这类渲染图与示例画面要用 asset 场景位图、heatmap 或带数据的图元画，不要用一维纯色 vec 色条顶替`);
+    }
+  }
+
   const detail = warnings.length ? warnings.join(" | ") : m.svgChecks ? "ok (bands, panels, history, legend, ink, type, palette, dashboard, paper-style, round13)" : "ok (DSL checks only; SVG-level checks skipped)";
   return { warnings, detail, ...m };
 }

@@ -1,0 +1,82 @@
+# figure-type: pipeline
+# topology: closed-loop — Stage 2 greedy one-for-one swaps re-evaluate the exact rerouted layer loss and loop back to the exact objective until no swap improves
+# evidence: modules=Token loss shares|Rerouted objective|Quadratic init|Swap refinement; examples=RazorCal|E = 8, M = 4, K = 2; numbers=49.5%|1%|2,048|E = 8|M = 4|K = 2; illustrative=Q matrix
+# reference: F01 — 2 栏 framework 骨架（NeurIPS 2024 F01，蓝/黄双色、2×2 面板、1240×688），贴合 PURGE 四阶段（token 加权→精确重路由目标→二次初始化→交换精修）的两列流水线叙事
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Token loss shares ----
+rect x=32 y=32 w=496 h=304 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=24 weight=700 color=#111827 text="Token loss shares"
+text id=p1_cal x=48 y=124 size=20 weight=700 color=#111827 text="Calibration samples"
+text id=p1_share x=300 y=210 size=16 color=#334155 text="loss share"
+icon kind=pie ref=p1_share pos=left gap=8 media=1 size=32 color=#1d4ed8
+illustration kind=doc_stack x=252 y=100 size=44 color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+text id=p1_razor x=316 y=128 size=16 color=#334155 text="2,048 RazorCal sessions"
+tokens x=48 y=160 w=90 h=32 gap=4 size=16 items="Reasoning,Reasoning,Closing,Answer,Answer" item_colors="#dbeafe,#dbeafe,#fed7aa,#d1fae5,#d1fae5" stroke=#1e293b sw=1.2 color=#111827
+bars x=48 y=220 w=464 h=100 dir=h values="49.5,1,49.5" labels="Reasoning 49.5%,Closing 1%,Answer 49.5%" colors="#3b82f6,#f59e0b,#10b981" label_size=20 value_labels=0 label_w=190 label_color=#111827
+
+# ---- panel 2: Rerouted objective ----
+rect x=540 y=32 w=668 h=304 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=72 size=28 weight=700 color=#b45309 text="Rerouted objective"
+text id=p2_ex x=960 y=64 size=16 color=#334155 text="E = 8, M = 4, K = 2"
+text id=p2_orig x=556 y=124 size=20 weight=700 color=#111827 text="Original layer"
+icon kind=layers ref=p2_orig pos=right gap=10 media=1 size=36 color=#1d4ed8
+tokens x=556 y=132 w=30 h=32 gap=5 size=20 items="3,6,7,4,1,8,2,5" item_colors="#bfdbfe,#bfdbfe,#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0,#e2e8f0" stroke=#1e293b sw=1.2 color=#111827
+text id=p2_g1 x=850 y=156 size=20 color=#111827 text="0.58 / 0.42"
+op sym="Σ" cx=968 cy=148 rx=14 ry=14 fill=#ffffff stroke=#1d4ed8 sw=1.2 size=16 color=#1d4ed8
+math id=p2_yt x=998 y=154 size=20 expr="y_t"
+text id=p2_note1 x=1044 y=154 size=16 color=#334155 text="top-K = 2"
+text id=p2_prune x=556 y=208 size=20 weight=700 color=#111827 text="Pruned layer"
+icon kind=layers ref=p2_prune pos=right gap=10 media=1 size=36 color=#1d4ed8
+tokens x=556 y=216 w=30 h=32 gap=5 size=20 items="3,6,7,4,1,8,2,5" item_colors="#bfdbfe,#fecaca,#fdba74,#fecaca,#e2e8f0,#e2e8f0,#fecaca,#fecaca" stroke=#1e293b sw=1.2 color=#111827
+text id=p2_g2 x=850 y=240 size=20 color=#111827 text="0.66 / 0.34"
+op sym="Σ" cx=968 cy=232 rx=14 ry=14 fill=#ffffff stroke=#1d4ed8 sw=1.2 size=16 color=#1d4ed8
+math id=p2_yhat x=998 y=238 size=20 expr="\hat{y}_t(s)"
+text id=p2_note2 x=1064 y=238 size=16 color=#334155 text="first K survivors"
+text id=p2_note3 x=1024 y=262 size=16 color=#334155 text="renormalized gates"
+rect x=556 y=272 w=636 h=58 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+math id=m1 x=572 y=300 size=20 expr="L(s) = \sum_{t \in T} w_t \lVert y_t - \hat{y}_t(s) \rVert^2"
+text id=p2_loss x=952 y=300 size=16 color=#111827 text="Reconstruction loss"
+
+# ---- panel 3: Pairwise Q matrix ----
+rect x=540 y=348 w=668 h=304 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+illustration x=556 y=358 size=24 kind=step_badge n=3 color=#1d4ed8
+text id=pt2 x=592 y=388 size=24 weight=700 color=#111827 text="Pairwise Q matrix"
+text id=p3_stage x=556 y=424 size=20 weight=700 color=#111827 text="Stage 1 · Quadratic init"
+text id=p3_pair x=556 y=452 size=20 color=#111827 text="Pairwise deletions Q"
+math id=m2 x=556 y=488 size=20 expr="\min_{m \in [0,1]^E} m^{T} (Q + \lambda I) m \quad \mathrm{s.t.}\ \mathbf{1}^{T} m = E - M"
+bars x=556 y=500 w=300 h=62 dir=v values="0.95,0.12,0.92,0.15,0.18,0.14,0.90,0.88" labels="1,2,3,4,5,6,7,8" colors="#3b82f6,#f87171,#3b82f6,#f87171,#f87171,#f87171,#3b82f6,#3b82f6" label_size=16 label_color=#334155 value_labels=0 axis_sw=1.2
+text id=p3_msol x=870 y=516 size=16 color=#334155 text="relaxed m (e)"
+text id=p3_shift x=870 y=544 size=16 color=#334155 text="shift λ"
+text id=p3_round x=556 y=580 size=20 weight=700 color=#111827 text="Top E − M deleted"
+line x1=800 y1=556 x2=800 y2=596 stroke=#334155 sw=1.6 arrow=end
+tokens x=556 y=596 w=32 h=32 gap=6 size=20 items="1,2,3,4,5,6,7,8" item_colors="#bfdbfe,#fecaca,#bfdbfe,#fecaca,#fecaca,#fecaca,#bfdbfe,#bfdbfe" stroke=#1e293b sw=1.2 color=#111827
+text id=p3_init x=866 y=618 size=16 color=#334155 text="Initial mask"
+rect x=972 y=408 w=220 h=220 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=p3_qmat x=1000 y=432 size=20 weight=700 color=#111827 text="Q matrix"
+heatmap x=1000 y=440 w=176 h=176 cols=8 rows=8 values="0.92,0.18,0.12,0.35,0.08,0.22,0.10,0.16;0.18,0.86,0.24,0.30,0.14,0.12,0.20,0.10;0.12,0.24,0.94,0.16,0.26,0.18,0.08,0.14;0.35,0.30,0.16,0.82,0.12,0.24,0.18,0.22;0.08,0.14,0.26,0.12,0.90,0.16,0.30,0.12;0.22,0.12,0.18,0.24,0.16,0.88,0.14,0.26;0.10,0.20,0.08,0.18,0.30,0.14,0.92,0.20;0.16,0.10,0.14,0.22,0.12,0.26,0.20,0.84" vmin=0 vmax=1 colors="#eaf4ff,#60a5fa,#1d4ed8" xlabels="1,2,3,4,5,6,7,8" ylabels="1,2,3,4,5,6,7,8" label_size=16 label_color=#334155 pad=20 gap=2 rx=1.5
+
+# ---- panel 4: Swap refinement ----
+rect x=32 y=352 w=496 h=304 rx=4 fill=#fffaf0 stroke=#cbd5e1 sw=1.2
+illustration x=48 y=362 size=24 kind=step_badge n=4 color=#b45309
+text id=pt3 x=84 y=392 size=24 weight=700 color=#111827 text="Swap refinement"
+text id=p4_cur x=48 y=432 size=20 weight=700 color=#111827 text="Current mask"
+tokens x=48 y=440 w=40 h=40 gap=6 size=20 items="1,2,3,4,5,6,7,8" item_colors="#bfdbfe,#fecaca,#bfdbfe,#fecaca,#fecaca,#fecaca,#bfdbfe,#bfdbfe" stroke=#1e293b sw=1.2 color=#111827
+text id=p4_cand x=48 y=512 size=20 weight=700 color=#111827 text="Candidate swap"
+tokens x=224 y=492 w=34 h=34 gap=6 size=20 items="8,6" item_colors="#bfdbfe,#fdba74" stroke=#1e293b sw=1.2 color=#111827
+text id=p4_pair x=308 y=516 size=16 color=#334155 text="one-for-one swap"
+tokens x=48 y=536 w=40 h=40 gap=6 size=20 items="1,2,3,4,5,6,7,8" item_colors="#bfdbfe,#fecaca,#bfdbfe,#fecaca,#fecaca,#bfdbfe,#bfdbfe,#fecaca" stroke=#1e293b sw=1.2 color=#111827
+text id=p4_swap x=420 y=564 size=20 color=#111827 text="swap 8 → 6"
+text id=p4_score x=48 y=604 size=20 weight=700 color=#111827 text="Swap score Δ = L(s') − L(s)"
+text id=p4_cnt x=48 y=632 size=20 color=#111827 text="M(E − M) = 16 swaps"
+
+# ---- cross-panel connectors ----
+line x1=472 y1=272 x2=556 y2=272 stroke=#334155 sw=1.6 arrow=end
+line x1=1100 y1=330 x2=1100 y2=408 stroke=#334155 sw=1.6 arrow=end
+path d="M 556 616 L 534 616 L 534 460 L 410 460" arrow=end stroke=#334155 sw=1.6
+path d="M 396 576 L 396 664 L 16 664 L 16 22 L 1176 22 L 1176 272" arrow=end stroke=#334155 sw=1.2 dash="6,4"
+text id=p4_loop x=120 y=680 size=16 color=#111827 halo=#ffffff text="repeat swap evaluation"
