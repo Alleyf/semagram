@@ -75,11 +75,11 @@ line x1=328 y1=652 x2=328 y2=672 stroke=#334155 sw=1.6 arrow=end
 line x1=328 y1=824 x2=328 y2=864 stroke=#334155 sw=1.6 arrow=end
 line x1=740 y1=140 x2=608 y2=140 stroke=#0f766e sw=1.6 arrow=end
 path d="M 624 48 L 1116 48 L 1116 68" arrow=end stroke=#0f766e sw=1.6
-line x1=624 y1=356 x2=752 y2=356 stroke=#0f766e sw=1.6 arrow=end
+line x1=592 y1=356 x2=752 y2=356 stroke=#0f766e sw=1.6 arrow=end
 path d="M 1110 444 L 1110 484 L 690 484 L 690 604 L 608 604" arrow=end stroke=#1d4ed8 sw=1.6
 line x1=752 y1=640 x2=608 y2=640 stroke=#b45309 sw=1.6 arrow=end
 path d="M 608 882 L 690 882 L 690 720 L 808 720" arrow=end stroke=#1d4ed8 sw=1.6
-path d="M 980 908 L 980 932 L 16 932 L 16 88 L 32 88" arrow=end stroke=#b45309 sw=1.2 dash="6,4"
+path d="M 980 908 L 980 932 L 16 932 L 16 88 L 48 108" arrow=end stroke=#b45309 sw=1.2 dash="6,4"
 
 # ---- panel 1 texts ----
 text id=t1 x=84 y=72 size=28 weight=700 color=#b45309 text="Reconstruction R"

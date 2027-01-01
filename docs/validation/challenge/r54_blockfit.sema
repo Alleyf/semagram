@@ -156,6 +156,6 @@ illustration kind=chart x=1112 y=608 size=50 color=#1d4ed8 accent=#b45309
 
 # ---- stage connectors (dual-line dataflow across panels) ----
 path d="M 150 176 L 150 70 L 276 70 L 276 144" arrow=end stroke=#334155 sw=1.6 label="S, W" label_size=16 label_pos=above
-path d="M 700 100 L 832 100" arrow=end stroke=#334155 sw=1.6
+path d="M 700 100 L 848 124" arrow=end stroke=#334155 sw=1.6
 line x1=1020 y1=548 x2=1020 y2=568 arrow=end stroke=#334155 sw=1.6
 line x1=800 y1=628 x2=832 y2=628 arrow=end stroke=#334155 sw=1.6

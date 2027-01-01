@@ -1,0 +1,147 @@
+# figure-type: architecture
+# topology: branch-converge — 噪声状态 z 并行分流为解析通道分支 E 与上下文预测分支，两路 logit 在 "+" 求和进 softmax p，p 再分出双表期望嵌入回注自条件；右栏把两个训练目标按梯度路由到三类参数并接极小极大调度
+# evidence: modules=Channel table E|Output table S|DiT backbone|Self-conditioning|Variational bound|Auxiliary cross-entropy|Minimax objective|Generation grid; examples=LM1B|σ0|σ5; numbers=N + 1; illustrative=Bd, Bg profiles (e.g.); abbr=NELBO=negative evidence lower bound
+# reference: F01 — NeurIPS 2024 framework 类 2 栏 2 面板骨架（左 41% 主架构 + 右 55% 训练/监督），蓝/黄双色系与 1.35%W 正文基准贴合 DecoDLM 的 (a) 解耦去噪器与 (b) 非对称梯度路由 + 极小极大调度叙事
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Decoupled denoiser ----
+rect x=32 y=32 w=496 h=624 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=28 weight=700 color=#1d4ed8 text="Decoupled denoiser"
+
+# input tokens -> channel lookup x -> (+) <- noise schedule -> noisy state z
+tokens x=48 y=88 items="the,cat,sat,on,the,mat" w=56 h=32 gap=4 size=16 sw=1.2 colors="#eaf4ff,#dbeafe"
+text x=412 y=110 size=20 color=#475569 text="LM1B text"
+line x1=100 y1=120 x2=100 y2=140 stroke=#1d4ed8 sw=1.6 arrow=end
+vec x=48 y=144 n=6 cw=18 ch=22 colors="#93c5fd,#60a5fa,#3b82f6"
+text x=48 y=188 size=20 color=#475569 text="channel lookup x"
+line x1=158 y1=156 x2=174 y2=156 stroke=#1d4ed8 sw=1.2 arrow=end
+op sym="+" cx=188 cy=156 r=12 fill=#ffffff stroke=#1e293b sw=1.2 size=16 color=#111827
+line x1=200 y1=156 x2=216 y2=156 stroke=#1d4ed8 sw=1.2 arrow=end
+vec x=220 y=144 n=6 cw=18 ch=22 colors="#fbbf24,#f59e0b,#d97706"
+
+# noise schedule source node: gamma(t) supplies alpha_gamma, sigma_gamma, epsilon
+rect x=364 y=118 w=148 h=82 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=t_noise x=372 y=138 size=16 weight=700 color=#b45309 text="Noise schedule γ(t)"
+math x=372 y=157 size=16 align=start expr="z_\gamma = \alpha_\gamma x"
+math x=372 y=176 size=16 align=start expr="+ \sigma_\gamma \epsilon"
+text x=372 y=194 size=16 color=#475569 text="noisy state z"
+path d="M 364 130 L 344 130 L 344 124 L 188 124 L 188 142" stroke=#b45309 sw=1.6 arrow=end
+
+# noisy state z splits into the analytic channel branch (left) and contextual predictor (right)
+line x1=232 y1=160 x2=232 y2=204 stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=304 y1=160 x2=304 y2=204 stroke=#be123c sw=1.6 arrow=end
+
+# channel branch: channel embedding table E -> local Gaussian logit
+rect x=48 y=204 w=216 h=228 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=t_chan x=60 y=228 size=20 weight=700 color=#111827 text="Analytic channel"
+text x=60 y=256 size=20 weight=700 color=#1d4ed8 text="Channel table E"
+illustration kind=matrix x=60 y=268 size=44 n=4 color=#1d4ed8 accent=#f59e0b fill=#ffffff
+math x=112 y=290 size=16 align=start expr="E \in R^{V \times d_e}"
+text x=112 y=312 size=16 color=#475569 text="embedding matrix"
+vec x=60 y=328 n=5 cw=16 ch=16 colors="#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8"
+text x=148 y=344 size=20 color=#111827 text="logit g"
+math x=60 y=372 size=16 align=start expr="g_i = (\alpha_\gamma / \sigma_\gamma^2) z_i E^T"
+math x=60 y=420 size=16 align=start expr="\mathrm{row\ norm}\ \|e_v\|_2^2 = d_e"
+
+# contextual predictor branch: input projections -> DiT backbone -> output head S
+rect x=280 y=204 w=232 h=228 rx=4 fill=#fdeef2 stroke=#94a3b8 sw=0.8
+text id=t_pred x=292 y=228 size=20 weight=700 color=#111827 text="Contextual predictor"
+rect x=292 y=236 w=208 h=46 rx=2 fill=#ffe4e6 stroke=#cbd5e1 sw=0.8
+text x=300 y=254 size=20 weight=700 color=#111827 text="Input proj."
+math x=300 y=274 size=16 align=start expr="[z;\ \xi;\ \sigma]"
+line x1=396 y1=282 x2=396 y2=292 stroke=#be123c sw=1.2 arrow=end
+rect x=292 y=294 w=208 h=58 rx=2 fill=#fdeef2 stroke=#94a3b8 sw=0.8
+text id=t_dit x=300 y=316 size=20 weight=700 color=#111827 text="DiT backbone"
+illustration kind=network x=444 y=304 size=44 n=6 color=#be123c accent=#f59e0b fill=#fecdd3
+text x=300 y=340 size=16 color=#475569 text="bidirectional"
+line x1=396 y1=352 x2=396 y2=362 stroke=#be123c sw=1.2 arrow=end
+rect x=292 y=364 w=208 h=56 rx=2 fill=#ffe4e6 stroke=#cbd5e1 sw=0.8
+illustration kind=matrix x=300 y=372 size=40 n=4 color=#be123c accent=#f59e0b fill=#ffffff
+text x=348 y=388 size=20 weight=700 color=#111827 text="Output table S"
+text x=348 y=408 size=16 color=#475569 text="classifier weights"
+
+# both branches converge: logits sum at (+) then softmax p
+path d="M 156 432 L 156 456 L 264 456" stroke=#1d4ed8 sw=1.6 arrow=end
+path d="M 396 432 L 396 456 L 296 456" stroke=#be123c sw=1.6 arrow=end
+op sym="+" cx=280 cy=456 r=14 fill=#ffffff stroke=#1e293b sw=1.2 size=16 color=#111827
+line x1=294 y1=456 x2=322 y2=456 stroke=#334155 sw=1.2 arrow=end
+rect x=326 y=436 w=186 h=48 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=336 y=464 size=20 weight=700 color=#111827 text="softmax p"
+vec x=434 y=448 n=6 cw=11 ch=16 colors="#dbeafe,#bfdbfe,#93c5fd,#60a5fa,#3b82f6,#1d4ed8"
+
+# dual-table expectations from the same p: channel velocity pE and output features pS
+path d="M 380 484 L 380 496 L 156 496 L 156 508" stroke=#1d4ed8 sw=1.6 arrow=end
+line x1=460 y1=484 x2=460 y2=508 stroke=#be123c sw=1.6 arrow=end
+rect x=48 y=508 w=216 h=48 rx=4 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=60 y=536 size=20 weight=700 color=#1d4ed8 text="Expected channel pE"
+rect x=280 y=508 w=232 h=48 rx=4 fill=#fdeef2 stroke=#94a3b8 sw=0.8
+text x=292 y=536 size=20 weight=700 color=#111827 text="Expected output pS"
+line x1=156 y1=556 x2=156 y2=568 stroke=#1d4ed8 sw=1.2 arrow=end
+line x1=288 y1=556 x2=288 y2=568 stroke=#be123c sw=1.2 arrow=end
+rect x=48 y=568 w=244 h=48 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_concat x=60 y=596 size=20 weight=700 color=#111827 text="Concat dual tables"
+icon kind=merge ref=t_concat pos=right gap=8
+math x=304 y=598 size=16 align=start expr="\xi_i = [p_i E;\ p_i S]"
+text x=304 y=620 size=16 color=#475569 text="stop-grad first pass"
+text id=t_sc x=304 y=644 size=20 weight=700 color=#1d4ed8 text="Self-conditioning ξ"
+icon kind=refresh ref=t_sc pos=left gap=6
+path d="M 424 598 L 520 598 L 520 260 L 502 260" stroke=#1d4ed8 sw=1.6 arrow=end dash="6,4"
+
+# ---- panel 2: Joint supervision ----
+rect x=540 y=32 w=668 h=620 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=72 size=24 weight=700 color=#111827 text="Joint supervision"
+
+# asymmetric gradient routing: two objectives, three parameter targets
+rect x=556 y=92 w=304 h=88 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=t_var x=568 y=116 size=20 weight=700 color=#b45309 text="Variational bound"
+math x=568 y=146 size=16 align=start expr="L_{NELBO} = L_{prior}(\sigma_{max}) + C(\sigma_{min}) + \int D(\sigma)\,d\sigma"
+text x=568 y=170 size=16 weight=700 color=#475569 text="negative evidence lower bound"
+rect x=556 y=192 w=304 h=64 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=t_aux x=568 y=216 size=20 weight=700 color=#b45309 text="Auxiliary cross-entropy"
+text x=568 y=242 size=20 color=#111827 text="predictor φ only"
+rect x=952 y=88 w=244 h=52 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=964 y=114 size=20 weight=700 color=#1d4ed8 text="Channel E"
+text id=t_stop1 x=964 y=134 size=16 color=#475569 text="stop-grad from aux"
+rect x=952 y=152 w=244 h=52 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=964 y=178 size=20 weight=700 color=#b45309 text="Endpoints γ"
+text id=t_stop2 x=964 y=198 size=16 color=#475569 text="stop-grad from aux"
+rect x=952 y=216 w=244 h=56 rx=4 fill=#fdeef2 stroke=#94a3b8 sw=0.8
+text x=964 y=242 size=20 weight=700 color=#111827 text="Predictor φ"
+text x=964 y=262 size=16 color=#475569 text="(θ, S, b) parameters"
+line x1=860 y1=108 x2=948 y2=108 stroke=#334155 sw=1.2 arrow=end
+line x1=860 y1=164 x2=948 y2=164 stroke=#334155 sw=1.2 arrow=end
+path d="M 860 176 L 936 176 L 936 228 L 948 228" stroke=#334155 sw=1.2 arrow=end
+line x1=860 y1=244 x2=948 y2=244 stroke=#334155 sw=1.2 arrow=end
+
+# dashed divider between routing and scheduling
+line x1=556 y1=280 x2=1196 y2=280 stroke=#cbd5e1 sw=0.8 dash="3,3"
+
+# minimax second-moment scheduling: second moments of both objectives -> balanced density r(sigma)
+text id=t_min x=556 y=316 size=20 weight=700 color=#b45309 text="Minimax objective"
+heatmap x=584 y=332 w=248 h=92 cols=6 rows=2 values="0.92,0.78,0.52,0.28,0.14,0.08;0.18,0.42,0.88,0.72,0.38,0.16" vmin=0 vmax=1 colors="#fff6df,#fbbf24,#b45309" xlabels="4,2,1,0.5,0.25,0.1" ylabels="Bd,Bg" label_size=16 pad=24 gap=2
+text x=556 y=452 size=16 color=#475569 text="Bd, Bg profiles (e.g.)"
+line x1=800 y1=256 x2=800 y2=332 stroke=#b45309 sw=1.2 arrow=end
+math x=860 y=344 size=16 align=start expr="\min_{r>0}\ \max_{k}\ M_k(r) / M_k(1)"
+math x=860 y=372 size=16 align=start expr="M_d(r)/M_d(1) = M_g(r)/M_g(1)"
+text x=860 y=398 size=16 color=#475569 text="gradient second moments"
+path d="M 1100 404 L 1100 480" stroke=#b45309 sw=1.6 arrow=end
+math x=1090 y=452 size=16 align=end expr="r(\sigma)"
+
+# generation grid: learned density r(sigma) -> equal-mass quantiles
+rect x=556 y=480 w=640 h=152 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=t_grid x=568 y=506 size=20 weight=700 color=#b45309 text="Generation grid"
+text x=568 y=532 size=20 color=#475569 text="learned density r(σ)"
+vec x=568 y=540 n=8 cw=20 ch=18 colors="#fff6df,#ffe4b5,#fbbf24,#f59e0b,#d97706,#f59e0b,#fbbf24,#ffe4b5"
+text x=568 y=584 size=16 color=#475569 text="equal-mass intervals"
+tokens x=568 y=590 items="σ0,σ1,σ2,σ3,σ4,σ5" w=44 h=30 gap=4 size=16 sw=1.2 colors="#fff6df,#ffe4b5,#fbbf24,#f59e0b,#fbbf24,#ffe4b5"
+path d="M 728 549 L 760 549 L 760 590" stroke=#b45309 sw=1.6 arrow=end
+math x=880 y=540 size=16 align=start expr="\sigma_k = Q(k/N)"
+text x=880 y=566 size=16 color=#475569 text="finer steps where dense"
+text x=880 y=594 size=16 weight=700 color=#111827 text="N + 1 denoiser calls"
+
+# data-flow connector: softmax p (panel 1) feeds the training objectives (panel 2)
+path d="M 512 452 L 532 452 L 532 120 L 556 120" stroke=#1d4ed8 sw=1.6 arrow=end

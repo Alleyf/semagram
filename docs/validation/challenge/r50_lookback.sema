@@ -39,7 +39,7 @@ math x=664 y=112 size=16 align=start color=#475569 expr="x_{1:N_t}"
 dot cx=744 cy=120 r=3 fill=#1d4ed8
 
 # two branches from the shared features
-line x1=744 y1=124 x2=744 y2=192 stroke=#334155 sw=1.6 arrow=end
+line x1=744 y1=124 x2=744 y2=232 stroke=#334155 sw=1.6 arrow=end
 path d="M 744 120 L 796 120 L 796 286 L 868 286" arrow=end stroke=#334155 sw=1.6
 
 # Look Back module
@@ -163,7 +163,7 @@ text x=272 y=818 size=20 color=#475569 text="drill at 8 s / 9 s"
 line x1=100 y1=680 x2=100 y2=704 stroke=#334155 sw=1.6 arrow=end
 path d="M 764 340 L 804 340 L 804 618 L 1084 618" arrow=end stroke=#334155 sw=1.6
 line x1=852 y1=620 x2=780 y2=620 stroke=#334155 sw=1.6 arrow=end
-path d="M 780 800 L 816 800 L 816 716 L 1100 716 L 1100 668" arrow=end stroke=#b45309 sw=1.6 dash="6,4"
+path d="M 780 800 L 816 800 L 816 716 L 1100 716 L 1100 630" arrow=end stroke=#b45309 sw=1.6 dash="6,4"
 line x1=816 y1=40 x2=816 y2=852 stroke=#cbd5e1 sw=0.8 dash="3,3"
 
 # legend (top-right gutter area)

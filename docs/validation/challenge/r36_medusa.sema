@@ -86,8 +86,8 @@ text x=400 y=700 size=20 color=#475569 text="top-k per head"
 
 # data-flow connectors: backbone → heads → candidate tree, backbone → acceptance, tree → acceptance
 line x1=396 y1=234 x2=416 y2=234 stroke=#334155 sw=1.6 arrow=end
-line x1=780 y1=234 x2=852 y2=234 stroke=#334155 sw=1.6 arrow=end
-line x1=214 y1=436 x2=214 y2=456 stroke=#334155 sw=1.6 arrow=end
-line x1=598 y1=436 x2=598 y2=456 stroke=#334155 sw=1.6 arrow=end
+line x1=736 y1=234 x2=852 y2=234 stroke=#334155 sw=1.6 arrow=end
+line x1=340 y1=436 x2=340 y2=520 stroke=#334155 sw=1.6 arrow=end
+line x1=598 y1=436 x2=598 y2=500 stroke=#334155 sw=1.6 arrow=end
 path d="M 1030 696 L 1030 760 L 780 760" arrow=end stroke=#334155 sw=1.6
 line x1=826 y1=32 x2=826 y2=860 stroke=#cbd5e1 sw=0.8 dash="3,3"

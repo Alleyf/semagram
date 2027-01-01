@@ -2718,6 +2718,43 @@ line x1=140 y1=50 x2=${260 - gap} y2=50 arrow=end stroke=#334155 sw=1.6
       assert.equal(res.pass, true, `${name} must pass the QA gate: ${JSON.stringify(res.details)}`);
     }
   }
+
+  // round 55: a panel/zone frame is not a module — an endpoint that lands only on a container frame is
+  // measured against the nearest module-level element (leaf card, glyph, label, wire) instead.
+  {
+    const { qaOf } = await import(pathToFileURL(path.join(root, "scripts", "qa_gate.mjs")).href);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-frame-"));
+    const write = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
+    // A panel frame with a card inside: the stub stops on the panel border 40px short of the card.
+    const frameStub = write("frame-stub.sema", `canvas w=520 h=260 bg=#ffffff font=arial snap=4 figure=method
+rect x=120 y=20 w=360 h=220 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+rect x=160 y=100 w=280 h=80 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=176 y=148 size=20 color=#111827 text="Module card"
+line x1=20 y1=140 x2=120 y2=140 arrow=end stroke=#334155 sw=1.6
+`);
+    const stub = qaOf(frameStub);
+    assert.equal(stub.counts.arrowGap, 1, `an arrow that lands on the panel frame 40px short of the card must be reported (got ${stub.counts.arrowGap})`);
+    assert.equal(stub.details.arrowGap[0].via, "frame", "the hit must be reported as a frame landing");
+    assert.equal(stub.pass, false, "a panel-frame stub must fail the gate");
+    // The same arrow landing on the card border is clean.
+    const cardLand = write("card-land.sema", fs.readFileSync(frameStub, "utf8").replace("line x1=20 y1=140 x2=120 y2=140", "line x1=20 y1=140 x2=156 y2=140"));
+    const card = qaOf(cardLand);
+    assert.equal(card.counts.arrowGap, 0, "an arrow that lands on the module border is clean");
+    assert.equal(card.pass, true, "the module landing passes the gate");
+    // Legacy figures stay exempt, exactly like style-audit's modern gates.
+    const legacyFrame = write("frame-legacy.sema", "# reference: legacy\n" + fs.readFileSync(frameStub, "utf8"));
+    assert.equal(qaOf(legacyFrame).counts.arrowGap, 0, "an explicit `# reference: legacy` figure keeps its grandfathered wiring");
+    // Round 55 figures and the historical challenge figures must all stay clean.
+    for (const name of ["r55_decodlm", "r55_paperglass", "r55_vac"]) {
+      const res = qaOf(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.equal(res.counts.arrowGap, 0, `${name} must land every arrow on a module (got ${JSON.stringify(res.details.arrowGap)})`);
+      assert.equal(res.pass, true, `${name} must pass the QA gate: ${JSON.stringify(res.details)}`);
+    }
+    for (const name of ["r36_medusa", "r39_medusa", "r40_medusa", "r41_versa", "r46_genfusion", "r50_lookback", "r51_cdspec", "r51_duplexloop", "r54_blockfit", "r54_gguflash", "r54_tidewam"]) {
+      const res = qaOf(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.equal(res.counts.arrowGap, 0, `${name} must not point at a panel frame (got ${JSON.stringify(res.details.arrowGap)})`);
+    }
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

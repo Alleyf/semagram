@@ -124,7 +124,7 @@ math x=916 y=394 size=16 color=#111827 expr="+ 0.2\,\mathrm{CE}(y_{gt}, \ell_{fo
 
 # ================= text: P3 Fused Replay =================
 text id=t3 x=692 y=478 size=24 weight=700 color=#0f766e text="Fused Replay"
-text id=h3 x=884 y=478 size=20 weight=700 color=#0f766e text="Deep Listening (Fused)"
+text id=h3 x=1192 y=478 size=20 weight=700 align=end color=#0f766e text="Deep Listening (Fused)"
 text x=692 y=506 size=20 color=#475569 text="K = 4 · parallel prefill"
 text x=1192 y=506 size=16 weight=700 align=end color=#111827 text="boundary t · Chunk A2 arrives"
 text id=yc1 x=720 y=544 size=20 weight=700 color=#111827 text="y commit"
@@ -183,7 +183,7 @@ line x1=250 y1=183 x2=288 y2=183 stroke=#1d4ed8 sw=1.6 arrow=end
 line x1=192 y1=388 x2=640 y2=388 stroke=#1d4ed8 sw=1.6 arrow=end
 line x1=812 y1=165 x2=916 y2=165 stroke=#b45309 sw=1.6 arrow=end
 line x1=700 y1=182 x2=700 y2=204 stroke=#b45309 sw=1.6 arrow=end
-line x1=924 y1=408 x2=924 y2=440 stroke=#334155 sw=1.6 arrow=end
+line x1=924 y1=408 x2=924 y2=520 stroke=#334155 sw=1.6 arrow=end
 line x1=800 y1=620 x2=912 y2=620 stroke=#0f766e sw=1.6 arrow=end
 line x1=124 y1=550 x2=176 y2=550 stroke=#1d4ed8 sw=1.6 arrow=end
 line x1=252 y1=550 x2=304 y2=550 stroke=#1d4ed8 sw=1.6 arrow=end

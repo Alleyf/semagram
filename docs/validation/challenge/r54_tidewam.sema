@@ -191,4 +191,4 @@ line x1=546 y1=341 x2=568 y2=341 arrow=end stroke=#334155 sw=1.6
 
 # ---- running example wired back into the memory panel ----
 line x1=420 y1=730 x2=400 y2=730 stroke=#334155 sw=1.6
-line x1=400 y1=730 x2=400 y2=652 arrow=end stroke=#334155 sw=1.6
+line x1=400 y1=730 x2=380 y2=616 arrow=end stroke=#334155 sw=1.6

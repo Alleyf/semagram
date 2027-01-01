@@ -99,6 +99,6 @@ text x=540 y=772 size=20 color=#475569 text="image"
 # data-flow connectors: encoders → patchify → MM-DiT → joint attention / output
 line x1=396 y1=234 x2=416 y2=234 stroke=#334155 sw=1.6 arrow=end
 line x1=780 y1=234 x2=852 y2=234 stroke=#334155 sw=1.6 arrow=end
-line x1=214 y1=436 x2=214 y2=456 stroke=#334155 sw=1.6 arrow=end
-path d="M 1030 696 L 1030 760 L 780 760" arrow=end stroke=#334155 sw=1.6
+line x1=214 y1=408 x2=214 y2=456 stroke=#334155 sw=1.6 arrow=end
+path d="M 1030 696 L 1030 760 L 740 760" arrow=end stroke=#334155 sw=1.6
 line x1=826 y1=32 x2=826 y2=860 stroke=#cbd5e1 sw=0.8 dash="3,3"

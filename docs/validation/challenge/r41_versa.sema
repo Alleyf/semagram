@@ -148,7 +148,7 @@ math x=888 y=766 size=12 color=#111827 expr="\mathcal{L}_{trans} = \mathbb{E}\,\
 line x1=278 y1=154 x2=302 y2=154 stroke=#1e293b sw=1.6 arrow=end
 line x1=686 y1=344 x2=686 y2=374 stroke=#1e293b sw=1.6 arrow=end
 line x1=400 y1=470 x2=374 y2=470 stroke=#1e293b sw=1.6 arrow=end
-line x1=792 y1=420 x2=866 y2=420 stroke=#1e293b sw=1.6 arrow=end
+line x1=756 y1=424 x2=866 y2=420 stroke=#1e293b sw=1.6 arrow=end
 line x1=772 y1=660 x2=866 y2=660 stroke=#1e293b sw=1.6 arrow=end
 
 # ================= closed-loop feedback =================

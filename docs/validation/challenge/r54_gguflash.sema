@@ -141,5 +141,5 @@ line x1=952 y1=560 x2=952 y2=612 arrow=end stroke=#334155 sw=1.6
 
 # ---- stage connectors + closed-loop feedback edge ----
 line x1=512 y1=180 x2=540 y2=180 arrow=end stroke=#334155 sw=1.6
-line x1=940 y1=336 x2=940 y2=348 arrow=end stroke=#334155 sw=1.6
+line x1=940 y1=336 x2=940 y2=424 arrow=end stroke=#334155 sw=1.6
 path d="M 1172 628 L 1208 628 L 1208 126 L 1170 126" arrow=end stroke=#1d4ed8 sw=1.2 dash="6,4"

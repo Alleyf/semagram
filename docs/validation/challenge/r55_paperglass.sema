@@ -1,0 +1,120 @@
+# figure-type: architecture
+# topology: closed-loop — 模型在两个角色间委派页面并在作用域句柄上提交裁决，宿主按 Evidence → Resolve → Gate 主链原子提交或把诊断沿长程回边退回 Repair 区，修复后的提案再回注模型，形成修订闭环
+# evidence: modules=Document Coordinator|Sequential Page Delegates|Injected LLM|Repair on reject|Evidence|Resolve & Commit|Browser Gate; examples=Qwen4-35B-A3B|Qwen3.8 Flash Next|[4]–[6]; numbers=480 px|1100 px|1 px
+# reference: F01 — NeurIPS 2024 framework 类 2 栏骨架：左栏注入模型（裁决与修复），右栏上句柄接口、下确定性宿主；蓝/琥珀双色系贴合 PaperGlass 的 model / interface / host 三层叙事
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Semantic Adjudication (injected model) ----
+rect x=32 y=32 w=480 h=624 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=48 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=p1t x=84 y=98 size=24 weight=700 color=#1d4ed8 text="Semantic Adjudication"
+
+rect x=48 y=112 w=448 h=100 rx=4 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=p1a x=60 y=140 size=20 weight=700 color=#111827 text="Document Coordinator"
+text x=60 y=166 size=20 color=#111827 text="confirms citations, inspects final HTML"
+chip_row x=60 y=174 items="reviews evidence,cross-page joins" w=170 h=30 gap=10 size=20 sw=0.8 colors="#eaf4ff"
+
+line x1=300 y1=212 x2=300 y2=248 stroke=#334155 sw=1.6 arrow=end
+text x=312 y=234 size=20 color=#475569 text="assign pages"
+line x1=200 y1=252 x2=200 y2=216 stroke=#334155 sw=1.6 arrow=end
+text x=188 y=234 size=20 align=end color=#475569 text="boundaries"
+
+rect x=48 y=252 w=448 h=104 rx=4 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=p1b x=60 y=280 size=20 weight=700 color=#111827 text="Sequential Page Delegates"
+illustration x=324 y=258 size=30 kind=doc_row color=#1d4ed8 accent=#b45309 fill=#ffffff
+text x=60 y=306 size=20 color=#111827 text="drafts assigned pages; returns revision"
+text x=60 y=334 size=20 color=#111827 text="+ boundary excerpts"
+text x=300 y=334 size=20 color=#475569 text="1–3 pages/delegate"
+
+rect x=48 y=376 w=448 h=92 rx=4 fill=#f1f7ff stroke=#94a3b8 sw=0.8
+text id=p1c x=60 y=404 size=20 weight=700 color=#111827 text="Injected LLM"
+illustration x=196 y=380 size=36 kind=brain color=#1d4ed8 accent=#b45309 fill=#ffffff
+text x=244 y=406 size=20 color=#b45309 text="untrusted planning"
+chip_row x=60 y=420 items="Qwen4-35B-A3B,Qwen3.8 Flash Next" w=200 h=32 gap=12 size=20 sw=0.8 colors="#eaf4ff"
+
+line x1=300 y1=468 x2=300 y2=504 stroke=#b45309 sw=1.6 arrow=end
+text x=312 y=490 size=20 color=#b45309 text="reject"
+line x1=200 y1=508 x2=200 y2=472 stroke=#1d4ed8 sw=1.6 arrow=end
+text x=188 y=490 size=20 align=end color=#1d4ed8 text="re-submit"
+
+zone x=48 y=508 w=448 h=140 rx=6 fill=none stroke=#b45309 sw=0.8 dash="3,3"
+text id=p1d x=60 y=538 size=20 weight=700 color=#b45309 text="Repair on reject"
+text x=60 y=564 size=20 color=#111827 text="diagnostics + block IDs"
+text x=292 y=564 size=20 color=#111827 text="untrusted proposal"
+text x=60 y=592 size=20 color=#111827 text="repair at revision r"
+text x=292 y=592 size=20 color=#475569 text="repairable proposal"
+text x=60 y=620 size=20 color=#111827 text="re-inspect HTML"
+text x=250 y=620 size=20 color=#475569 text="stable block IDs"
+
+# ---- panel 2: Decision Interface (provenance-scoped handles) ----
+rect x=560 y=32 w=648 h=288 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=572 y=48 size=24 kind=step_badge n=2 color=#b45309
+text id=p2t x=608 y=98 size=24 weight=700 color=#b45309 text="Decision Interface: Scoped Handles"
+
+tokens x=572 y=110 items="Prose,Table,Math,Citation,Figure" w=118 h=32 gap=8 size=16 sw=0.8 colors="#fef3c7"
+
+text x=572 y=172 size=20 weight=700 color=#111827 text="Prose"
+text x=668 y=172 size=20 color=#111827 text="line bounds + hyphens"
+text x=572 y=198 size=20 weight=700 color=#111827 text="Table"
+text x=668 y=198 size=20 color=#111827 text="bind(d,h) + patches"
+text x=572 y=224 size=20 weight=700 color=#111827 text="Math"
+text x=668 y=224 size=20 color=#111827 text="page/role-scoped TeX"
+text x=890 y=172 size=20 weight=700 color=#111827 text="Citation"
+text x=990 y=172 size=20 color=#111827 text="revision-bound [4]–[6]"
+text x=890 y=198 size=20 weight=700 color=#111827 text="Figure"
+text x=990 y=198 size=20 color=#111827 text="crop region, local patch"
+
+rect x=572 y=246 w=624 h=60 rx=2 fill=#fef3c7 stroke=#94a3b8 sw=0.8
+math x=584 y=268 size=16 align=start expr="resolve_E(h,\tau,u) = v_h \quad \text{if } h \in dom(E),\ \tau_h = \tau,\ \pi_h(u) = 1"
+math x=584 y=294 size=16 align=start expr="\tau = (\text{pages}, \text{role}, \text{revision}) \qquad \text{(Eq. 2)}"
+
+# ---- panel 3: Deterministic Host Runtime ----
+rect x=560 y=352 w=648 h=304 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=572 y=362 size=24 kind=step_badge n=3 color=#1d4ed8
+text id=p3t x=608 y=392 size=20 weight=700 color=#111827 text="Deterministic Host Runtime"
+math x=608 y=416 size=16 align=start expr="\text{trusted host};\ \text{sole writer of } D_r"
+
+rect x=572 y=428 w=190 h=120 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=584 y=454 size=20 weight=700 color=#111827 text="Evidence"
+illustration x=690 y=430 size=36 kind=doc_stack color=#1d4ed8 accent=#b45309 fill=#ffffff
+text x=584 y=480 size=16 color=#111827 text="PDF.js documents"
+text x=584 y=500 size=16 color=#111827 text="pixels, glyphs, rules"
+text x=584 y=520 size=16 color=#111827 text="MinerU (initial pass)"
+text x=584 y=540 size=16 color=#111827 text="Pandoc: TeX → MathML"
+
+rect x=778 y=428 w=204 h=120 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=790 y=454 size=20 weight=700 color=#111827 text="Resolve & Commit"
+math x=790 y=478 size=16 align=start expr="\text{check } \sigma_h(u),\ A(D')"
+math x=790 y=500 size=16 align=start expr="\text{reject: keep } D_r"
+text x=790 y=522 size=16 color=#111827 text="return diagnostics"
+
+rect x=998 y=428 w=197 h=120 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=1010 y=454 size=20 weight=700 color=#111827 text="Browser Gate"
+illustration x=1150 y=430 size=36 kind=ui_window color=#1d4ed8 accent=#b45309 fill=#ffffff
+math x=1010 y=478 size=16 align=start expr="C(S,P,D_r)\ \text{(Eq. 4)}"
+math x=1010 y=500 size=16 align=start expr="L(V_r(\text{480 px}))"
+math x=1010 y=520 size=16 align=start expr="\wedge\ L(V_r(\text{1100 px}))"
+text x=1010 y=540 size=16 color=#111827 text="overflow ≤ 1 px"
+
+line x1=762 y1=488 x2=774 y2=488 stroke=#334155 sw=1.6 arrow=end
+line x1=982 y1=488 x2=994 y2=488 stroke=#334155 sw=1.6 arrow=end
+
+rect x=920 y=572 w=276 h=60 rx=4 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=932 y=600 size=20 weight=700 color=#111827 text="Self-contained HTML"
+text x=932 y=624 size=16 color=#475569 text="fresh renders"
+line x1=1090 y1=548 x2=1090 y2=568 stroke=#334155 sw=1.6 arrow=end
+
+# ---- data-flow connectors ----
+path d="M 496 404 L 520 404 L 520 126 L 568 126" stroke=#1d4ed8 sw=1.6 arrow=end
+
+line x1=900 y1=306 x2=900 y2=424 stroke=#1d4ed8 sw=1.6 arrow=end
+text x=888 y=334 size=20 align=end color=#1d4ed8 text="submit handles"
+line x1=960 y1=428 x2=960 y2=310 stroke=#b45309 sw=1.6 arrow=end
+text x=972 y=334 size=20 align=start color=#b45309 text="register handles"
+
+text x=572 y=566 size=16 color=#475569 text="Eq. 3 · atomic commit"
+math x=572 y=592 size=16 align=start expr="(r,D_r,V_r) \mapsto (r+1,D',\emptyset)"
+path d="M 800 548 L 800 628 L 500 628" stroke=#b45309 sw=1.6 arrow=end dash="6,4"
+text x=576 y=618 size=20 color=#b45309 text="reject: diagnostics"

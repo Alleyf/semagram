@@ -1,0 +1,113 @@
+# figure-type: pipeline
+# topology: closed-loop — 输入帧进重建阶段（Program → run → render → difference → coding agent → 回写 Program，外加梯度虚线回边），程序与参数再进压缩阶段（Program → render → rate & distortion → coding agent → reallocate bits），输出帧把 error + bit feedback 送回重建 agent
+# evidence: modules=Reconstruction|Compression|Program P|rate & distortion|Coding agent|Output frames; examples=boat|UVG; numbers=96 frames|0.010–0.015 bpp|272.7 kB; illustrative=difference (e.g.); abbr=VaC=Video-as-Code
+# reference: P01 — NeurIPS 2024 三栏 pipeline 骨架（左窄栏输入、中宽栏重建、右栏压缩 + 输出），真实场景帧贯穿 input/render/difference/output，蓝色系 + 红色梯度回边
+
+canvas w=1240 h=704 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel A: input video ----
+rect x=12 y=166 w=238 h=521 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=0.8
+text id=pa x=52 y=200 size=24 weight=700 color=#111827 text="Input video"
+asset x=24 y=216 w=206 h=138 semantic=photo_sample src="assets/cache/9e482b2e6a4f1733743660b6b851b38e0690a5c112345544efbeede4bc411ba5.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=24 y=388 size=20 color=#111827 text="UVG · boat"
+text x=24 y=412 size=20 color=#111827 text="96 frames"
+text x=24 y=440 size=16 color=#475569 text="boat scene"
+text x=24 y=464 size=16 color=#475569 text="Photo: W.carter / PD"
+
+# ---- panel B: Reconstruction ----
+rect x=253 y=76 w=568 h=461 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=0.8
+illustration x=265 y=84 size=22 kind=step_badge n=1 color=#1d4ed8
+text id=pb x=293 y=108 size=24 weight=700 color=#111827 text="Reconstruction"
+
+rect x=265 y=120 w=520 h=92 rx=6 fill=#d7e6fb stroke=#94a3b8 sw=0.8
+text id=p1 x=277 y=144 size=20 weight=700 color=#111827 text="Program P"
+text x=277 y=168 size=20 color=#111827 text="Geometry"
+math x=392 y=168 size=16 align=start expr="\text{mesh}(V,F)"
+text x=277 y=190 size=20 color=#111827 text="Motion"
+math x=392 y=190 size=16 align=start expr="\text{pose}(t)"
+vec x=470 y=178 w=102 h=18 n=6 dir=h colors="#93c5fd,#60a5fa,#3b82f6,#1d4ed8,#3b82f6,#93c5fd"
+text x=500 y=168 size=20 color=#111827 text="RGB texture"
+math x=628 y=168 size=16 align=start expr="y = \text{rgb}[uv]"
+
+text x=277 y=236 size=20 color=#111827 text="input"
+asset x=277 y=246 w=150 h=96 semantic=photo_sample src="assets/cache/9e482b2e6a4f1733743660b6b851b38e0690a5c112345544efbeede4bc411ba5.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=443 y=236 size=20 color=#111827 text="render"
+asset x=443 y=246 w=150 h=96 semantic=photo_sample src="assets/cache/9e482b2e6a4f1733743660b6b851b38e0690a5c112345544efbeede4bc411ba5.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=609 y=236 size=20 color=#111827 text="difference (e.g.)"
+heatmap x=609 y=246 w=170 h=96 cols=6 rows=4 values="0.06,0.12,0.09,0.22,0.15,0.08;0.10,0.34,0.58,0.72,0.42,0.12;0.08,0.28,0.86,0.94,0.52,0.16;0.05,0.14,0.38,0.44,0.20,0.07" vmin=0 vmax=1 colors="#fff6df,#fb923c,#b91c1c" pad=0 gap=2 rx=1.5 cell_stroke=#ffffff cell_sw=0.8
+
+rect x=265 y=362 w=520 h=64 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text id=p1a x=277 y=390 size=20 weight=700 color=#111827 text="Coding agent"
+icon kind=robot ref=p1a pos=right gap=10 media=1 size=36 color=#1d4ed8
+text x=277 y=416 size=20 color=#111827 text="revises program code"
+
+text x=277 y=458 size=20 color=#475569 text="LPIPS + DISTS + pixel"
+text x=277 y=482 size=20 color=#475569 text="share Z, θ across video"
+text x=277 y=506 size=20 color=#475569 text="straight-through quant."
+
+# ---- panel C: Compression ----
+rect x=832 y=17 w=388 h=540 rx=4 fill=#fffaf0 stroke=#94a3b8 sw=0.8
+illustration x=844 y=25 size=22 kind=step_badge n=2 color=#b45309
+text id=pc x=872 y=53 size=24 weight=700 color=#111827 text="Compression"
+
+rect x=844 y=64 w=340 h=104 rx=6 fill=#fde8c0 stroke=#94a3b8 sw=0.8
+text id=p2 x=856 y=88 size=20 weight=700 color=#111827 text="Program (quant.)"
+text x=856 y=112 size=20 color=#111827 text="RGB texture"
+math x=988 y=112 size=16 align=start expr="\text{shared}"
+text x=856 y=134 size=20 color=#111827 text="Neural texture"
+math x=1010 y=134 size=16 align=start expr="b = \text{bits}[uv]"
+vec x=1096 y=124 w=72 h=16 n=6 dir=h colors="#fde8c0,#fbbf24,#b45309,#fbbf24,#fde8c0,#b45309"
+text x=856 y=156 size=20 color=#111827 text="Neural shader"
+math x=988 y=156 size=16 align=start expr="y + \Phi(y,b)"
+
+text x=856 y=326 size=20 color=#111827 text="render"
+asset x=856 y=206 w=150 h=96 semantic=photo_sample src="assets/cache/9e482b2e6a4f1733743660b6b851b38e0690a5c112345544efbeede4bc411ba5.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+
+rect x=1000 y=192 w=190 h=120 rx=6 fill=#fef3c7 stroke=#94a3b8 sw=0.8
+text x=1010 y=216 size=20 weight=700 color=#111827 text="rate & distortion"
+bars x=1010 y=228 w=170 h=52 dir=h values="46,26,18,10" labels="RGB,Z,mot,time" colors="#1d4ed8,#60a5fa,#93c5fd,#bfdbfe" label_w=52 value_labels=0 label_size=16
+text x=1010 y=300 size=16 color=#475569 text="bits per component"
+
+rect x=844 y=344 w=340 h=64 rx=6 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text id=p2a x=856 y=372 size=20 weight=700 color=#111827 text="Coding agent"
+icon kind=robot ref=p2a pos=right gap=10 media=1 size=36 color=#1d4ed8
+text x=856 y=398 size=20 color=#111827 text="reallocate bits"
+
+text x=856 y=440 size=20 color=#475569 text="0.010–0.015 bpp"
+text x=856 y=464 size=20 color=#475569 text="boat.pyz 272.7 kB"
+text x=856 y=488 size=20 color=#475569 text="gradient refines Z, θ, Φ"
+
+# ---- output strip ----
+text id=pd x=844 y=582 size=20 weight=700 color=#111827 text="Output frames"
+asset x=844 y=612 w=160 h=84 semantic=photo_sample src="assets/cache/9e482b2e6a4f1733743660b6b851b38e0690a5c112345544efbeede4bc411ba5.jpg" frame=1 frame_sw=0.8 rx=2 fit=cover
+text x=1018 y=634 size=20 color=#111827 text="camera path"
+text x=1018 y=658 size=20 color=#111827 text="96 frames"
+
+# ---- stage-internal loops: reconstruction ----
+line x1=520 y1=212 x2=520 y2=242 stroke=#334155 sw=1.6 arrow=end
+text x=532 y=220 size=20 color=#475569 text="run"
+path d="M 452 342 L 436 342 L 436 216" stroke=#b91c1c sw=1.2 arrow=end dash="5,4"
+text x=428 y=220 size=20 align=end color=#b91c1c text="gradient"
+path d="M 352 342 L 352 352 L 694 352 L 694 346" stroke=#334155 sw=1.2 arrow=end
+line x1=593 y1=294 x2=605 y2=294 stroke=#334155 sw=1.6 arrow=end
+line x1=740 y1=342 x2=740 y2=358 stroke=#334155 sw=1.6 arrow=end
+text x=752 y=358 size=20 color=#475569 text="error"
+path d="M 785 394 L 800 394 L 800 140 L 790 140" stroke=#334155 sw=1.2 arrow=end
+
+# ---- stage-internal loops: compression ----
+line x1=980 y1=168 x2=980 y2=202 stroke=#334155 sw=1.6 arrow=end
+text x=992 y=186 size=20 color=#475569 text="run"
+path d="M 870 302 L 856 302 L 856 172" stroke=#b91c1c sw=1.2 arrow=end dash="5,4"
+text x=868 y=190 size=20 align=start color=#b91c1c text="gradient"
+line x1=1006 y1=254 x2=996 y2=254 stroke=#334155 sw=1.6 arrow=end
+line x1=1120 y1=312 x2=1120 y2=340 stroke=#334155 sw=1.6 arrow=end
+text x=1108 y=332 size=20 align=end color=#475569 text="error + bits"
+path d="M 1184 376 L 1204 376 L 1204 100 L 1190 100" stroke=#334155 sw=1.2 arrow=end
+
+# ---- cross-stage and long feedback ----
+line x1=230 y1=285 x2=273 y2=285 stroke=#334155 sw=1.6 arrow=end
+line x1=785 y1=150 x2=840 y2=150 stroke=#334155 sw=1.6 arrow=end
+path d="M 1100 408 L 1100 590 L 980 590 L 980 608" stroke=#334155 sw=1.2 arrow=end
+path d="M 844 654 L 540 654 L 540 430" stroke=#b91c1c sw=1.2 arrow=end dash="6,4"
+text x=560 y=644 size=20 align=start color=#b91c1c text="error + bit feedback"
