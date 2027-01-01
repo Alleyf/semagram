@@ -2623,6 +2623,71 @@ illustration kind=stack_cards x=150 y=72 size=36 color=#0f766e accent=#b45309 fi
     assert.equal(rg.paperIllustrationFor({ title: "Audio Stream" }), "waveform", "an audio panel must get a waveform illustration");
     assert.equal(rg.paperIllustrationFor({ title: "LLM Backbone" }), null, "a plain model panel keeps its icon (no illustration rule matches its title)");
   }
+
+  // round 53: a glyph vocabulary must not borrow words from a neighbouring mechanism, and borrowed metaphors are rejected
+  {
+    const sem53 = await import(pathToFileURL(path.join(S, "_semantics.mjs")).href);
+    const tables = { ICON: sem53.ICON_SEMANTICS, ILLUSTRATION: sem53.ILLUSTRATION_SEMANTICS, ROLE: sem53.ROLE_SEMANTICS };
+    for (const [name, tbl] of Object.entries(tables)) {
+      for (const [kind, words] of Object.entries(tbl)) {
+        const seen = new Set();
+        for (const w of words) {
+          assert.ok(typeof w === "string" && w.length > 0 && w === w.trim().toLowerCase(), `${name}.${kind} has a dirty keyword ${JSON.stringify(w)}`);
+          assert.ok(!seen.has(w), `${name}.${kind} repeats the keyword "${w}"`);
+          seen.add(w);
+        }
+      }
+    }
+    const rejected = [
+      ["flask", "Physics Simulator", sem53.ILLUSTRATION_SEMANTICS],
+      ["gear", "Shared Flow", sem53.ILLUSTRATION_SEMANTICS],
+      ["database", "Guided Retrieval", sem53.ILLUSTRATION_SEMANTICS],
+      ["magnifier", "Query Activation and Propagation", sem53.ILLUSTRATION_SEMANTICS],
+      ["waveform", "Frozen expert", sem53.ILLUSTRATION_SEMANTICS],
+      ["matrix", "Gated delta rule", sem53.ILLUSTRATION_SEMANTICS],
+      ["flask", "Physics Simulator", sem53.ICON_SEMANTICS],
+      ["database", "Guided Retrieval", sem53.ICON_SEMANTICS],
+      ["camera", "Query anchors", sem53.ICON_SEMANTICS],
+      ["droplet", "Prior scheduler", sem53.ICON_SEMANTICS],
+      ["layers", "Posterior rule", sem53.ICON_SEMANTICS],
+      ["compass", "Stage step", sem53.ICON_SEMANTICS],
+      ["scroll", "Question form", sem53.ICON_SEMANTICS],
+      ["gavel", "Question format", sem53.ICON_SEMANTICS],
+      ["molecule", "Question step", sem53.ICON_SEMANTICS],
+      ["eye", "Query tokens", sem53.ROLE_SEMANTICS],
+      ["sparkles", "Decode diffusion", sem53.ROLE_SEMANTICS],
+      ["tag", "Answer format", sem53.ROLE_SEMANTICS],
+      ["checklist", "Answer steps", sem53.ROLE_SEMANTICS],
+      ["chat", "Question format", sem53.ROLE_SEMANTICS],
+    ];
+    for (const [kind, label, tbl] of rejected) {
+      assert.equal(sem53.keywordHit(kind, label, tbl), false, `${kind} must not stand for "${label}"`);
+    }
+    const kept = [
+      ["gear", "EAPO Optimization", sem53.ILLUSTRATION_SEMANTICS],
+      ["gear", "Policy optimization step", sem53.ILLUSTRATION_SEMANTICS],
+      ["database", "KV cache · capacity T", sem53.ILLUSTRATION_SEMANTICS],
+      ["stack_cards", "Hybrid Memory Bank", sem53.ILLUSTRATION_SEMANTICS],
+      ["render_grid", "Relit views", sem53.ILLUSTRATION_SEMANTICS],
+      ["magnifier", "Guided Retrieval", sem53.ILLUSTRATION_SEMANTICS],
+      ["magnifier", "Evidence search", sem53.ILLUSTRATION_SEMANTICS],
+      ["magnifier", "Retrieval sufficiency", sem53.ILLUSTRATION_SEMANTICS],
+      ["flask", "Chemistry lab", sem53.ILLUSTRATION_SEMANTICS],
+      ["database", "KV cache", sem53.ICON_SEMANTICS],
+      ["layers", "Posterior layers", sem53.ICON_SEMANTICS],
+      ["eye", "Gaze target", sem53.ROLE_SEMANTICS],
+      ["chat", "Dialogue turn", sem53.ROLE_SEMANTICS],
+    ];
+    for (const [kind, label, tbl] of kept) {
+      assert.equal(sem53.keywordHit(kind, label, tbl), true, `${kind} must still match "${label}"`);
+    }
+    for (const name of ["r53_dualsim", "r53_gairagent", "r53_lgmem"]) {
+      const res = auditStyle(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+      assert.ok(res.paperGlyphs >= 1, `${name} must configure at least one paper-specific illustration / asset (got ${res.paperGlyphs})`);
+      assert.equal(res.iconSemantic, 0, `${name} glyphs must match the label they sit beside (got ${res.iconSemantic})`);
+      assert.equal(res.warnings.length, 0, `${name} must audit clean: ${res.warnings.join(" | ")}`);
+    }
+  }
 }
 
 // round 43: expanded icon + illustration library and the media tier (media=1, new glyphs)

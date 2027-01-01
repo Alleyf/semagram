@@ -1,0 +1,136 @@
+# figure-type: architecture
+# topology: closed-loop — 三个 agent 在渲染求解器上诊断-规划-重拟合的迭代闭环，EAPO 在环路输出上做物理精修
+# evidence: modules=Scene Analysis Agent|Evaluator Agent|Planner Agent|Gaussian Inverse Renderer|Loop output|Emitter-Aware Physical Optimization; examples=modern kitchen|Indoor|Outdoor; numbers=20%; illustrative=Defect scores|Sky visibility|Warm / cool light; abbr=EAPO=Emitter-Aware Physical Optimization
+# reference: F01 — 指定参考图 F01（NeurIPS 2024，2 栏 2 面板，aspect 2.43，tones blue/yellow）
+
+canvas w=1240 h=688 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: GaIR-Agent Loop ----
+rect x=32 y=32 w=496 h=624 rx=6 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=48 y=42 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=72 size=24 weight=700 color=#1d4ed8 text="GaIR-Agent Loop"
+illustration kind=robot x=304 y=40 size=44 color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+
+# input: posed multi-view RGB of an indoor scene + fixed Gaussian geometry
+rect x=48 y=92 w=464 h=120 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+asset x=56 y=98 w=156 h=108 semantic=photo_sample src="assets/cache/7752df2451f20b382a9c0942cb913f81f788c9c35ddacbc3c3c7eeb3af3af36c.jpg" frame=1 rx=2 fit=cover clip=round
+text x=224 y=134 size=20 color=#111827 text="Posed multi-view RGB"
+text x=224 y=162 size=20 color=#111827 text="Fixed Gaussian geometry"
+illustration kind=point_cloud x=460 y=124 size=40 color=#1d4ed8 accent=#1d4ed8 fill=#ffffff
+text x=224 y=194 size=16 color=#475569 text="Scene: modern kitchen"
+
+# Scene Analysis Agent: light initialization B0 + related-view groups C
+rect x=48 y=228 w=216 h=132 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_sa x=60 y=254 size=20 weight=700 color=#111827 text="Scene Analysis Agent"
+text x=60 y=280 size=20 color=#111827 text="View groups C"
+tokens x=60 y=288 w=30 h=24 items="v1,v2,v3,v4" gap=4 rx=3 colors="#dbeafe,#bfdbfe,#93c5fd,#bfdbfe" size=16 sw=1.2
+text x=60 y=326 size=20 color=#111827 text="Light proxies B0"
+vec x=60 y=334 n=6 cw=18 ch=16 dir=h colors="#fde68a,#fcd34d,#f59e0b,#fbbf24,#f59e0b,#fcd34d" label_size=16
+
+# Gaussian Inverse Renderer: fit A, R, M + lighting, render RGB + materials
+rect x=48 y=376 w=216 h=132 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_sv x=60 y=400 size=16 weight=700 color=#111827 wrap=196 text="Gaussian Inverse Renderer"
+text x=60 y=440 size=20 color=#111827 text="Fit A, R, M + lighting"
+tokens x=60 y=448 w=34 h=24 items="A,R,M" gap=6 rx=3 colors="#dbeafe,#bfdbfe,#93c5fd" size=16 sw=1.2
+text x=60 y=494 size=16 color=#111827 text="Render RGB + materials"
+
+# Active supervision S_t selected by the Planner, fed back into the fit
+rect x=48 y=524 w=216 h=108 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8 dash="3,3"
+text id=t_as x=60 y=550 size=20 weight=700 color=#111827 text="Active supervision"
+tokens x=60 y=558 w=56 h=26 items="G1·A,G2·R,G3·M" gap=4 rx=3 colors="#dbeafe,#fef3c7,#dbeafe" size=16 sw=1.2
+text x=60 y=606 size=20 color=#111827 text="Group × attribute"
+
+# Evaluator Agent: explicit defect-scoring rules over view groups x attributes
+rect x=296 y=228 w=216 h=172 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_ev x=308 y=254 size=20 weight=700 color=#111827 text="Evaluator Agent"
+text x=308 y=280 size=20 color=#111827 text="Sample 20% views"
+text x=308 y=302 size=20 color=#111827 text="Defect scores"
+heatmap x=340 y=308 w=160 h=60 cols=3 rows=3 gap=2 rx=2 values="0.85,0.2,0.15;0.35,0.7,0.2;0.25,0.3,0.8" vmin=0 vmax=1 colors="#f8fafc,#fcd34d,#b45309" xlabels="A,R,M" ylabels="G1,G2,G3" label_size=16 label_pad=4 pad=20
+math x=308 y=394 size=16 align=start expr="s_{iq} = \sum_{j} c_{iqj} d_{iqj}"
+
+# Planner Agent: select group-attribute supervision and configure the next fit
+rect x=296 y=420 w=216 h=104 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_pl x=308 y=446 size=20 weight=700 color=#111827 text="Planner Agent"
+text x=308 y=470 size=16 color=#111827 text="Select group × attribute"
+chip_row x=308 y=478 w=56 h=26 items="G1·A,G2·R,G3·M" gap=4 rx=4 colors="#dbeafe,#fef3c7,#dbeafe" size=16 color=#111827
+text x=308 y=518 size=16 color=#111827 text="h = (λ, η, n, κ)"
+
+# grouped pseudo-label generator turns new requests into cached targets
+rect x=296 y=536 w=216 h=48 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=308 y=560 size=16 weight=700 color=#111827 wrap=180 text="Grouped pseudo-label generator"
+
+# loop output: editable materials + lighting refined by EAPO
+rect x=296 y=594 w=216 h=58 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_lo x=308 y=616 size=20 weight=700 color=#111827 text="Loop output"
+illustration kind=stack_cards x=468 y=600 size=30 color=#1d4ed8 accent=#1d4ed8 fill=#eaf4ff
+text x=308 y=640 size=16 color=#111827 text="Target cache · Y"
+
+# ---- data-flow connectors (panel 1) ----
+line x1=164 y1=212 x2=164 y2=228 stroke=#334155 sw=1.6 arrow=end
+line x1=156 y1=360 x2=156 y2=376 stroke=#334155 sw=1.6 arrow=end
+line x1=264 y1=300 x2=296 y2=300 stroke=#334155 sw=1.6 arrow=end
+path d="M 264 440 L 280 440 L 280 410 L 404 410 L 404 400" arrow=end stroke=#334155 sw=1.6
+line x1=420 y1=400 x2=420 y2=420 stroke=#334155 sw=1.6 arrow=end
+line x1=420 y1=524 x2=420 y2=536 stroke=#334155 sw=1.6 arrow=end
+line x1=420 y1=584 x2=420 y2=594 stroke=#334155 sw=1.6 arrow=end
+path d="M 296 604 L 280 604 L 280 516 L 256 516 L 256 508" arrow=end stroke=#334155 sw=1.6
+line x1=156 y1=524 x2=156 y2=508 stroke=#334155 sw=1.6 arrow=end
+
+# ---- panel 2: EAPO Optimization ----
+rect x=540 y=32 w=668 h=620 rx=6 fill=#fffaf0 stroke=#94a3b8 sw=1.2
+illustration x=556 y=42 size=24 kind=step_badge n=2 color=#b45309
+text id=pt1 x=592 y=72 size=24 weight=700 color=#111827 text="EAPO Optimization"
+illustration kind=gear x=808 y=40 size=44 color=#b45309 accent=#b45309 fill=#fff6df
+text x=592 y=104 size=16 weight=700 color=#b45309 text="Emitter-Aware Physical Optimization"
+
+# Source calibration: indoor emission + proxies, outdoor sun + sky
+rect x=556 y=124 w=320 h=208 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_sc x=568 y=152 size=20 weight=700 color=#111827 text="Source Calibration"
+text x=568 y=184 size=16 weight=700 color=#b45309 text="Indoor"
+text x=568 y=212 size=20 color=#111827 text="Visible emission"
+chip_row x=740 y=196 w=38 h=26 items="E1,E2,E3" gap=6 rx=4 colors="#fde68a,#fcd34d,#f59e0b" size=16 color=#111827
+text x=568 y=246 size=20 color=#111827 text="Proxy light"
+chip_row x=700 y=230 w=38 h=26 items="P1,P2,P3" gap=6 rx=4 colors="#dbeafe,#bfdbfe,#93c5fd" size=16 color=#111827
+text x=568 y=280 size=16 weight=700 color=#b45309 text="Outdoor"
+text x=568 y=308 size=20 color=#111827 text="Sun + sky"
+vec x=700 y=286 n=4 cw=28 ch=28 dir=h colors="#fde68a,#fcd34d,#f59e0b,#fbbf24" label_size=16
+
+# Visibility-aware transport: one-bounce reflection indoors, sky visibility outdoors
+rect x=900 y=124 w=292 h=208 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_vt x=912 y=152 size=20 weight=700 color=#111827 text="Visibility-aware Transport"
+text x=912 y=184 size=16 weight=700 color=#b45309 text="Indoor"
+text x=912 y=210 size=20 color=#111827 text="One-bounce reflection"
+tokens x=912 y=218 w=34 h=26 items="s1,s2,s3" gap=4 rx=4 colors="#dbeafe" size=16 sw=1.2
+text x=912 y=270 size=16 weight=700 color=#b45309 text="Outdoor"
+text x=912 y=296 size=20 color=#111827 text="Sky visibility"
+heatmap x=1080 y=262 w=100 h=48 cols=4 rows=2 gap=2 rx=2 colors="#fff6df,#fcd34d,#b45309" pad=2
+
+# Anchored physical refinement: warm-up then joint refinement with soft anchors
+rect x=556 y=352 w=636 h=176 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_ar x=568 y=380 size=20 weight=700 color=#111827 text="Anchored Refinement"
+text x=960 y=380 size=16 weight=700 color=#b45309 text="Planner refinement plan"
+box3d x=568 y=398 w=176 h=44 depth=8 fill=#fff6df stroke=#94a3b8 sw=0.8 top=#fdecc8 side=#fcd34d label="Lighting warm-up" label_size=16 label_color=#111827
+box3d x=804 y=398 w=168 h=44 depth=8 fill=#eaf4ff stroke=#94a3b8 sw=0.8 top=#dbeafe side=#93c5fd label="Joint refinement" label_size=16 label_color=#111827
+line x1=744 y1=420 x2=800 y2=420 stroke=#334155 sw=1.6 arrow=end
+text x=568 y=468 size=16 color=#475569 text="Materials fixed"
+text x=804 y=468 size=16 color=#475569 text="Soft anchors"
+text x=1000 y=420 size=16 color=#111827 text="Q = A, R · indoor"
+text x=1000 y=448 size=16 color=#111827 text="Q = A, R, M · outdoor"
+math x=568 y=506 size=16 align=start expr="L_{EAPO} = \ell^{sat}_{rgb} + \sum_{q \in Q} \beta_q \ell^{anchor}_q + \gamma_r R_r + R_{illum}"
+
+# Output: editable materials, lighting and relighting
+rect x=556 y=548 w=636 h=88 rx=8 fill=#e0f4e8 stroke=#94a3b8 sw=0.8
+text id=t_out x=568 y=578 size=20 weight=700 color=#111827 text="Materials + lighting"
+text x=568 y=606 size=16 color=#475569 text="Editable A, R, M"
+text x=780 y=578 size=20 weight=700 color=#111827 text="Relit views"
+text x=780 y=606 size=16 color=#475569 text="Warm / cool light"
+
+# ---- data-flow connectors (panel 2) ----
+line x1=876 y1=228 x2=900 y2=228 stroke=#334155 sw=1.6 arrow=end
+line x1=1046 y1=332 x2=1046 y2=352 stroke=#334155 sw=1.6 arrow=end
+line x1=874 y1=528 x2=874 y2=548 stroke=#334155 sw=1.6 arrow=end
+path d="M 512 620 L 534 620 L 534 104 L 560 104 L 560 124" arrow=end stroke=#b45309 sw=1.6
+
+# scene photo credit
+text x=32 y=678 size=16 color=#475569 text="Scene photo: modern kitchen — Shixart1985 / CC BY 2.0, Wikimedia Commons"
