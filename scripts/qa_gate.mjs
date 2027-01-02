@@ -295,6 +295,9 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
   //     `figure=`) stay exempt, the same contract scope style-audit uses for its modern gates.
   const arrowGap = [];
   const flowMissing = [];
+  const flowUncovered = [];
+  const flowOrphan = [];
+  const flowLeak = [];
   const canvasLine = (src.match(/^canvas\b.*$/m) || [""])[0];
   const legacyFigure = /^#\s*reference:\s*legacy\b/im.test(src) || !/\bfigure=/.test(canvasLine);
   if (!legacyFigure && cw && ch) {
@@ -397,6 +400,77 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
         });
         if (!ok) flowMissing.push({ edge: `${a} -> ${b}`, why: "no wire runs from A to B" });
       }
+
+      // Round 58: `# flow:` is self-attested — the loop above only proves that the edges it names
+      // are drawn, so a declared module that never joins the flow, a module card that no wire
+      // touches, and a results/benchmark chart wired in as a method's downstream all still pass.
+      // Under a declared `# flow:` the closure is audited too:
+      //   flowUncovered  a module in `# evidence: modules=` that neither appears in `# flow:` nor
+      //                  carries a wire (its label, its card, or — for a panel title — its stage)
+      //   flowOrphan     a module-scale card (>=20px title, 0.5-6% canvas, not nested) with no wire
+      //   flowLeak       an arrow head landing on a data glyph (bars/heatmap/curve) whose caption
+      //                  or host card title reads as a result/metric (%, results, benchmark, ...)
+      const glyphTypes = new Set(["bars", "curve", "heatmap"]);
+      const solidShapes = shapes.filter((a) => !glyphTypes.has(a.type));
+      const wireEnds = connectors.filter((s) => s.marker && s.segs.length).map((s) => ({ tail: s.segs[0][0], head: s.segs[s.segs.length - 1][1] }));
+      const nearWire = (b, tol = 8) => wireEnds.some((e) => [e.tail, e.head].some((p) => borderDist(p, b) <= tol || insideBox(p, b)));
+      const holderCard = (t) => {
+        const c = [(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2];
+        return solidShapes.filter((sh) => insideBox(c, sh.box) && area(sh.box) >= cw * ch * 0.004).sort((a, b) => area(a.box) - area(b.box))[0] || null;
+      };
+      const normTexts = (name) => {
+        const n = normFlow(name);
+        return texts.filter((t) => { const tt = normFlow(t.text); return tt === n || tt.includes(n) || (n.includes(tt) && tt.length >= 4); });
+      };
+      const sameName = (a, b) => { const x = normFlow(a), y = normFlow(b); return x === y || (x.length >= 3 && y.includes(x)) || (y.length >= 3 && x.includes(y)); };
+      const namedInFlow = (name) => edges.some(([a, b]) => sameName(a, name) || sameName(b, name));
+      const evDecl = /^#\s*evidence:\s*(.+)$/mi.exec(src);
+      const declaredModules = evDecl ? String((/modules=([^;]+)/.exec(evDecl[1]) || [])[1] || "").split("|").map((v) => v.trim()).filter(Boolean) : [];
+      for (const name of declaredModules) {
+        if (namedInFlow(name)) continue;
+        const labels = normTexts(name);
+        let covered = false;
+        for (const t of labels) {
+          if (nearWire(t.box)) { covered = true; break; }
+          const card = holderCard(t);
+          if (!card) continue;
+          if (!containers.has(card)) { if (nearWire(card.box)) { covered = true; break; } continue; }
+          // a label sitting at the top of a panel names that stage: the stage joins the flow when
+          // the panel or any card inside it carries a wire
+          if (t.box[1] - card.box[1] <= 26 && (nearWire(card.box) || shapes.some((o) => o !== card && isCard(o) && boxHas(card.box, o.box) && nearWire(o.box)))) { covered = true; break; }
+        }
+        if (!covered) flowUncovered.push({ module: name, why: labels.length ? "no wire on its label or card" : "no label for module" });
+      }
+      for (const card of solidShapes.filter((a) => a.kind === "shape" && !containers.has(a) && isCard(a) && area(a.box) >= cw * ch * 0.005 && area(a.box) <= cw * ch * 0.06)) {
+        const inner = texts.filter((t) => insideBox([(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2], card.box));
+        const title = inner.slice().sort((a, b) => (b.fontSize || 0) - (a.fontSize || 0))[0];
+        if (!title || (title.fontSize || 0) < 20) continue;
+        if (nearWire(card.box)) continue;
+        if (namedInFlow(title.text) || declaredModules.some((m) => sameName(m, title.text))) continue;
+        // a sub-card of a declared module (a flow node's own rows, sub-boxes, list items) belongs
+        // to that module rather than floating on its own
+        const titleOf = (b) => texts.filter((t) => { const c = [(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2]; return insideBox(c, b) && !solidShapes.some((o) => o.kind === "shape" && boxHas(b, o.box) && insideBox(c, o.box)); }).sort((a, b2) => (b2.fontSize || 0) - (a.fontSize || 0))[0];
+        const hostChain = (c) => solidShapes.filter((o) => o !== c && o.kind === "shape" && boxHas(o.box, c.box)).sort((a, b2) => area(a.box) - area(b2.box));
+        let hosted = false;
+        for (const h of hostChain(card)) { const ht = titleOf(h.box); if (ht && (namedInFlow(ht.text) || declaredModules.some((m) => sameName(m, ht.text)))) { hosted = true; break; } }
+        if (hosted) continue;
+        flowOrphan.push({ card: String(title.text).slice(0, 24), box: card.box.map(Math.round) });
+      }
+      const resultsWord = /\b(results?|benchmarks?|metrics?|evaluation|eval|accuracy|misuse|success rate|win rate|performance|findings?|leaderboard)\b|%/i;
+      for (const g of atoms.filter((a) => glyphTypes.has(a.type) && a.box)) {
+        const cap = texts.filter((t) => t.box[3] <= g.box[1] + 4 && t.box[3] >= g.box[1] - 44 && t.box[2] >= g.box[0] - 8 && t.box[0] <= g.box[2] + 8).sort((a, b) => b.box[3] - a.box[3])[0];
+        const host = solidShapes.filter((sh) => sh.kind === "shape" && insideBox([(g.box[0] + g.box[2]) / 2, (g.box[1] + g.box[3]) / 2], sh.box)).sort((a, b) => area(a.box) - area(b.box))[0];
+        const hostTitle = host ? texts.filter((t) => insideBox([(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2], host.box)).sort((a, b) => (b.fontSize || 0) - (a.fontSize || 0))[0] : null;
+        const caption = cap ? String(cap.text) : "";
+        const heading = hostTitle ? String(hostTitle.text) : "";
+        if (!resultsWord.test(caption) && !resultsWord.test(heading)) continue;
+        for (const e of wireEnds) {
+          const onCard = host && !containers.has(host) && (borderDist(e.head, host.box) <= 6 || insideBox(e.head, host.box));
+          if (borderDist(e.head, g.box) <= 6 || insideBox(e.head, g.box) || onCard) {
+            flowLeak.push({ head: e.head.map(Math.round), glyph: g.type, caption: (caption || heading).slice(0, 30) });
+          }
+        }
+      }
     }
   }
 
@@ -414,12 +488,15 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
     arrowThroughNode: arrowThroughNode.length,
     arrowGap: arrowGap.length,
     flowMissing: flowMissing.length,
+    flowUncovered: flowUncovered.length,
+    flowOrphan: flowOrphan.length,
+    flowLeak: flowLeak.length,
     codeResidue: residue.length,
     primitives,
     maxType,
     svgKB: Math.round(svgBytes / 1024),
   };
-  const pass = counts.overflow === 0 && counts.textOverlap === 0 && counts.textLineCross === 0 && counts.arrowThroughNode === 0 && counts.arrowGap === 0 && counts.flowMissing === 0 && counts.codeResidue === 0 && primitives <= 1500 && maxType <= 800 && svgBytes <= 1536 * 1024;
+  const pass = counts.overflow === 0 && counts.textOverlap === 0 && counts.textLineCross === 0 && counts.arrowThroughNode === 0 && counts.arrowGap === 0 && counts.flowMissing === 0 && counts.flowUncovered === 0 && counts.flowOrphan === 0 && counts.flowLeak === 0 && counts.codeResidue === 0 && primitives <= 1500 && maxType <= 800 && svgBytes <= 1536 * 1024;
   return {
     input: path.relative(root, path.resolve(input)).split(String.fromCharCode(92)).join("/"),
     pass,
@@ -431,6 +508,9 @@ export function qaOf(input, { engine, theme = "original" } = {}) {
       arrowThroughNode: arrowThroughNode.slice(0, 12),
       arrowGap: arrowGap.slice(0, 12),
       flowMissing: flowMissing.slice(0, 12),
+      flowUncovered: flowUncovered.slice(0, 12),
+      flowOrphan: flowOrphan.slice(0, 12),
+      flowLeak: flowLeak.slice(0, 12),
       codeResidue: residue.slice(0, 12),
       geometryObstacles: geo.obstacles?.count || 0,
     },
@@ -473,6 +553,9 @@ function main() {
         arrowThroughNode: measured.reduce((s, c) => s + c.counts.arrowThroughNode, 0),
         arrowGap: measured.reduce((s, c) => s + (c.counts.arrowGap || 0), 0),
         flowMissing: measured.reduce((s, c) => s + (c.counts.flowMissing || 0), 0),
+        flowUncovered: measured.reduce((s, c) => s + (c.counts.flowUncovered || 0), 0),
+        flowOrphan: measured.reduce((s, c) => s + (c.counts.flowOrphan || 0), 0),
+        flowLeak: measured.reduce((s, c) => s + (c.counts.flowLeak || 0), 0),
         codeResidue: measured.reduce((s, c) => s + c.counts.codeResidue, 0),
       },
       cases: measured,
@@ -486,9 +569,9 @@ function main() {
     if (typeof opts.out === "string") { fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true }); fs.writeFileSync(path.resolve(opts.out), JSON.stringify(report, null, 2) + "\n", "utf8"); }
     if (opts.json) console.log(JSON.stringify(report, null, 2));
     else {
-      console.log(`qa gate [${opts.set}]: ${report.pass}/${report.measured} pass  overflow=${report.totals.overflow} textOverlap=${report.totals.textOverlap} textLineCross=${report.totals.textLineCross} arrowThroughNode=${report.totals.arrowThroughNode} arrowGap=${report.totals.arrowGap} flowMissing=${report.totals.flowMissing} codeResidue=${report.totals.codeResidue}`);
+      console.log(`qa gate [${opts.set}]: ${report.pass}/${report.measured} pass  overflow=${report.totals.overflow} textOverlap=${report.totals.textOverlap} textLineCross=${report.totals.textLineCross} arrowThroughNode=${report.totals.arrowThroughNode} arrowGap=${report.totals.arrowGap} flowMissing=${report.totals.flowMissing} flowUncovered=${report.totals.flowUncovered} flowOrphan=${report.totals.flowOrphan} flowLeak=${report.totals.flowLeak} codeResidue=${report.totals.codeResidue}`);
       for (const c of measured) {
-        const bad = Object.entries(c.counts).filter(([k, v]) => ["overflow", "textOverlap", "textLineCross", "arrowThroughNode", "arrowGap", "codeResidue"].includes(k) && v > 0).map(([k, v]) => `${k}=${v}`);
+        const bad = Object.entries(c.counts).filter(([k, v]) => ["overflow", "textOverlap", "textLineCross", "arrowThroughNode", "arrowGap", "flowMissing", "flowUncovered", "flowOrphan", "flowLeak", "codeResidue"].includes(k) && v > 0).map(([k, v]) => `${k}=${v}`);
         console.log(`  ${c.pass ? "ok  " : "FAIL"} ${c.id}  prims=${c.counts.primitives} svg=${c.counts.svgKB}KB${bad.length ? "  [" + bad.join(" ") + "]" : ""}`);
       }
     }
@@ -500,7 +583,7 @@ function main() {
   if (opts.json) console.log(JSON.stringify(rep, null, 2));
   else {
     console.log(`${rep.input}: ${rep.pass ? "PASS" : "FAIL"}`);
-    console.log(`  overflow=${rep.counts.overflow} textOverlap=${rep.counts.textOverlap} textLineCross=${rep.counts.textLineCross} arrowThroughNode=${rep.counts.arrowThroughNode} arrowGap=${rep.counts.arrowGap} flowMissing=${rep.counts.flowMissing} codeResidue=${rep.counts.codeResidue} primitives=${rep.counts.primitives} svg=${rep.counts.svgKB}KB`);
+    console.log(`  overflow=${rep.counts.overflow} textOverlap=${rep.counts.textOverlap} textLineCross=${rep.counts.textLineCross} arrowThroughNode=${rep.counts.arrowThroughNode} arrowGap=${rep.counts.arrowGap} flowMissing=${rep.counts.flowMissing} flowUncovered=${rep.counts.flowUncovered} flowOrphan=${rep.counts.flowOrphan} flowLeak=${rep.counts.flowLeak} codeResidue=${rep.counts.codeResidue} primitives=${rep.counts.primitives} svg=${rep.counts.svgKB}KB`);
     for (const [k, v] of Object.entries(rep.details)) if (Array.isArray(v) && v.length) console.log(`  ${k}: ${JSON.stringify(v.slice(0, 5))}`);
   }
   if (!rep.pass) process.exitCode = 1;

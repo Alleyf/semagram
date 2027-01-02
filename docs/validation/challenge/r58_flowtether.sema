@@ -1,0 +1,176 @@
+# figure-type: pipeline
+# topology: closed-loop — 在线蒸馏按轮次 r → r+1 闭环：教师衰减 rollout 与超时尾截断采集决策，双尺度连续监督更新学生 θ 后回到下一轮采样
+# evidence: modules=Online Rollout|Continuous Velocity Matching|Full-Chain Action|Teacher-Decay|Timeout-Tail|Round Pool|Joint Loss|Update θ; examples=SmolVLA-0.45B|π0.5; numbers=Rdecay = 50|p0 = 0.5|N = 10|N = 5
+# reference: P01 — pipeline 类三栏面板骨架（NeurIPS 2024 P01，3 栏 3 面板，蓝调，body 1.92%W），按 (a) rollout → (b) 连续速度匹配 → (c) 全链动作对齐的数据流分栏
+# flow: Teacher-Decay -> Timeout-Tail ; Timeout-Tail -> Round Pool ; Round Pool -> Recorded Euler trace ; Round Pool -> Shared Noise ; Recorded Euler trace -> Velocity at query ; Velocity at query -> Velocity loss ; Velocity loss -> Joint Loss ; Full-Chain Action -> Joint Loss ; Joint Loss -> Update θ ; Update θ -> Next round ; Next round -> Teacher-Decay
+
+canvas w=1240 h=704 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf tokens.sw=1.2
+
+# ---- panel (a): Online Rollout ----
+rect id=panel_a x=32 y=88 w=264 h=584 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=40 y=96 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=ptA x=68 y=124 size=20 weight=700 color=#111827 text="Online Rollout"
+rect id=c_teach x=44 y=140 w=240 h=192 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=t_td x=56 y=164 size=20 weight=700 color=#111827 text="Teacher-Decay"
+text x=56 y=188 size=20 weight=700 color=#111827 text="Rollout"
+bars id=b_decay x=56 y=198 w=216 h=96 dir=v values="0.5,0.43,0.25,0.07,0" labels="0,12,25,37,50" colors="#b45309" label_size=16
+text x=56 y=320 size=16 color=#475569 text="p0 = 0.5 · Rdecay = 50"
+rect id=c_timeout x=44 y=344 w=240 h=148 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=t_tt x=56 y=368 size=20 weight=700 color=#111827 text="Timeout-Tail"
+text x=56 y=392 size=20 weight=700 color=#111827 text="Truncation"
+text x=56 y=420 size=16 color=#111827 text="Success"
+rect x=124 y=408 w=140 h=14 rx=2 fill=#c9f0da stroke=#94a3b8 sw=0.8
+text x=56 y=448 size=16 color=#111827 text="Timeout"
+rect x=124 y=436 w=64 h=14 rx=2 fill=#bfdbfe stroke=#94a3b8 sw=0.8
+rect x=188 y=436 w=76 h=14 rx=2 fill=#fecdd3 stroke=#94a3b8 sw=0.8
+line x1=188 y1=430 x2=188 y2=458 stroke=#be123c sw=1.2 dash="3,3"
+math x=56 y=480 size=16 expr="\bar{L}_r(g)"
+text x=120 y=480 size=16 color=#475569 text="causal, r' < r"
+rect id=c_pool x=44 y=504 w=240 h=60 rx=4 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text id=t_pool x=56 y=530 size=20 weight=700 color=#111827 text="Round Pool"
+text x=56 y=554 size=16 color=#111827 text="Retained decisions"
+illustration kind=stack_cards x=234 y=510 size=36 n=3 color=#2563eb accent=#f59e0b fill=#e9f8ee
+rect id=c_env x=44 y=576 w=240 h=88 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=56 y=584 w=96 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=68 y=604 size=20 weight=700 color=#111827 text="Policy"
+rect x=160 y=584 w=96 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=168 y=604 size=20 color=#111827 text="Action a"
+rect x=148 y=620 w=124 h=42 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+illustration kind=robot x=154 y=626 size=30 color=#1d4ed8 accent=#f59e0b
+text x=190 y=648 size=16 color=#111827 text="Env E"
+rect x=56 y=626 w=84 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=68 y=646 size=20 color=#111827 text="Obs. o"
+line x1=152 y1=598 x2=160 y2=598 stroke=#334155 sw=1.6 arrow=end
+line x1=208 y1=612 x2=208 y2=620 stroke=#334155 sw=1.6 arrow=end
+line x1=148 y1=640 x2=140 y2=640 stroke=#334155 sw=1.6 arrow=end
+line x1=98 y1=626 x2=98 y2=612 stroke=#334155 sw=1.6 arrow=end
+
+# ---- panel (b): Continuous Velocity Matching ----
+rect id=panel_b x=328 y=88 w=488 h=440 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=344 y=96 size=24 kind=step_badge n=2 color=#1d4ed8
+text id=ptB x=376 y=124 size=20 weight=700 color=#1d4ed8 text="Continuous Velocity Matching"
+text x=376 y=150 size=16 color=#475569 text="Fine scale · continuous"
+text x=800 y=150 size=16 align=end color=#475569 text="one query per interval"
+rect id=c_trace x=344 y=164 w=248 h=224 rx=4 fill=#f1f7ff stroke=#cbd5e1 sw=0.8
+text id=t_trace x=356 y=192 size=20 weight=700 color=#111827 text="Recorded Euler trace"
+line x1=364 y1=228 x2=382 y2=234 stroke=#334155 sw=1.2
+line x1=382 y1=234 x2=402 y2=246 stroke=#334155 sw=1.2
+line x1=402 y1=246 x2=420 y2=240 stroke=#334155 sw=1.2
+line x1=420 y1=240 x2=440 y2=240 stroke=#334155 sw=1.2
+line x1=440 y1=240 x2=458 y2=246 stroke=#334155 sw=1.2
+line x1=458 y1=246 x2=478 y2=258 stroke=#334155 sw=1.2
+line x1=478 y1=258 x2=496 y2=261 stroke=#334155 sw=1.2
+line x1=496 y1=261 x2=516 y2=270 stroke=#334155 sw=1.2
+line x1=516 y1=270 x2=534 y2=274 stroke=#334155 sw=1.2
+line x1=534 y1=274 x2=554 y2=284 stroke=#334155 sw=1.2
+circle cx=364 cy=228 r=6 fill=#dbeafe stroke=#1e293b sw=1.2
+circle cx=402 cy=246 r=6 fill=#dbeafe stroke=#1e293b sw=1.2
+circle cx=440 cy=240 r=6 fill=#dbeafe stroke=#1e293b sw=1.2
+circle cx=478 cy=258 r=6 fill=#dbeafe stroke=#1e293b sw=1.2
+circle cx=516 cy=270 r=6 fill=#dbeafe stroke=#1e293b sw=1.2
+circle cx=554 cy=284 r=6 fill=#dbeafe stroke=#1e293b sw=1.2
+dot cx=382 cy=234 r=5 fill=#7c3aed stroke=#ffffff sw=0.8
+dot cx=420 cy=240 r=5 fill=#7c3aed stroke=#ffffff sw=0.8
+dot cx=458 cy=246 r=5 fill=#7c3aed stroke=#ffffff sw=0.8
+dot cx=496 cy=261 r=5 fill=#7c3aed stroke=#ffffff sw=0.8
+dot cx=534 cy=274 r=5 fill=#7c3aed stroke=#ffffff sw=0.8
+tokens x=356 y=306 w=34 h=26 gap=4 size=16 items="x0,x1,x2,x3,x4,x5" item_colors="#eaf4ff" sw=1.2
+line x1=364 y1=348 x2=576 y2=348 stroke=#334155 sw=1.6 arrow=end
+text x=364 y=372 size=16 color=#475569 text="τ = 1 noise"
+text x=576 y=372 size=16 align=end color=#475569 text="τ = 0 action"
+rect id=c_vel x=608 y=164 w=192 h=224 rx=4 fill=#fff6df stroke=#cbd5e1 sw=0.8
+text id=t_vel x=620 y=192 size=20 weight=700 color=#111827 text="Velocity at"
+text x=620 y=216 size=20 weight=700 color=#111827 text="query"
+math x=620 y=244 size=16 expr="\tilde{q}_n = (\tilde{x}_n, \tilde{\tau}_n)"
+dot cx=704 cy=262 r=5 fill=#7c3aed stroke=#ffffff sw=0.8
+path d="M 704 268 L 704 276 L 660 276 L 660 288" arrow=end stroke=#334155 sw=1.6
+path d="M 704 268 L 704 276 L 748 276 L 748 288" arrow=end stroke=#334155 sw=1.6
+rect x=620 y=288 w=80 h=32 rx=2 fill=#dbeafe stroke=#94a3b8 sw=0.8
+text x=660 y=310 size=20 align=middle color=#111827 text="vθ"
+rect x=708 y=288 w=80 h=32 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=748 y=310 size=20 align=middle color=#111827 text="vψ"
+text x=620 y=342 size=16 color=#475569 text="Student"
+text x=708 y=342 size=16 color=#475569 text="Teacher"
+text x=620 y=370 size=20 color=#111827 text="N Euler steps"
+rect id=c_vloss x=344 y=400 w=456 h=72 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=t_vl x=356 y=424 size=20 weight=700 color=#111827 text="Velocity loss"
+math x=356 y=456 size=16 expr="L_{vel} = \frac{1}{N} \sum_{n=0}^{N-1} MSE(v_{\theta}(q_{n}|o), sg[v_{\psi}(q_{n}|o)])"
+legend x=356 y=482 items="Euler state,query,student,teacher" colors="#dbeafe,#7c3aed,#2563eb,#b45309" size=16 swatch=12
+legend x=356 y=504 items="Stop gradient,full-chain backprop" colors="#b45309,#334155" size=16 shape=line swatch=18 sw=1
+
+# ---- panel (c): Full-Chain Action ----
+rect id=panel_c x=832 y=88 w=376 h=584 rx=4 fill=#f5f9ff stroke=#94a3b8 sw=1.2
+illustration x=840 y=96 size=24 kind=step_badge n=3 color=#1d4ed8
+text id=ptC x=868 y=124 size=20 weight=700 color=#111827 text="Full-Chain Action"
+rect id=c_noise x=848 y=138 w=344 h=66 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=t_noise x=860 y=166 size=20 weight=700 color=#111827 text="Shared Noise ε"
+text x=860 y=190 size=16 color=#475569 text="o, x0 = ε"
+rect x=860 y=238 w=52 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=886 y=258 size=20 align=middle color=#111827 text="ε"
+rect x=924 y=238 w=52 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=950 y=258 size=20 align=middle color=#111827 text="xS1"
+rect x=988 y=238 w=52 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=1014 y=258 size=20 align=middle color=#111827 text="xS2"
+rect x=1052 y=238 w=52 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=1078 y=258 size=20 align=middle color=#111827 text="xS3"
+rect x=1116 y=238 w=52 h=28 rx=2 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text x=1142 y=258 size=20 align=middle color=#111827 text="xSN"
+line x1=912 y1=252 x2=924 y2=252 stroke=#334155 sw=1.6 arrow=end
+line x1=976 y1=252 x2=988 y2=252 stroke=#334155 sw=1.6 arrow=end
+line x1=1040 y1=252 x2=1052 y2=252 stroke=#334155 sw=1.6 arrow=end
+line x1=1104 y1=252 x2=1116 y2=252 stroke=#334155 sw=1.6 arrow=end
+text id=t_stu x=860 y=288 size=20 color=#111827 text="Student (SmolVLA-0.45B)"
+text x=1120 y=288 size=16 align=end color=#475569 text="vθ"
+rect x=860 y=328 w=52 h=28 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=886 y=348 size=20 align=middle color=#111827 text="ε"
+rect x=924 y=328 w=52 h=28 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=950 y=348 size=20 align=middle color=#111827 text="xT1"
+rect x=988 y=328 w=52 h=28 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=1014 y=348 size=20 align=middle color=#111827 text="xT2"
+rect x=1052 y=328 w=52 h=28 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=1078 y=348 size=20 align=middle color=#111827 text="xT3"
+rect x=1116 y=328 w=52 h=28 rx=2 fill=#fff6df stroke=#94a3b8 sw=0.8
+text x=1142 y=348 size=20 align=middle color=#111827 text="xTN"
+line x1=912 y1=342 x2=924 y2=342 stroke=#334155 sw=1.6 arrow=end
+line x1=976 y1=342 x2=988 y2=342 stroke=#334155 sw=1.6 arrow=end
+line x1=1040 y1=342 x2=1052 y2=342 stroke=#334155 sw=1.6 arrow=end
+line x1=1104 y1=342 x2=1116 y2=342 stroke=#334155 sw=1.6 arrow=end
+text id=t_tea x=860 y=378 size=20 color=#111827 text="Teacher (π0.5)"
+icon kind=snowflake ref=t_tea pos=right gap=10 media=1 color=#b45309
+text x=1100 y=378 size=16 align=end color=#475569 text="vψ"
+text x=860 y=410 size=16 color=#475569 text="N = 10 LIBERO · N = 5"
+line x1=1142 y1=356 x2=1142 y2=440 stroke=#334155 sw=1.6 arrow=end
+line x1=1132 y1=388 x2=1152 y2=388 stroke=#b45309 sw=1.2 overlay=1
+line x1=1132 y1=396 x2=1152 y2=396 stroke=#b45309 sw=1.2 overlay=1
+path d="M 1168 252 L 1186 252 L 1186 440" arrow=end stroke=#334155 sw=1.6
+rect id=c_align x=848 y=440 w=344 h=78 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8
+text id=t_align x=860 y=466 size=20 weight=700 color=#111827 text="Action Alignment"
+math x=860 y=500 size=16 expr="L_{act} = MSE(x^{S}_{N}, sg[x^{T}_{N}])"
+line x1=1020 y1=518 x2=1020 y2=532 stroke=#334155 sw=1.6 arrow=end
+rect id=c_joint x=848 y=532 w=344 h=70 rx=4 fill=#fff6df stroke=#94a3b8 sw=0.8
+text id=t_joint x=860 y=558 size=20 weight=700 color=#111827 text="Joint Loss"
+icon kind=merge ref=t_joint pos=right gap=10 media=1 color=#b45309
+math x=860 y=588 size=16 expr="\lambda_{vel} L_{vel} + \lambda_{act} L_{act}"
+line x1=1020 y1=602 x2=1020 y2=616 stroke=#334155 sw=1.6 arrow=end
+rect id=c_upd x=848 y=616 w=344 h=48 rx=4 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text id=t_update x=860 y=642 size=20 weight=700 color=#111827 text="Update θ"
+icon kind=gear ref=t_update pos=right gap=10 media=1 color=#0f766e
+text x=1130 y=642 size=16 align=end color=#111827 text="Student only"
+rect id=c_next x=488 y=580 w=220 h=44 rx=4 fill=#e9f8ee stroke=#94a3b8 sw=0.8
+text id=t_next x=500 y=608 size=20 weight=700 color=#111827 text="Next round r → r+1"
+
+# ---- data flow, outer loop and round return ----
+line x1=164 y1=332 x2=164 y2=344 stroke=#334155 sw=1.6 arrow=end
+line x1=164 y1=492 x2=164 y2=504 stroke=#334155 sw=1.6 arrow=end
+path d="M 284 520 L 306 520 L 306 232 L 344 232" arrow=end stroke=#334155 sw=1.6
+path d="M 284 540 L 318 540 L 318 60 L 1180 60 L 1180 138" arrow=end stroke=#334155 sw=1.6
+line x1=592 y1=232 x2=608 y2=232 stroke=#334155 sw=1.6 arrow=end
+line x1=704 y1=388 x2=704 y2=400 stroke=#334155 sw=1.6 arrow=end
+path d="M 800 436 L 824 436 L 824 558 L 848 558" arrow=end stroke=#334155 sw=1.6
+line x1=872 y1=204 x2=872 y2=238 stroke=#334155 sw=1.6 arrow=end
+path d="M 848 186 L 836 186 L 836 342 L 860 342" arrow=end stroke=#334155 sw=1.6
+path d="M 848 456 L 840 456 L 840 214 L 900 214 L 900 238" arrow=end stroke=#334155 sw=1.2 dash="5,4"
+path d="M 840 300 L 1130 300 L 1130 266" arrow=end stroke=#334155 sw=1.2 dash="5,4"
+path d="M 848 638 L 760 638 L 760 602 L 708 602" arrow=end stroke=#334155 sw=1.6 dash="6,4"
+path d="M 488 602 L 460 602 L 460 688 L 16 688 L 16 134 L 164 134 L 164 140" arrow=end stroke=#334155 sw=1.6 dash="6,4"
