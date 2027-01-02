@@ -1,0 +1,115 @@
+# figure-type: architecture
+# topology: branch-converge — 冻结主干 L1-L16 同源分出冻结排序分支与克隆 7 类角色分支，两支经 Risk Gate 汇聚后进入冻结 LLM
+# style: flat pastel panels (blue=frozen trunk, amber=trainable branch+risk gate, neutral=fixed rule, green=keep, rose=drop), ink text, 2 math on Risk Gate
+# evidence: modules=Frozen Trunk|Forked Branch|Role Posterior|Risk Gate|Role Tags|Trigger Head|Supersession Verifier|Frozen LLM; examples=Priya floral-hotel; numbers=101.9M|0.775|L16|0.15|0.25|1.0|0.5; illustrative=Role Posterior; abbr=COPART=coparticipant|FACT=subject fact|UPD=state update|OFF=off task
+# reference: P01 — P01 的 3 栏错层流水线骨架贴合 TCAL 主干→分支风险门→更新验证三阶段数据流叙事
+# flow: Top-5 Pool -> Frozen Trunk ; Frozen Trunk -> Split L16 ; Split L16 -> Frozen Rank ; Split L16 -> Forked Branch ; Split L16 -> Trigger Head ; Forked Branch -> Role Posterior ; Role Posterior -> Risk Gate ; Risk Gate -> Decision ; Decision -> Role Tags ; Role Tags -> Frozen LLM ; Trigger Head -> Supersession Verifier ; Supersession Verifier -> Frozen LLM
+
+canvas w=1240 h=704 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Shared Trunk (left) ----
+rect x=32 y=88 w=248 h=584 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+text id=ptL x=48 y=120 size=20 weight=700 color=#1d4ed8 text="(a) Shared Trunk"
+text x=48 y=148 size=16 color=#475569 text="bge-reranker-v2-M3"
+tokens x=44 y=158 w=36 h=28 gap=4 rx=4 items="m1,m2,m3,m4,m5" size=16 colors="#fdecc8,#eaf4ff,#eaf4ff,#eaf4ff,#eaf4ff" stroke=#94a3b8 sw=0.8
+text x=44 y=206 size=16 color=#475569 text="e.g. Priya floral-hotel"
+illustration x=44 y=216 size=40 kind=database color=#1d4ed8 accent=#93c5fd fill=#eaf4ff
+text id=lbPool x=92 y=244 size=20 weight=700 color=#111827 text="Top-5 Pool"
+illustration x=204 y=216 size=40 kind=stack_cards color=#1d4ed8 accent=#f59e0b fill=#eaf4ff
+rect id=c_trunk x=44 y=280 w=208 h=108 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+text id=t_trunk x=56 y=306 size=20 weight=700 color=#111827 text="Frozen Trunk"
+text x=56 y=334 size=20 color=#475569 text="Layers L1-L16"
+chip_row x=56 y=344 w=88 h=30 gap=8 rx=6 items="L1-L8,L9-L16" size=16 colors="#dbeafe,#bfdbfe" stroke=#94a3b8 sw=0.8
+text x=44 y=412 size=20 color=#475569 text="Shared forward"
+line x1=44 y1=432 x2=268 y2=432 stroke=#cbd5e1 sw=0.8 dash="3,3"
+text x=44 y=460 size=20 weight=700 color=#111827 text="7 Pragmatic Roles"
+chip_row x=44 y=470 w=108 h=28 gap=6 rx=6 items="User active,Coparticipant" size=16 colors="#e9f8ee,#e9f8ee" stroke=#86efac sw=0.8
+chip_row x=44 y=502 w=108 h=28 gap=6 rx=6 items="Subject fact,State update" size=16 colors="#e9f8ee,#e9f8ee" stroke=#86efac sw=0.8
+chip_row x=44 y=534 w=134 h=28 gap=6 rx=6 items="Owner mismatch" size=16 colors="#fdecec,#fdecec" stroke=#fda4af sw=0.8
+chip_row x=44 y=566 w=118 h=28 gap=6 rx=6 items="Register clash" size=16 colors="#fdecec,#fdecec" stroke=#fda4af sw=0.8
+chip_row x=44 y=598 w=82 h=28 gap=6 rx=6 items="Irrelevant" size=16 colors="#fdecec,#fdecec" stroke=#fda4af sw=0.8
+text x=44 y=650 size=16 color=#475569 text="4 applicable · 3 failure"
+
+# ---- panel 2: Branch & Risk Gate (middle) ----
+rect x=292 y=88 w=528 h=584 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+text id=ptM x=304 y=120 size=20 weight=700 color=#b45309 text="(b) Branch & Risk Gate"
+rect id=c_split x=304 y=140 w=104 h=44 rx=6 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+text id=lbSplit x=356 y=168 size=20 weight=700 color=#1d4ed8 align=middle text="Split L16"
+rect id=c_rank x=424 y=140 w=216 h=80 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+text id=t_rank x=436 y=168 size=20 weight=700 color=#111827 text="Frozen Rank"
+icon kind=snowflake ref=t_rank pos=right gap=8 size=40 media=1 color=#1d4ed8
+text x=436 y=196 size=16 color=#475569 text="L17-L24 → srel"
+rect id=c_fork x=424 y=236 w=216 h=104 rx=6 fill=#fde8b8 stroke=#b45309 sw=1.2
+text id=t_fork x=436 y=264 size=20 weight=700 color=#111827 text="Forked Branch"
+icon kind=flame ref=t_fork pos=right gap=8 size=40 media=1 color=#b45309
+text x=436 y=292 size=16 color=#475569 text="L'17-L24 · 101.9M"
+text x=436 y=320 size=16 color=#475569 text="8 layers + 3-layer MLP"
+rect id=c_post x=656 y=140 w=156 h=160 rx=6 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_post x=668 y=166 size=16 weight=700 color=#111827 text="Role Posterior"
+heatmap x=720 y=176 w=80 h=112 cols=2 rows=7 values="0.04,0.03;0.05,0.86;0.03,0.04;0.02,0.02;0.82,0.02;0.02,0.01;0.02,0.02" vmin=0 vmax=1 colors="#dbeafe,#fdba74,#b45309" xlabels="Solo,Joint" ylabels="User,Copart,Fact,Update,Owner,Regist,Irrel" label_size=16
+rect id=c_gate x=304 y=380 w=252 h=176 rx=6 fill=#e8edf3 stroke=#94a3b8 sw=1.2
+text id=t_gate x=316 y=408 size=20 weight=700 color=#111827 text="Risk Gate"
+math id=mRiskA x=316 y=438 size=16 align=start expr="R_i(Keep) = \lambda_{hard} q_i + \lambda_{reg} p_{i,5}"
+math id=mRiskB x=316 y=464 size=16 align=start expr="R_i(Drop) = P_{app,i}"
+math id=mRiskC x=316 y=490 size=16 align=start expr="a_i^{*} = \argmin_{a} R_i(a)"
+text x=316 y=520 size=20 color=#475569 text="λhard=1.0 · λreg=0.5"
+text x=316 y=546 size=20 color=#475569 text="α=0.15 · β=0.25"
+rect id=c_dec x=572 y=380 w=240 h=176 rx=6 fill=#e8edf3 stroke=#94a3b8 sw=1.2
+text id=t_dec x=584 y=408 size=20 weight=700 color=#111827 text="Decision"
+chip_row x=584 y=418 w=68 h=26 gap=6 rx=6 items="Keep,Caution,Drop" size=16 colors="#e9f8ee,#fff3c4,#fdecec" stroke=#94a3b8 sw=0.8
+text x=584 y=480 size=20 color=#111827 text="Solo: drop #1 (Priya)"
+text x=584 y=508 size=20 color=#111827 text="Joint: keep #1"
+text x=584 y=536 size=20 color=#475569 text="Flip by participation"
+legend x=304 y=580 items="Frozen,Trainable,Fixed rule" colors="#eaf4ff,#fde8b8,#e8edf3" size=16 shape=swatch sw=0.8
+legend x=304 y=604 items="Keep,Caution,Drop" colors="#e9f8ee,#fff3c4,#fdecec" size=16 shape=swatch sw=0.8
+
+# ---- panel 3: Update Verifier & Frozen LLM (right) ----
+rect x=832 y=88 w=376 h=584 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+text id=ptR x=848 y=120 size=20 weight=700 color=#1d4ed8 text="(c) Update Verifier"
+rect id=c_llm x=848 y=140 w=344 h=132 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+illustration x=860 y=146 size=40 kind=brain color=#1d4ed8 accent=#93c5fd fill=#eaf4ff
+text id=lbLLM x=908 y=172 size=20 weight=700 color=#111827 text="Frozen LLM"
+text x=1180 y=172 size=16 align=end color=#475569 text="srel order"
+rect x=860 y=188 w=152 h=68 rx=4 fill=#f1f7ff stroke=#cbd5e1 sw=0.8
+text x=872 y=212 size=20 weight=700 color=#111827 text="Context"
+tokens x=872 y=222 w=60 h=22 gap=4 rx=4 items="m2,m1" size=16 colors="#fdecc8,#eaf4ff" stroke=#94a3b8 sw=0.8
+rect x=1024 y=188 w=152 h=68 rx=4 fill=#f1f7ff stroke=#cbd5e1 sw=0.8
+text x=1036 y=212 size=20 weight=700 color=#111827 text="Answer"
+text x=1036 y=238 size=16 color=#475569 text="Qwen · Mistral"
+rect id=c_tags x=848 y=300 w=164 h=156 rx=6 fill=#e8edf3 stroke=#94a3b8 sw=1.2
+text id=t_tags x=860 y=328 size=20 weight=700 color=#111827 text="Role Tags"
+icon kind=tag ref=t_tags pos=right gap=8 size=36 media=1 color=#475569
+text x=860 y=354 size=16 color=#475569 text="Sparse inline"
+chip_row x=860 y=364 w=80 h=26 gap=6 rx=6 items="COPART" size=16 colors="#fdecc8,#fdecc8" stroke=#94a3b8 sw=0.8
+chip_row x=944 y=364 w=56 h=26 gap=6 rx=6 items="FACT" size=16 colors="#fdecc8,#fdecc8" stroke=#94a3b8 sw=0.8
+chip_row x=860 y=396 w=48 h=26 gap=6 rx=6 items="UPD" size=16 colors="#fdecc8,#fdecc8" stroke=#94a3b8 sw=0.8
+chip_row x=912 y=396 w=46 h=26 gap=6 rx=6 items="OFF" size=16 colors="#fdecc8,#fdecc8" stroke=#94a3b8 sw=0.8
+text x=860 y=444 size=16 color=#475569 text="Keep · Caution"
+rect id=c_trig x=1024 y=300 w=168 h=150 rx=6 fill=#fde8b8 stroke=#b45309 sw=1.2
+text id=t_trig x=1036 y=328 size=20 weight=700 color=#111827 text="Trigger Head"
+icon kind=flame x=1140 y=334 size=36 media=1 color=#b45309
+text x=1036 y=392 size=16 color=#475569 text="rψ · 1-layer"
+text x=1036 y=418 size=16 color=#475569 text="memory tokens"
+text x=1036 y=444 size=16 color=#475569 text="rψ(mj) > 0.5"
+rect id=c_ver x=848 y=476 w=344 h=120 rx=6 fill=#fde8b8 stroke=#b45309 sw=1.2
+text id=t_ver x=860 y=506 size=20 weight=700 color=#111827 text="Supersession Verifier"
+icon kind=target ref=t_ver pos=right gap=8 size=40 media=1 color=#b45309
+text x=860 y=534 size=20 color=#111827 text="gφ · 4-layer"
+text x=1000 y=534 size=16 color=#475569 text="max psup ≥ 0.775"
+text x=860 y=564 size=16 color=#475569 text="rescue / tag [UPD]"
+
+# ---- data-flow connectors ----
+line x1=148 y1=258 x2=148 y2=280 stroke=#334155 sw=1.6 arrow=end
+path d="M 252 334 L 270 334 L 270 172 L 304 172" arrow=end stroke=#334155 sw=1.6
+line x1=408 y1=162 x2=424 y2=162 stroke=#334155 sw=1.6 arrow=end
+path d="M 408 176 L 416 176 L 416 288 L 424 288" arrow=end stroke=#334155 sw=1.6
+path d="M 304 150 L 286 150 L 286 76 L 1200 76 L 1200 375 L 1192 375" arrow=end stroke=#334155 sw=1.6
+line x1=640 y1=180 x2=656 y2=180 stroke=#334155 sw=1.6 arrow=end
+path d="M 640 288 L 648 288 L 648 310 L 700 310 L 700 300" arrow=end stroke=#334155 sw=1.6
+path d="M 760 300 L 760 372 L 430 372 L 430 380" arrow=end stroke=#334155 sw=1.6
+line x1=556 y1=462 x2=572 y2=462 stroke=#334155 sw=1.6 arrow=end
+path d="M 812 462 L 830 462 L 830 378 L 848 378" arrow=end stroke=#334155 sw=1.6
+line x1=930 y1=300 x2=930 y2=272 stroke=#334155 sw=1.6 arrow=end
+line x1=1108 y1=450 x2=1108 y2=476 stroke=#334155 sw=1.6 arrow=end
+line x1=1018 y1=476 x2=1018 y2=272 stroke=#334155 sw=1.6 arrow=end

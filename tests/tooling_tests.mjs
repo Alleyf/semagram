@@ -3018,6 +3018,80 @@ ${wires}
     assert.equal(res.pass, true, `${name} must keep passing the QA gate: ${JSON.stringify(res.details)}`);
   }
 }
+// round 58: `# flow:` closure — a module declared in `# evidence: modules=` that never joins the
+// flow, a module-scale card that no wire touches, and a results/benchmark chart wired in as a
+// method's downstream are audited under the same declared-flow contract.
+{
+  const { qaOf } = await import(pathToFileURL(path.join(root, "scripts", "qa_gate.mjs")).href);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "semagram-flow58-"));
+  const write = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
+  const card = (id, x, y, label, { w = 160, h = 100, size = 20, fill = "#eaf4ff" } = {}) => `rect id=${id} x=${x} y=${y} w=${w} h=${h} rx=6 fill=${fill} stroke=#94a3b8 sw=1.2
+text x=${x + 12} y=${y + 34} size=${size} weight=700 color=#111827 text="${label}"`;
+  const wire = (x1, y1, x2, y2) => `line x1=${x1} y1=${y1} x2=${x2} y2=${y2} arrow=end stroke=#334155 sw=1.6`;
+  const flow58 = (name, { flow, evidence, body }) => write(name, `canvas w=800 h=600 bg=#ffffff font=arial snap=4 figure=method
+${flow ? `# flow: ${flow}\n` : ""}${evidence ? `# evidence: ${evidence}\n` : ""}${body}
+`);
+  const alpha = card("c_a", 40, 40, "Alpha");
+  const beta = card("c_b", 320, 40, "Beta");
+  const wireAB = wire(200, 90, 320, 90);
+  const clean = qaOf(flow58("flow58-ok.sema", { flow: "Alpha -> Beta", evidence: "modules=Alpha|Beta", body: `${alpha}\n${beta}\n${wireAB}` }));
+  assert.equal(clean.counts.flowUncovered, 0, `declared modules that are wired are covered (got ${JSON.stringify(clean.details.flowUncovered)})`);
+  assert.equal(clean.counts.flowOrphan, 0, `wired module cards are not orphans (got ${JSON.stringify(clean.details.flowOrphan)})`);
+  assert.equal(clean.counts.flowLeak, 0, "a method-only figure carries no results leak");
+  assert.equal(clean.pass, true, "a closed, wired flow passes the gate");
+
+  const stray = qaOf(flow58("flow58-uncovered.sema", { flow: "Alpha -> Beta", evidence: "modules=Alpha|Beta|Gamma", body: `${alpha}\n${beta}\n${wireAB}\n${card("c_g", 320, 240, "Gamma", { size: 16 })}` }));
+  assert.equal(stray.counts.flowUncovered, 1, `a declared module with no flow edge and no wire is reported (got ${stray.counts.flowUncovered})`);
+  assert.equal(stray.details.flowUncovered[0].module, "Gamma", "the report names the uncovered module");
+  assert.equal(stray.counts.flowOrphan, 0, "a small-label card is not a module-scale orphan");
+  assert.equal(stray.pass, false, "an uncovered declared module must fail the gate");
+  const strayWired = qaOf(flow58("flow58-uncovered-wired.sema", { flow: "Alpha -> Beta", evidence: "modules=Alpha|Beta|Gamma", body: `${alpha}\n${beta}\n${wireAB}\n${card("c_g", 320, 240, "Gamma", { size: 16 })}\n${wire(400, 140, 400, 240)}` }));
+  assert.equal(strayWired.counts.flowUncovered, 0, `a declared module carried by a wire is covered even when the flow declaration omits it (got ${JSON.stringify(strayWired.details.flowUncovered)})`);
+  assert.equal(strayWired.pass, true, "a wire-covered module passes the gate");
+  const noEvidence = qaOf(flow58("flow58-no-evidence.sema", { flow: "Alpha -> Beta", body: `${alpha}\n${beta}\n${wireAB}\n${card("c_g", 320, 240, "Gamma", { size: 16 })}` }));
+  assert.equal(noEvidence.counts.flowUncovered, 0, "without `# evidence: modules=` there is no module list to audit");
+
+  const orphan = qaOf(flow58("flow58-orphan.sema", { flow: "Alpha -> Beta", body: `${alpha}\n${beta}\n${wireAB}\n${card("c_g", 320, 240, "Gamma")}` }));
+  assert.equal(orphan.counts.flowOrphan, 1, `a module-scale card with no wire is an orphan (got ${orphan.counts.flowOrphan})`);
+  assert.equal(orphan.details.flowOrphan[0].card, "Gamma", "the report names the orphan card");
+  assert.equal(orphan.pass, false, "an orphan module card must fail the gate");
+  const orphanWired = qaOf(flow58("flow58-orphan-wired.sema", { flow: "Alpha -> Beta", body: `${alpha}\n${beta}\n${wireAB}\n${card("c_g", 320, 240, "Gamma")}\n${wire(400, 140, 400, 240)}` }));
+  assert.equal(orphanWired.counts.flowOrphan, 0, `a wired module card is not an orphan (got ${JSON.stringify(orphanWired.details.flowOrphan)})`);
+  assert.equal(orphanWired.pass, true, "a wired card passes the gate");
+  const panelBody = `rect x=24 y=24 w=752 h=552 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2`;
+  const panelIdle = qaOf(flow58("flow58-panel-idle.sema", { flow: "Alpha -> Beta", body: `${panelBody}\n${alpha}\n${beta}\n${wireAB}\n${card("c_g", 320, 300, "Gamma")}` }));
+  assert.equal(panelIdle.counts.flowOrphan, 1, `a card in a stage panel that neither carries a wire nor joins the flow is an orphan (got ${JSON.stringify(panelIdle.details.flowOrphan)})`);
+  const subCardBody = `${alpha}\n${beta}\n${wireAB}\nrect x=320 y=240 w=180 h=140 rx=6 fill=#eaf4ff stroke=#94a3b8 sw=1.2\ntext x=332 y=272 size=20 weight=700 color=#111827 text="Beta Stage"\nrect x=336 y=282 w=150 h=70 rx=4 fill=#f1f7ff stroke=#cbd5e1 sw=0.8\ntext x=348 y=320 size=20 weight=700 color=#111827 text="Inner Widget"`;
+  const subCard = qaOf(flow58("flow58-subcard.sema", { flow: "Alpha -> Beta", body: subCardBody }));
+  assert.equal(subCard.counts.flowOrphan, 0, `a sub-card of a declared module belongs to that module (got ${JSON.stringify(subCard.details.flowOrphan)})`);
+  assert.equal(subCard.pass, true, "a sub-card of a declared module passes the gate");
+
+  const barsBlock = (caption) => `rect id=c_res x=480 y=300 w=240 h=200 rx=6 fill=#ffffff stroke=#94a3b8 sw=0.8
+text x=500 y=336 size=20 weight=700 color=#111827 text="${caption}"
+bars x=500 y=360 w=200 h=120 values="0.9,0.4,0.2" labels="A,B,C"`;
+  const leakBody = `${alpha}\n${beta}\n${wireAB}\n${barsBlock("Key Results")}\npath d="M 400 140 L 400 250 L 600 250 L 600 300" arrow=end stroke=#334155 sw=1.6`;
+  const leak = qaOf(flow58("flow58-leak.sema", { flow: "Alpha -> Beta", body: leakBody }));
+  assert.equal(leak.counts.flowLeak, 1, `an arrow feeding a results chart from the method is a leak (got ${leak.counts.flowLeak})`);
+  assert.equal(leak.details.flowLeak[0].glyph, "bars", "the report names the data glyph");
+  assert.equal(leak.pass, false, "a results leak must fail the gate");
+  const neutral = qaOf(flow58("flow58-neutral.sema", { flow: "Alpha -> Beta", body: `${alpha}\n${beta}\n${wireAB}\n${barsBlock("Role Posterior")}\npath d="M 400 140 L 400 250 L 600 250 L 600 300" arrow=end stroke=#334155 sw=1.6` }));
+  assert.equal(neutral.counts.flowLeak, 0, `a neutral data panel is not a results leak (got ${JSON.stringify(neutral.details.flowLeak)})`);
+  assert.equal(neutral.pass, true, "a neutral data panel passes the gate");
+  const exempt = qaOf(flow58("flow58-exempt.sema", { body: `${alpha}\n${beta}\n${wireAB}\n${barsBlock("Key Results")}\npath d="M 400 140 L 400 250 L 600 250 L 600 300" arrow=end stroke=#334155 sw=1.6\n${card("c_g", 320, 240, "Gamma")}` }));
+  assert.equal(exempt.counts.flowUncovered + exempt.counts.flowOrphan + exempt.counts.flowLeak, 0, "a figure without `# flow:` stays exempt from the closure gate");
+  assert.equal(exempt.pass, true, "a figure without `# flow:` keeps the old contract");
+
+  for (const name of ["r58_omniplex", "r58_flowtether", "r58_tcal", "r57_dchord", "r57_supermem", "r57_twinrecon"]) {
+    const res = qaOf(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+    assert.equal(res.counts.flowUncovered + res.counts.flowOrphan + res.counts.flowLeak, 0, `${name} must close its declared flow with no orphan card or results leak: ${JSON.stringify({ u: res.details.flowUncovered, o: res.details.flowOrphan, l: res.details.flowLeak })}`);
+    assert.equal(res.pass, true, `${name} must pass the QA gate: ${JSON.stringify(res.details)}`);
+  }
+  for (const name of ["r56_purge", "r55_decodlm", "r50_lookback", "r41_versa"]) {
+    const res = qaOf(path.join(root, "docs", "validation", "challenge", `${name}.sema`));
+    assert.equal(res.counts.flowUncovered + res.counts.flowOrphan + res.counts.flowLeak, 0, `${name} stays exempt from the flow closure gate`);
+    assert.equal(res.pass, true, `${name} must keep passing the QA gate: ${JSON.stringify(res.details)}`);
+  }
+}
 // round 57 (asset tier): high-resolution crops of a paper's original figure are sedimented into the
 // asset library (`provider: paper-crop`) with full provenance, so later figures reuse them on demand.
 {

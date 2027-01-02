@@ -1,0 +1,156 @@
+# figure-type: pipeline
+# topology: closed-loop — OmniPlex-RL 是单轨迹 RL 闭环训练：rollout 分段写入超图记忆并读回进入下一段，策略按分段优势更新后沿回边回到下一轮 rollout
+# evidence: modules=Native Agent|Segments|Evidence Notes|Hypergraph Memory|Read-Back|Hand-Over|Moving Baseline|Policy Update; examples=Qwen2.5-Omni-3B|W = 8192; numbers=8192|0.9W|C = 4
+# reference: P01 — pipeline 参考图（NeurIPS 2024，3 栏 3 面板，aspect 1.76，tones blue）贴合「原生 agent → 分段与超图记忆 → 单轨迹 RL」三阶段流水线
+# flow: Question + Media -> Policy ; Policy -> Tool Calls ; Tool Calls -> Window ; Window -> Segments ; Segments -> Evidence Notes ; Evidence Notes -> Hypergraph Memory ; Hypergraph Memory -> Read-Back ; Read-Back -> Segments ; Segments -> Hand-Over ; Hand-Over -> Segments ; Segments -> Segment Samples ; Segment Samples -> Reward ; Reward -> Moving Baseline ; Moving Baseline -> Policy Update ; Policy Update -> Policy
+
+canvas w=1240 h=704 bg=#ffffff font=arial snap=4 figure=method
+style profile=topconf
+
+# ---- panel 1: Native Agent (left, 32,176 232x496) ----
+rect id=panel_native x=32 y=176 w=232 h=496 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+rect id=c_in x=44 y=232 w=208 h=36 rx=8 fill=#eaf4ff stroke=#94a3b8 sw=1.2
+rect id=c_pol x=44 y=280 w=208 h=104 rx=8 fill=#f1f7ff stroke=#94a3b8 sw=1.2
+rect x=56 y=330 w=56 h=32 rx=4 fill=#eaf4ff stroke=#cbd5e1 sw=0.8 label="Text" label_size=16
+rect x=120 y=330 w=56 h=32 rx=4 fill=#eaf4ff stroke=#cbd5e1 sw=0.8 label="Vision" label_size=16
+rect x=184 y=330 w=56 h=32 rx=4 fill=#eaf4ff stroke=#cbd5e1 sw=0.8 label="Audio" label_size=16
+rect id=c_tools x=44 y=398 w=208 h=160 rx=4 fill=#e6f7f7 stroke=#94a3b8 sw=1.2
+bars id=bars_cost x=56 y=436 w=184 h=108 dir=h values="0.8,2.5,1.9,2.0" labels="Text,KB,Doc,A/V" colors="#1d4ed8" label_size=16 label_w=48 value_labels=1
+rect id=c_window x=44 y=570 w=208 h=94 rx=4 fill=#e6f7f7 stroke=#94a3b8 sw=1.2
+rect x=56 y=606 w=184 h=28 rx=4 fill=#ffffff stroke=#1e293b sw=1.2 snap=0
+rect x=58 y=610 w=18 h=20 rx=0 fill=#1d4ed8 stroke=none snap=0
+rect x=76 y=610 w=56 h=20 rx=0 fill=#1d4ed8 stroke=none snap=0
+rect x=132 y=610 w=43 h=20 rx=0 fill=#1d4ed8 stroke=none snap=0
+rect x=175 y=610 w=45 h=20 rx=0 fill=#1d4ed8 stroke=none snap=0
+line x1=222 y1=602 x2=222 y2=638 stroke=#be123c sw=1.2 dash="3,3" overlay=1 snap=0
+illustration x=48 y=188 size=24 kind=step_badge n=1 color=#1d4ed8
+text id=pt0 x=84 y=216 size=24 weight=700 color=#111827 text="Native Agent"
+text id=t_in x=56 y=256 size=20 color=#111827 text="Question + Media"
+text id=t_pol x=56 y=302 size=20 weight=700 color=#111827 text="Policy"
+text id=t_qwen x=56 y=322 size=16 color=#475569 text="Qwen2.5-Omni-3B"
+text id=t_tools x=56 y=422 size=20 weight=700 color=#111827 text="Tool Calls"
+text id=t_cost x=240 y=422 size=16 align=end color=#475569 text="K tokens"
+text id=t_win x=56 y=594 size=20 weight=700 color=#111827 text="Window"
+text id=t_win2 x=240 y=594 size=20 align=end color=#111827 text="W = 8192"
+text id=t_fold x=56 y=652 size=16 color=#475569 text="Fold at 0.9W · 4–5 calls"
+
+# ---- panel 2: Segments & Memory (center, 268,88 552x584) ----
+rect id=panel_memory x=268 y=88 w=552 h=584 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+rect id=c_seg x=284 y=140 w=272 h=160 rx=8 fill=#fff3d6 stroke=#94a3b8 sw=1.2
+rect id=c_note x=572 y=140 w=232 h=160 rx=8 fill=#fff3d6 stroke=#94a3b8 sw=1.2
+rect id=c_read x=284 y=316 w=168 h=204 rx=4 fill=#ffffff stroke=#94a3b8 sw=1.2
+rect id=c_mem x=484 y=316 w=320 h=204 rx=8 fill=#fff3d6 stroke=#94a3b8 sw=1.2
+rect x=296 y=176 w=76 h=32 rx=4 fill=#fde8b8 stroke=#b45309 sw=0.8
+rect x=378 y=176 w=76 h=32 rx=4 fill=#fde8b8 stroke=#b45309 sw=0.8
+rect x=460 y=176 w=76 h=32 rx=4 fill=#fde8b8 stroke=#b45309 sw=0.8
+tokens id=tk_seg x=296 y=220 w=44 h=28 gap=4 size=16 sw=1.2 colors="#ffffff" items="Txt,KB,Doc,A/V"
+illustration x=284 y=92 size=24 kind=step_badge n=2 color=#1d4ed8
+text id=pt1 x=320 y=120 size=28 weight=700 color=#1d4ed8 text="Segments & Memory"
+text id=t_seg x=296 y=164 size=20 weight=700 color=#111827 text="Segments"
+text id=t_rule x=544 y=164 size=16 align=end color=#475569 text="0.9W or C = 4 calls"
+text id=t_seg1 x=334 y=200 size=20 weight=700 align=middle color=#111827 text="Seg. 1"
+text id=t_seg2 x=416 y=200 size=20 weight=700 align=middle color=#111827 text="Seg. 2"
+text id=t_seg3 x=498 y=200 size=20 weight=700 align=middle color=#111827 text="Seg. 3"
+text id=t_seg4 x=296 y=276 size=16 color=#475569 text="One context per segment"
+text id=t_note x=584 y=164 size=20 weight=700 color=#111827 text="Evidence Notes"
+icon kind=file_text x=584 y=174 size=40 media=1 color=#b45309
+text id=t_npage x=630 y=200 size=20 color=#111827 text="Page"
+icon kind=video x=700 y=174 size=40 media=1 color=#b45309
+text id=t_nframe x=746 y=200 size=20 color=#111827 text="Frame"
+icon kind=image x=584 y=220 size=40 media=1 color=#b45309
+text id=t_nimage x=630 y=246 size=20 color=#111827 text="Image"
+icon kind=music x=700 y=220 size=40 media=1 color=#b45309
+text id=t_naudio x=746 y=246 size=20 color=#111827 text="Audio"
+text id=t_note2 x=584 y=282 size=16 color=#475569 text="No verdicts"
+text id=t_read x=296 y=348 size=20 weight=700 color=#111827 text="Read-Back"
+icon kind=download ref=t_read pos=right gap=10 media=1 color=#0f766e
+text id=t_read1 x=296 y=380 size=16 color=#111827 text="Re-open raw media"
+text id=t_read2 x=296 y=404 size=16 color=#111827 text="Frames + Sound"
+text id=t_read3 x=296 y=428 size=16 color=#475569 text="by address"
+illustration kind=waveform x=296 y=444 size=44 color=#0f766e
+text id=t_mem x=496 y=340 size=20 weight=700 color=#111827 text="Hypergraph Memory"
+ellipse cx=556 cy=384 rx=56 ry=28 solid=1 fill=#fde8b8 stroke=#b45309 sw=1.2
+ellipse cx=646 cy=384 rx=56 ry=28 solid=1 fill=#dbeafe stroke=#1d4ed8 sw=1.2
+ellipse cx=736 cy=384 rx=56 ry=28 solid=1 fill=#dcfce7 stroke=#0f766e sw=1.2
+circle cx=524 cy=384 r=8 fill=#b45309 stroke=#1e293b sw=0.8
+circle cx=556 cy=384 r=8 fill=#0f766e stroke=#1e293b sw=0.8
+circle cx=588 cy=384 r=8 fill=#1d4ed8 stroke=#1e293b sw=0.8
+circle cx=604 cy=384 r=8 fill=#1d4ed8 stroke=#1e293b sw=0.8
+circle cx=646 cy=384 r=8 fill=#b45309 stroke=#1e293b sw=0.8
+circle cx=676 cy=384 r=8 fill=#0f766e stroke=#1e293b sw=0.8
+circle cx=690 cy=384 r=8 fill=#0f766e stroke=#1e293b sw=0.8
+circle cx=736 cy=384 r=8 fill=#b45309 stroke=#1e293b sw=0.8
+circle cx=770 cy=384 r=8 fill=#1d4ed8 stroke=#1e293b sw=0.8
+text id=t_e1 x=556 y=432 size=20 align=middle color=#475569 text="watch"
+text id=t_e2 x=646 y=432 size=20 align=middle color=#475569 text="read"
+text id=t_e3 x=736 y=432 size=20 align=middle color=#475569 text="search"
+chip_row x=496 y=446 w=60 h=26 gap=4 rx=6 items="Note,Image,Audio,Addr" size=16 colors="#fde8b8,#fde8b8,#fde8b8,#fde8b8" stroke=#94a3b8 sw=0.8
+legend x=496 y=478 items="media node,entity node" colors="#b45309,#0f766e" size=16 shape=dot
+math id=m_hyper x=496 y=512 size=16 align=start expr="f_t = Ext(z_t) \cup M_t"
+text id=t_addr x=792 y=512 size=16 align=end color=#475569 text="Address = Call"
+rect id=c_hand x=284 y=536 w=520 h=124 rx=4 fill=#eef2ff stroke=#94a3b8 sw=1.2
+text id=t_hand x=296 y=560 size=20 weight=700 color=#111827 text="Hand-Over"
+text id=t_hand2 x=420 y=562 size=16 color=#475569 text="closes segment k"
+rect x=296 y=578 w=150 h=34 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=458 y=578 w=150 h=34 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect x=620 y=578 w=150 h=34 rx=4 fill=#ffffff stroke=#94a3b8 sw=0.8
+text id=t_seen x=371 y=602 size=20 weight=700 align=middle color=#111827 text="Seen"
+text id=t_ans x=533 y=602 size=20 weight=700 align=middle color=#111827 text="Answer"
+text id=t_miss x=695 y=602 size=20 weight=700 align=middle color=#111827 text="Missing"
+math id=m_hand x=296 y=644 size=16 align=start expr="s_{k+1} = p(x) \oplus h_k \oplus b_k"
+text id=t_hand4 x=792 y=644 size=20 align=end color=#475569 text="opens the next segment"
+
+# ---- panel 3: Single-Rollout RL (right, 832,88 376x584) ----
+rect id=panel_rl x=832 y=88 w=376 h=584 rx=4 fill=#f5f9ff stroke=#cbd5e1 sw=1.2
+rect id=c_samp x=848 y=144 w=344 h=116 rx=4 fill=#ffffff stroke=#94a3b8 sw=1.2
+rect id=c_rew x=848 y=276 w=344 h=92 rx=4 fill=#ffffff stroke=#94a3b8 sw=1.2
+rect id=c_floor x=1032 y=284 w=148 h=76 rx=2 fill=#ffffff stroke=#94a3b8 sw=0.8
+rect id=c_base x=848 y=384 w=344 h=136 rx=8 fill=#ffffff stroke=#94a3b8 sw=1.2
+rect x=860 y=448 w=56 h=24 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8 label="Text" label_size=16
+rect x=924 y=448 w=40 h=24 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8 label="KB" label_size=16
+rect x=972 y=448 w=44 h=24 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8 label="Doc" label_size=16
+rect x=1024 y=448 w=44 h=24 rx=4 fill=#eaf4ff stroke=#94a3b8 sw=0.8 label="A/V" label_size=16
+rect id=c_upd x=848 y=536 w=344 h=116 rx=4 fill=#ffffff stroke=#94a3b8 sw=1.2
+rect x=948 y=180 w=44 h=22 rx=3 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=996 y=180 w=88 h=22 rx=3 fill=#1d4ed8 stroke=#1d4ed8 sw=0.8
+rect x=948 y=210 w=88 h=22 rx=3 fill=#dbeafe stroke=#94a3b8 sw=0.8
+rect x=1040 y=210 w=88 h=22 rx=3 fill=#1d4ed8 stroke=#1d4ed8 sw=0.8
+legend x=860 y=238 items="Trained,Context only" colors="#1d4ed8,#dbeafe" size=16
+illustration x=848 y=100 size=24 kind=step_badge n=3 color=#1d4ed8
+icon kind=trophy ref=t_rew pos=right gap=10 media=1 color=#b45309
+icon kind=flame ref=t_upd pos=right gap=10 media=1 color=#b45309
+text id=pt2 x=884 y=128 size=24 weight=700 color=#111827 text="Single-Rollout RL"
+text id=t_samp x=860 y=168 size=20 weight=700 color=#111827 text="Segment Samples"
+text id=t_own x=1180 y=168 size=16 align=end color=#475569 text="own context"
+text id=t_s1 x=860 y=196 size=20 color=#111827 text="Seg. 1"
+text id=t_s2 x=860 y=226 size=20 color=#111827 text="Seg. 2"
+text id=t_rew x=860 y=304 size=20 weight=700 color=#111827 text="Reward"
+text id=t_rew2 x=860 y=332 size=16 color=#111827 text="F1 − repeat penalty"
+text id=t_rew3 x=860 y=356 size=16 color=#475569 text="Shared by segments"
+text id=t_floor1 x=1040 y=308 size=16 color=#111827 text="Interaction Floor"
+text id=t_floor2 x=1040 y=332 size=16 color=#475569 text="No look = 0"
+text id=t_base x=860 y=408 size=20 weight=700 color=#111827 text="Moving Baseline"
+text id=t_base2 x=860 y=436 size=20 color=#111827 text="Per-modality stats"
+math id=m_adv x=860 y=500 size=16 align=start expr="\hat{A}_u = (R(u) - \mu_d)/(\sigma_d + \delta)"
+text id=t_upd x=860 y=560 size=20 weight=700 color=#111827 text="Policy Update"
+text id=t_upd2 x=860 y=588 size=20 color=#111827 text="Dual-Clip PPO + KL"
+text id=t_upd3 x=860 y=616 size=16 color=#475569 text="One rollout / prompt"
+text id=t_upd5 x=1180 y=616 size=16 align=end color=#475569 text="No group baseline"
+
+# ---- data-flow connectors ----
+line x1=100 y1=268 x2=100 y2=280 stroke=#334155 sw=1.6 arrow=end
+line x1=100 y1=384 x2=100 y2=398 stroke=#334155 sw=1.6 arrow=end
+line x1=100 y1=558 x2=100 y2=570 stroke=#334155 sw=1.6 arrow=end
+path d="M 252 616 L 272 616 L 272 220 L 284 220" arrow=end stroke=#334155 sw=1.6
+line x1=556 y1=240 x2=572 y2=240 stroke=#334155 sw=1.6 arrow=end
+line x1=688 y1=300 x2=688 y2=316 stroke=#334155 sw=1.6 arrow=end
+line x1=484 y1=440 x2=452 y2=440 stroke=#334155 sw=1.6 arrow=end
+line x1=376 y1=316 x2=376 y2=300 stroke=#b45309 sw=1.6 arrow=end
+path d="M 462 300 L 462 536" arrow=end stroke=#334155 sw=1.6
+path d="M 474 536 L 474 300" arrow=end stroke=#334155 sw=1.6
+path d="M 540 140 L 540 132 L 842 132 L 842 202 L 848 202" arrow=end stroke=#334155 sw=1.6
+line x1=1000 y1=260 x2=1000 y2=276 stroke=#334155 sw=1.6 arrow=end
+line x1=1000 y1=368 x2=1000 y2=384 stroke=#334155 sw=1.6 arrow=end
+line x1=1000 y1=520 x2=1000 y2=536 stroke=#334155 sw=1.6 arrow=end
+path d="M 1192 590 L 1220 590 L 1220 28 L 16 28 L 16 340 L 44 340" arrow=end stroke=#1d4ed8 sw=1.2 dash="6,4"
+text x=660 y=20 size=16 align=middle color=#1d4ed8 text="Policy Update"
