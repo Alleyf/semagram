@@ -2863,6 +2863,384 @@
    "author": "Round 57 renderer (scripts/make_synthetic_renders.py, numpy sphere tracing)",
    "credit": "Synthetic render: scripts/make_synthetic_renders.py (semagram, round 57)",
    "note": "synthetic object-centric render produced for the TwinRecon challenge figure (round 57)"
+  },
+  {
+   "id": "r57_twin_inputs",
+   "semantic": "photo_sample",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.50274 Fig. 2 @ (1712,109,394,126) — three multi-view input renders of the same object (sparse, unposed views)",
+   "source_url": "https://arxiv.org/abs/2612.50274",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.50274)",
+   "width": 394,
+   "height": 126,
+   "sha256": "60ac0e55bed2c4749afdd4cc9d73585794596dc9b1f968d7231adc7a5beac73d",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/60ac0e55bed2c4749afdd4cc9d73585794596dc9b1f968d7231adc7a5beac73d.png",
+   "tags": [
+    "object",
+    "views",
+    "input",
+    "multi-view"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.50274 Fig. 2",
+   "crop": {
+    "source_file": "r57_twinrecon_orig.png",
+    "source_sha256": "e3d70383938b6cb3e1f0868aca9587c5087f54d73c6f9f189e25b237609ca169",
+    "source_width": 2143,
+    "source_height": 916,
+    "box": [
+     1712,
+     109,
+     394,
+     126
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "TwinRecon: Unposed Generative Reconstruction via Coupled Shape-Pointmap Diffusion",
+    "arxiv": "2612.50274",
+    "figure": "Fig. 2"
+   },
+   "note": "three multi-view input renders of the same object (sparse, unposed views)"
+  },
+  {
+   "id": "r57_twin_pointmaps",
+   "semantic": "data_bitmap",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.50274 Fig. 2 @ (265,168,127,114) — multi-view pointmap render (pseudo-color XYZ), cropped below its label",
+   "source_url": "https://arxiv.org/abs/2612.50274",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.50274)",
+   "width": 127,
+   "height": 114,
+   "sha256": "3de0eaa4b830963d09741aae1b84c09e8293ed56bbfa8dbcba4c5c1bdf12fe77",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/3de0eaa4b830963d09741aae1b84c09e8293ed56bbfa8dbcba4c5c1bdf12fe77.png",
+   "tags": [
+    "pointmap",
+    "canonical",
+    "maps",
+    "pointmaps",
+    "views"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.50274 Fig. 2",
+   "crop": {
+    "source_file": "r57_twinrecon_orig.png",
+    "source_sha256": "e3d70383938b6cb3e1f0868aca9587c5087f54d73c6f9f189e25b237609ca169",
+    "source_width": 2143,
+    "source_height": 916,
+    "box": [
+     265,
+     168,
+     127,
+     114
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "TwinRecon: Unposed Generative Reconstruction via Coupled Shape-Pointmap Diffusion",
+    "arxiv": "2612.50274",
+    "figure": "Fig. 2"
+   },
+   "note": "multi-view pointmap render (pseudo-color XYZ), cropped below its label"
+  },
+  {
+   "id": "r57_twin_fused",
+   "semantic": "photo_sample",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.50274 Fig. 2 @ (1776,418,96,142) — fused-point render of the same object",
+   "source_url": "https://arxiv.org/abs/2612.50274",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.50274)",
+   "width": 96,
+   "height": 142,
+   "sha256": "5935d294e91ec937bb9dc31d03380494c093d4b9b6fa3873b0b16375d0588ff1",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/5935d294e91ec937bb9dc31d03380494c093d4b9b6fa3873b0b16375d0588ff1.png",
+   "tags": [
+    "object",
+    "fused",
+    "points",
+    "render",
+    "views"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.50274 Fig. 2",
+   "crop": {
+    "source_file": "r57_twinrecon_orig.png",
+    "source_sha256": "e3d70383938b6cb3e1f0868aca9587c5087f54d73c6f9f189e25b237609ca169",
+    "source_width": 2143,
+    "source_height": 916,
+    "box": [
+     1776,
+     418,
+     96,
+     142
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "TwinRecon: Unposed Generative Reconstruction via Coupled Shape-Pointmap Diffusion",
+    "arxiv": "2612.50274",
+    "figure": "Fig. 2"
+   },
+   "note": "fused-point render of the same object"
+  },
+  {
+   "id": "r57_supermem_mod_text",
+   "semantic": "icon",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.51000 Fig. 3 @ (62,559,63,62) — text modality tile",
+   "source_url": "https://arxiv.org/abs/2612.51000",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.51000)",
+   "width": 63,
+   "height": 62,
+   "sha256": "40ba8486d83de45c874aeb341a6a5d2eba1709ac39ca3ac5e9429f5b0b762fd1",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/40ba8486d83de45c874aeb341a6a5d2eba1709ac39ca3ac5e9429f5b0b762fd1.png",
+   "tags": [
+    "modality",
+    "text",
+    "icon"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.51000 Fig. 3",
+   "crop": {
+    "source_file": "r57_supermem_orig.png",
+    "source_sha256": "fcc997b16427be8087197fadc3e2a3d9f5746132aa1a785bc0ff986ba941f8c6",
+    "source_width": 1677,
+    "source_height": 953,
+    "box": [
+     62,
+     559,
+     63,
+     62
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
+    "arxiv": "2612.51000",
+    "figure": "Fig. 3"
+   },
+   "note": "text modality tile"
+  },
+  {
+   "id": "r57_supermem_mod_image",
+   "semantic": "icon",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.51000 Fig. 3 @ (168,559,63,62) — image modality tile",
+   "source_url": "https://arxiv.org/abs/2612.51000",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.51000)",
+   "width": 63,
+   "height": 62,
+   "sha256": "b53d6bfdad9b87ab3214c887ef940f41a43e1fabdf333c4ccb0a423123fe01d9",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/b53d6bfdad9b87ab3214c887ef940f41a43e1fabdf333c4ccb0a423123fe01d9.png",
+   "tags": [
+    "modality",
+    "image",
+    "icon"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.51000 Fig. 3",
+   "crop": {
+    "source_file": "r57_supermem_orig.png",
+    "source_sha256": "fcc997b16427be8087197fadc3e2a3d9f5746132aa1a785bc0ff986ba941f8c6",
+    "source_width": 1677,
+    "source_height": 953,
+    "box": [
+     168,
+     559,
+     63,
+     62
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
+    "arxiv": "2612.51000",
+    "figure": "Fig. 3"
+   },
+   "note": "image modality tile"
+  },
+  {
+   "id": "r57_supermem_mod_audio",
+   "semantic": "icon",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.51000 Fig. 3 @ (273,559,63,62) — audio modality tile",
+   "source_url": "https://arxiv.org/abs/2612.51000",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.51000)",
+   "width": 63,
+   "height": 62,
+   "sha256": "c9de1d899bc92198fe43a6aae1c0827e8fbc0f62c2fe5e915a6371ff82bd934c",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/c9de1d899bc92198fe43a6aae1c0827e8fbc0f62c2fe5e915a6371ff82bd934c.png",
+   "tags": [
+    "modality",
+    "audio",
+    "icon"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.51000 Fig. 3",
+   "crop": {
+    "source_file": "r57_supermem_orig.png",
+    "source_sha256": "fcc997b16427be8087197fadc3e2a3d9f5746132aa1a785bc0ff986ba941f8c6",
+    "source_width": 1677,
+    "source_height": 953,
+    "box": [
+     273,
+     559,
+     63,
+     62
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
+    "arxiv": "2612.51000",
+    "figure": "Fig. 3"
+   },
+   "note": "audio modality tile"
+  },
+  {
+   "id": "r57_supermem_mod_video",
+   "semantic": "icon",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.51000 Fig. 3 @ (378,559,63,62) — video modality tile",
+   "source_url": "https://arxiv.org/abs/2612.51000",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.51000)",
+   "width": 63,
+   "height": 62,
+   "sha256": "1a45b97ebe709bcf679d40d3034316dcaf0455ea1a2e6dea15098bd7f5b319cb",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/1a45b97ebe709bcf679d40d3034316dcaf0455ea1a2e6dea15098bd7f5b319cb.png",
+   "tags": [
+    "modality",
+    "video",
+    "icon"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.51000 Fig. 3",
+   "crop": {
+    "source_file": "r57_supermem_orig.png",
+    "source_sha256": "fcc997b16427be8087197fadc3e2a3d9f5746132aa1a785bc0ff986ba941f8c6",
+    "source_width": 1677,
+    "source_height": 953,
+    "box": [
+     378,
+     559,
+     63,
+     62
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
+    "arxiv": "2612.51000",
+    "figure": "Fig. 3"
+   },
+   "note": "video modality tile"
+  },
+  {
+   "id": "r57_supermem_frozen_llm",
+   "semantic": "illustration",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.51000 Fig. 3 @ (1557,476,83,90) — frozen LLM cube illustration",
+   "source_url": "https://arxiv.org/abs/2612.51000",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.51000)",
+   "width": 83,
+   "height": 90,
+   "sha256": "67251ad743c49eec2643029e6b13d2535e3d809164622805c59842a296007e6a",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/67251ad743c49eec2643029e6b13d2535e3d809164622805c59842a296007e6a.png",
+   "tags": [
+    "llm",
+    "frozen",
+    "model",
+    "cube",
+    "icon"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.51000 Fig. 3",
+   "crop": {
+    "source_file": "r57_supermem_orig.png",
+    "source_sha256": "fcc997b16427be8087197fadc3e2a3d9f5746132aa1a785bc0ff986ba941f8c6",
+    "source_width": 1677,
+    "source_height": 953,
+    "box": [
+     1557,
+     476,
+     83,
+     90
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
+    "arxiv": "2612.51000",
+    "figure": "Fig. 3"
+   },
+   "note": "frozen LLM cube illustration"
+  },
+  {
+   "id": "r57_dchord_dse",
+   "semantic": "illustration",
+   "provider": "paper-crop",
+   "query_or_prompt": "crop:arXiv 2612.49951 Fig. 2 @ (1247,283,73,49) — decoding state encoder neural-net glyph",
+   "source_url": "https://arxiv.org/abs/2612.49951",
+   "seed": null,
+   "license": "paper figure crop (arXiv 2612.49951)",
+   "width": 73,
+   "height": 49,
+   "sha256": "7be4f15750522f5df7852aa71cd2030c9f8d6b6acc47669569e558245bdbef40",
+   "is_synthetic": false,
+   "is_crop": true,
+   "file": "assets/cache/7be4f15750522f5df7852aa71cd2030c9f8d6b6acc47669569e558245bdbef40.png",
+   "tags": [
+    "state",
+    "encoder",
+    "neural",
+    "network",
+    "icon"
+   ],
+   "author": "paper authors (figure crop)",
+   "credit": "Crop from arXiv 2612.49951 Fig. 2",
+   "crop": {
+    "source_file": "r57_dchord_orig.png",
+    "source_sha256": "23664a1eb385cc0c3ad09b2bd13c455693551a5cc8882dd0094b9dab35232b95",
+    "source_width": 1423,
+    "source_height": 1168,
+    "box": [
+     1247,
+     283,
+     73,
+     49
+    ],
+    "scale": 1.0
+   },
+   "paper": {
+    "title": "DChord: Schema-Aware Speculative Decoding for Structured Generation",
+    "arxiv": "2612.49951",
+    "figure": "Fig. 2"
+   },
+   "note": "decoding state encoder neural-net glyph"
   }
  ]
 }

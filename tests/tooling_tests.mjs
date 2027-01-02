@@ -3018,4 +3018,43 @@ ${wires}
     assert.equal(res.pass, true, `${name} must keep passing the QA gate: ${JSON.stringify(res.details)}`);
   }
 }
+// round 57 (asset tier): high-resolution crops of a paper's original figure are sedimented into the
+// asset library (`provider: paper-crop`) with full provenance, so later figures reuse them on demand.
+{
+  const ab = await import(pathToFileURL(path.join(root, "bin", "asset-backfill.mjs")).href);
+  const sp = await import(pathToFileURL(path.join(root, "bin", "scenepick.mjs")).href);
+  const manifest = ab.readManifest(path.join(root, "assets", "cache", "manifest.json"));
+  const crops = manifest.entries.filter((e) => e.provider === "paper-crop");
+  assert.ok(crops.length >= 9, `the library must ship the round 57 crops (got ${crops.length})`);
+  for (const e of crops) {
+    assert.equal(e.is_crop, true, `${e.id} must be flagged is_crop`);
+    assert.equal(e.is_synthetic, false, `${e.id} is a crop of the paper's own figure, not a synthetic render`);
+    assert.ok(e.license && e.credit && e.tags && e.tags.length >= 1, `${e.id} must carry license, credit and tags`);
+    assert.ok(/arxiv\.org\/abs\/\d{4}\.\d{4,5}/.test(String(e.source_url)), `${e.id} must point at the paper: ${e.source_url}`);
+    const c = e.crop || {};
+    assert.ok(Array.isArray(c.box) && c.box.length === 4 && c.box.every((v) => Number.isInteger(v) && v >= 0), `${e.id} must record the crop box as [x,y,w,h]`);
+    assert.ok(c.box[2] === e.width && c.box[3] === e.height, `${e.id} crop box size must equal the stored image size (no resampling)`);
+    assert.ok(/^[0-9a-f]{64}$/.test(String(c.source_sha256)), `${e.id} must record the source figure sha256`);
+    assert.ok(c.source_width >= c.box[0] + c.box[2] && c.source_height >= c.box[1] + c.box[3], `${e.id} crop box must sit inside the source figure`);
+    assert.ok(!(c.scale > 1), `${e.id} crop must never be upscaled (scale ${c.scale})`);
+    const file = path.join(root, e.file);
+    assert.ok(fs.existsSync(file), `${e.id} cache file must exist: ${e.file}`);
+    const buf = fs.readFileSync(file);
+    assert.equal(ab.sha256Hex(buf), e.sha256, `${e.id} sha256 must match the stored file`);
+    const nat = ab.naturalSizeOfBuffer(buf, "image/png");
+    assert.ok(nat && nat.w === e.width && nat.h === e.height, `${e.id} image size must match the manifest (${nat && nat.w}x${nat && nat.h} vs ${e.width}x${e.height})`);
+  }
+  // the photo crops are scene-library candidates (searchable on demand), the icon crops are not photos
+  const ids = new Set(crops.map((e) => e.id));
+  for (const id of ["r57_twin_inputs", "r57_twin_pointmaps", "r57_twin_fused", "r57_supermem_mod_text", "r57_supermem_mod_image", "r57_supermem_mod_audio", "r57_supermem_mod_video", "r57_supermem_frozen_llm", "r57_dchord_dse"]) {
+    assert.ok(ids.has(id), `missing round 57 crop ${id}`);
+  }
+  const hits = sp.searchScenes(manifest, "multi-view object views", 3);
+  assert.equal(hits[0] && hits[0].id, "r57_twin_inputs", `a query for multi-view object views must surface the cropped input views (got ${hits.map((h) => h.id).join(", ")})`);
+  assert.equal(hits[0].fit.coverage, 1, "the crop's tags must cover the query tightly");
+  const listed = sp.sceneEntries(manifest).map((e) => e.id);
+  assert.ok(listed.includes("r57_twin_inputs") && !listed.includes("r57_supermem_mod_text"), "photo crops belong to the scene library, icon crops do not");
+  // the crop tool ships with the repo
+  assert.ok(fs.existsSync(path.join(root, "scripts", "asset_crop.py")), "scripts/asset_crop.py must ship with the repo");
+}
 console.log("tooling tests OK");
